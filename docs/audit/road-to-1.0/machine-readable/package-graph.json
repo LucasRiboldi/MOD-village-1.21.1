@@ -1,0 +1,21 @@
+{
+  "packages": 40,
+  "edges": 173,
+  "core_packages": 23,
+  "core_to_non_core": [],
+  "core_to_minecraft_or_fabric": [],
+  "cycles": [
+    [
+      "com.villagecolony",
+      "com.villagecolony.fabric.brain",
+      "com.villagecolony.fabric.command",
+      "com.villagecolony.fabric.content",
+      "com.villagecolony.fabric.event",
+      "com.villagecolony.fabric.integration",
+      "com.villagecolony.fabric.network",
+      "com.villagecolony.fabric.overlay",
+      "com.villagecolony.fabric.work",
+      "com.villagecolony.fabric.world"
+    ]
+  ]
+}

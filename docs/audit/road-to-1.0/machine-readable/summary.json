@@ -1,0 +1,139 @@
+{
+ "tracked_files": 2711,
+ "by_category": {
+  "java-producao": {
+   "files": 784,
+   "lines": 127155
+  },
+  "gametest": {
+   "files": 344,
+   "lines": 71595
+  },
+  "documentacao": {
+   "files": 337,
+   "lines": 57076
+  },
+  "teste": {
+   "files": 334,
+   "lines": 42108
+  },
+  "documentacao-historica": {
+   "files": 294,
+   "lines": 58867
+  },
+  "agentes-e-skills": {
+   "files": 290,
+   "lines": 54294
+  },
+  "script": {
+   "files": 88,
+   "lines": 13151
+  },
+  "estrutura-nbt": {
+   "files": 75,
+   "lines": 1070
+  },
+  "recurso-json": {
+   "files": 68,
+   "lines": 2392
+  },
+  "imagem": {
+   "files": 67,
+   "lines": 17989
+  },
+  "configuracao": {
+   "files": 14,
+   "lines": 14038
+  },
+  "outro": {
+   "files": 10,
+   "lines": 654
+  },
+  "ci-e-hooks": {
+   "files": 3,
+   "lines": 235
+  },
+  "traducao": {
+   "files": 3,
+   "lines": 285
+  }
+ },
+ "production_types": 784,
+ "production_lines": 127155,
+ "production_code_lines": 72198,
+ "by_layer": {
+  "root": 14,
+  "core": 199,
+  "data": 19,
+  "fabric": 552
+ },
+ "by_kind": {
+  "class": 675,
+  "record": 38,
+  "enum": 36,
+  "package-info": 31,
+  "interface": 4
+ },
+ "packages": 42,
+ "by_package": {
+  "com.villagecolony.fabric.work": 302,
+  "com.villagecolony.fabric.integration": 175,
+  "com.villagecolony.core.construction.model": 69,
+  "com.villagecolony.core.coordination": 40,
+  "com.villagecolony.fabric.event": 20,
+  "com.villagecolony.data.save": 18,
+  "com.villagecolony.fabric.mixin": 12,
+  "com.villagecolony.core.colony.model": 11,
+  "com.villagecolony.core.type": 11,
+  "com.villagecolony.fabric.content": 10,
+  "com.villagecolony.core.worker.service": 9,
+  "com.villagecolony.client": 8,
+  "com.villagecolony.core.telemetry.model": 8,
+  "com.villagecolony.core.worker.model": 8,
+  "com.villagecolony.fabric.brain": 8,
+  "com.villagecolony.fabric.command": 8,
+  "com.villagecolony.core.construction.service": 6,
+  "com.villagecolony.core.task.model": 6,
+  "com.villagecolony.core.movement": 5,
+  "com.villagecolony.fabric.network": 5,
+  "com.villagecolony.fabric.world": 5,
+  "com.villagecolony.core.colony.service": 4,
+  "com.villagecolony.core.resource.service": 4,
+  "com.villagecolony.core.storage.model": 4,
+  "com.villagecolony.fabric.overlay": 4,
+  "com.villagecolony.client.modmenu": 3,
+  "com.villagecolony.core.resource.model": 3,
+  "com.villagecolony.core.storage.service": 2,
+  "com.villagecolony.core.task.service": 2,
+  "com.villagecolony.fabric.adapter": 2,
+  "com.villagecolony": 1,
+  "com.villagecolony.client.mixin": 1,
+  "com.villagecolony.client.network": 1,
+  "com.villagecolony.core.colony": 1,
+  "com.villagecolony.core.construction": 1,
+  "com.villagecolony.core": 1,
+  "com.villagecolony.core.resource": 1,
+  "com.villagecolony.core.storage": 1,
+  "com.villagecolony.core.task": 1,
+  "com.villagecolony.core.worker": 1,
+  "com.villagecolony.data": 1,
+  "com.villagecolony.fabric": 1
+ },
+ "without_any_test_reference": 147,
+ "over_500_lines": [],
+ "mixins": [
+  "com.villagecolony.client.mixin.WorkerNameplateMixin",
+  "com.villagecolony.fabric.mixin.ChunkGeneratorMixin",
+  "com.villagecolony.fabric.mixin.FindEntityTaskMixin",
+  "com.villagecolony.fabric.mixin.GatherItemsVillagerTaskMixin",
+  "com.villagecolony.fabric.mixin.HostileSpawnMixin",
+  "com.villagecolony.fabric.mixin.ItemStackCraftMixin",
+  "com.villagecolony.fabric.mixin.LandPathNodeMakerMixin",
+  "com.villagecolony.fabric.mixin.MeetVillagerTaskMixin",
+  "com.villagecolony.fabric.mixin.MoveToTargetTaskMixin",
+  "com.villagecolony.fabric.mixin.VillagerDataMixin",
+  "com.villagecolony.fabric.mixin.VillagerEntityMixin",
+  "com.villagecolony.fabric.mixin.WorldChunkBlockChangeMixin"
+ ],
+ "rules_cited_in_production": 302
+}

@@ -1,0 +1,32 @@
+# AUDIT-INDEX — Operação Road to 1.0
+
+| Quero… | Onde |
+|---|---|
+| saber onde a auditoria está | [AUDIT-STATE](AUDIT-STATE.md) |
+| retomar o trabalho | [AUDIT-HANDOFF](AUDIT-HANDOFF.md) |
+| ver o plano e a precedência | [00-MASTER-PLAN](00-MASTER-PLAN.md) |
+| ver versões, testes e estado do git | [01-BASELINE](01-BASELINE.md) |
+| ver contagens de arquivos e classes | [02-PROJECT-INVENTORY](02-PROJECT-INVENTORY.md), [`machine-readable/`](machine-readable/) |
+| entender o fluxo do mod | [03-ARCHITECTURE-MAP](03-ARCHITECTURE-MAP.md) |
+| ver dependências e o ciclo de pacotes | [04-DEPENDENCY-MAP](04-DEPENDENCY-MAP.md) |
+| ver eventos, mixins e comandos | [evidence/2026-12-01-fase2-entrada.md](evidence/2026-12-01-fase2-entrada.md) |
+| ver os problemas encontrados | [08-FINDINGS](08-FINDINGS.md) |
+| ver o que foi e o que não foi lido | [19-AUDIT-COVERAGE](19-AUDIT-COVERAGE.md) |
+| ver decisões e conflitos de instrução | [20-DECISION-REGISTER](20-DECISION-REGISTER.md) |
+
+## Dados estruturados
+
+| Arquivo | Conteúdo | Gerado por |
+|---|---|---|
+| `machine-readable/files.csv` | todo arquivo versionado, com categoria e linhas | `scripts/audit/inventory.py` |
+| `machine-readable/classes.json` | tipos de produção: métricas, dependências, testes e regras citadas. **Não é versionado (1,3 MB); gere com o script** | idem |
+| `machine-readable/classes.csv` | o mesmo, achatado | idem |
+| `machine-readable/summary.json` | totais | idem |
+| `machine-readable/package-graph.json` | grafo de pacotes por bytecode | `jdeps` + `scripts/audit/arch_graph.py` |
+
+## Documentos anteriores que continuam valendo
+
+`docs/RULES.md` (regras), `docs/decisions/` (66 ADRs), `PROJECT_CONSTITUTION.md`,
+`docs/audit/2026-11-13-avaliacao-qualidade.md` (ISO 25010 e o cronograma F0–F5) e
+`docs/audit/RULE-RECONCILIATION.md`, `TEST-STRATEGY.md`, `RECOVERY-ROADMAP.md` (históricos, base das fases 4, 8 e 16).
+O `docs/audit/SYSTEM-MAP.md` foi **superado** pelo 03 nos pontos listados no 03 §10.
