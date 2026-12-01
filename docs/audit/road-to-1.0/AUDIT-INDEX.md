@@ -13,6 +13,7 @@
 | ver um subsistema por dentro | [modules/](modules/README.md) |
 | ver as regras e sua situação | [05-BUSINESS-RULES](05-BUSINESS-RULES.md), [rules/](rules/) |
 | ver regra → código → teste | [06-TRACEABILITY-MATRIX](06-TRACEABILITY-MATRIX.md), `machine-readable/rules-matrix.csv` |
+| ver dívida técnica, ferramentas e pontos quentes | [09-TECHNICAL-DEBT](09-TECHNICAL-DEBT.md), `machine-readable/hotspots.csv` |
 | ver os problemas encontrados | [08-FINDINGS](08-FINDINGS.md) |
 | ver o que foi conferido na fase 3 | [evidence/2026-12-01-fase3-notas.md](evidence/2026-12-01-fase3-notas.md) |
 | ver o que foi e o que não foi lido | [19-AUDIT-COVERAGE](19-AUDIT-COVERAGE.md) |

@@ -1,6 +1,6 @@
 # 08 — Registro central de descobertas
 
-**Atualizado nas fases 3 e 4.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
+**Atualizado nas fases 3, 4 e 5.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
 marcado como falso positivo.
 
 O registro ainda é **preliminar**. Tudo veio de leitura de código: nada foi reproduzido em jogo e nenhum teste novo foi
@@ -31,6 +31,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-BUG-0012 | `ServerMemory.resetAll` não isola um resetter que lança, e `onBeforeSave` não tem proteção | S3 | P2 | C na ausência; H no efeito | `core/type/ServerMemory.java:72`; `fabric/event/ServerLifecycleHandler.java:227-233` | 9 |
 | VC-BUG-0013 | `MineRestart.restart` apaga e reabre a mina sem atomicidade | S3 | P3 | H | `MineRestart.java:100-102` | 9 |
 | VC-BUG-0014 | A troca de cama do construtor pode ficar pela metade | S4 | P3 | INF | `fabric/work/BuilderHome.java:119-124` | 7 |
+| VC-BUG-0015 | Possível uso de `step` nulo em `MineStepDown` (SpotBugs: o campo vira `null` em `:191` e `:348` e é lido depois de chamadas) | S3 | P2 | H | `fabric/work/MineStepDown.java:180-215,403` | 7 |
 
 ## Conflitos (CONFLICT)
 
@@ -94,6 +95,10 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-DEBT-0003 | Seis classes estão no limite de 500 linhas; qualquer acréscimo quebra o `FileSizeRuleTest` | S4 | P3 | C | `StrandedEscape`, `SmelterWork`, `SurfaceGatheringWork` com 500; `LumberjackWork`, `MinerHands` com 498; `MinerWork` com 494 | 5 |
 | VC-DEBT-0004 | O `EditLedger` cobre cerca de 12 dos 85 escritores de bloco, então o `block_report.py` conta menos alterações do mod do que houve | S3 | P2 | C | `modules/terreno-zelador.md` §6 | 8 |
 | VC-DEBT-0005 | Os diários não têm teto de arquivo, e uma falha de escrita desliga o diário sem aviso | S4 | P3 | C | `ActionJournal.java:53,257-258`; `BlockJournal.java:35` | 10 |
+| VC-DEBT-0006 | NullAway só checa os 23 pacotes `@NullMarked`, todos do `core`; `fabric`, `data` e `client` (577 tipos) ficam sem checagem de nulo, e é lá que o SpotBugs acha os caminhos nulos | S3 | P2 | C | `build.gradle:369-374` (`OnlyNullMarked`); [09](09-TECHNICAL-DEBT.md) | 5 |
+| VC-DEBT-0007 | 870 imports sem uso, e nenhuma ferramenta do build reprova isso | S4 | P3 | C\* (`ConstructionReach.java:5-6`) | Checkstyle `UnusedImports`, [09](09-TECHNICAL-DEBT.md) | 5 |
+| VC-DEBT-0008 | Pontos quentes: as classes do pastor (`ShepherdHerding`, cognitiva 65; `ShepherdWork`; `ShepherdPens`; `ShepherdFlock`), do mineiro (`MinerWork` + `MineDigging`: 142 commits, 67 de correção) e o `SurfaceGatheringWork` (3º no ranking, citado por 2 testes) concentram mudança e complexidade; 45% dos commits de produção são de correção | S3 | P1 | C (medido) | `machine-readable/hotspots.csv` | 5 |
+| VC-DEBT-0009 | Duplicação baixa (13 blocos, 255 linhas), concentrada na família `*Patch` e em `DetourWalker` ↔ `MineStepDown` (30 linhas) | S4 | P3 | C | CPD, [09](09-TECHNICAL-DEBT.md) | 5 |
 
 ## Testes (TEST)
 
@@ -140,10 +145,10 @@ Contada por script sobre as tabelas acima.
 
 | | Total |
 |---|---:|
-| Descobertas abertas | 59 |
+| Descobertas abertas | 64 |
 | Falsos positivos | 2, mais 3 itens já conhecidos ou explicados |
-| Confirmadas no código (C ou C\*) | 47 |
-| Só hipótese ou inferência | 12 |
+| Confirmadas no código (C ou C\*) | 51 |
+| Só hipótese ou inferência | 13 |
 | Aguardam decisão do autor (D) | 12 |
-| S0 / S1 / S2 / S3 / S4 | 0 / 0 / 5 / 37 / 17 |
-| P1 / P2 / P3 (proposta) | 16 / 29 / 14 |
+| S0 / S1 / S2 / S3 / S4 | 0 / 0 / 5 / 40 / 19 |
+| P1 / P2 / P3 (proposta) | 17 / 31 / 16 |

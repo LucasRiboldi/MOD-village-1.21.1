@@ -1,0 +1,36 @@
+// Init script da auditoria: duplicação de código com o CPD do próprio PMD do
+// projeto (pmd_version), pela tarefa Ant do pmd-ant. Sem tocar no build.gradle
+// e sem reprovar nada.
+//
+//   ./gradlew.bat -I scripts/audit/cpd.init.gradle cpdAudit --no-daemon
+//
+// Relatório: build/reports/cpd/main.xml (blocos com 100 tokens ou mais iguais).
+
+allprojects {
+    afterEvaluate { project ->
+        if (!project.plugins.hasPlugin('pmd')) {
+            return
+        }
+        project.tasks.register('cpdAudit') {
+            group = 'verification'
+            description = 'Relatório de duplicação (CPD) do código de produção.'
+            def out = project.layout.buildDirectory.file('reports/cpd/main.xml')
+            outputs.file(out)
+            doLast {
+                def report = out.get().asFile
+                report.parentFile.mkdirs()
+                // O pmd-core precisa do slf4j-api, que a configuração "pmd" do Gradle não traz.
+                def slf4j = project.configurations.detachedConfiguration(
+                        project.dependencies.create('org.slf4j:slf4j-api:2.0.17'))
+                ant.taskdef(name: 'cpd', classname: 'net.sourceforge.pmd.ant.CPDTask',
+                        classpath: project.configurations.pmd.asPath + File.pathSeparator + slf4j.asPath)
+                ant.cpd(minimumTokenCount: 100, format: 'xml', language: 'java', encoding: 'UTF-8',
+                        outputFile: report.absolutePath) {
+                    fileset(dir: project.file('src/main/java')) {
+                        include(name: '**/*.java')
+                    }
+                }
+            }
+        }
+    }
+}

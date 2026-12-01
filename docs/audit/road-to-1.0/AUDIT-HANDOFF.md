@@ -36,6 +36,15 @@ com os mesmos escopos descritos no 19.
   texto das regras ter ficado para trás do código (VC-DOC-0005), e as regras de rua dependerem do modo (VC-CONFLICT-0011).
 - O inventário passou a ignorar datas como "Regra 2026-11-02" (300 regras citadas, antes 302).
 
+## Sessão de 2026-12-01, continuação (fase 5)
+
+- Escolha 🅱. Ferramentas rodadas sem mudar o build: Error Prone/NullAway com `compileJava --rerun` (0 avisos), PMD
+  (194 métodos acima de 15 de complexidade cognitiva), SpotBugs (121 avisos, triados por grupo), Checkstyle (38 mil
+  avisos, 4 regras úteis) e o CPD novo (`scripts/audit/cpd.init.gradle`, 13 blocos duplicados).
+- Pontos quentes por `scripts/audit/hotspots.py`: o pastor, o mineiro e o construtor concentram mudança e complexidade;
+  45% dos commits de produção são de correção.
+- Resultado no [09](09-TECHNICAL-DEBT.md); o 08 passou a 64 descobertas.
+
 ## Como retomar
 
 ```bash
@@ -46,8 +55,8 @@ python -I scripts/audit/inventory.py docs/audit/road-to-1.0/machine-readable   #
 
 1. Ler `AUDIT-STATE.md`, depois este arquivo, depois o `AUDIT-INDEX.md`.
 2. Se `src/` mudou desde `5c807933`: refazer o inventário e conferir as linhas citadas no 03 e no 08 para os arquivos alterados.
-3. Seguir para a fase 5, só com "ok" do autor.
+3. Seguir para a fase 6, só com "ok" do autor.
 
-**Sugestão para a fase 5:** usar o que já existe (`./gradlew.bat build` com Error Prone e PMD;
-`-I scripts/audit/static-extra.init.gradle spotbugsMain checkstyleMain`; `pmd cpd`, se o plugin permitir sem mudar o
-build). Os pontos quentes saem de `git log --numstat` cruzado com `classes.csv`. Não alterar o `build.gradle`.
+**Sugestão para a fase 6:** montar a matriz de conflitos a partir dos 15 cenários do pedido (Construtor × Zelador,
+Ruas × Construções, Mineiro × Terreno etc.) e da seção 10 de cada ficha. Para cada estado compartilhado, dizer quem
+cria, lê, muda, remove, persiste e valida. Os conflitos de regra (364, 294, 381, modo de ruas) já estão no 05.
