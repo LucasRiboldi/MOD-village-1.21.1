@@ -43,7 +43,8 @@ TYPE_DECL = re.compile(
     r'(?:<[^{]*?>)?(?:\s*\([^)]*\))?'
     r'(?:\s+extends\s+([\w.<>, ?]+?))?(?:\s+implements\s+([\w.<>, ?]+?))?'
     r'(?:\s+permits\s+[\w., ]+)?\s*\{', re.M)
-RULE_REF = re.compile(r'Regras?\s+((?:\d{1,3}(?:\s*(?:,|e|–|-|a)\s*)?)+)')
+# (?!\d) impede que "Regra 2026-11-02" (data) vire as Regras 202, 6, 11 e 2.
+RULE_REF = re.compile(r'Regras?\s+((?:\d{1,3}(?!\d)(?:\s*(?:,|e|–|-|a)\s*)?)+)')
 ADR_REF = re.compile(r'ADR-(\d{3})')
 WORD = re.compile(r'\b[A-Z]\w+\b')
 

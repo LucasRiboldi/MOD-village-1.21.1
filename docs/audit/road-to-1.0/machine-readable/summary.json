@@ -1,17 +1,17 @@
 {
- "tracked_files": 2711,
+ "tracked_files": 2752,
  "by_category": {
   "java-producao": {
    "files": 784,
    "lines": 127155
   },
+  "documentacao": {
+   "files": 372,
+   "lines": 61323
+  },
   "gametest": {
    "files": 344,
    "lines": 71595
-  },
-  "documentacao": {
-   "files": 337,
-   "lines": 57076
   },
   "teste": {
    "files": 334,
@@ -26,8 +26,8 @@
    "lines": 54294
   },
   "script": {
-   "files": 88,
-   "lines": 13151
+   "files": 89,
+   "lines": 13389
   },
   "estrutura-nbt": {
    "files": 75,
@@ -42,12 +42,12 @@
    "lines": 17989
   },
   "configuracao": {
-   "files": 14,
-   "lines": 14038
+   "files": 16,
+   "lines": 14198
   },
   "outro": {
-   "files": 10,
-   "lines": 654
+   "files": 13,
+   "lines": 4153
   },
   "ci-e-hooks": {
    "files": 3,
@@ -135,5 +135,5 @@
   "com.villagecolony.fabric.mixin.VillagerEntityMixin",
   "com.villagecolony.fabric.mixin.WorldChunkBlockChangeMixin"
  ],
- "rules_cited_in_production": 302
+ "rules_cited_in_production": 300
 }

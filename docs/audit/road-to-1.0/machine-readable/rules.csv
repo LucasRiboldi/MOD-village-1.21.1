@@ -1,0 +1,392 @@
+id,title,sections,date,state,implementation,adrs,prod_classes,prod_examples,tests,test_examples
+1,Colher até os baús encherem,Regras ativas,08-08,✅ feita,ColonyGoals (meta = guardado + espaço),,17,core.coordination.ColonyCycle core.coordination.ColonyGoals core.coordination.StandingWork core.coordination.WorkDemand,5,ChestPlacerGameTest ColonyCycleGameTest ColonyCycleTest ColonyGoalsTest
+2,Colher no tempo de um jogador com ferro,Regras ativas,08-08,✅ feita,"BlockBreakTime, LumberjackWork.tick",,20,core.worker.model.ToolType core.worker.service.ProfessionRegistry fabric.event.VillageDetectionHandler fabric.event.VillagerRegistration,2,LumberjackGameTest ProfessionRegistryTest
+3,"Nunca destruir construções da vila original, da colônia ou do jogador",Regras ativas / Regras emendadas,08-13,"✅ feita, com limite de autoria manual","BlockProtection, TreeHarvester",,59,client.mixin.WorkerNameplateMixin core.construction.model.SiteLabel core.movement.Cell core.worker.model.ToolType,15,ArchitectureRulesTest BuildSiteGameTest BuilderGameTest ChestPlacerGameTest
+4,Dois trabalhadores por profissão,Regras ativas,08-13,⚠️ substituída na prática,"a constante MAX_PER_PROFESSION não existe mais; a cota cresce com a população (ProfessionAssigner.targetCount, lotes de 15 adultos) e a dem…",,0,,1,ProfessionFloorTest
+5,Fabricar até metade do armazém,Regras ativas,08-13,substituída pela Regra 340 (ADR-062),ColonyGoals (tábua),ADR-062,7,core.construction.service.ConstructionService core.coordination.ColonyGoals core.coordination.StockRules fabric.event.ColonyCycleRunner,3,ColonyGoalsTest CraftingGameTest RawWithoutReserveTest
+6,"Estrada primeiro, casa ligada a ela",Regras ativas,08-14,✅ feita,"RoadExtension, BuildSiteScanner",,3,fabric.integration.BuildSiteScanner fabric.integration.StructureBlueprintReader fabric.work.ConstructionPlanner,1,BuildSiteGameTest
+7,O lenhador planta onde cortou,Regras ativas / Regras emendadas,08-15,✅ feita,LumberjackWork.closePlan,,6,core.type.ResourceType fabric.integration.CactusPatch fabric.integration.CropPatch fabric.work.FarmerChores,2,FarmerGameTest ShepherdGameTest
+8,"Um baú ao lado de cada cama — em toda casa (da vila e construída), encostado na parede, n…",Regras ativas,,Candidata 0.4.130,"ChestPlacer, VanillaBedChests.ensure, HomeDisplays, HomeChestMoves, ChestMarker",ADR-036,0,,1,ChestPlacerGameTest
+9,"Subir e descer para alcançar, e poder voltar",Regras ativas,08-15,✅ feita,"BuilderApproach, TreeMarks",,5,fabric.work.BuilderReport fabric.work.MinerHands fabric.work.SandGathering fabric.work.TreeChoice,1,LumberjackGameTest
+10,O construtor fabrica o que a expansão pede,Regras ativas,08-15,✅ feita,"CraftingLookup.billFor, ColonyChests",,5,core.worker.model.ProfessionType fabric.integration.ColonyChests fabric.integration.ColonySupply fabric.integration.CraftingLookup,4,BuilderGameTest HouseBillOfMaterialsGameTest SmelterGameTest test_rule_coverage
+11,Uma de cada profissão em cada vila,Regras ativas,08-15,✅ feita,"ProfessionAssigner, ProfessionFloorTest",,2,fabric.event.VillagerRegistration fabric.integration.VillagerScanner,1,ProfessionFloorTest
+12,O centro fica em bloco que existe,Regras ativas,08-15,✅ feita,VillageDetector.evaluate,,0,,1,test_rule_coverage
+13,A obra é uma que a colônia consiga fazer,Regras ativas,08-15,✅ feita,ColonyHut (aposentada pela 27),,7,core.construction.model.BlueprintBlock core.construction.model.ConstructionProject fabric.integration.CraftingLookup fabric.integration.StructureBlueprintReader,6,BuildSiteGameTest ConstructionProjectTest ConstructionResumeGameTest HouseBillOfMaterialsGameTest
+14,"O construtor alcança o alto da obra — desde a ADR-037 B1, de qualquer lugar da zona da ob…",Regras ativas / Regras emendadas,08-18,✅ feita,"BuilderApproach.isWithinReach, BuilderApproach.isInsideZone",ADR-037,3,fabric.work.BuilderApproach fabric.work.BuilderReport fabric.work.ConstructionPlanner,1,BuilderGameTest
+15,"A estrada cresce com a vila: a ponta pede as colunas ao grafo, e o aldeão calça (Regra 21…",Regras ativas,08-18,✅ feita,RoadExtension,,9,fabric.integration.BuildSiteScanner fabric.integration.MaeRescue fabric.integration.RoadExtension fabric.integration.RoadIndex,2,BuildSiteGameTest RoadExtensionGameTest
+16,Cada casa com espaço em volta,Regras ativas,08-18,⚠️ parcial,volume no BuildSiteScanner,,1,core.construction.model.ConstructionPriority,0,
+17,"A casa com uma lateral na estrada. Em moradias novas, priorizar a porta voltada ao centro…",Regras ativas,,Candidata,"Blueprint.doorSide, SiteOpening, PlanPlacement",,10,core.construction.model.Blueprint core.type.Side fabric.integration.BuildSiteScanner fabric.integration.LotLevel,6,BlueprintDoorSideTest BlueprintRotationTest BuildSiteGameTest BuilderGameTest
+18,"O dia inteiro é expediente. Durante o expediente, adultos com ofício na colônia não inici…",Regras ativas,,✅ feita. Emenda candidata 0.4.129,"WorkClock, WorkHours",,2,core.coordination.WorkClock fabric.work.WaitingWork,3,BuildProgressGameTest WorkClockTest WorkHoursGameTest
+19,O lote fica no nível da estrada,Regras ativas,08-19,✅ feita,LotLevel.flatGroundAt,,5,fabric.integration.LotLevel fabric.integration.LotRefusals fabric.integration.LotTerraform fabric.integration.RoadsideSites,2,BuildSiteGameTest LotTerraformGameTest
+20,Cada vila constrói no estilo do bioma,Regras ativas,08-19,✅ feita,"VillagePalette, VillageBiomesGameTest",,4,core.construction.model.VillagePalette fabric.event.CycleDemand fabric.integration.VillageBiomes fabric.work.HousePlans,2,VillageBiomesGameTest VillagePaletteTest
+21,"Toda casa nasce com cama, baú e lampião — resolvida em 10-22 (C-02, autor): cama, porta e…",Regras ativas,08-19,✅ feita (0.3.93),"FunctionalPieces, BuilderPlacement, UnsupportedClosing",,11,core.construction.model.BlueprintBlock core.coordination.SupplyException core.coordination.WorkDemand data.save.ColonySavedData,5,BuilderGameTest ConstructionSaveTest HouseBillOfMaterialsGameTest ShepherdGameTest
+22,O lote é livre no volume,Regras ativas,08-19,✅ feita,BuildSiteScanner.isNothing,,10,fabric.integration.CraftReasons fabric.integration.LotClearance fabric.integration.LotGround fabric.integration.LotGrowth,2,BuildSiteGameTest VolumeSampleGameTest
+23,O que já foi analisado se analisa de novo,Regras ativas,08-19,✅ feita,"TreeMarks (prazos), RingSweep",,5,fabric.integration.RingSweep fabric.integration.RoadRefusals fabric.integration.SitePreparation fabric.work.ConstructionResume,2,RingSweepResumeTest TreeMarksTest
+24,A vila de planície levanta a casa do jogo,Regras ativas,08-19,✅ feita,VillageStructures,,5,core.construction.model.ConstructionProject fabric.integration.SweepState fabric.work.ConstructionResume fabric.work.HousePlans,3,ConstructionProjectTest ConstructionResumeGameTest MinerGameTest
+25,~~A maior planta que couber no lote~~,Regras ativas,08-20,❌ desfeita em 10-06 (ADR-036 item 5),a ordem das plantas não favorece tamanho (PlanOrdering.mixed); a primeira casa continua a menor,ADR-036,4,fabric.work.HouseCatalog fabric.work.HousePlans fabric.work.PlanOrdering fabric.work.SiteOpening,3,DrawnFromTest HousePlansTest PlanRefusalsTest
+26,"Cadeia de produção, e paleta por bioma",Regras ativas / Regras emendadas,08-20,✅ feita,"ResourceType.production, VillagePalette",,0,,0,
+27,"Só o catálogo do jogo, e o construtor aguarda",Regras ativas / Regras emendadas,08-20,🔒 imutável,"VillageStructures, MaterialChoice",,14,core.construction.model.VillagePalette core.resource.service.ResourceSubstitution core.type.Substitution fabric.integration.DesertSand,8,BuilderGameTest CraftingWorkFamilyTest DesertSandTest MinerGameTest
+28,"~~Barreira de teste: casa pequena, mobília dispensada~~",Regras ativas / Regras provisórias,08-20,❌ retirada em 10-06 (ADR-036 item 6),"peça que falta não é mais riscada: aparece na 4ª tentativa (Regra 51; na obra, 1 minuto (2 ciclos) sem avanço desde 11-10); só a 5ª falha a…",ADR-036,2,core.construction.model.VillagePalette fabric.work.BuilderPlacement,3,BuilderGameTest HouseBillOfMaterialsGameTest VillageStructuresGameTest
+29,"A mina em escada, duas salas, galeria sem fim",Regras ativas / Regras emendadas,08-20,✅ feita,MineShaft,,13,VillageColonyMod core.coordination.ColonyGoals data.save.ColonySavedData data.save.MineSave,1,MinerGameTest
+30,"O mineiro recolhe tudo, e a boca tem endereço",Regras ativas / Regras emendadas,08-22,✅ feita,"MineMouth, MinerHaul",,9,core.construction.model.Mine core.coordination.ColonyGoals fabric.integration.ChestMarker fabric.integration.ColonyChests,2,MinerGameTest SmelterGameTest
+31,O fazendeiro planta o que tem e colhe o que está pronto,Regras ativas / Regras emendadas,08-26,✅ feita,"FarmerWork, CropPatch",,0,,0,
+32,"~~Móveis e cama entram depois da casa pronta~~ — substituída em 10-22 pela 21 (C-02, auto…",Regras ativas,08-29,❌ substituída,—,,2,core.construction.model.BuildOrder fabric.integration.StructureBlueprintReader,3,BlueprintReaderGameTest BuildOrderTest BuilderGameTest
+33,Pedido de commit+push também atualiza o JAR local,Regras ativas,09-14,✅ registrada,build/libs/ → downloads/ → %APPDATA%/.minecraft/mods/; conferir SHA-256,,0,,0,
+34,A lava nunca surge automática,Regras ativas,09-30,✅ feita,"BlockShaping.isNeverPlaced, BuilderPlacement.placeOne",,0,,0,
+35,"Carpinteiro titular na BigHouseMOD, cama e baú à direita da porta, corredor livre até a e…",Regras ativas,09-30,✅ feita,"FOUNDATION_ORDER, big_house_mod.nbt",,0,,1,BigHouseModBlueprintGameTest
+36,O viveiro (terra enraizada + rebento) é do lenhador,Regras ativas,09-30,✅ feita,LumberjackNursery,,0,,0,
+37,Cada aldeão usa a ferramenta de ferro apropriada para a ação,Regras ativas,09-30,✅ feita,"ActionTool, BlockBreakTime",,0,,0,
+38,"Contratar primeiro a profissão de que a demanda depende, depois a lista",Regras ativas,09-30,✅ feita,"ProfessionDemand, ProfessionAssigner.demandedVacancy",,0,,1,HiringProperties
+39,Comida é feita pelo fazendeiro (pão do trigo acima de 32),Regras ativas,09-30,✅ feita,FarmerBakery,,0,,0,
+40,Piso de fundido só com cadeia do cru,Regras ativas,09-30,✅ feita,"StockRules.rawOf, ColonyGoals",,4,fabric.event.ColonyCycleRunner fabric.integration.BiomeConstructionSupply fabric.work.BuilderMaterials fabric.work.ConstructionSupplyDispatches,1,BuilderMaterialsGameTest
+41,"Corante, linha, pó de osso e drops de inimigo e animal aparecem automáticos",Regras ativas,09-30,✅ feita,"DropIngredients, ColonySupply (ADR-028)",ADR-028,0,,0,
+42,Mineiro para de guardar um tipo aos 256 no baú (fora o pedido),Regras ativas,09-30,✅ feita,MinerHaul.TYPE_CAP,,0,,0,
+43,O pastor faz o rebanho procriar,Regras ativas / Regras emendadas,09-30,✅ feita,ShepherdFlock,,1,fabric.work.BenchPassives,0,
+44,Ofício do mod exclui ofício Vanilla,Regras ativas,09-30,✅ feita,"VanillaProfessionGuard, VillagerDataMixin (ADR-029)",ADR-029,0,,1,VillagerRulesGameTest
+45,"Os baús da colônia são todos os da vila, e só eles: com a vila medida, todo baú livre den…",Regras ativas,10-01,✅ feita,"ColonyChests.nearestFirst, VillageChests (VillageChestReachGameTest)",,5,core.construction.model.MaterialRequest fabric.integration.PublicChests fabric.integration.VillageChests fabric.work.ReachMap,1,GroundPickupGameTest
+46,A fome não influencia o trabalho: a comida decide só a procriação (Vanilla),Regras ativas,10-02,✅ é o que já acontece,VillageMeals,,0,,0,
+47,O aldeão não envelhece nem morre de velhice,Regras ativas,10-02,✅ é o que já acontece,—,,0,,0,
+48,Todo aldeão da colônia recolhe qualquer item caído a até 5 blocos ao passar e o guarda em…,Regras ativas,,✅ feita,GroundPickup,,3,fabric.work.GroundPickup fabric.work.LeafPaths fabric.work.StrandedEscape,2,GroundPickupGameTest MinerOverflowGameTest
+49,"A ordem das obras (consolida 55 e 60, 1A de 13-10):",Regras ativas,,✅ feita,"ConstructionPriority.buildsHouse/roomForAHouse, ConstructionTurn, ConstructionOrder, LotTypeRefusals, HousePlans.plansForNext",,6,core.construction.model.ConstructionPriority fabric.integration.ColonyModels fabric.work.ConstructionOrder fabric.work.ConstructionResume,3,ConstructionOrderTest ConstructionPriorityTest TradeHouseModelsTest
+50,"Toda verificação mede o tempo dos aldeões — trabalhando, andando, bloqueado, ocioso, enca…",Regras ativas,10-02,✅ feita,"WorkTime (linha VC_TIME), scripts/time_ledger.py, CLAUDE.md §0.4",,3,fabric.work.BuilderPlacement fabric.work.StrandedEscape fabric.work.WorkTime,1,WorkTimeTest
+51,"Peça que falta aparece na 4ª tentativa sem sucesso, no baú da profissão que tentou (colet…",Regras ativas / Regras emendadas,10-06,✅ feita (ADR-036 item 6),"LocateFallback, BiomeConstructionSupply.ATTEMPTS_BEFORE_STOCKING, ConstructionProject.failsForTheLastTime",ADR-036,5,core.coordination.IdleYield fabric.command.BiomeCheck fabric.integration.BiomeConstructionSupply fabric.work.SmelterGathers,3,BuilderMaterialsGameTest test_state_report test_time_ledger
+52,~~Uma roça por fazendeiro~~,Regras ativas,10-08,↪ substituída pela Regra 67,—,,9,fabric.integration.VillageFarms fabric.work.ColonyFarms fabric.work.FarmOwners fabric.work.FarmPlans,4,FarmOwnersTest FarmPlanGameTest HouseRotationGameTest OwnFarmGameTest
+53,"A boca da mina só nasce na faixa da borda da caixa da vila (até 8 blocos da linha, dentro…",Regras ativas,10-11,✅ feita (0.3.32),"MineEdge.nearTheEdge, MineDigging.mineOf, MineTrouble, MineDigging.exposedStoneFallback",,4,fabric.work.MineDigging fabric.work.MineEdge fabric.work.MineOpening fabric.work.MineTrouble,0,
+54,Mina em rede,Regras ativas,10-12,✅ feita (0.3.40),"MineNetwork, NetworkDigging, NetworkSafety, NetworkVeins, MineReturn",ADR-042,0,,0,
+55,Roça grande primeiro; fundidor ocioso adianta o cru; lenhador ocioso planta mudas até 10…,Regras ativas,10-12,✅ feita (0.3.36),"FarmPlans, SmelterAdvance, OutskirtsPlanting, ShepherdFlock, BlockShaping.growsByItself",,2,fabric.work.BuilderPlacement fabric.work.GrowingPieces,1,GrowingPiecesGameTest
+56,Expansão do terreno:,Regras ativas,,✅ feita (0.3.44; A5 0.3.87),"VillageExpansion, VillageExpansionSurvey, StripRoad, StripLot, VillageGrowth.byPiece/byRoad",,9,core.colony.model.VillageBounds core.coordination.VillageExpansion core.coordination.VillageGrowth fabric.integration.RoadExtension,4,PublicChestPlacementGameTest VillageExpansionGameTest VillageExpansionTest VillageGrowthTest
+57,O pastor põe no máximo um poste por casa e um por cercado (nenhum poste novo a até 6 bloc…,Regras ativas,10-12,✅ feita (0.3.38),"ShepherdPens.postBesideHome, hasLonePostNear",,0,,0,
+58,Madeira e pedra cruas podem passar dos limites do baú do ofício e do teto por tipo: o exc…,Regras ativas,10-12,✅ feita (0.3.38),"PublicChests, TreeFelling.finishTheTrunk, MinerHaul.deposit",,2,fabric.work.PublicChestPlacement fabric.work.TreeChoice,0,
+59,Ajudam a obra só carpinteiro e pedreiro (fazendeiro e pastor não); o carpinteiro guarda u…,Regras ativas,10-12,✅ feita (0.3.39),"BuildHelper.HELPS, ItemStock.isWoodPiece, BuilderPaving.PAVERS",,0,,0,
+60,O tipo de obra que passa uma volta inteira da varredura sem lote fica 30 min fora da vez;…,Regras ativas,10-12,✅ feita (0.3.42),"LotTypeRefusals, HousePlans.plansForNext, RoadGrowthPlanning.extendTheRoad",,0,,0,
+61,"A colônia só é dada como abandonada sem vila à vista do centro nem dentro da caixa, e com…",Regras ativas,10-12,✅ feita (0.3.43),"ColonyAbandonment.sees, VillageAdoption.peopleStillHome",,0,,0,
+62,A vila trabalha com o jogador dentro da caixa ou a até 48 blocos dela (VillageFocus.PERIM…,Regras ativas,10-13,✅ feita (0.3.45),"VillageFocus, RoadsideSites.siteAt, SiteOpening.pavePathTo",ADR-003,1,fabric.integration.StripLot,0,
+63,Socorro contra parada com prazo único:,Regras ativas,10-13,✅ feita (0.3.47),WorkRescue.LIMIT,,0,,0,
+64,As ruas da vila são medidas como rede de caminhos conectados a partir do centro (de bloco…,Regras ativas,10-13,✅ feita (0.3.46),RoadNetwork,,1,fabric.integration.StripLot,0,
+65,Bancadas exclusivas do mod,Regras ativas,10-13,✅ feita (0.3.52),"ModContent, ModBenchBonus, CraftStation.modBench, CraftingSteps, SmelterWork",,0,,0,
+66,Cercado no nível da rua,Regras ativas,10-13,✅ feita (0.3.53),StreetLayer.soilBase,,0,,0,
+67,Plantação por população,Regras ativas,10-13,✅ feita (0.3.54),"ConstructionPriority.FARM_DEFICIT, ColonyFarms.owed",,5,core.construction.model.ConstructionPriority fabric.work.ColonyFarms fabric.work.ConstructionOrder fabric.work.ConstructionTurn,4,ConstructionPriorityTest FarmOwnersTest FarmPlanGameTest HouseRotationGameTest
+68,O pastor aproveita o rebanho,Regras ativas,,✅ código; falta jogo,"FlockHarvest, ShepherdFlock.tend, CraftingLookup.smelted",,2,fabric.work.BenchPassives fabric.work.ShepherdFlock,1,FlockHarvestTest
+69,A horta da casa surge sem gastar recurso,Regras ativas,10-14,✅ feita (0.3.57),"BuilderPlacement.placeOne, BlockShaping.isShapedFromTheGround/groundFor",,1,fabric.work.LargeFarmSeeds,1,GardenPiecesGameTest
+70,Forma do caminho:,Regras ativas,10-22,↪️ substituída pela 123 (10-27) nos caminhos da rede; o cor…,"Corridor, WorkPath, StripLot, BuilderPaving.isGap, LotTerraform.cutAbove, CorridorCut",,3,fabric.event.ColonyCycleRunner fabric.integration.LotTerraform fabric.work.CorridorCut,1,CorridorCutGameTest
+71,O mineiro não constrói para fora da montanha:,Regras ativas,10-22,✅ feita (0.3.88; água 0.3.89),"MinerTerrain, DetourMoves.Costs.MINER, MineAccess, MinerCaution",ADR-025,2,fabric.work.MineStepDown fabric.work.MinerCaution,2,DetourCostsTest MinerCautionGameTest
+72,Destino e contagem do rebanho:,Regras ativas,,Candidata 0.4.127,"ShepherdPens, PenRegroup, MediumPenType",,5,fabric.work.HerdCandidates fabric.work.PenClassification fabric.work.PenRegroup fabric.work.ShepherdHerding,2,PenModelGameTest ShepherdRoundGameTest
+73,Caminho de areia:,Regras ativas,10-22,✅ feita (0.3.89),"SandPathBlock, ModContent.SAND_PATH, VillageRoad.pavingOn(world, at, …), VillageRoad.isPathBlock",,0,,0,
+74,A cama mais perto do trabalho:,Regras ativas,10-22,✅ feita (0.3.92; transação 0.3.93),"BedPlan, BedChoice, Walks, ChestScanner.freeChestBeside, ActionJournal",,7,core.coordination.BedPlan fabric.integration.ChestScanner fabric.work.BedChoice fabric.work.BuilderHome,3,BedChoiceGameTest BedPlanTest WalksTest
+75,Movimentação natural:,Regras ativas,,✅ no código (registrada 10-22),ClimbPolicy,,0,,0,
+76,O encalhado nunca desiste:,Regras ativas,,✅ no código (registrada 10-22),"ClimbOut, StrandedEscape, EscapeBackfill",,0,,0,
+77,Cama como último recurso:,Regras ativas,,✅ no código (registrada 10-22),"BedTeleport, NightHome",ADR-036,0,,0,
+78,Caminhada longa por etapas:,Regras ativas,,✅ no código (registrada 10-22),WalkLegs,,0,,0,
+79,A pedra é emprestada:,Regras ativas,,✅ no código (registrada 10-22),MineLease,,0,,0,
+80,Só vira alvo o bloco com posição de trabalho válida e alcançável,Regras ativas,,✅ no código (registrada 10-22),MiningTarget,,0,,0,
+81,Ramal com dono:,Regras ativas,,✅ no código (registrada 10-22),"MineArm, MineBranch",,0,,0,
+82,O mineiro memoriza a entrada da mina,Regras ativas,,✅ no código (registrada 10-22),"MineEntrance, MineApproachPath",,0,,0,
+83,Espera a areia assentar,Regras ativas,09-19,✅ no código (registrada 10-22),MineSettling,,0,,0,
+84,Tapa e escora com o bloco do bioma,Regras ativas,10-20,✅ no código (registrada 10-22),MineFill,,0,,0,
+85,O ferro descansa onde a mina não o tem:,Regras ativas,10-21,✅ no código (registrada 10-22),IronRest,,0,,0,
+86,A peça que o construtor não alcança surge no lugar,Regras ativas,10-20,✅ no código (registrada 10-22),UnreachablePieces,,1,fabric.work.UnreachablePieces,0,
+87,Peça equivalente:,Regras ativas,,✅ no código (registrada 10-22),EquivalentPieces,,0,,0,
+88,"Terracota, feno, argila, gelo e neve aparecem quando a obra pede",Regras ativas,10-21,✅ no código (registrada 10-22),AppearingPieces,,1,fabric.work.AppearingPieces,0,
+89,Degrau na frente da porta,Regras ativas,09-30,✅ no código (registrada 10-22),DoorStep,,0,,0,
+90,Terraplanagem do lote:,Regras ativas,,✅ contratos locais; MAE sem ativação automática,"LotTerraform, TerrainPlanner, MaeWorldWriter",ADR-045,0,,0,
+91,Casa fundadora:,Regras ativas,,✅ no código (registrada 10-22),"FoundationLotSearch, LotGrowth",,0,,0,
+92,Deserto:,Regras ativas,,✅ no código (registrada 10-22),"DesertSand, DesertGround",,0,,0,
+93,Obra abandonada tem retomada limitada,Regras ativas,,✅ no código (registrada 10-22),BuildingRepairPlanner,,0,,0,
+94,Faixa de construção:,Regras ativas,10-11,✅ no código (registrada 10-22),ConstructionZone,,0,,1,VillagerRulesGameTest
+95,Todo ofício trabalha independente do pedido,Regras ativas,09-26,✅ no código (registrada 10-22),StandingWork,,0,,0,
+96,Todo trabalhador de ofício tem um baú nascido para ele,Regras ativas,09-26,✅ no código (registrada 10-22),ChestSpawner,,0,,0,
+97,Baú cheio chama os outros ofícios,Regras ativas,,✅ no código (registrada 10-22),"ChestRelief, ProfessionChestOverflow",ADR-036,0,,0,
+98,O que a vila provou não ter no alcance não é mais buscado,Regras ativas,,✅ no código (registrada 10-22),"KnownAbsent, EmptySweeps",,0,,0,
+99,O alcance da coleta cresce com a vila,Regras ativas,,✅ no código (registrada 10-22),GatheringReach,,0,,0,
+100,Autossuficiência:,Regras ativas,,✅ no código (registrada 10-22),"Crusher, WindowEquivalent, FarmerCompost, FurnaceFeed, SmelterGathers, SandNearWater, ClayPatch",,0,,0,
+101,Receita de tingir peça pronta é ignorada,Regras ativas,09-26,✅ no código (registrada 10-22),RecolorRecipes,,0,,0,
+102,"Toda vila nasce com 2 ovelhas, 2 galinhas, 2 vacas e 2 porcos",Regras ativas,10-20,✅ no código (registrada 10-22),VillageFarmAnimals,,0,,0,
+103,Grama ao pé do poste da ovelha,Regras ativas,,✅ no código (registrada 10-22),"PostGrass, PenGolems",,0,,0,
+104,O que o jogador tirou não volta:,Regras ativas,10-11,✅ no código (registrada 10-22),PlayerClearedPlants,,1,fabric.integration.PlayerGround,0,
+105,Duas colônias da mesma vila viram uma,Regras ativas,,✅ no código (registrada 10-22),"ColonyMergeTrigger, ColonyIdentity",ADR-007,0,,0,
+106,A vila é uma caixa,Regras ativas,,✅ no código (registrada 10-22),"VillageBounds, VillageMeasure",ADR-003,0,,0,
+107,Marcas no mundo:,Regras ativas,,✅ no código (registrada 10-22),"SiteMarker, VillageMarker, ChestMarker, WorkerNameplateMixin",,0,,0,
+108,A Tocha das Almas cancela a obra:,Regras ativas,,✅ no código (registrada 10-22),ConstructionCancellation,,3,fabric.command.MaeCommand fabric.integration.LotGround fabric.integration.MaeBuildQueue,2,LotLightDecorGameTest MaeSitesGameTest
+109,A casa fundadora BigHouseMOD:,Regras ativas,,✅ no código (registrada 10-22),"BigHouseFoundation, VillageFoundation",,0,,0,
+110,Nada que a colônia corta some,Regras ativas,10-22,✅ feita (0.3.93),"Cuttings, LotTerraform.level(…, taken), CorridorCut",,2,fabric.integration.Cuttings fabric.integration.LotTerraform,2,CuttingsGameTest LotTerraformGameTest
+111,Suprimento excepcional só pela lista declarada,Regras ativas,10-22,✅ feita (0.3.93),"SupplyException, Supplies, supply_report.py",,5,core.coordination.SupplyException fabric.integration.LotTerraform fabric.integration.SiteSmoothing fabric.integration.SiteSurroundings,2,SupplyExceptionTest VillageFarmAnimalsGameTest
+112,Vocabulário único de bloqueio,Regras ativas,10-22,✅ feita (0.3.93),"BlockCode, ActionJournal, action_report.py",,2,core.coordination.BlockCode fabric.work.ActionJournal,1,BlockCodeTest
+113,A obra parada só em peças de lado não prende a vila,Regras ativas,10-22,✅ feita (0.3.94),"PieceRescue, StuckPieces, UnreachablePieces.surge",,3,core.construction.model.PieceRescue fabric.work.StuckPieces fabric.work.UnreachablePieces,3,BuildProgressGameTest PieceRescueTest StuckPiecesGameTest
+114,"Ninguém é posto onde o corpo não cabe, e ninguém fica preso para sempre",Regras ativas,10-27,✅ feita (0.3.95),"SafeLanding, BedTeleport.toSafety, PenLift",,4,fabric.work.BedTeleport fabric.work.ClimbPolicy fabric.work.PenLift fabric.work.SafeLanding,2,BedTeleportGameTest PenLiftGameTest
+115,O armazém do mod sobe do chão e é feito do material do bioma,Regras ativas,10-27,✅ feita (0.3.95),"StructureBlueprintReader, ColonyModels.tradeHousesFor, scripts/storage_variants.py",,2,fabric.integration.ColonyModels fabric.integration.StructureBlueprintReader,4,ColonyModelsGameTest ConstructionOrderTest StreetLevelGameTest test_storage_variants
+116,"A argila aparece na terceira busca vazia, em todo bioma",Regras ativas,10-27,✅ feita (0.3.95),LocateFallback.attemptsFor,,1,fabric.work.LocateFallback,1,LocateFallbackGameTest
+117,O pastor recebe ração quando o fazendeiro não produziu,Regras ativas,10-27,✅ feita (0.3.95),ShepherdFlock.ANIMAL_FEED,,1,fabric.work.ShepherdFlock,1,ShepherdWoolDeficitGameTest
+118,No deserto o bosque do lenhador é o dobro e se espalha pelas bordas,Regras ativas,10-27,✅ feita (0.3.95),"VillageGrove.DESERT_FACTOR, VillageGrove.isDesert",,1,fabric.work.VillageGrove,0,
+119,"A mina desce em caracol, abre salão e desce de novo pelos quatro cantos, e o caminho que…",Regras ativas,10-27,✅ feita (0.3.96),"MineShaft, MineShaft.waypoints, MineEntrance.route, MineShaftLayoutTest",ADR-039 ADR-042,9,core.construction.model.MineShaft data.save.MineSave fabric.work.MineEntrance fabric.work.MineRestart,7,BlueprintDoorSideTest MineEntranceGameTest MineSecondLevelTest MineShaftLayoutTest
+120,A tarefa do lenhador fecha concluída quando o alcance esvazia,Regras ativas,10-27,✅ feita (0.3.96),TreeChoice.closeEmptied,,1,fabric.work.TreeFelling,1,TreeFellingGameTest
+121,"A roça conhecida responde primeiro, sempre",Regras ativas,10-27,✅ feita (0.3.96),"CropPatch.survey, KnownFarmland.register, FarmerTill",,2,fabric.integration.CropPatch fabric.integration.KnownFarmland,1,CropRegistryGameTest
+122,O curral é do pastor,Regras ativas,10-27,✅ feita (0.3.96),"PenFloors, LandPathNodeMakerMixin, PenLift.leaveBedInPen, PenEscape",,6,fabric.integration.PenFloors fabric.mixin.LandPathNodeMakerMixin fabric.work.PenEscape fabric.work.PenLift,1,PenFloorsGameTest
+123,A rede de caminhos da vila:,Regras ativas,10-27,✅ feita (0.3.96; atalho ao chafariz quando a rede passa de…,"VillagePathPlanner, WorldPathTerrain, PathLinks, PathPaving, NetworkDetour, GeneratedVillages.housesAt",,6,core.construction.model.PathStep core.construction.model.PathTerrain core.construction.model.VillagePathPlanner fabric.event.ColonyCycleRunner,2,PathNetworkGameTest VillagePathPlannerTest
+124,Construção nova nasce a no mínimo 3 blocos de qualquer construção,Regras ativas,10-27,✅ feita (0.3.96),"LotSpacing, LotLevel.flatGroundAt",,2,fabric.integration.LotRefusals fabric.integration.LotSpacing,1,PathNetworkGameTest
+125,Quem assenta o caminho,Regras ativas,10-27,✅ feita (0.3.96),PathPaving,,0,,0,
+126,Peça colorida sai branca,Regras ativas,10-27,✅ feita (0.3.96),"WhitePieces, StructureBlueprintReader",,0,,0,
+127,"Ajudas de quem está sem tarefa do ofício, cada uma com um ofício fixo",Regras ativas,10-27,✅ feita (0.3.97),"IdleHelps, KnownFarmland, ColonyTorchBlock, ColonyTorches, HostileSpawnMixin, SnowShovel",,9,core.construction.model.LampPostPlan fabric.content.ColonyTorchBlock fabric.content.ColonyWallTorchBlock fabric.content.ModContent,1,ColonyTorchesGameTest
+128,Nenhuma profissão espera mais de 5 minutos por nada,Regras ativas,,✅ código; falta jogo,"TaskProgressWatch, DemandRetries",,3,fabric.work.BenchPanel fabric.work.GroundSmoothing fabric.work.IdleWatch,1,IdleWatchGameTest
+129,O nome sobre a cabeça tem a cor do estado,Regras ativas,10-27,✅ feita,"WorkTime.Badge, ProfessionOverlayRenderer",,1,fabric.work.BenchPanel,0,
+130,"Cinco animais no mesmo poste pedem curral, com prioridade",Regras ativas,10-27,✅ feita,"PenPlans.crowdedPost, UrgentPlans",,3,fabric.work.ConstructionResume fabric.work.PenPlans fabric.work.UrgentPlans,1,CrowdedPostGameTest
+131,O chão em volta da obra nova fica na altura da rua,Regras ativas,10-27,✅ feita,SiteSurroundings,,4,fabric.integration.LotTerraform fabric.integration.MaeSites fabric.integration.SiteSurroundings fabric.work.SiteOpening,1,DuneCutGameTest
+132,As bancadas do mod têm painel e passivas,Regras ativas,,✅ código; falta jogo,"BenchPanel, BenchPassives, BenchUpkeep, BenchYield, CraftedEnchant",,10,fabric.integration.BenchPresence fabric.integration.ColonyTorches fabric.integration.CraftedEnchant fabric.mixin.ItemStackCraftMixin,1,BenchPassivesGameTest
+133,Estoque cheio vira obra e produto,Regras ativas,,✅ código; falta jogo,"ProfessionChestOverflow.measureFullness, ProfessionDemand.setSpare, ValueGoods",,1,fabric.work.ValueGoods,0,
+134,O adulto que sobra vai ao ofício que a vila espera,Regras ativas,10-28,❌ retirada (Regra 298),"ProfessionAssigner.spareHand, ProfessionDemand",,0,,1,ProfessionDemandTest
+135,Tarefa só abre quando pode render,Regras ativas,10-28,✅ feita (0.3.100),"ItemStock.woodHeldInLogs, ReservationGate.WOOL_ON_A_SHEEP, WoolGate",,0,,0,
+136,O fazendeiro alcança como o jogador,Regras ativas,10-28,✅ feita (0.3.100),FarmerWork.seesWithinEyeReach,,0,,0,
+137,A escada da mina recomeça do topo,Regras ativas,10-28,✅ feita (0.3.100),MineRestart,,0,,0,
+138,A rua da colônia é só caminho e é da vila,Regras ativas,10-28,✅ feita,"StreetSurface, StreetGaps.mend, BlockProtection.mayBreak",,1,fabric.integration.StreetSurface,0,
+139,O lote sai do mapa de interesse,Regras ativas,10-28,✅ feita,"LotScore, RoadIndex.findAmongRoads, ColonyState",,0,,1,LotScoreMemoryTest
+140,A rua estica pela ponta mais perto do centro,Regras ativas,10-28,✅ feita,"RoadPaving.layEdges, RoadPaving.isMiddleOf, RoadExtension",,3,fabric.integration.RoadExtension fabric.integration.RoadPaving fabric.work.PathPaving,1,RoadExtensionGameTest
+141,O centro da vila não muda,Regras ativas,10-28,✅ feita,"Colony.measure, ConstructionPlanner.reachOf, StripLot.REACH",,5,core.colony.model.Colony data.save.VillageBoundsSave fabric.integration.StripLot fabric.work.ColonyState,3,ColonyBoundsTest ColonySavedDataTest ConstructionPlannerReachTest
+142,À noite só o preso vai à cama,Regras ativas,10-28,✅ feita,NightHome,,1,fabric.work.NightHome,2,BedTeleportGameTest NightHomeRangeGameTest
+143,O baú público enche inteiro,Regras ativas,10-28,✅ feita,"PublicChests.store, ChestDepositor.deposit",,2,fabric.integration.ChestDepositor fabric.integration.PublicChests,0,
+144,Alvo de coleta inalcançável sai da memória,Regras ativas,10-28,✅ feita,SurfaceHits.unreachable,,2,fabric.work.SurfaceGatheringWork fabric.work.SurfaceHits,1,SurfaceHitsTest
+145,As camas da vila são as da caixa,Regras ativas,10-28,✅ feita,"BoxBeds, Colony.countBeds",,2,core.colony.model.Colony fabric.work.BoxBeds,2,ColonyBoundsTest VillageDiaryGameTest
+146,Fundidor e pedreiro produzem mais,Regras ativas,,✅ código; falta jogo,ValueGoods,,1,fabric.work.ValueGoods,1,IdleFixesGameTest
+147,O diário da vila bate com o jogo,Regras ativas,10-28,✅ feita,VillageDiary,,1,fabric.work.BuilderWork,1,VillageDiaryGameTest
+148,A obra nunca fica largada meio pronta,Regras ativas,10-28,✅ feita,"BuildClosing, WaitingWork",,2,fabric.work.BuildClosing fabric.work.WaitingWork,1,BuildClosingGameTest
+149,Rua sem falha:,Regras ativas,10-28,✅ feita,"StreetGaps, VillageHelpers, SiteSurroundings.level",,2,fabric.integration.SiteSurroundings fabric.work.VillageHelpers,2,HouseSurroundingsGameTest VillageHelpersGameTest
+150,O pastor só tosquia junto da ovelha,Regras ativas,21-11,🧪 candidata,ShepherdWork,,1,fabric.work.ShepherdWork,1,ShepherdGameTest
+151,O aldeão da colônia prefere a rua e evita a água,Regras ativas,10-28,✅ feita,"ColonyPathing, StreetRoute, LandPathNodeMakerMixin, MoveToTargetTaskMixin",,1,fabric.integration.ColonyPathing,2,ColonyMergeTriggerGameTest StreetRouteGameTest
+152,O solo da vila nasce suave na geração,Regras ativas,10-29,✅ feita,"VillageBlend, VillageSurface, VillageGround, ChunkGeneratorMixin",,0,,0,
+153,Mais ajudas de quem está sem tarefa,Regras ativas,10-29,✅ feita,"VillageHelpers.helps, FlockCare, ValueGoods",,0,,0,
+154,"Lenhador, fundidor e fazendeiro: os ajustes do O5–O7",Regras ativas,10-29,✅ feita,"TreeMarks.outOfReachFor, VillageGrove, SurfaceReach, ValueGoods",,2,fabric.integration.ClayNearby fabric.work.VillageGrove,1,VillageGroveGameTest
+155,A boca da mina ganha o portão do autor,Regras ativas,10-29,✅ feita,"MineGate, MineMouth",,0,,0,
+156,O pedreiro alisa o chão da vila,Regras ativas,10-31,🟡 em validação,"GroundSmoothing, VillageSurface, VillageHelpers.masonHelps, GroundSmoothing.aroundTheOpenBuild",,2,fabric.work.GradeWork fabric.work.GroundSmoothing,0,
+157,O mineiro não quebra o que segura algo solto,Regras ativas,10-29,✅ feita,"MineSettling.looseAbove, MinerHands",,0,,0,
+158,Sem cama no andar de baixo da casa de escada de mão,Regras ativas,10-29,✅ feita,"BedPlan.leave, BedChoice, GeneratedVillages.ladderLowerFloorsAt",,0,,0,
+159,O aldeão da colônia pula 2 blocos e por cima da cerca,Regras ativas,10-29,✅ feita,"ColonyPathing.stepFor, ColonyPathing.prepare, LandPathNodeMakerMixin",,0,,2,LumberjackGameTest PenEscapeGameTest
+160,"O construtor trabalha do chão, e quem fica num telhado desce.",Regras ativas,11-24,✅ feita,"BuilderApproach, RoofDescent, StrandedEscape, ColonyPathing",,2,fabric.integration.ColonyPathing fabric.work.RoofDescent,1,StreetRouteGameTest
+161,Comer enche a vida,Regras ativas,10-29,✅ feita,"VillagerMeals, VillagerEntityMixin",,0,,1,VillagerRulesGameTest
+162,O miolo do cercado fica livre,Regras ativas,10-29,"🟡 feita, sem teste próprio","GroundSmoothing.footprintsOf, GroundSmoothing.clearPens",,0,,0,
+163,Roça por fazendeiro e pela maior das contas,Regras ativas,10-30,✅ feita,"ColonyFarms, ConstructionPriority",,3,core.construction.model.ConstructionPriority fabric.work.ColonyFarms fabric.work.ConstructionOrder,2,ConstructionPriorityTest FarmOwnersTest
+164,Casa de reserva respeita teto de camas,Regras ativas,10-30,✅ feita,ConstructionPriority.fallsBackToAHouse,,2,core.construction.model.ConstructionPriority fabric.work.HousePlans,2,ConstructionPriorityTest LotTypeRefusalsGameTest
+165,Armazém pequeno antes do grande,Regras ativas,10-30,✅ feita,"StoragePlans, ConstructionPriority",,2,fabric.integration.ColonyModels fabric.work.StoragePlans,2,StoragePriorityGameTest test_gen_storage_small
+166,Transição em volta do lote:,Regras ativas,10-31,✅ código; falta jogo,"LotTerraform, LotTerraformGameTest",,0,,0,
+167,Cuidado físico do rebanho:,Regras ativas,,✅ código; falta jogo,"ShepherdFlock, FlockCare, FlockHarvest, BenchPassives",,4,fabric.work.FlockCare fabric.work.FlockHarvest fabric.work.PenFlock fabric.work.PenLog,1,ShepherdHerdingGameTest
+168,Currais da colônia:,Regras ativas,,Candidata 0.4.127,"PenPlans, MediumPenType, StructureFronts, colony/medium_animal_pen_*.nbt",,5,core.construction.model.Blueprint core.construction.model.BlueprintKind fabric.work.BuriedPieces fabric.work.PenPlans,1,PenModelGameTest
+169,Passagem livre:,Regras ativas,10-31,✅ código; falta jogo,LeafPaths,,0,,0,
+170,Lote sem árvores:,Regras ativas,10-31,✅ código; falta jogo,"LotGrowth, SitePreparation",,0,,0,
+171,Pulo do aldeão,Regras ativas,11-04,✅ feita (0.4.19),VillagerMoves,,1,fabric.work.VillagerMoves,2,PenEscapeGameTest VillagerRulesGameTest
+172,Água aberta,Regras ativas,11-04,✅ feita (0.4.19),VillagerMoves,,0,,1,VillagerRulesGameTest
+173,Zona da obra limpa,Regras ativas,11-04,✅ feita (0.4.19),TreeClearing,,0,,1,TreeClearingGameTest
+174,Ponte,Regras ativas,11-04,❌ revogada pela Regra 264 (0.4.70),"BridgeDeck, DryLand, WorldPathTerrain",,0,,0,
+175,Casa do mineiro:,Regras ativas,11-04,✅ feita (0.4.20),"MineHomePlans, MineHomeSiteSearch, PathLinks",,3,fabric.integration.MineHomeSiteSearch fabric.work.MineHomePlans fabric.work.MinerHomeFoundation,0,
+176,Sinalizador dos caminhos,Regras ativas,11-04,✅ feita (0.4.20),"RoadMapSync, RoadMapRenderer",,0,,1,RoadMapSyncGameTest
+177,Grafo como mapa de trilhos,Regras ativas,11-05,✅ feita (0.4.22),"RoadLines, RoadMask, RoadThinning, RoadChains, RoadRouting, RoadGraphRefresh",ADR-007 ADR-043,9,core.construction.model.RoadChains core.construction.model.RoadLines core.construction.model.RoadMask core.construction.model.RoadRouting,2,EntrancesAtTheDoorGameTest RoadLinesTest
+178,Acesso livre,Regras ativas,11-05,✅ feita (0.4.23),"RoadLines, RoadGraphRefresh, TreeClearing, WorldPathTerrain.canCut, BuildingGaps",,7,core.construction.model.PathTerrain core.construction.model.RoadLinks core.construction.model.RoadRouting fabric.integration.TreeClearing,4,BuildingGapsGameTest EntrancesAtTheDoorGameTest RoadLinesTest TreeClearingGameTest
+179,Zona da obra limpa até o céu,Regras ativas,11-05,✅ feita (0.4.23),"TreeClearing.clearZone, SitePreparation",,1,fabric.integration.TreeClearing,0,
+180,Caminho coberto não é caminho,Regras ativas,11-05,✅ feita (0.4.24),RoadGraphRefresh,,2,fabric.work.PathTrim fabric.work.RoadGraphRefresh,1,RoadRulesGameTest
+181,Pulo confere o teto,Regras ativas,11-05,✅ feita (0.4.25),LandPathNodeMakerMixin,,1,fabric.mixin.LandPathNodeMakerMixin,1,VillagerRulesGameTest
+182,A mina cresce por dentro,Regras ativas,11-05,✅ feita (0.4.25),"MineBranches, MineEdge",,5,fabric.work.MineBranchStairs fabric.work.MineBranches fabric.work.MineEdge fabric.work.MineEntrance,1,WaterMineAccessGameTest
+183,Anel de caminho,Regras ativas,11-05,✅ feita (0.4.25),RoadShape,,1,fabric.work.RoadShape,1,RoadRulesGameTest
+184,Quina é entrada,Regras ativas,11-05,✅ feita (0.4.25) Emendada pela Regra 360: a entrada da plan…,RoadShape,,0,,0,
+185,A ponta cresce,Regras ativas,11-05,✅ feita (0.4.25),RoadShape,,1,fabric.work.RoadShape,1,RoadRulesGameTest
+186,Rua de um bloco,Regras ativas / Regras emendadas,11-05,✅ feita (0.4.25),"RoadLines, PathTrim",,2,core.construction.model.RoadLines fabric.work.PathTrim,4,EntrancesAtTheDoorGameTest RetiredSpursTest RoadLinesTest RoadRulesGameTest
+187,Revogada,Regras ativas,11-05,✅ feita (0.4.26),"MaeHandover, MaeSiteRecord, MaeSites, MaeStructureSite",ADR-047,1,fabric.integration.MaeSiteRecord,0,
+188,Pedido só do que falta,Regras ativas,11-05,✅ feita (0.4.27),CraftsmanRequest,,1,fabric.work.CraftsmanRequest,0,
+189,Madeira,Regras ativas,11-05,✅ feita (0.4.27),"TreeChoice, HiringQuota",,3,core.worker.service.HiringQuota core.worker.service.ProfessionAssigner fabric.work.WantedTree,1,ProfessionDemandTest
+190,Cru na reserva,Regras ativas,11-05,✅ feita (0.4.27),SmelterGathers,,1,fabric.work.SmelterGathers,0,
+191,Pedido sem resultado espera,Regras ativas,11-05,✅ feita (0.4.28),"TaskLoopGuard, TaskOutcome",,4,core.coordination.TaskLoopGuard core.coordination.WorkAssignment fabric.work.SmelterFallback fabric.work.TaskOutcome,1,TaskLoopGuardTest
+192,Tora é do carpinteiro,Regras ativas,11-05,✅ feita (0.4.28),CraftingWork,,1,fabric.work.CraftingWork,0,
+193,Mineiro alarga o nível,Regras ativas,11-05,✅ feita (0.4.28),MineSideWork,,3,fabric.work.MineDigging fabric.work.MineSideWork fabric.work.MineTrouble,1,MinerGameTest
+194,Coleta no expediente,Regras ativas,11-05,✅ feita (0.4.28),"ShepherdFlock, GroundPickup",,2,fabric.work.GroundPickup fabric.work.ShepherdFlock,0,
+195,Reunião do fim do dia,Regras ativas,11-05,✅ feita (0.4.28),"WorkClock, EveningGathering",,2,core.coordination.WorkClock fabric.work.EveningGathering,2,ShepherdGameTest WorkClockTest
+196,Curral antes do poste,Regras ativas,,,,,4,fabric.integration.FoundationAnimals fabric.work.ShepherdHerding fabric.work.ShepherdLead fabric.work.ShepherdPens,2,PenAccessGameTest ShepherdGameTest
+197,Folha no caminho se corta,Regras ativas,11-05,,,,1,fabric.work.LeafPassage,1,LeafPassageGameTest
+198,Lenhador no interior da vila,Regras ativas,11-05,,,,1,fabric.work.WantedTree,1,TreeNearestGameTest
+199,Sem muda perto de estrutura,Regras ativas,11-05,,,,1,fabric.integration.TreeReplanting,1,TreeReplantingGameTest
+200,A obra pedida limpa o próprio lote,Regras ativas,11-05,,,,2,fabric.integration.MaeClearing fabric.integration.MaeSites,1,MaeSitesGameTest
+201,Revogada,Regras ativas,11-05,❌ revogada (ADR-047),—,ADR-047,0,,0,
+202,Revogada,Regras ativas,11-05,❌ revogada (ADR-047),—,ADR-047,0,,1,test_rule_coverage
+203,Revogada,Regras ativas,11-05,❌ revogada (ADR-047),—,ADR-047,0,,0,
+204,Revogada,Regras ativas,11-05,❌ revogada (ADR-047),—,ADR-047,0,,0,
+205,Revogada,Regras ativas,11-05,❌ revogada (ADR-047),—,ADR-047,0,,0,
+206,As pontas do grafo são os lados da vila,Regras ativas,11-05,,,,2,core.construction.model.RoadTips fabric.overlay.RoadMapSync,3,RoadLinesTest RoadMapSyncGameTest RoadRulesGameTest
+207,Toda porta térrea é entrada,Regras ativas,11-05,,,,2,fabric.work.DoorFronts fabric.work.StructureFronts,1,DoorFrontsGameTest
+208,Plantação sem anel,Regras ativas,11-06,,,,3,core.construction.model.FarmRingPaths core.construction.model.RoadLines fabric.work.RoadShape,2,RoadLinesTest RoadRulesGameTest
+209,Porta de quintal fechado,Regras ativas,11-06,,,,1,fabric.work.DoorFronts,1,DoorFrontsGameTest
+210,Toda estrutura onde se entra tem entrada,Regras ativas,11-06,,,,5,fabric.integration.MineGate fabric.work.EntranceSides fabric.work.MineGates fabric.work.StructureFronts,1,StructureEntrancesGameTest
+211,Casa do mineiro na boca em uso,Regras ativas,11-06,,,,1,fabric.work.MineHomePlans,1,StructureEntrancesGameTest
+212,"Sem tocha sozinha, vela não trava obra",Regras ativas,11-06,,,,4,fabric.content.ColonyTorchBlock fabric.integration.LotGround fabric.integration.MineLighting fabric.work.SiteOpening,2,ArchitectureRulesTest LotLightDecorGameTest
+213,A obra MAE é a próxima do construtor,Regras ativas,11-06,,,ADR-047,9,data.save.MaeWorkStore fabric.command.MaeCommand fabric.integration.MaeBuildQueue fabric.integration.MaeRescue,2,MaePatienceGameTest MaeSitesGameTest
+214,"Todo caminho é do grafo, em toda vila",Regras ativas,11-06,,,ADR-048,8,core.construction.model.PlannedPaths core.construction.model.RoadLinesGraph fabric.integration.PathProposals fabric.integration.RoadPaving,5,GraphOnlyPathsGameTest PlannedPathsTest RoadExtensionGameTest RoadLinesTest
+215,O pedreiro ocioso ajuda no caminho e no chão,Regras ativas,11-06,,,,0,,1,GraphOnlyPathsGameTest
+216,A rede é o grafo,Regras ativas,11-06,,,ADR-048,4,fabric.integration.RoadNetwork fabric.integration.SweepState fabric.work.IdleRoutine fabric.work.RoadGraphRefresh,1,GraphOnlyPathsGameTest
+217,A ceia alimenta com o trigo de qualquer baú,Regras ativas,11-06,,,,2,fabric.work.FarmerBakery fabric.work.VillageMeals,1,VillageMealsGameTest
+218,A vila continua construindo,Regras ativas,11-06,,,,3,core.construction.model.ConstructionPriority core.coordination.IdleReason fabric.work.ConstructionOrder,2,ConstructionOrderTest VillageKeepsBuildingGameTest
+219,Rotina à vista de quem está sem tarefa,Regras ativas,11-06,,,,1,fabric.work.IdleRoutine,1,IdleRoutineGameTest
+220,Quem não tem ofício trabalha na vila,Regras ativas,11-06,,,,0,,1,GraphOnlyPathsGameTest
+221,A vila gasta o que produz,Regras ativas,11-06,,,,4,fabric.integration.ToolWear fabric.work.BuildingUpkeep fabric.work.VillageHelpers fabric.work.VillageMeals,2,VillageConsumesGameTest VillageMealsGameTest
+222,O socorro do MAE,Regras ativas,11-06,,,ADR-049,2,fabric.integration.MaeRescue fabric.work.LotSeeking,2,MaePatienceGameTest MaeRescueGameTest
+223,Branco só onde se entra,Regras ativas,11-07,,,,11,core.construction.model.LampPostPlan core.construction.model.RetiredSpurs core.construction.model.RoadGraph core.construction.model.RoadLines,5,DoorFrontsGameTest EntrancesAtTheDoorGameTest LampPostPlanTest RetiredSpursTest
+224,Todo caminho conta e liga em reta,Regras ativas,11-10,,,ADR-050,5,core.construction.model.MineHomeWay core.construction.model.RoadCells core.construction.model.RoadLines core.construction.model.RoadLinks,3,GraphStabilityGameTest GraphStabilityTest RoadLinesTest
+225,O trecho que ficou trava,Regras ativas,11-10,,,ADR-050,8,core.construction.model.RoadLines core.construction.model.RoadSettling data.save.RoadGraphSave data.save.RoadGraphStore,3,GraphStabilityGameTest GraphStabilityTest RoadGraphStoreTest
+226,"Socorro da vila inteira, em bairro",Regras ativas,11-10,,,ADR-051,3,fabric.integration.MaeRescue fabric.integration.MaeSites fabric.work.LotSeeking,3,LotTypeRefusalsGameTest MaeFinishGameTest MaePatienceGameTest
+227,Água interna sob a obra pedida,Regras ativas,11-10,,,ADR-051,2,fabric.integration.MaeSites fabric.integration.MaeWater,1,MaeFinishGameTest
+228,Ruína de save antigo sai,Regras ativas,11-10,,,ADR-051,3,data.save.MaeWorkStore fabric.integration.MaeRuins fabric.integration.MaeSites,1,MaeFinishGameTest
+229,As pontas levam a vila para fora,Regras ativas,11-10,,,ADR-052,4,core.construction.model.RoadSides core.construction.model.RoadTips fabric.work.RoadGraphRefresh fabric.work.RoadShape,2,RoadLinesTest RoadRulesGameTest
+230,A zona alcança a ponta,Regras ativas,11-10,,,ADR-052,1,fabric.work.RoadShape,1,RoadRulesGameTest
+231,Caminho sob laje e ponta na extremidade,Regras ativas,11-10,,,,3,core.construction.model.RoadTips fabric.integration.WorldPathTerrain fabric.work.RoadGraphRefresh,2,RoadRulesGameTest RoadTipsTest
+232,A obra manda no artesão,Regras ativas,11-10,,,,3,fabric.work.CraftingWork fabric.work.ItemStock fabric.work.TreeChoice,1,ProfessionBalanceGameTest
+233,A vaga segue a falta,Regras ativas,11-10,,,,3,core.coordination.ColonyCycle core.worker.service.ProfessionAssigner core.worker.service.ProfessionDemand,2,ColonyCycleTest ProfessionDemandTest
+234,O trecho travado sai verde,Regras ativas,11-11,,,,1,fabric.overlay.RoadMapSync,1,RoadMapSyncGameTest
+235,Pastor pelo rebanho,Regras ativas,11-11,,,,3,core.worker.service.ProfessionDemand fabric.work.ShepherdFlock fabric.work.VillageAnimals,1,ProfessionDemandTest
+236,Pedreira de superfície no deserto,Regras ativas,11-11,,,,2,fabric.work.DesertQuarry fabric.work.MineDigging,1,DesertQuarryGameTest
+237,Composteira pela roça,Regras ativas,11-11,,,,2,fabric.integration.CropPatch fabric.work.FarmerCompost,1,FarmerCompostGameTest
+238,Rebanho cresce com comida sobrando,Regras ativas,,,,,4,fabric.work.FlockHarvest fabric.work.PenFlock fabric.work.PenLog fabric.work.ShepherdFlock,2,FlockHarvestTest FlockSurplusGameTest
+239,Todo animal que procria com comida,Regras ativas,11-11,,,,3,fabric.integration.VillageFarmAnimals fabric.work.ShepherdFlock fabric.work.VillageAnimals,1,FlockSurplusGameTest
+240,Lã guardada vira peça de lã,Regras ativas,11-11,,,,2,fabric.work.ShepherdWoolGoods fabric.work.ValueGoods,1,ShepherdWoolGoodsGameTest
+241,Plantação grande do deserto,Regras ativas,11-11,,,,5,core.construction.model.BlueprintKind fabric.work.FarmRound fabric.work.FarmerWork fabric.work.LargeFarmPlans,2,BuilderGameTest LargeFarmGameTest
+242,Quem arruma o chão,Regras ativas / Regras emendadas,11-11,,,,3,fabric.work.BuildingGaps fabric.work.PathTrim fabric.work.RoadGraphRefresh,4,BuildingGapsGameTest GraphOnlyPathsGameTest GroundKeepersTest RoadRulesGameTest
+243,Baú de qualquer lugar,Regras ativas,11-11,,,,2,fabric.integration.ColonyChests fabric.integration.VillageChests,1,VillageChestReachGameTest
+244,Fora da simulação não congela,Regras ativas,11-11,,,,1,fabric.work.WorkStall,1,PinnedOnFlatGameTest
+245,Cama longe vem para perto,Regras ativas,11-11,,,,2,core.coordination.BedPlan fabric.work.BedChoice,1,BedPlanTest
+246,Arrumar o chão é trabalho,Regras ativas,11-11,,,,1,fabric.work.WorkTime,1,WorkTimeTest
+247,Construtor sem obra arruma o chão,Regras ativas,11-11,,,,0,,1,GroundSmoothingGameTest
+248,Um terço da madeira fica em tora,Regras ativas,11-11,,,ADR-062,2,core.coordination.ColonyGoals core.coordination.StockRules,2,ColonyGoalsTest RawWithoutReserveTest
+249,Fundição sem cru chama o pedreiro,Regras ativas,11-11,,,,2,fabric.work.FurnaceFeed fabric.work.SmelterAdvance,1,FurnaceFeedGameTest
+250,A rua nasce no chão novo,Regras ativas,11-11,,,,2,fabric.integration.GenerationHeights fabric.integration.VillageGround,1,VillageGroundGameTest
+251,Flor e muda não seguram a coluna,Regras ativas,12-11,,,,1,fabric.integration.VillageGround,1,VillageGroundGameTest
+252,Acessório é enfeite,Regras ativas,12-11,,,,2,core.construction.model.LampPostPlan fabric.world.GeneratedVillages,2,LampPostPlanTest VillageGroundGameTest
+253,O curral leva terra no solo,Regras ativas,12-11,,,,4,core.construction.model.Blueprint fabric.work.BuriedPieces fabric.work.ConstructionResume fabric.work.UnreachablePieces,2,PenModelGameTest StreetLevelGameTest
+254,Patamar nas dobras da escada da mina,Regras ativas,12-11,,,ADR-053,5,core.construction.model.MineShaft data.save.MineSave fabric.integration.MineLighting fabric.work.MineBranches,4,MineLandingGameTest MineSaveTest MineShaftLayoutTest MineShaftTest
+255,Animal na corda vai para o curral,Regras ativas,12-11,,,,3,fabric.work.HerdCandidates fabric.work.PenRefusal fabric.work.ShepherdHerding,1,ShepherdTetherGameTest
+256,O arco da mina e a árvore com folha,Regras ativas,12-11,,,,3,fabric.integration.MineGate fabric.integration.TreeScanner fabric.work.MineGates,4,LumberjackGameTest MineLandingGameTest MinerGameTest StructureEntrancesGameTest
+257,Areia e argila sem reserva de cru,Regras ativas,12-11,,,ADR-062,1,core.coordination.StockRules,1,RawWithoutReserveTest
+258,O adiantamento lê todas as estruturas da vila,Regras ativas,12-11,,,,1,fabric.work.BiomePieces,1,BiomePiecesGameTest
+259,Um aldeão de cada profissão na vila nova,Regras ativas,12-11,,,,1,fabric.integration.VillageFoundation,1,VillageFoundationGameTest
+260,Casa do mineiro na fundação,Regras ativas,12-11,,,,4,fabric.event.VillageAdoption fabric.event.VillageDetectionHandler fabric.work.MineOpening fabric.work.MinerHomeFoundation,1,MinerHomeFoundationGameTest
+261,Poste de luz nas ruas fixas,Regras ativas,12-11,,,,5,core.construction.model.LampPostPlan fabric.integration.BlueprintPlacement fabric.work.ConstructionPlanner fabric.work.LampPostSites,2,LampPostGameTest LampPostPlanTest
+262,Cada estrutura do mod na versão do bioma,Regras ativas,12-11,,,,9,core.construction.model.BiomeBlockSwap fabric.integration.BiomeBlueprints fabric.integration.BlueprintPlacement fabric.integration.MineGate,2,BiomeBlockSwapTest BiomeBlueprintsGameTest
+263,O fundidor funde onde está,Regras ativas,13-11,,,,1,fabric.work.SmelterWork,2,ClayLoopGameTest SmelterGameTest
+264,O grafo nunca passa sobre a água,Regras ativas,13-11,,,,4,core.construction.model.RoadLines fabric.integration.BigHouseFoundation fabric.integration.WorldPathTerrain fabric.work.PathPaving,2,EntrancesAtTheDoorGameTest RoadLinesTest
+265,O grafo não atravessa estrutura,Regras ativas,13-11,,,,0,,1,GraphStabilityGameTest
+266,Uma casa do mineiro basta,Regras ativas,13-11,,,,1,fabric.work.MineHomePlans,1,StructureEntrancesGameTest
+267,Plantação grande em todo bioma,Regras ativas,13-11,,,,4,fabric.work.FarmRound fabric.work.FarmerWork fabric.work.LargeFarmPlans fabric.work.UrgentPlans,1,LargeFarmGameTest
+268,O bosque acha o chão em qualquer altura,Regras ativas,13-11,,,,1,fabric.work.VillageGrove,1,VillageGroveGameTest
+269,O prazo do pastor pela distância,Regras ativas,13-11,,,,2,fabric.work.HerdDeadline fabric.work.ShepherdHerding,1,ShepherdHerdingGameTest
+270,Sem ofício fora das análises,Regras ativas,13-11,,,ADR-055,2,fabric.work.ColonyState fabric.work.WorkTime,3,WorkTimeSwingGameTest test_action_report test_time_ledger
+271,"A muda do bosque surge se faltar no estoque, também no deserto",Regras ativas,13-11,,,ADR-055,1,fabric.work.VillageGrove,1,VillageGroveGameTest
+272,Corante das flores,Regras ativas,13-11,,,ADR-055,2,fabric.work.ShepherdDyes fabric.work.ValueGoods,1,ShepherdDyesGameTest
+273,Um construtor por vila,Regras ativas,13-11,,,ADR-055,2,core.worker.model.ProfessionPolicySet core.worker.service.HiringQuota,3,ProfessionGrowthTest ProfessionPolicySetTest ProfessionShunTest
+274,A obra conta como trabalho do construtor,Regras ativas,13-11,,,ADR-055,1,fabric.work.BedChoice,1,BedChoiceGameTest
+275,Soleira de casa não é curral,Regras ativas,13-11,,,,1,fabric.work.FencedIn,2,FencedInGameTest PenEscapeOutTest
+276,Alçapão em pé se pula e se evita,Regras ativas,13-11,,,,2,fabric.integration.ColonyPathing fabric.work.FencedIn,1,FencedInGameTest
+277,O lenhador encosta na árvore,Regras ativas,13-11,,,,3,fabric.work.LumberjackWork fabric.work.TreeChoice fabric.work.TrunkStand,2,TreeChoiceSpeciesGameTest TrunkStandGameTest
+278,Água só sem caminho seco,Regras ativas,13-11,,,,3,fabric.integration.ColonyPathing fabric.work.MinerCaution fabric.work.WaterRescue,2,ColonyPathingGameTest MinerCautionGameTest
+279,Solto é quem saiu do lugar,Regras ativas,14-11,,,,1,fabric.work.StrandedWorkers,1,StrandedWorkersTest
+280,Árvore no caminho não trava o calçamento,Regras ativas,14-11,,,,1,fabric.work.PathPaving,2,LeafPathsGameTest PathTreeClearingGameTest
+281,Tronco posto sai no log,Regras ativas,14-11,,,,1,fabric.integration.PlacedLogs,1,LeafPathsGameTest
+282,Só a rede reserva chão contra lote,Regras ativas,14-11,,,,1,fabric.integration.RoadIndex,1,BuildSiteGameTest
+283,O pastor recolhe só dentro da caixa da vila,Regras ativas,14-11,,,,2,fabric.work.HerdCandidates fabric.work.ShepherdHerding,3,PenAccessGameTest ShepherdGameTest ShepherdHerdingGameTest
+284,O animal atravessa o portão amarrado,Regras ativas,14-11,,,,2,fabric.work.PenTether fabric.work.ShepherdPens,1,PenTetherGameTest
+285,Aldeão preso na água sai,Regras ativas,14-11,,,,2,fabric.work.StrandedEscape fabric.work.WaterRescue,1,WaterRescueGameTest
+286,O mineiro novo dorme junto da mina,Regras ativas,14-11,,,,2,fabric.work.BedChoice fabric.work.MinerHomeFoundation,1,BedChoiceGameTest
+287,O fazendeiro entra na plantação de borda de tora,Regras ativas,15-11,,,,2,fabric.integration.ColonyPathing fabric.work.FarmerWork,2,ColonyPathingGameTest IdleFixesGameTest
+288,Nenhuma estrutura da vila nasce sobre água,Regras ativas,15-11,,,,4,core.construction.model.VillageCore fabric.integration.PieceGround fabric.integration.VillageGround fabric.integration.VillageSoil,1,VillageGroundGameTest
+289,A plantação grande trabalha,Regras ativas,15-11,,,ADR-056,4,fabric.work.FarmOwners fabric.work.FarmerChores fabric.work.LargeFarmSeeds fabric.work.OwnFarm,2,FarmerTillLoopGameTest LargeFarmSeedsGameTest
+290,Tronco inteiro e folha no caminho,Regras ativas,15-11,,,ADR-056,3,fabric.integration.ColonyPathing fabric.integration.TreeClearing fabric.work.LeafPassage,2,TreeAndLeafGameTest WaterTerrainControlGameTest
+291,O grafo pisa na tábua de rua e na frente de toda porta,Regras ativas,15-11,,,ADR-056,5,fabric.integration.RoadPaving fabric.integration.VillageRoad fabric.integration.WorldPathTerrain fabric.work.RoadGraphRefresh,1,GraphFloorGameTest
+292,Sem torre de minério e sem ar protegido no alisamento,Regras ativas,15-11,,,ADR-056,3,fabric.integration.SiteSurroundings fabric.integration.VillageGround fabric.work.GroundSmoothing,2,OreTowerGameTest VillageGroundGameTest
+293,O pátio da boca da mina,Regras ativas,15-11,,,ADR-056,5,fabric.integration.MineGate fabric.integration.MineYard fabric.integration.WorldPathTerrain fabric.work.MineFurnishing,1,MineYardGameTest
+294,Os ociosos tiram a sobra da vila,Regras ativas,15-11,,,ADR-056,2,fabric.work.IdleRoutine fabric.work.StrayBlocks,1,StrayBlocksGameTest
+295,A ligação do grafo não some na montanha,Regras ativas,15-11,,,,6,core.construction.model.RoadLines fabric.integration.RoadRegionEvents fabric.integration.VillageRoad fabric.integration.WorldPathTerrain,3,EntrancesAtTheDoorGameTest GraphFloorGameTest RoadLinesTest
+296,As estruturas da vila nascem no solo suavizado,Regras ativas,15-11,,,,4,core.construction.model.VillageBlend fabric.integration.PieceGround fabric.integration.VillageGround fabric.integration.VillagePieces,2,VillageBlendTest VillagePiecesGameTest
+297,O chão em volta da obra nova é suavizado como o da vila,Regras ativas,15-11,,,ADR-063,4,fabric.integration.SiteSmoothing fabric.integration.SiteSurroundings fabric.work.GroundSmoothing fabric.work.SiteOpening,1,SiteSurroundingsGameTest
+298,A vila nova nasce enxuta,Regras ativas,15-11,,,,2,core.worker.service.ProfessionAssigner fabric.integration.VillageFoundation,4,HiringProperties IdleFixesGameTest ProfessionDemandTest VillageFoundationGameTest
+299,Entrega do rebanho,Regras ativas,,🧪 candidata,"ShepherdDelivery, PenGateClearance, PenTetherGameTest",,7,fabric.work.FencedIn fabric.work.FlockHarvest fabric.work.HerdCandidates fabric.work.PenGateClearance,2,FlockHarvestGameTest ShepherdHerdingGameTest
+300,A porta e as partes soltas entram no grafo,Regras ativas,16-11,,,,1,core.construction.model.RoadLines,1,RoadLinesTest
+301,A argila aparece na hora pedida,Regras ativas,16-11,,,,3,fabric.work.ClayOnRequest fabric.work.SmeltDone fabric.work.SmelterWork,2,ClayLoopGameTest ClayOnRequestGameTest
+302,O nó da mina fica sob o arco,Regras ativas,16-11,,,,2,fabric.integration.MineYard fabric.work.MineGates,2,MineNodeGameTest MineYardGameTest
+303,A frente da porta nasce no piso dela,Regras ativas,16-11,,,,3,fabric.integration.DoorFronts fabric.integration.VillageGround fabric.integration.VillagePieces,1,DoorFrontsGameTest
+304,Casa da vila não fica sem solo,Regras ativas,16-11,,,,2,fabric.integration.PieceGround fabric.integration.UnderPieceFill,2,FallingSandGuardGameTest UnderPieceFillGameTest
+305,A entrada da casa e o patamar em volta ficam no piso,Regras ativas,17-11,,,,5,core.construction.model.RoadLines fabric.integration.DoorFronts fabric.integration.VillageGround fabric.integration.VillagePieces,3,DoorFrontsGameTest EntrancesAtTheDoorGameTest VillagePiecesGameTest
+306,Só a aresta inteira de rosa a rosa fica fixa,Regras ativas,17-11,,,,5,core.construction.model.RoadSettling fabric.overlay.RoadMapSync fabric.work.LampPostSites fabric.work.RoadGraphBuilds,4,GraphStabilityGameTest LampPostGameTest RoadMapSyncGameTest RoadSettlingTest
+307,Telhado não é chão do grafo,Regras ativas,17-11,,,,1,fabric.integration.WorldPathTerrain,1,GraphFloorGameTest
+308,"A fundição para na quantidade pedida, e a argila só surge para a obra",Regras ativas,17-11,,,,3,fabric.work.ClayOnRequest fabric.work.SmeltDone fabric.work.SmelterWork,2,ClayLoopGameTest ClayOnRequestGameTest
+309,"O pastor leva o animal até o curral, seja qual for a distância",Regras ativas,17-11,,,,2,fabric.work.HerdPatience fabric.work.ShepherdHerding,1,ShepherdHerdingGameTest
+310,"O fazendeiro põe pó de osso em cada pé, uma volta por vez",Regras ativas,17-11,,,,3,fabric.work.BoneMealRound fabric.work.FarmerCompost fabric.work.FarmerWork,2,BoneMealRoundGameTest FarmerGameTest
+311,O pedreiro mói a areia antes de a obra pedir,Regras ativas,17-11,,,,1,fabric.work.Crusher,1,CrusherGameTest
+312,O mineiro preso sobe rumo à borda da vila,Regras ativas,17-11,,,ADR-036,2,fabric.work.ClimbOut fabric.work.ClimbOutward,1,ClimbOutwardGameTest
+313,"Depois do degrau da porta, a entrada fica no chão",Regras ativas,17-11,,,,2,fabric.integration.DoorFronts fabric.integration.VillagePieces,2,DoorFrontsGameTest VillagePiecesGameTest
+314,A casa do mod nasce com caminho na porta,Regras ativas,17-11,,,,2,fabric.integration.BigHouseFoundation fabric.integration.DoorPaths,1,DoorPathsGameTest
+315,"O fazendeiro semeia a terra comum até o fim, e o alvo recusado fica de lado",Regras ativas,18-11,,,,3,fabric.work.FarmerChores fabric.work.FarmerSetAside fabric.work.FarmerWork,2,FarmerSetAsideTest FarmerTillLoopGameTest
+316,A rua da vila gerada não é sobra,Regras ativas,18-11,,,ADR-043,1,fabric.work.PathTrim,1,RoadRulesGameTest
+317,O log conta as mudanças do grafo no dia,Regras ativas,18-11,,,,1,fabric.work.RoadGraphRefresh,1,RoadGraphChangesTest
+318,"Três modos do grafo, um ligado por vez",Regras ativas,18-11,,,ADR-057,0,,2,RoadGraphModeTest RoadMapRunsTest
+319,Modo regioes: o grafo refeito só onde mudou,Regras ativas,18-11,,,ADR-057,2,core.construction.model.RoadRegions fabric.work.RoadGraphBuilds,2,RoadRegionEventsGameTest RoadRegionsTest
+320,"Modo vizinhanca: o grafo nasce das entradas, liga todas e cresce",Regras ativas / Regras emendadas,18-11,,,ADR-057 ADR-065,4,core.construction.model.NeighborhoodRoutes core.construction.model.StreetRouter fabric.work.RoadGraphBuilds fabric.work.RoadGraphRefresh,1,NeighborhoodRoadsTest
+321,A porta do jogador é entrada do grafo,Regras ativas,18-11,,,,2,fabric.work.PlayerDoors fabric.work.StructureFronts,1,PlayerDoorsGameTest
+322,Só se calça a aresta estável,Regras ativas,18-11,,,,3,core.construction.model.RoadStability fabric.work.RoadGraphBuilds fabric.work.RoadGraphRefresh,2,EntrancesAtTheDoorGameTest RoadStabilityTest
+323,O terreno da vila inteira arrumado pelos aldeões,Regras ativas,18-11,,,ADR-063,5,core.construction.model.GradePlan core.construction.model.TerrainDefects fabric.work.GroundKeeper fabric.work.TerrainQueue,3,GradePlanTest TerrainDefectsTest TerrainQueueGameTest
+324,O lenhador encosta no carvalho de copa baixa,Regras ativas,18-11,,,,3,fabric.work.LumberjackWork fabric.work.TreeChoice fabric.work.TrunkStand,1,TrunkStandGameTest
+325,A plantação grande arada e semeada inteira,Regras ativas,18-11,,,,4,fabric.work.FarmOwners fabric.work.LargeFarmBeds fabric.work.LargeFarmSeeds fabric.work.OwnFarm,1,LargeFarmBedsGameTest
+326,"A árvore sai inteira, com galho e tronco ligados",Regras ativas,19-11,,,,2,fabric.integration.LotGrowth fabric.integration.TreeClearing,1,PathTreeClearingGameTest
+327,O curral é um lugar,Regras ativas,19-11,,,ADR-058,2,fabric.work.FencedIn fabric.work.HerdCandidates,1,ShepherdRoundGameTest
+328,O pastor desiste do desgarrado que não alcança,Regras ativas,19-11,,,ADR-058,3,fabric.work.HerdCandidates fabric.work.HerdPatience fabric.work.ShepherdHerding,1,ShepherdRoundGameTest
+329,A ronda do pastor,Regras ativas,19-11,,,ADR-058,4,fabric.work.PenRegroup fabric.work.ShepherdHerding fabric.work.ShepherdRound fabric.work.ShepherdWork,1,ShepherdRoundGameTest
+330,"O Zelador, dono do chão da vila",Regras ativas,19-11,,,ADR-059,19,core.colony.model.ColonyProfession core.telemetry.model.ActivityKind core.telemetry.model.ActivityProfession core.type.Capability,13,GraphOnlyPathsGameTest GroundKeepersTest GroundSmoothingGameTest HiringLogTest
+331,O caminho atravessa o feno,Regras ativas,19-11,,,ADR-059,3,fabric.integration.PathObstacles fabric.integration.WorldPathTerrain fabric.work.PathPaving,1,GroundKeeperGameTest
+332,O pasto do curral não é roça,Regras ativas,19-11,,,ADR-060,2,fabric.integration.CropPatch fabric.integration.PenFloors,1,FarmRoundGameTest
+333,A ronda da roça,Regras ativas,19-11,,,ADR-060,2,fabric.work.FarmRound fabric.work.FarmerWork,1,FarmRoundGameTest
+334,O chão que o jogador mexeu fica como ele deixou,Regras ativas,20-11,,,,9,data.save.WorkMarksSavedData fabric.event.PlayerWorldChangeHandler fabric.integration.PlayerGround fabric.integration.SiteSmoothing,1,PlayerGroundGameTest
+335,O grafo nunca busca porta do andar de cima,Regras ativas,20-11,,,,4,fabric.integration.DoorFronts fabric.work.DoorFronts fabric.work.GroundFloorDoors fabric.work.PlayerDoors,2,BigHouseEntranceGameTest DoorFrontsGameTest
+336,A descida cavada,Regras ativas,20-11,,,ADR-061,5,fabric.work.MineDigLimit fabric.work.MineStepDown fabric.work.MinerDetours fabric.work.MinerSteps,1,MineStepDownGameTest
+337,Nada solto em cima da peça da vila,Regras ativas,20-11,,,,1,fabric.integration.PieceGround,1,ClearAbovePieceGameTest
+338,A BigHouseMOD nasce na altura das casas,Regras ativas,20-11,,,,3,fabric.integration.BigHouseFoundation fabric.integration.FoundationLotSearch fabric.world.GeneratedVillages,2,BigHouseLevelGameTest FoundationLotSearchTest
+339,O ofício não segura pedido impossível,Regras ativas,20-11,,,,5,fabric.work.CraftBarrier fabric.work.CraftingWork fabric.work.SmelterFallback fabric.work.SmelterWork,4,CraftBarrierTest SmelterReleaseGameTest WaitReasonsTest test_time_ledger
+340,A reserva por classe de bloco,Regras ativas,20-11,,,ADR-062,14,core.coordination.BlockReserve core.coordination.ColonyGoals core.coordination.FurnaceGoals core.coordination.StockCeiling,8,AdvanceStockTest BlockReserveTest ColonyGoalsTest IdleFixesGameTest
+341,O contratado perde o ofício Vanilla na hora,Regras ativas,20-11,,,,3,fabric.event.ColonyCycleRunner fabric.event.VillagerRegistration fabric.integration.VanillaProfessionGuard,1,VanillaTradeAfterHireGameTest
+342,O registro de blocos,Regras ativas,20-11,,,ADR-062,5,fabric.command.BlockCommand fabric.integration.ChestWithdrawer fabric.integration.Supplies fabric.work.BlockLedger,3,BlockLedgerGameTest BlockLedgerTest test_stock_report
+343,A medida das travas de cru,Regras ativas,20-11,,,ADR-062,1,fabric.work.KeepLedger,2,KeepLedgerTest test_stock_report
+344,A telemetria dos aldeões e dos itens,Regras ativas,20-11,,,,7,fabric.event.VillagerLifecycleHandler fabric.integration.ChestDepositor fabric.integration.ChestWithdrawer fabric.integration.ItemFlow,9,ItemFlowGameTest TaskTraceGameTest VillagerDayGameTest VillagerTimelineTest
+345,O conflito com o jogador e a reafirmação,Regras ativas,,,,,11,fabric.event.PlayerWorldChangeHandler fabric.integration.EditLedger fabric.work.BuilderPlacement fabric.work.BuriedPieces,2,EditLedgerGameTest test_player_report
+346,Salvar todas as análises de uma vez,Regras ativas,20-11,,,,6,fabric.command.SnapshotCommand fabric.integration.ItemFlow fabric.integration.SnapshotHistory fabric.work.KeepLedger,1,SnapshotCommandGameTest
+347,O miolo da vila segue a forma das peças,Regras ativas,20-11,,,,4,core.construction.model.VillageBlend core.construction.model.VillageCore fabric.integration.VillageGround fabric.integration.VillagePieces,1,VillageCoreTest
+348,Uma descida por arco,Regras ativas,20-11,,,,7,core.construction.model.Mine fabric.work.MineCuts fabric.work.MineDigLimit fabric.work.MineDigging,4,MineDigLimitTest MineLooseGameTest MineOneDescentTest MineStepDownGameTest
+349,Menos matéria-prima retida nos baús,Regras ativas,21-11,,,ADR-062,4,fabric.work.BoneMealRound fabric.work.SmelterAdvance fabric.work.ValueGoods fabric.work.VillageGrove,3,BoneMealRoundGameTest IdleFixesGameTest SmelterAdvanceGameTest
+350,A terra excedente fica no chão,Regras ativas,21-11,,,,2,fabric.work.EarthSurplus fabric.work.GroundPickup,1,GroundPickupGameTest
+351,Grama e caminho na telemetria,Regras ativas,21-11,,,,3,fabric.integration.EditLedger fabric.integration.MineFloor fabric.integration.SiteSmoothing,3,EditLedgerGameTest MineFloorGameTest SiteSurroundingsGameTest
+352,Tijolos de pedra quando falta argila,Regras ativas,21-11,,,,3,fabric.integration.ConstructionPalette fabric.work.AppearingPieces fabric.work.ItemStock,2,BiomeBlueprintsGameTest ItemStockGameTest
+353,Tochas da colônia na mina,Regras ativas,21-11,,,,5,core.construction.model.MineShaft fabric.content.ColonyTorchBlock fabric.integration.ColonyTorches fabric.integration.MineLighting,2,ArchitectureRulesTest MineLandingGameTest
+354,Cinco mudas por lenhador no bosque perto da vila,Regras ativas,21-11,,,,2,fabric.work.LumberjackNursery fabric.work.VillageGrove,1,VillageGroveGameTest
+355,O pastor que tosquia dentro do cercado está trabalhando,Regras ativas,25-11,,,,2,fabric.work.PenEscape fabric.work.ShepherdPenGrace,1,ShepherdPenGraceGameTest
+356,O chão que o Zelador mexe não estraga a vila,Regras ativas,25-11,,,,12,fabric.integration.MineMouths fabric.integration.MineYard fabric.integration.UnderPieceFill fabric.integration.WorldPathTerrain,1,FallingSandGuardGameTest
+357,O plano de alturas da vila,Regras ativas / Regras emendadas,25-11,,,ADR-063,7,core.worker.service.ProfessionAssigner fabric.work.GradeWork fabric.work.GroundKeeper fabric.work.GroundSmoothing,2,GradeWorkGameTest ProfessionAssignerTest
+358,Calçar não tira a vez do resto do chão,Regras ativas,25-11,,,,1,fabric.work.GroundKeeper,1,GroundKeeperPavingGameTest
+359,A boca da mina nasce no chão aberto e alcançado a pé,Regras ativas,25-11,,,,4,fabric.work.MineEdge fabric.work.MineSite fabric.work.MineSky fabric.work.MineStairClearing,2,MineMouthInsideGameTest MineMouthSurfaceGameTest
+360,"O nó de entrada fica na frente da porta, e o da plantação no meio do lado",Regras ativas,25-11,,,,4,fabric.work.DoorFronts fabric.work.RoadShape fabric.work.StructureFronts fabric.world.GeneratedVillages,4,DoorFrontsGameTest EntrancesAtTheDoorGameTest FallingSandGuardGameTest RoadRulesGameTest
+361,A foto do terreno da vila,Regras ativas,25-11,,,ADR-064,1,fabric.work.TerrainSnapshot,1,TerrainSnapshotGameTest
+362,"Bloco de trabalho não é telhado, e a descida não vira laço",Regras ativas,25-11,,,,2,fabric.work.FarmerStand fabric.work.RoofDescent,1,RoofDescentGameTest
+363,O aterro usa o chão do bioma,Regras ativas,25-11,,,,8,fabric.integration.BiomeSoil fabric.integration.MineYard fabric.integration.VillageGround fabric.integration.VillageSoil,1,BiomeSoilGameTest
+364,"Só o Zelador muda o terreno, e só o chão natural",Regras ativas,25-11,,,,4,fabric.work.GradeSurvey fabric.work.GradeWork fabric.work.GroundSmoothing fabric.work.SiteOpening,1,StreetKeptGameTest
+365,O viveiro só nasce a céu aberto,Regras ativas,25-11,,,,1,fabric.work.TreeNursery,1,NurserySkyGameTest
+366,A porta que olha para fora não leva o nó para trás da casa,Regras ativas,25-11,,,,1,fabric.work.DoorFronts,1,DoorFrontsGameTest
+367,Toda entrada de construção se liga ao grafo sem esperar a vez,Regras ativas,25-11,,,,3,core.construction.model.PathTerrain core.construction.model.RoadLines fabric.integration.WorldPathTerrain,1,RoadLinesDoorsTest
+368,"Sem vala em volta da obra, e a cova funda perto das construções é enchida",Regras ativas,25-11,,,,2,fabric.work.GradeHoles fabric.work.GradeSurvey,1,OpenSiteRingGameTest
+369,A casa grande é andável por dentro,Regras ativas,26-11,,,,1,fabric.integration.BigHouseFoundation,5,BigHouseModBlueprintGameTest DoorPathsGameTest StreetLevelGameTest VillageFoundationGameTest
+370,Baú novo não tira o acesso a uma cama,Regras ativas,26-11,,,,2,fabric.integration.ChestPassage fabric.integration.ChestPlacer,1,ChestPassageGameTest
+371,A entrada da mina e as portas perto dela entram no grafo,Regras ativas,26-11,,,,2,fabric.integration.MineYard fabric.integration.WorldPathTerrain,1,MineYardGameTest
+372,A coleira da cama,Regras ativas,26-11,,,,2,fabric.work.HomeLeash fabric.work.SurfaceGatheringWork,1,HomeLeashGameTest
+373,A plantação sem lote perto espera a busca da casa terminar,Regras ativas,26-11,,,,2,fabric.work.FarmPlans fabric.work.UrgentPlans,2,FarmPostponeTest FirstBuildsTest
+374,"Curral grande e plantação grande primeiro, e uma plantação a cada 10 obras",Regras ativas,26-11,,,,3,fabric.work.LargeFarmPlans fabric.work.LotSeeking fabric.work.UrgentPlans,1,FirstBuildsTest
+375,O log diz por que os lotes foram recusados,Regras ativas,26-11,,,,2,fabric.integration.LotRefusals fabric.work.TerrainReport,1,LotRefusalsDayTest
+376,O construtor mora perto da obra,Regras ativas,26-11,,,,1,fabric.work.BuilderHome,1,BuilderHomeGameTest
+377,O degrau de fuga some em um dia,Regras ativas,26-11,,,,2,fabric.work.DetourWalker fabric.work.TemporarySteps,1,TemporaryStepsGameTest
+378,O lenhador leva o galho solto e a copa,Regras ativas,26-11,,,,3,fabric.integration.TreeHarvester fabric.integration.TreeLeftovers fabric.work.TreeFelling,2,LumberjackGameTest TreeLeftoversGameTest
+379,A água do curral grande fora da reta dos portões,Regras ativas,26-11,,,,0,,1,test_large_animal_pen
+380,A vila nasce com animais e não abate antes de 6,Regras ativas,26-11,,,ADR-038,3,fabric.integration.FoundationAnimals fabric.integration.VillageFoundation fabric.work.FlockHarvest,2,FlockHarvestTest FoundationAnimalsGameTest
+381,Areia e cacto aparecem sob pedido,Regras ativas,26-11,,,,1,fabric.work.ClayOnRequest,1,ClayOnRequestGameTest
+382,A casa do fazendeiro perto da plantação grande,Regras ativas,26-11,,,,2,fabric.work.FarmerHomePlans fabric.work.LotSeeking,1,FarmerHomeTest
+383,"O ofício não troca, e a troca é dita",Regras ativas,26-11,,,,3,core.worker.model.ProfessionLock core.worker.model.Worker fabric.work.ProfessionWatch,4,BuilderMaterialsGameTest ProfessionLockTest ProfessionShunTest WorkerTest
+384,O diário dos blocos,Regras ativas,26-11,,,,3,fabric.integration.BlockJournal fabric.integration.EditLedger fabric.work.PathTrim,2,BlockJournalTest test_block_report
+385,Muda com espaço,Regras ativas,26-11,,,,2,fabric.work.LumberjackNursery fabric.work.TreeNursery,2,NurserySkyGameTest TreeNurseryGameTest
+386,O caminho da mina à casa do mineiro,Regras ativas,26-11,,,,3,core.construction.model.MineHomeWay core.construction.model.RoadLines fabric.work.StructureFronts,4,MineHomeWayGameTest MineHomeWayTest PlannedGraphEdgesTest StreetCostsTest
+388,A ligação planejada tem estado e fica no save,Regras ativas,26-11,,,ADR-065,5,core.construction.model.CityStreets core.construction.model.NeighborhoodRoads data.save.RoadGraphStore data.save.RoadRoutesSave,4,PlannedGraphEdgesTest PlannedGraphReopenGameTest RoadEdgeStateTest RoadGraphSaveTest
+389,A malha de cidade,Regras ativas,27-11,,,ADR-065,6,core.construction.model.CityStreets core.construction.model.NeighborhoodRoads core.construction.model.StreetRouter fabric.integration.LotRefusals,6,CityStreetsTest NeighborhoodRoadsTest PlannedGraphEdgesTest PlannedGraphReopenGameTest
+390,"Só se calça o travado, e só sai o que a colônia pôs",Regras ativas,27-11,,,ADR-065,5,data.save.RoadGraphStore fabric.work.GroundKeeper fabric.work.PathPaving fabric.work.PathTrim,5,EntrancesAtTheDoorGameTest LockedStepsTest PathTrimKeeperGameTest RoadGraphSaveTest
+391,"O plano de alturas é a única régua, e o Zelador nivela ao lado da coluna",Regras ativas,27-11,,,,4,fabric.work.BuildingGaps fabric.work.GradeWork fabric.work.GroundKeeper fabric.work.GroundSmoothing,4,BuildingGapsGameTest GradeWorkGameTest GroundSmoothingGameTest TerrainQueueGameTest
+392,"A casa de ofício, por enquanto igual à do mineiro",Regras ativas,27-11,,,,4,fabric.integration.ColonyModels fabric.integration.TradeHouseSign fabric.work.BuildClosing fabric.work.BuilderWork,2,TradeHouseModelsTest TradeHouseSignGameTest

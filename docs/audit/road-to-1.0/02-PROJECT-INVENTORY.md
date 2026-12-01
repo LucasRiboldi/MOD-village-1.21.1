@@ -143,8 +143,8 @@ nome simples. É só um indício. A cobertura real vem do JaCoCo, na fase 8.
 
 - `docs/RULES.md` lista **391** IDs distintos, de 1 a 392. [FATO] Falta a
   **Regra 387** na tabela.
-- O código de produção cita **302** IDs, e todo ID citado existe na tabela.
-- **89** regras da tabela não aparecem em nenhum comentário de produção. Isso
+- O código de produção cita **300** IDs, e todo ID citado existe na tabela. (Na fase 4 o leitor passou a ignorar datas como "Regra 2026-11-02", que antes contavam como regras; a contagem anterior era 302.)
+- **91** regras da tabela não aparecem em nenhum comentário de produção. Isso
   não quer dizer que não estejam implementadas. A rastreabilidade é a fase 4.
 
 ## 6. Fora do git, mas no disco
