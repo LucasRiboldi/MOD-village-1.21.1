@@ -4,7 +4,7 @@
 
 | Indicador | Valor |
 |---|---|
-| Fase atual | **2 concluída; parada para aprovação do autor** (escolha 🅱) |
+| Fase atual | **3 em andamento** (escolha 🅱, Opus/Alto): 18 de 19 fichas em `modules/`; falta conferir e consolidar no 08 |
 | Commit analisado | `5c807933` (`origin/main`, 0.4.155) |
 | Branch | `docs/road-to-1.0`, local, sem push |
 | Fases concluídas | 0, 1, 2 (3 de 18, de 0 a 17), ≈ 17% |
@@ -22,7 +22,13 @@
 Os três indicadores pedidos são independentes: progresso da **auditoria** ≈ 17%, progresso das **correções** 0%
 (a auditoria não corrige nada) e **prontidão para lançamento** ainda não medida.
 
-## Próximo passo
+## Próximo passo (sessão interrompida pela cota em 12-01)
+
+1. Conferir `modules/prof-construtor.md` (subagente ainda escrevia) e as fichas de fazendeiro, pastor e artesãos.
+2. Consolidar `evidence/2026-12-01-fase3-notas.md` no `08-FINDINGS.md` (cerca de 45 candidatos; vereditos: VC-CONFLICT-0001 e VC-COMPAT-0001 viram falso positivo; VC-BUG-0003 sem lançador real; VC-ARCH-0003 confirmado).
+3. Corrigir o 03 §6 (transições de desistência e vaga não rodam em produção) e o texto do VC-SAVE-0001.
+
+## Próximo passo depois da fase 3
 
 Fase 3, mapeamento funcional dos subsistemas: uma ficha por subsistema em `modules/`. Antes de começar, pedir "ok"
 ao autor, com o modelo recomendado (`CLAUDE.md` §0.2.2).
