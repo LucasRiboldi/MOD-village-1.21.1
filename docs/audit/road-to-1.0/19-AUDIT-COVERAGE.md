@@ -11,7 +11,8 @@ Uma coisa não implica a outra.
 | 1 Inventário | feita | 2.711 de 2.711 arquivos versionados classificados; 784 de 784 arquivos `.java` de produção medidos |
 | 2 Arquitetura | feita, nível de fluxo | ver abaixo |
 | 3 Subsistemas | feita | 20 fichas; corpo das profissões lido; conferência por amostra de cerca de 30 afirmações no fonte (`evidence/2026-12-01-fase3-notas.md`) |
-| 4 a 17 | pendentes | — |
+| 4 Regras | feita | 391 de 391 regras classificadas por leitura (5 subagentes) e conferência por amostra de cerca de 10 linhas; matriz em `machine-readable/rules-matrix.csv` |
+| 5 a 17 | pendentes | — |
 
 ## Fase 2: o que foi lido
 
@@ -36,7 +37,7 @@ cenários é a fase 8.
 
 ## Regras
 
-391 IDs contados e 302 citados no código. **Nenhuma** regra foi rastreada até teste e evidência; isso é a fase 4.
+391 IDs, 300 citados no código. Fase 4: as 391 rastreadas até código e teste, por leitura da cláusula principal; ver [05](05-BUSINESS-RULES.md).
 
 ## Fase 3: o que foi lido
 

@@ -11,6 +11,8 @@
 | ver dependências e o ciclo de pacotes | [04-DEPENDENCY-MAP](04-DEPENDENCY-MAP.md) |
 | ver eventos, mixins e comandos | [evidence/2026-12-01-fase2-entrada.md](evidence/2026-12-01-fase2-entrada.md) |
 | ver um subsistema por dentro | [modules/](modules/README.md) |
+| ver as regras e sua situação | [05-BUSINESS-RULES](05-BUSINESS-RULES.md), [rules/](rules/) |
+| ver regra → código → teste | [06-TRACEABILITY-MATRIX](06-TRACEABILITY-MATRIX.md), `machine-readable/rules-matrix.csv` |
 | ver os problemas encontrados | [08-FINDINGS](08-FINDINGS.md) |
 | ver o que foi conferido na fase 3 | [evidence/2026-12-01-fase3-notas.md](evidence/2026-12-01-fase3-notas.md) |
 | ver o que foi e o que não foi lido | [19-AUDIT-COVERAGE](19-AUDIT-COVERAGE.md) |
@@ -25,6 +27,8 @@
 | `machine-readable/classes.csv` | o mesmo, achatado | idem |
 | `machine-readable/summary.json` | totais | idem |
 | `machine-readable/package-graph.json` | grafo de pacotes por bytecode | `jdeps` + `scripts/audit/arch_graph.py` |
+| `machine-readable/rules.csv` | catálogo das regras com citações | `scripts/audit/rules_catalog.py` |
+| `machine-readable/rules-matrix.csv` | classificação por leitura, regra → código → teste | `scripts/audit/rules_matrix.py` |
 
 ## Documentos anteriores que continuam valendo
 

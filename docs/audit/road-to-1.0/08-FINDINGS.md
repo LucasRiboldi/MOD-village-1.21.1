@@ -1,6 +1,6 @@
 # 08 — Registro central de descobertas
 
-**Atualizado na fase 3.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
+**Atualizado nas fases 3 e 4.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
 marcado como falso positivo.
 
 O registro ainda é **preliminar**. Tudo veio de leitura de código: nada foi reproduzido em jogo e nenhum teste novo foi
@@ -46,6 +46,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-CONFLICT-0008 | O pastor assa carne, que é receita do fundidor (regra temporária de 02-11) | S3 | P2 | H, **D** | `FlockHarvest.java:125-148`; `ValueGoods.java:75-79` | 4 |
 | VC-CONFLICT-0009 | A Regra 372 diz "ninguém é teletransportado", e há 5 caminhos de teletransporte | S4 | P2 | C, **D** (a regra vale só para a coleira?) | `BedTeleport:182`, `PenLift:62`, `RoofDescent:132`, `ClimbOutward:99`, `BuilderApproach:99` | 4 |
 | VC-CONFLICT-0010 | `WALK_TARGET` escrito sem guarda de memória vazia, e o resgate na água anda sem `WalkOverride` | S3 | P2 | C no código; H no efeito | `HomeLeash:105`, `StrayBlocks:212`, `WaterRescue:99` | 6 |
+| VC-CONFLICT-0011 | As regras de rua dependem do modo: a trava de 10 dias (225, 306) e o trecho verde (234) só valem em `atual`; as 388–390 só em `vizinhanca`. A etapa 4 da ADR-065 ("só `vizinhanca`") apagaria a trava | S2 | P1 | C\*, **D** | `RoadGraphBuilds.java:53`; [05 §modo](05-BUSINESS-RULES.md) | 4 |
 
 ## Produto e escopo (FEATURE)
 
@@ -103,6 +104,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-TEST-0003 | O modo de ruas `regioes` não tem GameTest, `vizinhanca` tem um só, e nenhum teste compara os três modos | S3 | P2 | C | `modules/ruas.md` §9 | 8 |
 | VC-TEST-0004 | Faltam GameTests para: calçador fora da obra aberta, recusa depois de nivelar, ramos de abandono do `ShepherdHerding.step` (complexidade 48) e `BuilderHome.freeBedNear` | S3 | P2 | C | fichas de construção, ruas, pastor e construtor | 8 |
 | VC-TEST-0005 | A Sentinela não repete o CI: não roda `build` (Error Prone, PMD), `python -m unittest` nem `git diff --check` | S4 | P2 | C | `scripts/test_lab.py:36-56` | 8 |
+| VC-TEST-0006 | Regras com código e sem asserção do comportamento: 20 sem teste, 17 com teste de parte, 34 validadas com ressalva | S3 | P2 | C (leitura) | [05](05-BUSINESS-RULES.md), coluna `reservation` da matriz | 8 |
 
 ## Segurança (SEC)
 
@@ -120,6 +122,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-DOC-0002 | O javadoc de `STORAGES` diz "não é persistido", mas é | S4 | P2 | C\* | `VillageColonyMod.java:90-94` | 9 |
 | VC-DOC-0003 | `RULES.md` não tem a Regra 387 | S4 | P2 | C | inventário §5 | 4 |
 | VC-DOC-0004 | Comentários e regras que dizem uma coisa e o código faz outra: `ClimbPolicy:16-17`; `WorkStall:77`; Regra 151 (custo 48) contra `WATER_COST=256`; `MineLease:21` (2.400) contra `WorkRescue.LIMIT=1200`; `WorkHours:32` e Regra 18 contra `WorkClock:25`; o ID "Regra 51" usado para duas regras; ADR-034 diz "3ª tentativa" e o código usa 4; `BuilderMaterials` (4) contra 2; `BuilderPaving:32`; `FlockHarvest:25` ("três") contra 6; `FarmPlans:63` cita a Regra 52, substituída | S4 | P2 | C | fichas | 4 |
+| VC-DOC-0005 | **O texto das regras ficou para trás do código** (padrão sistêmico): 5 emendas implícitas lidas como contradição (18, 59, 125, 151, 156), 9 obsoletas (13, 39, 42, 49, 54, 78, 149, 155, 164), substituídas que continuam em "Regras ativas" (323, 187 e outras), 1 duplicada (175). Absorve parte do VC-DOC-0004 | S3 | P1 | C\* | [05](05-BUSINESS-RULES.md) | 4 |
 
 ## Falsos positivos e itens já conhecidos
 
@@ -137,10 +140,10 @@ Contada por script sobre as tabelas acima.
 
 | | Total |
 |---|---:|
-| Descobertas abertas | 56 |
+| Descobertas abertas | 59 |
 | Falsos positivos | 2, mais 3 itens já conhecidos ou explicados |
-| Confirmadas no código (C ou C\*) | 44 |
+| Confirmadas no código (C ou C\*) | 47 |
 | Só hipótese ou inferência | 12 |
-| Aguardam decisão do autor (D) | 11 |
-| S0 / S1 / S2 / S3 / S4 | 0 / 0 / 4 / 35 / 17 |
-| P1 / P2 / P3 (proposta) | 14 / 28 / 14 |
+| Aguardam decisão do autor (D) | 12 |
+| S0 / S1 / S2 / S3 / S4 | 0 / 0 / 5 / 37 / 17 |
+| P1 / P2 / P3 (proposta) | 16 / 29 / 14 |

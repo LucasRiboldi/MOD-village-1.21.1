@@ -22,7 +22,10 @@ BASE = ROOT / 'docs' / 'audit' / 'road-to-1.0'
 CLASSES = ('validada', 'sem-validacao', 'parcial', 'nao-implementada', 'contraditoria', 'obsoleta',
            'substituida', 'duplicada', 'ambigua', 'sem-evidencia')
 ROW = re.compile(r'^\|\s*(\d{1,3})\s*\|(.*)\|\s*$')
-FILE_LINE = re.compile(r'[\w/.\-]+\.(?:java|py|json|md)\s*:\s*~?\d+')
+# Observação que admite parte sem teste: a regra conta como "validada com ressalva".
+RESERVATION = re.compile(r'sem asser|n[ãa]o conferid|n[ãa]o cobre|s[óo] cobre|n[ãa]o testad|n[ãa]o lid|sem teste', re.I)
+# Arquivo com linha; a estrutura .nbt é binária e vale sem linha.
+FILE_LINE = re.compile(r'[\w/.\-]+\.(?:java|py|json|md)\s*:\s*~?\d+|[\w/.\-]+\.nbt\b')
 
 
 def main() -> int:
@@ -56,18 +59,22 @@ def main() -> int:
             problems.append(f'regra {n} sem classificação')
 
     out = BASE / 'machine-readable' / 'rules-matrix.csv'
-    fields = ['id', 'class', 'title', 'sections', 'state', 'adrs', 'code', 'test', 'note', 'prod_classes', 'tests']
+    fields = ['id', 'class', 'reservation', 'title', 'sections', 'state', 'adrs', 'code', 'test', 'note', 'prod_classes', 'tests']
     with out.open('w', newline='', encoding='utf-8') as fh:
         w = csv.DictWriter(fh, fieldnames=fields)
         w.writeheader()
         for n in sorted(classified):
             c, k = classified[n], catalog.get(n, {})
-            w.writerow({'id': n, 'class': c['class'], 'title': k.get('title', ''), 'sections': k.get('sections', ''),
+            w.writerow({'id': n, 'class': c['class'],
+                        'reservation': 'sim' if c['class'] == 'validada' and RESERVATION.search(c['note']) else '',
+                        'title': k.get('title', ''), 'sections': k.get('sections', ''),
                         'state': k.get('state', ''), 'adrs': k.get('adrs', ''), 'code': c['code'], 'test': c['test'],
                         'note': c['note'], 'prod_classes': k.get('prod_classes', ''), 'tests': k.get('tests', '')})
 
     counts = Counter(c['class'] for c in classified.values())
-    summary = {'classified': len(classified), 'by_class': dict(counts.most_common()), 'problems': problems}
+    reserved = sum(1 for c in classified.values() if c['class'] == 'validada' and RESERVATION.search(c['note']))
+    summary = {'classified': len(classified), 'by_class': dict(counts.most_common()),
+               'validated_with_reservation': reserved, 'problems': problems}
     (BASE / 'machine-readable' / 'rules-matrix-summary.json').write_text(
         json.dumps(summary, indent=1, ensure_ascii=False), encoding='utf-8')
     print(json.dumps({k: v for k, v in summary.items() if k != 'problems'}, ensure_ascii=False))

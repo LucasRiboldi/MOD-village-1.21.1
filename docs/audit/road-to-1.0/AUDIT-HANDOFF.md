@@ -28,6 +28,14 @@ com os mesmos escopos descritos no 19.
   (`mayBuildOver` é falso positivo como defeito).
 - A sessão foi interrompida uma vez pelo limite de uso; o commit parcial `13e84adc` preservou o trabalho.
 
+## Sessão de 2026-12-01, continuação (fase 4)
+
+- Escolha 🅱: catálogo automático (`scripts/audit/rules_catalog.py`) e classificação das 391 regras por 5 subagentes
+  de leitura, uma faixa de IDs cada, em `rules/`. A junção e a conferência de forma ficam no `scripts/audit/rules_matrix.py`.
+- Resultado no [05](05-BUSINESS-RULES.md): nenhuma regra classificada como não implementada. O problema sistêmico é o
+  texto das regras ter ficado para trás do código (VC-DOC-0005), e as regras de rua dependerem do modo (VC-CONFLICT-0011).
+- O inventário passou a ignorar datas como "Regra 2026-11-02" (300 regras citadas, antes 302).
+
 ## Como retomar
 
 ```bash
@@ -38,8 +46,8 @@ python -I scripts/audit/inventory.py docs/audit/road-to-1.0/machine-readable   #
 
 1. Ler `AUDIT-STATE.md`, depois este arquivo, depois o `AUDIT-INDEX.md`.
 2. Se `src/` mudou desde `5c807933`: refazer o inventário e conferir as linhas citadas no 03 e no 08 para os arquivos alterados.
-3. Seguir para a fase 4, só com "ok" do autor.
+3. Seguir para a fase 5, só com "ok" do autor.
 
-**Sugestão para a fase 4:** gerar o catálogo das regras por script, lendo `docs/RULES.md` (ID, título, data, estado)
-e cruzando com `classes.json` (`rules`) e com os testes que citam cada regra. Depois, subagentes por faixa de IDs
-classificam cada regra como implementada, parcial, obsoleta ou contraditória, usando a seção 8 das fichas.
+**Sugestão para a fase 5:** usar o que já existe (`./gradlew.bat build` com Error Prone e PMD;
+`-I scripts/audit/static-extra.init.gradle spotbugsMain checkstyleMain`; `pmd cpd`, se o plugin permitir sem mudar o
+build). Os pontos quentes saem de `git log --numstat` cruzado com `classes.csv`. Não alterar o `build.gradle`.
