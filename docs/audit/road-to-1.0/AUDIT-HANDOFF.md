@@ -20,6 +20,14 @@
 trabalhador e obra não foram copiados por inteiro; o que importa está condensado no 03 e no 08. Eles podem ser refeitos
 com os mesmos escopos descritos no 19.
 
+## Sessão de 2026-12-01, continuação (fase 3)
+
+- 8 subagentes Sonnet de leitura escreveram 20 fichas em `modules/` (índice em `modules/README.md`).
+- O orquestrador conferiu cerca de 30 afirmações no fonte e consolidou o 08: 56 descobertas abertas e 2 falsos positivos.
+- O 03 foi corrigido no §5 (PRODUCTION e EXPANSION mortos), no §6 (troca de ofício não ocorre em produção) e no §8
+  (`mayBuildOver` é falso positivo como defeito).
+- A sessão foi interrompida uma vez pelo limite de uso; o commit parcial `13e84adc` preservou o trabalho.
+
 ## Como retomar
 
 ```bash
@@ -30,7 +38,8 @@ python -I scripts/audit/inventory.py docs/audit/road-to-1.0/machine-readable   #
 
 1. Ler `AUDIT-STATE.md`, depois este arquivo, depois o `AUDIT-INDEX.md`.
 2. Se `src/` mudou desde `5c807933`: refazer o inventário e conferir as linhas citadas no 03 e no 08 para os arquivos alterados.
-3. Seguir para a fase 3, só com "ok" do autor.
+3. Seguir para a fase 4, só com "ok" do autor.
 
-**Sugestão para a fase 3:** uma ficha por subsistema dos 12 listados no AUDIT-STATE, em `modules/`. Subagentes só de
-leitura por grupo de subsistemas, e o corpo das profissões lido de verdade, que foi o que faltou na fase 2.
+**Sugestão para a fase 4:** gerar o catálogo das regras por script, lendo `docs/RULES.md` (ID, título, data, estado)
+e cruzando com `classes.json` (`rules`) e com os testes que citam cada regra. Depois, subagentes por faixa de IDs
+classificam cada regra como implementada, parcial, obsoleta ou contraditória, usando a seção 8 das fichas.

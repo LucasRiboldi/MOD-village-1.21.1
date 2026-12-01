@@ -10,7 +10,9 @@
 | entender o fluxo do mod | [03-ARCHITECTURE-MAP](03-ARCHITECTURE-MAP.md) |
 | ver dependências e o ciclo de pacotes | [04-DEPENDENCY-MAP](04-DEPENDENCY-MAP.md) |
 | ver eventos, mixins e comandos | [evidence/2026-12-01-fase2-entrada.md](evidence/2026-12-01-fase2-entrada.md) |
+| ver um subsistema por dentro | [modules/](modules/README.md) |
 | ver os problemas encontrados | [08-FINDINGS](08-FINDINGS.md) |
+| ver o que foi conferido na fase 3 | [evidence/2026-12-01-fase3-notas.md](evidence/2026-12-01-fase3-notas.md) |
 | ver o que foi e o que não foi lido | [19-AUDIT-COVERAGE](19-AUDIT-COVERAGE.md) |
 | ver decisões e conflitos de instrução | [20-DECISION-REGISTER](20-DECISION-REGISTER.md) |
 

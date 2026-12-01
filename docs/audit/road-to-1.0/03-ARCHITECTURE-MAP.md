@@ -132,8 +132,9 @@ stateDiagram-v2
 ```
 
 [CONFIRMADO] O único `setState` de colônia em produção é `fabric/event/VillageAdoption.java:114`.
-**PRODUCTION** e **EXPANSION** não são atribuídos por nenhum outro caminho. [HIPÓTESE] São valores mortos,
-a não ser que `ColonyAbandonment.judge` os devolva. A fase 5 confirma.
+**PRODUCTION** e **EXPANSION** não são atribuídos por nenhum outro caminho. [CONFIRMADO na fase 3]
+`ColonyAbandonment.judge` só devolve STABLE (`:93`) e ABANDONED (`:110`), então os dois valores estão mortos em
+produção (VC-ARCH-0003).
 
 ## 6. Trabalhador e tarefa
 
@@ -158,12 +159,16 @@ stateDiagram-v2
   [*] --> Registrado: VillagerScanner:155 (VillagerRegistration)
   Registrado --> Empregavel: canWork
   Empregavel --> ComOficio: ProfessionAssigner.assignPass, com vaga e baú livre
-  ComOficio --> Empregavel: vagas sobrando (dismissExtraWorkers) ou 3 desistências (Worker:264-283; mineiro isento)
   ComOficio --> Encalhado: segundo congelamento no mesmo ponto (WorkStall, StrandedWorkers)
   Encalhado --> ComOficio: StrandedEscape.letGo
   ComOficio --> [*]: AFTER_DEATH ou MOB_CONVERSION (VillagerLifecycleHandler.forget)
   ComOficio --> Empregavel: colônia ABANDONED
 ```
+
+[CONFIRMADO na fase 3] A troca de ofício não acontece em produção. `VacancyEnforcer.enforceVacancies`
+devolve sempre vazio (`core/worker/service/VacancyEnforcer.java:83-85`, regra de 02-11), e `Worker.giveUpProfession`
+só é chamado por teste. As transições "vagas sobrando" e "3 desistências", que estavam nesta figura, foram
+retiradas (VC-DEBT-0002).
 
 ```mermaid
 stateDiagram-v2
@@ -249,7 +254,8 @@ Achados confirmados nesta fase (detalhe no [08-FINDINGS](08-FINDINGS.md)):
 - [CONFIRMADO] `SiteOpening.openPlanned` nivela o lote (`fabric/work/SiteOpening.java:267`) **antes** das recusas
   das linhas 280 e 290 e do registro na linha 293. Uma recusa deixa terreno alterado sem obra.
 - [CONFIRMADO] `BlockProtection.mayBuildOver` (`fabric/integration/BlockProtection.java:96-100`) não consulta obra
-  aberta (`isOpenSite`), só infraestrutura terminada.
+  aberta (`isOpenSite`), só infraestrutura terminada. [FALSO POSITIVO como defeito, fase 3] O calçador barra a área
+  da obra aberta por `WorldPathTerrain.blocked` (`fabric/work/PathPaving.java:256`).
 
 ## 9. Persistência
 

@@ -10,7 +10,8 @@ Uma coisa não implica a outra.
 | 0 Baseline | feita | git, ferramentas, Sentinela `fast` rodada |
 | 1 Inventário | feita | 2.711 de 2.711 arquivos versionados classificados; 784 de 784 arquivos `.java` de produção medidos |
 | 2 Arquitetura | feita, nível de fluxo | ver abaixo |
-| 3 a 17 | pendentes | — |
+| 3 Subsistemas | feita | 20 fichas; corpo das profissões lido; conferência por amostra de cerca de 30 afirmações no fonte (`evidence/2026-12-01-fase3-notas.md`) |
+| 4 a 17 | pendentes | — |
 
 ## Fase 2: o que foi lido
 
@@ -36,3 +37,17 @@ cenários é a fase 8.
 ## Regras
 
 391 IDs contados e 302 citados no código. **Nenhuma** regra foi rastreada até teste e evidência; isso é a fase 4.
+
+## Fase 3: o que foi lido
+
+Oito subagentes só de leitura, com escopos separados, escreveram 20 fichas em `modules/`. Pelas listas das fichas,
+foram lidos por faixa cerca de 300 dos 753 tipos de produção (≈ 40%, estimado). Cada ficha diz na seção 11 o que
+**não** leu. Os maiores buracos que restam:
+
+- corpo de `BuilderPlacement`, `BuildSiteScanner`, `LotLevel` e `StructureBlueprintReader`;
+- algoritmos de ruas (`RoadLines`, `RoadRegions`, `NeighborhoodRoads`, `RoadShape`, `StructureFronts`);
+- `ShepherdPens`, `PenEscape`, `FencedIn` por inteiro;
+- telas do cliente e Mod Menu;
+- comparação das chaves de tradução entre `en_us`, `pt_br` e `pt_pt`.
+
+O orquestrador conferiu no fonte cerca de 30 afirmações. Elas aparecem como **C\*** no 08.
