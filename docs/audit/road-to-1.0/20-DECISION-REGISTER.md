@@ -39,6 +39,7 @@ recomendação técnica. Nenhuma foi tomada: a correção só começa depois da 
 | DEC-101 | 12-02 | 🅰 ⭐ | A Regra 364 continua e ganha uma lista fechada de exceções: o mineiro no chão da mina (Regra 302), o pedreiro tapando buraco de rua (Regra 132) e o ocioso recolhendo sobra (Regra 294). Qualquer outro escritor de terreno passa a ser defeito. |
 | DEC-102 | 12-02 | 🅱 modificada | Geração assistida com registro obrigatório e evolução produtiva progressiva. Texto completo do autor abaixo. A rede genérica fica como contingência; o VC-CONFLICT-0005 e o VC-FEATURE-0006 deixam de ser defeito; o que falta passa a ser o registro persistente e o limite por demanda. |
 | DEC-103 | 12-02 | 🅳 (opção nova do autor) | Especialização profissional mantida (a regra de 02-11 vira política permanente), Regra 51 recalculada com estados separados e moradia dinâmica por local de trabalho. Texto abaixo. |
+| DEC-103a | 12-02 | 🅲 | Complemento da DEC-103 para os ofícios parados por falta de serviço (fundidor, pedreiro, pastor, Zelador, carpinteiro): novo estado "sem demanda", fora da conta da Regra 51. Pelo princípio da própria DEC-103 §2 (o que sai da conta tem de aparecer), o "sem demanda" ganha indicador próprio no `time_ledger` e no `game_report`. A auditoria avisou que a vila pode continuar parecendo parada; o autor manteve a escolha. |
 
 #### DEC-102 — texto do autor (12-02)
 
