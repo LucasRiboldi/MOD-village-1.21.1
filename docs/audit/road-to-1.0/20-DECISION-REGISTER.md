@@ -41,6 +41,7 @@ recomendação técnica. Nenhuma foi tomada: a correção só começa depois da 
 | DEC-103 | 12-02 | 🅳 (opção nova do autor) | Especialização profissional mantida (a regra de 02-11 vira política permanente), Regra 51 recalculada com estados separados e moradia dinâmica por local de trabalho. Texto abaixo. |
 | DEC-103a | 12-02 | 🅲 | Complemento da DEC-103 para os ofícios parados por falta de serviço (fundidor, pedreiro, pastor, Zelador, carpinteiro): novo estado "sem demanda", fora da conta da Regra 51. Pelo princípio da própria DEC-103 §2 (o que sai da conta tem de aparecer), o "sem demanda" ganha indicador próprio no `time_ledger` e no `game_report`. A auditoria avisou que a vila pode continuar parecendo parada; o autor manteve a escolha. |
 | DEC-104 | 12-02 | 🅳 (opção nova do autor) | Navegação natural com resgate emergencial controlado: teletransporte só para tirar de encalhe comprovado ou de perigo, para a posição segura mais próxima, sempre com registro; nunca por distância, atalho ou produtividade. Texto abaixo. |
+| DEC-104a | 12-02 | 🅱 | O construtor continua empurrando 1 bloco para o lado qualquer ser vivo no lugar do bloco da obra, **inclusive o jogador** (`BuilderApproach.java:99`). Cada empurrão passa a gerar registro, como os resgates da DEC-104. |
 
 #### DEC-102 — texto do autor (12-02)
 
