@@ -13,7 +13,8 @@ Uma coisa não implica a outra.
 | 3 Subsistemas | feita | 20 fichas; corpo das profissões lido; conferência por amostra de cerca de 30 afirmações no fonte (`evidence/2026-12-01-fase3-notas.md`) |
 | 4 Regras | feita | 391 de 391 regras classificadas por leitura (5 subagentes) e conferência por amostra de cerca de 10 linhas; matriz em `machine-readable/rules-matrix.csv` |
 | 5 Estática e dívida | feita | Error Prone/NullAway recompilado, PMD, SpotBugs, Checkstyle e CPD sobre os 784 arquivos de produção; triagem do SpotBugs por grupo; pontos quentes sobre 1.075 commits |
-| 6 a 17 | pendentes | — |
+| 6 Conflitos | feita | 79 blocos em 5 grupos (15 cenários obrigatórios), dono de 22 estados, ordem dos 39 handlers de tick; 12 afirmações conferidas no fonte |
+| 7 a 17 | pendentes | — |
 
 ## Fase 2: o que foi lido
 

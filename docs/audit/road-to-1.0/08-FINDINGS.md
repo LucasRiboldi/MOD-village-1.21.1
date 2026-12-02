@@ -1,6 +1,6 @@
 # 08 — Registro central de descobertas
 
-**Atualizado nas fases 3, 4 e 5.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
+**Atualizado nas fases 3 a 6.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
 marcado como falso positivo.
 
 O registro ainda é **preliminar**. Tudo veio de leitura de código: nada foi reproduzido em jogo e nenhum teste novo foi
@@ -25,13 +25,15 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-BUG-0006 | A detecção roda em todo mundo com jogador, mas a colônia não guarda a dimensão | S3 | P2 | C\* no código; H no efeito (colônia "no Nether" com coordenadas do Overworld) | `fabric/event/VillageDetectionHandler.java:401-404`; `VillageAdoption.detectAround` sem guarda; `Colony` sem campo de dimensão; fila `pending` com `ChunkPos` sem mundo (`:124`) | 7 |
 | VC-BUG-0007 | O construtor teleporta qualquer ser vivo que esteja no lugar do bloco, inclusive o jogador | S3 | P2 | C\* | `fabric/work/BuilderApproach.java:84-99` | 6 |
 | VC-BUG-0008 | A tarefa da ronda do fazendeiro fica fora do `TaskService`, e as guardas de liberação não a veem | S3 | P2 | C; H no efeito | `fabric/work/FarmRound.java:88`; só `FarmRound.end` (`:103`) cancela | 7 |
-| VC-BUG-0009 | A fase `JUMP_OUT` do pastor não tem prazo | S3 | P2 | H | `fabric/work/ShepherdHerding.java:302-304`; `ShepherdDelivery.java:100-106` | 7 |
+| VC-BUG-0009 | A fase `JUMP_OUT` do pastor não tem prazo | S2 | P1 | C (sem prazo e sem socorro: `PenEscape.java:185` pula quem conduz) | `fabric/work/ShepherdHerding.java:302-304`; `ShepherdDelivery.java:100-106` | 7 |
 | VC-BUG-0010 | Falso abandono: aldeão em chunk descarregado não conta como "ainda em casa" | S3 | P2 | H | `fabric/event/VillageAdoption.java:131,140` (`world.getEntity`) | 7 |
 | VC-BUG-0011 | O abandono dispensa todos os trabalhadores, e o ofício pode mudar na volta (Regra 383) | S3 | P2 | C no dispensar; H no efeito | `fabric/event/VillagerLifecycleHandler.java:118-125`; oscilação admitida em `ColonyAbandonment.java:158-159` | 7 |
 | VC-BUG-0012 | `ServerMemory.resetAll` não isola um resetter que lança, e `onBeforeSave` não tem proteção | S3 | P2 | C na ausência; H no efeito | `core/type/ServerMemory.java:72`; `fabric/event/ServerLifecycleHandler.java:227-233` | 9 |
 | VC-BUG-0013 | `MineRestart.restart` apaga e reabre a mina sem atomicidade | S3 | P3 | H | `MineRestart.java:100-102` | 9 |
 | VC-BUG-0014 | A troca de cama do construtor pode ficar pela metade | S4 | P3 | INF | `fabric/work/BuilderHome.java:119-124` | 7 |
 | VC-BUG-0015 | Possível uso de `step` nulo em `MineStepDown` (SpotBugs: o campo vira `null` em `:191` e `:348` e é lido depois de chamadas) | S3 | P2 | H | `fabric/work/MineStepDown.java:180-215,403` | 7 |
+| VC-BUG-0016 | Areia e cacto aparecem sem teto: o limite de estoque só é lido para argila | S3 | P2 | C\* | `ClayOnRequest.java:66` (`stored = clay ? storedClay : 0`); CF-ECO-22 | 7 |
+| VC-BUG-0017 | Laço de teletransporte: `BedTeleport.land` não solta a tarefa e zera as tentativas, sem teto por aldeão | S3 | P3 | H | CF-IA-12 | 7 |
 
 ## Conflitos (CONFLICT)
 
@@ -48,6 +50,17 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-CONFLICT-0009 | A Regra 372 diz "ninguém é teletransportado", e há 5 caminhos de teletransporte | S4 | P2 | C, **D** (a regra vale só para a coleira?) | `BedTeleport:182`, `PenLift:62`, `RoofDescent:132`, `ClimbOutward:99`, `BuilderApproach:99` | 4 |
 | VC-CONFLICT-0010 | `WALK_TARGET` escrito sem guarda de memória vazia, e o resgate na água anda sem `WalkOverride` | S3 | P2 | C no código; H no efeito | `HomeLeash:105`, `StrayBlocks:212`, `WaterRescue:99` | 6 |
 | VC-CONFLICT-0011 | As regras de rua dependem do modo: a trava de 10 dias (225, 306) e o trecho verde (234) só valem em `atual`; as 388–390 só em `vizinhanca`. A etapa 4 da ADR-065 ("só `vizinhanca`") apagaria a trava | S2 | P1 | C\*, **D** | `RoadGraphBuilds.java:53`; [05 §modo](05-BUSINESS-RULES.md) | 4 |
+| VC-CONFLICT-0012 | A fusão passa as obras da colônia absorvida sem `register`, e a colônia fica com duas obras abertas; `openOf` vê só uma, e o save (`pending.put`) perde a outra em silêncio | S2 | P1 | C\* (dois subagentes chegaram nisso separados) | `ColonyMerge.java:103-104`; `ConstructionService.java:95,133-136`; CF-ESP-11, CF-SAVE-01 | 6 |
+| VC-CONFLICT-0013 | A fusão não migra o grafo salvo, as rotas e o `laid` (`RoadGraphStore`), as `PathProposals`, a guarda da boca da mina (`MineMouths.KNOWN`), `MineClaims`, `DemandRetries` nem `AdvanceStock`; `MineRegistry.absorb` descarta a mina da absorvida, e o log diz "kept" | S3 | P2 | C | `RoadNetwork.java:161-180`; `MineMouths.java:24,67`; `MineRegistry.java:77-87`; CF-ESP-09, 12; CF-SAVE-10 | 6 |
+| VC-CONFLICT-0014 | Lote aceito sobre linha de rua planejada e ainda não calçada: a reserva só vale para calçamento já posto | S3 | P2 | C\* | `RoadIndex.java:477-479`; `LotLevel.java:248`; CF-ESP-04 | 6 |
+| VC-CONFLICT-0015 | Lote e `SiteSmoothing` não têm guarda da boca da mina (só a casa do mineiro tem), e podem selar a escada | S3 | P2 | H | `SiteSmoothing.java:30,111,147`; CF-ESP-07 | 6 |
+| VC-CONFLICT-0016 | Obra pendente, logo depois de carregar o mundo, não é `isOpenSite` nem `openOf`, e fica sem proteção até `ConstructionResume.resume` | S3 | P2 | H | `ConstructionService.java:148-157`; `BlockProtection.java:156-165`; CF-ESP-06 | 6 |
+| VC-CONFLICT-0017 | `ItemStock` só cede à obra em WAITING_RESOURCES; com a obra em BUILDING, a ordem de estoque do ofício come o cru da obra | S2 | P1 | C | `ItemStock.java:104-108,130,161,181-182`; `BuildReserve` só em `CraftingSteps.java:196`; CF-ECO-02 | 6 |
+| VC-CONFLICT-0018 | Baús do jogador: um baú nomeado é adotado como baú de trabalhador (o nome, único jeito de excluir, não protege), e o alívio de baú cheio esvazia 10 slots de qualquer baú, inclusive do jogador | S2 | P1 | C\* (adoção) | `ChestScanner.findFreeChest:227-285`; `ProfessionChestOverflow.relieve:231-235`; CF-ECO-08, 09 | 6 |
+| VC-CONFLICT-0019 | Quatro relógios soltam tarefa por critérios diferentes; só `WorkStall` pula aldeão sem tick, e `IdleWatch`/`TaskProgressWatch` soltam tarefa de aldeão congelado; o pastor, o fundidor e o plantio não chamam `progressed` | S3 | P2 | C | `WorkStall.java:89`; `IdleWatch.java:40-55`; `TaskProgressWatch.java:49-75`; CF-IA-06 | 7 |
+| VC-CONFLICT-0020 | A condução do pastor ignora o expediente, mas o pastor só anda pela tarefa do Brain, que exige expediente: a condução para depois do tick 10.000 | S3 | P2 | H | `ShepherdHerding.java:306-313`; `GoToWorkTargetTask.java:55-61`; CF-IA-16 | 7 |
+| VC-CONFLICT-0021 | `ClimbOut` e `HomeLeash` mexem no destino sem olhar pânico ou esconderijo (PANIC/HIDE) | S3 | P3 | C | `ClimbOut.java:154-170`; `HomeLeash.java:80-94`; CF-IA-04 | 7 |
+| VC-CONFLICT-0022 | `VanillaProfessionGuard.strip` apaga `JOB_SITE`, que `BoneMealRound` e `IdleRoutine` leem | S4 | P3 | H | `VanillaProfessionGuard.java:67-83`; CF-IA-01 | 7 |
 
 ## Produto e escopo (FEATURE)
 
@@ -66,6 +79,8 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-SAVE-0001 | Cinco `PersistentState` não têm versão de esquema nem teste de migração: `WorkMarks`, `WorkMemory`, `DemandRetry`, `ProfessionPolicy` e `GraphMode`. Têm versão: `ColonySavedData` (1), `VillageBoundsSave` (3), `RoadGraphSave`, `MaeWorkStore` e `MineSave`. O `MineSave` **zera só os cortes**, não descarta a mina | S3 | P1 | C\* (texto corrigido na fase 3) | `MineSave.java:203-207`; `VillageBoundsSave.java:31` | 9 |
 | VC-SAVE-0002 | `onServerStopping` sem `try/finally`: uma exceção pula a limpeza. O efeito é atenuado porque `onServerStarted` limpa de novo | S4 | P3 | C | `ServerLifecycleHandler.java:242-275`, `:69-80` | 9 |
 | VC-SAVE-0003 | A fusão não move `ACTIVITY_TRACES`, nem os mapas por colônia de `VillageExpansion` e `WorkerHousingNeeds` | S4 | P3 | C | `core/coordination/ColonyMerge.java:81-125`; `VillageExpansion.java:73-88` | 9 |
+| VC-SAVE-0004 | `writeNbt` sempre grava `saveVersion = 1`: abrir com um JAR mais velho apaga o selo e os campos de versão futura, ao contrário do que o javadoc da `SaveMigration` diz | S3 | P2 | C\* | `ColonySavedData.java:476`; `SaveMigration.java:55-61`; CF-SAVE-11 | 9 |
+| VC-SAVE-0005 | `ConstructionResume` descarta a pendente (`:246`, `:289`) sem remover o prédio inacabado, e o reparo pode reabrir a casa sobre algo já construído | S3 | P2 | H | `ConstructionResume.java:217-221,238,246,289`; `BuildingRepairPlanner.java:128-131`; CF-SAVE-02 | 9 |
 
 ## Desempenho (PERF)
 
@@ -99,6 +114,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-DEBT-0007 | 870 imports sem uso, e nenhuma ferramenta do build reprova isso | S4 | P3 | C\* (`ConstructionReach.java:5-6`) | Checkstyle `UnusedImports`, [09](09-TECHNICAL-DEBT.md) | 5 |
 | VC-DEBT-0008 | Pontos quentes: as classes do pastor (`ShepherdHerding`, cognitiva 65; `ShepherdWork`; `ShepherdPens`; `ShepherdFlock`), do mineiro (`MinerWork` + `MineDigging`: 142 commits, 67 de correção) e o `SurfaceGatheringWork` (3º no ranking, citado por 2 testes) concentram mudança e complexidade; 45% dos commits de produção são de correção | S3 | P1 | C (medido) | `machine-readable/hotspots.csv` | 5 |
 | VC-DEBT-0009 | Duplicação baixa (13 blocos, 255 linhas), concentrada na família `*Patch` e em `DetourWalker` ↔ `MineStepDown` (30 linhas) | S4 | P3 | C | CPD, [09](09-TECHNICAL-DEBT.md) | 5 |
+| VC-DEBT-0010 | `TaskPriority.SURVIVAL` nunca é usado; a promoção de prioridade da rota é desfeita antes da atribuição | S4 | P3 | C (SURVIVAL) / H (promoção) | `ColonyCycleRunner.java:306`; `ColonyCycle.java:192-195,361-363`; CF-ECO-11, 12 | 5 |
 
 ## Testes (TEST)
 
@@ -128,6 +144,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-DOC-0003 | `RULES.md` não tem a Regra 387 | S4 | P2 | C | inventário §5 | 4 |
 | VC-DOC-0004 | Comentários e regras que dizem uma coisa e o código faz outra: `ClimbPolicy:16-17`; `WorkStall:77`; Regra 151 (custo 48) contra `WATER_COST=256`; `MineLease:21` (2.400) contra `WorkRescue.LIMIT=1200`; `WorkHours:32` e Regra 18 contra `WorkClock:25`; o ID "Regra 51" usado para duas regras; ADR-034 diz "3ª tentativa" e o código usa 4; `BuilderMaterials` (4) contra 2; `BuilderPaving:32`; `FlockHarvest:25` ("três") contra 6; `FarmPlans:63` cita a Regra 52, substituída | S4 | P2 | C | fichas | 4 |
 | VC-DOC-0005 | **O texto das regras ficou para trás do código** (padrão sistêmico): 5 emendas implícitas lidas como contradição (18, 59, 125, 151, 156), 9 obsoletas (13, 39, 42, 49, 54, 78, 149, 155, 164), substituídas que continuam em "Regras ativas" (323, 187 e outras), 1 duplicada (175). Absorve parte do VC-DOC-0004 | S3 | P1 | C\* | [05](05-BUSINESS-RULES.md) | 4 |
+| VC-DOC-0006 | A ficha `modules/ia-brain.md` cita linhas e uma regra desatualizadas (expediente "o dia inteiro", `WorkHours.java:235`) | S4 | P3 | C | CF-IA, achado de método | 14 |
 
 ## Falsos positivos e itens já conhecidos
 
@@ -145,10 +162,10 @@ Contada por script sobre as tabelas acima.
 
 | | Total |
 |---|---:|
-| Descobertas abertas | 64 |
-| Falsos positivos | 2, mais 3 itens já conhecidos ou explicados |
-| Confirmadas no código (C ou C\*) | 51 |
-| Só hipótese ou inferência | 13 |
+| Descobertas abertas | 81 |
+| Falsos positivos | 2, mais 3 itens explicados e 19 da fase 6 (ver o 07) |
+| Confirmadas no código (C ou C\*) | 63 |
+| Só hipótese ou inferência | 18 |
 | Aguardam decisão do autor (D) | 12 |
-| S0 / S1 / S2 / S3 / S4 | 0 / 0 / 5 / 40 / 19 |
-| P1 / P2 / P3 (proposta) | 17 / 31 / 16 |
+| S0 / S1 / S2 / S3 / S4 | 0 / 0 / 9 / 50 / 22 |
+| P1 / P2 / P3 (proposta) | 21 / 39 / 21 |

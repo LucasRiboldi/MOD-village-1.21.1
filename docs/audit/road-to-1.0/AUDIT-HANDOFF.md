@@ -45,6 +45,14 @@ com os mesmos escopos descritos no 19.
   45% dos commits de produção são de correção.
 - Resultado no [09](09-TECHNICAL-DEBT.md); o 08 passou a 64 descobertas.
 
+## Sessão de 2026-12-01/02, continuação (fase 6)
+
+- Escolha 🅲: 5 subagentes de leitura (espaço, economia e jogador, IA e navegação, save e dono, ordem do tick) em
+  `conflicts/`. Quatro deles pararam no limite de uso e foram retomados pelo `SendMessage`.
+- O [07](07-CONFLICT-MATRIX.md) consolida os 15 cenários, a matriz subsistema × subsistema, os estados com duas fontes
+  de verdade e a ordem do tick. A severidade do grupo de economia foi normalizada.
+- O 08 passou a 81 descobertas. A fusão de colônias e o Brain × resgate concentram os conflitos.
+
 ## Como retomar
 
 ```bash
@@ -55,8 +63,9 @@ python -I scripts/audit/inventory.py docs/audit/road-to-1.0/machine-readable   #
 
 1. Ler `AUDIT-STATE.md`, depois este arquivo, depois o `AUDIT-INDEX.md`.
 2. Se `src/` mudou desde `5c807933`: refazer o inventário e conferir as linhas citadas no 03 e no 08 para os arquivos alterados.
-3. Seguir para a fase 6, só com "ok" do autor.
+3. Seguir para a fase 7, só com "ok" do autor.
 
-**Sugestão para a fase 6:** montar a matriz de conflitos a partir dos 15 cenários do pedido (Construtor × Zelador,
-Ruas × Construções, Mineiro × Terreno etc.) e da seção 10 de cada ficha. Para cada estado compartilhado, dizer quem
-cria, lê, muda, remove, persiste e valida. Os conflitos de regra (364, 294, 381, modo de ruas) já estão no 05.
+**Sugestão para a fase 7:** as máquinas de estado já estão em parte no 03 e em `conflicts/ia-navegacao.md`. Falta
+juntá-las por componente (colônia, trabalhador, tarefa, obra, reserva, mina), marcar impasses e laços, e montar o
+grafo de cadeias produtivas a partir de `conflicts/economia-jogador.md` §Cadeias produtivas, para responder se a vila
+progride sozinha.
