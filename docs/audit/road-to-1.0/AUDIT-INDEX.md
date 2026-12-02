@@ -2,6 +2,7 @@
 
 | Quero… | Onde |
 |---|---|
+| **ler o resultado da auditoria** | [21-FINAL-REPORT](21-FINAL-REPORT.md) |
 | saber onde a auditoria está | [AUDIT-STATE](AUDIT-STATE.md) |
 | retomar o trabalho | [AUDIT-HANDOFF](AUDIT-HANDOFF.md) |
 | ver o plano e a precedência | [00-MASTER-PLAN](00-MASTER-PLAN.md) |
@@ -22,6 +23,10 @@
 | ver compatibilidade e mixins | [13-COMPATIBILITY](13-COMPATIBILITY.md), [evidence/2026-12-02-mixins-1211.md](evidence/2026-12-02-mixins-1211.md), [tests/roteiro-cliente.md](tests/roteiro-cliente.md) |
 | ver segurança, supply chain, licenças e release | [16-SECURITY](16-SECURITY.md) |
 | ver a revisão independente e os grupos de causa | [review/revisao-independente.md](review/revisao-independente.md); 08 § Grupos de causa comum |
+| ver a nota de qualidade e o painel de métricas | [17-QUALITY-ASSESSMENT](17-QUALITY-ASSESSMENT.md) |
+| ver escopo, roadmap e caminho crítico | [14-RELEASE-ROADMAP](14-RELEASE-ROADMAP.md) |
+| ver os critérios de lançamento | [15-RELEASE-CRITERIA](15-RELEASE-CRITERIA.md) |
+| ver as decisões que o autor precisa tomar | [20-DECISION-REGISTER](20-DECISION-REGISTER.md) § Decisões de produto |
 | ver os problemas encontrados | [08-FINDINGS](08-FINDINGS.md) |
 | ver o que foi conferido na fase 3 | [evidence/2026-12-01-fase3-notas.md](evidence/2026-12-01-fase3-notas.md) |
 | ver o que foi e o que não foi lido | [19-AUDIT-COVERAGE](19-AUDIT-COVERAGE.md) |

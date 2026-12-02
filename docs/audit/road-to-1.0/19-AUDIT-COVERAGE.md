@@ -20,7 +20,7 @@ Uma coisa não implica a outra.
 | 10 Desempenho | feita, menos o Spark | log do jogo da 0.4.155 (118 `VC_COST`, 219 avisos de atraso, tempo por ofício); simulação de 2 biomas com JFR (20 mil amostras do servidor); escala acima de 14 aldeões **não medida** |
 | 11 Compatibilidade, segurança, publicação | feita | 17 injeções conferidas por `javap` (2 repetidas pelo orquestrador); servidor dedicado medido pela simulação; workflows, dependências, licenças e releases lidos (`gh` só leitura); cliente com roteiro para o autor |
 | 12 e 13 Consolidação e revisão independente | feitas | revisor Opus sem participação anterior conferiu no código as 17 S2 e uma amostra sorteada (semente 20261202) de 20 das 52 S3 confirmadas: 18 confirmadas, 17 em parte, 2 falso positivo; 11 grupos de causa comum |
-| 14 a 17 | pendentes | — |
+| 14 a 17 Qualidade, escopo, roadmap, critérios | feitas | ISO 25010 com a régua de 13-11; MoSCoW; F0–F5 preservado; 30 critérios; relatório final de 30 itens |
 
 ## Fase 2: o que foi lido
 

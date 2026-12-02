@@ -103,6 +103,13 @@ com os mesmos escopos descritos no 19.
   rebaixou 16 e acrescentou duas (VC-COMPAT-0005, VC-CONFLICT-0025). Restam 7 descobertas S2.
 - O 08 ganhou a coluna de veredito da revisão nas 37 linhas e a seção "Grupos de causa comum" (G1 a G11).
 
+## Sessão de 2026-12-02 (fases 14 a 17)
+
+- Escolha 🅲. ISO 25010 com a régua de 13-11: média ponderada **4,7** (era 5,0). Escopo MoSCoW e roadmap F0–F5
+  preservado, com caminho crítico. 30 critérios de lançamento (2 verdes hoje). 11 decisões de produto para o autor.
+  Relatório final em 30 itens.
+- **A auditoria terminou.** O próximo trabalho é de correção e começa pelas decisões do autor.
+
 ## Como retomar
 
 ```bash
@@ -113,8 +120,8 @@ python -I scripts/audit/inventory.py docs/audit/road-to-1.0/machine-readable   #
 
 1. Ler `AUDIT-STATE.md`, depois este arquivo, depois o `AUDIT-INDEX.md`.
 2. Se `src/` mudou desde `5c807933`: refazer o inventário e conferir as linhas citadas no 03 e no 08 para os arquivos alterados.
-3. Seguir para as fases 14 a 17, só com "ok" do autor.
+3. A auditoria terminou: o próximo passo é a correção (F0 e F1 do 14), depois das decisões do autor.
 
-**Sugestão para as fases 14 a 17:** a avaliação ISO 25010 reaproveita a régua de `docs/audit/2026-11-13-avaliacao-qualidade.md`
-(mesmas dimensões e pesos) para comparar. O escopo da 1.0 parte da proposta do pedido e das 15 descobertas marcadas
-**D**, que são as decisões que o autor precisa tomar. O roadmap preserva o cronograma F0–F5 de 13-11 (DEC-006).
+**Para a correção:** cada descoberta tem o teste especificado em `tests/testes-que-faltam.md`. Comece pelo teste de
+caracterização, confirme que falha pelo motivo certo, corrija, rode a Sentinela e refaça a medida com o script da
+auditoria correspondente.

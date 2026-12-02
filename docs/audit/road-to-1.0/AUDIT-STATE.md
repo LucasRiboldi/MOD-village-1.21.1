@@ -4,10 +4,10 @@
 
 | Indicador | Valor |
 |---|---|
-| Fase atual | **12 e 13 concluídas; parada para aprovação** (com o autor: Spark e os roteiros de save e de cliente) |
+| Fase atual | **Auditoria concluída** (fases 0 a 17); esperando as 11 decisões do autor e os 3 roteiros de jogo |
 | Commit analisado | `5c807933` (`origin/main`, 0.4.155) |
 | Branch | `docs/road-to-1.0`, local, sem push |
-| Fases concluídas | 0 a 13 (14 de 18), ≈ 78% |
+| Fases concluídas | 0 a 17 (18 de 18) = 100% da auditoria de leitura e medição local |
 | Arquivos inventariados | 2.711 de 2.711 (100%) |
 | Fichas de subsistema | 20 em `modules/` (12 subsistemas + 7 profissões + Zelador dentro de terreno) |
 | Tipos de produção revisados por faixa | ≈ 300 de 753 (≈ 40%, estimado pelas fichas) |
@@ -15,14 +15,17 @@
 | Descobertas | 108 abertas após a revisão independente: 90 confirmadas, 18 hipóteses, 15 aguardam o autor; **S2: 7**, S3: 69, S4: 32; S0/S1: 0; 11 grupos de causa comum |
 | Falsos positivos | 5 no 08 (2 da revisão independente: VC-CONFLICT-0011, VC-BUG-0016), mais 3 explicados e 19 da fase 6 |
 | Testes executados | Sentinela `full` `20261202T021923Z`: tudo PASS (1.308 GameTests, auditoria, PIT 85% no limite); KF-012 isolado 0/20; 77% das baterias inteiras históricas limpas |
-| Bloqueadores da 1.0 | a decidir na fase 15; as 7 S2 que a revisão manteve: VC-BUG-0009, 0018, 0019, VC-CONFLICT-0012, 0018, VC-FEATURE-0007, VC-PERF-0004 |
-| Decisões pendentes do autor | DEC-004, DEC-006 e 12 descobertas marcadas **D** no 08 |
+| Bloqueadores da 1.0 | 7 S2 (VC-BUG-0009, 0018, 0019; VC-CONFLICT-0012, 0018; VC-FEATURE-0007; VC-PERF-0004) e os critérios vermelhos do 15 |
+| Decisões pendentes do autor | DEC-101 a DEC-111 (produto), DEC-004 (skills), DEC-006 (roadmap) |
 
-Os três indicadores pedidos são independentes: progresso da **auditoria** ≈ 78%, progresso das **correções** 0%
-(a auditoria não corrige nada) e **prontidão para lançamento** ainda não medida.
+Os três indicadores pedidos são independentes: progresso da **auditoria** = 100% (com as limitações do 21 §21), progresso das **correções** 0%
+(a auditoria não corrige nada) e **prontidão para lançamento** = 2 de 30 critérios do 15 verdes.
 
 ## Próximo passo
 
-Fases 14 a 17: nova avaliação ISO 25010 com a mesma régua da de 13-11, escopo da 1.0 (MUST/SHOULD/COULD/WON'T, com
-as decisões do autor que estão pendentes), roadmap até a 1.0.0 e critérios de lançamento. Antes de começar, pedir "ok"
-ao autor, com o modelo recomendado (`CLAUDE.md` §0.2.2).
+1. O autor escolhe DEC-101 a DEC-111 ([20](20-DECISION-REGISTER.md)) e aprova ou ajusta o escopo e o roadmap ([14](14-RELEASE-ROADMAP.md)).
+2. O autor joga os roteiros em `tests/` (Spark, save, cliente).
+3. A correção começa pela F0 e pela F1, uma descoberta por ciclo, em branch própria a partir da `main`, no processo do
+   `CLAUDE.md` §0.2.2.
+
+Leitura de entrada: [21-FINAL-REPORT](21-FINAL-REPORT.md).
