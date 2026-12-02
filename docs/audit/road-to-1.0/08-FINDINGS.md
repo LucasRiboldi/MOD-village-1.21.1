@@ -184,4 +184,4 @@ Contada por script sobre as tabelas acima.
 | Só hipótese ou inferência | 19 |
 | Aguardam decisão do autor (D) | 13 |
 | S0 / S1 / S2 / S3 / S4 | 0 / 0 / 12 / 60 / 24 |
-| P1 / P2 / P3 (proposta) | 26 / 46 / 24 |
+| P1 / P2 / P3 (proposta) | 27 / 45 / 24 |
