@@ -53,6 +53,14 @@ com os mesmos escopos descritos no 19.
   de verdade e a ordem do tick. A severidade do grupo de economia foi normalizada.
 - O 08 passou a 81 descobertas. A fusão de colônias e o Brain × resgate concentram os conflitos.
 
+## Sessão de 2026-12-02 (fase 7)
+
+- Escolha 🅲. Dois subagentes modelaram 9 máquinas de estado em `states/`. Um terceiro extraiu do código as fontes de
+  cada item cru (`chain-sources.json`).
+- O `scripts/audit/chain_sim.py`, novo, cruza as fontes, as receitas do jar 1.21.1 e as estruturas `.nbt`, com a troca
+  de bioma. Resultado em `states/cadeias-simulacao.md`.
+- O 08 passou a 92 descobertas. O VC-BUG-0015 (`MineStepDown` nulo) caiu como falso positivo. O 03 §8 foi corrigido.
+
 ## Como retomar
 
 ```bash
@@ -63,9 +71,8 @@ python -I scripts/audit/inventory.py docs/audit/road-to-1.0/machine-readable   #
 
 1. Ler `AUDIT-STATE.md`, depois este arquivo, depois o `AUDIT-INDEX.md`.
 2. Se `src/` mudou desde `5c807933`: refazer o inventário e conferir as linhas citadas no 03 e no 08 para os arquivos alterados.
-3. Seguir para a fase 7, só com "ok" do autor.
+3. Seguir para a fase 8, só com "ok" do autor.
 
-**Sugestão para a fase 7:** as máquinas de estado já estão em parte no 03 e em `conflicts/ia-navegacao.md`. Falta
-juntá-las por componente (colônia, trabalhador, tarefa, obra, reserva, mina), marcar impasses e laços, e montar o
-grafo de cadeias produtivas a partir de `conflicts/economia-jogador.md` §Cadeias produtivas, para responder se a vila
-progride sozinha.
+**Sugestão para a fase 8:** rodar o perfil `full` da Sentinela (JaCoCo e PIT) com o jogo fechado, ler a cobertura
+por pacote contra os pontos quentes do 09, repetir o KF-012 isolado com as quatro hipóteses do 07, e listar o GameTest
+que falta para cada descoberta S2.

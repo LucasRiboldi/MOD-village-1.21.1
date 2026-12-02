@@ -1,6 +1,6 @@
 # 08 — Registro central de descobertas
 
-**Atualizado nas fases 3 a 6.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
+**Atualizado nas fases 3 a 7.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
 marcado como falso positivo.
 
 O registro ainda é **preliminar**. Tudo veio de leitura de código: nada foi reproduzido em jogo e nenhum teste novo foi
@@ -31,9 +31,15 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-BUG-0012 | `ServerMemory.resetAll` não isola um resetter que lança, e `onBeforeSave` não tem proteção | S3 | P2 | C na ausência; H no efeito | `core/type/ServerMemory.java:72`; `fabric/event/ServerLifecycleHandler.java:227-233` | 9 |
 | VC-BUG-0013 | `MineRestart.restart` apaga e reabre a mina sem atomicidade | S3 | P3 | H | `MineRestart.java:100-102` | 9 |
 | VC-BUG-0014 | A troca de cama do construtor pode ficar pela metade | S4 | P3 | INF | `fabric/work/BuilderHome.java:119-124` | 7 |
-| VC-BUG-0015 | Possível uso de `step` nulo em `MineStepDown` (SpotBugs: o campo vira `null` em `:191` e `:348` e é lido depois de chamadas) | S3 | P2 | H | `fabric/work/MineStepDown.java:180-215,403` | 7 |
+| VC-BUG-0015 | Possível uso de `step` nulo em `MineStepDown` (SpotBugs: o campo vira `null` em `:191` e `:348` e é lido depois de chamadas) | — | — | **FP** na fase 7: `step = null` é sempre seguido de `return` (`:191-194`, `:348-350`) e `tick` replaneja antes de ler | `fabric/work/MineStepDown.java:180-215,403` | 7 |
 | VC-BUG-0016 | Areia e cacto aparecem sem teto: o limite de estoque só é lido para argila | S3 | P2 | C\* | `ClayOnRequest.java:66` (`stored = clay ? storedClay : 0`); CF-ECO-22 | 7 |
 | VC-BUG-0017 | Laço de teletransporte: `BedTeleport.land` não solta a tarefa e zera as tentativas, sem teto por aldeão | S3 | P3 | H | CF-IA-12 | 7 |
+| VC-BUG-0018 | Obra em WAITING_RESOURCES nunca é abandonada (`giveUpIfStalled` devolve falso nesse estado), e só cabe uma obra aberta por colônia: se o "aparecer" falhar (baús cheios), a colônia para de construir | S2 | P1 | C\* (dois subagentes, separados) | `fabric/work/WaitingWork.java:150-192`; `ConstructionService.java:130-138`; `BiomeConstructionSupply.java:341-349`; `states/obra.md` | 7 |
+| VC-BUG-0019 | Recusa do `SiteOpening` não é guardada; o mesmo lote pode ser escolhido de novo a cada ciclo, nivelado de novo e recusado de novo (amplia o VC-BUG-0001) | S2 | P1 | C na ausência de memória; H na repetição | `SiteOpening.java:262-291`; `RoadIndex.java:243-257`; `states/lote.md` | 7 |
+| VC-BUG-0020 | Mina no fundo e sem boca nova: o mineiro fica sem alvo e não cai no trabalho lateral (`MineSideWork`, `DesertQuarry`), que só existe no ramo WAITING | S3 | P2 | C; H na frequência | `MineDigging.java:186-212` contra `:232-244`; `states/mina.md` | 7 |
+| VC-BUG-0021 | `WorkAssignment.reserveOne` só tenta a primeira tarefa da capacidade; se o portão recusa essa, a seguinte nunca é tentada (fome) | S3 | P2 | C; H no efeito | `core/coordination/WorkAssignment.java:322-334`; `TaskService.java:126-137` | 7 |
+| VC-BUG-0022 | Resgates sem saída: `ClimbOut` OUTWARD sem prazo quando o encalhe não veio de `strandBelow`, e o ramo "boxed in" sem cama nem centro não faz nada; `WaterRescue`, depois de 6 gelos ou sem margem a 8 blocos, não tem prazo nem teletransporte | S3 | P2 | C na ausência de prazo; H no alcance | `ClimbOutward.java:77-88`; `ClimbOut.java:195-211`; `WaterRescue.java:93-104,116-119` | 7 |
+| VC-BUG-0023 | `BuildingRepairPlanner.EXHAUSTED` fica só em memória: o prédio inacabado ocupa o lote sem saída até reiniciar | S3 | P3 | H | `BuildingRepairPlanner.java:83-86,206-207` | 7 |
 
 ## Conflitos (CONFLICT)
 
@@ -61,6 +67,8 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-CONFLICT-0020 | A condução do pastor ignora o expediente, mas o pastor só anda pela tarefa do Brain, que exige expediente: a condução para depois do tick 10.000 | S3 | P2 | H | `ShepherdHerding.java:306-313`; `GoToWorkTargetTask.java:55-61`; CF-IA-16 | 7 |
 | VC-CONFLICT-0021 | `ClimbOut` e `HomeLeash` mexem no destino sem olhar pânico ou esconderijo (PANIC/HIDE) | S3 | P3 | C | `ClimbOut.java:154-170`; `HomeLeash.java:80-94`; CF-IA-04 | 7 |
 | VC-CONFLICT-0022 | `VanillaProfessionGuard.strip` apaga `JOB_SITE`, que `BoneMealRound` e `IdleRoutine` leem | S4 | P3 | H | `VanillaProfessionGuard.java:67-83`; CF-IA-01 | 7 |
+| VC-CONFLICT-0023 | `TaskProgressWatch.supplyMissing` põe no baú, na segunda falha, o item que falta, sem origem física e fora da lista do VC-CONFLICT-0006 | S3 | P2 | C | `TaskProgressWatch.java:66,95-111` | 4 |
+| VC-CONFLICT-0024 | Um pastor em `LEAD` espera sem limite enquanto outra condução está na fase de portão do mesmo portão; com o VC-BUG-0009, um pastor preso segura o outro | S3 | P2 | H | `ShepherdHerding.java:308-314,405-406`; `states/curral-pastor.md` | 7 |
 
 ## Produto e escopo (FEATURE)
 
@@ -71,6 +79,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-FEATURE-0003 | O fundidor funde de baú para baú, sem fornalha, sem combustível e sem andar | S3 | P2 | C\*, **D** | `SmelterWork.java:306-311,459`; `SmelterAdvance.java:93-94` | 15 |
 | VC-FEATURE-0004 | Qualquer aldeão vivo na caixa da vila vira trabalhador, inclusive o de um trading hall do jogador | S3 | P1 | INF, **D** | `fabric/integration/VillagerScanner.java:128-157,332` | 15 |
 | VC-FEATURE-0005 | O lenhador corta tronco sem copa de até 8 blocos, mesmo que seja do jogador (limite escolhido, Regra 3) | S3 | P2 | C\*, **D** | `fabric/integration/TreeHarvester.java:133-145` | 15 |
+| VC-FEATURE-0006 | **Simulação das cadeias**: 9 de 34 construções (11 no deserto) só ficam de pé pela rede genérica que faz qualquer item aparecer: celeiro e armazém `majest_` (deepslate, tufo, diorito polido), currais médios (caldeirão com água, flores, lama) e, **no deserto, a BigHouseMOD** (tijolo de pedra sem rota) | S2 | P1 | C (simulação), **D** (mudar a planta ou aceitar o aparecer) | `states/cadeias-simulacao.md`; `machine-readable/chain-simulation-fisico-depth5.json` | 15 |
 
 ## Persistência (SAVE)
 
@@ -81,6 +90,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-SAVE-0003 | A fusão não move `ACTIVITY_TRACES`, nem os mapas por colônia de `VillageExpansion` e `WorkerHousingNeeds` | S4 | P3 | C | `core/coordination/ColonyMerge.java:81-125`; `VillageExpansion.java:73-88` | 9 |
 | VC-SAVE-0004 | `writeNbt` sempre grava `saveVersion = 1`: abrir com um JAR mais velho apaga o selo e os campos de versão futura, ao contrário do que o javadoc da `SaveMigration` diz | S3 | P2 | C\* | `ColonySavedData.java:476`; `SaveMigration.java:55-61`; CF-SAVE-11 | 9 |
 | VC-SAVE-0005 | `ConstructionResume` descarta a pendente (`:246`, `:289`) sem remover o prédio inacabado, e o reparo pode reabrir a casa sobre algo já construído | S3 | P2 | H | `ConstructionResume.java:217-221,238,246,289`; `BuildingRepairPlanner.java:128-131`; CF-SAVE-02 | 9 |
+| VC-SAVE-0006 | Limites que viram "por sessão" porque não vão para o save: `deferrals` da obra (5 falhas, 3 voltas), `helicesTried` e `turnsWithoutAPickaxe` da mina | S4 | P3 | C na ausência | `ConstructionProject.java:68,172-200`; `states/mina.md` | 9 |
 
 ## Desempenho (PERF)
 
@@ -115,6 +125,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-DEBT-0008 | Pontos quentes: as classes do pastor (`ShepherdHerding`, cognitiva 65; `ShepherdWork`; `ShepherdPens`; `ShepherdFlock`), do mineiro (`MinerWork` + `MineDigging`: 142 commits, 67 de correção) e o `SurfaceGatheringWork` (3º no ranking, citado por 2 testes) concentram mudança e complexidade; 45% dos commits de produção são de correção | S3 | P1 | C (medido) | `machine-readable/hotspots.csv` | 5 |
 | VC-DEBT-0009 | Duplicação baixa (13 blocos, 255 linhas), concentrada na família `*Patch` e em `DetourWalker` ↔ `MineStepDown` (30 linhas) | S4 | P3 | C | CPD, [09](09-TECHNICAL-DEBT.md) | 5 |
 | VC-DEBT-0010 | `TaskPriority.SURVIVAL` nunca é usado; a promoção de prioridade da rota é desfeita antes da atribuição | S4 | P3 | C (SURVIVAL) / H (promoção) | `ColonyCycleRunner.java:306`; `ColonyCycle.java:192-195,361-363`; CF-ECO-11, 12 | 5 |
+| VC-DEBT-0011 | Planos de caminho sem fim: `PathLinks.drop` não tem chamador; `PathTrim.offer` zera o `GAVE_UP` (laço de 1.200 ticks); no modo `atual`, uma aresta que alterna traçado nunca junta 3 leituras e nunca é calçada | S3 | P2 | C\* (`drop` sem chamador) / H | `PathLinks.java:42-56`; `PathTrim.java:133,175-181`; `RoadStability.java:48`; `states/caminho.md` | 7 |
 
 ## Testes (TEST)
 
@@ -145,6 +156,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-DOC-0004 | Comentários e regras que dizem uma coisa e o código faz outra: `ClimbPolicy:16-17`; `WorkStall:77`; Regra 151 (custo 48) contra `WATER_COST=256`; `MineLease:21` (2.400) contra `WorkRescue.LIMIT=1200`; `WorkHours:32` e Regra 18 contra `WorkClock:25`; o ID "Regra 51" usado para duas regras; ADR-034 diz "3ª tentativa" e o código usa 4; `BuilderMaterials` (4) contra 2; `BuilderPaving:32`; `FlockHarvest:25` ("três") contra 6; `FarmPlans:63` cita a Regra 52, substituída | S4 | P2 | C | fichas | 4 |
 | VC-DOC-0005 | **O texto das regras ficou para trás do código** (padrão sistêmico): 5 emendas implícitas lidas como contradição (18, 59, 125, 151, 156), 9 obsoletas (13, 39, 42, 49, 54, 78, 149, 155, 164), substituídas que continuam em "Regras ativas" (323, 187 e outras), 1 duplicada (175). Absorve parte do VC-DOC-0004 | S3 | P1 | C\* | [05](05-BUSINESS-RULES.md) | 4 |
 | VC-DOC-0006 | A ficha `modules/ia-brain.md` cita linhas e uma regra desatualizadas (expediente "o dia inteiro", `WorkHours.java:235`) | S4 | P3 | C | CF-IA, achado de método | 14 |
+| VC-DOC-0007 | O 03 §8 desenhava `WAITING_RESOURCES --> giveUp`, saída que não existe (corrigido); `SupplyGapLedger.report` troca `reason` e `why` no aviso `VC_SUPPLY_ERROR` | S4 | P3 | C | `SupplyGapLedger.java:61-62` | 14 |
 
 ## Falsos positivos e itens já conhecidos
 
@@ -162,10 +174,10 @@ Contada por script sobre as tabelas acima.
 
 | | Total |
 |---|---:|
-| Descobertas abertas | 81 |
-| Falsos positivos | 2, mais 3 itens explicados e 19 da fase 6 (ver o 07) |
-| Confirmadas no código (C ou C\*) | 63 |
-| Só hipótese ou inferência | 18 |
-| Aguardam decisão do autor (D) | 12 |
-| S0 / S1 / S2 / S3 / S4 | 0 / 0 / 9 / 50 / 22 |
-| P1 / P2 / P3 (proposta) | 21 / 39 / 21 |
+| Descobertas abertas | 92 |
+| Falsos positivos | 3, mais 3 itens explicados e 19 da fase 6 (ver o 07) |
+| Confirmadas no código (C ou C\*) | 73 |
+| Só hipótese ou inferência | 19 |
+| Aguardam decisão do autor (D) | 13 |
+| S0 / S1 / S2 / S3 / S4 | 0 / 0 / 12 / 56 / 24 |
+| P1 / P2 / P3 (proposta) | 24 / 44 / 24 |

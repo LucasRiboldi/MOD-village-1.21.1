@@ -15,6 +15,7 @@
 | ver regra → código → teste | [06-TRACEABILITY-MATRIX](06-TRACEABILITY-MATRIX.md), `machine-readable/rules-matrix.csv` |
 | ver dívida técnica, ferramentas e pontos quentes | [09-TECHNICAL-DEBT](09-TECHNICAL-DEBT.md), `machine-readable/hotspots.csv` |
 | ver conflitos entre sistemas e dono dos estados | [07-CONFLICT-MATRIX](07-CONFLICT-MATRIX.md), [conflicts/](conflicts/) |
+| ver máquinas de estado e a simulação das cadeias | [states/](states/README.md) |
 | ver os problemas encontrados | [08-FINDINGS](08-FINDINGS.md) |
 | ver o que foi conferido na fase 3 | [evidence/2026-12-01-fase3-notas.md](evidence/2026-12-01-fase3-notas.md) |
 | ver o que foi e o que não foi lido | [19-AUDIT-COVERAGE](19-AUDIT-COVERAGE.md) |
@@ -29,6 +30,8 @@
 | `machine-readable/classes.csv` | o mesmo, achatado | idem |
 | `machine-readable/summary.json` | totais | idem |
 | `machine-readable/package-graph.json` | grafo de pacotes por bytecode | `jdeps` + `scripts/audit/arch_graph.py` |
+| `machine-readable/chain-sources.json` | fontes de cada item cru por ofício e bioma, receitas por ofício, mecanismos de aparecer | leitura do código (fase 7) |
+| `machine-readable/chain-simulation-*.json` | simulação das cadeias por bioma e estrutura | `scripts/audit/chain_sim.py` |
 | `machine-readable/rules.csv` | catálogo das regras com citações | `scripts/audit/rules_catalog.py` |
 | `machine-readable/rules-matrix.csv` | classificação por leitura, regra → código → teste | `scripts/audit/rules_matrix.py` |
 

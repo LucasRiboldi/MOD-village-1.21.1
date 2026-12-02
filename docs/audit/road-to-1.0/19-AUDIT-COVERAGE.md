@@ -14,7 +14,8 @@ Uma coisa não implica a outra.
 | 4 Regras | feita | 391 de 391 regras classificadas por leitura (5 subagentes) e conferência por amostra de cerca de 10 linhas; matriz em `machine-readable/rules-matrix.csv` |
 | 5 Estática e dívida | feita | Error Prone/NullAway recompilado, PMD, SpotBugs, Checkstyle e CPD sobre os 784 arquivos de produção; triagem do SpotBugs por grupo; pontos quentes sobre 1.075 commits |
 | 6 Conflitos | feita | 79 blocos em 5 grupos (15 cenários obrigatórios), dono de 22 estados, ordem dos 39 handlers de tick; 12 afirmações conferidas no fonte |
-| 7 a 17 | pendentes | — |
+| 7 Estados e simulação | feita | 9 máquinas de estado em `states/`; simulação estática das cadeias sobre 34 estruturas, 5 biomas e 1.249 receitas, em 4 cenários; cerca de 8 afirmações conferidas no fonte |
+| 8 a 17 | pendentes | — |
 
 ## Fase 2: o que foi lido
 

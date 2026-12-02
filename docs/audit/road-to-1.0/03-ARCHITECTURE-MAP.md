@@ -226,9 +226,8 @@ stateDiagram-v2
   BUILDING --> WAITING_RESOURCES: sem material (BuilderMaterials:344-348)
   WAITING_RESOURCES --> BUILDING: chegou material (WaitingWork:121-130)
   BUILDING --> COMPLETED: último bloco (BuilderWork:426-431), BuildClosing, StuckPieces, UnsupportedClosing
-  PLANNED --> [*]: giveUp ou cancelamento do jogador (vira Building inacabado)
+  PLANNED --> [*]: giveUp por alcance ou cancelamento do jogador (vira Building inacabado)
   BUILDING --> [*]: giveUp
-  WAITING_RESOURCES --> [*]: giveUp
   COMPLETED --> [*]: purgeFinished
 ```
 
