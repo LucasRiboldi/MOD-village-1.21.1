@@ -40,6 +40,7 @@ recomendação técnica. Nenhuma foi tomada: a correção só começa depois da 
 | DEC-102 | 12-02 | 🅱 modificada | Geração assistida com registro obrigatório e evolução produtiva progressiva. Texto completo do autor abaixo. A rede genérica fica como contingência; o VC-CONFLICT-0005 e o VC-FEATURE-0006 deixam de ser defeito; o que falta passa a ser o registro persistente e o limite por demanda. |
 | DEC-103 | 12-02 | 🅳 (opção nova do autor) | Especialização profissional mantida (a regra de 02-11 vira política permanente), Regra 51 recalculada com estados separados e moradia dinâmica por local de trabalho. Texto abaixo. |
 | DEC-103a | 12-02 | 🅲 | Complemento da DEC-103 para os ofícios parados por falta de serviço (fundidor, pedreiro, pastor, Zelador, carpinteiro): novo estado "sem demanda", fora da conta da Regra 51. Pelo princípio da própria DEC-103 §2 (o que sai da conta tem de aparecer), o "sem demanda" ganha indicador próprio no `time_ledger` e no `game_report`. A auditoria avisou que a vila pode continuar parecendo parada; o autor manteve a escolha. |
+| DEC-104 | 12-02 | 🅳 (opção nova do autor) | Navegação natural com resgate emergencial controlado: teletransporte só para tirar de encalhe comprovado ou de perigo, para a posição segura mais próxima, sempre com registro; nunca por distância, atalho ou produtividade. Texto abaixo. |
 
 #### DEC-102 — texto do autor (12-02)
 
@@ -129,3 +130,57 @@ código e em partidas.
 - As etapas P1 e P2 acrescentam comportamento novo; o congelamento proposto no [14](14-RELEASE-ROADMAP.md) §2 precisa
   abrir espaço para elas ou empurrá-las para depois da 1.0. Decide-se na aprovação do roadmap.
 - No resumo de 12-02 o autor chama a DEC-101 de "🅰 modificada"; o registro mantém a lista ⭐ escolhida.
+
+#### DEC-104 — texto do autor (12-02), resumido sem mudar o sentido
+
+**Opção 🅳 — Recuperação progressiva com teletransporte emergencial controlado.** O texto entregue diz "proposta para
+aprovação"; foi dado como resposta à pergunta da DEC-104 e está registrado como escolha. Princípio: *o teletransporte é
+um seguro contra falhas, nunca uma habilidade profissional do aldeão.* Mesmo padrão da DEC-102: a contingência garante o
+funcionamento, e o registro alimenta a correção da causa.
+
+1. **Movimento natural.** Teletransporte não serve para transporte habitual, tarefa, volta para casa nem produtividade.
+2. **Regra 372 revista.** A coleira da cama só direciona a volta a pé. Distância não justifica teletransporte; o
+   deslocamento excessivo vai para a moradia dinâmica (DEC-103).
+3. **Recuperação progressiva:** detectar falta de progresso (preso, não só longe) → recalcular a rota → manobras (recuar,
+   mudar de direção, saltar, outra passagem) → ponto intermediário seguro → registrar obstáculo estrutural e pedir
+   manutenção → resgate → registro. Em perigo imediato o resgate pula as etapas.
+4. **Resgate local:** para a posição segura e válida mais próxima (colisão, altura, piso, perigos, dimensão); nunca para
+   o destino da tarefa. Depois o aldeão recalcula e segue a pé. O raio pode crescer se não houver posição segura perto.
+5. **Os casos atuais:** cama — só resgate local; curral — reconhecer portões, resgate para perto da entrada, repetição
+   pede revisão da planta; telhado — procurar descida sem dano, resgate para perto da obra, investigar como subiu;
+   buraco ou parede — saltar, recuar, saída alternativa, pedir manutenção ao Zelador quando o terreno for a causa;
+   construtor — rever o mecanismo; a posição do jogador nunca é destino de resgate.
+6. **Central de resgate** (nome sugerido `VillagerRescueManager`): todos os mecanismos pedem resgate a ela, que valida,
+   executa e registra. Integração progressiva.
+7. **Registro persistente de cada resgate:** identificador, aldeão, profissão, motivo, construção, posição de origem e de
+   destino, distância, tentativas, tempo encalhado, estratégia, ocorrências semelhantes, causa provável e situação da
+   correção. Forma um catálogo de deficiências de navegação (IA, navegação, terreno ou planta).
+8. **Prevenção:** detectar locais com encalhe recorrente, pedir manutenção (dentro da DEC-101), achar entradas ruins,
+   evitar rotas problemáticas e reavaliá-las depois de obras, pedir melhoria de ruas e escadas, apontar plantas a
+   corrigir. Mapa de calor de encalhes como evolução.
+9. **Proibido:** acelerar ida ao trabalho ou volta para casa, transportar material, compensar distância, melhorar
+   produtividade, levar até o jogador, concluir tarefa. **Permitido:** tirar de encalhe comprovado, evitar morte por
+   falha de navegação, tirar de dentro de bloco, recuperar quem não tem saída segura.
+10. **Indicadores:** o tempo encalhado conta como falha de navegação (DEC-103) e o resgate não o apaga nem reduz.
+    Metas: 0 teletransporte sem registro; 0 para acelerar viagem; 100% dos resgates com diagnóstico; resgates caindo
+    de versão para versão.
+11. **Parâmetros experimentais** (não existem no mod): 60 s sem progresso para declarar encalhe, 3 tentativas naturais
+    com 10 s entre elas, raio inicial de 10 blocos, 60 s entre resgates do mesmo aldeão, exceção para emergência,
+    registro persistente ligado.
+12. **Prioridades para a 1.0:** P0 — manter os resgates de emergência, corrigir o caso do construtor, impedir
+    teletransporte só por distância, registrar todo teletransporte, validar a posição segura; P1 — centralizar,
+    recuperação progressiva, detectar obstáculo recorrente; P2 — manutenção automática, mapa de calor, navegação
+    adaptativa.
+
+**Notas da auditoria (fatos do código, conferidos depois da escolha):**
+
+- O caso do construtor não é o que a pergunta descreveu. `BuilderApproach.java:99` **não move o construtor**: quando o
+  bloco da obra vai num lugar ocupado, ele empurra para o lado, 1 bloco, **qualquer ser vivo** que esteja ali —
+  aldeão, animal ou **o jogador**. Foi feito por causa do bug da 0.3.53 (84 peças adiadas, construtor 97% bloqueado).
+  O P0 "corrigir o caso do construtor" passa a ser decidir se o jogador pode ser empurrado (DEC-104a).
+- Há mais dois pontos que mudam a posição do aldeão e não estavam entre os 5: `DetourWalker.java:334` devolve o mineiro
+  ao meio do próprio bloco (menos de 1 bloco) quando o corpo dele invade o degrau; `VillageFoundation.java:135,165`
+  põe o aldeão em pé na fundação da vila. A auditoria trata os dois como ajuste de posição, fora do resgate, salvo
+  decisão contrária do autor.
+- O resgate da cama já grava algo: `BedTeleport.java:192` escreve no log e `:201` no diário da vila (`teleport`). Os
+  outros quatro não gravam nada.
