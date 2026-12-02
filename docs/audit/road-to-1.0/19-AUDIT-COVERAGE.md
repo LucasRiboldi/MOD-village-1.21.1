@@ -16,7 +16,8 @@ Uma coisa não implica a outra.
 | 6 Conflitos | feita | 79 blocos em 5 grupos (15 cenários obrigatórios), dono de 22 estados, ordem dos 39 handlers de tick; 12 afirmações conferidas no fonte |
 | 7 Estados e simulação | feita | 9 máquinas de estado em `states/`; simulação estática das cadeias sobre 34 estruturas, 5 biomas e 1.249 receitas, em 4 cenários; cerca de 8 afirmações conferidas no fonte |
 | 8 Testes e Sentinela | feita | Sentinela `full` rodada; cerca de 63 testes lidos nos 15 pontos quentes; 218 relatórios locais e 14 logs de CI lidos; 38 testes que faltam especificados; KF-012 isolado 20 vezes |
-| 9 a 17 | pendentes | — |
+| 9 Persistência | feita | 6 sondas de save escritas e rodadas duas vezes (worktree e repositório principal), 4 defeitos confirmados; roteiro de 8 cenários de reabrir para o autor |
+| 10 a 17 | pendentes | — |
 
 ## Fase 2: o que foi lido
 

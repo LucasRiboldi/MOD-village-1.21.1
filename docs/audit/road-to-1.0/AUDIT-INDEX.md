@@ -17,6 +17,7 @@
 | ver conflitos entre sistemas e dono dos estados | [07-CONFLICT-MATRIX](07-CONFLICT-MATRIX.md), [conflicts/](conflicts/) |
 | ver máquinas de estado e a simulação das cadeias | [states/](states/README.md) |
 | ver testes, cobertura, instabilidade e testes que faltam | [10-TEST-COVERAGE](10-TEST-COVERAGE.md), [tests/](tests/) |
+| ver riscos do save, sondas e roteiro de reabrir | [12-SAVE-INTEGRITY](12-SAVE-INTEGRITY.md), `scripts/audit/check-save-integrity.sh`, [tests/roteiro-save.md](tests/roteiro-save.md) |
 | ver os problemas encontrados | [08-FINDINGS](08-FINDINGS.md) |
 | ver o que foi conferido na fase 3 | [evidence/2026-12-01-fase3-notas.md](evidence/2026-12-01-fase3-notas.md) |
 | ver o que foi e o que não foi lido | [19-AUDIT-COVERAGE](19-AUDIT-COVERAGE.md) |

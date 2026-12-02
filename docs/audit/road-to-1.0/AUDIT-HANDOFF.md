@@ -70,6 +70,15 @@ com os mesmos escopos descritos no 19.
   mas não prova.
 - O 08 passou a 96 descobertas.
 
+## Sessão de 2026-12-02 (fase 9)
+
+- Escolha 🅲. Seis sondas de save em `scripts/audit/probes/save/`, rodadas por `scripts/audit/check-save-integrity.sh`:
+  quatro defeitos confirmados (versão futura, fusão com duas obras, `resetAll`, estados sem versão que apagam em
+  silêncio). Nenhuma duplicação de item.
+- Roteiro de 8 cenários de reabrir o mundo para o autor jogar: `tests/roteiro-save.md`.
+- O worktree do subagente foi removido. A branch `worktree-agent-ab4d71aecd342b409`, criada pela ferramenta e sem
+  commits, ficou como estava.
+
 ## Como retomar
 
 ```bash
@@ -80,8 +89,8 @@ python -I scripts/audit/inventory.py docs/audit/road-to-1.0/machine-readable   #
 
 1. Ler `AUDIT-STATE.md`, depois este arquivo, depois o `AUDIT-INDEX.md`.
 2. Se `src/` mudou desde `5c807933`: refazer o inventário e conferir as linhas citadas no 03 e no 08 para os arquivos alterados.
-3. Seguir para a fase 9, só com "ok" do autor.
+3. Seguir para a fase 10, só com "ok" do autor.
 
-**Sugestão para a fase 9:** partir de `conflicts/persistencia-dono.md` e `modules/persistencia.md`. Os cenários
-executáveis viram GameTests do tipo `SaveDuringPlayGameTest`, num worktree descartável e sem commit no código. Os que
-exigem reabrir o mundo ficam como roteiro para o autor jogar.
+**Sugestão para a fase 10:** `python scripts/cost_ledger.py` e `python scripts/time_ledger.py` sobre o `latest.log` mais
+recente do autor; o perfil `longo` da Sentinela (`biome_sim.py`, `sim_gate.py`); e, se existir, um Spark recente
+(`docs/` ou `reports/`). Desempenho não se conclui só lendo código.

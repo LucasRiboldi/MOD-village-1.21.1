@@ -1,6 +1,6 @@
 # 08 — Registro central de descobertas
 
-**Atualizado nas fases 3 a 8.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
+**Atualizado nas fases 3 a 9.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
 marcado como falso positivo.
 
 O registro ainda é **preliminar**. Tudo veio de leitura de código: nada foi reproduzido em jogo e nenhum teste novo foi
@@ -28,7 +28,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-BUG-0009 | A fase `JUMP_OUT` do pastor não tem prazo | S2 | P1 | C (sem prazo e sem socorro: `PenEscape.java:185` pula quem conduz) | `fabric/work/ShepherdHerding.java:302-304`; `ShepherdDelivery.java:100-106` | 7 |
 | VC-BUG-0010 | Falso abandono: aldeão em chunk descarregado não conta como "ainda em casa" | S3 | P2 | H | `fabric/event/VillageAdoption.java:131,140` (`world.getEntity`) | 7 |
 | VC-BUG-0011 | O abandono dispensa todos os trabalhadores, e o ofício pode mudar na volta (Regra 383) | S3 | P2 | C no dispensar; H no efeito | `fabric/event/VillagerLifecycleHandler.java:118-125`; oscilação admitida em `ColonyAbandonment.java:158-159` | 7 |
-| VC-BUG-0012 | `ServerMemory.resetAll` não isola um resetter que lança, e `onBeforeSave` não tem proteção | S3 | P2 | C na ausência; H no efeito | `core/type/ServerMemory.java:72`; `fabric/event/ServerLifecycleHandler.java:227-233` | 9 |
+| VC-BUG-0012 | `ServerMemory.resetAll` não isola um resetter que lança, e `onBeforeSave` não tem proteção | S3 | P1 | **CONFIRMADO** por sonda (`ResetAllProbe`) | `core/type/ServerMemory.java:72`; `fabric/event/ServerLifecycleHandler.java:227-233` | 9 |
 | VC-BUG-0013 | `MineRestart.restart` apaga e reabre a mina sem atomicidade | S3 | P3 | H | `MineRestart.java:100-102` | 9 |
 | VC-BUG-0014 | A troca de cama do construtor pode ficar pela metade | S4 | P3 | INF | `fabric/work/BuilderHome.java:119-124` | 7 |
 | VC-BUG-0015 | Possível uso de `step` nulo em `MineStepDown` (SpotBugs: o campo vira `null` em `:191` e `:348` e é lido depois de chamadas) | — | — | **FP** na fase 7: `step = null` é sempre seguido de `return` (`:191-194`, `:348-350`) e `tick` replaneja antes de ler | `fabric/work/MineStepDown.java:180-215,403` | 7 |
@@ -56,7 +56,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-CONFLICT-0009 | A Regra 372 diz "ninguém é teletransportado", e há 5 caminhos de teletransporte | S4 | P2 | C, **D** (a regra vale só para a coleira?) | `BedTeleport:182`, `PenLift:62`, `RoofDescent:132`, `ClimbOutward:99`, `BuilderApproach:99` | 4 |
 | VC-CONFLICT-0010 | `WALK_TARGET` escrito sem guarda de memória vazia, e o resgate na água anda sem `WalkOverride` | S3 | P2 | C no código; H no efeito | `HomeLeash:105`, `StrayBlocks:212`, `WaterRescue:99` | 6 |
 | VC-CONFLICT-0011 | As regras de rua dependem do modo: a trava de 10 dias (225, 306) e o trecho verde (234) só valem em `atual`; as 388–390 só em `vizinhanca`. A etapa 4 da ADR-065 ("só `vizinhanca`") apagaria a trava | S2 | P1 | C\*, **D** | `RoadGraphBuilds.java:53`; [05 §modo](05-BUSINESS-RULES.md) | 4 |
-| VC-CONFLICT-0012 | A fusão passa as obras da colônia absorvida sem `register`, e a colônia fica com duas obras abertas; `openOf` vê só uma, e o save (`pending.put`) perde a outra em silêncio | S2 | P1 | C\* (dois subagentes chegaram nisso separados) | `ColonyMerge.java:103-104`; `ConstructionService.java:95,133-136`; CF-ESP-11, CF-SAVE-01 | 6 |
+| VC-CONFLICT-0012 | A fusão passa as obras da colônia absorvida sem `register`, e a colônia fica com duas obras abertas; `openOf` vê só uma, e o save (`pending.put`) perde a outra em silêncio | S2 | P1 | **CONFIRMADO** por sonda (`MergeTwoOpenProbe`): 2 obras abertas, 1 pendente perdida | `ColonyMerge.java:103-104`; `ConstructionService.java:95,133-136`; CF-ESP-11, CF-SAVE-01 | 6 |
 | VC-CONFLICT-0013 | A fusão não migra o grafo salvo, as rotas e o `laid` (`RoadGraphStore`), as `PathProposals`, a guarda da boca da mina (`MineMouths.KNOWN`), `MineClaims`, `DemandRetries` nem `AdvanceStock`; `MineRegistry.absorb` descarta a mina da absorvida, e o log diz "kept" | S3 | P2 | C | `RoadNetwork.java:161-180`; `MineMouths.java:24,67`; `MineRegistry.java:77-87`; CF-ESP-09, 12; CF-SAVE-10 | 6 |
 | VC-CONFLICT-0014 | Lote aceito sobre linha de rua planejada e ainda não calçada: a reserva só vale para calçamento já posto | S3 | P2 | C\* | `RoadIndex.java:477-479`; `LotLevel.java:248`; CF-ESP-04 | 6 |
 | VC-CONFLICT-0015 | Lote e `SiteSmoothing` não têm guarda da boca da mina (só a casa do mineiro tem), e podem selar a escada | S3 | P2 | H | `SiteSmoothing.java:30,111,147`; CF-ESP-07 | 6 |
@@ -85,10 +85,10 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 
 | ID | Título | S | P | Estado | Evidência | Fase |
 |---|---|---|---|---|---|---|
-| VC-SAVE-0001 | Cinco `PersistentState` não têm versão de esquema nem teste de migração: `WorkMarks`, `WorkMemory`, `DemandRetry`, `ProfessionPolicy` e `GraphMode`. Têm versão: `ColonySavedData` (1), `VillageBoundsSave` (3), `RoadGraphSave`, `MaeWorkStore` e `MineSave`. O `MineSave` **zera só os cortes**, não descarta a mina | S3 | P1 | C\* (texto corrigido na fase 3) | `MineSave.java:203-207`; `VillageBoundsSave.java:31` | 9 |
+| VC-SAVE-0001 | Cinco `PersistentState` não têm versão de esquema nem teste de migração: `WorkMarks`, `WorkMemory`, `DemandRetry`, `ProfessionPolicy` e `GraphMode`. Têm versão: `ColonySavedData` (1), `VillageBoundsSave` (3), `RoadGraphSave`, `MaeWorkStore` e `MineSave`. O `MineSave` **zera só os cortes**, não descarta a mina | S3 | P1 | **CONFIRMADO** por sonda (`UnversionedStatesProbe`): chave desconhecida some ao regravar e tipo errado vira padrão, sem aviso | `MineSave.java:203-207`; `VillageBoundsSave.java:31` | 9 |
 | VC-SAVE-0002 | `onServerStopping` sem `try/finally`: uma exceção pula a limpeza. O efeito é atenuado porque `onServerStarted` limpa de novo | S4 | P3 | C | `ServerLifecycleHandler.java:242-275`, `:69-80` | 9 |
 | VC-SAVE-0003 | A fusão não move `ACTIVITY_TRACES`, nem os mapas por colônia de `VillageExpansion` e `WorkerHousingNeeds` | S4 | P3 | C | `core/coordination/ColonyMerge.java:81-125`; `VillageExpansion.java:73-88` | 9 |
-| VC-SAVE-0004 | `writeNbt` sempre grava `saveVersion = 1`: abrir com um JAR mais velho apaga o selo e os campos de versão futura, ao contrário do que o javadoc da `SaveMigration` diz | S3 | P2 | C\* | `ColonySavedData.java:476`; `SaveMigration.java:55-61`; CF-SAVE-11 | 9 |
+| VC-SAVE-0004 | `writeNbt` sempre grava `saveVersion = 1`: abrir com um JAR mais velho apaga o selo e os campos de versão futura, ao contrário do que o javadoc da `SaveMigration` diz | S3 | P2 | **CONFIRMADO** por sonda (`SaveVersionProbe`): a versão volta 1 e o campo desconhecido some | `ColonySavedData.java:476`; `SaveMigration.java:55-61`; CF-SAVE-11 | 9 |
 | VC-SAVE-0005 | `ConstructionResume` descarta a pendente (`:246`, `:289`) sem remover o prédio inacabado, e o reparo pode reabrir a casa sobre algo já construído | S3 | P2 | H | `ConstructionResume.java:217-221,238,246,289`; `BuildingRepairPlanner.java:128-131`; CF-SAVE-02 | 9 |
 | VC-SAVE-0006 | Limites que viram "por sessão" porque não vão para o save: `deferrals` da obra (5 falhas, 3 voltas), `helicesTried` e `turnsWithoutAPickaxe` da mina | S4 | P3 | C na ausência | `ConstructionProject.java:68,172-200`; `states/mina.md` | 9 |
 
