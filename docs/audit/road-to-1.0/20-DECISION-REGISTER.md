@@ -46,6 +46,7 @@ recomendação técnica. Nenhuma foi tomada: a correção só começa depois da 
 | DEC-106 | 12-02 | 🅰 ⭐ | Baú posto pelo jogador é dele por padrão: a colônia só saca, guarda ou adota se o jogador marcar (placa ou comando). O nome na bigorna passa a proteger também na adoção, e o alívio de baú cheio só mexe em baús da colônia. Fecha VC-FEATURE-0001 e VC-CONFLICT-0018; emenda as Regras 45, 143 e 243. |
 | DEC-107 | 12-02 | 🅰 ⭐ | A colônia não adota aldeão com nome dado pelo jogador, com troca já destravada (experiência acima de zero) ou dentro de um cercado do jogador; o resto continua adotado. Fecha VC-FEATURE-0004. |
 | DEC-108 | 12-02 | 🅲 | O fundidor passa a andar até a fornalha e usá-la, sem gastar combustível. Dá trabalho próprio ao ofício mais parado (89%, DEC-103) sem criar cadeia de carvão. Fecha VC-FEATURE-0003. É comportamento novo: o roadmap (14 §2) precisa tirá-lo do WON'T e pôr na F1. |
+| DEC-109 | 12-02 | 🅳 (proposta do autor: "cortar de baixo para cima") + 🅰 ⭐ das folhas | O lenhador corta tronco por tronco, da base ao topo, com tempo por bloco (hoje `TreeHarvester.breakAll` tira árvore e copa num tique só). As folhas não são arrancadas: decaem como no Vanilla, e o lenhador recolhe do chão as mudas e maçãs perto da árvore. Sem copa arrancada, a vizinha não vira toco; o limite de 8 (`BARE_TRUNK_LIMIT`) sai e tronco sem copa nunca é cortado (Regra 3 fica absoluta). Fecha VC-FEATURE-0005. Comportamento novo: entra na F1 do roadmap. Os tocos que já existem nos mundos de hoje ficam. |
 
 #### DEC-102 — texto do autor (12-02)
 
