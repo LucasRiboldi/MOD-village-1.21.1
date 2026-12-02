@@ -19,7 +19,7 @@
 | Decisões do autor | DEC-101 a DEC-111 tomadas em 12-02, mais DEC-103a e DEC-104a ([20](20-DECISION-REGISTER.md) § Escolhas do autor). Pendentes: DEC-004 (skills) e DEC-006 (roadmap, que precisa absorver DEC-103, 108 e 109) |
 
 Os três indicadores pedidos são independentes: progresso da **auditoria** = 100% (com as limitações do 21 §21), progresso das **correções** 0%
-(a auditoria não corrige nada) e **prontidão para lançamento** = 2 de 33 critérios do 15 verdes.
+(a auditoria não corrige nada) e **prontidão para lançamento** = 3 de 35 critérios do 15 verdes (revisado em 12-02).
 
 ## Próximo passo
 

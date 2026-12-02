@@ -3,6 +3,8 @@
 **Fase 17 da Operação Road to 1.0.** Data: 2026-12-02. Cada critério é **verificável**: diz o comando, o teste ou a
 observação que o prova. A coluna "Hoje" mostra a medida desta auditoria. Nenhum critério está aprovado sem evidência.
 Os limiares são propostas, sujeitas ao autor. As metas que já existem no projeto não foram reduzidas (PIT 85% no `core`).
+Revisado em 12-02 com as decisões do autor ([20](20-DECISION-REGISTER.md) § Escolhas do autor): G1, G4, G5, P3 e R3
+mudaram; G6 e C5 são novos.
 
 ## Qualidade
 
@@ -29,11 +31,12 @@ Os limiares são propostas, sujeitas ao autor. As metas que já existem no proje
 
 | # | Critério | Como verificar | Hoje |
 |---|---|---|---|
-| G1 | Regra 51: ócio, bloqueio e encalhe ≤ 15% em todo ofício, em 3 biomas, em 2 playtests seguidos da candidata | `python scripts/time_ledger.py` | ❌ 1 de 9 ofícios |
+| G1 | Regra 51 recalculada (DEC-103): ócio + bloqueio + falhas ≤ 15% em todo ofício, sem contar o "sem demanda" (DEC-103a), que aparece em indicador próprio; trabalho efetivo ≥ 70%, deslocamento profissional ≤ 15% e atividade de outro ofício 0% como metas iniciais calibráveis; em 3 biomas, em 2 playtests seguidos da candidata | `python scripts/time_ledger.py` com os estados novos | ❌ 1 de 9 ofícios (régua velha; medir de novo na F1a) |
 | G2 | Construção autônoma: nenhuma obra parada mais de 2 dias de jogo; nenhum lote recusado mais de 3 vezes | `game_report.py`, `action_report.py` | ❌ sem prazo no código |
 | G3 | Crescimento: a colônia termina pelo menos 5 obras em 5 dias de jogo, em cada bioma suportado | `biome_sim.py --all --days 5` | 2 obras em 2 dias (planície e deserto) |
-| G4 | Nenhum aldeão encalhado mais de 5 minutos; nenhuma morte por afogamento em resgate | `game_report.py` | ❌ 1 construtor afogado no jogo da 0.4.155 |
-| G5 | Blocos, baús e aldeões do jogador preservados | roteiro de jogo, `block_report.py` | ❌ baú nomeado adotado |
+| G4 | Nenhum aldeão encalhado mais de 5 minutos; nenhuma morte por afogamento em resgate; 0 teletransporte ou empurrão sem registro; 0 teletransporte só por distância; 100% dos resgates com diagnóstico (DEC-104, DEC-104a) | `game_report.py` e o registro de resgates | ❌ 1 construtor afogado no jogo da 0.4.155; só a cama registra |
+| G5 | Blocos, baús e aldeões do jogador preservados: baú só entra marcado (DEC-106); aldeão com nome, troca destravada ou no cercado do jogador não é adotado (DEC-107); tronco sem copa nunca cortado (DEC-109) | roteiro de jogo, `block_report.py`, GameTests | ❌ baú nomeado adotado |
+| G6 | Geração assistida rastreada (DEC-102): 100% dos itens gerados com registro persistente, nenhum acima da demanda, nenhum pedido repetido | registro da geração assistida; GameTest | ❌ não há registro |
 
 ## Persistência
 
@@ -41,7 +44,7 @@ Os limiares são propostas, sujeitas ao autor. As metas que já existem no proje
 |---|---|---|---|
 | P1 | Roteiro de save R1–R7 jogado sem perda nem duplicação | [tests/roteiro-save.md](tests/roteiro-save.md) | — pendente com o autor |
 | P2 | Save de uma versão publicada anterior abre sem aviso | fixture `.dat` em teste | ❌ não existe teste |
-| P3 | Nenhum estado gravado sem versão de esquema | `UnversionedStatesProbe` | ❌ 5 estados |
+| P3 | Nenhum estado gravado sem versão de esquema, inclusive os registros novos da DEC-102 e da DEC-104 | `UnversionedStatesProbe` | ❌ 5 estados |
 
 ## Desempenho
 
@@ -60,6 +63,7 @@ Os limiares são propostas, sujeitas ao autor. As metas que já existem no proje
 | C2 | Cliente sem o mod recusado com mensagem clara | roteiro C2, C3 | — pendente |
 | C3 | `fabric.mod.json` com Minecraft 1.21.1 exato e o Loader testado | ler o arquivo | ❌ `~1.21.1`, `>=0.16.0` |
 | C4 | Limitações documentadas (mods não testados) | README | ❌ |
+| C5 | Subcomandos `/vc` `salvar`, `blocos`, `log`, `bioma` e `dados` exigem nível 2 sempre (DEC-110) | GameTest de permissão | ❌ livres |
 
 ## Publicação
 
@@ -67,7 +71,7 @@ Os limiares são propostas, sujeitas ao autor. As metas que já existem no proje
 |---|---|---|---|
 | R1 | README de jogador, manual de instalação e de uso, em inglês e português | leitura | ❌ |
 | R2 | CHANGELOG da 1.0 e lista de problemas conhecidos | leitura | ❌ |
-| R3 | Declaração de uso de IA; `NOTICE` com a procedência de toda textura, ícone e estrutura | leitura | ❌ |
+| R3 | Declaração de uso de IA; `NOTICE` com a procedência de toda textura, ícone e estrutura; `small_house.nbt` fora do JAR (DEC-111) | leitura; listar o JAR | ❌ |
 | R4 | Release publicada só pelo `release.yml`, com o JAR do CI do mesmo SHA e `.sha256` anexado | `gh release view` | ❌ |
 | R5 | JAR final instalado num `.minecraft` limpo e jogado 30 minutos sem erro | roteiro do autor | — |
 | R6 | Aprovação final do autor | registro em 20 | — |

@@ -197,12 +197,12 @@ candidata → F5. A F3 e a F4 correm em paralelo.
 
 ## 28. Critérios de aceitação
 
-[15](15-RELEASE-CRITERIA.md): 33 critérios verificáveis. Hoje 2 estão verdes.
+[15](15-RELEASE-CRITERIA.md): 35 critérios verificáveis depois das decisões de 12-02. Hoje 3 estão verdes (Q1, Q3, Q5).
 
 ## 29. Decisões pendentes do autor
 
-[20 § Decisões de produto](20-DECISION-REGISTER.md): DEC-101 a DEC-111, mais DEC-004 (skills externas) e DEC-006
-(roadmap).
+[20 § Escolhas do autor](20-DECISION-REGISTER.md): DEC-101 a DEC-111 **tomadas em 12-02**. Pendentes: DEC-004
+(skills externas) e DEC-006 (aprovação do roadmap revisto no 14).
 
 ## 30. Recomendação de continuidade
 
