@@ -10,7 +10,7 @@ Os limiares são propostas, sujeitas ao autor. As metas que já existem no proje
 |---|---|---|---|
 | Q1 | Zero descobertas S0 e S1 abertas | `08-FINDINGS.md`, contagem | ✅ 0 |
 | Q2 | Zero S2 abertas, ou cada uma aceita por escrito pelo autor | 08 e 20 | ❌ 7 abertas |
-| Q3 | As 11 decisões de produto tomadas e registradas | 20 § Decisões de produto | ❌ 0 de 11 |
+| Q3 | As 11 decisões de produto tomadas e registradas | 20 § Escolhas do autor | ✅ 11 de 11 em 12-02 (mais DEC-103a e DEC-104a) |
 | Q4 | Nenhuma regra `contraditoria` ou `obsoleta` no `RULES.md` | `python -I scripts/audit/rules_matrix.py` depois de reclassificar | ❌ 8 e 9 |
 | Q5 | Dívida restante declarada (WON'T do 14) | 14 §2 | ✅ declarada |
 

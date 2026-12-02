@@ -16,14 +16,14 @@
 | Falsos positivos | 5 no 08 (2 da revisão independente: VC-CONFLICT-0011, VC-BUG-0016), mais 3 explicados e 19 da fase 6 |
 | Testes executados | Sentinela `full` `20261202T021923Z`: tudo PASS (1.308 GameTests, auditoria, PIT 85% no limite); KF-012 isolado 0/20; 77% das baterias inteiras históricas limpas |
 | Bloqueadores da 1.0 | 7 S2 (VC-BUG-0009, 0018, 0019; VC-CONFLICT-0012, 0018; VC-FEATURE-0007; VC-PERF-0004) e os critérios vermelhos do 15 |
-| Decisões pendentes do autor | DEC-101 a DEC-111 (produto), DEC-004 (skills), DEC-006 (roadmap) |
+| Decisões do autor | DEC-101 a DEC-111 tomadas em 12-02, mais DEC-103a e DEC-104a ([20](20-DECISION-REGISTER.md) § Escolhas do autor). Pendentes: DEC-004 (skills) e DEC-006 (roadmap, que precisa absorver DEC-103, 108 e 109) |
 
 Os três indicadores pedidos são independentes: progresso da **auditoria** = 100% (com as limitações do 21 §21), progresso das **correções** 0%
 (a auditoria não corrige nada) e **prontidão para lançamento** = 2 de 33 critérios do 15 verdes.
 
 ## Próximo passo
 
-1. O autor escolhe DEC-101 a DEC-111 ([20](20-DECISION-REGISTER.md)) e aprova ou ajusta o escopo e o roadmap ([14](14-RELEASE-ROADMAP.md)).
+1. ~~O autor escolhe DEC-101 a DEC-111~~ (feito em 12-02). O autor aprova ou ajusta o escopo e o roadmap ([14](14-RELEASE-ROADMAP.md)), que precisa absorver o comportamento novo das DEC-103, 108 e 109.
 2. O autor joga os roteiros em `tests/` (Spark, save, cliente).
 3. A correção começa pela F0 e pela F1, uma descoberta por ciclo, em branch própria a partir da `main`, no processo do
    `CLAUDE.md` §0.2.2.
