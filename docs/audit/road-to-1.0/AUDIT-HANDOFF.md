@@ -96,6 +96,13 @@ com os mesmos escopos descritos no 19.
   vermelho (VC-REL-0001); a origem das texturas e das estruturas `majest_` não está documentada (VC-LIC-0001).
 - O 08 passou a 108 descobertas.
 
+## Sessão de 2026-12-02 (fases 12 e 13)
+
+- Escolha 🅱. Um revisor independente (subagente Opus sem participação anterior) conferiu no código 37 descobertas.
+  Derrubou duas (VC-CONFLICT-0011: a ADR-065 decide tirar a trava; VC-BUG-0016: a areia só aparece com o baú vazio),
+  rebaixou 16 e acrescentou duas (VC-COMPAT-0005, VC-CONFLICT-0025). Restam 7 descobertas S2.
+- O 08 ganhou a coluna de veredito da revisão nas 37 linhas e a seção "Grupos de causa comum" (G1 a G11).
+
 ## Como retomar
 
 ```bash
@@ -106,8 +113,8 @@ python -I scripts/audit/inventory.py docs/audit/road-to-1.0/machine-readable   #
 
 1. Ler `AUDIT-STATE.md`, depois este arquivo, depois o `AUDIT-INDEX.md`.
 2. Se `src/` mudou desde `5c807933`: refazer o inventário e conferir as linhas citadas no 03 e no 08 para os arquivos alterados.
-3. Seguir para as fases 12 e 13, só com "ok" do autor.
+3. Seguir para as fases 14 a 17, só com "ok" do autor.
 
-**Sugestão para as fases 12 e 13:** o revisor independente (subagente Opus que não escreveu nada) recebe só o 08 e o
-código. Ele confere no fonte as 17 descobertas S2 e uma amostra de 20 das S3, junta sintomas da mesma causa (ex.: fusão,
-Brain × resgate, baús do jogador) e propõe uma severidade final.
+**Sugestão para as fases 14 a 17:** a avaliação ISO 25010 reaproveita a régua de `docs/audit/2026-11-13-avaliacao-qualidade.md`
+(mesmas dimensões e pesos) para comparar. O escopo da 1.0 parte da proposta do pedido e das 15 descobertas marcadas
+**D**, que são as decisões que o autor precisa tomar. O roadmap preserva o cronograma F0–F5 de 13-11 (DEC-006).

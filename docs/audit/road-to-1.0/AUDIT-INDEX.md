@@ -21,6 +21,7 @@
 | ver desempenho, orçamento e o roteiro do Spark | [11-PERFORMANCE](11-PERFORMANCE.md), [tests/roteiro-spark.md](tests/roteiro-spark.md), `scripts/audit/jfr_hotspots.py` |
 | ver compatibilidade e mixins | [13-COMPATIBILITY](13-COMPATIBILITY.md), [evidence/2026-12-02-mixins-1211.md](evidence/2026-12-02-mixins-1211.md), [tests/roteiro-cliente.md](tests/roteiro-cliente.md) |
 | ver segurança, supply chain, licenças e release | [16-SECURITY](16-SECURITY.md) |
+| ver a revisão independente e os grupos de causa | [review/revisao-independente.md](review/revisao-independente.md); 08 § Grupos de causa comum |
 | ver os problemas encontrados | [08-FINDINGS](08-FINDINGS.md) |
 | ver o que foi conferido na fase 3 | [evidence/2026-12-01-fase3-notas.md](evidence/2026-12-01-fase3-notas.md) |
 | ver o que foi e o que não foi lido | [19-AUDIT-COVERAGE](19-AUDIT-COVERAGE.md) |
