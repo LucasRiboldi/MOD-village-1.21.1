@@ -18,7 +18,8 @@ Uma coisa não implica a outra.
 | 8 Testes e Sentinela | feita | Sentinela `full` rodada; cerca de 63 testes lidos nos 15 pontos quentes; 218 relatórios locais e 14 logs de CI lidos; 38 testes que faltam especificados; KF-012 isolado 20 vezes |
 | 9 Persistência | feita | 6 sondas de save escritas e rodadas duas vezes (worktree e repositório principal), 4 defeitos confirmados; roteiro de 8 cenários de reabrir para o autor |
 | 10 Desempenho | feita, menos o Spark | log do jogo da 0.4.155 (118 `VC_COST`, 219 avisos de atraso, tempo por ofício); simulação de 2 biomas com JFR (20 mil amostras do servidor); escala acima de 14 aldeões **não medida** |
-| 11 a 17 | pendentes | — |
+| 11 Compatibilidade, segurança, publicação | feita | 17 injeções conferidas por `javap` (2 repetidas pelo orquestrador); servidor dedicado medido pela simulação; workflows, dependências, licenças e releases lidos (`gh` só leitura); cliente com roteiro para o autor |
+| 12 a 17 | pendentes | — |
 
 ## Fase 2: o que foi lido
 

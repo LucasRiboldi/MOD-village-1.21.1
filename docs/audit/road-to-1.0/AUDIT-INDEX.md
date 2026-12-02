@@ -19,6 +19,8 @@
 | ver testes, cobertura, instabilidade e testes que faltam | [10-TEST-COVERAGE](10-TEST-COVERAGE.md), [tests/](tests/) |
 | ver riscos do save, sondas e roteiro de reabrir | [12-SAVE-INTEGRITY](12-SAVE-INTEGRITY.md), `scripts/audit/check-save-integrity.sh`, [tests/roteiro-save.md](tests/roteiro-save.md) |
 | ver desempenho, orçamento e o roteiro do Spark | [11-PERFORMANCE](11-PERFORMANCE.md), [tests/roteiro-spark.md](tests/roteiro-spark.md), `scripts/audit/jfr_hotspots.py` |
+| ver compatibilidade e mixins | [13-COMPATIBILITY](13-COMPATIBILITY.md), [evidence/2026-12-02-mixins-1211.md](evidence/2026-12-02-mixins-1211.md), [tests/roteiro-cliente.md](tests/roteiro-cliente.md) |
+| ver segurança, supply chain, licenças e release | [16-SECURITY](16-SECURITY.md) |
 | ver os problemas encontrados | [08-FINDINGS](08-FINDINGS.md) |
 | ver o que foi conferido na fase 3 | [evidence/2026-12-01-fase3-notas.md](evidence/2026-12-01-fase3-notas.md) |
 | ver o que foi e o que não foi lido | [19-AUDIT-COVERAGE](19-AUDIT-COVERAGE.md) |

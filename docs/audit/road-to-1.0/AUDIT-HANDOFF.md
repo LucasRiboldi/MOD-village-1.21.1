@@ -88,6 +88,14 @@ com os mesmos escopos descritos no 19.
   custo fora da medição; 8 de 9 ofícios violam a Regra 51; os 219 avisos de atraso não se explicam pelo ciclo.
 - Pendente: o Spark do autor.
 
+## Sessão de 2026-12-02 (fase 11)
+
+- Escolha 🅲. Os 17 alvos de mixin existem no 1.21.1 (`javap`); o MCP deu 4 falsos positivos. O servidor dedicado roda.
+  O cliente ficou com roteiro para o autor.
+- Segurança e publicação no [16](16-SECURITY.md): a `v0.4.155-alpha` foi criada fora do `release.yml`, com o CI
+  vermelho (VC-REL-0001); a origem das texturas e das estruturas `majest_` não está documentada (VC-LIC-0001).
+- O 08 passou a 108 descobertas.
+
 ## Como retomar
 
 ```bash
@@ -98,8 +106,8 @@ python -I scripts/audit/inventory.py docs/audit/road-to-1.0/machine-readable   #
 
 1. Ler `AUDIT-STATE.md`, depois este arquivo, depois o `AUDIT-INDEX.md`.
 2. Se `src/` mudou desde `5c807933`: refazer o inventário e conferir as linhas citadas no 03 e no 08 para os arquivos alterados.
-3. Seguir para a fase 11, só com "ok" do autor.
+3. Seguir para as fases 12 e 13, só com "ok" do autor.
 
-**Sugestão para a fase 11:** validar os 12 mixins com a ferramenta MCP `minecraft-modding` (`verify-mixin-target`,
-`validate-mixin`), ler o `release.yml`, conferir as permissões dos comandos (VC-SEC-0001 e 0002), as licenças (`LICENSE`,
-`NOTICE`, assets) e o que acontece com um cliente Vanilla num servidor dedicado (VC-COMPAT-0003).
+**Sugestão para as fases 12 e 13:** o revisor independente (subagente Opus que não escreveu nada) recebe só o 08 e o
+código. Ele confere no fonte as 17 descobertas S2 e uma amostra de 20 das S3, junta sintomas da mesma causa (ex.: fusão,
+Brain × resgate, baús do jogador) e propõe uma severidade final.

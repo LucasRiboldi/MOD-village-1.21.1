@@ -1,6 +1,6 @@
 # 08 — Registro central de descobertas
 
-**Atualizado nas fases 3 a 10.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
+**Atualizado nas fases 3 a 11.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
 marcado como falso positivo.
 
 O registro ainda é **preliminar**. Tudo veio de leitura de código: nada foi reproduzido em jogo e nenhum teste novo foi
@@ -111,6 +111,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-COMPAT-0001 | `MoveToTargetTaskMixin` muda o destino de mob que não é da colônia | — | — | **FP** quanto ao destino: `legToward` devolve o alvo original. O custo foi para VC-PERF-0002 | `fabric/integration/ColonyPathing.java:174-176` (conferido) | — |
 | VC-COMPAT-0002 | `HostileSpawnMixin` muda o spawn global de monstros | S3 | P2 | C | `fabric/mixin/HostileSpawnMixin.java:28-33` | 11 |
 | VC-COMPAT-0003 | O mod é obrigatório no cliente: registra blocos, itens, BlockEntity e POIs. O cliente Vanilla não foi testado | S3 | P1 | INF | `fabric/content/ModContent.java:113-191`; `fabric.mod.json` `environment "*"` | 11 |
+| VC-COMPAT-0004 | Os mixins são `required` com `defaultRequire: 1`: um mod que remova um alvo impede o jogo de abrir; riscos de conflito com Lithium (caminho), C2ME e ModernFix (chunk), mods de aldeão (MCA) e mods de spawn, nenhum testado; `method_47116` é lambda sintético e muda entre versões do Minecraft | S3 | P2 | C (alvos conferidos), H (conflitos) | [evidence/2026-12-02-mixins-1211.md](evidence/2026-12-02-mixins-1211.md) | 11 |
 
 ## Arquitetura e dívida (ARCH, DEBT)
 
@@ -150,9 +151,16 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 
 | ID | Título | S | P | Estado | Evidência | Fase |
 |---|---|---|---|---|---|---|
-| VC-SEC-0001 | `/vc salvar`, `blocos`, `log`, `bioma` e `dados` não exigem permissão. A Regra 346 diz que o `/vc salvar` é comando de jogador; num servidor público, qualquer um grava arquivo sem limite de frequência | S3 | P2 | C, **D** | `SnapshotCommand.java:88-89`; `BlockCommand.java:37-38`; `BiomeCheck.java:63-69` | 11 |
-| VC-SEC-0002 | `/vc salvar` roda comandos de operador com nível 2 em nome de qualquer jogador; hoje são só leituras | S4 | P3 | C\* | `SnapshotCommand.java:64,147-148` | 11 |
-| VC-SEC-0003 | `release.yml` aceita disparo manual em qualquer ref | S4 | P3 | H | `.github/workflows/release.yml` | 11 |
+| VC-SEC-0001 | `/vc salvar`, `blocos`, `log`, `bioma` e `dados` não exigem permissão. A Regra 346 diz que o `/vc salvar` é comando de jogador; num servidor público, qualquer um grava arquivo sem limite de frequência | S3 | P2 | C, **D** (confirmado na fase 11: 5 subcomandos sem permissão nem limite; a fila do `/vc salvar` não tem teto) | `SnapshotCommand.java:88-89`; `BlockCommand.java:37-38`; `BiomeCheck.java:63-69` | 11 |
+| VC-SEC-0002 | `/vc salvar` roda comandos de operador com nível 2 em nome de qualquer jogador; hoje são só leituras | S4 | P3 | C (hoje só lê; vira escalada se um comando que grava entrar na lista) | `SnapshotCommand.java:64,147-148` | 11 |
+| VC-SEC-0003 | `release.yml` aceita disparo manual em qualquer ref | S4 | P3 | C (`release.yml:8-9`); ver VC-REL-0001 | `.github/workflows/release.yml` | 11 |
+| VC-SEC-0004 | Disco: a fila do `/vc salvar` não tem teto nem limite por jogador; o `ActionJournal` e o `AnalyticsLog` não têm teto total num servidor 24 horas (absorve o VC-DEBT-0005) | S3 | P2 | C | `SnapshotCommand.java:94-113`; `ActionJournal.java:93-95,254`; `AnalyticsLog.java:32,84-86` | 11 |
+| VC-SEC-0005 | Supply chain: o `gradle-wrapper.jar` não é validado, o plugin foojay baixa o JDK sem conferir hash, os JARs da Fabric API entram sem hash (exceção documentada), não há Dependabot nem CODEOWNERS | S3 | P2 | C | `settings.gradle:15-17`; `verification-metadata.xml:5-8`; [16](16-SECURITY.md) | 11 |
+| VC-REL-0001 | **A `v0.4.155-alpha` não saiu pelo `release.yml`.** Foi criada à mão em 27-11 às 04:35 no commit `582baa45`, e o CI desse commit falhou no PIT 5 s depois; não há rodada do `release.yml` desde 23-11 | S2 | P1 | C\* (`gh release view`, `gh run list`) | [16](16-SECURITY.md) | 11 |
+| VC-REL-0002 | A release recompila o JAR em vez de publicar o do CI; sem `.sha256` anexado, sem assinatura, sem atestado; a trava aceita qualquer CI verde do SHA, mesmo de PR ou de disparo manual, e não há regra de tag | S3 | P1 | C | `release.yml:43,53-54,68-79`; `ci.yml:107-113` | 11 |
+| VC-REL-0003 | O jogo do autor roda o Fabric Loader 0.17.2, e o projeto só testa no 0.19.3; o `fabric.mod.json` aceita `>=0.16.0`; o sufixo `-alpha` não vai para a versão do JAR | S3 | P2 | C | `fabric.mod.json`; `latest.log` | 11 |
+| VC-REL-0004 | Nada preparado para Modrinth e CurseForge: sem metadados, sem declaração de uso de IA, sem licença de assets | S3 | P1 | C, **D** | [16](16-SECURITY.md) §6 | 15 |
+| VC-LIC-0001 | Origem e licença das 67 texturas PNG e do ícone não estão documentadas; a autoria das estruturas `majest_` não está registrada (só um rastro em `docs/archive/structures/README.md:5`); `small_house.nbt` é da Mojang, igual byte a byte, e vai dentro do JAR | S2 | P1 | C, **D** | `NOTICE`; `colony/LEIAME.md:3`; [16](16-SECURITY.md) §4 | 11 |
 
 ## Documentação (DOC)
 
@@ -182,10 +190,10 @@ Contada por script sobre as tabelas acima.
 
 | | Total |
 |---|---:|
-| Descobertas abertas | 100 |
+| Descobertas abertas | 108 |
 | Falsos positivos | 3, mais 3 itens explicados e 19 da fase 6 (ver o 07) |
-| Confirmadas (código, sonda ou medida) | 81 |
-| Só hipótese ou inferência | 19 |
-| Aguardam decisão do autor (D) | 13 |
-| S0 / S1 / S2 / S3 / S4 | 0 / 0 / 15 / 60 / 25 |
-| P1 / P2 / P3 (proposta) | 31 / 44 / 25 |
+| Confirmadas (código, sonda ou medida) | 90 |
+| Só hipótese ou inferência | 18 |
+| Aguardam decisão do autor (D) | 15 |
+| S0 / S1 / S2 / S3 / S4 | 0 / 0 / 17 / 66 / 25 |
+| P1 / P2 / P3 (proposta) | 35 / 48 / 25 |
