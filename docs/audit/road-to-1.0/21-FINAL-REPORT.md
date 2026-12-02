@@ -197,7 +197,7 @@ candidata → F5. A F3 e a F4 correm em paralelo.
 
 ## 28. Critérios de aceitação
 
-[15](15-RELEASE-CRITERIA.md): 30 critérios verificáveis. Hoje 2 estão verdes.
+[15](15-RELEASE-CRITERIA.md): 33 critérios verificáveis. Hoje 2 estão verdes.
 
 ## 29. Decisões pendentes do autor
 

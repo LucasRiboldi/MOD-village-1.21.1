@@ -19,7 +19,7 @@
 | Decisões pendentes do autor | DEC-101 a DEC-111 (produto), DEC-004 (skills), DEC-006 (roadmap) |
 
 Os três indicadores pedidos são independentes: progresso da **auditoria** = 100% (com as limitações do 21 §21), progresso das **correções** 0%
-(a auditoria não corrige nada) e **prontidão para lançamento** = 2 de 30 critérios do 15 verdes.
+(a auditoria não corrige nada) e **prontidão para lançamento** = 2 de 33 critérios do 15 verdes.
 
 ## Próximo passo
 

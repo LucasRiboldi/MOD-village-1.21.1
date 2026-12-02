@@ -106,7 +106,7 @@ com os mesmos escopos descritos no 19.
 ## Sessão de 2026-12-02 (fases 14 a 17)
 
 - Escolha 🅲. ISO 25010 com a régua de 13-11: média ponderada **4,7** (era 5,0). Escopo MoSCoW e roadmap F0–F5
-  preservado, com caminho crítico. 30 critérios de lançamento (2 verdes hoje). 11 decisões de produto para o autor.
+  preservado, com caminho crítico. 33 critérios de lançamento (2 verdes hoje). 11 decisões de produto para o autor.
   Relatório final em 30 itens.
 - **A auditoria terminou.** O próximo trabalho é de correção e começa pelas decisões do autor.
 
