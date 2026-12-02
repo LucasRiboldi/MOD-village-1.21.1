@@ -43,6 +43,7 @@ recomendação técnica. Nenhuma foi tomada: a correção só começa depois da 
 | DEC-104 | 12-02 | 🅳 (opção nova do autor) | Navegação natural com resgate emergencial controlado: teletransporte só para tirar de encalhe comprovado ou de perigo, para a posição segura mais próxima, sempre com registro; nunca por distância, atalho ou produtividade. Texto abaixo. |
 | DEC-104a | 12-02 | 🅱 | O construtor continua empurrando 1 bloco para o lado qualquer ser vivo no lugar do bloco da obra, **inclusive o jogador** (`BuilderApproach.java:99`). Cada empurrão passa a gerar registro, como os resgates da DEC-104. |
 | DEC-105 | 12-02 | 🅱 + cor | O padrão do mundo novo passa a ser `vizinhanca` já; `atual` e `regioes` ficam até a etapa 4 da ADR-065 e continuam acessíveis por `/vc grafo modo`. A aresta do `vizinhanca` passa a ser **amarela** (hoje é roxa; ADR-057 item 3). Nota: amarelo hoje é a cor do `atual`; enquanto ele existir, a auditoria sugere trocar as duas cores (o `atual` fica roxo), salvo objeção do autor. |
+| DEC-106 | 12-02 | 🅰 ⭐ | Baú posto pelo jogador é dele por padrão: a colônia só saca, guarda ou adota se o jogador marcar (placa ou comando). O nome na bigorna passa a proteger também na adoção, e o alívio de baú cheio só mexe em baús da colônia. Fecha VC-FEATURE-0001 e VC-CONFLICT-0018; emenda as Regras 45, 143 e 243. |
 
 #### DEC-102 — texto do autor (12-02)
 
