@@ -1,6 +1,6 @@
 # 08 — Registro central de descobertas
 
-**Atualizado nas fases 3 a 7.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
+**Atualizado nas fases 3 a 8.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
 marcado como falso positivo.
 
 O registro ainda é **preliminar**. Tudo veio de leitura de código: nada foi reproduzido em jogo e nenhum teste novo foi
@@ -131,12 +131,16 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 
 | ID | Título | S | P | Estado | Evidência | Fase |
 |---|---|---|---|---|---|---|
-| VC-TEST-0001 | GameTest instável KF-012 (`PenAccessGameTest…FourGates`). Quatro hipóteses: a vaca está com IA ligada; `FencedIn.OPENED` é global e é limpo pelos testes vizinhos; `walkThrough` não reemite a rota; chunk sem tick | S3 | P1 | C (falhou em 15 de 218 rodadas e na baseline); causa em H | `modules/prof-pastor.md` §10 | 8 |
+| VC-TEST-0001 | GameTest instável KF-012 (`PenAccessGameTest…FourGates`). Quatro hipóteses: a vaca está com IA ligada; `FencedIn.OPENED` é global e é limpo pelos testes vizinhos; `walkThrough` não reemite a rota; chunk sem tick | S3 | P1 | C (4,0% das baterias inteiras; **0 de 20 rodadas isoladas**, o que combina com interferência mas não prova); causa em H | `modules/prof-pastor.md` §10 | 8 |
 | VC-TEST-0002 | Nenhum teste cita as 12 classes de mixin pelo nome | S3 | P2 | C | evidência da fase 2 | 8 |
 | VC-TEST-0003 | O modo de ruas `regioes` não tem GameTest, `vizinhanca` tem um só, e nenhum teste compara os três modos | S3 | P2 | C | `modules/ruas.md` §9 | 8 |
 | VC-TEST-0004 | Faltam GameTests para: calçador fora da obra aberta, recusa depois de nivelar, ramos de abandono do `ShepherdHerding.step` (complexidade 48) e `BuilderHome.freeBedNear` | S3 | P2 | C | fichas de construção, ruas, pastor e construtor | 8 |
 | VC-TEST-0005 | A Sentinela não repete o CI: não roda `build` (Error Prone, PMD), `python -m unittest` nem `git diff --check` | S4 | P2 | C | `scripts/test_lab.py:36-56` | 8 |
 | VC-TEST-0006 | Regras com código e sem asserção do comportamento: 20 sem teste, 17 com teste de parte, 34 validadas com ressalva | S3 | P2 | C (leitura) | [05](05-BUSINESS-RULES.md), coluna `reservation` da matriz | 8 |
+| VC-TEST-0007 | O PIT passa no limite exato: 84,68%, arredondado para o limiar de 85; o CI já caiu com 84 e 83. Os sobreviventes se concentram em `GradePlan`, `VillageBlend`, `RoadLines` e `CityStreets` | S3 | P1 | C (medido) | Sentinela `20261202T021923Z`; [10](10-TEST-COVERAGE.md) | 8 |
+| VC-TEST-0008 | Cobertura da bateria de jogo: o cliente tem 0%, `data/save` tem 58,6% das linhas e 36,9% dos ramos, e `command`, `network` e `overlay` ficam entre 46% e 54% | S3 | P2 | C (medido) | JaCoCo da Sentinela `20261202T021923Z` | 8 |
+| VC-TEST-0009 | Testes que passam sem provar a regra: 5 podem passar sem executar o cenário (`MineLooseGameTest:53`, `FarmerGameTest:597`, `ShepherdGameTest:202`…), 9 com asserção fraca, 5 que dependem de ordem ou ambiente | S3 | P2 | C (leitura) | [tests/qualidade-assercoes.md](tests/qualidade-assercoes.md) | 8 |
+| VC-TEST-0010 | Só 77% das baterias inteiras saem limpas (116 de 151), quase tudo de pastor, curral e animal; `ShepherdRoundGameTest...StrayHeCannotReach` (7,2%) não está na tabela de instáveis do `STATE.md` | S3 | P1 | C (medido) | [tests/infraestrutura-e-instabilidade.md](tests/infraestrutura-e-instabilidade.md) | 8 |
 
 ## Segurança (SEC)
 
@@ -174,10 +178,10 @@ Contada por script sobre as tabelas acima.
 
 | | Total |
 |---|---:|
-| Descobertas abertas | 92 |
+| Descobertas abertas | 96 |
 | Falsos positivos | 3, mais 3 itens explicados e 19 da fase 6 (ver o 07) |
-| Confirmadas no código (C ou C\*) | 73 |
+| Confirmadas no código (C ou C\*) | 77 |
 | Só hipótese ou inferência | 19 |
 | Aguardam decisão do autor (D) | 13 |
-| S0 / S1 / S2 / S3 / S4 | 0 / 0 / 12 / 56 / 24 |
-| P1 / P2 / P3 (proposta) | 24 / 44 / 24 |
+| S0 / S1 / S2 / S3 / S4 | 0 / 0 / 12 / 60 / 24 |
+| P1 / P2 / P3 (proposta) | 26 / 46 / 24 |

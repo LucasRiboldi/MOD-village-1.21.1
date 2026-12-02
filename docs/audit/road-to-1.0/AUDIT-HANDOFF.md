@@ -61,6 +61,15 @@ com os mesmos escopos descritos no 19.
   de bioma. Resultado em `states/cadeias-simulacao.md`.
 - O 08 passou a 92 descobertas. O VC-BUG-0015 (`MineStepDown` nulo) caiu como falso positivo. O 03 §8 foi corrigido.
 
+## Sessão de 2026-12-02 (fase 8)
+
+- Escolha 🅲. Primeira Sentinela `full` local completa: tudo PASS, mas o PIT em 85% está no limite exato.
+- Três subagentes de leitura escreveram `tests/`: qualidade das asserções, testes que faltam (38 especificações) e
+  infraestrutura e instabilidade.
+- KF-012: 20 rodadas isoladas num worktree descartável, já removido, deram 0 falhas. Isso combina com interferência,
+  mas não prova.
+- O 08 passou a 96 descobertas.
+
 ## Como retomar
 
 ```bash
@@ -71,8 +80,8 @@ python -I scripts/audit/inventory.py docs/audit/road-to-1.0/machine-readable   #
 
 1. Ler `AUDIT-STATE.md`, depois este arquivo, depois o `AUDIT-INDEX.md`.
 2. Se `src/` mudou desde `5c807933`: refazer o inventário e conferir as linhas citadas no 03 e no 08 para os arquivos alterados.
-3. Seguir para a fase 8, só com "ok" do autor.
+3. Seguir para a fase 9, só com "ok" do autor.
 
-**Sugestão para a fase 8:** rodar o perfil `full` da Sentinela (JaCoCo e PIT) com o jogo fechado, ler a cobertura
-por pacote contra os pontos quentes do 09, repetir o KF-012 isolado com as quatro hipóteses do 07, e listar o GameTest
-que falta para cada descoberta S2.
+**Sugestão para a fase 9:** partir de `conflicts/persistencia-dono.md` e `modules/persistencia.md`. Os cenários
+executáveis viram GameTests do tipo `SaveDuringPlayGameTest`, num worktree descartável e sem commit no código. Os que
+exigem reabrir o mundo ficam como roteiro para o autor jogar.
