@@ -1,0 +1,2447 @@
+{
+ "commit": "5c807933",
+ "jar": "minecraft-merged-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar",
+ "recipes": 1263,
+ "route_depth": 2,
+ "mode": "aparecer",
+ "generic_net": [
+  "BiomeConstructionSupply.stockForConstruction",
+  "BiomeConstructionSupply.stockIfUnobtainable",
+  "BiomeConstructionSupply.stockFor (stockForCraftsman)",
+  "BiomeConstructionSupply.stockAfterEmptySearches",
+  "BuildClosing.finishBySurging",
+  "UnreachablePieces.surge / StuckPieces",
+  "ModBenchBonus.grantExtra"
+ ],
+ "biomes": {
+  "plains": {
+   "producible_items": 398,
+   "structures": 34,
+   "structures_buildable_without_appear": 25,
+   "structures_needing_appear_only": 0,
+   "structures_with_item_without_any_route": 9,
+   "items_without_any_route": {
+    "minecraft:tuff_bricks": 148,
+    "minecraft:deepslate_tile_stairs": 108,
+    "minecraft:deepslate_tiles": 90,
+    "minecraft:deepslate_tile_slab": 60,
+    "minecraft:barrel": 33,
+    "minecraft:polished_deepslate_stairs": 31,
+    "minecraft:tuff_brick_stairs": 26,
+    "minecraft:polished_diorite": 24,
+    "minecraft:deepslate_brick_stairs": 20,
+    "minecraft:deepslate_bricks": 18,
+    "minecraft:polished_deepslate_slab": 17,
+    "minecraft:mossy_cobblestone": 16,
+    "minecraft:polished_deepslate": 13,
+    "minecraft:water_cauldron": 11,
+    "minecraft:deepslate_brick_slab": 11,
+    "minecraft:polished_andesite": 6,
+    "minecraft:anvil": 6,
+    "minecraft:glowstone": 4,
+    "minecraft:allium": 4,
+    "minecraft:azure_bluet": 4,
+    "minecraft:mud": 3,
+    "minecraft:packed_mud": 3,
+    "minecraft:composter": 2,
+    "minecraft:chiseled_bookshelf": 2
+   },
+   "rows": [
+    {
+     "structure": "colony/animal_pen.nbt",
+     "blocks": 675,
+     "natural_blocks": 225,
+     "missing": []
+    },
+    {
+     "structure": "colony/barn_majest.nbt",
+     "blocks": 822,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:tuff_bricks",
+       "blocks": 148,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_stairs",
+       "blocks": 77,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tiles",
+       "blocks": 66,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_slab",
+       "blocks": 44,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:tuff_brick_stairs",
+       "blocks": 26,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 8,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:glowstone",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:composter",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/large_animal_pen.nbt",
+     "blocks": 297,
+     "natural_blocks": 224,
+     "missing": []
+    },
+    {
+     "structure": "colony/large_farm.nbt",
+     "blocks": 256,
+     "natural_blocks": 192,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_carpenter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_farmer.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_groundskeeper.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_lumberjack.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_mason.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_shepherd.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_smelter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/medium_animal_pen_camelid.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:allium",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_cattle.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_andesite",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_horse.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 4,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_pig.nbt",
+     "blocks": 1018,
+     "natural_blocks": 188,
+     "missing": [
+      {
+       "item": "minecraft:mud",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:packed_mud",
+       "blocks": 3,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_poultry.nbt",
+     "blocks": 1018,
+     "natural_blocks": 185,
+     "missing": []
+    },
+    {
+     "structure": "colony/medium_animal_pen_sheep.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:azure_bluet",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/miner_house.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/plains/majest_carpenter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/plains/majest_farmer.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/plains/majest_groundskeeper.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/plains/majest_lumberjack.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/plains/majest_mason.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/plains/majest_shepherd.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/plains/majest_smelter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/plains/miner_house.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/plains/storage_majest.nbt",
+     "blocks": 618,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:barrel",
+       "blocks": 12,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:anvil",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:chiseled_bookshelf",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/plains/storage_small.nbt",
+     "blocks": 244,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/storage_majest.nbt",
+     "blocks": 618,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:polished_deepslate_stairs",
+       "blocks": 31,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_stairs",
+       "blocks": 31,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_diorite",
+       "blocks": 24,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tiles",
+       "blocks": 24,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_brick_stairs",
+       "blocks": 20,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_bricks",
+       "blocks": 18,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_deepslate_slab",
+       "blocks": 17,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_slab",
+       "blocks": 16,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_deepslate",
+       "blocks": 13,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 12,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_brick_slab",
+       "blocks": 11,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:anvil",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:chiseled_bookshelf",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/storage_small.nbt",
+     "blocks": 244,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "houses/big_house_mod.nbt",
+     "blocks": 433,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "houses/small_house.nbt",
+     "blocks": 341,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "mine_arch.nbt",
+     "blocks": 18,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "mine_entrance.nbt",
+     "blocks": 164,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:mossy_cobblestone",
+       "blocks": 16,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_andesite",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    }
+   ]
+  },
+  "desert": {
+   "producible_items": 289,
+   "structures": 34,
+   "structures_buildable_without_appear": 2,
+   "structures_needing_appear_only": 0,
+   "structures_with_item_without_any_route": 32,
+   "items_without_any_route": {
+    "minecraft:oak_fence": 500,
+    "minecraft:tuff_bricks": 148,
+    "minecraft:deepslate_tile_stairs": 108,
+    "minecraft:deepslate_tiles": 90,
+    "minecraft:deepslate_tile_slab": 60,
+    "minecraft:torch": 34,
+    "minecraft:barrel": 33,
+    "minecraft:polished_deepslate_stairs": 31,
+    "minecraft:oak_fence_gate": 29,
+    "minecraft:tuff_brick_stairs": 26,
+    "minecraft:polished_diorite": 24,
+    "minecraft:deepslate_brick_stairs": 20,
+    "minecraft:deepslate_bricks": 18,
+    "minecraft:polished_deepslate_slab": 17,
+    "minecraft:mossy_cobblestone": 16,
+    "minecraft:polished_deepslate": 13,
+    "minecraft:water_cauldron": 11,
+    "minecraft:deepslate_brick_slab": 11,
+    "minecraft:ladder": 6,
+    "minecraft:anvil": 6,
+    "minecraft:polished_andesite": 6,
+    "minecraft:glowstone": 4,
+    "minecraft:allium": 4,
+    "minecraft:dandelion": 4,
+    "minecraft:cornflower": 4,
+    "minecraft:poppy": 4,
+    "minecraft:oxeye_daisy": 4,
+    "minecraft:azure_bluet": 4,
+    "minecraft:mud": 3,
+    "minecraft:packed_mud": 3,
+    "minecraft:composter": 2,
+    "minecraft:chiseled_bookshelf": 2,
+    "minecraft:jungle_door": 1,
+    "minecraft:blue_carpet": 1,
+    "minecraft:orange_carpet": 1
+   },
+   "rows": [
+    {
+     "structure": "colony/animal_pen.nbt",
+     "blocks": 675,
+     "natural_blocks": 225,
+     "missing": [
+      {
+       "item": "minecraft:oak_fence",
+       "blocks": 55,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:torch",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:oak_fence_gate",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/barn_majest.nbt",
+     "blocks": 822,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:tuff_bricks",
+       "blocks": 148,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_stairs",
+       "blocks": 77,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tiles",
+       "blocks": 66,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_slab",
+       "blocks": 44,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:tuff_brick_stairs",
+       "blocks": 26,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:oak_fence",
+       "blocks": 26,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:oak_fence_gate",
+       "blocks": 12,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 8,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:ladder",
+       "blocks": 6,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:glowstone",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:composter",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/desert/majest_carpenter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/desert/majest_farmer.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/desert/majest_groundskeeper.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/desert/majest_lumberjack.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/desert/majest_mason.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/desert/majest_shepherd.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/desert/majest_smelter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/desert/miner_house.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/desert/storage_majest.nbt",
+     "blocks": 611,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:barrel",
+       "blocks": 12,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:anvil",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:chiseled_bookshelf",
+       "blocks": 1,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:jungle_door",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/desert/storage_small.nbt",
+     "blocks": 244,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/large_animal_pen.nbt",
+     "blocks": 297,
+     "natural_blocks": 224,
+     "missing": [
+      {
+       "item": "minecraft:oak_fence",
+       "blocks": 52,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:oak_fence_gate",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:torch",
+       "blocks": 4,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/large_farm.nbt",
+     "blocks": 256,
+     "natural_blocks": 192,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_carpenter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/majest_farmer.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/majest_groundskeeper.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/majest_lumberjack.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/majest_mason.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/majest_shepherd.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/majest_smelter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_camelid.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:oak_fence",
+       "blocks": 51,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:allium",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 2,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:oak_fence_gate",
+       "blocks": 1,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:blue_carpet",
+       "blocks": 1,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:orange_carpet",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_cattle.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:oak_fence",
+       "blocks": 51,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:dandelion",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_andesite",
+       "blocks": 2,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:oak_fence_gate",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_horse.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:oak_fence",
+       "blocks": 54,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:cornflower",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:oak_fence_gate",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_pig.nbt",
+     "blocks": 1018,
+     "natural_blocks": 188,
+     "missing": [
+      {
+       "item": "minecraft:oak_fence",
+       "blocks": 51,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:poppy",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:mud",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:packed_mud",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:oak_fence_gate",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_poultry.nbt",
+     "blocks": 1018,
+     "natural_blocks": 185,
+     "missing": [
+      {
+       "item": "minecraft:oak_fence",
+       "blocks": 51,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:oxeye_daisy",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:oak_fence_gate",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_sheep.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:oak_fence",
+       "blocks": 51,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:azure_bluet",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 2,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:oak_fence_gate",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/miner_house.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/storage_majest.nbt",
+     "blocks": 618,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:oak_fence",
+       "blocks": 52,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_deepslate_stairs",
+       "blocks": 31,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_stairs",
+       "blocks": 31,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_diorite",
+       "blocks": 24,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tiles",
+       "blocks": 24,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_brick_stairs",
+       "blocks": 20,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_bricks",
+       "blocks": 18,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_deepslate_slab",
+       "blocks": 17,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_slab",
+       "blocks": 16,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_deepslate",
+       "blocks": 13,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 12,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_brick_slab",
+       "blocks": 11,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:oak_fence_gate",
+       "blocks": 6,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:anvil",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:chiseled_bookshelf",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/storage_small.nbt",
+     "blocks": 244,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "houses/big_house_mod.nbt",
+     "blocks": 433,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 5,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "houses/small_house.nbt",
+     "blocks": 341,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:torch",
+       "blocks": 3,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "mine_arch.nbt",
+     "blocks": 18,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "mine_entrance.nbt",
+     "blocks": 164,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:mossy_cobblestone",
+       "blocks": 16,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:oak_fence",
+       "blocks": 6,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_andesite",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    }
+   ]
+  },
+  "savanna": {
+   "producible_items": 398,
+   "structures": 34,
+   "structures_buildable_without_appear": 25,
+   "structures_needing_appear_only": 0,
+   "structures_with_item_without_any_route": 9,
+   "items_without_any_route": {
+    "minecraft:tuff_bricks": 148,
+    "minecraft:deepslate_tile_stairs": 108,
+    "minecraft:deepslate_tiles": 90,
+    "minecraft:deepslate_tile_slab": 60,
+    "minecraft:barrel": 33,
+    "minecraft:polished_deepslate_stairs": 31,
+    "minecraft:tuff_brick_stairs": 26,
+    "minecraft:polished_diorite": 24,
+    "minecraft:deepslate_brick_stairs": 20,
+    "minecraft:deepslate_bricks": 18,
+    "minecraft:polished_deepslate_slab": 17,
+    "minecraft:mossy_cobblestone": 16,
+    "minecraft:polished_deepslate": 13,
+    "minecraft:water_cauldron": 11,
+    "minecraft:deepslate_brick_slab": 11,
+    "minecraft:polished_andesite": 6,
+    "minecraft:anvil": 6,
+    "minecraft:glowstone": 4,
+    "minecraft:allium": 4,
+    "minecraft:azure_bluet": 4,
+    "minecraft:mud": 3,
+    "minecraft:packed_mud": 3,
+    "minecraft:composter": 2,
+    "minecraft:chiseled_bookshelf": 2
+   },
+   "rows": [
+    {
+     "structure": "colony/animal_pen.nbt",
+     "blocks": 675,
+     "natural_blocks": 225,
+     "missing": []
+    },
+    {
+     "structure": "colony/barn_majest.nbt",
+     "blocks": 822,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:tuff_bricks",
+       "blocks": 148,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_stairs",
+       "blocks": 77,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tiles",
+       "blocks": 66,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_slab",
+       "blocks": 44,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:tuff_brick_stairs",
+       "blocks": 26,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 8,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:glowstone",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:composter",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/large_animal_pen.nbt",
+     "blocks": 297,
+     "natural_blocks": 224,
+     "missing": []
+    },
+    {
+     "structure": "colony/large_farm.nbt",
+     "blocks": 256,
+     "natural_blocks": 192,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_carpenter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_farmer.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_groundskeeper.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_lumberjack.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_mason.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_shepherd.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_smelter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/medium_animal_pen_camelid.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:allium",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_cattle.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_andesite",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_horse.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 4,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_pig.nbt",
+     "blocks": 1018,
+     "natural_blocks": 188,
+     "missing": [
+      {
+       "item": "minecraft:mud",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:packed_mud",
+       "blocks": 3,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_poultry.nbt",
+     "blocks": 1018,
+     "natural_blocks": 185,
+     "missing": []
+    },
+    {
+     "structure": "colony/medium_animal_pen_sheep.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:azure_bluet",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/miner_house.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/savanna/majest_carpenter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/savanna/majest_farmer.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/savanna/majest_groundskeeper.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/savanna/majest_lumberjack.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/savanna/majest_mason.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/savanna/majest_shepherd.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/savanna/majest_smelter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/savanna/miner_house.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/savanna/storage_majest.nbt",
+     "blocks": 618,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:barrel",
+       "blocks": 12,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:anvil",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:chiseled_bookshelf",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/savanna/storage_small.nbt",
+     "blocks": 244,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/storage_majest.nbt",
+     "blocks": 618,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:polished_deepslate_stairs",
+       "blocks": 31,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_stairs",
+       "blocks": 31,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_diorite",
+       "blocks": 24,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tiles",
+       "blocks": 24,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_brick_stairs",
+       "blocks": 20,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_bricks",
+       "blocks": 18,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_deepslate_slab",
+       "blocks": 17,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_slab",
+       "blocks": 16,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_deepslate",
+       "blocks": 13,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 12,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_brick_slab",
+       "blocks": 11,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:anvil",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:chiseled_bookshelf",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/storage_small.nbt",
+     "blocks": 244,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "houses/big_house_mod.nbt",
+     "blocks": 433,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "houses/small_house.nbt",
+     "blocks": 341,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "mine_arch.nbt",
+     "blocks": 18,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "mine_entrance.nbt",
+     "blocks": 164,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:mossy_cobblestone",
+       "blocks": 16,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_andesite",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    }
+   ]
+  },
+  "snowy": {
+   "producible_items": 399,
+   "structures": 34,
+   "structures_buildable_without_appear": 25,
+   "structures_needing_appear_only": 0,
+   "structures_with_item_without_any_route": 9,
+   "items_without_any_route": {
+    "minecraft:tuff_bricks": 148,
+    "minecraft:deepslate_tile_stairs": 108,
+    "minecraft:deepslate_tiles": 90,
+    "minecraft:deepslate_tile_slab": 60,
+    "minecraft:barrel": 33,
+    "minecraft:polished_deepslate_stairs": 31,
+    "minecraft:tuff_brick_stairs": 26,
+    "minecraft:polished_diorite": 24,
+    "minecraft:deepslate_brick_stairs": 20,
+    "minecraft:deepslate_bricks": 18,
+    "minecraft:polished_deepslate_slab": 17,
+    "minecraft:mossy_cobblestone": 16,
+    "minecraft:polished_deepslate": 13,
+    "minecraft:water_cauldron": 11,
+    "minecraft:deepslate_brick_slab": 11,
+    "minecraft:polished_andesite": 6,
+    "minecraft:anvil": 6,
+    "minecraft:glowstone": 4,
+    "minecraft:allium": 4,
+    "minecraft:azure_bluet": 4,
+    "minecraft:mud": 3,
+    "minecraft:packed_mud": 3,
+    "minecraft:composter": 2,
+    "minecraft:chiseled_bookshelf": 2
+   },
+   "rows": [
+    {
+     "structure": "colony/animal_pen.nbt",
+     "blocks": 675,
+     "natural_blocks": 225,
+     "missing": []
+    },
+    {
+     "structure": "colony/barn_majest.nbt",
+     "blocks": 822,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:tuff_bricks",
+       "blocks": 148,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_stairs",
+       "blocks": 77,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tiles",
+       "blocks": 66,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_slab",
+       "blocks": 44,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:tuff_brick_stairs",
+       "blocks": 26,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 8,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:glowstone",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:composter",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/large_animal_pen.nbt",
+     "blocks": 297,
+     "natural_blocks": 224,
+     "missing": []
+    },
+    {
+     "structure": "colony/large_farm.nbt",
+     "blocks": 256,
+     "natural_blocks": 192,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_carpenter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_farmer.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_groundskeeper.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_lumberjack.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_mason.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_shepherd.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_smelter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/medium_animal_pen_camelid.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:allium",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_cattle.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_andesite",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_horse.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 4,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_pig.nbt",
+     "blocks": 1018,
+     "natural_blocks": 188,
+     "missing": [
+      {
+       "item": "minecraft:mud",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:packed_mud",
+       "blocks": 3,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_poultry.nbt",
+     "blocks": 1018,
+     "natural_blocks": 185,
+     "missing": []
+    },
+    {
+     "structure": "colony/medium_animal_pen_sheep.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:azure_bluet",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/miner_house.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/snowy/majest_carpenter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/snowy/majest_farmer.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/snowy/majest_groundskeeper.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/snowy/majest_lumberjack.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/snowy/majest_mason.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/snowy/majest_shepherd.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/snowy/majest_smelter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/snowy/miner_house.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/snowy/storage_majest.nbt",
+     "blocks": 618,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:barrel",
+       "blocks": 12,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:anvil",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:chiseled_bookshelf",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/snowy/storage_small.nbt",
+     "blocks": 244,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/storage_majest.nbt",
+     "blocks": 618,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:polished_deepslate_stairs",
+       "blocks": 31,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_stairs",
+       "blocks": 31,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_diorite",
+       "blocks": 24,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tiles",
+       "blocks": 24,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_brick_stairs",
+       "blocks": 20,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_bricks",
+       "blocks": 18,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_deepslate_slab",
+       "blocks": 17,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_slab",
+       "blocks": 16,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_deepslate",
+       "blocks": 13,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 12,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_brick_slab",
+       "blocks": 11,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:anvil",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:chiseled_bookshelf",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/storage_small.nbt",
+     "blocks": 244,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "houses/big_house_mod.nbt",
+     "blocks": 433,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "houses/small_house.nbt",
+     "blocks": 341,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "mine_arch.nbt",
+     "blocks": 18,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "mine_entrance.nbt",
+     "blocks": 164,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:mossy_cobblestone",
+       "blocks": 16,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_andesite",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    }
+   ]
+  },
+  "taiga": {
+   "producible_items": 398,
+   "structures": 34,
+   "structures_buildable_without_appear": 25,
+   "structures_needing_appear_only": 0,
+   "structures_with_item_without_any_route": 9,
+   "items_without_any_route": {
+    "minecraft:tuff_bricks": 148,
+    "minecraft:deepslate_tile_stairs": 108,
+    "minecraft:deepslate_tiles": 90,
+    "minecraft:deepslate_tile_slab": 60,
+    "minecraft:barrel": 33,
+    "minecraft:polished_deepslate_stairs": 31,
+    "minecraft:tuff_brick_stairs": 26,
+    "minecraft:polished_diorite": 24,
+    "minecraft:deepslate_brick_stairs": 20,
+    "minecraft:deepslate_bricks": 18,
+    "minecraft:polished_deepslate_slab": 17,
+    "minecraft:mossy_cobblestone": 16,
+    "minecraft:polished_deepslate": 13,
+    "minecraft:water_cauldron": 11,
+    "minecraft:deepslate_brick_slab": 11,
+    "minecraft:polished_andesite": 6,
+    "minecraft:anvil": 6,
+    "minecraft:glowstone": 4,
+    "minecraft:allium": 4,
+    "minecraft:azure_bluet": 4,
+    "minecraft:mud": 3,
+    "minecraft:packed_mud": 3,
+    "minecraft:composter": 2,
+    "minecraft:chiseled_bookshelf": 2
+   },
+   "rows": [
+    {
+     "structure": "colony/animal_pen.nbt",
+     "blocks": 675,
+     "natural_blocks": 225,
+     "missing": []
+    },
+    {
+     "structure": "colony/barn_majest.nbt",
+     "blocks": 822,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:tuff_bricks",
+       "blocks": 148,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_stairs",
+       "blocks": 77,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tiles",
+       "blocks": 66,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_slab",
+       "blocks": 44,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:tuff_brick_stairs",
+       "blocks": 26,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 8,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:glowstone",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:composter",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/large_animal_pen.nbt",
+     "blocks": 297,
+     "natural_blocks": 224,
+     "missing": []
+    },
+    {
+     "structure": "colony/large_farm.nbt",
+     "blocks": 256,
+     "natural_blocks": 192,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_carpenter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_farmer.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_groundskeeper.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_lumberjack.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_mason.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_shepherd.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/majest_smelter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/medium_animal_pen_camelid.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:allium",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_cattle.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_andesite",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_horse.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 4,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_pig.nbt",
+     "blocks": 1018,
+     "natural_blocks": 188,
+     "missing": [
+      {
+       "item": "minecraft:mud",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:packed_mud",
+       "blocks": 3,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/medium_animal_pen_poultry.nbt",
+     "blocks": 1018,
+     "natural_blocks": 185,
+     "missing": []
+    },
+    {
+     "structure": "colony/medium_animal_pen_sheep.nbt",
+     "blocks": 1018,
+     "natural_blocks": 179,
+     "missing": [
+      {
+       "item": "minecraft:azure_bluet",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:water_cauldron",
+       "blocks": 2,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/miner_house.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/storage_majest.nbt",
+     "blocks": 618,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:polished_deepslate_stairs",
+       "blocks": 31,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_stairs",
+       "blocks": 31,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_diorite",
+       "blocks": 24,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tiles",
+       "blocks": 24,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_brick_stairs",
+       "blocks": 20,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_bricks",
+       "blocks": 18,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_deepslate_slab",
+       "blocks": 17,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_tile_slab",
+       "blocks": 16,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_deepslate",
+       "blocks": 13,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 12,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:deepslate_brick_slab",
+       "blocks": 11,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:anvil",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:chiseled_bookshelf",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/storage_small.nbt",
+     "blocks": 244,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/taiga/majest_carpenter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/taiga/majest_farmer.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/taiga/majest_groundskeeper.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/taiga/majest_lumberjack.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/taiga/majest_mason.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/taiga/majest_shepherd.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/taiga/majest_smelter.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/taiga/miner_house.nbt",
+     "blocks": 123,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "colony/taiga/storage_majest.nbt",
+     "blocks": 618,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:barrel",
+       "blocks": 12,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:anvil",
+       "blocks": 3,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:chiseled_bookshelf",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    },
+    {
+     "structure": "colony/taiga/storage_small.nbt",
+     "blocks": 244,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "houses/big_house_mod.nbt",
+     "blocks": 433,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "houses/small_house.nbt",
+     "blocks": 341,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "mine_arch.nbt",
+     "blocks": 18,
+     "natural_blocks": 0,
+     "missing": []
+    },
+    {
+     "structure": "mine_entrance.nbt",
+     "blocks": 164,
+     "natural_blocks": 0,
+     "missing": [
+      {
+       "item": "minecraft:mossy_cobblestone",
+       "blocks": 16,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:polished_andesite",
+       "blocks": 4,
+       "appears_by": []
+      },
+      {
+       "item": "minecraft:barrel",
+       "blocks": 1,
+       "appears_by": []
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
