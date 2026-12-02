@@ -79,6 +79,15 @@ com os mesmos escopos descritos no 19.
 - O worktree do subagente foi removido. A branch `worktree-agent-ab4d71aecd342b409`, criada pela ferramenta e sem
   commits, ficou como estava.
 
+## Sessão de 2026-12-02 (fase 10)
+
+- Escolha 🅲. O `latest.log` do autor (0.4.155) passou pelo `cost_ledger`, `time_ledger` e `game_report`. A simulação de
+  planície e deserto (`biome_sim.py --days 2`) rodou sob o JFR, e o `scripts/audit/jfr_hotspots.py`, novo, agrupa as
+  amostras.
+- Resultado no [11](11-PERFORMANCE.md): o ciclo longo estoura 50 ms no jogo real; o `RoadGraphRefresh` é o maior
+  custo fora da medição; 8 de 9 ofícios violam a Regra 51; os 219 avisos de atraso não se explicam pelo ciclo.
+- Pendente: o Spark do autor.
+
 ## Como retomar
 
 ```bash
@@ -89,8 +98,8 @@ python -I scripts/audit/inventory.py docs/audit/road-to-1.0/machine-readable   #
 
 1. Ler `AUDIT-STATE.md`, depois este arquivo, depois o `AUDIT-INDEX.md`.
 2. Se `src/` mudou desde `5c807933`: refazer o inventário e conferir as linhas citadas no 03 e no 08 para os arquivos alterados.
-3. Seguir para a fase 10, só com "ok" do autor.
+3. Seguir para a fase 11, só com "ok" do autor.
 
-**Sugestão para a fase 10:** `python scripts/cost_ledger.py` e `python scripts/time_ledger.py` sobre o `latest.log` mais
-recente do autor; o perfil `longo` da Sentinela (`biome_sim.py`, `sim_gate.py`); e, se existir, um Spark recente
-(`docs/` ou `reports/`). Desempenho não se conclui só lendo código.
+**Sugestão para a fase 11:** validar os 12 mixins com a ferramenta MCP `minecraft-modding` (`verify-mixin-target`,
+`validate-mixin`), ler o `release.yml`, conferir as permissões dos comandos (VC-SEC-0001 e 0002), as licenças (`LICENSE`,
+`NOTICE`, assets) e o que acontece com um cliente Vanilla num servidor dedicado (VC-COMPAT-0003).

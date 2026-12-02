@@ -1,6 +1,6 @@
 # 08 — Registro central de descobertas
 
-**Atualizado nas fases 3 a 9.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
+**Atualizado nas fases 3 a 10.** Commit analisado: `5c807933`. Os IDs são permanentes: um item descartado continua aqui,
 marcado como falso positivo.
 
 O registro ainda é **preliminar**. Tudo veio de leitura de código: nada foi reproduzido em jogo e nenhum teste novo foi
@@ -40,6 +40,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-BUG-0021 | `WorkAssignment.reserveOne` só tenta a primeira tarefa da capacidade; se o portão recusa essa, a seguinte nunca é tentada (fome) | S3 | P2 | C; H no efeito | `core/coordination/WorkAssignment.java:322-334`; `TaskService.java:126-137` | 7 |
 | VC-BUG-0022 | Resgates sem saída: `ClimbOut` OUTWARD sem prazo quando o encalhe não veio de `strandBelow`, e o ramo "boxed in" sem cama nem centro não faz nada; `WaterRescue`, depois de 6 gelos ou sem margem a 8 blocos, não tem prazo nem teletransporte | S3 | P2 | C na ausência de prazo; H no alcance | `ClimbOutward.java:77-88`; `ClimbOut.java:195-211`; `WaterRescue.java:93-104,116-119` | 7 |
 | VC-BUG-0023 | `BuildingRepairPlanner.EXHAUSTED` fica só em memória: o prédio inacabado ocupa o lote sem saída até reiniciar | S3 | P3 | H | `BuildingRepairPlanner.java:83-86,206-207` | 7 |
+| VC-BUG-0024 | Pedido de **terra** roteado para fabricação que não existe: o carpinteiro espera `CRAFT_WOOD_MATERIAL:DIRT` por 1.426 s, o pedreiro 998 s e o fundidor 895 s; o pastor espera `CRAFT_TEXTILE_MATERIAL:COBBLESTONE` | S3 | P1 | C no log; H na causa | `time_ledger` do jogo da 0.4.155 | 7 |
 
 ## Conflitos (CONFLICT)
 
@@ -80,6 +81,7 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 | VC-FEATURE-0004 | Qualquer aldeão vivo na caixa da vila vira trabalhador, inclusive o de um trading hall do jogador | S3 | P1 | INF, **D** | `fabric/integration/VillagerScanner.java:128-157,332` | 15 |
 | VC-FEATURE-0005 | O lenhador corta tronco sem copa de até 8 blocos, mesmo que seja do jogador (limite escolhido, Regra 3) | S3 | P2 | C\*, **D** | `fabric/integration/TreeHarvester.java:133-145` | 15 |
 | VC-FEATURE-0006 | **Simulação das cadeias**: 9 de 34 construções (11 no deserto) só ficam de pé pela rede genérica que faz qualquer item aparecer: celeiro e armazém `majest_` (deepslate, tufo, diorito polido), currais médios (caldeirão com água, flores, lama) e, **no deserto, a BigHouseMOD** (tijolo de pedra sem rota) | S2 | P1 | C (simulação), **D** (mudar a planta ou aceitar o aparecer) | `states/cadeias-simulacao.md`; `machine-readable/chain-simulation-fisico-depth5.json` | 15 |
+| VC-FEATURE-0007 | **Regra 51 violada por 8 de 9 profissões** no jogo da 0.4.155: só o fazendeiro fica abaixo de 15% de ócio; o fundidor fica em 89% e o pedreiro em 83% | S2 | P1 | C (medido, `time_ledger`) | [11](11-PERFORMANCE.md) §1 | 15 |
 
 ## Persistência (SAVE)
 
@@ -96,9 +98,11 @@ Caminhos relativos a `src/main/java/com/villagecolony/`.
 
 | ID | Título | S | P | Estado | Evidência | Fase |
 |---|---|---|---|---|---|---|
-| VC-PERF-0001 | Mais de 30 handlers de tick rodam fora do `CycleCost`, sem medição | S3 | P1 | H | `evidence/2026-12-01-fase2-entrada.md` | 10 |
-| VC-PERF-0002 | `WorldChunkBlockChangeMixin` roda em todo `setBlockState`; `MoveToTargetTaskMixin` envolve a busca de caminho de todo mob | S3 | P2 | H no custo | `fabric/mixin/WorldChunkBlockChangeMixin.java:23`; `MoveToTargetTaskMixin.java:28-34` | 10 |
+| VC-PERF-0001 | Mais de 30 handlers de tick rodam fora do `CycleCost`, sem medição | S3 | P1 | C (medido por JFR): `RoadGraphRefresh` pesa 4% a 5% do servidor fora do `CycleCost`; os outros somam pouco | `evidence/2026-12-01-fase2-entrada.md` | 10 |
+| VC-PERF-0002 | `WorldChunkBlockChangeMixin` roda em todo `setBlockState`; `MoveToTargetTaskMixin` envolve a busca de caminho de todo mob | S4 | P3 | custo **FP** (medido: o mixin não aparece no JFR); resta só a nota de compatibilidade | `fabric/mixin/WorldChunkBlockChangeMixin.java:23`; `MoveToTargetTaskMixin.java:28-34` | 10 |
 | VC-PERF-0003 | Trabalho por tick que cresce com a população: `WaterRescue` copia `WORKERS.all()`, `VillagerMoves` percorre todos, `CropPatch` lê tudo a cada passada | S3 | P2 | H | `WaterRescue.java:54`; `VillagerMoves` `JUMP_EVERY=1`; `CropPatch.java:63,70` | 10 |
+| VC-PERF-0004 | O ciclo longo estoura o orçamento de um tick: média 55 ms, p95 150 ms, máximo 207 ms (fase `workers` domina), e cresce durante o jogo, de 23 ms para 97 ms de média por hora | S2 | P1 | C (medido no jogo da 0.4.155) | `build/audit/perf/cost_ledger.txt`; [11](11-PERFORMANCE.md) | 10 |
+| VC-PERF-0005 | 219 avisos "Can't keep up" (atraso mediano de 3,9 s) entre 6h e 8h, sem relação com o custo do ciclo medido; a causa não aparece nos números do mod | S2 | P1 | H (causa); depende do Spark do autor | [11](11-PERFORMANCE.md); [tests/roteiro-spark.md](tests/roteiro-spark.md) | 10 |
 
 ## Compatibilidade (COMPAT)
 
@@ -178,10 +182,10 @@ Contada por script sobre as tabelas acima.
 
 | | Total |
 |---|---:|
-| Descobertas abertas | 96 |
+| Descobertas abertas | 100 |
 | Falsos positivos | 3, mais 3 itens explicados e 19 da fase 6 (ver o 07) |
-| Confirmadas no código (C ou C\*) | 77 |
+| Confirmadas (código, sonda ou medida) | 81 |
 | Só hipótese ou inferência | 19 |
 | Aguardam decisão do autor (D) | 13 |
-| S0 / S1 / S2 / S3 / S4 | 0 / 0 / 12 / 60 / 24 |
-| P1 / P2 / P3 (proposta) | 27 / 45 / 24 |
+| S0 / S1 / S2 / S3 / S4 | 0 / 0 / 15 / 60 / 25 |
+| P1 / P2 / P3 (proposta) | 31 / 44 / 25 |
