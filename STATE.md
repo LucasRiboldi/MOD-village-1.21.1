@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.157 (branch `fix/degraus-no-save`, sobre a `fix/centro-no-sino`, sem push).** G2 🅲 do jogo de 12-02: degraus de fuga no save, desvio não termina em telhado e diário da pedra criada (Regra 395). Falta jogar: `VC_STONE_CREATED` e `VC_DETOUR_ROOF_REFUSED` no log, nenhum degrau novo que fique. G3, G4 e G5 na fila.
 - **Candidata 0.4.156 (branch `fix/centro-no-sino`, sem push).** G1 🅳 do jogo de 12-02: o centro da vila é o lugar do sino e não muda mais (Regra 393, ADR-066), e o telhado fica fora do mapa de alcance (Regra 394). Falta jogar: `VC_BELL_CENTER` uma vez, nenhum `VC_ROOF_LOOP`. G2 espera escolha; G3, G4 e G5 na fila.
 - **Candidata 0.4.155, na `main` (PR #114, merge `582baa45`) e publicada como `v0.4.155-alpha`.** Casas de ofício `majest_` iguais à do mineiro, com quadro do ofício acima da porta (Regra 392). Sentinela `20261127T032921Z`: 1.308/1.308. JAR SHA-256 `9D468C96…73BB` instalado. O CI ganhou 75 minutos e o PIT voltou a 85% (PR #115, `443c1b31`).
 - **Candidata 0.4.154 (branch `fix/areia-que-cai`, sem push).** L3 (Regra 391): o plano de alturas é a única régua, e o Zelador nivela ao lado da coluna, uma por passada. Sentinela `20261127T031402Z`: 1.307/1.307. JAR SHA-256 `9571C784…277F` instalado. Próximo: etapa 4 da ADR-065 (um modo só) e os outros trabalhos do chão ainda de longe.

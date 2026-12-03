@@ -46,3 +46,17 @@ vilas do Minecraft 1.21.1, 31 têm sino; só a `taiga_meeting_point_2` (zumbi) n
   3 GameTests falham.
 - No jogo: `VC_BELL_CENTER` uma vez por colônia, `moved=true` na migração; nenhum `VC_ROOF_LOOP`; o mapa de alcance sem
   "0 de N".
+
+## Emenda — os degraus do desvio (G2 🅲, 2026-12-02, Regra 395)
+
+1. A lista dos degraus de fuga (Regra 377) vai para o save do Overworld (`TemporaryStepsSavedData`); ao abrir o mundo,
+   volta para a memória, e o degrau de antes sai depois do dia como os outros.
+2. O desvio (`DetourWalker.plan`) recusa o plano que termina num telhado, ou que passa por um saindo do chão
+   (`VC_DETOUR_ROOF_REFUSED`). Quem já está no telhado passa por ele para descer. O "chão" é o do telhado da Regra 394,
+   não "só chão natural": o piso de pedregulho da mina e a tora do lenhador continuam destinos.
+3. Toda pedra criada sem sair do baú (desvio e piso da descida) vai para o log (`VC_STONE_CREATED`, com sistema, motivo
+   `no_chest` ou `chest_empty` e total) e para o diário dos blocos (`StoneCreated`).
+4. "A céu aberto" no `ReachMap.isRoof` passou a ser nada acima no mapa de alturas: a luz do céu só se atualiza depois, e
+   um corredor recém-tampado ainda parecia aberto.
+
+Os degraus que já estavam no mundo antes da 0.4.157 não estão no save e ficam.

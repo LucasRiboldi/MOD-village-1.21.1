@@ -2,14 +2,19 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.data.save.TemporaryStepsSavedData;
 import com.villagecolony.fabric.integration.EditLedger;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import org.jspecify.annotations.Nullable;
+
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -19,8 +24,8 @@ import java.util.Map;
  * O degrau de fuga some — Regra 377 (autor 26-11, notas do jogo da 0.4.145, J4 🅱️: "depois de um dia os blocos postos
  * com o objetivo desta escadaria devem sumir, eles são usados como utilitário, mas não pode estragar o cenário"). O
  * pedregulho que o desvio põe ({@link DetourWalker}) sai depois de {@value #LIFETIME} tiques, um dia de jogo, se ainda
- * for pedregulho e ninguém estiver em cima ou dentro dele; o bloco que o jogador trocou fica. A lista vive na memória
- * do servidor: o degrau de antes de fechar o mundo fica.
+ * for pedregulho e ninguém estiver em cima ou dentro dele; o bloco que o jogador trocou fica. A lista vai para o save
+ * ({@link TemporaryStepsSavedData}, Regra 395): o degrau de antes de fechar o mundo sai também.
  */
 public final class TemporarySteps {
 
@@ -34,13 +39,17 @@ public final class TemporarySteps {
     private static final Map<BlockPos, Long> PLACED = new HashMap<>();
 
     static {
-        ServerMemory.register(TemporarySteps.class, PLACED::clear);
+        ServerMemory.register(TemporarySteps.class, TemporarySteps::clearAll);
     }
+
+    private static @Nullable MinecraftServer server;
 
     private TemporarySteps() {
     }
 
     public static void register() {
+        ServerLifecycleEvents.SERVER_STARTED.register(TemporarySteps::open);
+        ServerLifecycleEvents.SERVER_STOPPED.register(stopped -> server = null);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             ServerWorld world = server.getOverworld();
 
@@ -53,11 +62,41 @@ public final class TemporarySteps {
     /** O desvio pôs este degrau agora. */
     static void placed(BlockPos at, long now) {
         PLACED.put(at.toImmutable(), now);
+        save();
+    }
+
+    /** O mundo abriu: a lista volta do save. */
+    static void open(MinecraftServer started) {
+        server = started;
+        PLACED.clear();
+        TemporaryStepsSavedData.get(started).steps().forEach((pos, tick) -> PLACED.put(BlockPos.fromLong(pos), tick));
+    }
+
+    /** Para a bateria: o mundo fecha e abre de novo. */
+    static void reopen(MinecraftServer started) {
+        clearAll();
+        open(started);
+    }
+
+    private static void clearAll() {
+        PLACED.clear();
+        server = null;
+    }
+
+    private static void save() {
+        if (server == null) {
+            return;
+        }
+
+        Map<Long, Long> now = new HashMap<>();
+        PLACED.forEach((pos, tick) -> now.put(pos.asLong(), tick));
+        TemporaryStepsSavedData.get(server).replace(now);
     }
 
     /** Tira os degraus de mais de um dia; diz quantos saíram. */
     static int sweep(ServerWorld world, long now) {
         int removed = 0;
+        int before = PLACED.size();
 
         for (Iterator<Map.Entry<BlockPos, Long>> it = PLACED.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<BlockPos, Long> step = it.next();
@@ -83,6 +122,10 @@ public final class TemporarySteps {
             removed++;
         }
 
+        if (PLACED.size() != before) {
+            save();
+        }
+
         if (removed > 0) {
             VillageColonyMod.LOGGER.info("VC_ESCAPE_STEPS removed={} left={} rule=377", removed, PLACED.size());
         }
@@ -91,6 +134,8 @@ public final class TemporarySteps {
     }
 
     static void forget(BlockPos at) {
-        PLACED.remove(at);
+        if (PLACED.remove(at) != null) {
+            save();
+        }
     }
 }

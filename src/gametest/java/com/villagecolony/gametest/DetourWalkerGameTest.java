@@ -233,9 +233,10 @@ public class DetourWalkerGameTest implements FabricGameTest {
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "detour_walker", tickLimit = 300)
     public void aMinerKnockedOffThePathIsReplannedFromWhereHeIs(TestContext context) {
+        // Chão de grama: um piso artificial suspenso a céu aberto é telhado, e o desvio não termina nele (Regra 395).
         for (int x = 0; x <= 7; x++) {
             for (int z = 0; z <= 7; z++) {
-                context.setBlockState(new BlockPos(x, 1, z), Blocks.BEDROCK.getDefaultState());
+                context.setBlockState(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK.getDefaultState());
             }
         }
 

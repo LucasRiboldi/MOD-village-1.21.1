@@ -102,6 +102,7 @@
       "com.villagecolony.fabric.work.HomeLeashGameTest",
       "com.villagecolony.fabric.work.BuilderHomeGameTest",
       "com.villagecolony.fabric.work.TemporaryStepsGameTest",
+      "com.villagecolony.fabric.work.DetourStoneGameTest",
       "com.villagecolony.fabric.integration.TreeLeftoversGameTest",
       "com.villagecolony.fabric.integration.FoundationAnimalsGameTest",
       "com.villagecolony.fabric.integration.LotEdgeGameTest",

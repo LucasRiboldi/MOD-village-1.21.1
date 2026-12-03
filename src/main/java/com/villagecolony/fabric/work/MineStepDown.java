@@ -8,7 +8,6 @@ import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.BlockBreakTime;
 import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.ChestDepositor;
-import com.villagecolony.fabric.integration.ChestWithdrawer;
 import com.villagecolony.fabric.integration.MineFlooding;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -406,10 +405,8 @@ final class MineStepDown {
             return Status.DIGGING;
         }
 
-        // A pedra cavada volta como piso; sem ela no baú, a pedra é criada (A-5, decisão do autor de 2026-10-02).
-        if (chest != null) {
-            ChestWithdrawer.withdraw(world, chest, Items.COBBLESTONE, 1);
-        }
+        // A pedra cavada volta como piso; sem ela no baú, a pedra é criada e vai para o diário (A-5, Regra 395).
+        StoneCreated.take(world, chest, at, villager.getUuid(), "piso_da_descida");
 
         ColonyEdits.remember(MinecraftTypeAdapter.toColonyPos(at));
         world.setBlockState(at, Blocks.COBBLESTONE.getDefaultState());
