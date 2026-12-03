@@ -11,7 +11,7 @@ mod no cliente.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão](https://img.shields.io/badge/Vers%C3%A3o-0.4.155%20candidate-orange)
+![Versão](https://img.shields.io/badge/Vers%C3%A3o-0.4.162%20candidate-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
@@ -19,7 +19,9 @@ Download: na [página de versões](https://github.com/LucasRiboldi/MOD-village-1
 do GitHub — o JAR saiu do repositório (ADR-036, item 26). Cada versão traz o
 SHA-256 do JAR na descrição.
 
-**Versão 0.4.155 candidata.** O grafo de ruas ganhou um modo planejado (`/vc grafo modo vizinhanca`, ADR-065): ruas retas nos eixos como numa cidade, ramais retos até cada porta, nunca duas linhas lado a lado, e cada ligação com estado (planejada, travada, calçada ou falhou) guardado no save. O Zelador só calça o que está travado, anda até cada bloco e troca um por vez, e a limpeza só tira o caminho que a colônia pôs, depois de 2 dias, nunca o do jogador. O plano de alturas é a única régua do chão. Cada bloco que o jogador e o mod mudam fica no diário dos blocos (`scripts/block_report.py`). O ofício não troca mais, as mudas nascem espaçadas e longe das casas, a mina tem caminho até a casa do mineiro, e lenhador, pedreiro, fundidor, carpinteiro, fazendeiro, pastor e Zelador têm casa de ofício com o quadro do ofício acima da porta (Regras 381 a 392).
+**Versão 0.4.162 candidata.** Das notas dos jogos de 12-02 e 12-03: o centro da vila é o lugar do sino e não muda mais, e o telhado fica fora do mapa de alcance; os degraus de fuga saem mesmo depois de reabrir o mundo; o nitwit não conta para as vagas e cada contratação gera uma linha `VC_HIRED`; a casa grande nova tem porta dupla; o piso de tábua coberto e a tábua de telhado não viram rua; a coleira conta da área da vila, e não da cama; o pedreiro faz areia com a terra que sobra; o pastor com animal na corda segue até o curral também de noite; com a obra pedindo tora, o lenhador corta a árvore mais perto dele; o mineiro contratado dorme junto da mina; e a escada da mina que espera por água diz onde ela está (Regras 393 a 405).
+
+**Na 0.4.155.** O grafo de ruas ganhou um modo planejado (`/vc grafo modo vizinhanca`, ADR-065): ruas retas nos eixos como numa cidade, ramais retos até cada porta, nunca duas linhas lado a lado, e cada ligação com estado (planejada, travada, calçada ou falhou) guardado no save. O Zelador só calça o que está travado, anda até cada bloco e troca um por vez, e a limpeza só tira o caminho que a colônia pôs, depois de 2 dias, nunca o do jogador. O plano de alturas é a única régua do chão. Cada bloco que o jogador e o mod mudam fica no diário dos blocos (`scripts/block_report.py`). O ofício não troca mais, as mudas nascem espaçadas e longe das casas, a mina tem caminho até a casa do mineiro, e lenhador, pedreiro, fundidor, carpinteiro, fazendeiro, pastor e Zelador têm casa de ofício com o quadro do ofício acima da porta (Regras 381 a 392).
 
 O pastor contorna casas com o animal na guia. Trabalhadores ficam fora de conversas durante o expediente. O grafo lê as ruas Vanilla de arenito do deserto desde a primeira varredura. A fundação da BigHouseMOD e da casa do mineiro solicita uma releitura do grafo.
 O pastor dá prioridade ao curral grande misto, sem limite imposto pelo mod. As vilas com pastor podem erguer seis currais médios temáticos e ligar suas porteiras ao grafo. Casas novas priorizam a porta voltada ao centro quando o mesmo lote tem acesso direto pela rua.
