@@ -21,6 +21,7 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 ## [0.4.166] — candidata, 2026-12-03
 
 ### Mudado
+- O arco da mina e a casa do mineiro nascem juntos, de um molde só (`mine_camp`, montado por `scripts/compose_mine_camp.py`): a casa colada no arco, do lado oposto ao baú, com o piso no nível do chão do arco e a porta na fileira dele. A boca da fundação só nasce onde a casa cabe ao lado; sem lugar, a casa segue como obra (Regra 412, ADR-068). No jogo da 0.4.165 a casa ficou 3 e 7 blocos abaixo da boca, a 10–12 blocos dela.
 - A casa do lenhador nasce na borda da vila: o lote é procurado da beira da caixa até 10 blocos para fora, a começar pelo meio do lado mais longe da mina, e só sem lugar ali para dentro, até a metade do caminho para o centro; nunca no centro nem a menos de 4 blocos de casa, rua ou poço da vila (`EdgeLotSearch`, `VC_EDGE_LOT`, Regra 411, ADR-068). Antes a busca partia de um ponto 8 blocos para dentro da borda e descartava todo lote que saísse da caixa: no jogo da 0.4.165 a casa não nasceu em nenhuma das duas vilas.
 
 ## [0.4.165] — candidata, 2026-12-03

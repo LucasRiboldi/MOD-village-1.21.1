@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 309
+- **Cita a regra:** 310
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 3
 - **Fora de vigor:** 14
@@ -422,3 +422,4 @@ classe prova menos ainda.
 | 409 | A casa do lenhador nasce com a vila (autor 03-12, jogo da 0.4.164: "a casa do lenhador de… | cita | LumberjackHomeGameTest |
 | 410 | O lenhador corta primeiro o bosque dele (autor 03-12, escolha "a1 e lenhador" do jogo da… | cita | LumberjackHomeGameTest |
 | 411 | A casa do lenhador nasce na borda da vila (autor 03-12, jogo da 0.4.165: "só procurar das… | cita | EdgeLotSearchTest, LumberjackHomeGameTest |
+| 412 | O arco da mina e a casa do mineiro nascem juntos (autor 03-12, jogo da 0.4.165: "a estrut… | cita | MinerHomeFoundationGameTest, test_compose_mine_camp |

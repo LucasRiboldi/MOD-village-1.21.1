@@ -29,10 +29,21 @@ final class MineOpening {
      * @param opener quem abre, só para o log: o id do mineiro, ou a fundação
      */
     static Optional<Mine> open(ServerWorld world, UUID colonyId, BlockPos center, String opener) {
+        return open(world, colonyId, center, opener, null);
+    }
+
+    /**
+     * O mesmo, só numa boca da borda que passe em {@code fits} (a fundação: o arco e a casa do mineiro juntos, Regra
+     * 412). Com exigência e sem boca que a cumpra, nada se abre, e quem chamou decide.
+     */
+    static Optional<Mine> open(ServerWorld world, UUID colonyId, BlockPos center, String opener,
+            java.util.function.Predicate<MineEdge.Choice> fits) {
         Side descent = MineCuts.sideOf(colonyId);
 
         // A boca nasce dentro da caixa, longe da água (ADR-038 P3b).
-        Optional<MineEdge.Choice> edge = MineEdge.inside(world, colonyId, center, null);
+        Optional<MineEdge.Choice> edge = fits == null
+                ? MineEdge.inside(world, colonyId, center, null)
+                : MineEdge.inside(world, colonyId, center, null, fits);
 
         if (edge.isPresent()) {
             descent = edge.get().side();
@@ -40,9 +51,16 @@ final class MineOpening {
 
         // Com a caixa medida, a boca só nasce na faixa da borda (Regra 53).
         Optional<VillageBounds> box = MineEdge.boxOf(colonyId);
+        Side boxless = descent;
         Optional<BlockPos> mouth = edge.isPresent()
                 ? Optional.of(edge.get().mouth())
-                : box.isPresent() ? Optional.empty() : MineSite.mouthOf(world, center, descent);
+                : box.isPresent() ? Optional.empty() : MineSite.mouthOf(world, center, descent)
+                        .filter(found -> fits == null || fits.test(new MineEdge.Choice(found, boxless)));
+
+        if (mouth.isEmpty() && fits != null) {
+            // Com exigência, nem a rota da água nem o registro de ócio: quem chamou abre de novo sem ela.
+            return Optional.empty();
+        }
         Optional<WaterMineAccess.Route> waterAccess = Optional.empty();
 
         if (mouth.isEmpty()) {

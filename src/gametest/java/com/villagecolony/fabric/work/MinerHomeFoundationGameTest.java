@@ -53,6 +53,18 @@ public class MinerHomeFoundationGameTest implements FabricGameTest {
             Building home = homes.getFirst();
             context.assertTrue(home.finished(), "a casa do mineiro não está terminada");
             context.assertTrue(MineHomePlans.near(mouth, home), "a casa " + home.min() + " está longe da boca " + mouth);
+            // Regra 412: o arco e a casa num molde só — o piso da casa no nível do chão do arco, a casa colada nele.
+            context.assertTrue(home.min().y() == mouth.getY() - 1, "Regra 412: o piso da casa está em y="
+                    + home.min().y() + ", e o chão do arco em y=" + (mouth.getY() - 1));
+            int gap = Integer.MAX_VALUE;
+            net.minecraft.util.math.Direction descent = MinecraftTypeAdapter.toDirection(mine.get().shaft().descent());
+            for (BlockPos piece : MineGate.positions(mouth, descent)) {
+                int dx = Math.max(0, Math.max(home.min().x() - piece.getX(), piece.getX() - home.max().x()));
+                int dz = Math.max(0, Math.max(home.min().z() - piece.getZ(), piece.getZ() - home.max().z()));
+                gap = Math.min(gap, dx + dz);
+            }
+            context.assertTrue(gap == 1, "Regra 412: a casa não está colada no arco; a peça mais perto fica a " + gap
+                    + " blocos");
             context.assertTrue(VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).isEmpty(),
                     "a casa virou obra em vez de surgir pronta");
 

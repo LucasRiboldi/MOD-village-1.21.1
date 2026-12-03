@@ -42,3 +42,5 @@ lote que `MineHomeSiteSearch` acha em 24 blocos de raio, onde o chão servir.
   mina, na própria borda. A busca inteira tem teto de 20.000 colunas e escreve `VC_EDGE_LOT`.
 - A casa do lenhador pode ficar fora da caixa da vila. O bosque continua em volta dela (Regra 409).
 - Colunas em chunk descarregado são puladas (`LotGround.groundInColumn`), sem forçar carregamento.
+- `MineCamp` (integração) dá a caixa da casa, confere se ela cabe e a põe recortando o molde `mine_camp` (`StructurePlacementData.setBoundingBox`); `MineEdge.inside` e `MineOpening.open` recebem a exigência da fundação. O caracol da escada vira para o lado do baú, e a casa fica a 2 colunas da primeira pista; o pátio da mina (Regra 293) é posto antes da casa e não derruba bloco da colônia.
+- "Lado direito" na proposta de 03-12 era do desenho visto de cima; para quem entra na mina, a casa fica à esquerda, oposta ao baú, como no desenho aprovado.

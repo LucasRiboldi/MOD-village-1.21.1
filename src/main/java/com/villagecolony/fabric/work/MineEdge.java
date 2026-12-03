@@ -100,6 +100,15 @@ final class MineEdge {
      * @param avoid um ponto de que a boca fica longe (a descida travada, a mina velha), ou nulo
      */
     static Optional<Choice> inside(ServerWorld world, UUID colonyId, BlockPos center, BlockPos avoid) {
+        return inside(world, colonyId, center, avoid, choice -> true);
+    }
+
+    /**
+     * O mesmo, só com bocas que passam em {@code fits} — a fundação exige que o arco e a casa do mineiro caibam juntos
+     * (Regra 412, {@link com.villagecolony.fabric.integration.MineCamp}).
+     */
+    static Optional<Choice> inside(ServerWorld world, UUID colonyId, BlockPos center, BlockPos avoid,
+            java.util.function.Predicate<Choice> fits) {
         Optional<VillageBounds> bounds = VillageColonyMod.COLONIES.find(colonyId).flatMap(Colony::bounds);
 
         if (bounds.isEmpty()) {
@@ -130,7 +139,7 @@ final class MineEdge {
                     int x = alongX ? along : side == Side.WEST ? box.minX() + inset : box.maxX() - inset;
                     int z = alongX ? (side == Side.NORTH ? box.minZ() + inset : box.maxZ() - inset) : along;
 
-                    considerMouth(world, center, past, side, x, z, reach, best, fallback);
+                    considerMouth(world, center, past, side, x, z, reach, best, fallback, fits);
                 }
             }
         }
@@ -172,7 +181,7 @@ final class MineEdge {
      */
     private static void considerMouth(
             ServerWorld world, BlockPos center, Set<BlockPos> avoid, Side side, int x, int z, Set<Long> reach,
-            Scored best, Scored fallback) {
+            Scored best, Scored fallback, java.util.function.Predicate<Choice> fits) {
 
         for (BlockPos other : avoid) {
             if (Math.abs(x - other.getX()) < AVOID && Math.abs(z - other.getZ()) < AVOID) {
@@ -182,7 +191,7 @@ final class MineEdge {
 
         Optional<BlockPos> mouth = MineSite.openEdgeMouth(world, center, x - center.getX(), z - center.getZ(), side);
 
-        if (mouth.isEmpty()) {
+        if (mouth.isEmpty() || !fits.test(new Choice(mouth.get(), side))) {
             return;
         }
 
