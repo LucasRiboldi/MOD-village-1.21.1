@@ -243,6 +243,8 @@ public class VillageColonyMod implements ModInitializer {
         SiteSignJanitor.register();
         VillageLogCommand.register();
         com.villagecolony.fabric.command.BlockCommand.register();
+        // /vc lotes ligar|desligar: o sinalizador da escolha de lotes (Regra 408).
+        com.villagecolony.fabric.command.LotCommand.register();
         com.villagecolony.fabric.command.SnapshotCommand.register();
         com.villagecolony.fabric.command.GraphModeCommand.register();
         com.villagecolony.fabric.command.BiomeCheck.register();
