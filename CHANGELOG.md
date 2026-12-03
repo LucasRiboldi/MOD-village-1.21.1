@@ -17,6 +17,14 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.158] — candidata, 2026-12-02
+
+### Corrigido
+- A vila com nitwits ganha os 8 ofícios na fundação: o nitwit não conta como adulto para os nascimentos nem para as vagas (Regra 396). No jogo de 12-02 a vila ficou sem construtor e sem fazendeiro.
+
+### Mudou
+- `VC_HIRING` diz quais dos 8 ofícios faltam quando não há candidato, só quando a falta muda (Regra 396).
+
 ## [0.4.157] — candidata, 2026-12-02
 
 ### Corrigido

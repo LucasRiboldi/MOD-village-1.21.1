@@ -140,8 +140,9 @@ public final class VillagerScanner {
         List<VillagerEntity> villagers = world.getEntitiesByClass(
                 VillagerEntity.class, area, VillagerEntity::isAlive);
 
+        // A população que paga as vagas é a de quem pode ter ofício: o nitwit não abre vaga nem o Zelador (Regra 396).
         for (VillagerEntity villager : villagers) {
-            if (!villager.isBaby()) {
+            if (canWork(villager)) {
                 adultPopulation++;
             }
         }
@@ -314,7 +315,7 @@ public final class VillagerScanner {
     }
 
     /**
-     * Se este aldeão pode receber uma função de colônia.
+     * Se este aldeão pode receber uma função de colônia; a fundação conta só estes adultos (Regra 396).
      *
      * <p>Bebê não trabalha. Ele é registrado — a colônia não perde nada
      * ao já conhecê-lo — mas dar-lhe um machado seria absurdo em jogo, e
@@ -329,7 +330,7 @@ public final class VillagerScanner {
      * próprio jogo criou — e o PROJECT_CONSTITUTION §4 manda respeitar
      * o comportamento Vanilla do aldeão.
      */
-    private static boolean canWork(VillagerEntity villager) {
+    static boolean canWork(VillagerEntity villager) {
         return !villager.isBaby()
                 && villager.getVillagerData().getProfession() != VillagerProfession.NITWIT;
     }

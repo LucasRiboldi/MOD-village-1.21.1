@@ -100,8 +100,9 @@ public final class VillageFoundation {
             colonyVillagerIds.add(worker.villagerId());
         }
 
-        // Só o que falta para um adulto por ofício nasce, e nas camas da casa primeiro (Regra 298).
-        long adultsBefore = byId.values().stream().filter(villager -> !villager.isBaby()).count();
+        // Só o que falta para um adulto por ofício nasce, e nas camas da casa primeiro (Regra 298). Conta quem pode ter
+        // ofício: o nitwit é adulto, mas nunca é contratado (Regra 396).
+        long adultsBefore = byId.values().stream().filter(VillagerScanner::canWork).count();
         int toSpawn = houseJustPlaced
                 ? (int) Math.min(bedsIn(world, foundationHouse.get()),
                         Math.max(0, com.villagecolony.core.worker.service.ProfessionAssigner.GROWTH_ORDER.size() - adultsBefore))
@@ -150,7 +151,7 @@ public final class VillageFoundation {
         // Um aldeão de cada profissão (Regra 259): os adultos da vila contam primeiro, e o que falta para os oito
         // ofícios nasce adulto ao lado da casa, sem cama — a cama dele vem da obra, como a de quem nasce na vila.
         if (houseJustPlaced && firstFoot != null) {
-            long adults = byId.values().stream().filter(villager -> !villager.isBaby()).count();
+            long adults = byId.values().stream().filter(VillagerScanner::canWork).count();
 
             // Os oito ofícios da primeira leva; o Zelador vem de quem passa deles (Regra 330).
             for (long missing = com.villagecolony.core.worker.service.ProfessionAssigner.GROWTH_ORDER.size() - adults;

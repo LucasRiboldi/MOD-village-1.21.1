@@ -251,6 +251,36 @@ public class VillageFoundationGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 396: o nitwit não conta como adulto da fundação; a vila de 6 com 2 nitwits ganha construtor e fazendeiro. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE,
+            batchId = "aaa_village_foundation", tickLimit = 120)
+    public void nitwitsDoNotCountForTheFirstBatch(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos anchor = context.getAbsolutePos(new BlockPos(1, 1, 1)).add(1000000, 0, 1012000);
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(anchor));
+        VillageColonyMod.COLONIES.register(colony);
+        prepareFoundationTerrain(world, anchor);
+        spawnLocals(world, anchor, 6);
+        world.getEntitiesByClass(VillagerEntity.class, new net.minecraft.util.math.Box(anchor).expand(24),
+                        VillagerEntity::isAlive).stream().limit(2)
+                .forEach(local -> local.setVillagerData(
+                        local.getVillagerData().withProfession(net.minecraft.village.VillagerProfession.NITWIT)));
+
+        try {
+            VillageDetectionHandler.runFoundationNow(world, colony);
+            Set<ProfessionType> trades = java.util.EnumSet.noneOf(ProfessionType.class);
+            VillageColonyMod.WORKERS.ofColony(colony.id()).forEach(worker -> worker.profession().ifPresent(trades::add));
+
+            for (ProfessionType type : ProfessionAssigner.GROWTH_ORDER) {
+                context.assertTrue(trades.contains(type), "a vila com 2 nitwits nasceu sem " + type + ": " + trades);
+            }
+        } finally {
+            cleanUp(world, colony, anchor);
+        }
+
+        context.complete();
+    }
+
     /** N1, 2026-09-24: quem morre não é reposto pela passagem seguinte. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE,
             batchId = "aaa_village_foundation", tickLimit = 120)

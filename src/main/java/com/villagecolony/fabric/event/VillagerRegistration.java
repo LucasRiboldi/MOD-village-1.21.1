@@ -194,6 +194,17 @@ final class VillagerRegistration {
                     "Colony {} hiring — {}", colony.id(), hiring);
         }
 
+        // E o ofício que falta sem candidato nenhum, que a linha acima não diz (Regra 396).
+        java.util.List<com.villagecolony.core.worker.model.ProfessionType> missing =
+                com.villagecolony.core.worker.service.HiringGaps.missing(
+                        VillageColonyMod.WORKERS.ofColony(colony.id()), ProfessionAssigner.GROWTH_ORDER);
+
+        if (com.villagecolony.core.worker.service.HiringGaps.changed(colony.id(), missing)) {
+            VillageColonyMod.LOGGER.info("VC_HIRING version=1 colony={} workers={} employable={} missing={} rule=396",
+                    colony.id().toString().substring(0, 8), VillageColonyMod.WORKERS.ofColony(colony.id()).size(),
+                    result.employable().size(), missing);
+        }
+
         // Depois da atribuição, e não só quando ela muda algo: um
         // trabalhador vindo do save já chega com função e sem nome.
         int labelled = WorkerNameplate.label(

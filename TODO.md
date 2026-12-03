@@ -14,7 +14,7 @@ Colônia f0823b3b, roteiro do Spark. O centro foi para dentro de um morro (Regra
 
 - [x] G1 🅳 (0.4.156, Regras 393–394, ADR-066) — centro fixo no sino; telhado fora do mapa de alcance. Candidata.
 - [x] G2 🅲 (0.4.157, Regra 395) — degraus no save, desvio não termina em telhado, `VC_STONE_CREATED`. Candidata. Os degraus de antes da 0.4.157 ficam no mundo.
-- [ ] 🟠 G3 🅲 — construtor e fazendeiro nunca contratados (2 aldeões sem ofício, nenhuma linha `hiring`): mostrar o `HiringLog`, corrigir a contratação e garantir construtor e fazendeiro no primeiro lote, com teste.
+- [x] G3 🅲 (0.4.158, Regra 396) — os 2 sem ofício eram nitwits, contados como adultos na fundação e nas vagas; `VC_HIRING` mostra o que falta. Candidata.
 - [ ] 🟡 G4 🅱️ — alargar a passagem da porta na planta da BigHouseMOD (baús em (2,1,4) e (2,1,6) e quadros na entrada), só nas casas novas.
 - [ ] 🟡 G5 🅱️ — investigar e tirar, pelo Zelador, as colunas soltas de 1 bloco de rua (`part:1`).
 - [ ] 🟡 Regra 312 (`ClimbOutward`) contra a Regra 364 (só o Zelador muda o terreno): decidir.
