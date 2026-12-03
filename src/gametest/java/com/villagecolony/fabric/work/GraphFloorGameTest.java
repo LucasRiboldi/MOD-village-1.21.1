@@ -85,6 +85,34 @@ public class GraphFloorGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 398: o piso de tábua debaixo de um telhado não é célula de rua, nem com a coluna no índice de ruas. No jogo de
+     * 12-02, o piso do meio de 6 casas da vila gerada virou um pedaço solto do grafo ({@code part:1}).
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "graph_floor", tickLimit = 5)
+    public void aPlankFloorUnderARoofIsNotAStreet(TestContext context) {
+        UUID colony = UUID.randomUUID();
+        BlockPos plank = context.getAbsolutePos(new BlockPos(4, 1, 4));
+        BlockPos roof = plank.up(4);
+
+        context.setBlockState(new BlockPos(4, 1, 4), Blocks.OAK_PLANKS);
+        context.setBlockState(new BlockPos(4, 5, 4), Blocks.COBBLESTONE);
+        SweepPersistence.restore(new ColonyRoads(colony, MinecraftTypeAdapter.toColonyPos(plank),
+                List.of(ColonyRoads.column(plank.getX(), plank.getZ()))));
+
+        try {
+            context.assertTrue(VillageRoad.isStreetPlank(context.getWorld(), plank, Blocks.OAK_PLANKS.getDefaultState()),
+                    "a fixture não pôs a coluna no índice de ruas");
+            context.assertTrue(RoadGraphRefresh.pathInColumn(context.getWorld(), roof, null).isEmpty(),
+                    "Regra 398: o piso de tábua debaixo do telhado virou célula de rua");
+        } finally {
+            SweepPersistence.restore(new ColonyRoads(colony, MinecraftTypeAdapter.toColonyPos(plank), List.of()));
+            clearArena(context);
+        }
+
+        context.complete();
+    }
+
     /** A rua Vanilla do deserto entra na primeira leitura, sem esperar pelo índice de lotes. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "desert_street_floor", tickLimit = 5)
     public void aGeneratedDesertStreetIsReadWithoutAnIndex(TestContext context) {

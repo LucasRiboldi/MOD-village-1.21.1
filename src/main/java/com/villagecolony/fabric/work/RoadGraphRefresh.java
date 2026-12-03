@@ -212,18 +212,19 @@ public final class RoadGraphRefresh {
      */
     static Optional<BlockPos> pathInColumn(ServerWorld world, BlockPos top,
                                            java.util.function.@org.jspecify.annotations.Nullable Consumer<BlockPos> covered) {
+        boolean underCover = false; // passou por bloco sólido: a tábua abaixo é piso coberto (Regra 398)
         for (int depth = 0; depth <= MAX_OVERHANG; depth++) {
             BlockPos at = top.down(depth);
             BlockState state = world.getBlockState(at);
 
             boolean path = VillageRoad.isPathBlock(state);
 
-            // Regra 291: a tábua de rua também é célula; o PathTrim só mexe no caminho de terra e de areia.
-            // E a pedra do pátio da boca da mina (Regra 293).
-            boolean plank = !path
-                    && (VillageRoad.isStreetPlank(world, at, state) || com.villagecolony.fabric.integration.MineYard.isYard(at, state));
+            // Célula também: tábua de rua sem sólido acima (Regras 291, 398) e pátio da mina (293); o PathTrim não as mexe.
+            boolean plank = !path && ((!underCover && VillageRoad.isStreetPlank(world, at, state))
+                    || com.villagecolony.fabric.integration.MineYard.isYard(at, state));
 
             if (!path && !plank && !VillageRoad.isNativeBiomeStreet(world, at, state)) {
+                underCover |= !state.getCollisionShape(world, at).isEmpty();
                 continue;
             }
 

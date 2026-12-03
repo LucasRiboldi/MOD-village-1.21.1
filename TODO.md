@@ -16,7 +16,7 @@ Colônia f0823b3b, roteiro do Spark. O centro foi para dentro de um morro (Regra
 - [x] G2 🅲 (0.4.157, Regra 395) — degraus no save, desvio não termina em telhado, `VC_STONE_CREATED`. Candidata. Os degraus de antes da 0.4.157 ficam no mundo.
 - [x] G3 🅲 (0.4.158, Regra 396) — os 2 sem ofício eram nitwits, contados como adultos na fundação e nas vagas; `VC_HIRING` mostra o que falta. Candidata.
 - [x] G4 🅱️ (0.4.159, Regra 397) — porta dupla na BigHouseMOD, folhas abrindo para lados opostos; baús do A e do carpinteiro foram para o lado da cabeceira; hall de 2 blocos livre. Só casas novas. Candidata.
-- [ ] 🟡 G5 🅱️ — investigar e tirar, pelo Zelador, as colunas soltas de 1 bloco de rua (`part:1`).
+- [x] G5 🅰️ (0.4.160, Regra 398) — investigado: 6 dos 7 `part:1` eram piso de tábua no meio de casas da vila gerada, lido como tábua de rua; o piso coberto deixou de ser célula. O 7º (1367,68,251) é caminho de verdade da rua gerada e fica. Candidata.
 - [ ] 🟡 Regra 312 (`ClimbOutward`) contra a Regra 364 (só o Zelador muda o terreno): decidir.
 
 ## Jogo da 0.4.155 na planície (2026-11-27)

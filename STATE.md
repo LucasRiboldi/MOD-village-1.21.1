@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.160 (branch `fix/colunas-soltas-de-rua`, sobre a `fix/porta-dupla-casa-grande`, sem push).** G5 🅰️ do jogo de 12-02: os pedaços soltos de 1 bloco do grafo eram, em 6 de 7, o piso de tábua no meio de casas da vila gerada; o piso coberto deixou de ser rua (Regra 398). Falta jogar: `VC_ROAD_GRAPH` sem os `part:1` no meio das casas. G1–G5 do jogo de 12-02 feitos.
 - **Candidata 0.4.159 (branch `fix/porta-dupla-casa-grande`, sobre a `fix/contratacao`, sem push).** G4 🅱️ do jogo de 12-02, com o pedido do autor: a casa grande nova tem porta dupla (cada folha abre para um lado), hall livre atrás dela e os baús do A e do carpinteiro longe da entrada (Regra 397). A casa já de pé não muda. Falta jogar: uma casa grande nova e o aldeão entrando sem travar. G5 na fila.
 - **Candidata 0.4.158 (branch `fix/contratacao`, sobre a `fix/degraus-no-save`, sem push).** G3 🅲 do jogo de 12-02: o nitwit não conta para nascimentos e vagas, e `VC_HIRING` mostra o ofício que falta (Regra 396). Falta jogar numa vila nova com nitwit. G4 e G5 na fila.
 - **Candidata 0.4.157 (branch `fix/degraus-no-save`, sobre a `fix/centro-no-sino`, sem push).** G2 🅲 do jogo de 12-02: degraus de fuga no save, desvio não termina em telhado e diário da pedra criada (Regra 395). Falta jogar: `VC_STONE_CREATED` e `VC_DETOUR_ROOF_REFUSED` no log, nenhum degrau novo que fique. G3, G4 e G5 na fila.
