@@ -127,6 +127,11 @@ public final class MinerHomeFoundation {
      * de menor coordenada em {@code origin}.
      */
     static boolean stamp(ServerWorld world, Blueprint plan, ColonyPos origin, int turns) {
+        return stamp(world, plan, origin, turns, "miner_home");
+    }
+
+    /** O mesmo molde, com a origem das toras postas no {@code VC_LOG_PLACED}. */
+    static boolean stamp(ServerWorld world, Blueprint plan, ColonyPos origin, int turns, String source) {
         Optional<StructureTemplate> template = world.getStructureTemplateManager()
                 .getTemplate(MinecraftTypeAdapter.toIdentifier(ColonyModels.sourceFor(plan.id())));
 
@@ -145,7 +150,7 @@ public final class MinerHomeFoundation {
                 Random.create(world.getSeed() ^ corner.asLong()), Block.NOTIFY_ALL);
 
         if (placed) {
-            com.villagecolony.fabric.integration.PlacedLogs.scan(world, template.get().calculateBoundingBox(placement, corner), "miner_home");
+            com.villagecolony.fabric.integration.PlacedLogs.scan(world, template.get().calculateBoundingBox(placement, corner), source);
             com.villagecolony.fabric.integration.DoorPaths.pave(world, template.get().calculateBoundingBox(placement, corner));
         }
 

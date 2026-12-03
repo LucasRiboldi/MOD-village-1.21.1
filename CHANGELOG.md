@@ -18,6 +18,17 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.165] — candidata, 2026-12-03
+
+### Adicionado
+- O diário dos lotes: cada lote que a vila testa vai para `logs/villagecolony-lots-<sessão>.jsonl` com a busca e de onde ela partiu, o canto, o tamanho, o desfecho, a coluna que decidiu, o bloco dela e o detalhe. `scripts/lot_report.py`, também no `game_report.py`, lista os problemas a partir das recusas perto do centro (Regra 407).
+- `/vc lotes ligar` e `/vc lotes desligar`: partículas, só para quem liga, mostram o último lote testado, a partida da busca, cada recusa recente na coluna culpada com a cor do motivo e os lotes aceitos em verde (Regra 408).
+- A casa do lenhador nasce com a vila: na fundação, pronta, com cama e baú, dentro da caixa no lado mais longe da mina, com 12 árvores em volta sem copa tocando copa nem a casa; o lenhador dorme nela (Regra 409).
+- O lenhador corta primeiro as árvores do bosque da casa dele (Regra 410).
+
+### Removido
+- A casa do lenhador pedida por árvore longe da cama (Regra 387): abria a casa a 82 blocos do centro, junto de uma árvore solta. Substituída pela 409.
+
 ## [0.4.164] — candidata, 2026-12-03
 
 ### Adicionado

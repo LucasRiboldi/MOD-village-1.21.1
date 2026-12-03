@@ -198,26 +198,55 @@ public final class VillageForest {
         }
 
         for (BlockPos candidate : candidates(colony, colony.id().hashCode() + species.name().hashCode() + avoid.size())) {
-            Optional<BlockPos> ground = naturalGroundAt(world, candidate);
-            if (ground.isEmpty()
-                    || tooCloseTo(ground.get(), avoid)
-                    || !hasClearableNaturalCanopy(world, ground.get())) {
-                continue;
+            Optional<BlockPos> tree = plantAt(world, colony, generator.get(), candidate, avoid, MIN_TREE_DISTANCE,
+                    CANOPY_RADIUS, "village_tree");
+            if (tree.isPresent()) {
+                return tree;
             }
-            Map<BlockPos, BlockState> cleared = clearNaturalCover(world, ground.get());
-            if (generator.get().generate(
-                    world,
-                    world.getChunkManager().getChunkGenerator(),
-                    ground.get().up(),
-                    Blocks.AIR.getDefaultState(),
-                    world.getRandom())) {
-                VillageTrees.rememberTree(colony.id(), ground.get().up());
-                PlacedLogs.scan(world, net.minecraft.util.math.BlockBox.create(ground.get().add(-3, 1, -3),
-                        ground.get().add(3, 16, 3)), "village_tree");
-                return Optional.of(ground.get().up());
-            }
-            restore(world, cleared);
         }
+        return Optional.empty();
+    }
+
+    /**
+     * O bosque do lenhador — Regra 409: nos lugares dados, na ordem, até {@code count} árvores das espécies dadas,
+     * alternadas, cada uma a {@code spacing} blocos das outras e com {@code canopy} blocos livres de obra em volta.
+     */
+    public static List<BlockPos> plantGrove(ServerWorld world, Colony colony, List<TreeSpecies> species,
+                                            List<BlockPos> places, int count, int spacing, int canopy) {
+        List<BlockPos> planted = new ArrayList<>(count);
+        for (BlockPos place : places) {
+            if (planted.size() >= count || species.isEmpty()) {
+                break;
+            }
+            generatorFor(species.get(planted.size() % species.size())).flatMap(generator ->
+                    plantAt(world, colony, generator, place, planted, spacing, canopy, "lumberjack_grove"))
+                    .ifPresent(planted::add);
+        }
+        return planted;
+    }
+
+    /** Uma árvore madura no chão natural da coluna, com a copa livre; o mato da copa volta se o jogo não a gerar. */
+    private static Optional<BlockPos> plantAt(ServerWorld world, Colony colony, SaplingGenerator generator,
+            BlockPos candidate, List<BlockPos> avoid, int spacing, int canopy, String source) {
+        Optional<BlockPos> ground = naturalGroundAt(world, candidate);
+        if (ground.isEmpty()
+                || tooCloseTo(ground.get(), avoid, spacing)
+                || !hasClearableNaturalCanopy(world, ground.get(), canopy)) {
+            return Optional.empty();
+        }
+        Map<BlockPos, BlockState> cleared = clearNaturalCover(world, ground.get(), canopy);
+        if (generator.generate(
+                world,
+                world.getChunkManager().getChunkGenerator(),
+                ground.get().up(),
+                Blocks.AIR.getDefaultState(),
+                world.getRandom())) {
+            VillageTrees.rememberTree(colony.id(), ground.get().up());
+            PlacedLogs.scan(world, net.minecraft.util.math.BlockBox.create(ground.get().add(-3, 1, -3),
+                    ground.get().add(3, 16, 3)), source);
+            return Optional.of(ground.get().up());
+        }
+        restore(world, cleared);
         return Optional.empty();
     }
 
@@ -264,9 +293,9 @@ public final class VillageForest {
      * Livre para a copa: só ar, folha ou planta natural acima do chão, e nenhuma
      * estrutura da vila ou da colônia no quadrado, nem rente ao chão.
      */
-    private static boolean hasClearableNaturalCanopy(ServerWorld world, BlockPos ground) {
-        for (int x = -CANOPY_RADIUS; x <= CANOPY_RADIUS; x++) {
-            for (int z = -CANOPY_RADIUS; z <= CANOPY_RADIUS; z++) {
+    private static boolean hasClearableNaturalCanopy(ServerWorld world, BlockPos ground, int canopy) {
+        for (int x = -canopy; x <= canopy; x++) {
+            for (int z = -canopy; z <= canopy; z++) {
                 for (int y = 0; y <= CANOPY_HEIGHT; y++) {
                     BlockPos position = ground.add(x, y, z);
                     WorldChunk chunk = loadedChunk(world, position);
@@ -288,10 +317,10 @@ public final class VillageForest {
         return true;
     }
 
-    private static Map<BlockPos, BlockState> clearNaturalCover(ServerWorld world, BlockPos ground) {
+    private static Map<BlockPos, BlockState> clearNaturalCover(ServerWorld world, BlockPos ground, int canopy) {
         Map<BlockPos, BlockState> cleared = new HashMap<>();
-        for (int x = -CANOPY_RADIUS; x <= CANOPY_RADIUS; x++) {
-            for (int z = -CANOPY_RADIUS; z <= CANOPY_RADIUS; z++) {
+        for (int x = -canopy; x <= canopy; x++) {
+            for (int z = -canopy; z <= canopy; z++) {
                 for (int y = 1; y <= CANOPY_HEIGHT; y++) {
                     BlockPos position = ground.add(x, y, z);
                     WorldChunk chunk = loadedChunk(world, position);
@@ -339,8 +368,12 @@ public final class VillageForest {
         return world.getChunkManager().getWorldChunk(position.getX() >> 4, position.getZ() >> 4);
     }
 
-    private static boolean tooCloseTo(BlockPos candidate, List<BlockPos> planted) {
-        return planted.stream().anyMatch(other -> candidate.getSquaredDistance(other) < MIN_TREE_DISTANCE * MIN_TREE_DISTANCE);
+    private static boolean tooCloseTo(BlockPos candidate, List<BlockPos> planted, int spacing) {
+        return planted.stream().anyMatch(other -> {
+            long dx = (long) candidate.getX() - other.getX();
+            long dz = (long) candidate.getZ() - other.getZ();
+            return dx * dx + dz * dz < (long) spacing * spacing;
+        });
     }
 
     /** As bordas da caixa da vila; sem caixa medida, o anel de 48 a 56 em volta do centro. */

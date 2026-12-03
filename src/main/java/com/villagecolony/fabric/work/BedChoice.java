@@ -89,7 +89,8 @@ final class BedChoice {
 
     /**
      * O trabalho que conta para a cama deste trabalhador: o medido; sem ele, para o construtor, a obra aberta da vila
-     * (Regra 274) — quem mora embaixo e nunca alcançou a obra de cima também entra na troca da Regra 74.
+     * (Regra 274) — quem mora embaixo e nunca alcançou a obra de cima também entra na troca da Regra 74; para o mineiro,
+     * a boca da mina (Regra 286); para o lenhador, a casa dele (Regra 409).
      */
     static Optional<ColonyPos> workFor(com.villagecolony.core.worker.model.Worker worker, Colony colony) {
         Optional<ColonyPos> measured = workOf(worker.villagerId()).map(MinecraftTypeAdapter::toColonyPos);
@@ -106,6 +107,11 @@ final class BedChoice {
 
         if (trade.filter(com.villagecolony.core.worker.model.ProfessionType.MINER::equals).isPresent()) {
             return VillageColonyMod.MINES.of(colony.id()).map(mine -> mine.shaft().entry());
+        }
+
+        // E a casa do lenhador, o do lenhador: ele dorme junto do bosque (Regra 409).
+        if (trade.filter(com.villagecolony.core.worker.model.ProfessionType.LUMBERJACK::equals).isPresent()) {
+            return LumberjackGrove.homeOf(colony.id()).map(LumberjackGrove::middleOf);
         }
 
         return Optional.empty();

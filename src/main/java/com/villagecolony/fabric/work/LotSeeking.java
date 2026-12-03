@@ -4,7 +4,6 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.fabric.integration.MaeRescue;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.Blueprint;
-import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.coordination.IdleReason;
 import com.villagecolony.fabric.integration.BuildSiteScanner;
@@ -84,30 +83,6 @@ final class LotSeeking {
                             builders);
                 }
             }
-        }
-
-        // A casa do lenhador na borda, do lado da árvore longe da cama dele (Regra 387).
-        LumberjackHomePlans.watch(world, colony);
-        Optional<ColonyPos> edge = LumberjackHomePlans.edgeOf(colony);
-
-        if (LumberjackHomePlans.isOwed(edge, VillageColonyMod.BUILDINGS.ofColony(colony.id()))) {
-            Optional<Blueprint> house = HousePlans.houseFor(world, colony);
-
-            if (house.isEmpty()) {
-                LumberjackHomePlans.log(colony, edge, "NO_HOUSE_PLAN");
-            } else {
-                var search = LumberjackHomePlans.findSite(world, colony, edge.get(), List.of(house.get()));
-
-                if (search.site().isPresent()) {
-                    LumberjackHomePlans.log(colony, edge, "OPENED");
-                    return SiteOpening.open(world, colony, search.site().get(), List.of(house.get()), house.get(),
-                            builders);
-                }
-
-                LumberjackHomePlans.log(colony, edge, search.complete() ? "NO_LOT" : "SEARCHING");
-            }
-        } else if (edge.isPresent()) {
-            LumberjackHomePlans.log(colony, edge, "HOUSE_NEAR");
         }
 
         // A seleção é global, mas a descoberta do lote continua única: a

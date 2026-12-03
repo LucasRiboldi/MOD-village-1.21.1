@@ -4,9 +4,9 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 307
+- **Cita a regra:** 308
 - **Só usa a classe indicada:** 85
-- **Sem nenhum teste:** 2
+- **Sem nenhum teste:** 3
 - **Fora de vigor:** 14
 
 | # | regra | grau | testes |
@@ -397,7 +397,7 @@ classe prova menos ainda.
 | 384 | O diário dos blocos (autor 26-11, K3 do jogo da 0.4.148: "uma função para registrar cada… | cita | BlockJournalTest, test_block_report |
 | 385 | Muda com espaço (autor 26-11, K4 🅱️ do jogo da 0.4.148: "rebentos não devem ser plantados… | cita | NurserySkyGameTest, TreeNurseryGameTest |
 | 386 | O caminho da mina à casa do mineiro (nota do jogo da 0.4.148, K5 🅱️: "o caminho do arco d… | cita | MineHomeWayGameTest, MineHomeWayTest, PlannedGraphEdgesTest |
-| 387 | A casa do lenhador na borda (autor 26-11, J4 🅱️ do jogo da 0.4.145 e K7 🅱️ do jogo da 0.4… | cita | LumberjackHomeGameTest, LumberjackHomeTest |
+| 387 | A casa do lenhador na borda (autor 26-11, J4 🅱️ do jogo da 0.4.145 e K7 🅱️ do jogo da 0.4… | nenhum |  |
 | 388 | A ligação planejada tem estado e fica no save (ADR-065 §6 e §8, etapa 1, no modo vizinhan… | cita | PlannedGraphEdgesTest, PlannedGraphReopenGameTest, RoadEdgeStateTest |
 | 389 | A malha de cidade (ADR-065, emenda de 27-11, M1 🅲 do jogo da 0.4.151: "deixar todos em li… | cita | CityStreetsTest, NeighborhoodRoadsTest, PlannedGraphEdgesTest |
 | 390 | Só se calça o travado, e só sai o que a colônia pôs (ADR-065 etapa 2; jogo da 0.4.150: de… | cita | EntrancesAtTheDoorGameTest, LockedStepsTest, PathTrimKeeperGameTest |
@@ -419,3 +419,5 @@ classe prova menos ainda.
 | 406 | A copa da árvore não esconde o curral (opção C do autor, revisão da regra da ovelha em 03… | cita | ShepherdRoundGameTest |
 | 407 | O diário dos lotes (autor 03-12, notas do jogo da 0.4.164: "uma ferramenta que anota todo… | cita | DuneCutGameTest, LotJournalTest, test_lot_report |
 | 408 | O sinalizador da escolha de lotes (autor 03-12, jogo da 0.4.164: "criar um comando que li… | cita | LotJournalTest, LotMarkerTest |
+| 409 | A casa do lenhador nasce com a vila (autor 03-12, jogo da 0.4.164: "a casa do lenhador de… | cita | LumberjackHomeGameTest |
+| 410 | O lenhador corta primeiro o bosque dele (autor 03-12, escolha "a1 e lenhador" do jogo da… | cita | LumberjackHomeGameTest |

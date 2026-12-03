@@ -373,6 +373,8 @@ final class VillageAdoption {
             // Com a caixa medida, a boca nasce na borda: mina, arco e casa do mineiro prontos (Regra 260).
             if (house.placed()) {
                 com.villagecolony.fabric.work.MinerHomeFoundation.ensure(world, colony);
+                // Depois da mina, a casa do lenhador do outro lado, com o bosque em volta (Regra 409).
+                com.villagecolony.fabric.work.LumberjackHomeFoundation.ensure(world, colony);
             }
 
             if (created) {
