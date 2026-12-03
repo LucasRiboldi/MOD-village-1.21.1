@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.159 (branch `fix/porta-dupla-casa-grande`, sobre a `fix/contratacao`, sem push).** G4 🅱️ do jogo de 12-02, com o pedido do autor: a casa grande nova tem porta dupla (cada folha abre para um lado), hall livre atrás dela e os baús do A e do carpinteiro longe da entrada (Regra 397). A casa já de pé não muda. Falta jogar: uma casa grande nova e o aldeão entrando sem travar. G5 na fila.
 - **Candidata 0.4.158 (branch `fix/contratacao`, sobre a `fix/degraus-no-save`, sem push).** G3 🅲 do jogo de 12-02: o nitwit não conta para nascimentos e vagas, e `VC_HIRING` mostra o ofício que falta (Regra 396). Falta jogar numa vila nova com nitwit. G4 e G5 na fila.
 - **Candidata 0.4.157 (branch `fix/degraus-no-save`, sobre a `fix/centro-no-sino`, sem push).** G2 🅲 do jogo de 12-02: degraus de fuga no save, desvio não termina em telhado e diário da pedra criada (Regra 395). Falta jogar: `VC_STONE_CREATED` e `VC_DETOUR_ROOF_REFUSED` no log, nenhum degrau novo que fique. G3, G4 e G5 na fila.
 - **Candidata 0.4.156 (branch `fix/centro-no-sino`, sem push).** G1 🅳 do jogo de 12-02: o centro da vila é o lugar do sino e não muda mais (Regra 393, ADR-066), e o telhado fica fora do mapa de alcance (Regra 394). Falta jogar: `VC_BELL_CENTER` uma vez, nenhum `VC_ROOF_LOOP`. G2 espera escolha; G3, G4 e G5 na fila.

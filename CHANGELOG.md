@@ -18,6 +18,11 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.159] — candidata, 2026-12-02
+
+### Mudou
+- A casa grande nova (`BigHouseMOD`) tem porta dupla: duas folhas lado a lado, cada uma abrindo para um lado. Os dois blocos atrás da porta ficam livres; o baú do aldeão A e o do carpinteiro foram para o lado da cabeceira, contra a parede. Continuam 7 camas e 7 baús. A casa que já está de pé não muda (Regra 397).
+
 ## [0.4.158] — candidata, 2026-12-02
 
 ### Corrigido

@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 294
+- **Cita a regra:** 295
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 2
 - **Fora de vigor:** 14
@@ -406,3 +406,4 @@ classe prova menos ainda.
 | 394 | O telhado não é ponto de interesse (autor 02-12: "por que os aldeões tentam subir nos tel… | cita | ReachMapGameTest |
 | 395 | O degrau de fuga sai mesmo depois de reabrir o mundo, o desvio não termina no telhado, e… | cita | DetourStoneGameTest, DetourWalkerGameTest, TemporaryStepsGameTest |
 | 396 | O nitwit não conta para as vagas (G3 🅲 do jogo de 12-02 na 0.4.155: a vila tinha 6 adulto… | cita | HiringGapsTest, VillageFoundationGameTest |
+| 397 | A casa grande tem porta dupla e hall livre (G4 do jogo de 12-02 na 0.4.155: o baú do carp… | cita | BigHouseEntranceGameTest, BigHouseModBlueprintGameTest, test_house_rules |

@@ -50,6 +50,26 @@ class HouseRulesTest(unittest.TestCase):
         self.assertEqual(14, names.count("white_bed"))
         self.assertEqual(7, names.count("chest"))
 
+    def test_the_big_house_has_a_double_door_and_a_clear_hall(self):
+        """Regra 397: duas portas lado a lado, dobradiças nas bordas de fora, e nenhum baú encostado na entrada."""
+        house = rules.load(str(BIG))
+        doors = sorted(pos for pos, (name, props) in house.blocks.items()
+                       if name.endswith("_door") and props.get("half") == "lower")
+
+        self.assertEqual(2, len(doors), doors)
+        (x1, y1, z1), (x2, y2, z2) = doors
+        self.assertEqual((x1, y1, z1 + 1), (x2, y2, z2), "as portas não estão lado a lado")
+        north, south = house.block(*doors[0])[1], house.block(*doors[1])[1]
+        self.assertEqual(("east", "east"), (north["facing"], south["facing"]))
+        self.assertEqual(("left", "right"), (north["hinge"], south["hinge"]), "as portas não abrem para lados distintos")
+
+        hall = [(x1 + ahead, y1, z) for ahead in (1, 2) for z in (z1, z2)]
+        for x, y, z in hall:
+            self.assertIn(house.block(x, y, z)[0], ("void", "air"), f"a entrada não está livre em {(x, y, z)}")
+            for dx, dz in rules.SIDES.values():
+                self.assertNotEqual("chest", house.block(x + dx, y, z + dz)[0],
+                                    f"baú encostado na entrada em {(x + dx, y, z + dz)}")
+
     def test_a_chest_in_the_middle_of_the_room_is_loose(self):
         house = small_house()
         house.blocks.update(BED)
