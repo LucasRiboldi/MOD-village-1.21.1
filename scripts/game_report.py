@@ -37,6 +37,7 @@ sys.path.insert(0, HERE)
 
 import action_report  # noqa: E402
 import flow_report  # noqa: E402
+import lot_report  # noqa: E402
 import player_report  # noqa: E402
 import stock_report  # noqa: E402
 import terrain_report  # noqa: E402
@@ -125,7 +126,7 @@ def section(title, render):
     return f"## {title}\n\n```text\n{buffer.getvalue().rstrip()}\n```\n"
 
 
-def build(log_lines, records, when, terrain_logs=None, log_paths=()):
+def build(log_lines, records, when, terrain_logs=None, log_paths=(), lots_journal=None):
     found = findings(log_lines, records)
     out = [f"# Relatório do jogo — {when}", "", "## Achados, do mais grave ao menos", ""]
     out += [f"{n}. {text}" for n, (_rank, text) in enumerate(found[:30], start=1)] or ["Nenhum achado."]
@@ -142,9 +143,19 @@ def build(log_lines, records, when, terrain_logs=None, log_paths=()):
     out.append(section("Blocos e travas", lambda: stock_print(log_lines)))
     out.append(section("Interferência do jogador",
                        lambda: print(player_report.render(player_report.collect(log_lines)))))
+    out.append(section("Lotes (Regra 407)", lambda: lots_print(log_lines, lots_journal)))
     out.append(section("Plano de alturas (ADR-063)", lambda: grade_print(log_lines)))
     out.append(section("Terreno (ADR-064)", lambda: terrain_print(terrain_logs, log_paths)))
     return "\n".join(out)
+
+
+def lots_print(log_lines, lots_journal):
+    """O diário dos lotes: os problemas, a partida de cada busca e as recusas perto do centro (Regra 407)."""
+    if not lots_journal or not os.path.exists(lots_journal):
+        print("sem diário de lotes (villagecolony-lots-*.jsonl)")
+        return
+    for line in lot_report.report(lots_journal, log_lines):
+        print(line)
 
 
 def terrain_print(terrain_logs, log_paths):
@@ -215,7 +226,8 @@ def main(argv):
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="utf-8") as handle:
         handle.write(build(log_lines, records, when, os.path.dirname(os.path.abspath(args.log)),
-                           [args.log] if os.path.exists(args.log) else []))
+                           [args.log] if os.path.exists(args.log) else [],
+                           lot_report.latest(os.path.dirname(os.path.abspath(args.log)))))
     print(f"Relatório: {os.path.abspath(out)}")
     return 0
 

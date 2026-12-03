@@ -722,6 +722,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 404 | **Com a obra pedindo tora, o lenhador corta a árvore mais perto dele** (opção A do autor, defeito 4 do jogo da 0.4.160: o lenhador andava de 100 a 200 blocos entre o bosque e árvores soltas no miolo, e a cerca de toras da plantação esperou 58 vezes pela tora): enquanto a obra aberta ainda vai pôr alguma tora como bloco, vale a árvore conhecida ou do bosque mais perto dele, dentro do alcance da vila, antes da faixa de dentro da Regra 198 (`WantedTree.buildAsksForLogs`). Candidata | 03-12 |
 | 405 | **O mineiro contratado dorme junto da mina, e a escada diz onde está a água** (opção C do autor, defeito 6 do jogo da 0.4.160: os mineiros contratados dormiam a 120 blocos da mina, e a escada esperou 12 minutos por "água ou lava" sem dizer onde): quem é contratado como mineiro passa na hora pela troca de cama da Regra 286 (`MinerHomeFoundation.settleHiredMiners`); a escada que espera por líquido diz qual e em que bloco (`MineFlooding.fluidBeside`, `VC_MINE_STAIR_BLOCKED source=`). Candidata | 03-12 |
 | 406 | **A copa da árvore não esconde o curral** (opção C do autor, revisão da regra da ovelha em 03-12: com folhas 5 blocos acima da porteira, a vila deixava de ler o curral, e os animais de dentro viravam desgarrados): a leitura dos currais procura a porteira nos três blocos abaixo do topo sem folhas (`ShepherdPens.scan`, `MOTION_BLOCKING_NO_LEAVES`); a porteira mais funda, sob telhado ou laje, não vira curral e só é contada em `VC_PENS covered_gates=` (`CoveredGates`, até 8 blocos abaixo da janela), para o jogo mostrar se o caso existe. Candidata | 03-12 |
+| 407 | **O diário dos lotes** (autor 03-12, notas do jogo da 0.4.164: "uma ferramenta que anota todos os motivos de cada espaço recusado de construção, anotando o porquê exatamente, local, tamanho, bloco", ADR-067): cada lote que uma busca testa vira uma linha em `logs/villagecolony-lots-<sessão>.jsonl` com a busca e o ponto de onde ela partiu, o canto e o tamanho do lote, o desfecho (`ACCEPTED` ou o motivo da Regra 375), a coluna que decidiu, o bloco dela e o detalhe (desnível, o que ocupa); o mesmo lote com o mesmo desfecho sai uma vez por dia de jogo, e o arquivo para em 100.000 linhas por sessão (`LotJournal`). `scripts/lot_report.py`, também no `game_report.py`, faz a lista de problemas: recusas mais perto do centro primeiro, motivo por faixa de distância e por bloco, e a partida de cada busca. Candidata | 03-12 |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -794,7 +795,8 @@ A regra de arquitetura "a colônia não cria recurso" (`Construction-System.md`,
 sem número nesta tabela) foi **retirada em 2026-09-30** — ADR-028. A 25 foi
 **desfeita em 2026-10-06** — ADR-036 item 5. A 52 (uma roça por fazendeiro, 10-08) foi **substituída pela 67**
 em 2026-10-13. Continua dela a posse: cada fazendeiro sem roça recebe a roça
-sem dono mais perto do baú dele (`FarmOwners`, `VillageFarms`).
+sem dono mais perto do baú dele (`FarmOwners`, `VillageFarms`). A 387 (casa do lenhador pedida por árvore longe) foi
+**substituída pela 409** em 2026-12-03 — ADR-067: a casa nasce com a vila.
 
 ---
 

@@ -244,6 +244,7 @@ public final class BuildSiteScanner {
 
         if (roads != null) {
             SweepLog.indexed(colonyId);
+            LotJournal.searching(colonyId, LotJournal.Search.VILLAGE_ROADS, from.getX(), from.getZ());
 
             RoadScan indexed = RoadIndex.findAmongRoads(
                     world, colonyId, from, RoadNetwork.of(colonyId).orElse(roads), radius, footprints);
@@ -313,6 +314,8 @@ public final class BuildSiteScanner {
             // falava de uma volta que não é esta.
             SweepState.BUILDING.put(colonyId, new LinkedHashSet<>());
         }
+
+        LotJournal.searching(colonyId, LotJournal.Search.VILLAGE_RINGS, from.getX(), from.getZ());
 
         for (int ring = startRing; ring <= radius; ring++) {
 

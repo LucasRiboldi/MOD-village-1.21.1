@@ -114,7 +114,8 @@ public final class LotLevel {
             int roadY, ColonyPos size) {
 
         if (LotSpacing.tooClose(colonyId, originX, originZ, size)) {
-            LotRefusals.refusedAt(colonyId, LotRefusals.Reason.TOO_CLOSE, originX, originZ);
+            refuse(world, colonyId, LotRefusals.Reason.TOO_CLOSE, originX, originZ, size,
+                    new BlockPos(originX, aroundY, originZ), "spacing");
 
             return Optional.empty();
         }
@@ -135,7 +136,8 @@ public final class LotLevel {
                 Optional<BlockPos> found = LotGround.groundInColumn(world, x, z, aroundY, LotTerraform.MAX_CUT);
 
                 if (found.isEmpty()) {
-                    LotRefusals.refusedAt(colonyId, LotRefusals.Reason.NO_GROUND, originX, originZ);
+                    refuse(world, colonyId, LotRefusals.Reason.NO_GROUND, originX, originZ, size,
+                            new BlockPos(x, aroundY, z), "no ground near y=" + aroundY);
 
                     return Optional.empty();
                 }
@@ -191,7 +193,8 @@ public final class LotLevel {
                 // aplainada até a base na rua; mais longe, é recusada.
                 int levelOffset = ground.getY() - roadY;
                 if (levelOffset > LotTerraform.MAX_CUT || -levelOffset > LotTerraform.MAX_FILL) {
-                    LotRefusals.refusedAt(colonyId, LotRefusals.Reason.OFF_ROAD_LEVEL, originX, originZ);
+                    refuse(world, colonyId, LotRefusals.Reason.OFF_ROAD_LEVEL, originX, originZ, size, ground,
+                            "offset " + levelOffset + " from street y=" + roadY);
                     VolumeSample.offRoad(levelOffset > 0 ? "+" + levelOffset : String.valueOf(levelOffset));
 
                     return Optional.empty();
@@ -207,7 +210,7 @@ public final class LotLevel {
                 // {@code bedAndRoadRefusalsAreIndependent} separando as
                 // duas telemetrias em vez de uma engolir a outra.
                 if (world.getBlockState(ground).getBlock() instanceof BedBlock) {
-                    LotRefusals.refusedAt(colonyId, LotRefusals.Reason.BED, originX, originZ);
+                    refuse(world, colonyId, LotRefusals.Reason.BED, originX, originZ, size, ground, "");
 
                     return Optional.empty();
                 }
@@ -230,7 +233,8 @@ public final class LotLevel {
                 if (BlockProtection.isColonyBuilt(ground)) {
                     VolumeSample.colonyBuilt();
 
-                    LotRefusals.refusedAt(colonyId, LotRefusals.Reason.OCCUPIED, originX, originZ);
+                    refuse(world, colonyId, LotRefusals.Reason.OCCUPIED, originX, originZ, size, ground,
+                            "colony building on the ground");
 
                     return Optional.empty();
                 }
@@ -246,14 +250,14 @@ public final class LotLevel {
                 // RoadIndex.isReservedAgainstLots — a Regra 3 continua adiante, e
                 // bloco original que não é calçamento segue intocável.
                 if (RoadIndex.isReservedAgainstLots(world, colonyId, ground)) {
-                    LotRefusals.refusedAt(colonyId, LotRefusals.Reason.ROAD, originX, originZ);
+                    refuse(world, colonyId, LotRefusals.Reason.ROAD, originX, originZ, size, ground, "");
 
                     return Optional.empty();
                 }
 
                 // Uma leitura do bloco que já está na mão.
                 if (!LotGround.isLotGround(world, ground)) {
-                    LotRefusals.refusedAt(colonyId, LotRefusals.Reason.NOT_NATURAL_GROUND, originX, originZ);
+                    refuse(world, colonyId, LotRefusals.Reason.NOT_NATURAL_GROUND, originX, originZ, size, ground, "");
                     VolumeSample.softGround(world, ground);
 
                     return Optional.empty();
@@ -286,7 +290,7 @@ public final class LotLevel {
                 if (BlockProtection.isVillageOriginal(world, ground)
                         && !LotGround.isBiomeGround(world, ground)) {
 
-                    LotRefusals.refusedAt(colonyId, LotRefusals.Reason.PROTECTED, originX, originZ);
+                    refuse(world, colonyId, LotRefusals.Reason.PROTECTED, originX, originZ, size, ground, "");
 
                     return Optional.empty();
                 }
@@ -321,7 +325,8 @@ public final class LotLevel {
         }
 
         if (base.isEmpty()) {
-            LotRefusals.refusedAt(colonyId, LotRefusals.Reason.OFF_ROAD_LEVEL, originX, originZ);
+            refuse(world, colonyId, LotRefusals.Reason.OFF_ROAD_LEVEL, originX, originZ, size,
+                    new BlockPos(originX, roadY, originZ), "no common base at street y=" + roadY);
             VolumeSample.offRoad("unlevelled");
 
             return Optional.empty();
@@ -347,7 +352,8 @@ public final class LotLevel {
                         originZ + dz,
                         from,
                         Math.max(size.y(), BuildSiteScanner.VERTICAL_CLEARANCE) + baseY + 1 - from)) {
-                    LotRefusals.refusedAt(colonyId, LotRefusals.Reason.OCCUPIED, originX, originZ);
+                    refuse(world, colonyId, LotRefusals.Reason.OCCUPIED, originX, originZ, size,
+                            new BlockPos(originX + dx, from, originZ + dz), "volume above y=" + from);
 
                     return Optional.empty();
                 }
@@ -375,12 +381,15 @@ public final class LotLevel {
                 baseY + Math.max(size.y(), BuildSiteScanner.VERTICAL_CLEARANCE),
                 originZ + size.z() - 1);
 
-        if (LotClearance.overlapsVillageStructure(world, floor, ceiling)
-                || VillageColonyMod.BUILDINGS.anythingBuiltInside(floor, ceiling)
-                || LotClearance.overlapsFoundationFootprint(floor, ceiling)
-                || LotClearance.overlapsConstructionSite(world, colonyId, floor, ceiling, null)) {
+        String overlap = LotClearance.overlapsVillageStructure(world, floor, ceiling) ? "village structure"
+                : VillageColonyMod.BUILDINGS.anythingBuiltInside(floor, ceiling) ? "colony building"
+                : LotClearance.overlapsFoundationFootprint(floor, ceiling) ? "foundation footprint"
+                : LotClearance.overlapsConstructionSite(world, colonyId, floor, ceiling, null) ? "construction site"
+                : "";
 
-            LotRefusals.refusedAt(colonyId, LotRefusals.Reason.OCCUPIED, originX, originZ);
+        if (!overlap.isEmpty()) {
+            refuse(world, colonyId, LotRefusals.Reason.OCCUPIED, originX, originZ, size,
+                    MinecraftTypeAdapter.toBlockPos(floor), "overlaps " + overlap);
 
             return Optional.empty();
         }
@@ -390,10 +399,19 @@ public final class LotLevel {
         // denominador sem numerador não diz se a vila está apertada ou
         // sem chão nenhum. Ver LotRefusals.accepted.
         LotRefusals.accepted(colonyId, columns);
+        LotJournal.tested(world, colonyId, originX, originZ, size, LotJournal.ACCEPTED,
+                new BlockPos(originX, baseY, originZ), levelled ? "levelled" : "");
 
         // O piso fica imediatamente acima do chão que passou em todas as
         // colunas da pegada.
         return Optional.of(baseY + 1);
+    }
+
+    /** A recusa conta no resumo do dia (Regra 375) e vai para o diário com a coluna e o detalhe (Regra 407). */
+    private static void refuse(ServerWorld world, UUID colonyId, LotRefusals.Reason reason, int originX, int originZ,
+                               ColonyPos size, BlockPos at, String detail) {
+        LotRefusals.refusedAt(colonyId, reason, originX, originZ);
+        LotJournal.tested(world, colonyId, originX, originZ, size, reason.name(), at, detail);
     }
 
     /** Se cada coluna pode ser levada à base na rua (LotTerraform.columnLevels). */

@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 305
+- **Cita a regra:** 306
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 2
 - **Fora de vigor:** 14
@@ -417,3 +417,4 @@ classe prova menos ainda.
 | 404 | Com a obra pedindo tora, o lenhador corta a árvore mais perto dele (opção A do autor, def… | cita | TreeNearestGameTest |
 | 405 | O mineiro contratado dorme junto da mina, e a escada diz onde está a água (opção C do aut… | cita | BedChoiceGameTest, MineFluidSourceGameTest |
 | 406 | A copa da árvore não esconde o curral (opção C do autor, revisão da regra da ovelha em 03… | cita | ShepherdRoundGameTest |
+| 407 | O diário dos lotes (autor 03-12, notas do jogo da 0.4.164: "uma ferramenta que anota todo… | cita | DuneCutGameTest, LotJournalTest, test_lot_report |

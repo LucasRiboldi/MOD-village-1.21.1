@@ -110,6 +110,36 @@ public class DuneCutGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 407: a recusa vai para o diário com a busca, a coluna culpada, o bloco dela e o detalhe. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "dune_cut")
+    public void theRefusedDuneIsJournalledWithItsColumnAndBlock(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = footprint(context, 50, new int[][] {{LotTerraform.MAX_CUT + 1, 1, 0}, {1, 0, 0}, {0, 0, 0}});
+        UUID colony = UUID.randomUUID();
+
+        try {
+            LotJournal.searching(colony, LotJournal.Search.VILLAGE_RINGS, origin.getX() - 10, origin.getZ());
+            LotLevel.flatGroundAt(world, colony, origin.getX(), origin.getZ(), origin.getY(), origin.getY(),
+                    new ColonyPos(SIDE, 3, SIDE));
+
+            java.util.List<LotJournal.Attempt> recent = LotJournal.recent(colony);
+            context.assertTrue(!recent.isEmpty(), "Regra 407: a recusa não foi para o diário");
+            LotJournal.Attempt attempt = recent.getLast();
+            context.assertTrue("NO_GROUND".equals(attempt.outcome()), "desfecho " + attempt.outcome());
+            context.assertTrue(attempt.search() == LotJournal.Search.VILLAGE_RINGS, "busca " + attempt.search());
+            context.assertTrue(attempt.atX() == origin.getX() && attempt.atZ() == origin.getZ()
+                    && attempt.atY() == origin.getY(),
+                    "Regra 407: a coluna culpada não é a da duna: " + attempt);
+            context.assertTrue("minecraft:sand".equals(attempt.block()), "bloco " + attempt.block());
+            context.assertTrue(attempt.detail().equals("no ground near y=" + origin.getY()),
+                    "detalhe " + attempt.detail());
+        } finally {
+            clear(context, origin);
+        }
+
+        context.complete();
+    }
+
     /** Pegada de areia com o topo da coluna (dx, dz) em {@code rua + heights[dx][dz]}, longe da arena. */
     private static BlockPos footprint(TestContext context, int offset, int[][] heights) {
         ServerWorld world = context.getWorld();

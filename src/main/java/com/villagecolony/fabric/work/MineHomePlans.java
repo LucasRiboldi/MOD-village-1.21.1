@@ -67,6 +67,7 @@ final class MineHomePlans {
 
     static MineHomeSiteSearch.Result findSite(ServerWorld world, Colony colony, List<Blueprint> houses) {
         BlockPos mouth = surfaceMouth(world, colony);
+        com.villagecolony.fabric.integration.LotJournal.searching(colony.id(), com.villagecolony.fabric.integration.LotJournal.Search.MINER_HOME, mouth.getX(), mouth.getZ());
         return MineHomeSiteSearch.find(world, colony.id(), MinecraftTypeAdapter.toColonyPos(mouth), RADIUS,
                 SiteOpening.footprintsFor(houses));
     }
