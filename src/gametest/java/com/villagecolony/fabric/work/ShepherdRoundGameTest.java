@@ -260,6 +260,49 @@ public class ShepherdRoundGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 406: a copa de uma árvore acima da porteira não esconde o curral da leitura; a porteira sob telhado não vira
+     * curral, mas entra na contagem de porteiras cobertas.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_round_canopy", tickLimit = 20)
+    public void aCanopyOverTheGateDoesNotHideThePen(TestContext context) {
+        ServerWorld world = context.getWorld();
+        int y = 230;
+        BlockPos gate = pen(context, y, 5, false);
+        Colony colony = colony(context, y, gate);
+        VillageBounds box = colony.bounds().orElseThrow();
+        List<BlockPos> leaves = new ArrayList<>();
+
+        try {
+            context.assertTrue(ShepherdPens.scan(world, box).size() == 1, "sem copa, o curral não foi lido");
+
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos leaf = gate.add(dx, 5, dz);
+                    world.setBlockState(leaf, Blocks.OAK_LEAVES.getDefaultState()
+                            .with(net.minecraft.block.LeavesBlock.PERSISTENT, true));
+                    leaves.add(leaf);
+                }
+            }
+
+            context.assertTrue(ShepherdPens.scan(world, box).size() == 1,
+                    "Regra 406: a copa acima da porteira escondeu o curral da leitura");
+            context.assertTrue(CoveredGates.of(world, box).isEmpty(), "sob a copa, a porteira contou como coberta");
+
+            for (BlockPos leaf : leaves) {
+                world.setBlockState(leaf, Blocks.OAK_PLANKS.getDefaultState());
+            }
+
+            context.assertTrue(CoveredGates.of(world, box).equals(List.of(gate)),
+                    "Regra 406: a porteira sob telhado não entrou na contagem: " + CoveredGates.of(world, box));
+        } finally {
+            leaves.forEach(leaf -> world.setBlockState(leaf, Blocks.AIR.getDefaultState()));
+            clean(context, y, new ArrayList<>());
+        }
+
+        context.complete();
+    }
+
     /** Regra 329: a separação do curral misto (Regra 72) acontece no máximo uma vez por dia em cada vila. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_round", tickLimit = 20)
     public void aMixedPenIsSplitOnceADay(TestContext context) {
