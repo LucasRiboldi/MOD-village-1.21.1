@@ -14,6 +14,7 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 
 ## Não publicado — verificação
 
+- O PIT tira `RoadSquares.inASquare` e `VillagePathPlanner.section` do compilador C2 (`config/pitest/compile-commands.txt`): com o agente de cobertura, o C2 do Java 21.0.12 travava ao compilá-los e a rodada de mutações caía antes de mutar.
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 

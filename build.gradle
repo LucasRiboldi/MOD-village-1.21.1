@@ -163,6 +163,9 @@ pitest {
     // core: o que ele guarda roda no `gradle test`.
     excludedTestClasses = ['com.villagecolony.core.type.ServerMemoryRegistrationTest']
     threads = 4
+    // O C2 do Java 21.0.12 trava ao compilar dois métodos instrumentados pelo PIT, e a rodada cai antes de mutar;
+    // a lista e o motivo ficam no arquivo. Um arquivo, e não -XX:CompileCommand: o plugin corta os argumentos na vírgula.
+    jvmArgs = ["-XX:CompileCommandFile=${file('config/pitest/compile-commands.txt').absolutePath}"]
     outputFormats = ['HTML', 'XML']
     timestampedReports = false
     mutationThreshold = 85
