@@ -162,6 +162,8 @@ final class VillagerRegistration {
         // A vaga vai primeiro para quem consegue baú: sem isso ela podia
         // ir para uma cama que não alcança baú nenhum, e o trabalhador
         // passava a sessão pegando a tarefa e devolvendo à fila.
+        java.util.Map<java.util.UUID, java.util.Optional<com.villagecolony.core.worker.model.ProfessionType>> before =
+                com.villagecolony.core.worker.service.HiringGaps.snapshot(VillageColonyMod.WORKERS.ofColony(colony.id()));
         int assigned = ProfessionAssigner.assignMissing(
                 VillageColonyMod.WORKERS,
                 colony.id(),
@@ -173,8 +175,13 @@ final class VillagerRegistration {
         if (assigned > 0) {
             VillageColonyMod.LOGGER.info(
                     "Assigned {} professions in colony {}", assigned, colony.id());
+            // Quem ganhou qual ofício, antes da trava tirar o ofício Vanilla dele (Regra 401).
+            java.util.Map<java.util.UUID, com.villagecolony.core.worker.model.ProfessionType> hired =
+                    HiresLog.log(world, colony, before, result.adultPopulation(), result.employable().size());
             // A trava da varredura roda antes de contratar: o contratado agora perde o ofício Vanilla (Regra 341).
             com.villagecolony.fabric.integration.VanillaProfessionGuard.sweep(world, colony.id());
+            // O mineiro contratado já dorme junto da mina (Regra 405).
+            com.villagecolony.fabric.work.MinerHomeFoundation.settleHiredMiners(world, colony, hired);
         }
 
         // <b>E por que as outras não saíram</b> — 2026-09-18. A linha
@@ -192,6 +199,17 @@ final class VillagerRegistration {
         if (!hiring.isEmpty()) {
             VillageColonyMod.LOGGER.info(
                     "Colony {} hiring — {}", colony.id(), hiring);
+        }
+
+        // E o ofício que falta sem candidato nenhum, que a linha acima não diz (Regra 396).
+        java.util.List<com.villagecolony.core.worker.model.ProfessionType> missing =
+                com.villagecolony.core.worker.service.HiringGaps.missing(
+                        VillageColonyMod.WORKERS.ofColony(colony.id()), ProfessionAssigner.GROWTH_ORDER);
+
+        if (com.villagecolony.core.worker.service.HiringGaps.changed(colony.id(), missing)) {
+            VillageColonyMod.LOGGER.info("VC_HIRING version=1 colony={} workers={} employable={} missing={} rule=396",
+                    colony.id().toString().substring(0, 8), VillageColonyMod.WORKERS.ofColony(colony.id()).size(),
+                    result.employable().size(), missing);
         }
 
         // Depois da atribuição, e não só quando ela muda algo: um

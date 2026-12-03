@@ -46,4 +46,29 @@ public class TemporaryStepsGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /** Regra 395: o degrau posto antes de fechar o mundo volta do save e sai depois do dia. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "temporary_steps", tickLimit = 20)
+    public void aStepPlacedBeforeTheWorldClosedIsStillRemoved(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos step = context.getAbsolutePos(new BlockPos(2, 2, 6));
+        long now = 2_000_000;
+
+        try {
+            world.setBlockState(step, Blocks.COBBLESTONE.getDefaultState());
+            TemporarySteps.placed(step, now);
+
+            // O mundo fecha e abre: a memória do servidor some, e a lista volta do save.
+            TemporarySteps.reopen(world.getServer());
+
+            TemporarySteps.sweep(world, now + TemporarySteps.LIFETIME + 1);
+            context.assertTrue(world.getBlockState(step).isAir(),
+                    "Regra 395: o degrau posto antes de fechar o mundo ficou depois de reaberto");
+        } finally {
+            world.setBlockState(step, Blocks.AIR.getDefaultState());
+            TemporarySteps.forget(step);
+        }
+
+        context.complete();
+    }
 }

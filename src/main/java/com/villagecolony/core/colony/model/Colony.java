@@ -34,10 +34,13 @@ public final class Colony {
      * Move conforme camas são adicionadas ou removidas.
      *
      * <p>Não é final por exigência da ADR-003 §4: o centro acompanha a
-     * vila, mas o {@link #id} nunca muda. Workers e Buildings ficam
+     * vila até ficar fixo no sino (Regra 393), mas o {@link #id} nunca muda. Workers e Buildings ficam
      * ligados ao UUID, não à posição.
      */
     private ColonyPos center;
+
+    /** O centro está no lugar do sino e não muda mais (Regra 393, ADR-066). */
+    private boolean bellCenter;
 
     private ColonyState state;
 
@@ -146,14 +149,35 @@ public final class Colony {
         return center;
     }
 
+    /** Se o centro já está fixo no lugar do sino (Regra 393). */
+    public boolean isBellCenter() {
+        return bellCenter;
+    }
+
     /**
-     * Reposiciona o centro da colônia.
+     * Fixa o centro no lugar do sino, uma vez só (Regra 393, ADR-066): depois disso nem a medida, nem a sonda, nem
+     * outro sino o movem.
      *
-     * <p>Chamado quando a detecção reavalia a vila e o conjunto de camas
-     * mudou. A identidade da colônia não é afetada. Ver ADR-003 §4.
+     * @return se o centro mudou de lugar agora
      */
-    public void setCenter(ColonyPos center) {
-        this.center = Objects.requireNonNull(center, "center");
+    public boolean anchorAtBell(ColonyPos bell) {
+        Objects.requireNonNull(bell, "bell");
+
+        if (bellCenter) {
+            return false;
+        }
+
+        boolean moved = !center.equals(bell);
+
+        center = bell;
+        bellCenter = true;
+
+        return moved;
+    }
+
+    /** O save devolve a marca do centro fixo, sem mover nada (Regra 393). */
+    public void restoreBellCenter(boolean fixed) {
+        this.bellCenter = fixed;
     }
 
     public int observedBeds() {
@@ -239,9 +263,8 @@ public final class Colony {
     }
 
     /**
-     * A medida da vila: a primeira define a caixa e põe o centro no meio dela; as seguintes só aumentam a
-     * caixa — o centro fica (Regra 141, autor 2026-10-28: a vila que cresce para um lado não arrasta as
-     * obras, as camas e as varreduras atrás dela).
+     * A medida da vila: a primeira define a caixa; as seguintes só aumentam a caixa. O centro fixo no sino
+     * nunca anda (Regra 393); sem ele, a primeira medida ainda põe o centro no meio da caixa (Regra 141).
      *
      * @return se a caixa mudou
      */
@@ -258,7 +281,7 @@ public final class Colony {
 
         bounds = next;
 
-        if (first) {
+        if (first && !bellCenter) {
             center = new ColonyPos(next.centerX(), center.y(), next.centerZ());
         }
 
@@ -395,21 +418,9 @@ public final class Colony {
 
         this.observedBeds = beds;
 
-        // Regra do autor, 2026-08-21: só a sonda move o centro.
-        //
-        // A contagem e a posição eram a mesma decisão, e nunca foram a
-        // mesma pergunta. "Esta observação viu mais da vila?" governa o
-        // número; "de onde ela olhou?" governa o centro. Enquanto as
-        // duas andaram juntas, qualquer observação que empatasse em
-        // camas arrastava o centro para o ponto de onde foi feita — e o
-        // jogador anda, então o centro andava com ele.
-        //
-        // A sonda parte do centro da colônia e a ele volta. É a única
-        // varredura cuja posição não é acidente de onde alguém estava.
-        // Ver ADR-003, Emenda 4.
-        // Vila medida: o centro fica onde a primeira medida o pôs (Regra 141)
-        // — a média das camas fazia o centro oscilar (obra órfã).
-        if (!ownProbe || bounds != null) {
+        // Só a sonda própria move o centro (ADR-003, Emenda 4), e só antes da primeira medida (Regra 141).
+        // O centro fixo no sino não anda nunca (Regra 393).
+        if (!ownProbe || bounds != null || bellCenter) {
             return false;
         }
 

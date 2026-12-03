@@ -72,13 +72,55 @@ public class ReachMapGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 402: com o centro no sino (Regra 393), o mapa nunca parte de cima do sino. No jogo da 0.4.160 a primeira
+     * leitura partiu de cima dele e alcançou 0 de 15 lugares.
+     */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "reach_map")
-    public void heightmapRemainsTheFallbackWithoutNearbyGround(TestContext context) {
+    public void theMapNeverStartsOnTopOfTheBell(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos bell = context.getAbsolutePos(new BlockPos(4, 2, 4));
+
+        for (BlockPos at : BlockPos.iterate(bell.add(-3, -1, -3), bell.add(3, -1, 3))) {
+            world.setBlockState(at, Blocks.GRASS_BLOCK.getDefaultState());
+        }
+        world.setBlockState(bell, Blocks.BELL.getDefaultState());
+
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(bell));
+        BlockPos start = ReachMap.startOf(world, colony).orElseThrow();
+
+        context.assertFalse(world.getBlockState(start.down()).isOf(Blocks.BELL),
+                "Regra 402: o mapa partiu de cima do sino, em " + start.toShortString());
+        context.assertTrue(start.getY() == bell.getY(), "o mapa não partiu do chão ao lado do sino: " + start.toShortString());
+        context.complete();
+    }
+
+    /** Regra 394: sem chão perto do centro, o telhado não vira origem do mapa. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "reach_map")
+    public void theRoofIsNeverTheFallbackWithoutNearbyGround(TestContext context) {
         Colony colony = roofVillage(context);
         BlockPos centre = MinecraftTypeAdapter.toBlockPos(colony.center());
         context.getWorld().setBlockState(centre.down(), Blocks.AIR.getDefaultState());
-        context.assertTrue(ReachMap.startOf(context.getWorld(), colony).orElseThrow().equals(centre.up(5)),
-                "sem chão próximo, o fallback pela superfície deve continuar disponível");
+        context.assertFalse(ReachMap.startOf(context.getWorld(), colony).map(centre.up(5)::equals).orElse(false),
+                "sem chão próximo, o telhado virou a origem do mapa");
+        context.complete();
+    }
+
+    /** Regra 394: o mapa que parte do chão não entra no telhado a céu aberto, nem por uma escada colada nele. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "reach_map")
+    public void aRoofReachedByStepsIsNotAReachableCell(TestContext context) {
+        Colony colony = roofVillage(context);
+        BlockPos centre = MinecraftTypeAdapter.toBlockPos(colony.center());
+        // Uma escada de pedregulho que sobe do centro, um degrau por bloco, até um telhado de tábua a céu aberto.
+        for (int step = 1; step <= 4; step++) {
+            context.getWorld().setBlockState(centre.east(step).up(step - 1), Blocks.COBBLESTONE.getDefaultState());
+        }
+        BlockPos roof = centre.east(5).up(4);
+        context.getWorld().setBlockState(roof, Blocks.OAK_PLANKS.getDefaultState());
+
+        Set<BlockPos> seen = ReachMap.reachableCells(context.getWorld(), colony);
+        context.assertTrue(seen.contains(centre), "o chão do centro ficou fora do mapa");
+        context.assertFalse(seen.contains(roof.up()), "o telhado a céu aberto entrou no mapa de alcance");
         context.complete();
     }
 
@@ -96,9 +138,10 @@ public class ReachMapGameTest implements FabricGameTest {
     public void aChestThreeBlocksUpIsOutOfReachOnFoot(TestContext context) {
         ServerWorld world = context.getWorld();
 
-        // Quarenta acima do piso, longe das outras arenas.
+        // Quarenta acima do piso, longe das outras arenas. O caminho é de grama: uma passarela artificial suspensa
+        // a céu aberto é telhado e fica fora do mapa (Regra 394).
         for (int x = 0; x <= 6; x++) {
-            world.setBlockState(context.getAbsolutePos(new BlockPos(x, 40, 3)), Blocks.GLASS.getDefaultState());
+            world.setBlockState(context.getAbsolutePos(new BlockPos(x, 40, 3)), Blocks.GRASS_BLOCK.getDefaultState());
         }
 
         world.setBlockState(context.getAbsolutePos(new BlockPos(1, 43, 4)), Blocks.GLASS.getDefaultState());

@@ -2,6 +2,13 @@
 
 Ponto de retomada para Codex ou Claude Code. Confira a branch, o estado do Git e os PRs abertos antes de trabalhar. O handoff da Fase 3 do MAE está no histórico do Git.
 
+## Entrega — 0.4.162 publicada (2026-12-03)
+
+- **Main:** as candidatas 0.4.156 a 0.4.162 (branches empilhadas de `fix/centro-no-sino` a `fix/pastor-lenhador-mineiro`, Regras 393–405) entram pelo PR da `fix/pastor-lenhador-mineiro`; release `v0.4.162-alpha` com o JAR `50D9FB638A57BEC909584D7804B731F6E30A3C98BC4EB992D1B9475DFE555506`.
+- **Sentinela** `20261203T081448Z`: PASS (unit, property, gametest, gametest-audit, mutation).
+- **Não jogadas:** 0.4.161 e 0.4.162. Conferir no próximo jogo: `VC_LEASH` dentro da vila, `VC_REACH` sem `cells=1`, pastor sem entrar em casa com animal, lenhador sem idas de 100+ blocos com a obra pedindo tora, mineiros na casa do mineiro, `VC_MINE_STAIR_BLOCKED source=`.
+- **Próximo:** grupo 2, resto do 6C — 0.4.163 (escada da mina, pedido 11; confirmar "+3 degraus" com o autor) e 0.4.164 (boca da mina, pedido 10). Depois os pedidos 7, 8, 9, 12 e 13 do jogo da 0.4.160.
+
 ## Entrega — 0.4.155 publicada (2026-11-27)
 
 - **Main:** PR #114 (`fix/areia-que-cai`, Regras 371–392) mergeado com `--admin` em `582baa45`, porque o PIT foi cancelado aos 45 minutos; release `v0.4.155-alpha` com o JAR `9D468C9644D182A62236B980525FD479AA734D301EC83BEBDEC8755F629173BB`.

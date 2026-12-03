@@ -8,7 +8,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -116,7 +115,8 @@ public class ShepherdRoundGameTest implements FabricGameTest {
 
     /**
      * Regra 327: o animal no meio do curral grande, longe da cerca, e o de dentro com a porteira aberta estão guardados;
-     * só o de fora é desgarrado.
+     * só o de fora é desgarrado. A pergunta é feita a cada animal ({@link HerdCandidates#isCandidate}), sem a busca no
+     * mundo: o GameTest só mantém ativos os chunks da estrutura, e o animal a 26 blocos sumia da busca conforme o lote.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_round", tickLimit = 20)
     public void anAnimalInsideAKnownPenIsNotAStray(TestContext context) {
@@ -131,17 +131,15 @@ public class ShepherdRoundGameTest implements FabricGameTest {
             SheepEntity middle = spawn(world, EntityType.SHEEP, context.getAbsolutePos(new BlockPos(8, y + 1, 8)), spawned);
             SheepEntity byTheGate = spawn(world, EntityType.SHEEP, context.getAbsolutePos(new BlockPos(8, y + 1, 2)), spawned);
             SheepEntity outside = spawn(world, EntityType.SHEEP, context.getAbsolutePos(new BlockPos(26, y + 1, 26)), spawned);
-            VillagerEntity shepherd = spawn(world, EntityType.VILLAGER, context.getAbsolutePos(new BlockPos(20, y + 1, 20)), spawned);
-
-            List<AnimalEntity> strays = HerdCandidates.of(world, colony, shepherd);
-
             List<ShepherdPens.Pen> pens = ShepherdPens.pensOf(world, colony);
 
-            context.assertFalse(strays.contains(middle), "Regra 327: a ovelha no meio do curral grande é desgarrada; currais="
-                    + pens.size() + " chão=" + pens.stream().map(pen -> pen.reach().size()).toList()
-                    + " contém=" + pens.stream().anyMatch(pen -> pen.reach().contains(middle.getBlockPos())));
-            context.assertFalse(strays.contains(byTheGate), "Regra 327: com a porteira aberta, a ovelha de dentro é desgarrada");
-            context.assertTrue(strays.contains(outside), "a ovelha de fora não é desgarrada");
+            context.assertFalse(HerdCandidates.isCandidate(world, colony, middle),
+                    "Regra 327: a ovelha no meio do curral grande é desgarrada; currais=" + pens.size()
+                            + " chão=" + pens.stream().map(pen -> pen.reach().size()).toList()
+                            + " contém=" + pens.stream().anyMatch(pen -> pen.reach().contains(middle.getBlockPos())));
+            context.assertFalse(HerdCandidates.isCandidate(world, colony, byTheGate),
+                    "Regra 327: com a porteira aberta, a ovelha de dentro é desgarrada");
+            context.assertTrue(HerdCandidates.isCandidate(world, colony, outside), "a ovelha de fora não é desgarrada");
         } finally {
             clean(context, y, spawned);
         }
@@ -161,7 +159,6 @@ public class ShepherdRoundGameTest implements FabricGameTest {
 
         try {
             SheepEntity stray = spawn(world, EntityType.SHEEP, context.getAbsolutePos(new BlockPos(26, y + 1, 26)), spawned);
-            VillagerEntity shepherd = spawn(world, EntityType.VILLAGER, context.getAbsolutePos(new BlockPos(4, y + 1, 0)), spawned);
             long now = world.getTime();
 
             context.assertFalse(HerdPatience.losesPatience(shepherdId, stray.getUuid(), 20, now), "desistiu no primeiro passo");
@@ -177,9 +174,9 @@ public class ShepherdRoundGameTest implements FabricGameTest {
             context.assertTrue(HerdPatience.failedEntry(shepherdId, stray.getUuid(), now),
                     "Regra 328: o animal não entrou três vezes e ele não desistiu");
 
-            context.assertTrue(HerdCandidates.of(world, colony, shepherd).contains(stray), "o desgarrado não é candidato");
+            context.assertTrue(HerdCandidates.isCandidate(world, colony, stray), "o desgarrado não é candidato");
             HerdPatience.setAside(world, shepherdId, stray.getUuid(), "test");
-            context.assertFalse(HerdCandidates.of(world, colony, shepherd).contains(stray),
+            context.assertFalse(HerdCandidates.isCandidate(world, colony, stray),
                     "Regra 328: o animal largado voltou logo à coleta");
         } finally {
             HerdPatience.forget(shepherdId);
@@ -221,6 +218,49 @@ public class ShepherdRoundGameTest implements FabricGameTest {
         } finally {
             world.setTimeOfDay(before);
             clean(context, y, spawned);
+        }
+
+        context.complete();
+    }
+
+    /**
+     * Regra 406: a copa de uma árvore acima da porteira não esconde o curral da leitura; a porteira sob telhado não vira
+     * curral, mas entra na contagem de porteiras cobertas.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_round_canopy", tickLimit = 20)
+    public void aCanopyOverTheGateDoesNotHideThePen(TestContext context) {
+        ServerWorld world = context.getWorld();
+        int y = 230;
+        BlockPos gate = pen(context, y, 5, false);
+        Colony colony = colony(context, y, gate);
+        VillageBounds box = colony.bounds().orElseThrow();
+        List<BlockPos> leaves = new ArrayList<>();
+
+        try {
+            context.assertTrue(ShepherdPens.scan(world, box).size() == 1, "sem copa, o curral não foi lido");
+
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos leaf = gate.add(dx, 5, dz);
+                    world.setBlockState(leaf, Blocks.OAK_LEAVES.getDefaultState()
+                            .with(net.minecraft.block.LeavesBlock.PERSISTENT, true));
+                    leaves.add(leaf);
+                }
+            }
+
+            context.assertTrue(ShepherdPens.scan(world, box).size() == 1,
+                    "Regra 406: a copa acima da porteira escondeu o curral da leitura");
+            context.assertTrue(CoveredGates.of(world, box).isEmpty(), "sob a copa, a porteira contou como coberta");
+
+            for (BlockPos leaf : leaves) {
+                world.setBlockState(leaf, Blocks.OAK_PLANKS.getDefaultState());
+            }
+
+            context.assertTrue(CoveredGates.of(world, box).equals(List.of(gate)),
+                    "Regra 406: a porteira sob telhado não entrou na contagem: " + CoveredGates.of(world, box));
+        } finally {
+            leaves.forEach(leaf -> world.setBlockState(leaf, Blocks.AIR.getDefaultState()));
+            clean(context, y, new ArrayList<>());
         }
 
         context.complete();

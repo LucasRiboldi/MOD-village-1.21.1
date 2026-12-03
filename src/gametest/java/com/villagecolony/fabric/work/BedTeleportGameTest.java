@@ -284,4 +284,39 @@ public class BedTeleportGameTest implements FabricGameTest {
             context.complete();
         });
     }
+
+    /**
+     * Regra 403: com um animal na corda, a noite não leva o pastor para a cama — a mesma cama fechada que leva o aldeão
+     * comum ({@link #withNoPathHomeTheVillagerGoesToBed}) não o leva enquanto ele conduz, e o leva quando a condução acaba.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bed_teleport_leading", tickLimit = 100)
+    public void theShepherdLeadingAnAnimalIsNotTakenToBed(TestContext context) {
+        BlockPos bed = placeBed(context, BED);
+        VillagerEntity shepherd = villagerHomedAt(context, bed);
+        enclose(context, BED);
+        BlockPos stand = shepherd.getBlockPos();
+
+        context.waitAndRun(20, () -> {
+            try {
+                com.villagecolony.fabric.brain.WorkTargets.setLeadingAnimal(shepherd.getUuid(), stand.east(4), 2);
+
+                boolean first = NightHome.check(context.getWorld(), shepherd, shepherd.getUuid());
+                boolean second = NightHome.check(context.getWorld(), shepherd, shepherd.getUuid());
+
+                context.assertTrue(!first && !second && shepherd.getBlockPos().equals(stand),
+                        "Regra 403: o pastor com o animal na corda foi levado para a cama, de " + stand.toShortString()
+                                + " para " + shepherd.getBlockPos().toShortString());
+
+                com.villagecolony.fabric.brain.WorkTargets.clear(shepherd.getUuid());
+                NightHome.check(context.getWorld(), shepherd, shepherd.getUuid());
+
+                context.assertTrue(NightHome.check(context.getWorld(), shepherd, shepherd.getUuid()),
+                        "sem o animal, a cama fechada devia levar o pastor como leva qualquer aldeão");
+            } finally {
+                com.villagecolony.fabric.brain.WorkTargets.clear(shepherd.getUuid());
+            }
+
+            context.complete();
+        });
+    }
 }

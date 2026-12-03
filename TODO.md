@@ -8,6 +8,27 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Jogo da 0.4.160 (2026-12-03)
+
+- [x] Grupo 1, opção C (0.4.161, Regras 399–402 e emenda da 398): coleira pela área da vila, terra vira areia, `VC_HIRED`, mapa fora do sino, tábua de telhado fora da rua. Candidata.
+- [x] Grupo 2, 4A/5A/6A (0.4.162, Regras 403–405): pastor com animal na corda segue até o curral de noite, lenhador corta a árvore mais perto dele com a obra pedindo tora, mineiro contratado dorme junto da mina, escada diz onde está a água. Candidata.
+- [ ] 🔴 Grupo 2, resto do 6C: escada da mina refeita com o pedido 11 (0.4.163; confirmar "+3 degraus") e boca da mina com o pedido 10 (0.4.164). Descida parou 2 vezes: degrau 3 blocos abaixo do mineiro.
+- [ ] 🟡 Portão do curral grande aberto durante toda a entrega (9 fugas; a mesma ovelha entregue 3 vezes): opção 5B não escolhida, fica para depois.
+- [ ] 🟡 Pedreiro e fundidor 74% sem trabalhar; carpinteiro e fundidor esperando "terra" como material (anomalia, investigar).
+- [ ] 🔵 Pedidos: degraus de no máximo 1; placa da casa grande mais alta; anel de caminho e nivelamento na altura do chão em volta do curral e da plantação grandes, plantio em volta da água; boca da mina só com arco e baú e nivelada em raio 6, casa do mineiro de frente e refeita; escada da mina com +3 degraus por lance e curvas 3×3×3 (confirmar); borda da água natural; casa do lenhador na borda com 2 árvores de cada tipo.
+- [ ] 🟡 Blocos que surgiram sozinhos nas 2 sessões (VC_SUPPLY), buscar fluxo de fabricação: farinha de osso 1.328 (Regras 310 e 354), terra/grama/plantação 314 (69), lã branca 140 e pedregulho 86 (128), areia 32 (381), corante 24 (272), tora 10 e cerca 7 (51), muda 6 (271), animais 24 (102), baú 1 (96), drops 46 (41).
+
+## Jogo da 0.4.155 no "Novo mundo" (2026-12-02)
+
+Colônia f0823b3b, roteiro do Spark. O centro foi para dentro de um morro (Regra 141) e o mineiro subiu no telhado, pondo degraus de pedregulho. Escolhas do autor:
+
+- [x] G1 🅳 (0.4.156, Regras 393–394, ADR-066) — centro fixo no sino; telhado fora do mapa de alcance. Candidata.
+- [x] G2 🅲 (0.4.157, Regra 395) — degraus no save, desvio não termina em telhado, `VC_STONE_CREATED`. Candidata. Os degraus de antes da 0.4.157 ficam no mundo.
+- [x] G3 🅲 (0.4.158, Regra 396) — os 2 sem ofício eram nitwits, contados como adultos na fundação e nas vagas; `VC_HIRING` mostra o que falta. Candidata.
+- [x] G4 🅱️ (0.4.159, Regra 397) — porta dupla na BigHouseMOD, folhas abrindo para lados opostos; baús do A e do carpinteiro foram para o lado da cabeceira; hall de 2 blocos livre. Só casas novas. Candidata.
+- [x] G5 🅰️ (0.4.160, Regra 398) — investigado: 6 dos 7 `part:1` eram piso de tábua no meio de casas da vila gerada, lido como tábua de rua; o piso coberto deixou de ser célula. O 7º (1367,68,251) é caminho de verdade da rua gerada e fica. Candidata.
+- [ ] 🟡 Regra 312 (`ClimbOutward`) contra a Regra 364 (só o Zelador muda o terreno): decidir.
+
 ## Jogo da 0.4.155 na planície (2026-11-27)
 
 Colônia 364fc303, 9 notas, grafo no modo `atual`. Relatório: `docs/testing/relatorios/jogo-20261127-1409.md`. As 7 casas de ofício ficaram prontas com o quadro (Regra 392). Escolhas do autor: N1 🅱️, N2 🅲, pedidos só registrados.
@@ -192,7 +213,9 @@ Nenhum crítico. A VF-004 (jogar a 0.4.68) foi feita.
 - [ ] **Verificar em jogo.** Tosquia e condução (N05, N26, N27), reserva de abate por espécie e curral, e orientação da placa do baú (N14).
 - [ ] **Confirmar N26 no desnível lateral.** A vaca parava na fase `LEAD` com a guia presa. O pastor agora usa o lado oposto da abertura para manter a condução. O GameTest passou na bateria local completa após o ajuste.
 - [ ] **Investigar a instabilidade de N05.** `theShepherdOnlyShearsAfterReachingTheSheep` falhou na bateria local e na primeira rodada do CI, mas passou no teste focado e na repetição do CI. Registrar a posição, o destino e a duração da tarefa na próxima falha.
-- [ ] **Investigar a coleta na bateria completa.** Na 0.4.124, `anAnimalInsideAKnownPenIsNotAStray` e `theShepherdSetsAsideAStrayHeCannotReach` não encontraram o animal de fora entre os candidatos. Ambos passaram na repetição focada. Cruzar o local de teste, as entidades carregadas e a área de busca se repetirem.
+- [x] **Investigar a coleta na bateria completa.** Causa: o GameTest só força os chunks da estrutura, e a busca de entidades não vê o animal a 26 blocos quando a arena vizinha não deixa aquele chunk ativo. O teste agora força o próprio chão e espera as entidades ativas antes de montar o curral (2026-12-03, PR #118).
+- [x] **Curral sob árvore (A2).** Confirmado por GameTest e corrigido na 0.4.163 (Regra 406): a leitura ignora folhas.
+- [ ] **Curral sob telhado.** No próximo jogo, ler `covered_gates=` no `VC_PENS`. Se passar de 0 com curral de verdade, levar ao autor a opção B (procurar a porteira em toda a altura da vila, medindo o custo em `VC_COST`).
 - [ ] **Validar os currais temáticos na 0.4.127.** Conferir os seis lotes, piso 10×10 nivelado, porteira livre, entrada no grafo e circulação. Observar o destino de cada grupo quando a entrada do curral grande está indisponível, inclusive a passagem de cavalos, lhamas e cabras. Comparar contagens, nascimentos, fugas e abates em `VC_PENS` e `VC_ROUND`.
 - [ ] **Validar o crescimento do rebanho em jogo.** Na 0.4.127, conferir quantos adultos e filhotes entram, nascem, saem ou morrem em cada curral e se a vila acumula animais antes de abater. Cruzar `VC_PENS`, `VC_FLOCK_EVENT` e `VC_FLOCK_HARVEST` no próximo jogo. A causa da queda observada na 0.4.122 segue em investigação.
 - [ ] **Investigar ou corrigir.** Lenhador na obra e pendências de terreno e acesso do Lote A. Conferir as evidências no [plano de 28 notas](docs/technical/Plano-Playtest-0.4.115-2026-11-21.md).

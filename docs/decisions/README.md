@@ -8,7 +8,7 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 |---|---|---|---|
 | [001](ADR-001-Core-Principles.md) | Core Principles | Aceita |  |
 | [002](ADR-002-Chunk-Loading-Strategy.md) | Chunk Loading Strategy | Aceita |  |
-| [003](ADR-003-Village-Detection.md) | Village Detection | Aceita, emendada |  |
+| [003](ADR-003-Village-Detection.md) | Village Detection | Aceita, emendada | ADR-066 |
 | [004](ADR-004-Mixin-Policy.md) | Mixin Policy | Aceita |  |
 | [005](ADR-005-Core-Type-Isolation.md) | Core Type Isolation | Aceita |  |
 | [006](ADR-006-Package-Layout.md) | Package Layout | Aceita |  |
@@ -65,3 +65,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [063](ADR-063-plano-de-alturas.md) | O plano de alturas da vila: degrau de 1 em toda a vila, executado pelo Zelador | Aceita, em fases | |
 | [064](ADR-064-medicao-do-terreno.md) | A medição do terreno da vila e o chão decidido pelo plano | Aceita, em etapas | |
 | [065](ADR-065-grafo-planejado.md) | O grafo planejado: um modo só, árvore que cresce, aresta com estado (substitui a ADR-057) | Aceita, em etapas | |
+| [066](ADR-066-centro-no-sino.md) | O centro da vila é o lugar do sino, e o telhado fica fora do alcance | Aceita, candidata | |

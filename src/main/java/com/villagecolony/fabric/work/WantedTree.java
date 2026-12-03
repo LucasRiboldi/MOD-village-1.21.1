@@ -10,7 +10,8 @@ import java.util.Optional;
 /**
  * A árvore da espécie que a obra pede — T1 (autor, 2026-10-29: "o lenhador derruba a espécie que a obra pede"). O
  * {@link TreeChoice} procura primeiro só a espécie da tarefa, pelas fontes de sempre; sem ela no alcance, a árvore
- * mais perto, como antes. A obra que pede uma espécie aceita outra na parede (Regra 27, madeira intercambiável).
+ * mais perto, como antes. A obra que pede uma espécie aceita outra na parede (Regra 27, madeira intercambiável). Com a
+ * obra aberta pedindo tora, vale a árvore mais perto dele — miolo, borda ou bosque —, e não a faixa de dentro (Regra 404).
  */
 final class WantedTree {
 
@@ -25,15 +26,23 @@ final class WantedTree {
             ResourceSearches.Plan search, Optional<com.villagecolony.core.colony.model.VillageBounds> zoned,
             java.util.function.Predicate<BlockPos> usable, java.util.function.Predicate<BlockPos> species) {
         java.util.function.Predicate<BlockPos> wanted = usable.and(species);
+        java.util.function.Predicate<BlockPos> groveTree = log -> species.test(log) && !TreeClaims.isTaken(log)
+                && !TreeMarks.isRejected(world, log) && !TreeMarks.isOutOfReach(world, log);
+
+        if (buildAsksForLogs(job.task.colonyId())) {
+            Optional<BlockPos> nearest = nearestToHim(world, job, villager.getBlockPos(), zoned, wanted, groveTree);
+
+            if (nearest.isPresent()) {
+                return nearest;
+            }
+        }
 
         Optional<BlockPos> tree = zoned.map(box -> byZone(world, job, villager.getBlockPos(), box, wanted))
                 .orElseGet(Optional::empty);
 
         if (tree.isEmpty()) {
             // O bosque é reserva: árvores no miolo agora têm prioridade para liberar a vila.
-            tree = VillageGrove.matureTree(job.task.colonyId(), villager.getBlockPos(),
-                    log -> species.test(log) && !TreeClaims.isTaken(log) && !TreeMarks.isRejected(world, log)
-                            && !TreeMarks.isOutOfReach(world, log), world);
+            tree = VillageGrove.matureTree(job.task.colonyId(), villager.getBlockPos(), groveTree, world);
         }
 
         if (tree.isEmpty() && zoned.isEmpty()) {
@@ -49,6 +58,39 @@ final class WantedTree {
         }
 
         return tree;
+    }
+
+    /** Se a obra aberta da colônia ainda vai pôr alguma tora como bloco — Regra 404. */
+    static boolean buildAsksForLogs(java.util.UUID colonyId) {
+        return com.villagecolony.VillageColonyMod.COLONIES.find(colonyId)
+                .map(colony -> ConstructionDemand.materialNeededBy(
+                        (com.villagecolony.core.type.ResourceId id) -> com.villagecolony.fabric.adapter.MinecraftTypeAdapter
+                                .toBlock(id)
+                                .map(block -> block.getDefaultState().isIn(net.minecraft.registry.tag.BlockTags.LOGS))
+                                .orElse(false),
+                        colony) > 0)
+                .orElse(false);
+    }
+
+    /**
+     * A árvore conhecida ou do bosque mais perto dele, dentro do alcance da vila — Regra 404: com a obra esperando tora,
+     * cada caminhada até o miolo é tora que chega tarde.
+     */
+    private static Optional<BlockPos> nearestToHim(ServerWorld world, LumberjackWork.Job job, BlockPos here,
+            Optional<com.villagecolony.core.colony.model.VillageBounds> zoned,
+            java.util.function.Predicate<BlockPos> wanted, java.util.function.Predicate<BlockPos> groveTree) {
+        java.util.UUID colonyId = job.task.colonyId();
+        int margin = ResourceSearches.marginOf(colonyId, com.villagecolony.core.worker.model.ProfessionType.LUMBERJACK);
+        java.util.function.Predicate<BlockPos> inReach = log -> zoned
+                .map(box -> com.villagecolony.core.coordination.VillageZone.of(box, log.getX(), log.getZ(), margin)
+                        .withinReach())
+                .orElse(true) && wanted.test(log);
+        Optional<BlockPos> known = com.villagecolony.fabric.integration.VillageTrees.nearest(world, colonyId, here, inReach);
+        Optional<BlockPos> grove = VillageGrove.matureTree(colonyId, here, groveTree, world);
+
+        return java.util.stream.Stream.of(known, grove)
+                .flatMap(Optional::stream)
+                .min(java.util.Comparator.comparingDouble(log -> log.getSquaredDistance(here)));
     }
 
     /**

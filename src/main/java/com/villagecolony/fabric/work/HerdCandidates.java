@@ -37,13 +37,7 @@ final class HerdCandidates {
         List<AnimalEntity> candidates = new java.util.ArrayList<>();
 
         for (EntityType<? extends AnimalEntity> species : HERDABLE) {
-            candidates.addAll(world.getEntitiesByType(species, area, candidate -> candidate.isAlive()
-                    && candidate.canBeLeashed()
-                    && (!candidate.isLeashed() || candidate.getLeashHolder() instanceof LeashKnotEntity)
-                    && !ShepherdFlock.isPenned(world, candidate)
-                    && !isInAnyPen(world, colony, candidate)
-                    && !sheltersAnimal(world, candidate.getBlockPos())
-                    && !HerdPatience.isSetAside(world, candidate)));
+            candidates.addAll(world.getEntitiesByType(species, area, candidate -> isCandidate(world, colony, candidate)));
         }
 
         candidates.sort(java.util.Comparator
@@ -51,6 +45,20 @@ final class HerdCandidates {
                 .thenComparingDouble(animal -> animal.squaredDistanceTo(shepherd)));
 
         return candidates;
+    }
+
+    /**
+     * Se este animal, já dentro da área da coleta, é desgarrado: vivo, aceita corda, solto ou amarrado num poste, fora de
+     * cercado, de curral conhecido (Regra 327) e de casa com porta, e não deixado de lado (Regra 328).
+     */
+    static boolean isCandidate(ServerWorld world, Colony colony, AnimalEntity candidate) {
+        return candidate.isAlive()
+                && candidate.canBeLeashed()
+                && (!candidate.isLeashed() || candidate.getLeashHolder() instanceof LeashKnotEntity)
+                && !ShepherdFlock.isPenned(world, candidate)
+                && !isInAnyPen(world, colony, candidate)
+                && !sheltersAnimal(world, candidate.getBlockPos())
+                && !HerdPatience.isSetAside(world, candidate);
     }
 
     /** A porta de uma casa coberta delimita o recinto, aberta ou fechada. Animais não operam portas. */

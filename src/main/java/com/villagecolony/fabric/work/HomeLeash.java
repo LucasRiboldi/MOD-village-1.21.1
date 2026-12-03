@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -17,17 +18,22 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * A coleira da cama — Regra 372 (autor 26-11, notas do jogo da 0.4.145, J1 🅱️: "fundidor completamente perdido, muito
- * longe do centro da vila, inaceitável"; "nenhuma outra profissão pode se afastar mais de XX blocos ... para voltar
- * para sua cama a noite e não ficar travado em terrenos desconhecidos", com o raio contado da cama). Fora o mineiro, o
- * lenhador e os que trabalham pela vila toda (o Zelador, o pastor e o construtor, emenda de 26-11, K1 🅰️), ninguém busca
- * alvo a mais de {@value #RANGE} blocos da própria cama, e quem fica longe dela larga a tarefa e anda de volta. Ninguém
- * é teletransportado ({@code VC_LEASH}).
+ * A coleira — Regras 372 e 399. Fora o mineiro, o lenhador e os que trabalham pela vila toda (o Zelador, o pastor e o
+ * construtor), ninguém busca alvo além de {@value #OUTSIDE} blocos fora da área da vila (a caixa com {@value #AREA_MARGIN}
+ * de margem), e quem fica além disso larga a tarefa e anda de volta para a cama. Dentro da vila não há coleira, por longe
+ * que a cama fique. Colônia ainda sem caixa usa o raio de {@value #RANGE} blocos da cama. Ninguém é teletransportado
+ * ({@code VC_LEASH}).
  */
 public final class HomeLeash {
 
     /** O raio, em blocos na horizontal, a partir da cama. */
     static final int RANGE = 48;
+
+    /** A margem em volta da caixa da vila que ainda conta como dentro dela (Regra 399). */
+    static final int AREA_MARGIN = 8;
+
+    /** Quantos blocos além da margem o aldeão vai antes de ser chamado de volta (Regra 399). */
+    static final int OUTSIDE = 16;
 
     /** Quantas passadas o teste roda: a caminhada de volta é pedida em cada uma. */
     static final int TRIES = 3;
@@ -64,7 +70,10 @@ public final class HomeLeash {
                 || trade == ProfessionType.BUILDER).isPresent();
     }
 
-    /** Se o alvo fica a até {@value #RANGE} blocos da cama deste aldeão; sem cama, ou mineiro e lenhador, sempre. */
+    /**
+     * Se o alvo fica dentro da coleira deste aldeão: a até {@value #OUTSIDE} blocos além da área da vila (Regra 399), ou,
+     * sem caixa, a até {@value #RANGE} blocos da cama. Sem cama, ou com ofício livre, sempre.
+     */
     public static boolean within(ServerWorld world, UUID villagerId, BlockPos target) {
         Optional<Worker> worker = VillageColonyMod.WORKERS.find(villagerId);
 
@@ -73,7 +82,23 @@ public final class HomeLeash {
             return true;
         }
 
+        Optional<VillageBounds> area = areaOf(worker.get());
+
+        if (area.isPresent()) {
+            return inside(area.get(), target);
+        }
+
         return home(world, villager).map(bed -> squared(bed, target) <= (long) RANGE * RANGE).orElse(true);
+    }
+
+    /** A caixa da colônia deste trabalhador, se já foi medida. */
+    private static Optional<VillageBounds> areaOf(Worker worker) {
+        return VillageColonyMod.COLONIES.find(worker.colonyId()).flatMap(Colony::bounds);
+    }
+
+    /** Se a coluna fica a até {@value #OUTSIDE} blocos além da área da vila — Regra 399. */
+    static boolean inside(VillageBounds area, BlockPos at) {
+        return area.containsColumn(at.getX(), at.getZ(), AREA_MARGIN + OUTSIDE);
     }
 
     /** Uma passada nesta colônia: quem está longe da cama volta. Diz quantos foram mandados ou levados de volta. */
@@ -86,25 +111,29 @@ public final class HomeLeash {
             }
 
             Optional<BlockPos> bed = home(world, villager);
+            Optional<VillageBounds> area = colony.bounds();
 
-            if (bed.isEmpty() || squared(bed.get(), villager.getBlockPos()) <= (long) RANGE * RANGE) {
+            if (bed.isEmpty() || (area.isPresent() ? inside(area.get(), villager.getBlockPos())
+                    : squared(bed.get(), villager.getBlockPos()) <= (long) RANGE * RANGE)) {
                 continue;
             }
 
-            recalled += bringBack(villager, bed.get());
+            recalled += bringBack(villager, bed.get(), area.isPresent());
         }
 
         return recalled;
     }
 
-    private static int bringBack(VillagerEntity villager, BlockPos bed) {
+    private static int bringBack(VillagerEntity villager, BlockPos bed, boolean byArea) {
         long distance = squared(bed, villager.getBlockPos());
+        String why = byArea ? "more than " + OUTSIDE + " blocks outside the village (Regra 399)"
+                : "more than " + RANGE + " blocks from its bed (Regra 372)";
 
-        List.copyOf(VillageColonyMod.TASKS.assignedTo(villager.getUuid()))
-                .forEach(task -> task.release("more than " + RANGE + " blocks from its bed (Regra 372)"));
+        List.copyOf(VillageColonyMod.TASKS.assignedTo(villager.getUuid())).forEach(task -> task.release(why));
         villager.getBrain().remember(MemoryModuleType.WALK_TARGET, new WalkTarget(bed, SPEED, 1));
-        VillageColonyMod.LOGGER.info("VC_LEASH worker={} walks back to its bed at {}, {} blocks away rule=372",
-                villager.getUuid().toString().substring(0, 8), bed.toShortString(), (int) Math.sqrt((double) distance));
+        VillageColonyMod.LOGGER.info("VC_LEASH worker={} walks back to its bed at {}, {} blocks away rule={}",
+                villager.getUuid().toString().substring(0, 8), bed.toShortString(), (int) Math.sqrt((double) distance),
+                byArea ? 399 : 372);
         return 1;
     }
 

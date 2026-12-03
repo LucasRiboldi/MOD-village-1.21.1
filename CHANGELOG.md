@@ -14,8 +14,76 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 
 ## Não publicado — verificação
 
+- O PIT tira `RoadSquares.inASquare` e `VillagePathPlanner.section` do compilador C2 (`config/pitest/compile-commands.txt`): com o agente de cobertura, o C2 do Java 21.0.12 travava ao compilá-los e a rodada de mutações caía antes de mutar.
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
+
+## [0.4.163] — candidata, 2026-12-03
+
+### Corrigido
+- A copa de uma árvore acima da porteira não esconde mais o curral: os animais de dentro deixam de virar desgarrados (Regra 406).
+
+### Mudou
+- `VC_PENS` ganha `covered_gates=`: quantas porteiras sob telhado a leitura dos currais não alcança (Regra 406).
+
+### Verificação
+- `ShepherdRoundGameTest` força o próprio chão e espera as entidades ativas antes de montar o curral; a ovelha de fora deixava de ser achada quando a arena vizinha não mantinha o chunk ativo.
+
+## [0.4.162] — candidata, 2026-12-03
+
+### Corrigido
+- O pastor com um animal na corda segue até o curral também de noite, e a noite não o leva para a cama com o animal (Regra 403).
+- O mineiro contratado passa na hora para a cama junto da mina, sem esperar o amanhecer (Regra 405).
+
+### Mudou
+- Com a obra aberta pedindo tora, o lenhador corta a árvore mais perto dele, e não a do miolo (Regra 404).
+- A escada da mina que espera por líquido diz qual líquido e em que bloco (Regra 405).
+
+## [0.4.161] — candidata, 2026-12-03
+
+### Corrigido
+- O fazendeiro e o pedreiro não são mais chamados de volta dentro da vila: a coleira conta da área da vila, com 8 blocos de margem e 16 além dela, e não mais 48 blocos da cama (Regra 399).
+- O mapa de alcance não parte mais de cima do sino (Regra 402).
+- A tábua no alto de um telhado não entra mais no mapa de ruas (emenda da Regra 398).
+
+### Mudou
+- O pedreiro faz areia com a terra que sobra nos baús, duas para uma, antes de moer pedregulho; 64 terras ficam para o Zelador (Regra 400).
+- Cada contratação gera uma linha `VC_HIRED`: quem, qual ofício, o ofício Vanilla de antes e o motivo (Regra 401).
+
+## [0.4.160] — candidata, 2026-12-03
+
+### Corrigido
+- O piso de tábua dentro das casas não entra mais no mapa de ruas. No jogo de 12-02, o meio de 6 casas da vila gerada aparecia como pedaço de rua solto (`part:1` no `VC_ROAD_GRAPH`). Nada muda no mundo (Regra 398).
+
+## [0.4.159] — candidata, 2026-12-02
+
+### Mudou
+- A casa grande nova (`BigHouseMOD`) tem porta dupla: duas folhas lado a lado, cada uma abrindo para um lado. Os dois blocos atrás da porta ficam livres; o baú do aldeão A e o do carpinteiro foram para o lado da cabeceira, contra a parede. Continuam 7 camas e 7 baús. A casa que já está de pé não muda (Regra 397).
+
+## [0.4.158] — candidata, 2026-12-02
+
+### Corrigido
+- A vila com nitwits ganha os 8 ofícios na fundação: o nitwit não conta como adulto para os nascimentos nem para as vagas (Regra 396). No jogo de 12-02 a vila ficou sem construtor e sem fazendeiro.
+
+### Mudou
+- `VC_HIRING` diz quais dos 8 ofícios faltam quando não há candidato, só quando a falta muda (Regra 396).
+
+## [0.4.157] — candidata, 2026-12-02
+
+### Corrigido
+- Os degraus de pedregulho do desvio saem depois de um dia também quando o mundo foi fechado e reaberto: a lista vai para o save (Regra 395, emenda da Regra 377).
+- O desvio não termina mais num telhado (`VC_DETOUR_ROOF_REFUSED`, Regra 395).
+
+### Mudou
+- Toda pedra criada sem sair do baú vai para o log (`VC_STONE_CREATED`) e para o diário dos blocos (Regra 395).
+
+## [0.4.156] — candidata, 2026-12-02
+
+### Mudou
+- O centro da vila é o lugar do sino e não muda mais (Regra 393, ADR-066). Com dois sinos, vale o mais perto do meio das camas; vila sem sino ganha um no chão livre a céu aberto. A colônia gravada antes é ancorada uma vez (`VC_BELL_CENTER`, `VC_BELL_PLACED`).
+
+### Corrigido
+- O telhado não é mais origem nem lugar alcançável do mapa de alcance (Regra 394): o mineiro não escolhe acesso da mina no telhado nem põe degraus até ele, e o aviso "0 de N alcançáveis" não aparece por causa do centro dentro de um morro.
 
 ## [0.4.155] — candidata, 2026-11-27
 

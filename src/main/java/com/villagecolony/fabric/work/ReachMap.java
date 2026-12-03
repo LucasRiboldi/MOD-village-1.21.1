@@ -13,6 +13,7 @@ import com.villagecolony.fabric.integration.RoadNetwork;
 import com.villagecolony.fabric.integration.StreetSurface;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -187,6 +188,10 @@ public final class ReachMap {
                         }
                         continue;
                     }
+                    if (isRoof(world, next)) {
+                        if (sweep.diagnostic) sweep.blocked++;
+                        continue;
+                    }
 
                     sweep.seen.add(next);
                     sweep.frontier.add(next);
@@ -346,7 +351,7 @@ public final class ReachMap {
 
                     BlockPos top = new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
 
-                    if (standable(world, top)) {
+                    if (standable(world, top) && !isRoof(world, top)) {
                         return Optional.of(top);
                     }
                 }
@@ -387,15 +392,29 @@ public final class ReachMap {
         return Optional.empty();
     }
 
-    /** Cabe um aldeão de pé: chão com colisão, dois livres e seco; chunk só se carregado. */
+    /**
+     * Telhado a céu aberto não é ponto de interesse (Regra 394): não é origem do mapa nem lugar alcançável, então não
+     * vira destino de acesso de mina nem de desvio (Regra 395). O andar de cima, coberto, e o degrau de entrada não
+     * contam. "A céu aberto" é nada acima no mapa de alturas, que muda junto com o bloco; a luz do céu chega depois.
+     */
+    static boolean isRoof(ServerWorld world, BlockPos at) {
+        return world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) <= at.getY()
+                && RoofDescent.onARoof(world, at);
+    }
+
+    /**
+     * Cabe um aldeão de pé: chão com colisão, dois livres e seco; chunk só se carregado. O sino não é chão: com o centro
+     * nele (Regra 393), o mapa partia de cima dele (Regra 402).
+     */
     static boolean standable(ServerWorld world, BlockPos at) {
         if (world.getChunkManager().getWorldChunk(at.getX() >> 4, at.getZ() >> 4) == null) {
             return false;
         }
 
         BlockPos floor = at.down();
+        BlockState under = world.getBlockState(floor);
 
-        return !world.getBlockState(floor).getCollisionShape(world, floor).isEmpty()
+        return !under.getCollisionShape(world, floor).isEmpty() && !under.isOf(Blocks.BELL)
                 && open(world, at)
                 && open(world, at.up())
                 && world.getFluidState(at).isEmpty();

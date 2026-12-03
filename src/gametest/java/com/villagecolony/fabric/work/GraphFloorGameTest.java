@@ -39,13 +39,17 @@ import java.util.UUID;
  */
 public class GraphFloorGameTest implements FabricGameTest {
 
-    /** A tábua da rua é chão do grafo e célula de rua. */
+    /**
+     * A tábua da rua é chão do grafo e célula de rua. Ela fica rente ao chão em volta: uma tábua 2 blocos acima do chão,
+     * com queda em volta, é telhado (Regra 398).
+     */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "graph_floor", tickLimit = 5)
     public void aStreetOfPlanksIsGroundForTheGraph(TestContext context) {
         UUID colony = UUID.randomUUID();
-        BlockPos plank = context.getAbsolutePos(new BlockPos(2, 1, 2));
+        BlockPos plank = context.getAbsolutePos(new BlockPos(2, 0, 2));
+        net.minecraft.block.BlockState before = context.getWorld().getBlockState(plank);
 
-        context.setBlockState(new BlockPos(2, 1, 2), Blocks.OAK_PLANKS);
+        context.setBlockState(new BlockPos(2, 0, 2), Blocks.OAK_PLANKS);
         SweepPersistence.restore(new ColonyRoads(colony, MinecraftTypeAdapter.toColonyPos(plank),
                 List.of(ColonyRoads.column(plank.getX(), plank.getZ()))));
 
@@ -60,6 +64,7 @@ public class GraphFloorGameTest implements FabricGameTest {
         } finally {
             // O índice desta colônia de teste fica vazio: a coluna deixa de ser rua para os testes seguintes.
             SweepPersistence.restore(new ColonyRoads(colony, MinecraftTypeAdapter.toColonyPos(plank), List.of()));
+            context.getWorld().setBlockState(plank, before);
             clearArena(context);
         }
 
@@ -80,6 +85,58 @@ public class GraphFloorGameTest implements FabricGameTest {
                     "o piso de tábua virou célula de rua");
         } finally {
             clearArena(context);
+        }
+
+        context.complete();
+    }
+
+    /**
+     * Regra 398: o piso de tábua debaixo de um telhado não é célula de rua, nem com a coluna no índice de ruas. No jogo de
+     * 12-02, o piso do meio de 6 casas da vila gerada virou um pedaço solto do grafo ({@code part:1}).
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "graph_floor", tickLimit = 5)
+    public void aPlankFloorUnderARoofIsNotAStreet(TestContext context) {
+        UUID colony = UUID.randomUUID();
+        BlockPos plank = context.getAbsolutePos(new BlockPos(4, 1, 4));
+        BlockPos roof = plank.up(4);
+
+        context.setBlockState(new BlockPos(4, 1, 4), Blocks.OAK_PLANKS);
+        context.setBlockState(new BlockPos(4, 5, 4), Blocks.COBBLESTONE);
+        SweepPersistence.restore(new ColonyRoads(colony, MinecraftTypeAdapter.toColonyPos(plank),
+                List.of(ColonyRoads.column(plank.getX(), plank.getZ()))));
+
+        try {
+            context.assertTrue(VillageRoad.isStreetPlank(context.getWorld(), plank, Blocks.OAK_PLANKS.getDefaultState()),
+                    "a fixture não pôs a coluna no índice de ruas");
+            context.assertTrue(RoadGraphRefresh.pathInColumn(context.getWorld(), roof, null).isEmpty(),
+                    "Regra 398: o piso de tábua debaixo do telhado virou célula de rua");
+        } finally {
+            SweepPersistence.restore(new ColonyRoads(colony, MinecraftTypeAdapter.toColonyPos(plank), List.of()));
+            clearArena(context);
+        }
+
+        context.complete();
+    }
+
+    /**
+     * Regra 398, emenda: a tábua no alto de um telhado, a céu aberto e com o chão longe em volta, não é célula de rua, nem
+     * com a coluna no índice. No jogo da 0.4.160 ficaram duas, em -223,73,52 e -146,69,97.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "graph_floor", tickLimit = 5)
+    public void aRoofPlankUnderTheSkyIsNotAStreet(TestContext context) {
+        UUID colony = UUID.randomUUID();
+        BlockPos plank = context.getAbsolutePos(new BlockPos(4, 30, 4));
+
+        context.getWorld().setBlockState(plank, Blocks.OAK_PLANKS.getDefaultState());
+        SweepPersistence.restore(new ColonyRoads(colony, MinecraftTypeAdapter.toColonyPos(plank),
+                List.of(ColonyRoads.column(plank.getX(), plank.getZ()))));
+
+        try {
+            context.assertTrue(RoadGraphRefresh.pathInColumn(context.getWorld(), plank, null).isEmpty(),
+                    "Regra 398: a tábua do telhado a céu aberto virou célula de rua");
+        } finally {
+            SweepPersistence.restore(new ColonyRoads(colony, MinecraftTypeAdapter.toColonyPos(plank), List.of()));
+            context.getWorld().setBlockState(plank, Blocks.AIR.getDefaultState());
         }
 
         context.complete();

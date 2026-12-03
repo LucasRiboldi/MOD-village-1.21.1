@@ -1,0 +1,7 @@
+# Métodos que o compilador C2 da JVM não compila no PIT (build.gradle, bloco pitest).
+# Com o agente de cobertura do PIT, o C2 do Java 21.0.12 trava (EXCEPTION_ACCESS_VIOLATION no jvm.dll)
+# ao compilar estes métodos, e a rodada de mutações cai sem mutar nada (hs_err de 11-27 e 12-02).
+# Fora do C2 eles rodam interpretados ou no C1; o resultado dos testes não muda.
+quiet
+exclude com.villagecolony.core.construction.model.RoadSquares::inASquare
+exclude com.villagecolony.core.construction.model.VillagePathPlanner::section

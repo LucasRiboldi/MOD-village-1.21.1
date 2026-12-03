@@ -108,8 +108,9 @@ public class BigHouseEntranceGameTest implements FabricGameTest {
                     MinecraftTypeAdapter.toColonyPos(origin), new ColonyPos(origin.getX() + box.getX() - 1,
                     origin.getY() + box.getY() - 1, origin.getZ() + box.getZ() - 1), true));
 
-            // A porta do molde fica em x 1, z 5; a frente, em x 0, no chão.
-            int doorZ = origin.getZ() + 5;
+            // A porta dupla do molde fica em x 1, z 4 e 5 (Regra 397); a entrada é a da folha de z 4, a primeira que o
+            // DoorFronts acha, e a frente fica em x 0, no chão.
+            int doorZ = origin.getZ() + 4;
             int frontX = origin.getX() - 1;
 
             // A rua principal, de norte a sul, a 8 blocos da porta.

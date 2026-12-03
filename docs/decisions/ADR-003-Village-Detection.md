@@ -10,6 +10,7 @@
 **Amended:** 2026-08-06 — três emendas vindas da implementação
 **Amended:** 2026-08-21 — Emenda 4: só a sonda move o centro
 **Amended:** 2026-10-20 — Emenda 9: a vila gerada junta as camas e dá o estilo
+**Amended:** 2026-12-02 — Emenda 10: o centro é o lugar do sino, fixo (ADR-066)
 **Decision Type:** Architecture / Integration
 **Blocks:** TASK-009, TASK-010, Phase 4, v0.2
 
@@ -817,3 +818,9 @@ das cinco vilas Vanilla nunca viravam colônia.
    ficava num pedaço de floresta.
 4. Some o "aglomerado ignorado pelo bioma", e com ele o caso do abandono que
    ele suprimia (`ColonyAbandonment.judge`).
+
+## Emenda 10 — o centro é o lugar do sino, fixo (2026-12-02)
+
+**Decisão do autor** (ADR-066, Regra 393): o sino deixa de ser só preferência do §4. Na adoção, o centro vai para o sino
+mais perto do meio das camas e não se move mais — nem pela medida (Regra 141), nem pela sonda (Emenda 4). Vila sem sino
+ganha um no chão livre a céu aberto mais perto do meio das camas. A colônia gravada antes é ancorada uma vez.

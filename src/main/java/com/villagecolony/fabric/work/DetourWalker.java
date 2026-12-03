@@ -9,7 +9,6 @@ import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.BlockBreakTime;
 import com.villagecolony.fabric.integration.ChestDepositor;
-import com.villagecolony.fabric.integration.ChestWithdrawer;
 import com.villagecolony.fabric.integration.MineFlooding;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -49,8 +48,8 @@ import java.util.stream.Collectors;
  *
  * <p><b>Nada se perde, e o material vem da colônia.</b> O que sai vai para o
  * baú do trabalhador (ou cai no chão, se não couber); o pedregulho que se põe
- * sai do mesmo baú. Sem pedregulho no baú, a ponte não se faz e o desvio
- * encerra com o motivo escrito.
+ * sai do mesmo baú. Sem pedregulho no baú, a pedra é criada e vai para o
+ * diário (A-5, Regra 395). O desvio nunca termina num telhado (Regra 395).
  */
 public final class DetourWalker {
 
@@ -173,8 +172,28 @@ public final class DetourWalker {
 
         return DetourPlanner.plan(terrain.apply(world), start, aim, reached, kept, partial, costs)
                 .filter(detour -> !detour.steps().isEmpty())
+                .filter(detour -> !climbsOntoARoof(world, workerId, feet, detour.steps()))
                 .map(detour -> new DetourWalker(
                         workerId, start, detour, kept, aim, reached, partial, terrain, steer, costs));
+    }
+
+    /**
+     * O desvio que termina num telhado, ou que passa por um saindo do chão, não se anda: o telhado não é destino
+     * (Regras 394 e 395). Quem já está no telhado pode passar por ele para descer.
+     */
+    static boolean climbsOntoARoof(ServerWorld world, UUID workerId, BlockPos feet, List<ColonyPos> steps) {
+        BlockPos last = MinecraftTypeAdapter.toBlockPos(steps.get(steps.size() - 1));
+        boolean refused = ReachMap.isRoof(world, last)
+                || (!ReachMap.isRoof(world, feet)
+                && steps.stream().map(MinecraftTypeAdapter::toBlockPos).anyMatch(at -> ReachMap.isRoof(world, at)));
+
+        if (refused) {
+            com.villagecolony.VillageColonyMod.LOGGER.info(
+                    "VC_DETOUR_ROOF_REFUSED worker={} from={} to={} rule=395",
+                    workerId.toString().substring(0, 8), feet.toShortString(), last.toShortString());
+        }
+
+        return refused;
     }
 
     /** Um tique do desvio. */
@@ -345,11 +364,8 @@ public final class DetourWalker {
                     : Status.WALKING;
         }
 
-        // Do baú quando há; sem ele, a pedra é criada — A-5, decisão do autor de
-        // 2026-10-02: "ele sempre pode criar pedra para ajudar a se locomover".
-        if (chest != null) {
-            ChestWithdrawer.withdraw(world, chest, Items.COBBLESTONE, 1);
-        }
+        // Do baú quando há; sem ele, a pedra é criada e vai para o diário (A-5, Regra 395).
+        StoneCreated.take(world, chest, at, workerId, "degrau_de_fuga");
 
         ColonyEdits.remember(MinecraftTypeAdapter.toColonyPos(at));
         world.setBlockState(at, block);

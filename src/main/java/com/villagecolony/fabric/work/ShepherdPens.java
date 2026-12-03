@@ -341,7 +341,7 @@ final class ShepherdPens {
                     continue;
                 }
 
-                int top = world.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z);
+                int top = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z); // copa não esconde (Regra 406)
 
                 for (int y = top - 1; y >= top - 3; y--) {
                     BlockPos at = new BlockPos(x, y, z);

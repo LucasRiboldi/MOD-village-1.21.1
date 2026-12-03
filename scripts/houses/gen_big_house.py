@@ -9,6 +9,11 @@ de pedra; 1 a 3 o térreo, 4 o piso de cima, 5 e 6 o andar de cima, 7 a 11 o tel
 sem a troca de blocos da Regra 262. Sete camas e sete baús, cada baú encostado em parede; a cama e o baú do
 carpinteiro à direita da porta (Regra 35). A escada tem o piso de cima aberto sobre os três degraus.
 
+Porta dupla (Regra 397, autor 2026-12-02, G4 do jogo da 0.4.155: "duas portas de entrada uma ao lado da outra, cada
+uma abrindo para um lado distinto"): as folhas em z=4 e z=5, dobradiça na borda de fora de cada uma, como o jogo põe a
+segunda porta ao lado da primeira. Os dois blocos atrás de cada folha ficam livres e nenhum baú encosta neles: o baú e o
+quadro do ofício dele não ficam no caminho de quem entra.
+
 Caminho misto (desenho de 2026-11-26, seção 3): escreve em ``scripts/houses/out/`` e só grava nos recursos com
 ``--overwrite big_house_mod``; o arquivo dos recursos, se o autor o salvar à mão, passa a ser a fonte.
 
@@ -27,15 +32,17 @@ NAME = "big_house_mod"
 DATA_VERSION = 3955  # 1.21.1
 SIZE = (9, 12, 11)
 WEST, EAST, NORTH, SOUTH = 1, 7, 1, 9
-DOOR = (1, 1, 5)
+# As duas folhas da porta: (posição da metade de baixo, dobradiça). De quem entra olhando para o leste, a esquerda é
+# o norte (z menor); a dobradiça de cada folha fica na borda de fora (DoorBlock.getHinge).
+DOORS = [((1, 1, 4), "left"), ((1, 1, 5), "right")]
 
 PANE_Z = {"north": "true", "south": "true", "east": "false", "west": "false", "waterlogged": "false"}
 PANE_X = {"north": "false", "south": "false", "east": "true", "west": "true", "waterlogged": "false"}
 
 # (pé, cabeceira, facing da cama, baú, facing do baú)
 BEDS = [
-    ((2, 1, 3), (2, 1, 2), "north", (2, 1, 4), "east"),   # A
-    ((2, 1, 7), (2, 1, 8), "south", (2, 1, 6), "east"),   # carpinteiro, à direita da porta (Regra 35)
+    ((2, 1, 3), (2, 1, 2), "north", (3, 1, 2), "south"),  # A: o baú ao lado da cabeceira, longe da entrada
+    ((2, 1, 7), (2, 1, 8), "south", (3, 1, 8), "north"),  # carpinteiro, à direita da porta (Regra 35)
     ((6, 1, 7), (6, 1, 8), "south", (5, 1, 8), "west"),   # B
     ((6, 1, 3), (6, 1, 2), "north", (5, 1, 2), "west"),   # C
     ((2, 5, 3), (2, 5, 2), "north", (2, 5, 4), "east"),   # D
@@ -110,9 +117,10 @@ def blocks():
     for opening in STAIR_OPENING:
         placed.pop(opening)
 
-    door = {"facing": "east", "hinge": "left", "open": "false", "powered": "false"}
-    placed[DOOR] = ("oak_door", dict(door, half="lower"))
-    placed[(DOOR[0], DOOR[1] + 1, DOOR[2])] = ("oak_door", dict(door, half="upper"))
+    for (x, y, z), hinge in DOORS:
+        door = {"facing": "east", "hinge": hinge, "open": "false", "powered": "false"}
+        placed[(x, y, z)] = ("oak_door", dict(door, half="lower"))
+        placed[(x, y + 1, z)] = ("oak_door", dict(door, half="upper"))
 
     for step in STAIRS:
         placed[step] = ("cobblestone_stairs", {"facing": "north", "half": "bottom", "shape": "straight",

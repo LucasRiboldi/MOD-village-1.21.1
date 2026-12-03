@@ -65,13 +65,18 @@ public final class MineFlooding {
      * chega depois da escolha ainda passam por ela.
      */
     public static boolean holdsBackFluid(ServerWorld world, BlockPos stone) {
+        return fluidBeside(world, stone).isPresent();
+    }
+
+    /** O primeiro bloco com líquido encostado nesta pedra, para o log dizer onde ele está (Regra 405). */
+    public static java.util.Optional<BlockPos> fluidBeside(ServerWorld world, BlockPos stone) {
         for (Direction face : Direction.values()) {
             if (!world.getFluidState(stone.offset(face)).isEmpty()) {
-                return true;
+                return java.util.Optional.of(stone.offset(face));
             }
         }
 
-        return false;
+        return java.util.Optional.empty();
     }
 
     /** Se esta posição é célula planejada de alguma mina: escada, salão ou ramal, aberta ou por abrir. */

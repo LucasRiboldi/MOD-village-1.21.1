@@ -89,4 +89,70 @@ public class TreeNearestGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /**
+     * Regra 404: com a obra aberta pedindo tora, o lenhador corta a árvore mais perto dele, e não a da faixa de dentro.
+     * No jogo da 0.4.160 ele andou de 100 a 200 blocos entre o bosque (x -103) e árvores soltas no miolo, enquanto a cerca
+     * de toras da plantação esperava 58 vezes pela tora.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "tree_for_the_build", tickLimit = 20)
+    public void withTheBuildAskingForLogsTheNearestTreeWins(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos centre = context.getAbsolutePos(new BlockPos(1, 54, 1));
+        BlockPos inner = centre.east(20);
+        BlockPos beside = centre.east(40);
+        com.villagecolony.core.colony.model.Colony colony = com.villagecolony.core.colony.model.Colony.create(
+                UUID.randomUUID(), com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toColonyPos(centre));
+        VillageBounds box = new VillageBounds(
+                centre.getX() - 50, centre.getY() - 5, centre.getZ() - 50,
+                centre.getX() + 50, centre.getY() + 5, centre.getZ() + 50);
+        VillagerEntity lumberjack = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 2, 2));
+        Task task = Task.create(colony.id(), TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION, ResourceType.OAK_LOG, 8);
+        com.villagecolony.core.construction.model.ConstructionProject project =
+                com.villagecolony.core.construction.model.ConstructionProject.plan(colony.id(),
+                        com.villagecolony.core.construction.model.Blueprint.of(
+                                com.villagecolony.core.type.ResourceId.vanilla("village/plains/houses/log_fence_test"),
+                                java.util.List.of(new com.villagecolony.core.construction.model.BlueprintBlock(
+                                        new com.villagecolony.core.type.ColonyPos(0, 0, 0),
+                                        com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toResourceId(Blocks.OAK_LOG)))),
+                        com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toColonyPos(centre.south(3)));
+
+        lumberjack.setAiDisabled(true);
+        lumberjack.refreshPositionAndAngles(beside.getX() + 1.5, beside.getY(), beside.getZ() + 0.5, 0, 0);
+
+        try {
+            com.villagecolony.VillageColonyMod.COLONIES.register(colony);
+            world.setBlockState(inner, Blocks.OAK_LOG.getDefaultState());
+            world.setBlockState(beside, Blocks.OAK_LOG.getDefaultState());
+            VillageTrees.rememberTree(colony.id(), inner);
+            VillageTrees.rememberTree(colony.id(), beside);
+            ResourceSearches.Plan search = new ResourceSearches.Plan(centre, 64, pos -> true);
+            java.util.function.Predicate<BlockPos> ours = log -> log.equals(inner) || log.equals(beside);
+
+            Optional<BlockPos> calm = WantedTree.find(world, new LumberjackWork.Job(task, centre), lumberjack, search,
+                    Optional.of(box), ours, log -> true);
+
+            context.assertTrue(calm.map(inner::equals).orElse(false),
+                    "sem obra pedindo tora, a faixa de dentro devia vencer (Regra 198): " + calm);
+
+            project.moveTo(com.villagecolony.core.construction.model.ConstructionState.PREPARING);
+            project.moveTo(com.villagecolony.core.construction.model.ConstructionState.BUILDING);
+            com.villagecolony.VillageColonyMod.CONSTRUCTIONS.register(project);
+
+            Optional<BlockPos> chosen = WantedTree.find(world, new LumberjackWork.Job(task, centre), lumberjack, search,
+                    Optional.of(box), ours, log -> true);
+
+            context.assertTrue(chosen.map(beside::equals).orElse(false),
+                    "Regra 404: com a obra pedindo tora, o lenhador foi à árvore de dentro, longe dele: " + chosen);
+        } finally {
+            com.villagecolony.VillageColonyMod.CONSTRUCTIONS.forget(project.id(),
+                    com.villagecolony.core.construction.service.RemovalAudit.playerCancellation());
+            com.villagecolony.VillageColonyMod.COLONIES.remove(colony.id());
+            world.setBlockState(inner, Blocks.AIR.getDefaultState());
+            world.setBlockState(beside, Blocks.AIR.getDefaultState());
+            lumberjack.discard();
+        }
+
+        context.complete();
+    }
 }

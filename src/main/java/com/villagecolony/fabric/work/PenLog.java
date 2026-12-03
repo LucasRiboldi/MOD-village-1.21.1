@@ -87,8 +87,11 @@ public final class PenLog {
             line.append(" open[gate=").append(gate.toShortString()).append(']');
         }
 
-        VillageColonyMod.LOGGER.info("VC_PENS colony={}{} stored={} species_total={}",
-                shortId(colony.id()), line, all.size(), counts(all));
+        // Regra 406: a porteira sob telhado não vira curral; só a contagem, para o jogo dizer se o caso existe.
+        int covered = colony.bounds().map(box -> CoveredGates.of(world, box).size()).orElse(0);
+
+        VillageColonyMod.LOGGER.info("VC_PENS colony={}{} stored={} species_total={} covered_gates={}",
+                shortId(colony.id()), line, all.size(), counts(all), covered);
     }
 
     private static Map<String, String> counts(List<AnimalEntity> animals) {
