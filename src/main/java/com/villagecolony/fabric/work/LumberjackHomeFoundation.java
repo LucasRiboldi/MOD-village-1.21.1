@@ -11,10 +11,10 @@ import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.Side;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.BuildSiteScanner;
+import com.villagecolony.fabric.integration.EdgeLotSearch;
 import com.villagecolony.fabric.integration.LotClearance;
 import com.villagecolony.fabric.integration.LotJournal;
 import com.villagecolony.fabric.integration.LotTerraform;
-import com.villagecolony.fabric.integration.MineHomeSiteSearch;
 import com.villagecolony.fabric.integration.RoadRegionEvents;
 import com.villagecolony.fabric.integration.StructureBlueprintReader;
 import com.villagecolony.fabric.integration.TreeSpecies;
@@ -29,24 +29,16 @@ import java.util.UUID;
 
 /**
  * A casa do lenhador nasce com a vila — Regra 409 (ADR-067). Na fundação, depois da mina, a casa do lenhador
- * ({@code majest_lumberjack}, com cama e baú) é posta pronta dentro da caixa, perto da borda do lado mais longe da boca da
- * mina, e registrada como construção terminada, como a casa do mineiro (Regra 260, {@link MinerHomeFoundation}); doze
- * árvores nascem em volta dela ({@link LumberjackGrove}) e as camas são reavaliadas na hora. Sem planta ou sem lote
- * dentro da caixa, nada é posto.
+ * ({@code majest_lumberjack}, com cama e baú) é posta pronta e registrada como construção terminada, como a casa do
+ * mineiro (Regra 260, {@link MinerHomeFoundation}); doze árvores nascem em volta dela ({@link LumberjackGrove}) e as
+ * camas são reavaliadas na hora. O lote é o da borda (Regra 411, ADR-068, {@link EdgeLotSearch}): da beira da vila até
+ * dez blocos para fora, a começar pelo lado mais longe da boca da mina; sem lugar ali, para dentro, nunca no centro.
+ * Sem planta ou sem lote, nada é posto.
  */
 public final class LumberjackHomeFoundation {
 
     /** O modelo da casa do lenhador. */
     static final String MODEL = "majest_lumberjack";
-
-    /** Quantos blocos para dentro da borda a busca do lote começa. */
-    static final int INSET = 8;
-
-    /** Até onde, em anéis, a busca procura o lote. */
-    static final int RADIUS = 24;
-
-    /** Quantas chamadas da busca por cursor a fundação faz. */
-    private static final int SEARCH_CALLS = 8;
 
     /** Quantos anéis de lugares o bosque pode usar. */
     private static final int GROVE_RINGS = 3;
@@ -69,10 +61,12 @@ public final class LumberjackHomeFoundation {
         VillageBounds box = colony.bounds().get();
         Optional<ColonyPos> mouth = VillageColonyMod.MINES.of(colony.id()).map(mine -> mine.shaft().entry());
         ColonyPos start = startOn(box, farSide(box, mouth), colony.center().y());
-        Optional<BuildSiteScanner.Site> site = findInside(world, colony, box, start, plan.get());
+        LotJournal.searching(colony.id(), LotJournal.Search.LUMBERJACK_HOME, start.x(), start.z());
+        Optional<BuildSiteScanner.Site> site = EdgeLotSearch.find(world, colony.id(), box, start,
+                SiteOpening.footprintsFor(List.of(plan.get())));
 
         if (site.isEmpty()) {
-            VillageColonyMod.LOGGER.info("VC_LUMBER_HOME colony={}: no lot inside the village near {} on foundation",
+            VillageColonyMod.LOGGER.info("VC_LUMBER_HOME colony={}: no lot on the edge of the village from {} on foundation",
                     colony.id().toString().substring(0, 8), start);
             return false;
         }
@@ -120,44 +114,17 @@ public final class LumberjackHomeFoundation {
         return far;
     }
 
-    /** O meio do lado, {@value #INSET} blocos para dentro da caixa. */
+    /** O meio do lado, na borda da caixa. */
     static ColonyPos startOn(VillageBounds box, Side side, int y) {
         int midX = (box.minX() + box.maxX()) / 2;
         int midZ = (box.minZ() + box.maxZ()) / 2;
 
         return switch (side) {
-            case NORTH -> new ColonyPos(midX, y, box.minZ() + INSET);
-            case SOUTH -> new ColonyPos(midX, y, box.maxZ() - INSET);
-            case WEST -> new ColonyPos(box.minX() + INSET, y, midZ);
-            case EAST -> new ColonyPos(box.maxX() - INSET, y, midZ);
+            case NORTH -> new ColonyPos(midX, y, box.minZ());
+            case SOUTH -> new ColonyPos(midX, y, box.maxZ());
+            case WEST -> new ColonyPos(box.minX(), y, midZ);
+            case EAST -> new ColonyPos(box.maxX(), y, midZ);
         };
-    }
-
-    /** Se a pegada do lote fica toda dentro da caixa. */
-    static boolean inside(VillageBounds box, ColonyPos origin, ColonyPos size) {
-        return origin.x() >= box.minX() && origin.z() >= box.minZ()
-                && origin.x() + size.x() - 1 <= box.maxX() && origin.z() + size.z() - 1 <= box.maxZ();
-    }
-
-    /** A busca em anéis a partir do ponto, até achar um lote todo dentro da caixa. */
-    private static Optional<BuildSiteScanner.Site> findInside(ServerWorld world, Colony colony, VillageBounds box,
-                                                              ColonyPos start, Blueprint plan) {
-        List<BuildSiteScanner.Footprint> footprints = SiteOpening.footprintsFor(List.of(plan));
-
-        for (int call = 0; call < SEARCH_CALLS; call++) {
-            LotJournal.searching(colony.id(), LotJournal.Search.LUMBERJACK_HOME, start.x(), start.z());
-            MineHomeSiteSearch.Result search = MineHomeSiteSearch.find(world, colony.id(), start, RADIUS, footprints);
-
-            if (search.site().filter(site -> inside(box, site.origin(), site.size())).isPresent()) {
-                return search.site();
-            }
-
-            if (search.complete()) {
-                break;
-            }
-        }
-
-        return Optional.empty();
     }
 
     /** A planta virada para a porta do lote, posta inteira pelo molde e registrada como terminada. */

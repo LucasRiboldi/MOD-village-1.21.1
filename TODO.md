@@ -62,7 +62,9 @@ Colônia df5db219, 20 notas. Relatório: `docs/testing/relatorios/jogo-20261126-
 - [x] K4 🅱️ — mudas a 5 de outra muda ou tronco e a 8 de construção; anel da borda até 64, podendo sair da vila: Regra 385 na 0.4.150.
 - [x] K5 🅱️ — caminho da porta da casa do mineiro à entrada da mina, ligado à linha mais perto até 128 blocos: Regra 386 na 0.4.150.
 - [x] K7 — casa do lenhador: a da borda (Regra 387, 0.4.164) abriu a casa a 82 blocos do centro; na 0.4.165 a casa nasce com a vila, com 12 árvores (Regras 409 e 410, ADR-067). Conferir num mundo novo.
-- [ ] Jogo da 0.4.165: ler a seção "Lotes" do `game_report` e decidir a correção dos lotes perto do centro (notas de 03-12: "centenas de espaços mais perto da vila"). Com `/vc lotes ligar`, ver a busca no mundo.
+- [x] Jogo da 0.4.165 lido (03-12): a casa do lenhador não nasceu; na 0.4.166 ela vai para a borda (Regra 411, ADR-068). Conferir num mundo novo, com `/vc lotes ligar` e `VC_EDGE_LOT`.
+- [ ] Lotes perto do centro: no jogo da 0.4.165, a busca das ruas (`VILLAGE_ROADS`) testou 8.434 lotes e aceitou 4 (rua, desnível, caminho de terra). Decidir a correção com o autor.
+- [ ] Arco da mina e casa do mineiro num molde só, no mesmo nível e colados (Regra 412, ADR-068, opção 2B).
 - [x] K7 (antigo) — casa do lenhador na borda: entrou na 0.4.164 (Regra 387, branch `fix/casa-do-lenhador`), com `VC_LUMBER_HOME`. No próximo jogo, ler o desfecho da linha e ver se a casa sai na borda do lado da árvore.
 - [ ] ⚪ K6 — chão em áreas retangulares com degrau de 1 (etapa 3 do ADR-064), adiado pelo autor.
 

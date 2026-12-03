@@ -91,26 +91,26 @@ public class LumberjackHomeGameTest implements FabricGameTest {
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
-    public void theFoundationPutsTheLumberjackHomeInsideTheVillage(TestContext context) {
+    public void theLumberjackHomeGoesOnTheEdgeBandWhenTheInsideHasNoLot(TestContext context) {
         ServerWorld world = context.getWorld();
         BlockPos middle = new BlockPos(2_000_200, FLOOR, 2_000_000);
         ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle);
         Colony colony = fixture.colony();
-        VillageBounds box = new VillageBounds(middle.getX() - 30, FLOOR - 5, middle.getZ() - 30, middle.getX() + 30,
-                FLOOR + 20, middle.getZ() + 30);
+        VillageBounds box = boxAround(middle);
 
         try {
             platform(world, middle);
+            pave(world, middle, true);
             colony.restoreBounds(box);
 
             context.assertTrue(LumberjackHomeFoundation.ensure(world, colony),
-                    "Regra 409: a fundação não pôs a casa do lenhador");
-            Optional<Building> home = LumberjackGrove.homeOf(colony.id());
-            context.assertTrue(home.isPresent(), "Regra 409: a casa do lenhador não ficou registrada");
-            Building house = home.get();
-            context.assertTrue(LumberjackHomeFoundation.inside(box, house.min(), new ColonyPos(
-                    house.max().x() - house.min().x() + 1, 1, house.max().z() - house.min().z() + 1)),
-                    "Regra 409: a casa do lenhador ficou fora da caixa: " + house.min() + " a " + house.max());
+                    "Regra 411: com a vila toda calçada, a fundação não pôs a casa do lenhador na faixa da borda");
+            Building house = LumberjackGrove.homeOf(colony.id()).orElseThrow();
+            context.assertTrue(withinBand(box, house), "Regra 411: a casa do lenhador passou de "
+                    + EDGE_OUTSIDE + " blocos fora da borda: " + house.min() + " a " + house.max());
+            context.assertTrue(house.min().x() < box.minX() || house.max().x() > box.maxX()
+                            || house.min().z() < box.minZ() || house.max().z() > box.maxZ(),
+                    "Regra 411: a casa do lenhador não saiu da borda: " + house.min() + " a " + house.max());
 
             boolean bed = false;
             boolean chest = false;
@@ -130,6 +130,66 @@ public class LumberjackHomeGameTest implements FabricGameTest {
         }
 
         context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
+    public void withoutTheEdgeBandTheLumberjackHomeGoesInwardButNeverToTheCenter(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos middle = new BlockPos(2_000_600, FLOOR, 2_000_000);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle);
+        Colony colony = fixture.colony();
+        VillageBounds box = boxAround(middle);
+
+        try {
+            platform(world, middle);
+            pave(world, middle, false);
+            colony.restoreBounds(box);
+
+            context.assertTrue(LumberjackHomeFoundation.ensure(world, colony),
+                    "Regra 411: sem lugar na faixa da borda, a fundação não pôs a casa do lenhador para dentro");
+            Building house = LumberjackGrove.homeOf(colony.id()).orElseThrow();
+            int halfX = box.sizeX() / 4;
+            int halfZ = box.sizeZ() / 4;
+            boolean center = house.min().x() <= box.centerX() + halfX && house.max().x() >= box.centerX() - halfX
+                    && house.min().z() <= box.centerZ() + halfZ && house.max().z() >= box.centerZ() - halfZ;
+            context.assertTrue(!center, "Regra 411: a casa do lenhador entrou no centro: " + house.min() + " a "
+                    + house.max());
+        } finally {
+            VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
+            clear(world, middle);
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
+
+    /** Até quantos blocos para fora da borda a casa pode ir (Regra 411). */
+    private static final int EDGE_OUTSIDE = 10;
+
+    /** Metade do lado da caixa da vila de teste. */
+    private static final int BOX_HALF = 20;
+
+    private static VillageBounds boxAround(BlockPos middle) {
+        return new VillageBounds(middle.getX() - BOX_HALF, FLOOR - 5, middle.getZ() - BOX_HALF,
+                middle.getX() + BOX_HALF, FLOOR + 20, middle.getZ() + BOX_HALF);
+    }
+
+    private static boolean withinBand(VillageBounds box, Building house) {
+        return house.min().x() >= box.minX() - EDGE_OUTSIDE && house.min().z() >= box.minZ() - EDGE_OUTSIDE
+                && house.max().x() <= box.maxX() + EDGE_OUTSIDE && house.max().z() <= box.maxZ() + EDGE_OUTSIDE;
+    }
+
+    /** Calça com tábuas (chão que não é natural) o lado de dentro da caixa, ou o de fora. */
+    private static void pave(ServerWorld world, BlockPos middle, boolean inside) {
+        BlockState planks = Blocks.OAK_PLANKS.getDefaultState();
+        for (int x = -HALF; x <= HALF; x++) {
+            for (int z = -HALF; z <= HALF; z++) {
+                boolean in = Math.abs(x) <= BOX_HALF && Math.abs(z) <= BOX_HALF;
+                if (in == inside) {
+                    world.setBlockState(middle.add(x, 0, z), planks, Block.NOTIFY_LISTENERS);
+                }
+            }
+        }
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
