@@ -176,9 +176,12 @@ final class VillagerRegistration {
             VillageColonyMod.LOGGER.info(
                     "Assigned {} professions in colony {}", assigned, colony.id());
             // Quem ganhou qual ofício, antes da trava tirar o ofício Vanilla dele (Regra 401).
-            HiresLog.log(world, colony, before, result.adultPopulation(), result.employable().size());
+            java.util.Map<java.util.UUID, com.villagecolony.core.worker.model.ProfessionType> hired =
+                    HiresLog.log(world, colony, before, result.adultPopulation(), result.employable().size());
             // A trava da varredura roda antes de contratar: o contratado agora perde o ofício Vanilla (Regra 341).
             com.villagecolony.fabric.integration.VanillaProfessionGuard.sweep(world, colony.id());
+            // O mineiro contratado já dorme junto da mina (Regra 405).
+            com.villagecolony.fabric.work.MinerHomeFoundation.settleHiredMiners(world, colony, hired);
         }
 
         // <b>E por que as outras não saíram</b> — 2026-09-18. A linha

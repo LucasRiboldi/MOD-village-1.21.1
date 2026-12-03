@@ -50,16 +50,14 @@ public final class WorkHours {
      * trabalho espera.
      */
     public static boolean isWorkTime(ServerWorld world, VillagerEntity villager) {
-        if (villager.isBaby()) {
-            return false;
-        }
+        return isCalm(villager) && WorkClock.isWorkTime(world.getTimeOfDay());
+    }
 
-        if (villager.getBrain().hasActivity(Activity.PANIC)
-                || villager.getBrain().hasActivity(Activity.HIDE)) {
-            return false;
-        }
-
-        return WorkClock.isWorkTime(world.getTimeOfDay());
+    /** Adulto, sem pânico e sem esconderijo: a colônia pode mandar nele, seja qual for a hora. */
+    public static boolean isCalm(VillagerEntity villager) {
+        return !villager.isBaby()
+                && !villager.getBrain().hasActivity(Activity.PANIC)
+                && !villager.getBrain().hasActivity(Activity.HIDE);
     }
 
     /** Profissionais da colônia ficam fora das interações sociais durante o expediente (ADR-004). */

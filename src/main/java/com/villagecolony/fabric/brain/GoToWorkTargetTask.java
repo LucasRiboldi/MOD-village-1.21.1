@@ -10,6 +10,7 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * A task que faz o aldeão andar até o trabalho da colônia.
@@ -26,7 +27,8 @@ import java.util.Optional;
  * segue a rotina Vanilla inteira. Com destino, ela só age no horário de
  * trabalho da agenda Vanilla: fora dele o aldeão dorme, come e
  * socializa como sempre. É a ADR-004 §6, e por trás dela o
- * PROJECT_CONSTITUTION §4.
+ * PROJECT_CONSTITUTION §4. A exceção é o pastor com um animal na corda,
+ * que segue até o curral a qualquer hora (Regra 403).
  */
 public final class GoToWorkTargetTask extends MultiTickTask<VillagerEntity> {
 
@@ -55,9 +57,7 @@ public final class GoToWorkTargetTask extends MultiTickTask<VillagerEntity> {
     protected boolean shouldRun(ServerWorld world, VillagerEntity villager) {
         BrainHeartbeat.beat(world, villager);
 
-        return WorkHours.isWorkTime(world, villager)
-                && WorkTargets.of(villager.getUuid()).isPresent()
-                && !WalkOverride.isHeld(villager.getUuid());
+        return drives(world, villager);
     }
 
     @Override
@@ -69,9 +69,19 @@ public final class GoToWorkTargetTask extends MultiTickTask<VillagerEntity> {
     protected boolean shouldKeepRunning(ServerWorld world, VillagerEntity villager, long time) {
         BrainHeartbeat.beat(world, villager);
 
-        return WorkHours.isWorkTime(world, villager)
-                && WorkTargets.of(villager.getUuid()).isPresent()
-                && !WalkOverride.isHeld(villager.getUuid());
+        return drives(world, villager);
+    }
+
+    /**
+     * Se o destino da colônia manda no andar dele agora: no expediente, ou a qualquer hora com um animal na corda — o
+     * pastor não leva o animal para casa à noite (Regra 403).
+     */
+    private static boolean drives(ServerWorld world, VillagerEntity villager) {
+        UUID id = villager.getUuid();
+
+        return (WorkHours.isWorkTime(world, villager) || (WorkTargets.isLeadingAnimal(id) && WorkHours.isCalm(villager)))
+                && WorkTargets.of(id).isPresent()
+                && !WalkOverride.isHeld(id);
     }
 
     /**

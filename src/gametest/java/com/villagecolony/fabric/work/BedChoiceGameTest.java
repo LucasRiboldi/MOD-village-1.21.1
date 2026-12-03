@@ -301,6 +301,51 @@ public class BedChoiceGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * Regra 405: o mineiro contratado vai para a cama junto da mina na hora, sem esperar o amanhecer. No jogo da 0.4.160
+     * os dois mineiros contratados depois da fundação dormiam a 120 blocos da mina. A contratação de outro ofício não
+     * mexe nas camas.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bed_choice_hired_miner", tickLimit = 40)
+    public void theHiredMinerTakesTheBedByTheMineAtOnce(TestContext context) {
+        floorAndBeds(context, WEST, EAST);
+        context.setBlockState(WEST.west(), Blocks.CHEST.getDefaultState());
+
+        Colony colony = colonyOver(context);
+        VillagerEntity miner = worker(context, colony, ProfessionType.MINER, new BlockPos(4, Y + 1, 4));
+        BlockPos west = context.getAbsolutePos(WEST);
+        BlockPos east = context.getAbsolutePos(EAST);
+
+        context.waitAndRun(5, () -> {
+            int byFarmer;
+            boolean stayed;
+            int byMiner;
+            boolean moved;
+            Object home;
+            try {
+                VillageFoundation.giveHome(context.getWorld(), miner, east);
+                VillageColonyMod.MINES.open(colony.id(), com.villagecolony.core.construction.model.MineShaft.from(
+                        MinecraftTypeAdapter.toColonyPos(west.east().down()), com.villagecolony.core.type.Side.SOUTH));
+
+                byFarmer = MinerHomeFoundation.settleHiredMiners(context.getWorld(), colony,
+                        java.util.Map.of(UUID.randomUUID(), ProfessionType.FARMER));
+                stayed = isHome(miner, east);
+                byMiner = MinerHomeFoundation.settleHiredMiners(context.getWorld(), colony,
+                        java.util.Map.of(miner.getUuid(), ProfessionType.MINER));
+                moved = isHome(miner, west);
+                home = homeOf(miner);
+            } finally {
+                VillageColonyMod.MINES.removeOfColony(colony.id());
+                cleanUp(colony, miner);
+                clearScenario(context);
+            }
+
+            context.assertTrue(byFarmer == 0 && stayed, "a contratação do fazendeiro mexeu nas camas");
+            context.assertTrue(byMiner == 1 && moved, "Regra 405: o mineiro contratado ficou longe da mina, na cama " + home);
+            context.complete();
+        });
+    }
+
     /** Regra 274: o construtor que nunca chegou à obra não tem trabalho medido; a obra aberta vale como o trabalho dele. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bed_choice_site", tickLimit = 20)
     public void theBuilderWithoutMeasuredWorkCountsTheOpenSite(TestContext context) {

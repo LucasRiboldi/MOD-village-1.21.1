@@ -25,8 +25,8 @@ import java.util.UUID;
  * 48 blocos e 768 nós, e quem dormia a mais que isso nunca tinha caminho — 66 dos 114 teleportes — e a
  * conferência teleportava na primeira volta, antes de o aldeão dar um passo. Agora a busca vai a
  * {@link #HOME_RANGE} blocos com {@link #NODE_MULTIPLIER}× os nós, e sem caminho o aldeão só vai à cama se
- * ficou parado (menos de {@link #MOVED} blocos) em {@link #STILL_CHECKS} conferências seguidas. Ver
- * {@link BedTeleport}.
+ * ficou parado (menos de {@link #MOVED} blocos) em {@link #STILL_CHECKS} conferências seguidas. O pastor com um animal
+ * na corda fica fora: ele termina a entrega no curral (Regra 403). Ver {@link BedTeleport}.
  */
 final class NightHome {
 
@@ -108,7 +108,8 @@ final class NightHome {
     static boolean check(ServerWorld world, VillagerEntity villager, UUID workerId) {
         Optional<BlockPos> bed = BedTeleport.bedOf(world, villager);
 
-        if (bed.isEmpty() || villager.getBlockPos().isWithinDistance(bed.get(), AT_HOME)) {
+        if (bed.isEmpty() || villager.getBlockPos().isWithinDistance(bed.get(), AT_HOME)
+                || com.villagecolony.fabric.brain.WorkTargets.isLeadingAnimal(workerId)) {
             STILL.remove(workerId);
 
             return false;

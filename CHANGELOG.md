@@ -18,6 +18,16 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.162] — candidata, 2026-12-03
+
+### Corrigido
+- O pastor com um animal na corda segue até o curral também de noite, e a noite não o leva para a cama com o animal (Regra 403).
+- O mineiro contratado passa na hora para a cama junto da mina, sem esperar o amanhecer (Regra 405).
+
+### Mudou
+- Com a obra aberta pedindo tora, o lenhador corta a árvore mais perto dele, e não a do miolo (Regra 404).
+- A escada da mina que espera por líquido diz qual líquido e em que bloco (Regra 405).
+
 ## [0.4.161] — candidata, 2026-12-03
 
 ### Corrigido

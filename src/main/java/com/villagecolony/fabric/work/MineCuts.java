@@ -121,11 +121,16 @@ public final class MineCuts {
                 // galeria contorna a nascente em vez de abri-la.
                 if (top && arm.cut() <= MineShaft.CARVED + arm.shaft().landingBlocks()) {
                     arm.holdPosition();
+                    // Regra 405: o log diz qual líquido e onde.
+                    String fluid = MineFlooding.fluidBeside(world, at)
+                            .map(source -> net.minecraft.registry.Registries.FLUID
+                                    .getId(world.getFluidState(source).getFluid()).getPath() + " at " + source.toShortString())
+                            .orElse("fluid");
                     if (IdleLog.record(mine.colonyId(), STAIR_FLUID, IdleReason.NO_TARGET,
-                            "the only stair is waiting at " + at.toShortString() + " (holds back water or lava)")) {
-                        ActionJournal.action(workerId, "STAIR_BLOCKED", "stone", 0, at, "holds back water or lava");
+                            "the only stair is waiting at " + at.toShortString() + " (holds back " + fluid + ")")) {
+                        ActionJournal.action(workerId, "STAIR_BLOCKED", "stone", 0, at, "holds back " + fluid);
                         SnapshotHistory.remember(mine.colonyId(), "VC_MINE_STAIR_BLOCKED tick=" + world.getTime()
-                                + " at=" + at.toShortString() + " reason=fluid");
+                                + " at=" + at.toShortString() + " reason=fluid source=" + fluid.replace(' ', '_'));
                     }
                     return Optional.empty();
                 }

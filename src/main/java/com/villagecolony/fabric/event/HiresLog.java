@@ -23,8 +23,9 @@ final class HiresLog {
     private HiresLog() {
     }
 
-    static void log(ServerWorld world, Colony colony, Map<UUID, Optional<ProfessionType>> before, int adults,
-                    int employable) {
+    /** Escreve as linhas e devolve quem ganhou qual ofício. */
+    static Map<UUID, ProfessionType> log(ServerWorld world, Colony colony, Map<UUID, Optional<ProfessionType>> before,
+                                         int adults, int employable) {
         Map<UUID, ProfessionType> hired = HiringGaps.hired(before, VillageColonyMod.WORKERS.ofColony(colony.id()));
         long held = before.values().stream().filter(Optional::isPresent).count();
 
@@ -38,5 +39,7 @@ final class HiresLog {
                     colony.id().toString().substring(0, 8), id.toString().substring(0, 8), trade, was, reason, adults,
                     employable);
         });
+
+        return hired;
     }
 }

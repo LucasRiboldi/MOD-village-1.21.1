@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 300
+- **Cita a regra:** 303
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 2
 - **Fora de vigor:** 14
@@ -412,3 +412,6 @@ classe prova menos ainda.
 | 400 | O pedreiro faz areia com terra (opção C do autor, jogo da 0.4.160: "criar uma alternativa… | cita | CrusherGameTest |
 | 401 | Toda contratação diz quem e qual ofício (opção C do autor, jogo da 0.4.160: "criar um mod… | cita | HiringGapsTest |
 | 402 | O mapa de alcance nunca parte de cima do sino (defeito 2 do jogo da 0.4.160: com o centro… | cita | ReachMapGameTest |
+| 403 | O pastor com o animal na corda não vai para a cama (opção A do autor, defeito 5 do jogo d… | cita | BedTeleportGameTest, ShepherdNightLeadGameTest |
+| 404 | Com a obra pedindo tora, o lenhador corta a árvore mais perto dele (opção A do autor, def… | cita | TreeNearestGameTest |
+| 405 | O mineiro contratado dorme junto da mina, e a escada diz onde está a água (opção C do aut… | cita | BedChoiceGameTest, MineFluidSourceGameTest |

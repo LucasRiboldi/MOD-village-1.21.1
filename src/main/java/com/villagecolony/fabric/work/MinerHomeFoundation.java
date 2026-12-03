@@ -102,6 +102,21 @@ public final class MinerHomeFoundation {
         return true;
     }
 
+    /**
+     * Regra 405: o mineiro contratado vai para a cama junto da mina na hora, como na fundação (Regra 286), sem esperar
+     * a troca do amanhecer. A contratação de outro ofício não mexe nas camas.
+     *
+     * @return quantos aldeões mudaram de cama
+     */
+    public static int settleHiredMiners(ServerWorld world, Colony colony,
+            java.util.Map<java.util.UUID, com.villagecolony.core.worker.model.ProfessionType> hired) {
+        if (!hired.containsValue(com.villagecolony.core.worker.model.ProfessionType.MINER) || colony.bounds().isEmpty()) {
+            return 0;
+        }
+
+        return BedChoice.reassign(world, colony, colony.bounds().get());
+    }
+
     /** Regra 286: com a casa do mineiro de pé, as camas da vila são reavaliadas já, sem esperar o amanhecer. */
     static void settleBeds(ServerWorld world, Colony colony) {
         colony.bounds().ifPresent(box -> BedChoice.reassign(world, colony, box));
