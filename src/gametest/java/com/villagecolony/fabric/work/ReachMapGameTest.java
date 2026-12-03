@@ -72,6 +72,29 @@ public class ReachMapGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 402: com o centro no sino (Regra 393), o mapa nunca parte de cima do sino. No jogo da 0.4.160 a primeira
+     * leitura partiu de cima dele e alcançou 0 de 15 lugares.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "reach_map")
+    public void theMapNeverStartsOnTopOfTheBell(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos bell = context.getAbsolutePos(new BlockPos(4, 2, 4));
+
+        for (BlockPos at : BlockPos.iterate(bell.add(-3, -1, -3), bell.add(3, -1, 3))) {
+            world.setBlockState(at, Blocks.GRASS_BLOCK.getDefaultState());
+        }
+        world.setBlockState(bell, Blocks.BELL.getDefaultState());
+
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(bell));
+        BlockPos start = ReachMap.startOf(world, colony).orElseThrow();
+
+        context.assertFalse(world.getBlockState(start.down()).isOf(Blocks.BELL),
+                "Regra 402: o mapa partiu de cima do sino, em " + start.toShortString());
+        context.assertTrue(start.getY() == bell.getY(), "o mapa não partiu do chão ao lado do sino: " + start.toShortString());
+        context.complete();
+    }
+
     /** Regra 394: sem chão perto do centro, o telhado não vira origem do mapa. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "reach_map")
     public void theRoofIsNeverTheFallbackWithoutNearbyGround(TestContext context) {

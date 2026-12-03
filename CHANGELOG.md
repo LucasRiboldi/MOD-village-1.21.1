@@ -18,6 +18,17 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.161] — candidata, 2026-12-03
+
+### Corrigido
+- O fazendeiro e o pedreiro não são mais chamados de volta dentro da vila: a coleira conta da área da vila, com 8 blocos de margem e 16 além dela, e não mais 48 blocos da cama (Regra 399).
+- O mapa de alcance não parte mais de cima do sino (Regra 402).
+- A tábua no alto de um telhado não entra mais no mapa de ruas (emenda da Regra 398).
+
+### Mudou
+- O pedreiro faz areia com a terra que sobra nos baús, duas para uma, antes de moer pedregulho; 64 terras ficam para o Zelador (Regra 400).
+- Cada contratação gera uma linha `VC_HIRED`: quem, qual ofício, o ofício Vanilla de antes e o motivo (Regra 401).
+
 ## [0.4.160] — candidata, 2026-12-03
 
 ### Corrigido

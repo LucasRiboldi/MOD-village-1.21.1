@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -36,6 +37,29 @@ public final class HiringGaps {
         workers.forEach(worker -> worker.profession().ifPresent(held::add));
 
         return order.stream().filter(type -> !held.contains(type)).toList();
+    }
+
+    /** O ofício de cada trabalhador agora, para comparar depois da contratação (Regra 401). */
+    public static Map<UUID, Optional<ProfessionType>> snapshot(Collection<Worker> workers) {
+        Map<UUID, Optional<ProfessionType>> now = new HashMap<>();
+        workers.forEach(worker -> now.put(worker.villagerId(), worker.profession()));
+
+        return now;
+    }
+
+    /** Quem passou a ter ofício desde {@code before}, e qual — Regra 401. */
+    public static Map<UUID, ProfessionType> hired(Map<UUID, Optional<ProfessionType>> before, Collection<Worker> after) {
+        Map<UUID, ProfessionType> hired = new java.util.LinkedHashMap<>();
+
+        for (Worker worker : after) {
+            Optional<ProfessionType> now = worker.profession();
+
+            if (now.isPresent() && !before.getOrDefault(worker.villagerId(), Optional.empty()).equals(now)) {
+                hired.put(worker.villagerId(), now.get());
+            }
+        }
+
+        return hired;
     }
 
     /** Se o que falta nesta colônia mudou desde a última vez; guarda o de agora. */

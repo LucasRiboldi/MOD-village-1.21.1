@@ -13,6 +13,7 @@ import com.villagecolony.fabric.integration.RoadNetwork;
 import com.villagecolony.fabric.integration.StreetSurface;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -401,15 +402,19 @@ public final class ReachMap {
                 && RoofDescent.onARoof(world, at);
     }
 
-    /** Cabe um aldeão de pé: chão com colisão, dois livres e seco; chunk só se carregado. */
+    /**
+     * Cabe um aldeão de pé: chão com colisão, dois livres e seco; chunk só se carregado. O sino não é chão: com o centro
+     * nele (Regra 393), o mapa partia de cima dele (Regra 402).
+     */
     static boolean standable(ServerWorld world, BlockPos at) {
         if (world.getChunkManager().getWorldChunk(at.getX() >> 4, at.getZ() >> 4) == null) {
             return false;
         }
 
         BlockPos floor = at.down();
+        BlockState under = world.getBlockState(floor);
 
-        return !world.getBlockState(floor).getCollisionShape(world, floor).isEmpty()
+        return !under.getCollisionShape(world, floor).isEmpty() && !under.isOf(Blocks.BELL)
                 && open(world, at)
                 && open(world, at.up())
                 && world.getFluidState(at).isEmpty();

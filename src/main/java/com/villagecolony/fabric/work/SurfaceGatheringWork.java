@@ -243,7 +243,7 @@ public final class SurfaceGatheringWork {
                 .flatMap(Colony::bounds)
                 .orElseGet(() -> VillageBounds.block(MinecraftTypeAdapter.toColonyPos(job.center)));
         VillageFluidIndex.refresh(world, job.task.colonyId(), bounds);
-        // Coluna fora do setor (terra e grama), sob água ou a mais de 48 da cama (Regra 372) sai sem tocar o mundo.
+        // Coluna fora do setor (terra e grama), sob água ou fora da coleira (Regras 372, 399) sai sem tocar o mundo.
         // A argila não pula água: ela mora no fundo do lago — 2026-10-03.
         boolean clay = job.task.targetResource() == ResourceType.CLAY_BALL
                 || job.task.targetResource() == ResourceType.CLAY;

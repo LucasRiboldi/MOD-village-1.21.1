@@ -8,6 +8,13 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Jogo da 0.4.160 (2026-12-03)
+
+- [x] Grupo 1, opção C (0.4.161, Regras 399–402 e emenda da 398): coleira pela área da vila, terra vira areia, `VC_HIRED`, mapa fora do sino, tábua de telhado fora da rua. Candidata.
+- [ ] 🔴 Construtor sem tábua por falta de tora (136 peças de lado); pastor cercado, entrando em casa com animal e deixando a vaca sair do curral grande; descida da mina parou 2 vezes.
+- [ ] 🔵 Pedidos: degraus de no máximo 1; placa da casa grande mais alta; anel de caminho e nivelamento na altura do chão em volta do curral e da plantação grandes, plantio em volta da água; boca da mina só com arco e baú e nivelada em raio 6, casa do mineiro de frente e refeita; escada da mina com +3 degraus por lance e curvas 3×3×3 (confirmar); borda da água natural; casa do lenhador na borda com 2 árvores de cada tipo.
+- [ ] 🟡 Blocos que surgiram sozinhos nas 2 sessões (VC_SUPPLY), buscar fluxo de fabricação: farinha de osso 1.328 (Regras 310 e 354), terra/grama/plantação 314 (69), lã branca 140 e pedregulho 86 (128), areia 32 (381), corante 24 (272), tora 10 e cerca 7 (51), muda 6 (271), animais 24 (102), baú 1 (96), drops 46 (41).
+
 ## Jogo da 0.4.155 no "Novo mundo" (2026-12-02)
 
 Colônia f0823b3b, roteiro do Spark. O centro foi para dentro de um morro (Regra 141) e o mineiro subiu no telhado, pondo degraus de pedregulho. Escolhas do autor:

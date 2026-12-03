@@ -26,11 +26,17 @@ import java.util.UUID;
  * proporção do britador do MineColonies). É uma rota de produção que a vila
  * sustenta em qualquer bioma: a mina traz o pedregulho. Ele não mói o
  * pedregulho que a obra aberta ainda vai pôr ({@link BuildReserve}).
+ *
+ * <p>Antes do pedregulho, a terra que sobra vira areia, também dois para um (Regra 400): o Zelador corta terra ao
+ * nivelar, e {@value #DIRT_RESERVE} terras ficam sempre nos baús para ele aterrar.
  */
 public final class Crusher {
 
     /** Quantos de um degrau fazem um do seguinte. */
     static final int RATIO = 2;
+
+    /** A terra que fica nos baús para o Zelador aterrar: só a de cima disso vira areia (Regra 400). */
+    static final int DIRT_RESERVE = 64;
 
     /** Quanta areia um pedido ao pedreiro pede. */
     static final int ORDER = 8;
@@ -78,7 +84,7 @@ public final class Crusher {
                 colonyId, TaskType.CRAFT_STONE_MATERIAL, TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.SAND, amount);
 
         VillageColonyMod.LOGGER.info(
-                "Colony {} is short of {} sand for the open build — the mason crushes {} out of stone, {} to 1 a step",
+                "Colony {} is short of {} sand for the open build — the mason makes {} out of dirt or stone, {} to 1 a step",
                 colonyId, Math.max(0, ahead), amount, RATIO);
     }
 
@@ -124,12 +130,13 @@ public final class Crusher {
     static boolean canCrush(ServerWorld world, Colony colony) {
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
 
-        return ColonyChests.countIn(world, chests, Items.GRAVEL) >= RATIO || spareCobblestone(world, colony, chests) >= RATIO;
+        return ColonyChests.countIn(world, chests, Items.GRAVEL) >= RATIO || spareDirt(world, colony, chests) >= RATIO
+                || spareCobblestone(world, colony, chests) >= RATIO;
     }
 
     /**
-     * Um passo do britador: dois cascalhos viram uma areia; sem cascalho, dois
-     * pedregulhos viram um cascalho.
+     * Um passo do britador: dois cascalhos viram uma areia; sem cascalho, duas terras de sobra viram uma areia (Regra
+     * 400); sem elas, dois pedregulhos viram um cascalho.
      *
      * @return o que saiu, ou vazio quando não havia o que moer
      */
@@ -138,6 +145,10 @@ public final class Crusher {
 
         if (ColonyChests.countIn(world, chests, Items.GRAVEL) >= RATIO) {
             return turn(world, chests, Items.GRAVEL, Items.SAND, into);
+        }
+
+        if (spareDirt(world, colony, chests) >= RATIO) {
+            return turn(world, chests, Items.DIRT, Items.SAND, into);
         }
 
         if (spareCobblestone(world, colony, chests) >= RATIO) {
@@ -169,6 +180,11 @@ public final class Crusher {
         }
 
         return true;
+    }
+
+    /** A terra acima da reserva do Zelador e do que a obra aberta ainda vai pôr (Regra 400). */
+    private static int spareDirt(ServerWorld world, Colony colony, List<ColonyPos> chests) {
+        return ColonyChests.countIn(world, chests, Items.DIRT) - DIRT_RESERVE - BuildReserve.buildNeedOf(colony, Items.DIRT);
     }
 
     private static int spareCobblestone(ServerWorld world, Colony colony, List<ColonyPos> chests) {

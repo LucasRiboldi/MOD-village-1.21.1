@@ -240,6 +240,38 @@ public class CrusherGameTest implements FabricGameTest {
                 .findFirst();
     }
 
+    /**
+     * Regra 400: a terra acima da reserva do Zelador vira areia antes do pedregulho, 2 para 1. No jogo da 0.4.160 o
+     * pedreiro largou o pedido de areia 28 vezes; a terra sobra na vila.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "crusher", tickLimit = 20)
+    public void spareDirtBecomesSandBeforeTheStone(TestContext context) {
+        UUID worker = UUID.randomUUID();
+        ColonyPos chest = chestWith(context, 4);
+        Colony colony = colonyWith(chest, worker);
+        List<ColonyPos> chests = List.of(chest);
+
+        ChestDepositor.deposit(context.getWorld(), chest, Items.DIRT, Crusher.DIRT_RESERVE + 4);
+
+        try {
+            List<Optional<Item>> steps = new ArrayList<>();
+
+            for (int i = 0; i < 6; i++) {
+                steps.add(Crusher.crushOne(context.getWorld(), colony, chest));
+            }
+
+            context.assertTrue(steps.equals(List.of(Optional.of(Items.SAND), Optional.of(Items.SAND),
+                            Optional.of(Items.GRAVEL), Optional.of(Items.GRAVEL), Optional.of(Items.SAND), Optional.empty())),
+                    "Regra 400: a ordem devia ser areia da terra duas vezes e depois o britador: " + steps);
+            context.assertTrue(ColonyChests.countIn(context.getWorld(), chests, Items.DIRT) == Crusher.DIRT_RESERVE,
+                    "Regra 400: a reserva de terra do Zelador foi moída");
+        } finally {
+            forget(colony, worker);
+        }
+
+        context.complete();
+    }
+
     private static ColonyPos chestWith(TestContext context, int cobblestone) {
         context.setBlockState(CHEST, Blocks.CHEST.getDefaultState());
         ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));

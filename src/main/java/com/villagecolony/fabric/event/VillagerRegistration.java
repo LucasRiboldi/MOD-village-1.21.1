@@ -162,6 +162,8 @@ final class VillagerRegistration {
         // A vaga vai primeiro para quem consegue baú: sem isso ela podia
         // ir para uma cama que não alcança baú nenhum, e o trabalhador
         // passava a sessão pegando a tarefa e devolvendo à fila.
+        java.util.Map<java.util.UUID, java.util.Optional<com.villagecolony.core.worker.model.ProfessionType>> before =
+                com.villagecolony.core.worker.service.HiringGaps.snapshot(VillageColonyMod.WORKERS.ofColony(colony.id()));
         int assigned = ProfessionAssigner.assignMissing(
                 VillageColonyMod.WORKERS,
                 colony.id(),
@@ -173,6 +175,8 @@ final class VillagerRegistration {
         if (assigned > 0) {
             VillageColonyMod.LOGGER.info(
                     "Assigned {} professions in colony {}", assigned, colony.id());
+            // Quem ganhou qual ofício, antes da trava tirar o ofício Vanilla dele (Regra 401).
+            HiresLog.log(world, colony, before, result.adultPopulation(), result.employable().size());
             // A trava da varredura roda antes de contratar: o contratado agora perde o ofício Vanilla (Regra 341).
             com.villagecolony.fabric.integration.VanillaProfessionGuard.sweep(world, colony.id());
         }
