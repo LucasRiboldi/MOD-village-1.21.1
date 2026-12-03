@@ -364,6 +364,9 @@ final class VillageAdoption {
                 VillagerRegistration.registerVillagers(world, colony, candidate.center());
             }
 
+            // O centro fica no lugar do sino antes da primeira medida, e não anda mais (Regra 393).
+            com.villagecolony.fabric.integration.BellCenter.ensure(world, colony, candidate.beds());
+
             // A caixa da vila: medida uma vez, depois só cresce.
             VillageMeasure.measure(world, colony, candidate.beds());
 

@@ -187,6 +187,10 @@ public final class ReachMap {
                         }
                         continue;
                     }
+                    if (isRoof(world, next)) {
+                        if (sweep.diagnostic) sweep.blocked++;
+                        continue;
+                    }
 
                     sweep.seen.add(next);
                     sweep.frontier.add(next);
@@ -346,7 +350,7 @@ public final class ReachMap {
 
                     BlockPos top = new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
 
-                    if (standable(world, top)) {
+                    if (standable(world, top) && !isRoof(world, top)) {
                         return Optional.of(top);
                     }
                 }
@@ -385,6 +389,14 @@ public final class ReachMap {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Telhado a céu aberto não é ponto de interesse (Regra 394): não é origem do mapa nem lugar alcançável, então não
+     * vira destino de acesso de mina nem de desvio. O andar de cima, coberto, e o degrau de entrada não contam.
+     */
+    static boolean isRoof(ServerWorld world, BlockPos at) {
+        return world.isSkyVisible(at) && RoofDescent.onARoof(world, at);
     }
 
     /** Cabe um aldeão de pé: chão com colisão, dois livres e seco; chunk só se carregado. */

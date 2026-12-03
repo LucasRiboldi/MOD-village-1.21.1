@@ -8,6 +8,17 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Jogo da 0.4.155 no "Novo mundo" (2026-12-02)
+
+Colônia f0823b3b, roteiro do Spark. O centro foi para dentro de um morro (Regra 141) e o mineiro subiu no telhado, pondo degraus de pedregulho. Escolhas do autor:
+
+- [x] G1 🅳 (0.4.156, Regras 393–394, ADR-066) — centro fixo no sino; telhado fora do mapa de alcance. Candidata.
+- [ ] 🔴 G2 — degraus de pedregulho do desvio (`DetourWalker`) ficam no mundo ao reabrir (`TemporarySteps` só em memória, Regra 377). Opções dadas, sem escolha: 2A gravar no save; 2B 2A + sem degrau até destino que não é chão; 2C 2B + diário da pedra criada sem baú.
+- [ ] 🟠 G3 🅲 — construtor e fazendeiro nunca contratados (2 aldeões sem ofício, nenhuma linha `hiring`): mostrar o `HiringLog`, corrigir a contratação e garantir construtor e fazendeiro no primeiro lote, com teste.
+- [ ] 🟡 G4 🅱️ — alargar a passagem da porta na planta da BigHouseMOD (baús em (2,1,4) e (2,1,6) e quadros na entrada), só nas casas novas.
+- [ ] 🟡 G5 🅱️ — investigar e tirar, pelo Zelador, as colunas soltas de 1 bloco de rua (`part:1`).
+- [ ] 🟡 Regra 312 (`ClimbOutward`) contra a Regra 364 (só o Zelador muda o terreno): decidir.
+
 ## Jogo da 0.4.155 na planície (2026-11-27)
 
 Colônia 364fc303, 9 notas, grafo no modo `atual`. Relatório: `docs/testing/relatorios/jogo-20261127-1409.md`. As 7 casas de ofício ficaram prontas com o quadro (Regra 392). Escolhas do autor: N1 🅱️, N2 🅲, pedidos só registrados.

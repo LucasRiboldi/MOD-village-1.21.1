@@ -220,21 +220,9 @@ public final class VillageScanner {
         return beds;
     }
 
-    /** Sino do cluster, que tem prioridade como centro. Ver ADR-003 §4. */
+    /** Sino do cluster, que é o centro: o mais perto do meio das camas (Regra 393, ADR-066). */
     private static Optional<ColonyPos> findMeetingPoint(ServerWorld world, List<ColonyPos> cluster) {
-        if (cluster.isEmpty()) {
-            return Optional.empty();
-        }
-
-        BlockPos anyBed = MinecraftTypeAdapter.toBlockPos(cluster.get(0));
-
-        return world.getPointOfInterestStorage()
-                .getNearestPosition(
-                        poi -> poi.matchesKey(PointOfInterestTypes.MEETING),
-                        anyBed,
-                        VillageDetector.CLUSTER_DISTANCE,
-                        PointOfInterestStorage.OccupationStatus.ANY)
-                .map(MinecraftTypeAdapter::toColonyPos);
+        return BellCenter.bellFor(world, cluster);
     }
 
     /**

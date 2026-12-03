@@ -30,10 +30,14 @@ final class VillageBoundsSave {
 
     static final int CURRENT_MODEL = 3;
 
+    /** O centro fixo no lugar do sino (Regra 393). Save sem a chave lê falso: a colônia é ancorada uma vez. */
+    static final String BELL_CENTER = "bellCenter";
+
     private VillageBoundsSave() {
     }
 
     static void write(NbtCompound entry, Colony colony) {
+        entry.putBoolean(BELL_CENTER, colony.isBellCenter());
         colony.bounds().ifPresent(bounds -> {
             entry.putInt(MIN_X, bounds.minX());
             entry.putInt(MIN_Y, bounds.minY());
@@ -46,6 +50,8 @@ final class VillageBoundsSave {
     }
 
     static void read(NbtCompound entry, Colony colony) {
+        colony.restoreBellCenter(entry.getBoolean(BELL_CENTER));
+
         if (!entry.contains(MIN_X) || !entry.contains(MAX_Z) || entry.getInt(MODEL) != CURRENT_MODEL) {
             // Regra antiga ou save sem caixa: a colônia é medida de novo na
             // primeira sonda com o chunk do centro carregado (VillageMeasure).
