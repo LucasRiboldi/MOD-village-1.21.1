@@ -61,7 +61,7 @@ Colônia df5db219, 20 notas. Relatório: `docs/testing/relatorios/jogo-20261126-
 - [ ] 🟠 K3 🅲 — feito na 0.4.150: ofício travado e aviso no log (Regra 383), diário dos blocos do jogador e do mod (Regra 384). Falta: o Zelador andar até o bloco e mexer em um por vez, com o tempo de quebrar (mexe nos 8 sistemas do chão; pede desenho).
 - [x] K4 🅱️ — mudas a 5 de outra muda ou tronco e a 8 de construção; anel da borda até 64, podendo sair da vila: Regra 385 na 0.4.150.
 - [x] K5 🅱️ — caminho da porta da casa do mineiro à entrada da mina, ligado à linha mais perto até 128 blocos: Regra 386 na 0.4.150.
-- [ ] 🟡 K7 — casa do lenhador na borda: feita e testada em foco na branch `wip/k7-casa-do-lenhador` (Regra 387, 701379c2), fora da 0.4.150 a pedido do autor; falta a suíte inteira.
+- [x] K7 — casa do lenhador na borda: entrou na 0.4.164 (Regra 387, branch `fix/casa-do-lenhador`), com `VC_LUMBER_HOME`. No próximo jogo, ler o desfecho da linha e ver se a casa sai na borda do lado da árvore.
 - [ ] ⚪ K6 — chão em áreas retangulares com degrau de 1 (etapa 3 do ADR-064), adiado pelo autor.
 
 ## Jogo da 0.4.145 no deserto (2026-11-26)
