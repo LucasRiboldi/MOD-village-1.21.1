@@ -48,6 +48,11 @@ public class BigHouseLevelGameTest implements FabricGameTest {
             context.assertTrue(Math.abs(site.get().getY() - center.getY()) <= FoundationLotSearch.HEIGHT_BAND,
                     "Regra 338: a casa foi para y " + site.get().getY() + " em " + site.get().toShortString()
                             + ", com a vila em y " + center.getY());
+            // Regra 414: a escolha vai ao diário dos lotes como BIG_HOUSE, aceita, no canto escolhido.
+            context.assertTrue(LotJournal.recent(colony.id()).stream().anyMatch(attempt -> attempt.accepted()
+                            && attempt.search() == LotJournal.Search.BIG_HOUSE && attempt.lotX() == site.get().getX()
+                            && attempt.lotZ() == site.get().getZ()),
+                    "Regra 414: o lote da casa grande não está no diário: " + LotJournal.recent(colony.id()));
         } finally {
             for (BlockPos at : BlockPos.iterate(low, low.add(SIDE - 1, RISE + 2, SIDE - 1))) {
                 world.setBlockState(at.toImmutable(), Blocks.AIR.getDefaultState(), 18);

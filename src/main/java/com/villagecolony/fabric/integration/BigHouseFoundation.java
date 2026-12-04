@@ -29,6 +29,12 @@ public final class BigHouseFoundation {
     /** Além da borda da vila gerada, quanto ainda se procura lote. */
     private static final int BEYOND_VILLAGE = 32;
 
+    /** Quantas recusas, das mais perto, vão ao diário dos lotes (Regra 414). */
+    static final int JOURNALED_REFUSALS = 500;
+
+    /** O desfecho no diário do lote que serve mas fica separado da vila por água (Regra 264). */
+    static final String CUT_OFF = "CUT_OFF_BY_WATER";
+
     /** O teto da busca: o custo é uma leitura de altura por coluna da área, uma vez por tentativa. */
     private static final int MAX_REACH = 128;
 
@@ -200,10 +206,12 @@ public final class BigHouseFoundation {
      * <p>A busca parte do meio das casas da vila gerada e prefere o piso na altura delas (Regra 338): sem isso, o platô
      * plano no alto do morro vencia o lote ao lado das casas.
      *
-     * <p>Plano exato primeiro, numa área até a borda da vila gerada mais {@link #BEYOND_VILLAGE};
-     * sem plano exato, o lote mais nivelado com desnível até {@link FoundationLotSearch#MAX_SPREAD},
-     * que {@link #level} aplaina. A altura é a do chão, sem a vegetação de pé nele; lote com árvore
-     * só depois do limpo, e {@link #clear} a tira (G1). Só lê coluna de chunk carregado: pedir
+     * <p>Numa área até a borda da vila gerada mais {@link #BEYOND_VILLAGE}, a faixa de distância mais perto vence
+     * (Regra 414); na mesma faixa, plano exato primeiro, sem plano exato o lote mais nivelado com desnível até
+     * {@link FoundationLotSearch#MAX_SPREAD}, que {@link #level} aplaina. A altura é a do chão, sem a vegetação de pé
+     * nele; lote com árvore só depois do limpo da mesma faixa, e {@link #clear} a tira (G1). Cada lote testado vai ao
+     * diário dos lotes como {@code BIG_HOUSE}, e a escolha sai em {@code VC_BIGHOUSE_LOT}. Só lê coluna de chunk
+     * carregado: pedir
      * chunk descarregado o carregaria no tique.
      */
     private static Optional<Site> findSafeOrigin(ServerWorld world, Colony colony, Vec3i size) {
@@ -237,7 +245,11 @@ public final class BigHouseFoundation {
 
         // O lote ligado à vila por chão andável ganha; separado por água, só sem nenhum outro (a linha não cruza água, Regra 264).
         boolean[] dry = DryLand.from(world, center, minX, minZ, width, depth);
+        ColonyPos lotSize = MinecraftTypeAdapter.toColonyPos(new BlockPos(size));
+        LotJournal.searching(colony.id(), LotJournal.Search.BIG_HOUSE, center.getX(), center.getZ());
         Site cutOff = null;
+        FoundationLotSearch.Lot cutOffLot = null;
+        int tested = 0;
 
         for (FoundationLotSearch.Lot lot
                 : FoundationLotSearch.candidates(heights, growth, width, depth, size.getX(), size.getZ(),
@@ -245,22 +257,55 @@ public final class BigHouseFoundation {
             int x = minX + lot.offsetX();
             int z = minZ + lot.offsetZ();
             boolean levelled = lot.spread() > 0;
+            Optional<BigHouseLotCheck.Refusal> refusal = levelled
+                    ? BigHouseLotCheck.afterLevelling(world, colony, x, lot.floor(), z, size)
+                    : BigHouseLotCheck.onFlat(world, colony, x, lot.floor(), z, size);
+            tested++;
 
-            if (levelled ? safeAfterLevelling(world, colony, x, lot.floor(), z, size)
-                    : safe(world, colony, x, lot.floor(), z, size)) {
-                Site site = new Site(new BlockPos(x, lot.floor(), z), levelled, lot.clearing());
-
-                if (DryLand.touches(dry, width, lot.offsetX(), lot.offsetZ(), size.getX(), size.getZ())) {
-                    return Optional.of(site);
+            if (refusal.isPresent()) {
+                // Só as recusas mais perto vão ao diário: a busca pode recusar dezenas de milhares (Regra 414).
+                if (tested <= JOURNALED_REFUSALS) {
+                    LotJournal.tested(world, colony.id(), x, z, lotSize, refusal.get().reason().name(),
+                            refusal.get().at(), refusal.get().detail());
                 }
+                continue;
+            }
 
-                if (cutOff == null) {
-                    cutOff = site;
-                }
+            Site site = new Site(new BlockPos(x, lot.floor(), z), levelled, lot.clearing());
+
+            if (DryLand.touches(dry, width, lot.offsetX(), lot.offsetZ(), size.getX(), size.getZ())) {
+                LotJournal.tested(world, colony.id(), x, z, lotSize, LotJournal.ACCEPTED, site.origin(), describe(lot));
+                logChoice(colony, lot, tested, false);
+                return Optional.of(site);
+            }
+
+            LotJournal.tested(world, colony.id(), x, z, lotSize, CUT_OFF, site.origin(), describe(lot));
+
+            if (cutOff == null) {
+                cutOff = site;
+                cutOffLot = lot;
             }
         }
 
+        if (cutOffLot != null) {
+            logChoice(colony, cutOffLot, tested, true);
+        }
+
         return Optional.ofNullable(cutOff);
+    }
+
+    /** O lote no diário: o anel, a faixa de distância, o desnível e se tem mato (Regra 414). */
+    private static String describe(FoundationLotSearch.Lot lot) {
+        return "ring " + lot.ring() + " band " + lot.ring() / FoundationLotSearch.DISTANCE_BAND + " spread "
+                + lot.spread() + (lot.clearing() ? " clearing" : "") + (lot.offLevel() ? " off-level" : "");
+    }
+
+    /** A linha da escolha: a que distância do meio das casas a casa ficou, e quantos lotes foram testados antes. */
+    private static void logChoice(Colony colony, FoundationLotSearch.Lot lot, int tested, boolean cutOff) {
+        VillageColonyMod.LOGGER.info("VC_BIGHOUSE_LOT colony={} ring={} band={} spread={} clearing={} offLevel={} "
+                        + "tested={} cutOff={} rule=414", colony.id().toString().substring(0, 8), lot.ring(),
+                lot.ring() / FoundationLotSearch.DISTANCE_BAND, lot.spread(), lot.clearing(), lot.offLevel(), tested,
+                cutOff);
     }
 
     /** O canto do lote que a busca escolhe, sem pôr a casa — para o teste (Regra 338). */
@@ -289,66 +334,14 @@ public final class BigHouseFoundation {
                 .orElse(SEARCH_RADIUS + BEYOND_VILLAGE);
     }
 
-    /**
-     * Se o lote de chão irregular pode ser aplainado e receber a casa.
-     *
-     * <p>A mesma régua de {@link #safe}, para o chão depois de aplainado: o que se corta é só
-     * chão do bioma (nunca peça de vila ou obra), o que se aterra é ar ou vegetação, e acima do
-     * chão de hoje e do piso só há ar ou vegetação natural ({@link LotGrowth}).
-     */
-    static boolean safeAfterLevelling(
-            ServerWorld world, Colony colony, int x, int y, int z, Vec3i size) {
-        int clearThrough = Math.max(size.getY() - 1, BuildSiteScanner.VERTICAL_CLEARANCE);
-        ColonyPos min = new ColonyPos(x, y - FoundationLotSearch.MAX_SPREAD, z);
-        ColonyPos max = new ColonyPos(x + size.getX() - 1, y + clearThrough, z + size.getZ() - 1);
-
-        if (VillageColonyMod.BUILDINGS.anythingBuiltInside(min, max)
-                || LotClearance.overlapsVillageStructure(world, min, max)
-                || LotClearance.overlapsConstructionSite(world, colony.id(), min, max, null)) {
-            return false;
-        }
-
-        for (int dx = 0; dx < size.getX(); dx++) {
-            for (int dz = 0; dz < size.getZ(); dz++) {
-                if (!columnLevels(world, x + dx, y, z + dz, clearThrough)) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
+    /** O lote de chão irregular depois de aplainado: a régua de {@link BigHouseLotCheck#afterLevelling}. */
+    static boolean safeAfterLevelling(ServerWorld world, Colony colony, int x, int y, int z, Vec3i size) {
+        return BigHouseLotCheck.afterLevelling(world, colony, x, y, z, size).isEmpty();
     }
 
-    /** Uma coluna do lote: apoio no chão do bioma, corte só de chão, aterro só sobre ar ou vegetação. */
+    /** Uma coluna do lote a aplainar: a régua de {@link BigHouseLotCheck#column}. */
     static boolean columnLevels(ServerWorld world, int x, int y, int z, int clearThrough) {
-        int top = LotGrowth.groundTop(world, x, z);
-
-        if (!LotGround.isBiomeGround(world, new BlockPos(x, Math.min(top, y) - 1, z))) {
-            return false;
-        }
-
-        for (int at = Math.min(top, y); at <= y + clearThrough; at++) {
-            BlockPos pos = new BlockPos(x, at, z);
-            BlockState state = world.getBlockState(pos);
-
-            if (BlockProtection.isVillageOriginal(world, pos)) {
-                return false;
-            }
-
-            boolean ok;
-
-            if (at < top) {
-                ok = LotGround.isBiomeGround(world, pos); // corta
-            } else {
-                ok = LotGrowth.isClearable(world, pos, state); // ar, planta, árvore natural
-            }
-
-            if (!ok) {
-                return false;
-            }
-        }
-
-        return true;
+        return BigHouseLotCheck.column(world, x, y, z, clearThrough).isEmpty();
     }
 
     /** Corta o chão acima do piso e aterra o de baixo com o chão do bioma; devolve os blocos mexidos. */
@@ -404,60 +397,8 @@ public final class BigHouseFoundation {
                 + TreeClearing.clearZone(world, origin.getX(), origin.getZ(), lastX, lastZ, origin.getY(), java.util.List.of());
     }
 
-    static boolean safe(
-            ServerWorld world, Colony colony, int x, int y, int z, Vec3i size) {
-        ColonyPos min = new ColonyPos(x, y, z);
-        int clearThrough = Math.max(size.getY() - 1, BuildSiteScanner.VERTICAL_CLEARANCE);
-        ColonyPos max = new ColonyPos(
-                x + size.getX() - 1,
-                y + clearThrough,
-                z + size.getZ() - 1);
-
-        if (VillageColonyMod.BUILDINGS.anythingBuiltInside(min, max)) {
-            return false;
-        }
-
-        if (LotClearance.overlapsVillageStructure(world, min, max)) {
-            return false;
-        }
-
-        if (LotClearance.overlapsConstructionSite(world, colony.id(), min, max, null)) {
-            return false;
-        }
-
-        // MOTION_BLOCKING_NO_LEAVES devolve o primeiro espaco acima da
-        // superficie. Sem conferir o bloco de apoio, esse espaco pode ser o
-        // telhado de uma construcao existente.
-        for (int dx = 0; dx < size.getX(); dx++) {
-            for (int dz = 0; dz < size.getZ(); dz++) {
-                if (!LotGround.isBiomeGround(
-                        world, new BlockPos(x + dx, y - 1, z + dz))) {
-                    return false;
-                }
-            }
-        }
-
-        for (int dx = 0; dx < size.getX(); dx++) {
-            for (int dy = 0; dy <= clearThrough; dy++) {
-                for (int dz = 0; dz < size.getZ(); dz++) {
-                    BlockPos pos = new BlockPos(x + dx, y + dy, z + dz);
-                    if (BlockProtection.isVillageOriginal(world, pos)) {
-                        return false;
-                    }
-
-                    if (dy == 0) {
-                        continue;
-                    }
-
-                    // Acima do piso, só ar ou vegetação natural (G1): cama, baú,
-                    // tábua e tronco descascado ou de cabana continuam recusando.
-                    if (!LotGrowth.isClearable(world, pos, world.getBlockState(pos))) {
-                        return false;
-                    }
-                }
-            }
-        }
-
-        return true;
+    /** O lote de chão plano com o piso em {@code y}: a régua de {@link BigHouseLotCheck#onFlat}. */
+    static boolean safe(ServerWorld world, Colony colony, int x, int y, int z, Vec3i size) {
+        return BigHouseLotCheck.onFlat(world, colony, x, y, z, size).isEmpty();
     }
 }

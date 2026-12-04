@@ -55,6 +55,8 @@ public final class LotJournal {
         FARMER_HOME,
         /** A casa do lenhador (Regra 409). */
         LUMBERJACK_HOME,
+        /** A casa grande da fundação, do meio das casas para fora (Regra 414). */
+        BIG_HOUSE,
         /** O lote comprido (roça, curral). */
         STRIP,
         /** Busca que não se apresentou. */

@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 311
+- **Cita a regra:** 312
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 3
 - **Fora de vigor:** 14
@@ -424,3 +424,4 @@ classe prova menos ainda.
 | 411 | A casa do lenhador nasce na borda da vila (autor 03-12, jogo da 0.4.165: "só procurar das… | cita | EdgeLotSearchTest, LumberjackHomeGameTest |
 | 412 | O arco da mina e a casa do mineiro nascem juntos (autor 03-12, jogo da 0.4.165: "a estrut… | cita | MinerHomeFoundationGameTest, test_compose_mine_camp |
 | 413 | A área da vila contém toda estrutura que nasceu nela (autor 03-12: "a área da vila deve i… | cita | VillageAreaGameTest, VillageGrowthTest, VillageMeasureGameTest |
+| 414 | A casa grande nasce perto das casas da vila (autor 03-12, jogo da 0.4.166: a casa nasceu… | cita | BigHouseLevelGameTest, FoundationLotSearchTest |

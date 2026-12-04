@@ -8,11 +8,12 @@ import java.util.List;
 /**
  * Onde cabe a casa fundadora, lido de um mapa de alturas — decisão do autor, 2026-10-20.
  *
- * <p>Plano exato primeiro, numa área até a borda da vila; sem plano exato, o lote mais nivelado,
- * com desnível de até {@link #MAX_SPREAD} blocos, que a fundação aplaina. No mesmo desnível, o lote
- * sem vegetação antes do que precisa de árvore cortada (G1, 2026-10-20), e então o mais perto do
- * centro. Antes de tudo, o lote com piso a até {@link #HEIGHT_BAND} da altura das casas da vila (Regra 338): o platô
- * plano no alto do morro só vence quando não há lote nenhum na altura delas. Puro: quem lê o mundo e confere a segurança
+ * <p>Antes de tudo, o lote com piso a até {@link #HEIGHT_BAND} da altura das casas da vila (Regra 338): o platô plano
+ * no alto do morro só vence quando não há lote nenhum na altura delas. Depois, a faixa de distância mais perto do meio
+ * das casas, de {@link #DISTANCE_BAND} em {@link #DISTANCE_BAND} anéis (Regra 414): o lote perto vence o plano longe.
+ * Na mesma faixa, plano exato primeiro; sem plano exato, o lote mais nivelado, com desnível de até {@link #MAX_SPREAD}
+ * blocos, que a fundação aplaina; no mesmo desnível, o lote sem vegetação antes do que precisa de árvore cortada (G1,
+ * 2026-10-20), e então o mais perto do centro. Puro: quem lê o mundo e confere a segurança
  * do lote é {@link BigHouseFoundation}.
  */
 final class FoundationLotSearch {
@@ -22,6 +23,9 @@ final class FoundationLotSearch {
 
     /** Quanto o piso da casa pode ficar acima ou abaixo da altura das casas da vila (Regra 338). */
     static final int HEIGHT_BAND = 8;
+
+    /** A largura de cada faixa de distância, em anéis a partir do meio das casas (Regra 414). */
+    static final int DISTANCE_BAND = 16;
 
     /** Coluna fora do mundo carregado: o lote que a toca não é candidato. */
     static final int UNKNOWN = Integer.MIN_VALUE;
@@ -89,6 +93,7 @@ final class FoundationLotSearch {
         }
 
         lots.sort(Comparator.comparing(Lot::offLevel)
+                .thenComparingInt(lot -> lot.ring() / DISTANCE_BAND)
                 .thenComparingInt(Lot::spread)
                 .thenComparing(Lot::clearing)
                 .thenComparingInt(Lot::ring));

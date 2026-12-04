@@ -12783,3 +12783,11 @@ Regra do autor: "a área da vila deve incorporar no mínimo todas as estruturas 
 Escolha do autor: opção C. `VillageMeasure` parte do sino ancorado e soma a vila gerada dele e do meio das construções, as construções e o sino; `VillageGrowth.byStructure` cresce sem folga; `VillageArea` dá a área da mina (arco e quadrado do pátio de raio 6), faz a caixa crescer em `MineFurnishing.furnishAndLight` e escreve `VC_AREA` no fim da fundação (`VillageAdoption`).
 
 Testes: `VillageMeasureGameTest.theFirstMeasureHoldsTheBellAndTheFarBuilding` (vermelho antes: o sino fora da medida 145x145 em volta da casa a 100 blocos), `VillageAreaGameTest.theMineArchAndItsYardGrowTheVillageArea` (vermelho antes: a beira sul do pátio 5 blocos fora), `theAreaCheckNamesTheBuildingOutsideTheBox`, e `VillageGrowthTest.aStructureBornWithTheVillageGrowsItWithoutMargin`.
+
+## 2026-12-03 — A casa grande nasce perto das casas (ADR-070, Regra 414, 0.4.168)
+
+Diagnóstico pedido pelo autor depois da Regra 413: no jogo da 0.4.166 (colônia 1425c560) a casa grande nasceu em 205,110,-526, a ~105 blocos do meio das casas (105,104,-417, alcance 114), sem aplainar nem cortar mato. Em 18 fundações dos logs de 24-11 a 03-12, mediana de ~42 blocos e 6 acima de 60. Causa: `FoundationLotSearch` ordenava desnível e mato antes da distância. A busca não ia ao diário dos lotes.
+
+Escolha do autor: opção C. A ordem passa a ser altura (Regra 338), faixa de distância de 16 anéis, desnível, mato e anel. As perguntas do lote foram para `BigHouseLotCheck`, com motivo de recusa; a busca grava `BIG_HOUSE` no diário (500 recusas mais perto, aceito, `CUT_OFF_BY_WATER`) e `VC_BIGHOUSE_LOT`.
+
+Testes: `FoundationLotSearchTest.aNearLevelledLotBeatsAFlatOneInAFartherBand` e `aNearLotWithATreeBeatsACleanOneInAFartherBand` (vermelhos antes: anel 29 e anel 22), dois testes antigos renomeados para "na mesma faixa"; `BigHouseLevelGameTest` confere o lote aceito no diário (cai sem o registro, conferido por mutação).
