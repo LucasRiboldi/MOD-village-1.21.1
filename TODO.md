@@ -8,6 +8,30 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Jogo da 0.4.170 (2026-12-04)
+
+Colônia 31942c37, planície, 5 notas. Relatório: `docs/testing/relatorios/jogo-20261204-1311.md`. O abate funcionou dentro
+do curral (60 abates, curral perto da meta), mas a cria só conta os adultos de dentro (`ShepherdFlock.breedingGroups`):
+174 nascimentos, 1.843 saídas do curral, e os fugidos se juntaram no morro. Escolhas do autor:
+
+- [ ] 🟠 R1 — meta de criação de 4 adultos de cada espécie dentro do curral (hoje `FLOCK_TARGET` = 8).
+- [ ] 🟠 R2 — o piso do abate cai de 6 para 4 (emenda a Regra 380, `MIN_BEFORE_HARVEST`).
+- [ ] 🟠 R3 — curral grande: o 1º como hoje e mais um a cada 20 estruturas construídas (o 2º com 20, o 3º com 40).
+- [ ] 🟠 R4 — currais grandes a mais de 100 blocos um do outro; o novo precisa de uma casa a no máximo 10 blocos.
+- [ ] 🔴 R5 — animal que entrou no curral não foge mais: diagnosticar por onde saem (porteira, cerca no barranco) antes de
+  corrigir. Opções de contar ou abater os fugidos (A/B) recusadas.
+- [ ] 🟡 Nota 1 — pastor travado com a corda esticada (06:07, 171,76,-22): o salto da Regra 418 (`VC_HERD_HOP`) disparou
+  só 4 vezes no jogo. Investigar.
+- [ ] 🔵 Nota 2 — o pastor tenta outra entrada do curral quando uma falha.
+- [ ] 🔵 Nota 3 — com a porteira aberta, os animais a até 5 blocos só ficam parados, sem serem levados para o fundo
+  (troca o teleporte da Regra 417, que agiu 236 vezes).
+- [ ] 🟡 Nota 4 — aldeões empilhados numa estrutura em 221,70,-11 (perto de 6 porteiras abertas em 218–227,80,-12).
+  Investigar.
+- [ ] 🟡 Nota 5 — outro curral grande não surgiu como construção (atendido por R3 e R4 se a causa for a regra de
+  quantidade; conferir).
+- [ ] 🟡 Tempo sem trabalhar: fundidor 90%, pedreiro 75%, zelador 70%, carpinteiro 69%, pastor 50%, construtor 48%,
+  lenhador 42%.
+
 ## Jogo da 0.4.160 (2026-12-03)
 
 - [x] Grupo 1, opção C (0.4.161, Regras 399–402 e emenda da 398): coleira pela área da vila, terra vira areia, `VC_HIRED`, mapa fora do sino, tábua de telhado fora da rua. Candidata.
