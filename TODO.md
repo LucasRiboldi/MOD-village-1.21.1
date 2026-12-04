@@ -68,6 +68,17 @@ Colônia df5db219, 20 notas. Relatório: `docs/testing/relatorios/jogo-20261126-
 - [x] K7 (antigo) — casa do lenhador na borda: entrou na 0.4.164 (Regra 387, branch `fix/casa-do-lenhador`), com `VC_LUMBER_HOME`. No próximo jogo, ler o desfecho da linha e ver se a casa sai na borda do lado da árvore.
 - [x] Área da vila contém toda estrutura que nasceu nela (Regra 413, ADR-069, 0.4.167): primeira medida pelo sino, arco e pátio da mina crescem a área, `VC_AREA` na fundação. Conferir num mundo novo: `VC_AREA ... outside=0`.
 - [x] Casa grande longe das casas (Regra 414, ADR-070, 0.4.168): faixa de distância antes de plano e mato; diário `BIG_HOUSE` e `VC_BIGHOUSE_LOT`. Conferir num mundo novo: `ring` em `VC_BIGHOUSE_LOT` e `lot_report.py`.
+- [ ] 🟠 Notas dos jogos 0.4.166 e 0.4.167 (03-12), sem triagem de correção:
+  1. casa do mineiro cercada de terra, entrada tapada;
+  2. casa do mineiro sem área nivelada e segura em volta;
+  3. baú do arco da mina voando: tem de colar no arco;
+  4. porta do ferreiro Vanilla sem bloco de caminho na frente;
+  5. lenhador nasce na casa dele, com cama e baú;
+  6. mineiro nasce na casa dele, com cama e baú;
+  7. margem plana com suavização em volta do arco e da casa do mineiro;
+  8. pastor: animal preso depois de 10 puxadas salta 3 blocos;
+  9. pastor: escada de gelo temporária (500 tiques) para subir paredão.
+- [ ] 🟡 Números do jogo da 0.4.167: ciclo dos trabalhadores média 83 ms, p95 146 ms; lenhador 50% encalhado e um lenhador 2.400 s sem cama; construtor 100% ocioso.
 - [ ] Pesquisa pedida pelo autor (03-12): regras de escolha e construção só para terreno de montanha em forma de pirâmide, sem mexer nas outras.
 - [ ] ⚪ K6 — chão em áreas retangulares com degrau de 1 (etapa 3 do ADR-064), adiado pelo autor.
 
