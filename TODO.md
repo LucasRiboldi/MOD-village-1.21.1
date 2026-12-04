@@ -63,7 +63,7 @@ Colônia df5db219, 20 notas. Relatório: `docs/testing/relatorios/jogo-20261126-
 - [x] K5 🅱️ — caminho da porta da casa do mineiro à entrada da mina, ligado à linha mais perto até 128 blocos: Regra 386 na 0.4.150.
 - [x] K7 — casa do lenhador: a da borda (Regra 387, 0.4.164) abriu a casa a 82 blocos do centro; na 0.4.165 a casa nasce com a vila, com 12 árvores (Regras 409 e 410, ADR-067). Conferir num mundo novo.
 - [x] Jogo da 0.4.165 lido (03-12): a casa do lenhador não nasceu; na 0.4.166 ela vai para a borda (Regra 411, ADR-068). Conferir num mundo novo, com `/vc lotes ligar` e `VC_EDGE_LOT`.
-- [ ] Lotes perto do centro: no jogo da 0.4.165, a busca das ruas (`VILLAGE_ROADS`) testou 8.434 lotes e aceitou 4 (rua, desnível, caminho de terra). Decidir a correção com o autor.
+- [x] Lotes perto do centro: no jogo da 0.4.165 a busca das ruas testou 8.434 lotes e aceitou 4; na 0.4.167, 40.492 e 2. Mapa de zonas livres (Regra 415, ADR-071, 0.4.169). Conferir num mundo novo: `VC_FREE_MAP`, buscas `FREE_MAP` no `lot_report.py` e a grade ciano em `/vc lotes ligar`.
 - [x] Arco da mina e casa do mineiro num molde só, no mesmo nível e colados (Regra 412, ADR-068, 0.4.166). Conferir num mundo novo, inclusive em morro (sem lugar, a casa vira obra: `VC_MINE_HOME ... no mouth where the arch and the miner home fit`).
 - [x] K7 (antigo) — casa do lenhador na borda: entrou na 0.4.164 (Regra 387, branch `fix/casa-do-lenhador`), com `VC_LUMBER_HOME`. No próximo jogo, ler o desfecho da linha e ver se a casa sai na borda do lado da árvore.
 - [x] Área da vila contém toda estrutura que nasceu nela (Regra 413, ADR-069, 0.4.167): primeira medida pelo sino, arco e pátio da mina crescem a área, `VC_AREA` na fundação. Conferir num mundo novo: `VC_AREA ... outside=0`.

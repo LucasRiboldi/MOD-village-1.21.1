@@ -1,8 +1,10 @@
 package com.villagecolony.fabric.command;
 
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.construction.model.FreeGround;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.integration.FreeZoneMap;
 import com.villagecolony.fabric.integration.LotJournal;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.particle.DustParticleEffect;
@@ -24,7 +26,8 @@ import java.util.UUID;
 /**
  * O sinalizador da escolha de lotes — Regra 408 (ADR-067). Para quem ligou {@code /vc lotes ligar}, a cada meio
  * segundo: o contorno branco do último lote testado, cada recusa recente na coluna culpada com a cor do motivo, o contorno
- * verde dos aceitos e a coluna de onde a busca partiu. Só partículas, enviadas só a quem ligou; nada no cliente.
+ * verde dos aceitos e a coluna de onde a busca partiu; em volta do jogador, uma grade ciano miúda nas colunas livres do
+ * mapa de zonas livres (Regra 415). Só partículas, enviadas só a quem ligou; nada no cliente.
  */
 public final class LotMarker {
 
@@ -62,6 +65,13 @@ public final class LotMarker {
             "PROTECTED", "roxo");
 
     private static final Vector3f OTHER = new Vector3f(1.0f, 1.0f, 1.0f);
+
+    /** A cor da grade das zonas livres (Regra 415). */
+    static final Vector3f FREE_ZONE = new Vector3f(0.4f, 0.9f, 0.9f);
+
+    /** Até onde do jogador a grade das zonas livres vai, e de quantos em quantos blocos. */
+    static final int ZONES_WITHIN = 24;
+    static final int ZONES_STEP = 3;
 
     /** Quem ligou o sinalizador. */
     private static final Set<UUID> WATCHERS = new HashSet<>();
@@ -126,6 +136,7 @@ public final class LotMarker {
             return;
         }
 
+        freeZones(player.getServerWorld(), player, colony.get().id());
         List<LotJournal.Attempt> recent = shown(LotJournal.recent(colony.get().id()));
 
         if (recent.isEmpty()) {
@@ -161,6 +172,31 @@ public final class LotMarker {
                 if (border && near(player, x, z) && world.isChunkLoaded(x >> 4, z >> 4)) {
                     int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
                     world.spawnParticles(player, effect, true, x + 0.5, y + 0.3, z + 0.5, 1, 0, 0, 0, 0);
+                }
+            }
+        }
+    }
+
+    /** A grade das colunas livres do mapa de zonas livres em volta do jogador (Regra 415). */
+    private static void freeZones(ServerWorld world, ServerPlayerEntity player, UUID colonyId) {
+        Optional<FreeGround> map = FreeZoneMap.current(colonyId);
+
+        if (map.isEmpty()) {
+            return;
+        }
+
+        DustParticleEffect effect = new DustParticleEffect(FREE_ZONE, 0.8f);
+        int fromX = Math.floorDiv(player.getBlockX(), ZONES_STEP) * ZONES_STEP;
+        int fromZ = Math.floorDiv(player.getBlockZ(), ZONES_STEP) * ZONES_STEP;
+
+        for (int dx = -ZONES_WITHIN; dx <= ZONES_WITHIN; dx += ZONES_STEP) {
+            for (int dz = -ZONES_WITHIN; dz <= ZONES_WITHIN; dz += ZONES_STEP) {
+                int x = fromX + dx;
+                int z = fromZ + dz;
+
+                if (map.get().flagAt(x, z) == FreeGround.FREE && world.isChunkLoaded(x >> 4, z >> 4)) {
+                    int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    world.spawnParticles(player, effect, true, x + 0.5, y + 0.15, z + 0.5, 1, 0, 0, 0, 0);
                 }
             }
         }

@@ -18,6 +18,14 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.169] — candidata, 2026-12-04
+
+### Mudado
+- A busca de lote começa pelo mapa de zonas livres: uma leitura em paralelo marca na caixa da vila as linhas do grafo, as construções com a folga de 3 blocos, as peças da vila gerada, a água e o chão que não serve, e a busca testa só retângulos inteiros livres, de frente para uma rua a até 3 blocos. Sem mapa pronto ou sem lote nele, segue a busca pela beira das ruas. No jogo da 0.4.167 a busca antiga testou 40.492 lotes e aceitou 2 (Regra 415, ADR-071).
+
+### Adicionado
+- `VC_FREE_MAP` ao selar o mapa (livres e por que o resto não) e a cada lote achado por ele; diário dos lotes `FREE_MAP`; grade ciano das zonas livres em `/vc lotes ligar` (Regra 415).
+
 ## [0.4.168] — candidata, 2026-12-03
 
 ### Mudado

@@ -59,6 +59,8 @@ public final class LotCommand {
                     .formatted(Formatting.GRAY), false);
         }
 
+        source.sendFeedback(() -> Text.literal("  grade ciano miúda: zona livre do mapa (Regra 415)")
+                .formatted(Formatting.GRAY), false);
         return 1;
     }
 }

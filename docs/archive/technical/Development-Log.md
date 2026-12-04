@@ -12791,3 +12791,11 @@ Diagnóstico pedido pelo autor depois da Regra 413: no jogo da 0.4.166 (colônia
 Escolha do autor: opção C. A ordem passa a ser altura (Regra 338), faixa de distância de 16 anéis, desnível, mato e anel. As perguntas do lote foram para `BigHouseLotCheck`, com motivo de recusa; a busca grava `BIG_HOUSE` no diário (500 recusas mais perto, aceito, `CUT_OFF_BY_WATER`) e `VC_BIGHOUSE_LOT`.
 
 Testes: `FoundationLotSearchTest.aNearLevelledLotBeatsAFlatOneInAFartherBand` e `aNearLotWithATreeBeatsACleanOneInAFartherBand` (vermelhos antes: anel 29 e anel 22), dois testes antigos renomeados para "na mesma faixa"; `BigHouseLevelGameTest` confere o lote aceito no diário (cai sem o registro, conferido por mutação).
+
+## 2026-12-04 — O mapa de zonas livres escolhe o lote (ADR-071, Regra 415, 0.4.169)
+
+Pedido do autor no jogo da 0.4.167: o quadrado branco do `/vc lotes` testava lotes em cima das linhas do grafo e encostados em estruturas; ele pediu uma varredura em paralelo que marque as zonas livres antes da busca. Pesquisa na foto do terreno da mesma vila: 118 lotes livres de 15x15 e 2.354 de 7x7, contra 40.492 testados e 2 aceitos pela busca da beira.
+
+Escolha do autor: opção B. `FreeGround` (core) guarda o motivo e a altura de cada coluna e responde por tabela de somas se um retângulo está livre; lista os candidatos com a porta de frente para rua a até 3 blocos por chão livre. `FreeZoneMap` lê a caixa 2.048 colunas por chamada e põe por cima grafo, construções e obra com folga de 3, peças da vila gerada. `FreeZoneSearch` confere no mundo os 16 melhores (`LotLevel.flatGroundAt`) e grava `FREE_MAP` no diário. `BuildSiteScanner.findForFootprints` pergunta ao mapa antes da busca pela beira. `VC_FREE_MAP` ao selar e a cada lote; grade ciano em `/vc lotes ligar`.
+
+Testes: `FreeGroundTest` (8, vermelhos por falta da classe); `FreeZoneMapGameTest` vermelho com a busca nova desligada (o diário mostrou lotes `VILLAGE_ROADS` recusados como `ROAD` em cima da cruz) e verde com ela: lote aceito na primeira tentativa, `VC_FREE_MAP ... free=1902 graph=81 ms=21`.

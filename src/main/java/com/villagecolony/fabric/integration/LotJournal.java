@@ -57,6 +57,8 @@ public final class LotJournal {
         LUMBERJACK_HOME,
         /** A casa grande da fundação, do meio das casas para fora (Regra 414). */
         BIG_HOUSE,
+        /** Os lotes livres do mapa de zonas livres, do centro para fora (Regra 415). */
+        FREE_MAP,
         /** O lote comprido (roça, curral). */
         STRIP,
         /** Busca que não se apresentou. */

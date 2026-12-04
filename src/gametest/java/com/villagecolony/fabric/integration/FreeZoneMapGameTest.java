@@ -1,0 +1,150 @@
+package com.villagecolony.fabric.integration;
+
+import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.colony.model.VillageBounds;
+import com.villagecolony.core.construction.model.Building;
+import com.villagecolony.core.construction.model.ColonyRoads;
+import com.villagecolony.core.construction.model.FreeGround;
+import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.type.ResourceId;
+import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.gametest.ColonyFixture;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Regra 415 (autor 04-12: "se o quadrado possui na sua borda ou interno uma linha do grafo, ali já se sabe que não pode
+ * construir, se já tem uma estrutura ali também não pode"): a busca de lotes passa primeiro pelo mapa de zonas livres,
+ * e nenhum lote que ela testa cobre linha do grafo ou entra na folga de uma construção.
+ */
+public class FreeZoneMapGameTest implements FabricGameTest {
+
+    /** Metade do lado da caixa da vila de teste. */
+    private static final int HALF = 20;
+
+    /** Chão de grama em volta do centro, além da caixa. */
+    private static final int REACH = 24;
+
+    /** O ar acima do chão: a folga de volume da busca (25) e um pouco. */
+    private static final int AIR = 28;
+
+    /** Uma casa de 5 por 5. */
+    private static final ColonyPos HOUSE = new ColonyPos(5, 4, 5);
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "free_zone_map", tickLimit = 60)
+    public void theLotSearchTestsOnlyFreeZonesAndOpensOneFacingAStreet(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos anchor = context.getAbsolutePos(new BlockPos(1, 1, 1)).add(1_000_000, 0, 3_900_000);
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(anchor));
+        VillageColonyMod.COLONIES.register(colony);
+        grassland(world, anchor);
+        colony.restoreBounds(new VillageBounds(anchor.getX() - HALF, anchor.getY() - 10, anchor.getZ() - HALF,
+                anchor.getX() + HALF, anchor.getY() + 20, anchor.getZ() + HALF));
+
+        // Duas linhas do grafo em cruz, pelo centro, e uma casa da colônia num dos quadrantes.
+        List<Long> graph = new ArrayList<>();
+        for (int d = -HALF; d <= HALF; d++) {
+            world.setBlockState(anchor.add(d, -1, 0), Blocks.DIRT_PATH.getDefaultState());
+            world.setBlockState(anchor.add(0, -1, d), Blocks.DIRT_PATH.getDefaultState());
+            graph.add(ColonyRoads.column(anchor.getX() + d, anchor.getZ()));
+            if (d != 0) {
+                graph.add(ColonyRoads.column(anchor.getX(), anchor.getZ() + d));
+            }
+        }
+        RoadNetwork.publish(colony.id(), colony.center(), graph);
+        Set<Long> graphColumns = new HashSet<>(graph);
+        Building house = new Building(UUID.randomUUID(), colony.id(), ResourceId.vanilla("free_zone_house"),
+                MinecraftTypeAdapter.toColonyPos(anchor.add(3, 0, -9)),
+                MinecraftTypeAdapter.toColonyPos(anchor.add(8, 4, -4)));
+        VillageColonyMod.BUILDINGS.register(house);
+
+        try {
+            Optional<FreeGround> map = FreeZoneMap.scanNow(world, colony);
+            context.assertTrue(map.isPresent(), "Regra 415: o mapa de zonas livres não ficou pronto");
+            context.assertTrue(map.get().flagAt(anchor.getX() + 5, anchor.getZ()) != FreeGround.FREE,
+                    "Regra 415: a linha do grafo ficou livre no mapa");
+            context.assertTrue(!map.get().isFree(anchor.getX() + 1, anchor.getZ() - 12, 5, 5),
+                    "Regra 415: a folga da casa ficou livre no mapa");
+
+            int journalBefore = LotJournal.recent(colony.id()).size();
+            Optional<BuildSiteScanner.Site> site = BuildSiteScanner.findForFootprints(world, colony.id(),
+                    colony.center(), HALF, BuildSiteScanner.footprintsForAnyRoadSide(List.of(HOUSE)));
+
+            context.assertTrue(site.isPresent(), "Regra 415: nenhum lote nas zonas livres em volta da cruz");
+            List<LotJournal.Attempt> attempts = LotJournal.recent(colony.id());
+            attempts = attempts.subList(Math.min(journalBefore, attempts.size()), attempts.size());
+            context.assertTrue(!attempts.isEmpty() && attempts.getLast().accepted()
+                            && attempts.getLast().search() == LotJournal.Search.FREE_MAP,
+                    "Regra 415: o lote devia sair do mapa de zonas livres, e o diário diz " + attempts);
+
+            for (LotJournal.Attempt attempt : attempts) {
+                context.assertTrue(!touchesGraph(attempt, graphColumns),
+                        "Regra 415: a busca testou um lote em cima do grafo: " + attempt);
+                context.assertTrue(!nearHouse(attempt, house),
+                        "Regra 415: a busca testou um lote na folga da casa: " + attempt);
+            }
+
+            BuildSiteScanner.Site chosen = site.get();
+            int doorX = chosen.origin().x() + chosen.size().x() / 2;
+            int doorZ = chosen.origin().z() + chosen.size().z() / 2;
+            boolean faces = false;
+            for (int step = 1; step <= FreeZoneSearch.MAX_SETBACK + 3; step++) {
+                int x = doorX + chosen.doorSide().getOffsetX() * step;
+                int z = doorZ + chosen.doorSide().getOffsetZ() * step;
+                faces |= graphColumns.contains(ColonyRoads.column(x, z));
+            }
+            context.assertTrue(faces, "Regra 415: a porta do lote " + chosen + " não dá para a rua");
+        } finally {
+            VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
+            SweepState.NETWORK.remove(colony.id());
+            BuildSiteScanner.clear(colony.id());
+            ColonyFixture.create().owning(colony).cleanUp();
+        }
+
+        context.complete();
+    }
+
+    private static boolean touchesGraph(LotJournal.Attempt attempt, Set<Long> graph) {
+        for (int x = attempt.lotX(); x < attempt.lotX() + attempt.size().x(); x++) {
+            for (int z = attempt.lotZ(); z < attempt.lotZ() + attempt.size().z(); z++) {
+                if (graph.contains(ColonyRoads.column(x, z))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean nearHouse(LotJournal.Attempt attempt, Building house) {
+        int gap = LotSpacing.GAP;
+        return attempt.lotX() - gap <= house.max().x() && attempt.lotX() + attempt.size().x() - 1 + gap >= house.min().x()
+                && attempt.lotZ() - gap <= house.max().z()
+                && attempt.lotZ() + attempt.size().z() - 1 + gap >= house.min().z();
+    }
+
+    private static void grassland(ServerWorld world, BlockPos anchor) {
+        for (int dx = -REACH; dx <= REACH; dx++) {
+            for (int dz = -REACH; dz <= REACH; dz++) {
+                world.setBlockState(anchor.add(dx, -3, dz), Blocks.STONE.getDefaultState());
+                world.setBlockState(anchor.add(dx, -2, dz), Blocks.DIRT.getDefaultState());
+                world.setBlockState(anchor.add(dx, -1, dz), Blocks.GRASS_BLOCK.getDefaultState());
+
+                for (int dy = 0; dy <= AIR; dy++) {
+                    world.setBlockState(anchor.add(dx, dy, dz), Blocks.AIR.getDefaultState());
+                }
+            }
+        }
+    }
+}
