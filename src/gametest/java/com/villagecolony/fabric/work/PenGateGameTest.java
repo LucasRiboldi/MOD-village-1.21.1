@@ -50,6 +50,11 @@ public final class PenGateGameTest implements FabricGameTest {
         return herd;
     }
 
+    /** A porteira largada viraria curral de outro teste na arena reaproveitada. */
+    private static void removeGate(TestContext context) {
+        context.setBlockState(new BlockPos(3, 1, 2), Blocks.AIR.getDefaultState());
+    }
+
     private static boolean open(TestContext context, ShepherdPens.Pen pen) {
         return context.getWorld().getBlockState(pen.gate()).get(FenceGateBlock.OPEN);
     }
@@ -67,6 +72,7 @@ public final class PenGateGameTest implements FabricGameTest {
             ShepherdHerding.step(context.getWorld(), shepherd.getUuid(), herd);
             context.assertFalse(open(context, pen), "Regra 417: a porteira abriu enquanto o pastor pula a cerca");
         } finally {
+            removeGate(context);
             WorkTargets.clear(shepherd.getUuid());
             PenTether.release(cow);
             shepherd.discard();
@@ -91,6 +97,7 @@ public final class PenGateGameTest implements FabricGameTest {
             context.assertTrue(distance > PenGateGuard.CLEAR_RADIUS && pen.reach().contains(sheep.getBlockPos()),
                     "Regra 417: a ovelha de dentro ficou a " + distance + " blocos da porteira aberta");
         } finally {
+            removeGate(context);
             WorkTargets.clear(shepherd.getUuid());
             PenTether.release(cow);
             shepherd.discard();
@@ -125,12 +132,14 @@ public final class PenGateGameTest implements FabricGameTest {
                 seen[1] = true;
             } else if (seen[1] && isOpen) {
                 seen[2] = true;
+                removeGate(context);
                 WorkTargets.clear(shepherd.getUuid());
                 PenTether.release(cow);
                 shepherd.discard();
                 cow.discard();
                 context.complete();
             } else if (waited > PenGateGuard.ENTRY_WINDOW + 40) {
+                removeGate(context);
                 PenTether.release(cow);
                 shepherd.discard();
                 cow.discard();

@@ -63,6 +63,7 @@ public final class PenFenceGameTest implements FabricGameTest {
                                 + world.getBlockState(at).getBlock());
             }
         } finally {
+            clearRow(world, corner);
             owned.cleanUp();
         }
 
@@ -96,6 +97,7 @@ public final class PenFenceGameTest implements FabricGameTest {
                 }
             }
         } finally {
+            clearRow(world, corner);
             owned.cleanUp();
         }
 
@@ -110,11 +112,11 @@ public final class PenFenceGameTest implements FabricGameTest {
         Colony colony = Colony.create(UUID.randomUUID(), origin);
         VillageColonyMod.COLONIES.register(colony);
         ColonyFixture owned = ColonyFixture.create().owning(colony);
+        List<BlockPos> walls = new ArrayList<>();
 
         try {
             Blueprint plan = com.villagecolony.fabric.integration.BlueprintPlacement.blueprintOf(world, colony.id(),
                     PenPlans.MODEL, origin).orElseThrow();
-            List<BlockPos> walls = new ArrayList<>();
             for (BlueprintBlock piece : plan.blocks()) {
                 Block material = MinecraftTypeAdapter.toBlock(piece.block()).orElseThrow();
                 if (WayClearing.isPenWall(plan, material)) {
@@ -153,8 +155,13 @@ public final class PenFenceGameTest implements FabricGameTest {
                     "Regra 416: o conserto pôs cerca num curral que não casa com a planta");
             shepherd.discard();
         } finally {
+            // Sem limpar a ronda de todos: a do pastor descartado acaba sozinha no próximo passo. A cerca sai do mundo:
+            // a arena é reaproveitada, e uma porteira largada vira curral de outro teste.
+            for (BlockPos wall : walls) {
+                world.setBlockState(wall, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+                world.setBlockState(wall.down(), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+            }
             VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
-            ShepherdRound.clearAll();
             owned.cleanUp();
         }
 
@@ -185,6 +192,15 @@ public final class PenFenceGameTest implements FabricGameTest {
         }
 
         return project;
+    }
+
+    /** Tira do mundo a fileira de {@link #penRow}: a arena é reaproveitada pelos outros testes. */
+    private static void clearRow(net.minecraft.server.world.ServerWorld world, BlockPos corner) {
+        for (int x = 0; x < IN_THE_WAY.size(); x++) {
+            for (int dy = -1; dy <= 2; dy++) {
+                world.setBlockState(corner.east(x).up(dy), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+            }
+        }
     }
 
     private static List<BlueprintBlock> walls(ConstructionProject project) {
