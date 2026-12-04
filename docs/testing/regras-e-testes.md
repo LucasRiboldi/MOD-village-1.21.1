@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 313
+- **Cita a regra:** 315
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 3
 - **Fora de vigor:** 14
@@ -426,3 +426,5 @@ classe prova menos ainda.
 | 413 | A área da vila contém toda estrutura que nasceu nela (autor 03-12: "a área da vila deve i… | cita | VillageAreaGameTest, VillageGrowthTest, VillageMeasureGameTest |
 | 414 | A casa grande nasce perto das casas da vila (autor 03-12, jogo da 0.4.166: a casa nasceu… | cita | BigHouseLevelGameTest, FoundationLotSearchTest |
 | 415 | O mapa de zonas livres escolhe o lote (autor 04-12, jogo da 0.4.167: "se o quadrado possu… | cita | FreeGroundTest, FreeZoneMapGameTest |
+| 416 | A cerca do curral fica inteira (autor 04-12, jogo da 0.4.155: o curral grande fechou com… | cita | PenFenceGameTest |
+| 417 | A porteira fechada no pulo (autor 04-12, jogo da 0.4.160: 9 fugas pela porteira, que fica… | cita | PenGateGameTest, PenTetherGameTest |

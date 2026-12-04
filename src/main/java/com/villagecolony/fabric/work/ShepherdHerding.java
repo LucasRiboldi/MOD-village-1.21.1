@@ -404,8 +404,7 @@ final class ShepherdHerding {
             if (herd.phase == Phase.LEAD) {
                 if (HERDS.values().stream().anyMatch(other -> other != herd && other.fence.equals(herd.fence)
                         && atGate(other.phase))) return true;
-                FencedIn.holdForDelivery(world, herd.fence);
-                ShepherdLead.alignAtGate(animal, goal);
+                ShepherdLead.alignAtGate(animal, goal); // a porteira só abre com o pastor dentro (Regra 417)
                 if (!herd.pen.reach().contains(shepherd.getBlockPos()) && !ShepherdPens.isInside(herd.pen, animal)
                         && animal.squaredDistanceTo(net.minecraft.util.math.Vec3d.ofBottomCenter(goal)) > REACH * REACH) {
                     ShepherdLead.leadTo(world, shepherd, ShepherdLead.gateWaitingSpot(world, herd.pen, animal), 0);

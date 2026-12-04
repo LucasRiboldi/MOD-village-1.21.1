@@ -19,7 +19,8 @@ final class ShepherdDelivery {
     private final PenMoves.Motion motion = new PenMoves.Motion();
     private FencedIn.Exit crossing;
     private boolean airborne;
-    private boolean animalAligned;
+    /** Quando a porteira abriu para esta entrega; negativo com ela fechada (Regra 417). */
+    private long openedAt = -1;
     private BlockPos center;
     private long searchAt;
     private int attempt;
@@ -27,7 +28,7 @@ final class ShepherdDelivery {
     void reset() {
         crossing = null;
         airborne = false;
-        animalAligned = false;
+        openedAt = -1;
         attempt = 0;
         searchAt = 0;
         motion.reroute();
@@ -36,7 +37,7 @@ final class ShepherdDelivery {
     void advance(ServerWorld world, VillagerEntity shepherd, AnimalEntity animal, ShepherdHerding.Herd herd) {
         var pen = herd.pen;
         boolean readyToClose = herd.phase == ShepherdHerding.Phase.ENTER && ShepherdPens.isInside(pen, animal);
-        if (!readyToClose) FencedIn.holdForDelivery(world, pen.gate());
+        // A porteira fica fechada enquanto o pastor pula a cerca e anda até a casa de dentro (Regra 417).
         if (herd.phase == ShepherdHerding.Phase.JUMP_IN) {
             ShepherdLead.alignAtGate(animal, pen.outside());
             if (cross(world, shepherd, pen, true)) herd.phase = ShepherdHerding.Phase.ALIGN;
@@ -70,9 +71,37 @@ final class ShepherdDelivery {
             }
             return;
         }
-        animalAligned |= animal.squaredDistanceTo(Vec3d.ofBottomCenter(pen.outside())) <= 0.75 * 0.75
-                || animal.getBoundingBox().intersects(new net.minecraft.util.math.Box(pen.gate()));
-        ShepherdPens.walkThrough(world, pen, animal, animalAligned ? ShepherdPens.deeper(pen) : pen.outside());
+        if (!openGate(world, shepherd, animal, herd)) {
+            ShepherdLead.alignAtGate(animal, pen.outside());
+            return;
+        }
+        ShepherdPens.walkThrough(world, pen, animal, ShepherdPens.deeper(pen));
+    }
+
+    /**
+     * Regra 417: a porteira abre só com o pastor dentro e o animal na casa de fora, depois de afastar os de dentro;
+     * sem entrada em {@link PenGateGuard#ENTRY_WINDOW} tiques, fecha e tenta de novo.
+     *
+     * @return se ela está aberta para o animal passar
+     */
+    private boolean openGate(ServerWorld world, VillagerEntity shepherd, AnimalEntity animal, ShepherdHerding.Herd herd) {
+        var pen = herd.pen;
+        long now = world.getTime();
+        if (openedAt >= 0 && now - openedAt > PenGateGuard.ENTRY_WINDOW) {
+            FencedIn.closeForDelivery(world, pen.gate());
+            PenLog.herdEvent(world, shepherd.getUuid(), animal.getUuid(), pen.gate(), "GATE_RETRY", "no_entry_in_5s");
+            openedAt = -1;
+            return false;
+        }
+        if (openedAt < 0) {
+            boolean atFront = animal.squaredDistanceTo(Vec3d.ofBottomCenter(pen.outside())) <= 0.75 * 0.75
+                    || animal.getBoundingBox().intersects(new net.minecraft.util.math.Box(pen.gate()));
+            if (!atFront || !pen.reach().contains(shepherd.getBlockPos())) return false;
+            PenGateGuard.clear(world, pen, animal);
+            openedAt = now;
+        }
+        FencedIn.holdForDelivery(world, pen.gate());
+        return true;
     }
 
     private boolean walkInside(ServerWorld world, VillagerEntity shepherd, ShepherdPens.Pen pen, BlockPos target) {

@@ -70,8 +70,8 @@ public class PenTetherGameTest implements FabricGameTest {
         herd.phase = ShepherdHerding.Phase.LEAD;
         try {
             ShepherdHerding.step(context.getWorld(), shepherd.getUuid(), herd);
-            context.assertTrue(context.getWorld().getBlockState(pen.gate()).get(FenceGateBlock.OPEN),
-                    "N27: o pastor chama o animal com a porteira fechada");
+            context.assertFalse(context.getWorld().getBlockState(pen.gate()).get(FenceGateBlock.OPEN),
+                    "Regra 417: a porteira abriu antes de o pastor entrar no curral");
             context.assertTrue(WorkTargets.of(shepherd.getUuid()).filter(pen.outside()::equals).isPresent()
                             && WorkTargets.arrivalOf(shepherd.getUuid()) == 0,
                     "N26: o pastor espera na entrada mas ainda caminha para o destino antigo");
