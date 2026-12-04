@@ -204,6 +204,16 @@ public final class BuildSiteScanner {
         // busca anda pelas ruas em vez de varrer o raio em anéis.
         RoadNetwork.indexIfMissing(world, colonyId);
 
+        // Primeiro o mapa de zonas livres (Regra 415, ADR-071): só retângulos sem grafo nem estrutura, de frente para
+        // uma rua. Sem mapa pronto ou sem lote nele, segue a busca pela beira das ruas.
+        Optional<Site> free = FreeZoneSearch.find(world, colonyId, from, footprints);
+
+        if (free.isPresent()) {
+            SweepState.EXHAUSTED.remove(colonyId);
+            RoadExtension.lotFound(colonyId);
+            return free;
+        }
+
         ColonyRoads roads = SweepState.ROADS.get(colonyId);
 
         if (roads != null && SweepState.drifted(roads.from(), center)) {
@@ -244,6 +254,7 @@ public final class BuildSiteScanner {
 
         if (roads != null) {
             SweepLog.indexed(colonyId);
+            LotJournal.searching(colonyId, LotJournal.Search.VILLAGE_ROADS, from.getX(), from.getZ());
 
             RoadScan indexed = RoadIndex.findAmongRoads(
                     world, colonyId, from, RoadNetwork.of(colonyId).orElse(roads), radius, footprints);
@@ -313,6 +324,8 @@ public final class BuildSiteScanner {
             // falava de uma volta que não é esta.
             SweepState.BUILDING.put(colonyId, new LinkedHashSet<>());
         }
+
+        LotJournal.searching(colonyId, LotJournal.Search.VILLAGE_RINGS, from.getX(), from.getZ());
 
         for (int ring = startRing; ring <= radius; ring++) {
 
@@ -436,6 +449,7 @@ public final class BuildSiteScanner {
         SweepState.EXHAUSTED.clear();
         SweepState.REPORTS.clear();
         SweepState.LOT_SCORE.clear();
+        FreeZoneMap.clearAll();
     }
 
     /** Esquece o estado transitório de uma colônia, para testes isolados. */
@@ -446,6 +460,7 @@ public final class BuildSiteScanner {
         SweepState.BUILDING.remove(colonyId);
         SweepState.EXHAUSTED.remove(colonyId);
         SweepState.REPORTS.remove(colonyId);
+        FreeZoneMap.forget(colonyId);
     }
 
 }

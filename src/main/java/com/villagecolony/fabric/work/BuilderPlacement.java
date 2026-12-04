@@ -25,7 +25,6 @@ import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ChestWithdrawer;
 import com.villagecolony.fabric.integration.ColonySupply;
 import com.villagecolony.fabric.integration.BiomeConstructionSupply;
-import com.villagecolony.fabric.integration.BlockProtection;
 import net.minecraft.block.Block;
 import net.minecraft.block.enums.BedPart;
 import net.minecraft.block.enums.DoubleBlockHalf;
@@ -36,7 +35,6 @@ import net.minecraft.block.CropBlock;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
-import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.Hand;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -142,10 +140,21 @@ public final class BuilderPlacement {
         if (!world.getBlockState(target).isReplaceable()
                 && !BuriedPieces.mayReplaceGround(world, project.blueprint(), block, target)
                 && !BlockShaping.tillsTheGround(world, state, target)
-                && !isNaturalLeafInTheWay(world, target)) {
-            // Já tem coisa ali, e não é grama alta: pode ser peça de
+                && !WayClearing.mayTakeTheSpot(world, project.blueprint(), material.get(), target)) {
+            // Já tem coisa ali, e não é planta natural (Regra 416): pode ser peça de
             // vila, pode ser construção do jogador. A Regra 3 manda não
             // mexer, e a obra segue sem este bloco.
+            if (WayClearing.isPenWall(project.blueprint(), material.get())) {
+                // Cerca de curral nunca é riscada sem estar de pé (Regra 416): espera o estorvo mudar; o fim da obra
+                // (Regra 148) e a ronda do pastor cuidam do resto.
+                project.defer(block, ConstructionOutcome.skipped(project.worldPositionOf(block), SkipReason.UNSUPPORTED),
+                        supportFingerprint(world, target));
+                VillageColonyMod.LOGGER.info("VC_PEN_FENCE_GAP version=1 project={} at={} blocked={} rule=416",
+                        project.id(), target.toShortString(), world.getBlockState(target).getBlock());
+
+                return true;
+            }
+
             VillageColonyMod.LOGGER.info(
                     "Project {} skips {} — {} is in the way",
                     project.id(),
@@ -361,21 +370,6 @@ public final class BuilderPlacement {
                         target.toShortString());
             }
         }
-    }
-
-    /**
-     * Folha natural no lugar da peça dá lugar a ela — bancada da taiga, 2026-10-20: a copa de
-     * pinheiro de fora do lote entrou na casa, 29 peças de parede foram puladas por "spruce_leaves
-     * is in the way" e a tocha da parede que faltou ficou sem apoio, segurando a obra aberta.
-     * Ninguém pôs a folha que não é persistente ({@link BlockProtection#isPlayerPlaced}); peça da
-     * vila e obra da colônia continuam guardadas pela Regra 3 ({@link BlockProtection#mayBuildOver}).
-     */
-    private static boolean isNaturalLeafInTheWay(ServerWorld world, BlockPos target) {
-        BlockState there = world.getBlockState(target);
-
-        return there.isIn(BlockTags.LEAVES)
-                && !BlockProtection.isPlayerPlaced(there)
-                && BlockProtection.mayBuildOver(world, target, there);
     }
 
     /**

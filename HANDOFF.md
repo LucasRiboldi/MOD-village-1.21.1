@@ -2,6 +2,19 @@
 
 Ponto de retomada para Codex ou Claude Code. Confira a branch, o estado do Git e os PRs abertos antes de trabalhar. O handoff da Fase 3 do MAE está no histórico do Git.
 
+## Entrega — 0.4.170 publicada (2026-12-04)
+
+- **Main:** o PR da `fix/pastor-e-curral` leva as candidatas 0.4.165 a 0.4.170 (branches empilhadas `feat/lotes-e-lenhador` → `feat/mapa-zonas-livres` → `fix/pastor-e-curral`, Regras 407–418, ADR-067 a ADR-071). A `main` (`118b8f8b`) já é ancestral; não há merge a fazer na branch. Merge só com CI verde (memória do autor: pode fazer sem perguntar quando for o próximo passo).
+- **Release:** `v0.4.170-alpha` (pré-release) com o JAR `4E68F245A92F95FC876A8C0D5D6D315B87CAA8557D663706CA3D44D9A2ABBE98`, o mesmo de `downloads/` e do TLauncher.
+- **Sentinela** `20261204T065327Z`: PASS (unit, property, gametest 1.345/1.345, gametest-audit, mutation 85%).
+- **0.4.170 (grupo C, escolhas N1-B1, 4B raio 8, 8C, 9C):**
+  - Regra 416 — `WayClearing` (planta natural sai do lugar da peça; sob cerca de curral, chão natural também), `BuilderPlacement` adia cerca de curral bloqueada (`VC_PEN_FENCE_GAP`), `BuildClosing` faz surgir a cerca sobre planta e chão, `PenRepair` na ronda (`ShepherdRound.start`) repõe cerca e porteira pela planta relida quando ¾ da cerca está de pé (`VC_PEN_REPAIR`). Teste `PenFenceGameTest`.
+  - Regra 417 — `PenGateGuard` + `ShepherdDelivery.openGate`: porteira fechada no pulo, abre com o pastor dentro e o animal na frente, afasta os de dentro a até 8 blocos (`VC_PEN_GATE_CLEAR`), fecha após 100 tiques sem entrada (`GATE_RETRY`). Teste `PenGateGameTest`; a asserção N27 do `PenTetherGameTest` foi invertida pela escolha 4B.
+  - Regra 418 — `HerdHop` no passo LEAD: salto a cada 10 puxadas no mesmo bloco, animal ao lado do pastor após 3 saltos sem avançar (`VC_HERD_HOP`). Teste `HerdHopGameTest`.
+- **Limites de tamanho:** `ShepherdHerding` está com 499 linhas e `ShepherdPens` com 500 (teto do `FileSizeRuleTest`); código novo do pastor vai em classe própria.
+- **Não jogadas:** 0.4.165 a 0.4.170. Conferir num **mundo novo**: `VC_FREE_MAP` e buscas `FREE_MAP` no `lot_report.py`, `VC_AREA ... outside=0`, `VC_BIGHOUSE_LOT`, casa do lenhador na borda (`VC_EDGE_LOT`), arco da mina e casa do mineiro colados, e as linhas do pastor acima; nenhum `EXIT` durante a entrega.
+- **Próximo (TODO):** nota 9 (escada de gelo, adiada pelo autor até ver o salto no jogo); notas 1–7 dos jogos 0.4.166/0.4.167 (casa do mineiro e arco da mina); N2 (camas); P1–P7; ciclo dos trabalhadores em 83 ms; lenhador 50% encalhado; pesquisa de montanha em pirâmide. Começar pelo `vc-log-driven-fix` quando o autor jogar.
+
 ## Entrega — 0.4.162 publicada (2026-12-03)
 
 - **Main:** as candidatas 0.4.156 a 0.4.162 (branches empilhadas de `fix/centro-no-sino` a `fix/pastor-lenhador-mineiro`, Regras 393–405) entram pelo PR da `fix/pastor-lenhador-mineiro`; release `v0.4.162-alpha` com o JAR `50D9FB638A57BEC909584D7804B731F6E30A3C98BC4EB992D1B9475DFE555506`.

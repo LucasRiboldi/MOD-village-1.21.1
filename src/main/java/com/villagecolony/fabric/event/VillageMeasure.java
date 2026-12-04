@@ -15,9 +15,11 @@ import java.util.Optional;
  * A primeira medida da vila — ADR-003 Emenda 6, decisão do autor de 2026-09-30.
  *
  * <p>A caixa nasce com a medida da vila gerada pelo jogo que alcança o
- * centro; sem vila gerada, com {@link VillageBounds#TYPICAL_SIDE} de lado em
- * volta do centro. Soma as construções que a colônia já tem, cada uma com a
- * folga de crescimento. Depois disso só cresce — ver {@code VillageGrowth}.
+ * sino (o centro, Regra 393) e o meio das construções; sem vila gerada, com
+ * {@link VillageBounds#TYPICAL_SIDE} de lado em volta do sino. Soma as
+ * construções que a colônia já tem, cada uma com a folga de crescimento, e o
+ * próprio sino: a área contém toda estrutura que nasceu na vila (Regra 413).
+ * Depois disso só cresce — ver {@code VillageGrowth}.
  *
  * <p>É também a migração: a colônia de save antigo volta sem caixa e é medida
  * na primeira vez que o chunk do centro estiver carregado.
@@ -38,21 +40,28 @@ final class VillageMeasure {
             return;
         }
 
-        // A vila gerada é procurada no meio das construções: o centro pode ter andado (a caixa
-        // de faixas anexadas o levou a 68 blocos das camas, 0.3.42).
-        ColonyPos center = middleOfTheBuildings(colony).orElse(colony.center());
+        // Sem sino, a vila gerada é procurada no meio das construções: o centro sem sino pode ter
+        // andado. Com o sino, a medida parte dele, que não anda (Regra 393), e soma o meio das
+        // construções: a casa grande pode nascer longe do sino (Regra 413).
+        ColonyPos middle = middleOfTheBuildings(colony).orElse(colony.center());
+        ColonyPos start = colony.isBellCenter() ? colony.center() : middle;
 
-        if (!world.isChunkLoaded(center.x() >> 4, center.z() >> 4)) {
+        if (!world.isChunkLoaded(start.x() >> 4, start.z() >> 4)) {
             return;
         }
 
-        Optional<VillageBounds> generated = GeneratedVillages.boundsAt(world, center.x(), center.z());
+        Optional<VillageBounds> generated = joined(GeneratedVillages.boundsAt(world, start.x(), start.z()),
+                GeneratedVillages.boundsAt(world, middle.x(), middle.z()));
 
-        VillageBounds measured = generated.orElseGet(() -> typical(center, beds));
+        VillageBounds measured = generated.orElseGet(() -> typical(start, beds));
 
         for (Building building : VillageColonyMod.BUILDINGS.ofColony(colony.id())) {
             measured = measured.union(VillageBounds.aroundPiece(building.min(), building.max(),
                     com.villagecolony.core.coordination.VillageExpansion.claimOf(building.blueprint())));
+        }
+
+        if (colony.isBellCenter()) {
+            measured = measured.union(VillageBounds.block(colony.center()));
         }
 
         colony.measure(measured);
@@ -65,6 +74,15 @@ final class VillageMeasure {
                 colony.center());
         // A foto do terreno do começo, antes de a colônia mexer no chão (ADR-064).
         com.villagecolony.fabric.work.TerrainSnapshot.start(world, colony);
+    }
+
+    /** A união das duas caixas presentes, ou vazio quando nenhuma está. */
+    private static Optional<VillageBounds> joined(Optional<VillageBounds> first, Optional<VillageBounds> second) {
+        if (first.isEmpty()) {
+            return second;
+        }
+
+        return Optional.of(second.map(first.get()::union).orElse(first.get()));
     }
 
     /** O meio das construções terminadas desta colônia, se há alguma. */

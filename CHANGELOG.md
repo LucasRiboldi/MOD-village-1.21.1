@@ -18,6 +18,59 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.170] — candidata, 2026-12-04
+
+### Corrigido
+- A cerca do curral fica inteira: flor, folha natural e cogumelo pequeno no lugar de uma peça dão lugar a ela, e sob a cerca e a porteira do curral o chão natural também sai. Cerca de curral nunca é dada como posta sem estar de pé. No jogo da 0.4.155 o curral grande fechou com 283 de 297 peças e ficou aberto ao lado da porteira (Regra 416).
+- A porteira fica fechada enquanto o pastor pula a cerca; só abre com ele dentro e o animal na frente, depois de mandar para o fundo os animais de dentro a até 8 blocos dela, e fecha de novo após 5 segundos sem entrada. No jogo da 0.4.160 houve 9 fugas pela porteira aberta durante o pulo (Regra 417).
+- O animal que não sai do bloco na corda salta uns 3 blocos para cima, numa diagonal sorteada, a cada 10 puxadas; depois de 3 saltos sem avançar, vai para o lado do pastor. No jogo da 0.4.166 uma ovelha ficou 17 minutos presa na corda (Regra 418).
+
+### Adicionado
+- A ronda do pastor repõe a cerca e a porteira que faltam nos currais prontos da colônia; sem peça nos baús, ela surge com registro de falta `PEN_REPAIR` (Regra 416).
+- Linhas `VC_PEN_FENCE_GAP`, `VC_PEN_REPAIR`, `VC_PEN_GATE_CLEAR`, `VC_HERD_HOP` e o evento `GATE_RETRY` no diário do rebanho (Regras 416 a 418).
+
+## [0.4.169] — candidata, 2026-12-04
+
+### Mudado
+- A busca de lote começa pelo mapa de zonas livres: uma leitura em paralelo marca na caixa da vila as linhas do grafo, as construções com a folga de 3 blocos, as peças da vila gerada, a água e o chão que não serve, e a busca testa só retângulos inteiros livres, de frente para uma rua a até 3 blocos. Sem mapa pronto ou sem lote nele, segue a busca pela beira das ruas. No jogo da 0.4.167 a busca antiga testou 40.492 lotes e aceitou 2 (Regra 415, ADR-071).
+
+### Adicionado
+- `VC_FREE_MAP` ao selar o mapa (livres e por que o resto não) e a cada lote achado por ele; diário dos lotes `FREE_MAP`; grade ciano das zonas livres em `/vc lotes ligar` (Regra 415).
+
+## [0.4.168] — candidata, 2026-12-03
+
+### Mudado
+- A casa grande nasce perto das casas da vila: depois da faixa de altura, a busca prefere a faixa de distância mais perto, de 16 em 16 anéis, e só dentro dela o lote plano e sem mato. No jogo da 0.4.166 ela nasceu a ~105 blocos das casas (Regra 414, ADR-070).
+
+### Adicionado
+- A busca da casa grande grava no diário dos lotes (`BIG_HOUSE`: as 500 recusas mais perto, o aceito e o separado por água) e escreve `VC_BIGHOUSE_LOT` com a distância escolhida (Regra 414).
+
+## [0.4.167] — candidata, 2026-12-03
+
+### Corrigido
+- A primeira medida da vila parte do sino: soma a vila gerada que alcança o sino, o meio das construções, as construções com a folga de cada uma e o próprio sino. No jogo da 0.4.166 a caixa foi medida em volta da casa grande, a 140 blocos, e o sino e a vila do jogo ficaram fora (Regra 413, ADR-069).
+
+### Adicionado
+- O arco da mina e o pátio dele fazem a área da vila crescer, sem folga (Regra 413).
+- `VC_AREA` no fim de cada fundação: confere se o sino, as construções, o arco e o pátio da mina e a vila gerada cabem na área, e lista o que ficou fora (Regra 413).
+
+## [0.4.166] — candidata, 2026-12-03
+
+### Mudado
+- O arco da mina e a casa do mineiro nascem juntos, de um molde só (`mine_camp`, montado por `scripts/compose_mine_camp.py`): a casa colada no arco, do lado oposto ao baú, com o piso no nível do chão do arco e a porta na fileira dele. A boca da fundação só nasce onde a casa cabe ao lado; sem lugar, a casa segue como obra (Regra 412, ADR-068). No jogo da 0.4.165 a casa ficou 3 e 7 blocos abaixo da boca, a 10–12 blocos dela.
+- A casa do lenhador nasce na borda da vila: o lote é procurado da beira da caixa até 10 blocos para fora, a começar pelo meio do lado mais longe da mina, e só sem lugar ali para dentro, até a metade do caminho para o centro; nunca no centro nem a menos de 4 blocos de casa, rua ou poço da vila (`EdgeLotSearch`, `VC_EDGE_LOT`, Regra 411, ADR-068). Antes a busca partia de um ponto 8 blocos para dentro da borda e descartava todo lote que saísse da caixa: no jogo da 0.4.165 a casa não nasceu em nenhuma das duas vilas.
+
+## [0.4.165] — candidata, 2026-12-03
+
+### Adicionado
+- O diário dos lotes: cada lote que a vila testa vai para `logs/villagecolony-lots-<sessão>.jsonl` com a busca e de onde ela partiu, o canto, o tamanho, o desfecho, a coluna que decidiu, o bloco dela e o detalhe. `scripts/lot_report.py`, também no `game_report.py`, lista os problemas a partir das recusas perto do centro (Regra 407).
+- `/vc lotes ligar` e `/vc lotes desligar`: partículas, só para quem liga, mostram o último lote testado, a partida da busca, cada recusa recente na coluna culpada com a cor do motivo e os lotes aceitos em verde (Regra 408).
+- A casa do lenhador nasce com a vila: na fundação, pronta, com cama e baú, dentro da caixa no lado mais longe da mina, com 12 árvores em volta sem copa tocando copa nem a casa; o lenhador dorme nela (Regra 409).
+- O lenhador corta primeiro as árvores do bosque da casa dele (Regra 410).
+
+### Removido
+- A casa do lenhador pedida por árvore longe da cama (Regra 387): abria a casa a 82 blocos do centro, junto de uma árvore solta. Substituída pela 409.
+
 ## [0.4.164] — candidata, 2026-12-03
 
 ### Adicionado

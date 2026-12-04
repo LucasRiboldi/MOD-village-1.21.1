@@ -82,6 +82,7 @@ public final class RoadsideSites {
             List<BuildSiteScanner.Footprint> footprints, List<ColonyPos> road) {
 
         BlockPos from = MinecraftTypeAdapter.toBlockPos(center);
+        LotJournal.searching(colonyId, LotJournal.Search.ROAD_GROWTH, from.getX(), from.getZ());
 
         for (ColonyPos column : road) {
             Optional<Site> site = siteBesideRoadAt(

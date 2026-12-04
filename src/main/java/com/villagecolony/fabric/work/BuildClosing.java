@@ -74,8 +74,15 @@ final class BuildClosing {
 
                 BlockState now = world.getBlockState(target);
 
-                // Bloco que já está ali, ou que não é substituível (peça de vila, coisa do jogador), fica.
-                if (!now.isOf(material.get()) && now.isReplaceable()) {
+                // Bloco que já está ali, ou que não é substituível (peça de vila, coisa do jogador), fica. Planta
+                // natural e, sob a cerca do curral, chão natural saem (Regra 416).
+                boolean free = now.isReplaceable()
+                        || WayClearing.mayTakeTheSpot(world, project.blueprint(), material.get(), target);
+                if (!free && !now.isOf(material.get()) && WayClearing.isPenWall(project.blueprint(), material.get())) {
+                    VillageColonyMod.LOGGER.warn("VC_PEN_FENCE_GAP version=1 project={} at={} blocked={} rule=416",
+                            project.id(), target.toShortString(), now.getBlock());
+                }
+                if (!now.isOf(material.get()) && free) {
                     BlockState state = BuilderPlacement.shaped(world, project, block, material.get(), target);
                     world.setBlockState(target, state, Block.NOTIFY_ALL);
                     com.villagecolony.fabric.integration.PlacedLogs.note(target, state, "build_closing:" + project.blueprint().id());

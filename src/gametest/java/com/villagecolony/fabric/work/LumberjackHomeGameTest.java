@@ -3,84 +3,279 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
-import com.villagecolony.core.task.model.Task;
-import com.villagecolony.core.task.model.TaskPriority;
-import com.villagecolony.core.task.model.TaskType;
+import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.type.ColonyPos;
-import com.villagecolony.core.type.ResourceType;
+import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
-import com.villagecolony.fabric.integration.TreeHarvester;
+import com.villagecolony.fabric.integration.TreeSpecies;
+import com.villagecolony.fabric.integration.VillageForest;
+import com.villagecolony.fabric.integration.VillageTrees;
 import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.entity.ai.brain.MemoryModuleType;
-import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.block.BedBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.ChestBlock;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.GlobalPos;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
- * Regra 387 (autor 26-11, J4 🅱️ do jogo da 0.4.145 e K7 🅱️ do jogo da 0.4.148: "o lenhador pede uma casa na borda da
- * vila quando a árvore fica a mais de 30 blocos"): a árvore em curso do lenhador, a mais de 30 blocos da cama, marca o
- * ponto da borda onde a casa dele é procurada; a árvore perto apaga a marca.
+ * Regras 409 e 410 (ADR-067, autor 03-12: "a casa do lenhador deve nascer junto com a vila e as árvores em volta dela
+ * também, e o lenhador nasce ali com a cama dele e baú"; "as 12 árvores podem ser dentro e fora, várias ao redor, longe
+ * só o suficiente para suas copas não se tocarem e longe da casa para não se tocarem, o mínimo"). Longe das arenas,
+ * numa plataforma no alto, para a casa e o bosque caberem.
  */
 public class LumberjackHomeGameTest implements FabricGameTest {
 
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 20)
-    public void aFarTreeMarksTheEdgeForTheLumberjacksHouse(TestContext context) {
+    /** A altura do chão da plataforma. */
+    private static final int FLOOR = 200;
+
+    /** Metade do lado da plataforma. */
+    private static final int HALF = 40;
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
+    public void theGroveCanopiesTouchNeitherEachOtherNorTheHouse(TestContext context) {
         ServerWorld world = context.getWorld();
-        ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(1, 2, 1));
+        BlockPos middle = new BlockPos(2_000_000, FLOOR, 2_000_000);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle.up());
         Colony colony = fixture.colony();
-        BlockPos bed = context.getAbsolutePos(new BlockPos(4, 2, 4));
-        Task task = VillageColonyMod.TASKS.create(colony.id(), TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION,
-                ResourceType.OAK_LOG, 1);
-        Worker lumberjack = fixture.emptyHandedWorker(context, ProfessionType.LUMBERJACK, new BlockPos(4, 2, 4));
+        Building house = new Building(UUID.randomUUID(), colony.id(),
+                new ResourceId("villagecolony", "colony/plains/majest_lumberjack"),
+                new ColonyPos(middle.getX() - 3, FLOOR + 1, middle.getZ() - 3),
+                new ColonyPos(middle.getX() + 3, FLOOR + 6, middle.getZ() + 3), true);
 
         try {
-            colony.restoreBounds(new VillageBounds(bed.getX() - 10, bed.getY() - 5, bed.getZ() - 10, bed.getX() + 20,
-                    bed.getY() + 10, bed.getZ() + 20));
+            platform(world, middle);
+            int canopy = LumberjackGrove.canopyOf(TreeSpecies.BIRCH);
+            List<BlockPos> trees = VillageForest.plantGrove(world, colony, List.of(TreeSpecies.BIRCH),
+                    LumberjackGrove.places(house, canopy, 3), LumberjackGrove.TREES,
+                    LumberjackGrove.spacingFor(canopy), canopy);
 
-            VillagerEntity villager = (VillagerEntity) world.getEntity(lumberjack.villagerId());
+            context.assertTrue(trees.size() == LumberjackGrove.TREES,
+                    "Regra 409: o bosque teve " + trees.size() + " árvores, e não " + LumberjackGrove.TREES);
 
-            if (villager == null) {
-                throw new AssertionError("o lenhador do teste não existe");
+            Map<BlockPos, BlockPos> owner = new HashMap<>();
+            for (BlockPos leaf : BlockPos.iterate(middle.add(-HALF, 1, -HALF), middle.add(HALF, 16, HALF))) {
+                if (world.getBlockState(leaf).isIn(BlockTags.LEAVES)) {
+                    owner.put(leaf.toImmutable(), nearest(trees, leaf));
+                }
             }
 
-            villager.setAiDisabled(true);
-            villager.getBrain().remember(MemoryModuleType.HOME, GlobalPos.create(world.getRegistryKey(), bed));
+            for (Map.Entry<BlockPos, BlockPos> leaf : owner.entrySet()) {
+                BlockPos at = leaf.getKey();
+                context.assertTrue(!touchesHouse(house, at), "Regra 409: a folha em " + at + " encosta na casa");
 
-            BlockPos far = bed.add(50, 0, 5);
-            LumberjackWork.Job job = new LumberjackWork.Job(task, bed);
-
-            job.plan = new TreeHarvester.Plan(null, far, List.of(far), 1, 0);
-            LumberjackWork.JOBS.put(lumberjack.villagerId(), job);
-            LumberjackHomePlans.watch(world, colony);
-
-            Optional<ColonyPos> edge = LumberjackHomePlans.edgeOf(colony);
-
-            context.assertTrue(edge.filter(at -> at.x() == bed.getX() + 20 && at.z() == far.getZ()).isPresent(),
-                    "Regra 387: a árvore a 50 blocos da cama não marcou a borda leste: " + edge);
-            context.assertTrue(LumberjackHomePlans.isOwed(edge, VillageColonyMod.BUILDINGS.ofColony(colony.id())),
-                    "Regra 387: a borda sem casa não pediu a casa do lenhador");
-
-            BlockPos near = bed.add(10, 0, 0);
-
-            job.plan = new TreeHarvester.Plan(null, near, List.of(near), 1, 0);
-            LumberjackHomePlans.watch(world, colony);
-
-            context.assertTrue(LumberjackHomePlans.edgeOf(colony).isEmpty(),
-                    "Regra 387: a árvore a 10 blocos da cama ainda pede a casa na borda");
+                for (BlockPos side : List.of(at.east(), at.west(), at.north(), at.south(), at.up(), at.down())) {
+                    BlockPos other = owner.get(side);
+                    context.assertTrue(other == null || other.equals(leaf.getValue()),
+                            "Regra 409: as copas de " + leaf.getValue() + " e " + other + " se tocam em " + at);
+                }
+            }
         } finally {
-            LumberjackWork.JOBS.remove(lumberjack.villagerId());
-            VillageColonyMod.TASKS.remove(task.id());
+            clear(world, middle);
             fixture.cleanUp();
         }
 
         context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
+    public void theLumberjackHomeGoesOnTheEdgeBandWhenTheInsideHasNoLot(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos middle = new BlockPos(2_000_200, FLOOR, 2_000_000);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle);
+        Colony colony = fixture.colony();
+        VillageBounds box = boxAround(middle);
+
+        try {
+            platform(world, middle);
+            pave(world, middle, true);
+            colony.restoreBounds(box);
+
+            context.assertTrue(LumberjackHomeFoundation.ensure(world, colony),
+                    "Regra 411: com a vila toda calçada, a fundação não pôs a casa do lenhador na faixa da borda");
+            Building house = LumberjackGrove.homeOf(colony.id()).orElseThrow();
+            context.assertTrue(withinBand(box, house), "Regra 411: a casa do lenhador passou de "
+                    + EDGE_OUTSIDE + " blocos fora da borda: " + house.min() + " a " + house.max());
+            context.assertTrue(house.min().x() < box.minX() || house.max().x() > box.maxX()
+                            || house.min().z() < box.minZ() || house.max().z() > box.maxZ(),
+                    "Regra 411: a casa do lenhador não saiu da borda: " + house.min() + " a " + house.max());
+
+            boolean bed = false;
+            boolean chest = false;
+            for (BlockPos at : BlockPos.iterate(house.min().x(), house.min().y(), house.min().z(),
+                    house.max().x(), house.max().y(), house.max().z())) {
+                Block block = world.getBlockState(at).getBlock();
+                bed |= block instanceof BedBlock;
+                chest |= block instanceof ChestBlock;
+            }
+            context.assertTrue(bed && chest, "Regra 409: a casa sem cama (" + bed + ") ou sem baú (" + chest + ")");
+            context.assertTrue(!LumberjackHomeFoundation.ensure(world, colony),
+                    "Regra 409: a fundação pôs uma segunda casa do lenhador");
+        } finally {
+            VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
+            clear(world, middle);
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
+    public void withoutTheEdgeBandTheLumberjackHomeGoesInwardButNeverToTheCenter(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos middle = new BlockPos(2_000_600, FLOOR, 2_000_000);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle);
+        Colony colony = fixture.colony();
+        VillageBounds box = boxAround(middle);
+
+        try {
+            platform(world, middle);
+            pave(world, middle, false);
+            colony.restoreBounds(box);
+
+            context.assertTrue(LumberjackHomeFoundation.ensure(world, colony),
+                    "Regra 411: sem lugar na faixa da borda, a fundação não pôs a casa do lenhador para dentro");
+            Building house = LumberjackGrove.homeOf(colony.id()).orElseThrow();
+            int halfX = box.sizeX() / 4;
+            int halfZ = box.sizeZ() / 4;
+            boolean center = house.min().x() <= box.centerX() + halfX && house.max().x() >= box.centerX() - halfX
+                    && house.min().z() <= box.centerZ() + halfZ && house.max().z() >= box.centerZ() - halfZ;
+            context.assertTrue(!center, "Regra 411: a casa do lenhador entrou no centro: " + house.min() + " a "
+                    + house.max());
+        } finally {
+            VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
+            clear(world, middle);
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
+
+    /** Até quantos blocos para fora da borda a casa pode ir (Regra 411). */
+    private static final int EDGE_OUTSIDE = 10;
+
+    /** Metade do lado da caixa da vila de teste. */
+    private static final int BOX_HALF = 20;
+
+    private static VillageBounds boxAround(BlockPos middle) {
+        return new VillageBounds(middle.getX() - BOX_HALF, FLOOR - 5, middle.getZ() - BOX_HALF,
+                middle.getX() + BOX_HALF, FLOOR + 20, middle.getZ() + BOX_HALF);
+    }
+
+    private static boolean withinBand(VillageBounds box, Building house) {
+        return house.min().x() >= box.minX() - EDGE_OUTSIDE && house.min().z() >= box.minZ() - EDGE_OUTSIDE
+                && house.max().x() <= box.maxX() + EDGE_OUTSIDE && house.max().z() <= box.maxZ() + EDGE_OUTSIDE;
+    }
+
+    /** Calça com tábuas (chão que não é natural) o lado de dentro da caixa, ou o de fora. */
+    private static void pave(ServerWorld world, BlockPos middle, boolean inside) {
+        BlockState planks = Blocks.OAK_PLANKS.getDefaultState();
+        for (int x = -HALF; x <= HALF; x++) {
+            for (int z = -HALF; z <= HALF; z++) {
+                boolean in = Math.abs(x) <= BOX_HALF && Math.abs(z) <= BOX_HALF;
+                if (in == inside) {
+                    world.setBlockState(middle.add(x, 0, z), planks, Block.NOTIFY_LISTENERS);
+                }
+            }
+        }
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
+    public void theLumberjackCutsHisGroveFirstAndSleepsBesideIt(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos middle = new BlockPos(2_000_400, FLOOR, 2_000_000);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle.up());
+        Colony colony = fixture.colony();
+        BlockPos grove = middle.add(LumberjackGrove.REACH - 4, 1, 0);
+        BlockPos nearHim = middle.add(-LumberjackGrove.REACH - 10, 1, 0);
+        BlockPos here = middle.add(-LumberjackGrove.REACH - 8, 1, 0);
+        Worker lumberjack = fixture.emptyHandedWorker(context, ProfessionType.LUMBERJACK, new BlockPos(1, 2, 1));
+
+        try {
+            platform(world, middle);
+            for (BlockPos log : List.of(grove, nearHim)) {
+                for (int dy = 0; dy < 4; dy++) {
+                    world.setBlockState(log.up(dy), Blocks.OAK_LOG.getDefaultState());
+                }
+                VillageTrees.rememberTree(colony.id(), log);
+            }
+
+            context.assertTrue(LumberjackGrove.treeFor(world, colony.id(), here, log -> true).isEmpty(),
+                    "sem casa do lenhador, o bosque dele já mandou");
+
+            VillageColonyMod.BUILDINGS.register(new Building(UUID.randomUUID(), colony.id(),
+                    new ResourceId("villagecolony", "colony/plains/majest_lumberjack"),
+                    new ColonyPos(middle.getX() - 3, FLOOR + 1, middle.getZ() - 3),
+                    new ColonyPos(middle.getX() + 3, FLOOR + 6, middle.getZ() + 3), true));
+
+            Optional<BlockPos> tree = LumberjackGrove.treeFor(world, colony.id(), here, log -> true);
+            context.assertTrue(tree.filter(grove::equals).isPresent(),
+                    "Regra 410: o lenhador não foi ao bosque da casa, e sim a " + tree);
+            context.assertTrue(BedChoice.workFor(lumberjack, colony)
+                            .filter(work -> work.x() == middle.getX() && work.z() == middle.getZ()).isPresent(),
+                    "Regra 409: a casa do lenhador não conta como o trabalho dele na troca de cama");
+        } finally {
+            VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
+            clear(world, middle);
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
+
+    private static BlockPos nearest(List<BlockPos> trunks, BlockPos at) {
+        BlockPos best = trunks.getFirst();
+        for (BlockPos trunk : trunks) {
+            if (flat(trunk, at) < flat(best, at)) {
+                best = trunk;
+            }
+        }
+        return best;
+    }
+
+    private static long flat(BlockPos a, BlockPos b) {
+        long dx = (long) a.getX() - b.getX();
+        long dz = (long) a.getZ() - b.getZ();
+        return dx * dx + dz * dz;
+    }
+
+    /** A folha a até um bloco da caixa da casa, de qualquer lado. */
+    private static boolean touchesHouse(Building house, BlockPos at) {
+        return at.getX() >= house.min().x() - 1 && at.getX() <= house.max().x() + 1
+                && at.getZ() >= house.min().z() - 1 && at.getZ() <= house.max().z() + 1
+                && at.getY() <= house.max().y() + 1;
+    }
+
+    /** Uma plataforma de grama sobre terra, com ar em cima. */
+    private static void platform(ServerWorld world, BlockPos middle) {
+        BlockState grass = Blocks.GRASS_BLOCK.getDefaultState();
+        BlockState dirt = Blocks.DIRT.getDefaultState();
+        for (int x = -HALF; x <= HALF; x++) {
+            for (int z = -HALF; z <= HALF; z++) {
+                world.setBlockState(middle.add(x, -1, z), dirt, Block.NOTIFY_LISTENERS);
+                world.setBlockState(middle.add(x, 0, z), grass, Block.NOTIFY_LISTENERS);
+            }
+        }
+    }
+
+    private static void clear(ServerWorld world, BlockPos middle) {
+        BlockState air = Blocks.AIR.getDefaultState();
+        for (BlockPos at : BlockPos.iterate(middle.add(-HALF, -1, -HALF), middle.add(HALF, 24, HALF))) {
+            if (!world.getBlockState(at).isAir()) {
+                world.setBlockState(at, air, Block.NOTIFY_LISTENERS);
+            }
+        }
     }
 }

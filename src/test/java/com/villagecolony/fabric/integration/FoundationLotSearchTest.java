@@ -24,7 +24,7 @@ class FoundationLotSearchTest {
     }
 
     @Test
-    void anExactlyFlatLotIsPreferredEvenFartherThanALevelledOneNearTheCenter() {
+    void inTheSameDistanceBandAnExactlyFlatLotIsPreferredOverALevelledOne() {
         // Duna: tudo sobe de 1 em 1, menos um canto plano.
         int[] heights = new int[SIDE * SIDE];
 
@@ -101,7 +101,7 @@ class FoundationLotSearchTest {
     }
 
     @Test
-    void aLotWithoutTreesComesBeforeACloserOneThatNeedsClearing() {
+    void inTheSameDistanceBandALotWithoutTreesComesBeforeACloserOneThatNeedsClearing() {
         boolean[] growth = new boolean[SIDE * SIDE];
         growth[4 * SIDE + 4] = true; // uma árvore no meio do mapa
 
@@ -156,6 +156,54 @@ class FoundationLotSearchTest {
                 FoundationLotSearch.candidates(flat(149), new boolean[SIDE * SIDE], SIDE, SIDE, 3, 3, 88).get(0);
 
         assertEquals(149, first.floor());
+        assertEquals(0, first.ring());
+    }
+
+    /** Mapa largo: o lote perto do meio e o plano longe ficam em faixas de distância diferentes. */
+    private static final int WIDE = 61;
+
+    /** Regra 414: o lote com 1 de desnível no meio vence o plano a 26 anéis dele. */
+    @Test
+    void aNearLevelledLotBeatsAFlatOneInAFartherBand() {
+        int[] heights = new int[WIDE * WIDE];
+
+        for (int z = 0; z < WIDE; z++) {
+            for (int x = 0; x < WIDE; x++) {
+                heights[z * WIDE + x] = 70 + x % 2; // ondulação de 1 bloco
+            }
+        }
+
+        for (int z = 0; z < 3; z++) {
+            for (int x = 0; x < 3; x++) {
+                heights[z * WIDE + x] = 70; // um canto plano, longe do meio
+            }
+        }
+
+        FoundationLotSearch.Lot first =
+                FoundationLotSearch.candidates(heights, new boolean[WIDE * WIDE], WIDE, WIDE, 3, 3, 70).get(0);
+
+        assertTrue(first.ring() < FoundationLotSearch.DISTANCE_BAND,
+                "Regra 414: a casa foi para o anel " + first.ring() + ", com desnível " + first.spread());
+        assertEquals(0, first.ring());
+    }
+
+    /** Regra 414: o lote com árvore perto vence o limpo de uma faixa mais longe. */
+    @Test
+    void aNearLotWithATreeBeatsACleanOneInAFartherBand() {
+        int[] heights = new int[WIDE * WIDE];
+        Arrays.fill(heights, 64);
+        boolean[] growth = new boolean[WIDE * WIDE];
+
+        for (int z = 10; z < 51; z++) {
+            for (int x = 10; x < 51; x++) {
+                growth[z * WIDE + x] = true; // mata em volta do meio, limpo só na beira
+            }
+        }
+
+        FoundationLotSearch.Lot first =
+                FoundationLotSearch.candidates(heights, growth, WIDE, WIDE, 3, 3, 64).get(0);
+
+        assertTrue(first.clearing(), "Regra 414: a casa fugiu da mata para o anel " + first.ring());
         assertEquals(0, first.ring());
     }
 }

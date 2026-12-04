@@ -176,6 +176,9 @@ public class ShepherdHerdingGameTest implements FabricGameTest {
                         "a vaca não ficou amarrada na cerca");
                 context.assertTrue(ShepherdFlock.isKept(context.getWorld(), cow), "a vaca amarrada não conta como guardada");
             } finally {
+                // A vaca e o pastor ficam fora da arena de um bloco: largados, a vaca na corda entra na coleta do vizinho.
+                cow.discard();
+                shepherd.discard();
                 fixture.cleanUp();
             }
 
@@ -279,6 +282,9 @@ public class ShepherdHerdingGameTest implements FabricGameTest {
                                 + ", fase=" + ShepherdHerding.phaseOf(shepherd.getUuid())
                                 + ", trajeto" + trace);
             } finally {
+                // A vaca e o pastor ficam fora da arena de um bloco: largados, a vaca na corda entra na coleta do vizinho.
+                cow.discard();
+                shepherd.discard();
                 fixture.cleanUp();
             }
 
@@ -341,6 +347,9 @@ public class ShepherdHerdingGameTest implements FabricGameTest {
                                 && knot.getAttachedBlockPos().equals(context.getAbsolutePos(fence)),
                         "Regra 269: a vaca ficou solta em vez de amarrada na cerca: " + cow.getLeashHolder());
             } finally {
+                // A vaca e o pastor ficam fora da arena de um bloco: largados, a vaca na corda entra na coleta do vizinho.
+                cow.discard();
+                shepherd.discard();
                 fixture.cleanUp();
             }
 

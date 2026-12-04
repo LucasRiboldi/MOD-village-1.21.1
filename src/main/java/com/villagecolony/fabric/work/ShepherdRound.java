@@ -27,7 +27,8 @@ import java.util.stream.Collectors;
 
 /**
  * A ronda do pastor — Regra 329. Uma vez por dia, no expediente e antes de buscar desgarrados, ele passa pela frente
- * de cada curral da vila, conta o rebanho de dentro e fecha a porteira que ficou aberta sem ninguém passando. O curral
+ * de cada curral da vila, conta o rebanho de dentro e fecha a porteira que ficou aberta sem ninguém passando. Antes,
+ * põe de volta a cerca que falta nos currais prontos da colônia ({@link PenRepair}, Regra 416). O curral
  * que ele não alcança em {@link #PATIENCE} tiques fica de fora da ronda. No fim, uma linha {@code VC_ROUND} diz o que
  * ele contou.
  */
@@ -92,6 +93,7 @@ final class ShepherdRound {
      */
     static boolean start(ServerWorld world, Colony colony, VillagerEntity shepherd) {
         DONE.put(shepherd.getUuid(), dayOf(world));
+        PenRepair.repairAll(world, colony, shepherd.getUuid()); // a cerca furada volta antes da contagem (Regra 416)
         List<ShepherdPens.Pen> pens = ShepherdPens.pensOf(world, colony);
 
         if (pens.isEmpty()) {

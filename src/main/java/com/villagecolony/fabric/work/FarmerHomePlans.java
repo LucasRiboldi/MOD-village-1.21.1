@@ -40,6 +40,7 @@ final class FarmerHomePlans {
         ColonyPos middle = new ColonyPos((farm.min().x() + farm.max().x()) / 2, farm.min().y(),
                 (farm.min().z() + farm.max().z()) / 2);
 
+        com.villagecolony.fabric.integration.LotJournal.searching(colony.id(), com.villagecolony.fabric.integration.LotJournal.Search.FARMER_HOME, middle.x(), middle.z());
         return MineHomeSiteSearch.find(world, colony.id(), middle, RADIUS, SiteOpening.footprintsFor(houses));
     }
 

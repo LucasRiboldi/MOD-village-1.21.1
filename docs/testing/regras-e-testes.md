@@ -4,9 +4,9 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 305
+- **Cita a regra:** 316
 - **Só usa a classe indicada:** 85
-- **Sem nenhum teste:** 2
+- **Sem nenhum teste:** 3
 - **Fora de vigor:** 14
 
 | # | regra | grau | testes |
@@ -67,14 +67,14 @@ classe prova menos ainda.
 | 54 | Mina em rede (ADR-042): passada a escadaria e o salão, cada nível é uma grade de nós a ca… | classe | MineAccessGameTest, MineReturnGameTest, MineReturnTest |
 | 55 | Roça grande primeiro; fundidor ocioso adianta o cru; lenhador ocioso planta mudas até 10… | cita | GrowingPiecesGameTest |
 | 56 | Expansão do terreno: a caixa cresce só com rua e obra, nunca com faixa vazia anexada (0.3… | cita | PublicChestPlacementGameTest, VillageExpansionGameTest, VillageExpansionTest |
-| 57 | O pastor põe no máximo um poste por casa e um por cercado (nenhum poste novo a até 6 bloc… | classe | EntrancesAtTheDoorGameTest, FarmRoundGameTest, PenAccessGameTest |
+| 57 | O pastor põe no máximo um poste por casa e um por cercado (nenhum poste novo a até 6 bloc… | classe | EntrancesAtTheDoorGameTest, FarmRoundGameTest, HerdHopGameTest |
 | 58 | Madeira e pedra cruas podem passar dos limites do baú do ofício e do teto por tipo: o exc… | classe | MinerHaulCapGameTest, MinerOverflowGameTest, PublicChestPlacementGameTest |
 | 59 | Ajudam a obra só carpinteiro e pedreiro (fazendeiro e pastor não); o carpinteiro guarda u… | classe | BuilderPavingGameTest, ConstructionZoneGameTest, GraphOnlyPathsGameTest |
 | 60 | O tipo de obra que passa uma volta inteira da varredura sem lote fica 30 min fora da vez;… | classe | BigHouseFoundationGameTest, ColonyModelsGameTest, ConstructionOrderTest |
 | 61 | A colônia só é dada como abandonada sem vila à vista do centro nem dentro da caixa, e com… | classe | ColonyAbandonmentTest, GroundPickupGameTest, test_graphify_relabel |
 | 62 | A vila trabalha com o jogador dentro da caixa ou a até 48 blocos dela (VillageFocus.PERIM… | classe | AbandonedColonyGameTest, ColonyBoundsTest, DrawnFromTest |
 | 63 | Socorro contra parada com prazo único: o ofício que anda sem chegar ao alvo há 1 minuto d… | classe | WorkRescueTest |
-| 64 | As ruas da vila são medidas como rede de caminhos conectados a partir do centro (de bloco… | classe | BuildSiteGameTest, ColonyMergeTriggerGameTest, GraphOnlyPathsGameTest |
+| 64 | As ruas da vila são medidas como rede de caminhos conectados a partir do centro (de bloco… | classe | BuildSiteGameTest, ColonyMergeTriggerGameTest, FreeZoneMapGameTest |
 | 65 | Bancadas exclusivas do mod: três blocos próprios (carpenter_bench, mason_cutter, blacksmi… | classe | BenchApproachTest, BenchPassivesGameTest, BenchUseGameTest |
 | 66 | Cercado no nível da rua: estrutura cuja camada y=0 é só solo natural (grama, terra, areia… | classe | StreetLayerTest |
 | 67 | Plantação por população: uma roça a cada 15 adultos, no mínimo uma desde a fundação; ao p… | cita | ConstructionPriorityTest, FarmOwnersTest, FarmPlanGameTest |
@@ -397,7 +397,7 @@ classe prova menos ainda.
 | 384 | O diário dos blocos (autor 26-11, K3 do jogo da 0.4.148: "uma função para registrar cada… | cita | BlockJournalTest, test_block_report |
 | 385 | Muda com espaço (autor 26-11, K4 🅱️ do jogo da 0.4.148: "rebentos não devem ser plantados… | cita | NurserySkyGameTest, TreeNurseryGameTest |
 | 386 | O caminho da mina à casa do mineiro (nota do jogo da 0.4.148, K5 🅱️: "o caminho do arco d… | cita | MineHomeWayGameTest, MineHomeWayTest, PlannedGraphEdgesTest |
-| 387 | A casa do lenhador na borda (autor 26-11, J4 🅱️ do jogo da 0.4.145 e K7 🅱️ do jogo da 0.4… | cita | LumberjackHomeGameTest, LumberjackHomeTest |
+| 387 | A casa do lenhador na borda (autor 26-11, J4 🅱️ do jogo da 0.4.145 e K7 🅱️ do jogo da 0.4… | nenhum |  |
 | 388 | A ligação planejada tem estado e fica no save (ADR-065 §6 e §8, etapa 1, no modo vizinhan… | cita | PlannedGraphEdgesTest, PlannedGraphReopenGameTest, RoadEdgeStateTest |
 | 389 | A malha de cidade (ADR-065, emenda de 27-11, M1 🅲 do jogo da 0.4.151: "deixar todos em li… | cita | CityStreetsTest, NeighborhoodRoadsTest, PlannedGraphEdgesTest |
 | 390 | Só se calça o travado, e só sai o que a colônia pôs (ADR-065 etapa 2; jogo da 0.4.150: de… | cita | EntrancesAtTheDoorGameTest, LockedStepsTest, PathTrimKeeperGameTest |
@@ -417,3 +417,15 @@ classe prova menos ainda.
 | 404 | Com a obra pedindo tora, o lenhador corta a árvore mais perto dele (opção A do autor, def… | cita | TreeNearestGameTest |
 | 405 | O mineiro contratado dorme junto da mina, e a escada diz onde está a água (opção C do aut… | cita | BedChoiceGameTest, MineFluidSourceGameTest |
 | 406 | A copa da árvore não esconde o curral (opção C do autor, revisão da regra da ovelha em 03… | cita | ShepherdRoundGameTest |
+| 407 | O diário dos lotes (autor 03-12, notas do jogo da 0.4.164: "uma ferramenta que anota todo… | cita | DuneCutGameTest, LotJournalTest, test_lot_report |
+| 408 | O sinalizador da escolha de lotes (autor 03-12, jogo da 0.4.164: "criar um comando que li… | cita | LotJournalTest, LotMarkerTest |
+| 409 | A casa do lenhador nasce com a vila (autor 03-12, jogo da 0.4.164: "a casa do lenhador de… | cita | LumberjackHomeGameTest |
+| 410 | O lenhador corta primeiro o bosque dele (autor 03-12, escolha "a1 e lenhador" do jogo da… | cita | LumberjackHomeGameTest |
+| 411 | A casa do lenhador nasce na borda da vila (autor 03-12, jogo da 0.4.165: "só procurar das… | cita | EdgeLotSearchTest, LumberjackHomeGameTest |
+| 412 | O arco da mina e a casa do mineiro nascem juntos (autor 03-12, jogo da 0.4.165: "a estrut… | cita | MinerHomeFoundationGameTest, test_compose_mine_camp |
+| 413 | A área da vila contém toda estrutura que nasceu nela (autor 03-12: "a área da vila deve i… | cita | VillageAreaGameTest, VillageGrowthTest, VillageMeasureGameTest |
+| 414 | A casa grande nasce perto das casas da vila (autor 03-12, jogo da 0.4.166: a casa nasceu… | cita | BigHouseLevelGameTest, FoundationLotSearchTest |
+| 415 | O mapa de zonas livres escolhe o lote (autor 04-12, jogo da 0.4.167: "se o quadrado possu… | cita | FreeGroundTest, FreeZoneMapGameTest |
+| 416 | A cerca do curral fica inteira (autor 04-12, jogo da 0.4.155: o curral grande fechou com… | cita | PenFenceGameTest |
+| 417 | A porteira fechada no pulo (autor 04-12, jogo da 0.4.160: 9 fugas pela porteira, que fica… | cita | PenGateGameTest, PenTetherGameTest |
+| 418 | O animal preso na corda salta (autor 04-12, jogo da 0.4.166: a ovelha ficou 17 minutos na… | cita | HerdHopGameTest |

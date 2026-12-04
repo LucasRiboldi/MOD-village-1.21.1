@@ -46,6 +46,10 @@ final class MineFurnishing {
     static void furnishAndLight(ServerWorld world, Mine mine) {
         BlockPos mouth = MinecraftTypeAdapter.toBlockPos(mine.shaft().entry());
 
+        // A área da vila contém o arco e o pátio desta boca (Regra 413).
+        com.villagecolony.fabric.integration.VillageArea.growByMine(mine.colonyId(), mouth,
+                MinecraftTypeAdapter.toDirection(mine.shaft().descent()));
+
         MineMouth.Furnished furnished = MineMouth.furnish(
                 world,
                 mouth,

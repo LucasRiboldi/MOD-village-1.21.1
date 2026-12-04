@@ -33,7 +33,7 @@ Colônia f0823b3b, roteiro do Spark. O centro foi para dentro de um morro (Regra
 
 Colônia 364fc303, 9 notas, grafo no modo `atual`. Relatório: `docs/testing/relatorios/jogo-20261127-1409.md`. As 7 casas de ofício ficaram prontas com o quadro (Regra 392). Escolhas do autor: N1 🅱️, N2 🅲, pedidos só registrados.
 
-- [ ] 🔴 N1 🅱️ — curral grande dado como pronto com 283 de 297 peças: cerca aberta ao lado da porteira norte, 8 horas sem animal guardado, até o jogador pôr 3 cercas em 166..169,68,-267. A obra de curral só fecha com a cerca inteira, e o pastor conserta buraco na cerca de curral pronto.
+- [x] N1 🅱️ — curral grande dado como pronto com 283 de 297 peças (flor no lugar da cerca, "skips ... dandelion is in the way"): Regra 416 na 0.4.170 — a obra tira planta e chão natural do lugar da cerca, cerca de curral nunca é riscada sem estar de pé (`VC_PEN_FENCE_GAP`) e a ronda do pastor repõe a cerca que falta (`VC_PEN_REPAIR`). Conferir no jogo.
 - [ ] 🟠 N2 🅲 — 39 aldeões para 37 camas, aldeões na rua à noite: investigar quem são e por que não acham cama, antes de corrigir.
 - [ ] 🟡 P1 — a fazenda grande planta todo tipo de semente.
 - [ ] 🟡 P2 — a placa da casa mostra a profissão de quem mora nela e muda com o morador.
@@ -61,7 +61,26 @@ Colônia df5db219, 20 notas. Relatório: `docs/testing/relatorios/jogo-20261126-
 - [ ] 🟠 K3 🅲 — feito na 0.4.150: ofício travado e aviso no log (Regra 383), diário dos blocos do jogador e do mod (Regra 384). Falta: o Zelador andar até o bloco e mexer em um por vez, com o tempo de quebrar (mexe nos 8 sistemas do chão; pede desenho).
 - [x] K4 🅱️ — mudas a 5 de outra muda ou tronco e a 8 de construção; anel da borda até 64, podendo sair da vila: Regra 385 na 0.4.150.
 - [x] K5 🅱️ — caminho da porta da casa do mineiro à entrada da mina, ligado à linha mais perto até 128 blocos: Regra 386 na 0.4.150.
-- [x] K7 — casa do lenhador na borda: entrou na 0.4.164 (Regra 387, branch `fix/casa-do-lenhador`), com `VC_LUMBER_HOME`. No próximo jogo, ler o desfecho da linha e ver se a casa sai na borda do lado da árvore.
+- [x] K7 — casa do lenhador: a da borda (Regra 387, 0.4.164) abriu a casa a 82 blocos do centro; na 0.4.165 a casa nasce com a vila, com 12 árvores (Regras 409 e 410, ADR-067). Conferir num mundo novo.
+- [x] Jogo da 0.4.165 lido (03-12): a casa do lenhador não nasceu; na 0.4.166 ela vai para a borda (Regra 411, ADR-068). Conferir num mundo novo, com `/vc lotes ligar` e `VC_EDGE_LOT`.
+- [x] Lotes perto do centro: no jogo da 0.4.165 a busca das ruas testou 8.434 lotes e aceitou 4; na 0.4.167, 40.492 e 2. Mapa de zonas livres (Regra 415, ADR-071, 0.4.169). Conferir num mundo novo: `VC_FREE_MAP`, buscas `FREE_MAP` no `lot_report.py` e a grade ciano em `/vc lotes ligar`.
+- [x] Arco da mina e casa do mineiro num molde só, no mesmo nível e colados (Regra 412, ADR-068, 0.4.166). Conferir num mundo novo, inclusive em morro (sem lugar, a casa vira obra: `VC_MINE_HOME ... no mouth where the arch and the miner home fit`).
+- [x] K7 (antigo) — casa do lenhador na borda: entrou na 0.4.164 (Regra 387, branch `fix/casa-do-lenhador`), com `VC_LUMBER_HOME`. No próximo jogo, ler o desfecho da linha e ver se a casa sai na borda do lado da árvore.
+- [x] Área da vila contém toda estrutura que nasceu nela (Regra 413, ADR-069, 0.4.167): primeira medida pelo sino, arco e pátio da mina crescem a área, `VC_AREA` na fundação. Conferir num mundo novo: `VC_AREA ... outside=0`.
+- [x] Casa grande longe das casas (Regra 414, ADR-070, 0.4.168): faixa de distância antes de plano e mato; diário `BIG_HOUSE` e `VC_BIGHOUSE_LOT`. Conferir num mundo novo: `ring` em `VC_BIGHOUSE_LOT` e `lot_report.py`.
+- [ ] 🟠 Notas dos jogos 0.4.166 e 0.4.167 (03-12), sem triagem de correção:
+  1. casa do mineiro cercada de terra, entrada tapada;
+  2. casa do mineiro sem área nivelada e segura em volta;
+  3. baú do arco da mina voando: tem de colar no arco;
+  4. porta do ferreiro Vanilla sem bloco de caminho na frente;
+  5. lenhador nasce na casa dele, com cama e baú;
+  6. mineiro nasce na casa dele, com cama e baú;
+  7. margem plana com suavização em volta do arco e da casa do mineiro;
+  8. ✅ pastor: animal preso depois de 10 puxadas salta 3 blocos — opção 8C, Regra 418 na 0.4.170 (`VC_HERD_HOP`); conferir no jogo;
+  9. ⏸️ pastor: escada de gelo temporária (500 tiques) para subir paredão — opção 9C do autor (04-12): adiada até ver o item 8 no jogo.
+- [x] Porteira aberta durante o pulo do pastor (jogo da 0.4.160: 9 fugas, ovelha entregue 3 vezes): opção 4B com raio 8, Regra 417 na 0.4.170 (`VC_PEN_GATE_CLEAR`, `GATE_RETRY`). Conferir no jogo: nenhum `EXIT` durante a entrega.
+- [ ] 🟡 Números do jogo da 0.4.167: ciclo dos trabalhadores média 83 ms, p95 146 ms; lenhador 50% encalhado e um lenhador 2.400 s sem cama; construtor 100% ocioso.
+- [ ] Pesquisa pedida pelo autor (03-12): regras de escolha e construção só para terreno de montanha em forma de pirâmide, sem mexer nas outras.
 - [ ] ⚪ K6 — chão em áreas retangulares com degrau de 1 (etapa 3 do ADR-064), adiado pelo autor.
 
 ## Jogo da 0.4.145 no deserto (2026-11-26)

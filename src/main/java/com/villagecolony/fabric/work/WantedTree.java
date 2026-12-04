@@ -12,6 +12,7 @@ import java.util.Optional;
  * {@link TreeChoice} procura primeiro só a espécie da tarefa, pelas fontes de sempre; sem ela no alcance, a árvore
  * mais perto, como antes. A obra que pede uma espécie aceita outra na parede (Regra 27, madeira intercambiável). Com a
  * obra aberta pedindo tora, vale a árvore mais perto dele — miolo, borda ou bosque —, e não a faixa de dentro (Regra 404).
+ * Antes de tudo, a árvore do bosque em volta da casa do lenhador (Regra 410, {@link LumberjackGrove}).
  */
 final class WantedTree {
 
@@ -28,6 +29,14 @@ final class WantedTree {
         java.util.function.Predicate<BlockPos> wanted = usable.and(species);
         java.util.function.Predicate<BlockPos> groveTree = log -> species.test(log) && !TreeClaims.isTaken(log)
                 && !TreeMarks.isRejected(world, log) && !TreeMarks.isOutOfReach(world, log);
+
+        // O bosque em volta da casa do lenhador primeiro; só sem árvore madura nele, a busca de sempre (Regra 410).
+        Optional<BlockPos> own = LumberjackGrove.treeFor(world, job.task.colonyId(), villager.getBlockPos(),
+                groveTree.and(wanted));
+
+        if (own.isPresent()) {
+            return own;
+        }
 
         if (buildAsksForLogs(job.task.colonyId())) {
             Optional<BlockPos> nearest = nearestToHim(world, job, villager.getBlockPos(), zoned, wanted, groveTree);

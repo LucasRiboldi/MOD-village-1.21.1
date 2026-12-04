@@ -1,0 +1,41 @@
+# ADR-071 — O mapa de zonas livres escolhe o lote
+
+**Estado:** aceita pelo autor em 2026-12-04 (opção B). Regra 415. Emenda a busca da Regra 17 (lote na beira da rua),
+que passa a ser a reserva. Candidata até o próximo jogo.
+
+## Contexto
+
+No jogo da 0.4.167 (colônia 8b34ba8f), com `/vc lotes ligar`, o autor viu o quadrado branco testando lotes em cima das
+linhas do grafo e encostados em estruturas: *"se o quadrado possui na sua borda ou interno uma linha do grafo, ali já se
+sabe que não pode construir, se já tem uma estrutura ali também não pode"*. Pediu uma varredura em paralelo que leia a
+vila toda e marque as zonas livres, para a busca do lote passar só por elas.
+
+A busca pela beira das ruas testou 40.492 lotes e aceitou 2. A foto do terreno da mesma vila (Regra 361) mostrou, com a
+folga de 3 blocos das construções e desnível até 3: 118 lotes livres de 15x15 (34 a até 4 blocos de um caminho) e 2.354
+de 7x7 (594 perto de caminho). Havia lugar; a busca é que gastava as tentativas onde já se sabia que não cabia.
+
+## Decisão do autor (opção B)
+
+1. **Uma leitura em paralelo.** `FreeZoneMap` lê a caixa da vila coluna a coluna, 2.048 por chamada da busca de lotes,
+   e marca o motivo de cada coluna não servir: água, sem chão, chão não sólido, rua, construção da colônia, chunk não
+   carregado. Guarda também a altura do chão.
+2. **As marcas por cima.** Lida a caixa, numa cópia entram as linhas do grafo, cada construção e a obra aberta com a
+   folga da Regra 124 e as caixas das peças da vila gerada. A cópia é selada numa tabela de somas (`FreeGround`): saber
+   se um retângulo inteiro está livre custa 4 leituras.
+3. **A busca pelos livres.** `FreeZoneSearch` pede ao mapa os retângulos livres de cada planta e lado de porta, com
+   desnível até 3 e a porta, pelo meio, de frente para uma rua ou linha do grafo a até 3 blocos de chão livre. Os 16
+   melhores pela nota do lote (`LotScore`: perto do centro, caminho curto) são conferidos no mundo pela mesma régua de
+   sempre (`LotLevel.flatGroundAt`). O diário dos lotes os grava como `FREE_MAP`.
+4. **A reserva.** Sem mapa pronto ou sem lote nele, a busca pela beira das ruas continua como antes.
+5. **Só memória.** O mapa nunca é gravado. As colunas são lidas de novo quando a caixa muda ou o mapa passa de um dia de
+   jogo; as marcas se refazem quando muda o número de construções, a obra aberta ou o tamanho do grafo.
+6. **À vista.** `VC_FREE_MAP` diz, ao selar, quanto ficou livre e por quê, e cada lote achado pelo mapa. Em
+   `/vc lotes ligar`, uma grade ciano miúda marca as colunas livres a até 24 blocos do jogador.
+
+## Consequências
+
+- Nenhum lote testado pela busca nova cobre linha do grafo ou entra na folga de uma construção.
+- Enquanto o mapa é lido (uma caixa de ~22.000 colunas leva ~11 chamadas), a busca pela beira segue como antes.
+- Custo medido no GameTest: 21 ms para 2.115 colunas na primeira leitura, a frio. O `VC_FREE_MAP ... ms=` do jogo diz o
+  custo real.
+- A nota do lote decide entre os candidatos; a vez da borda (Regra 56) filtra pela rua do candidato, como na busca antiga.

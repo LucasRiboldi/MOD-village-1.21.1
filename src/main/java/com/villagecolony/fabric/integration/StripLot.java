@@ -114,6 +114,8 @@ public final class StripLot {
             ServerWorld world, UUID colonyId, VillageBounds box, Side side, List<Footprint> footprints) {
 
         VillageBounds strip = VillageExpansion.stripOf(box, side);
+        LotJournal.searching(colonyId, LotJournal.Search.STRIP, (strip.minX() + strip.maxX()) / 2,
+                (strip.minZ() + strip.maxZ()) / 2);
         Direction out = Direction.fromVector(side.offsetX(), 0, side.offsetZ());
 
         if (out == null) {
