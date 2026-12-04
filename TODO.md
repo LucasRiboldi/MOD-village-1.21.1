@@ -33,7 +33,7 @@ Colônia f0823b3b, roteiro do Spark. O centro foi para dentro de um morro (Regra
 
 Colônia 364fc303, 9 notas, grafo no modo `atual`. Relatório: `docs/testing/relatorios/jogo-20261127-1409.md`. As 7 casas de ofício ficaram prontas com o quadro (Regra 392). Escolhas do autor: N1 🅱️, N2 🅲, pedidos só registrados.
 
-- [ ] 🔴 N1 🅱️ — curral grande dado como pronto com 283 de 297 peças: cerca aberta ao lado da porteira norte, 8 horas sem animal guardado, até o jogador pôr 3 cercas em 166..169,68,-267. A obra de curral só fecha com a cerca inteira, e o pastor conserta buraco na cerca de curral pronto.
+- [x] N1 🅱️ — curral grande dado como pronto com 283 de 297 peças (flor no lugar da cerca, "skips ... dandelion is in the way"): Regra 416 na 0.4.170 — a obra tira planta e chão natural do lugar da cerca, cerca de curral nunca é riscada sem estar de pé (`VC_PEN_FENCE_GAP`) e a ronda do pastor repõe a cerca que falta (`VC_PEN_REPAIR`). Conferir no jogo.
 - [ ] 🟠 N2 🅲 — 39 aldeões para 37 camas, aldeões na rua à noite: investigar quem são e por que não acham cama, antes de corrigir.
 - [ ] 🟡 P1 — a fazenda grande planta todo tipo de semente.
 - [ ] 🟡 P2 — a placa da casa mostra a profissão de quem mora nela e muda com o morador.
@@ -76,8 +76,9 @@ Colônia df5db219, 20 notas. Relatório: `docs/testing/relatorios/jogo-20261126-
   5. lenhador nasce na casa dele, com cama e baú;
   6. mineiro nasce na casa dele, com cama e baú;
   7. margem plana com suavização em volta do arco e da casa do mineiro;
-  8. pastor: animal preso depois de 10 puxadas salta 3 blocos;
-  9. pastor: escada de gelo temporária (500 tiques) para subir paredão.
+  8. ✅ pastor: animal preso depois de 10 puxadas salta 3 blocos — opção 8C, Regra 418 na 0.4.170 (`VC_HERD_HOP`); conferir no jogo;
+  9. ⏸️ pastor: escada de gelo temporária (500 tiques) para subir paredão — opção 9C do autor (04-12): adiada até ver o item 8 no jogo.
+- [x] Porteira aberta durante o pulo do pastor (jogo da 0.4.160: 9 fugas, ovelha entregue 3 vezes): opção 4B com raio 8, Regra 417 na 0.4.170 (`VC_PEN_GATE_CLEAR`, `GATE_RETRY`). Conferir no jogo: nenhum `EXIT` durante a entrega.
 - [ ] 🟡 Números do jogo da 0.4.167: ciclo dos trabalhadores média 83 ms, p95 146 ms; lenhador 50% encalhado e um lenhador 2.400 s sem cama; construtor 100% ocioso.
 - [ ] Pesquisa pedida pelo autor (03-12): regras de escolha e construção só para terreno de montanha em forma de pirâmide, sem mexer nas outras.
 - [ ] ⚪ K6 — chão em áreas retangulares com degrau de 1 (etapa 3 do ADR-064), adiado pelo autor.

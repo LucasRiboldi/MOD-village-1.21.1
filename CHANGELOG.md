@@ -18,6 +18,17 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.170] — candidata, 2026-12-04
+
+### Corrigido
+- A cerca do curral fica inteira: flor, folha natural e cogumelo pequeno no lugar de uma peça dão lugar a ela, e sob a cerca e a porteira do curral o chão natural também sai. Cerca de curral nunca é dada como posta sem estar de pé. No jogo da 0.4.155 o curral grande fechou com 283 de 297 peças e ficou aberto ao lado da porteira (Regra 416).
+- A porteira fica fechada enquanto o pastor pula a cerca; só abre com ele dentro e o animal na frente, depois de mandar para o fundo os animais de dentro a até 8 blocos dela, e fecha de novo após 5 segundos sem entrada. No jogo da 0.4.160 houve 9 fugas pela porteira aberta durante o pulo (Regra 417).
+- O animal que não sai do bloco na corda salta uns 3 blocos para cima, numa diagonal sorteada, a cada 10 puxadas; depois de 3 saltos sem avançar, vai para o lado do pastor. No jogo da 0.4.166 uma ovelha ficou 17 minutos presa na corda (Regra 418).
+
+### Adicionado
+- A ronda do pastor repõe a cerca e a porteira que faltam nos currais prontos da colônia; sem peça nos baús, ela surge com registro de falta `PEN_REPAIR` (Regra 416).
+- Linhas `VC_PEN_FENCE_GAP`, `VC_PEN_REPAIR`, `VC_PEN_GATE_CLEAR`, `VC_HERD_HOP` e o evento `GATE_RETRY` no diário do rebanho (Regras 416 a 418).
+
 ## [0.4.169] — candidata, 2026-12-04
 
 ### Mudado

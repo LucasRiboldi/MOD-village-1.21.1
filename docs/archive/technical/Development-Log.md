@@ -12799,3 +12799,15 @@ Pedido do autor no jogo da 0.4.167: o quadrado branco do `/vc lotes` testava lot
 Escolha do autor: opção B. `FreeGround` (core) guarda o motivo e a altura de cada coluna e responde por tabela de somas se um retângulo está livre; lista os candidatos com a porta de frente para rua a até 3 blocos por chão livre. `FreeZoneMap` lê a caixa 2.048 colunas por chamada e põe por cima grafo, construções e obra com folga de 3, peças da vila gerada. `FreeZoneSearch` confere no mundo os 16 melhores (`LotLevel.flatGroundAt`) e grava `FREE_MAP` no diário. `BuildSiteScanner.findForFootprints` pergunta ao mapa antes da busca pela beira. `VC_FREE_MAP` ao selar e a cada lote; grade ciano em `/vc lotes ligar`.
 
 Testes: `FreeGroundTest` (8, vermelhos por falta da classe); `FreeZoneMapGameTest` vermelho com a busca nova desligada (o diário mostrou lotes `VILLAGE_ROADS` recusados como `ROAD` em cima da cruz) e verde com ela: lote aceito na primeira tentativa, `VC_FREE_MAP ... free=1902 graph=81 ms=21`.
+
+## 2026-12-04 — Pastor e curral: cerca inteira, porteira fechada no pulo, animal que salta (Regras 416–418, 0.4.170)
+
+Grupo C das notas e achados abertos. Diagnóstico: N1 (jogo 0.4.155) — `BuilderPlacement` riscava a peça quando um bloco não substituível ocupava o lugar ("skips ... dandelion is in the way"), e flor não é substituível; a porteira (jogo 0.4.160) ficava aberta de `JUMP_IN` até o animal entrar (`ShepherdDelivery.advance`), enquanto o pastor pulava a cerca noutro ponto; a nota 8 (jogo 0.4.166) — ovelha 17 min na corda sem entrega nem desistência, pastor alternando parado e andando no mesmo lugar.
+
+Escolhas do autor: N1-B1, 4B com raio de 8 blocos, 8C, 9C (escada de gelo adiada).
+
+- Regra 416: `WayClearing` (planta natural nunca segura peça; sob cerca e porteira de curral, chão natural sai); cerca de curral bloqueada espera de lado com `VC_PEN_FENCE_GAP`; `BuildClosing` faz a cerca surgir também sobre planta e chão natural; `PenRepair` na ronda (Regra 329) repõe cerca e porteira dos currais prontos pela planta relida, só se três quartos da cerca estão de pé (`VC_PEN_REPAIR`, falta `PEN_REPAIR`).
+- Regra 417: `PenGateGuard` — porteira fechada no pulo; abre com o pastor dentro e o animal na frente, depois de mandar para o fundo os animais de dentro a até 8 blocos; fecha após 100 tiques sem entrada (`GATE_RETRY`). A asserção N27 do `PenTetherGameTest` passou a exigir a porteira fechada antes de o pastor entrar.
+- Regra 418: `HerdHop` — puxada = passo com a corda esticada (mais de 6 blocos) e o animal no mesmo bloco; salto a cada 10; após 3 saltos sem chegar 2 blocos mais perto, o animal vai para o lado do pastor (`VC_HERD_HOP`).
+
+Testes: `PenFenceGameTest` (3; vermelhos com "dandelion" e com o buraco de ar antes da correção), `PenGateGameTest` (3; vermelhos com a porteira aberta no pulo e a ovelha a 3 blocos), `HerdHopGameTest` (vermelho: 0 saltos). Conjuntos do pastor e do curral verdes (30/30, quatro rodadas; uma falha isolada sem mensagem na primeira, compatível com o `PenEscapeGameTest` instável conhecido).
