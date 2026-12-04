@@ -66,6 +66,9 @@ Colônia df5db219, 20 notas. Relatório: `docs/testing/relatorios/jogo-20261126-
 - [ ] Lotes perto do centro: no jogo da 0.4.165, a busca das ruas (`VILLAGE_ROADS`) testou 8.434 lotes e aceitou 4 (rua, desnível, caminho de terra). Decidir a correção com o autor.
 - [x] Arco da mina e casa do mineiro num molde só, no mesmo nível e colados (Regra 412, ADR-068, 0.4.166). Conferir num mundo novo, inclusive em morro (sem lugar, a casa vira obra: `VC_MINE_HOME ... no mouth where the arch and the miner home fit`).
 - [x] K7 (antigo) — casa do lenhador na borda: entrou na 0.4.164 (Regra 387, branch `fix/casa-do-lenhador`), com `VC_LUMBER_HOME`. No próximo jogo, ler o desfecho da linha e ver se a casa sai na borda do lado da árvore.
+- [x] Área da vila contém toda estrutura que nasceu nela (Regra 413, ADR-069, 0.4.167): primeira medida pelo sino, arco e pátio da mina crescem a área, `VC_AREA` na fundação. Conferir num mundo novo: `VC_AREA ... outside=0`.
+- [ ] Casa grande longe do sino: no jogo da 0.4.166 (03-12, 20:55) ela nasceu a ~140 blocos do sino (`VC_BIGHOUSE_SEARCH ... reach=114`). Decidir com o autor se a busca deve ficar mais perto.
+- [ ] Pesquisa pedida pelo autor (03-12): regras de escolha e construção só para terreno de montanha em forma de pirâmide, sem mexer nas outras.
 - [ ] ⚪ K6 — chão em áreas retangulares com degrau de 1 (etapa 3 do ADR-064), adiado pelo autor.
 
 ## Jogo da 0.4.145 no deserto (2026-11-26)

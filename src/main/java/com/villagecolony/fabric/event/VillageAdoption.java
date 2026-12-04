@@ -375,6 +375,8 @@ final class VillageAdoption {
                 com.villagecolony.fabric.work.MinerHomeFoundation.ensure(world, colony);
                 // Depois da mina, a casa do lenhador do outro lado, com o bosque em volta (Regra 409).
                 com.villagecolony.fabric.work.LumberjackHomeFoundation.ensure(world, colony);
+                // A conferência da área: tudo que nasceu com a vila cabe na caixa dela (Regra 413).
+                com.villagecolony.fabric.integration.VillageArea.audit(world, colony);
             }
 
             if (created) {

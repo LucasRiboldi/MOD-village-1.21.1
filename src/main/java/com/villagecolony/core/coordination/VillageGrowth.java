@@ -16,8 +16,10 @@ import java.util.UUID;
  * O que faz a vila crescer — decisão do autor, 2026-09-30, ADR-003 Emenda 6.
  *
  * <p>Só o que a colônia constrói ou abre: construção registrada, obra aberta
- * (o lote) e rua assentada. Mina, escada de fuga, bosque e cama solta não
- * entram — um túnel de mineiro arrastaria a vila para o lado.
+ * (o lote), rua assentada e estrutura de superfície que nasce com a vila, como
+ * o arco da mina e o pátio dele (Regra 413). O túnel da mina, a escada de
+ * fuga, o bosque e a cama solta não entram — um túnel de mineiro arrastaria a
+ * vila para o lado.
  */
 public final class VillageGrowth {
 
@@ -46,6 +48,17 @@ public final class VillageGrowth {
         Objects.requireNonNull(strip, "strip");
 
         return grow(colonies, colonyId, strip);
+    }
+
+    /**
+     * Estrutura de superfície que nasceu na vila, sem folga: a caixa passa a conter a área dela (Regra 413).
+     *
+     * @return a caixa nova, quando a vila cresceu
+     */
+    public static Optional<VillageBounds> byStructure(ColonyService colonies, UUID colonyId, VillageBounds area) {
+        Objects.requireNonNull(area, "area");
+
+        return grow(colonies, colonyId, area);
     }
 
     /**

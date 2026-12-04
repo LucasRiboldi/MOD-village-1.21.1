@@ -718,7 +718,8 @@ Soma as construções que a colônia já tem. **Nunca encolhe.** Cresce
 - rua assentada: a caixa passa a **conter o bloco** — rua 1 fora de uma vila
   de 100 × 100 a leva a 100 × 101.
 
-Mina, escada de fuga, bosque e cama solta não fazem crescer.
+Mina, escada de fuga, bosque e cama solta não fazem crescer. (Emenda de 03-12, Regra 413, ADR-069: o arco da mina e o
+pátio dele fazem crescer, sem folga; o túnel não.)
 
 **2. O centro** é o meio da caixa, e só anda quando ela cresce. A sonda não o
 move mais (a média das camas o fazia oscilar — a obra órfã de 09-15). Obra

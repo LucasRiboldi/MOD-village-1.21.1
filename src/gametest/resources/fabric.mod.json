@@ -160,6 +160,8 @@
       "com.villagecolony.fabric.work.PathTreeClearingGameTest",
       "com.villagecolony.fabric.work.StructureEntrancesGameTest",
       "com.villagecolony.fabric.work.MinerHomeFoundationGameTest",
+      "com.villagecolony.fabric.work.VillageAreaGameTest",
+      "com.villagecolony.fabric.event.VillageMeasureGameTest",
       "com.villagecolony.fabric.work.EntrancesAtTheDoorGameTest",
       "com.villagecolony.fabric.work.GraphStabilityGameTest",
       "com.villagecolony.fabric.work.LampPostGameTest",

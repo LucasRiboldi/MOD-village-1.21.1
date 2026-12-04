@@ -18,6 +18,15 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.167] — candidata, 2026-12-03
+
+### Corrigido
+- A primeira medida da vila parte do sino: soma a vila gerada que alcança o sino, o meio das construções, as construções com a folga de cada uma e o próprio sino. No jogo da 0.4.166 a caixa foi medida em volta da casa grande, a 140 blocos, e o sino e a vila do jogo ficaram fora (Regra 413, ADR-069).
+
+### Adicionado
+- O arco da mina e o pátio dele fazem a área da vila crescer, sem folga (Regra 413).
+- `VC_AREA` no fim de cada fundação: confere se o sino, as construções, o arco e o pátio da mina e a vila gerada cabem na área, e lista o que ficou fora (Regra 413).
+
 ## [0.4.166] — candidata, 2026-12-03
 
 ### Mudado

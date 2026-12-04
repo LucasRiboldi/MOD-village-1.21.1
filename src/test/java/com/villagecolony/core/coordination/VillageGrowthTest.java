@@ -44,6 +44,17 @@ class VillageGrowthTest {
     }
 
     @Test
+    void aStructureBornWithTheVillageGrowsItWithoutMargin() {
+        // Regra 413: o pátio da mina de 100 a 104 ao sul; sem folga, a borda vai a 104 (lado ímpar 0..104).
+        assertTrue(VillageGrowth.byStructure(colonies, colony.id(), new VillageBounds(40, 63, 100, 52, 63, 104))
+                .isPresent());
+
+        assertEquals(104, colony.bounds().orElseThrow().maxZ());
+        assertTrue(VillageGrowth.byStructure(colonies, colony.id(), new VillageBounds(40, 63, 100, 52, 63, 104))
+                .isEmpty());
+    }
+
+    @Test
     void aRoadChainOutsideGrowsTheVillageToItsFarthestBlock() {
         VillageGrowth.byRoad(colonies, colony.id(),
                 List.of(new ColonyPos(50, 64, 101), new ColonyPos(50, 64, 105), new ColonyPos(50, 64, 103)));
