@@ -23,21 +23,24 @@ import java.util.Set;
  */
 public final class PenGateGameTest implements FabricGameTest {
 
+    /** Altura própria: os lotes rodam juntos, e a fileira de 14 blocos não pode abrir a arena de um vizinho. */
+    private static final int Y = 214;
+
     /** A porteira em (3, 1, 2); fora, (3, 1, 1); dentro, a fileira (3, 1, 3) a (3, 1, 12). */
     private static ShepherdPens.Pen pen(TestContext context) {
         for (int z = 0; z <= 13; z++) {
             for (int x = 2; x <= 4; x++) {
-                context.setBlockState(new BlockPos(x, 0, z), Blocks.STONE.getDefaultState());
-                context.setBlockState(new BlockPos(x, 1, z), Blocks.AIR.getDefaultState());
+                context.setBlockState(new BlockPos(x, Y + 0, z), Blocks.STONE.getDefaultState());
+                context.setBlockState(new BlockPos(x, Y + 1, z), Blocks.AIR.getDefaultState());
             }
         }
-        context.setBlockState(new BlockPos(3, 1, 2), Blocks.OAK_FENCE_GATE.getDefaultState());
+        context.setBlockState(new BlockPos(3, Y + 1, 2), Blocks.OAK_FENCE_GATE.getDefaultState());
         Set<BlockPos> reach = new HashSet<>();
         for (int z = 3; z <= 12; z++) {
-            reach.add(context.getAbsolutePos(new BlockPos(3, 1, z)));
+            reach.add(context.getAbsolutePos(new BlockPos(3, Y + 1, z)));
         }
-        return new ShepherdPens.Pen(context.getAbsolutePos(new BlockPos(3, 1, 2)),
-                context.getAbsolutePos(new BlockPos(3, 1, 3)), context.getAbsolutePos(new BlockPos(3, 1, 1)), reach,
+        return new ShepherdPens.Pen(context.getAbsolutePos(new BlockPos(3, Y + 1, 2)),
+                context.getAbsolutePos(new BlockPos(3, Y + 1, 3)), context.getAbsolutePos(new BlockPos(3, Y + 1, 1)), reach,
                 false);
     }
 
@@ -50,9 +53,14 @@ public final class PenGateGameTest implements FabricGameTest {
         return herd;
     }
 
-    /** A porteira largada viraria curral de outro teste na arena reaproveitada. */
+    /** A porteira e o chão largados virariam curral e chão de outro teste na arena reaproveitada. */
     private static void removeGate(TestContext context) {
-        context.setBlockState(new BlockPos(3, 1, 2), Blocks.AIR.getDefaultState());
+        for (int z = 0; z <= 13; z++) {
+            for (int x = 2; x <= 4; x++) {
+                context.setBlockState(new BlockPos(x, Y + 0, z), Blocks.AIR.getDefaultState());
+                context.setBlockState(new BlockPos(x, Y + 1, z), Blocks.AIR.getDefaultState());
+            }
+        }
     }
 
     private static boolean open(TestContext context, ShepherdPens.Pen pen) {
@@ -62,8 +70,8 @@ public final class PenGateGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_gate_closed_jump", tickLimit = 20)
     public void theGateStaysClosedWhileTheShepherdVaultsTheFence(TestContext context) {
         ShepherdPens.Pen pen = pen(context);
-        VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 1, 1));
-        CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(3, 1, 1));
+        VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, Y + 1, 1));
+        CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(3, Y + 1, 1));
         cow.attachLeash(shepherd, true);
         ShepherdHerding.Herd herd = herd(context, pen, cow, ShepherdHerding.Phase.LEAD);
         try {
@@ -84,10 +92,10 @@ public final class PenGateGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_gate_clears_inside", tickLimit = 20)
     public void beforeOpeningTheAnimalsNearTheGateGoToTheBack(TestContext context) {
         ShepherdPens.Pen pen = pen(context);
-        VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 1, 4));
+        VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, Y + 1, 4));
         shepherd.setAiDisabled(true);
-        CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(3, 1, 1));
-        SheepEntity sheep = context.spawnEntity(EntityType.SHEEP, new BlockPos(3, 1, 5));
+        CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(3, Y + 1, 1));
+        SheepEntity sheep = context.spawnEntity(EntityType.SHEEP, new BlockPos(3, Y + 1, 5));
         cow.attachLeash(shepherd, true);
         ShepherdHerding.Herd herd = herd(context, pen, cow, ShepherdHerding.Phase.ENTER);
         try {
@@ -110,9 +118,9 @@ public final class PenGateGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_gate_retry", tickLimit = 160)
     public void aGateWithNoEntryClosesAfterFiveSecondsAndTriesAgain(TestContext context) {
         ShepherdPens.Pen pen = pen(context);
-        VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 1, 4));
+        VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, Y + 1, 4));
         shepherd.setAiDisabled(true);
-        CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(3, 1, 1));
+        CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(3, Y + 1, 1));
         cow.setAiDisabled(true);
         cow.attachLeash(shepherd, true);
         ShepherdHerding.Herd herd = herd(context, pen, cow, ShepherdHerding.Phase.ENTER);

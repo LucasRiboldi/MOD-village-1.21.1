@@ -107,7 +107,7 @@ public final class PenFenceGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_fence_repair", tickLimit = 20)
     public void theShepherdsRoundPutsBackTheMissingFence(TestContext context) {
         var world = context.getWorld();
-        BlockPos corner = context.getAbsolutePos(new BlockPos(1, 30, 1));
+        BlockPos corner = context.getAbsolutePos(new BlockPos(1, 246, 1)); // altura própria: o curral tem 15x15
         ColonyPos origin = MinecraftTypeAdapter.toColonyPos(corner);
         Colony colony = Colony.create(UUID.randomUUID(), origin);
         VillageColonyMod.COLONIES.register(colony);
@@ -120,8 +120,9 @@ public final class PenFenceGameTest implements FabricGameTest {
             for (BlueprintBlock piece : plan.blocks()) {
                 Block material = MinecraftTypeAdapter.toBlock(piece.block()).orElseThrow();
                 if (WayClearing.isPenWall(plan, material)) {
+                    // Sem chão sob a cerca: um anel de blocos no alto tiraria o céu das arenas vizinhas, e o pastor de
+                    // lá tomaria o animal por abrigado (HerdCandidates.sheltersAnimal). A cerca deixa passar a luz.
                     BlockPos at = corner.add(piece.offset().x(), piece.offset().y(), piece.offset().z());
-                    world.setBlockState(at.down(), Blocks.GRASS_BLOCK.getDefaultState(), Block.NOTIFY_LISTENERS);
                     world.setBlockState(at, BlockShaping.withPlanStates(piece, material.getDefaultState()),
                             Block.NOTIFY_LISTENERS);
                     walls.add(at);
@@ -136,7 +137,7 @@ public final class PenFenceGameTest implements FabricGameTest {
             world.setBlockState(flower, Blocks.DANDELION.getDefaultState(), Block.NOTIFY_LISTENERS);
             world.setBlockState(chest, Blocks.CHEST.getDefaultState(), Block.NOTIFY_LISTENERS);
 
-            var shepherd = context.spawnEntity(net.minecraft.entity.EntityType.VILLAGER, new BlockPos(0, 32, 0));
+            var shepherd = context.spawnEntity(net.minecraft.entity.EntityType.VILLAGER, new BlockPos(0, 248, 0));
             ShepherdRound.start(world, colony, shepherd);
 
             for (BlockPos hole : List.of(open, flower)) {

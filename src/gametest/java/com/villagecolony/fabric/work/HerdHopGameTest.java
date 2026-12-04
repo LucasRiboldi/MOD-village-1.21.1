@@ -19,20 +19,23 @@ import java.util.Set;
  */
 public final class HerdHopGameTest implements FabricGameTest {
 
-    private static final BlockPos STUCK = new BlockPos(9, 1, 1);
+    /** Altura própria: os lotes rodam juntos, e o chão de 13 blocos não pode abrir a arena de um vizinho. */
+    private static final int Y = 206;
+
+    private static final BlockPos STUCK = new BlockPos(9, Y + 1, 1);
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "herd_hop", tickLimit = 20)
     public void aStuckAnimalHopsEveryTenPullsAndEndsBesideTheShepherd(TestContext context) {
         for (int x = 0; x <= 12; x++) {
             for (int z = 0; z <= 3; z++) {
-                context.setBlockState(new BlockPos(x, 0, z), Blocks.STONE.getDefaultState());
-                context.setBlockState(new BlockPos(x, 1, z), Blocks.AIR.getDefaultState());
-                context.setBlockState(new BlockPos(x, 2, z), Blocks.AIR.getDefaultState());
+                context.setBlockState(new BlockPos(x, Y + 0, z), Blocks.STONE.getDefaultState());
+                context.setBlockState(new BlockPos(x, Y + 1, z), Blocks.AIR.getDefaultState());
+                context.setBlockState(new BlockPos(x, Y + 2, z), Blocks.AIR.getDefaultState());
             }
         }
-        BlockPos gate = context.getAbsolutePos(new BlockPos(20, 1, 20));
+        BlockPos gate = context.getAbsolutePos(new BlockPos(20, Y + 1, 20));
         ShepherdPens.Pen pen = new ShepherdPens.Pen(gate, gate.south(), gate.north(), Set.of(gate.south()), false);
-        VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(1, 1, 1));
+        VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(1, Y + 1, 1));
         shepherd.setAiDisabled(true);
         CowEntity cow = context.spawnEntity(EntityType.COW, STUCK);
         cow.setAiDisabled(true);
@@ -64,6 +67,11 @@ public final class HerdHopGameTest implements FabricGameTest {
             HerdHop.clearAll();
             shepherd.discard();
             cow.discard();
+            for (int x = 0; x <= 12; x++) {
+                for (int z = 0; z <= 3; z++) {
+                    context.setBlockState(new BlockPos(x, Y + 0, z), Blocks.AIR.getDefaultState());
+                }
+            }
         }
         context.complete();
     }
