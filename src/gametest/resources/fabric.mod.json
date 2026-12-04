@@ -142,6 +142,7 @@
       "com.villagecolony.fabric.work.GroundPickupGameTest",
       "com.villagecolony.fabric.work.LeafPathsGameTest",
       "com.villagecolony.fabric.work.PenModelGameTest",
+      "com.villagecolony.fabric.work.PenFenceGameTest",
       "com.villagecolony.fabric.work.PenAccessGameTest",
       "com.villagecolony.fabric.work.LeafPassageGameTest",
       "com.villagecolony.fabric.work.RoadRulesGameTest",
