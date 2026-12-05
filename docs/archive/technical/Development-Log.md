@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 04-12-2026 — Margem natural das vilas
+
+As imagens de vilas de planície e deserto mostraram cantos retos e cortes abruptos na água. A regressão com uma casa e uma rua Vanilla reproduziu o canto quadrado. A opção 2 aprovada calcula o contorno da margem pela distância até as peças, sustenta as construções e termina o aterro numa faixa submersa. Entre os 27 GameTests focados, um confere a casa e a rua e outro usa blocos para verificar base sólida, areia, degraus e nível da água. A avaliação visual em uma vila recém-gerada continua pendente.
+
 ## 24-11-2026 — Grafo no deserto, candidata 0.4.128
 
 Na colônia `ea1997ba`, o log alternou entre 3 e 25 arestas. A frente da porta Vanilla em `844,62,319` e as quatro vizinhas tinham arenito liso no save. O piso fica dentro da peça `village/desert/streets/straight_02`. A regressão reproduziu a omissão da rua pela leitura do grafo com o índice vazio. A leitura agora usa a peça registrada para reconhecer o pavimento já existente. O cenário da BigHouseMOD verifica a entrada em piso de areia e a ligação contornando o desnível depois da caixa. As fundações pedem nova leitura depois do registro da construção. As nove notas da sessão estão agrupadas por assunto no `TODO.md`.

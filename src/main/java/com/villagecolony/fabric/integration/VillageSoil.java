@@ -1,7 +1,9 @@
 package com.villagecolony.fabric.integration;
 
+import com.villagecolony.core.construction.model.VillageShore;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.chunk.Chunk;
@@ -17,6 +19,12 @@ record VillageSoil(BlockState top, BlockState under) {
 
     static final VillageSoil GRASS = new VillageSoil(Blocks.GRASS_BLOCK.getDefaultState(),
             Blocks.DIRT.getDefaultState());
+    private static final VillageSoil SAND = new VillageSoil(Blocks.SAND.getDefaultState(),
+            Blocks.SANDSTONE.getDefaultState());
+    private static final VillageSoil RED_SAND = new VillageSoil(Blocks.RED_SAND.getDefaultState(),
+            Blocks.RED_SANDSTONE.getDefaultState());
+    private static final VillageSoil GRAVEL = new VillageSoil(Blocks.GRAVEL.getDefaultState(),
+            Blocks.STONE.getDefaultState());
 
     /** O par mais comum entre as colunas secas do chunk; no empate, o primeiro achado, para a geração se repetir. */
     static VillageSoil of(Chunk chunk) {
@@ -60,11 +68,11 @@ record VillageSoil(BlockState top, BlockState under) {
                 net.minecraft.world.biome.source.BiomeCoords.fromBlock(chunk.getPos().getCenterZ()));
 
         if (biome.isIn(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags.IS_DESERT)) {
-            return new VillageSoil(Blocks.SAND.getDefaultState(), Blocks.SANDSTONE.getDefaultState());
+            return SAND;
         }
 
         if (biome.isIn(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags.IS_BADLANDS)) {
-            return new VillageSoil(Blocks.RED_SAND.getDefaultState(), Blocks.RED_SANDSTONE.getDefaultState());
+            return RED_SAND;
         }
 
         return GRASS;
@@ -81,6 +89,18 @@ record VillageSoil(BlockState top, BlockState under) {
      * mais alto, com este subsolo e este topo. Só troca água, ar e o que se substitui (alga, vitória-régia).
      */
     void fill(Chunk chunk, int x, int z, int from, int target) {
+        fill(chunk, x, z, from, target, null);
+    }
+
+    /** Praia seca ou rampa submersa (ADR-063, decisão 4). */
+    void fillShore(Chunk chunk, int x, int z, int from, int target, int offset) {
+        BlockPos at = new BlockPos(x, from, z);
+        if (chunk.getFluidState(at).isIn(FluidTags.WATER) || chunk.getFluidState(at.up()).isIn(FluidTags.WATER)) {
+            fill(chunk, x, z, from, target, offset);
+        }
+    }
+
+    private void fill(Chunk chunk, int x, int z, int from, int target, Integer shoreOffset) {
         BlockPos.Mutable at = new BlockPos.Mutable(x, from, z);
         int surface = from;
         int bed = from;
@@ -93,16 +113,28 @@ record VillageSoil(BlockState top, BlockState under) {
             bed--;
         }
 
-        int to = Math.max(target, surface);
+        int to = shoreOffset == null ? Math.max(target, surface)
+                : VillageShore.target(bed, surface, target, shoreOffset);
+        VillageSoil material = shoreOffset != null && to <= surface + 1 ? beach() : this;
 
         for (int y = bed + 1; y <= to; y++) {
             BlockState state = chunk.getBlockState(at.setY(y));
 
             if (!state.getFluidState().isEmpty() || state.isAir() || state.isReplaceable()) {
-                chunk.setBlockState(at, y == to ? top() : under(), false);
+                chunk.setBlockState(at, y == to ? material.top() : material.under(), false);
             }
         }
 
-        GenerationHeights.retrack(chunk, x, z, to + 2);
+        GenerationHeights.retrack(chunk, x, z, Math.max(surface, to) + 2);
+    }
+
+    private VillageSoil beach() {
+        if (top.isOf(Blocks.RED_SAND)) {
+            return RED_SAND;
+        }
+        if (top.isOf(Blocks.GRAVEL)) {
+            return GRAVEL;
+        }
+        return SAND;
     }
 }

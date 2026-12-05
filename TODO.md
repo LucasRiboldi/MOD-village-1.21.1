@@ -41,7 +41,7 @@ Colônia 364fc303, 9 notas, grafo no modo `atual`. Relatório: `docs/testing/rel
 - [ ] 🟡 P4 — a mina e o mineiro tratam o bloco que cai (cascalho) como a areia.
 - [ ] 🟡 P5 — composteira e poste com a tocha do mod na borda da fazenda grande, no modelo.
 - [ ] 🟡 P6 — aldeões comuns com nomes brasileiros comuns e sem repetir, nunca "Morador 397c".
-- [ ] 🟡 P7 — formato da vila ao encontrar água: hoje o terreno da vila fica quadrado onde a água chega; a borda deve acompanhar a margem e criar cenários mais naturais, menos quadrados. Causa e solução ainda não investigadas.
+- [ ] 🟡 P7 — contorno natural da vila junto à água (opção 2, ADR-063, decisão 4): a margem contorna casas e ruas e desce em degraus submersos. Falta conferir o desenho visto de cima e ao nível da água numa vila recém-gerada de planície e noutra de deserto.
 
 ## Jogo da 0.4.150 na planície (2026-11-26)
 

@@ -3,10 +3,9 @@ package com.villagecolony.core.construction.model;
 import java.util.List;
 
 /**
- * O miolo da vila na geração — Regra 347: a soma das caixas das peças, cada uma com a folga dela, e não o retângulo
- * que cerca todas. Só o miolo vira chão de degrau 1 e só nele a água vira terra (Regra 288); entre as peças e em volta
- * delas vale a mistura de {@link VillageBlend}, que parte da beira do miolo. Assim o lago ao lado da vila continua lago
- * e o morro entre duas casas afastadas continua morro.
+ * O miolo seco da vila na geração (Regra 347): a soma das caixas das peças com folga. Só o miolo vira chão de
+ * degrau 1. Entre peças afastadas e em volta delas vale a mistura de {@link VillageBlend}, que parte da beira
+ * do miolo. Na água, o contorno de {@link VillageShore} decide onde o aterro aflora (ADR-063, decisão 4).
  *
  * <p>Puro: a distância e a coluna do miolo mais perto de cada coluna da grade saem de uma conta só, na criação.
  */
@@ -85,11 +84,10 @@ public final class VillageCore {
     }
 
     /**
-     * O tipo da coluna para a superfície — Regra 288: a água de dentro do miolo vira chão na altura dela; a de fora
-     * fica água.
+     * O tipo da coluna para a superfície. A água onde o aterro aflora conta como chão na altura dela (Regra 288).
      */
-    public static VillageSurface.Kind waterKind(boolean wet, boolean inCore) {
-        return wet && !inCore ? VillageSurface.Kind.WATER : VillageSurface.Kind.FREE;
+    public static VillageSurface.Kind waterKind(boolean wet, boolean drainsWater) {
+        return wet && !drainsWater ? VillageSurface.Kind.WATER : VillageSurface.Kind.FREE;
     }
 
     /** {@link #waterKind(boolean, boolean)} desta coluna. */
