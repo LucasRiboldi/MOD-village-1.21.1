@@ -160,6 +160,12 @@ public final class ActionJournal {
         BlockLedger.action(worker, action, what, amount);
     }
 
+    /** Registra a entrega física com o identificador do pedido, mesmo quando a entrega é parcial. */
+    static void taskDeposit(UUID worker, Task task, String action, String item, int count, String detail) {
+        append(worker, action, task.type().name(), item, count, null, -1, detail, task.id(), task.colonyId());
+        BlockLedger.action(worker, action, item, count);
+    }
+
     /**
      * Uma mudança de estado firmada (Regra 344, telemetria T2): {@code what} é o estado novo, {@code ticks} quanto o de
      * antes durou, {@code detail} o de antes e o motivo.

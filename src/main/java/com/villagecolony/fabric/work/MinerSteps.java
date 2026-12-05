@@ -56,6 +56,18 @@ final class MinerSteps {
     private MinerSteps() {
     }
 
+    /** Espera por um dos ramais abertos, sem alvo de coleta alternativo. */
+    static boolean waitingForBranch(UUID workerId) {
+        Job job = MinerWork.JOBS.get(workerId);
+        return job != null && job.target == null && MinerWork.isOngoing(job.task) && branchOccupied(workerId, job);
+    }
+
+    private static boolean branchOccupied(UUID workerId, Job job) {
+        return job.task.targetResource().group() != ResourceGroup.SAND
+                && MineClaims.heldByOther(MinerWork.mineIdOf(job), workerId,
+                        MinerWork.mineOf(job).map(Mine::branchesOpenNow).orElse(Mine.ARMS));
+    }
+
     /**
      * Um passo.
      *
@@ -405,14 +417,10 @@ final class MinerSteps {
 
         boolean sand = job.task.targetResource().group() == ResourceGroup.SAND;
 
-        int branches = MineWorkSites.forWorker(colonyId, workerId)
-                .map(Mine::branchesOpenNow)
-                .orElse(Mine.ARMS);
-
         // O ramal continua exclusivo, mas o mineiro barrado não fica parado: ele raspa pedra exposta fora das
         // células planejadas da mina aberta, criando caminho de coleta enquanto espera. Se nada aparecer, a recusa
         // continua não sendo busca; o dono ainda precisa da passagem para soltar ou avançar o ramal.
-        boolean barred = !sand && MineClaims.heldByOther(MineWorkSites.idOf(colonyId, workerId), workerId, branches);
+        boolean barred = branchOccupied(workerId, job);
         int[] skipped = {0};
         MiningTarget.Verdict[] judged = {MiningTarget.Verdict.no(MiningTarget.Rejection.NONE)};
 

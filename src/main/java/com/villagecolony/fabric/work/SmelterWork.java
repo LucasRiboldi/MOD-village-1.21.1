@@ -6,7 +6,6 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.coordination.IdleReason;
 import com.villagecolony.core.coordination.WorkAssignment;
 import com.villagecolony.core.coordination.ColonyGoals;
-import com.villagecolony.core.coordination.StockRules;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskState;
@@ -293,12 +292,12 @@ public final class SmelterWork {
             ServerWorld world, List<ColonyPos> searched, List<Item> raws, Item product,
             ColonyPos output, Job job, UUID workerId) {
 
-        // O cru vai inteiro à fornalha (StockRules.rawThatMayBeSmelted, Regra 340): a conta é da colônia inteira, uma vez
+        // O cru livre vai à fornalha (Regra 340): a conta é da colônia inteira, uma vez
         // por cru, fora do laço dos baús (dentro, custava 72% do mod no Spark de 11-10).
         Optional<Colony> colony = VillageColonyMod.COLONIES.find(job.task.colonyId());
         List<Item> allowed = raws.stream()
-                .filter(raw -> mayStillSmelt(world, searched, raw, product,
-                        colony.map(open -> BuildReserve.buildNeedOf(open, raw)).orElse(0)))
+                .filter(raw -> SmeltInput.available(world, searched, raw, product,
+                        colony.map(open -> BuildReserve.buildNeedOf(open, raw)).orElse(0)) > 0)
                 .toList();
 
         for (ColonyPos chest : searched) {
@@ -353,24 +352,6 @@ public final class SmelterWork {
         }
 
         return Optional.empty();
-    }
-
-    /**
-     * Se ainda pode assar este cru sem furar a reserva do pedreiro.
-     *
-     * <p>A conta é da colônia inteira, e não de um baú: o cru e o
-     * processado moram espalhados, e medir um baú só faria a reserva
-     * existir ou não conforme a ordem da varredura.
-     */
-    private static boolean mayStillSmelt(
-            ServerWorld world, List<ColonyPos> chests, Item raw, Item processed, int buildNeed) {
-
-        int rawCount = ColonyChests.countIn(world, chests, raw);
-
-        int madeCount = ColonyChests.countIn(world, chests, processed);
-        // O que a obra aberta ainda vai pôr fica fora da fornalha (P3b); o resto do cru vai inteiro (Regra 340).
-        return Math.min(StockRules.rawThatMayBeSmelted(MinecraftTypeAdapter.toResourceType(raw).orElse(null), rawCount,
-                madeCount), rawCount - buildNeed) > 0;
     }
 
     /**
@@ -473,7 +454,6 @@ public final class SmelterWork {
         ActionJournal.action(workerId, "SMELTED", ActionJournal.idOf(made.getItem()), made.getCount() - leftOver, null, "");
         WorkerStrikes.worked(workerId, job.task);
         if (world.getEntity(workerId) instanceof VillagerEntity smelter) { smelter.swingHand(Hand.MAIN_HAND); }
-
         // A tarefa termina na quantidade pedida, e não quando o cru acaba (Regra 308).
         return !SmeltDone.reached(job.task, made.getItem(), made.getCount() - leftOver);
     }

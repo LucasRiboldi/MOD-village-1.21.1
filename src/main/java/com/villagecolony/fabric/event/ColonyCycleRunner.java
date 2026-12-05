@@ -175,6 +175,7 @@ final class ColonyCycleRunner {
     static void runCycleOf(ServerWorld overworld, Colony colony, boolean mayPlan) {
         long mark = System.nanoTime();
 
+        com.villagecolony.fabric.work.LumberjackHomeFoundation.recoverGrove(overworld, colony);
         VillageForest.PopulationPlanting forest = VillageForest.plantForPopulation(
                 overworld, colony, VillagerScanner.livingAdultPopulation(overworld, colony));
         if (forest == VillageForest.PopulationPlanting.PLANTED) {

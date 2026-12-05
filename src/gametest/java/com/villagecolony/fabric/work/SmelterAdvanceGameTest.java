@@ -3,7 +3,11 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.storage.model.WorkerStorage;
+import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskState;
+import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.ColonyChests;
@@ -23,6 +27,41 @@ import java.util.UUID;
 
 /** O fundidor ocioso adianta o cru que sobra no baú — regra do autor, 2026-10-12. */
 public class SmelterAdvanceGameTest implements FabricGameTest {
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "smelter_advance_orders", tickLimit = 20)
+    public void twoDepositsFulfillOneOrder(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos chestAt = context.getAbsolutePos(new BlockPos(1, 2, 1));
+        ColonyPos chest = MinecraftTypeAdapter.toColonyPos(chestAt);
+        Colony colony = Colony.create(UUID.randomUUID(), chest);
+        UUID smelter = UUID.randomUUID();
+        VillageColonyMod.COLONIES.register(colony);
+        VillageColonyMod.WORKERS.register(smelter, colony.id()).assign(ProfessionType.SMELTER);
+        ColonyFixture owned = ColonyFixture.create().owning(colony).owning(smelter);
+        VillageColonyMod.STORAGES.register(WorkerStorage.of(smelter, chest));
+        var order = VillageColonyMod.TASKS.create(colony.id(), TaskType.SMELT_MATERIAL,
+                TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.SMOOTH_SANDSTONE, 9);
+        world.setBlockState(chestAt, Blocks.CHEST.getDefaultState());
+        var inventory = (Inventory) world.getBlockEntity(chestAt);
+        inventory.setStack(0, new ItemStack(Items.SANDSTONE, 16));
+        try {
+            context.assertTrue(SmelterAdvance.smeltForIdleSmelters(world, colony) == 8,
+                    "a primeira fornada deve guardar oito blocos");
+            context.assertTrue(order.state() == TaskState.AVAILABLE, "a entrega parcial encerrou o pedido");
+            SmelterAdvance.smeltForIdleSmelters(world, colony);
+            context.assertTrue(order.state() == TaskState.COMPLETED,
+                    "duas fornadas depositadas não atenderam o pedido de arenito liso");
+            context.assertTrue(ColonyChests.countIn(world, List.of(chest), Items.SMOOTH_SANDSTONE) >= 9,
+                    "o pedido foi encerrado sem o material no baú");
+        } finally {
+            VillageColonyMod.TASKS.remove(order.id());
+            inventory.clear();
+            world.setBlockState(chestAt, Blocks.AIR.getDefaultState());
+            owned.cleanUp();
+        }
+
+        context.complete();
+    }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "smelter_advance_catalog", tickLimit = 20)
     public void anIdleSmelterStocksTerracottaAndReplenishesIt(TestContext context) {

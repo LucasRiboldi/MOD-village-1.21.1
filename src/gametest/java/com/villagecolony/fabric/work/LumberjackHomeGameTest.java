@@ -163,6 +163,78 @@ public class LumberjackHomeGameTest implements FabricGameTest {
         context.complete();
     }
 
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
+    public void theCoastalDesertGroveGrowsOnDrySand(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos middle = new BlockPos(2_000_800, FLOOR, 2_000_000);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle);
+        Colony colony = fixture.colony();
+        String biomeBox = (middle.getX() - 4) + " " + (FLOOR - 4) + " " + (middle.getZ() - 4) + " "
+                + (middle.getX() + 4) + " " + (FLOOR + 4) + " " + (middle.getZ() + 4);
+        var server = world.getServer();
+        var source = server.getCommandSource().withSilent();
+        try {
+            platform(world, middle);
+            for (BlockPos at : BlockPos.iterate(middle.add(-HALF, 0, -HALF), middle.add(HALF, 0, HALF))) {
+                Block block = at.getZ() < middle.getZ() - 23 ? Blocks.WATER : Blocks.SAND;
+                world.setBlockState(at, block.getDefaultState(), Block.NOTIFY_LISTENERS);
+            }
+            server.getCommandManager().executeWithPrefix(source, "fillbiome " + biomeBox + " minecraft:desert");
+            colony.restoreBounds(boxAround(middle));
+
+            context.assertTrue(LumberjackHomeFoundation.ensure(world, colony), "a margem seca cabe a casa e o bosque");
+            int trees = 0;
+            for (BlockPos at : BlockPos.iterate(middle.add(-HALF, 0, -HALF), middle.add(HALF, 0, HALF))) {
+                if (world.getBlockState(at).isOf(Blocks.ROOTED_DIRT)
+                        && world.getBlockState(at.up()).isIn(BlockTags.LOGS)) {
+                    trees++;
+                }
+            }
+            context.assertTrue(trees == LumberjackGrove.TREES, "bosque na areia: " + trees + " de 12 árvores");
+            context.assertTrue(world.getBlockState(middle.north(30)).isOf(Blocks.WATER), "o bosque aterrou a margem");
+        } finally {
+            server.getCommandManager().executeWithPrefix(source, "fillbiome " + biomeBox + " minecraft:plains");
+            clear(world, middle);
+            fixture.cleanUp();
+        }
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
+    public void anOldEmptyGroveRecoversWithoutMovingTheHouse(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos middle = new BlockPos(2_001_000, FLOOR, 2_000_000);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle.up());
+        Colony colony = fixture.colony();
+        Building house = new Building(UUID.randomUUID(), colony.id(),
+                new ResourceId("villagecolony", "colony/plains/majest_lumberjack"),
+                new ColonyPos(middle.getX() - 3, FLOOR + 1, middle.getZ() - 3),
+                new ColonyPos(middle.getX() + 3, FLOOR + 6, middle.getZ() + 3), true);
+
+        try {
+            platform(world, middle);
+            world.setBlockState(middle.up(), Blocks.SANDSTONE.getDefaultState());
+            VillageColonyMod.BUILDINGS.register(house);
+            context.assertTrue(LumberjackGrove.treeFor(world, colony.id(), middle, log -> true).isEmpty(),
+                    "o bosque antigo deve começar vazio");
+
+            LumberjackHomeFoundation.recoverGrove(world, colony);
+            LumberjackHomeFoundation.recoverGrove(world, colony);
+
+            long trees = BlockPos.stream(middle.add(-HALF, 1, -HALF), middle.add(HALF, 1, HALF))
+                    .filter(at -> world.getBlockState(at).isIn(BlockTags.LOGS)).count();
+            context.assertTrue(trees == LumberjackGrove.TREES, "a recuperação ficou com " + trees + " de 12 árvores");
+            context.assertTrue(world.getBlockState(middle.up()).isOf(Blocks.SANDSTONE),
+                    "a recuperação alterou o bloco da casa");
+            context.assertTrue(LumberjackGrove.homeOf(colony.id()).filter(house::equals).isPresent(),
+                    "a recuperação mudou o registro da casa");
+        } finally {
+            clear(world, middle);
+            fixture.cleanUp();
+        }
+        context.complete();
+    }
+
     /** Até quantos blocos para fora da borda a casa pode ir (Regra 411). */
     private static final int EDGE_OUTSIDE = 10;
 

@@ -2,6 +2,12 @@
 
 Ponto de retomada para Codex ou Claude Code. Confira a branch, o estado do Git e os PRs abertos antes de trabalhar. O handoff da Fase 3 do MAE está no histórico do Git.
 
+## Retomada local — 0.4.179 (2026-12-05)
+
+- Branch: `codex/bosque-margem-profissoes`, sobre a main `dbb3085c`. O commit `2a7c9bed` traz a base usada na candidata 0.4.178. A correção do fundidor foi reaproveitada da `codex/integrar-medicoes`, com o recorte da opção C.
+- Sentinela fast `20261205T224058Z` aprovado em unitários, propriedades e 1.364 GameTests. Roteiro no [TODO.md](TODO.md). Comece pela casa do lenhador em `-275,63,-7`, acompanhe um turno da mina e da fornalha e registre com `/vc salvar`.
+- Para reconstruir o JAR, use `./gradlew.bat remapJar -Pmod_version=0.4.179`. Para a próxima análise, confirme a versão carregada no `latest.log` e compare `VC_LUMBER_HOME`, `VC_BUILDER_HOME` e os motivos de espera da mina e da fornalha.
+
 ## Retomada local — 0.4.178 (2026-12-05)
 
 - Na `codex/arvores-nos-lotes`, a opção B limpa a vegetação antes de entregar a obra para o construtor. Veja o roteiro da 0.4.178 no [TODO.md](TODO.md) e os eventos `VC_LOT_TREES` e `VC_FREE_MAP` no próximo playtest.

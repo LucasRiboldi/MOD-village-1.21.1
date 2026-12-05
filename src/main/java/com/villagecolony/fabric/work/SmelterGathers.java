@@ -6,6 +6,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskPriority;
 import com.villagecolony.core.task.model.TaskType;
+import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Production;
 import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.worker.model.ProfessionType;
@@ -35,6 +36,23 @@ final class SmelterGathers {
     private SmelterGathers() {
     }
 
+    /** Regra 301 e Regra 381: o pedido na fila já pode receber o cru no baú do próprio ofício. */
+    static void supplyWaiting(ServerWorld world, Colony colony, List<ColonyPos> chests, Task smelting, List<Item> raws) {
+        if (smelting.priority() != TaskPriority.CONSTRUCTION_MATERIAL) {
+            return;
+        }
+        for (var worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
+            if (worker.profession().orElse(null) != ProfessionType.SMELTER) {
+                continue;
+            }
+            var own = VillageColonyMod.STORAGES.of(worker.villagerId());
+            if (own.isPresent() && ClayOnRequest.stockIfMissing(
+                    world, colony.id(), chests, own.get().chestPosition(), raws, true)) {
+                return;
+            }
+        }
+    }
+
     /**
      * Passa o fundidor da fundição parada para a coleta do cru.
      *
@@ -46,9 +64,8 @@ final class SmelterGathers {
         // O cru que o pedreiro faz pela receita com o que há nos baús (FurnaceFeed, B1): o
         // fundidor ajuda outro ofício até ele chegar, como no britador de areia.
         if (asking.isPresent() && FurnaceFeed.askTheMason(world, asking.get(), raws)) {
-            TaskOutcome.fruitless(smelting, "no raw for the furnace");
-            smelting.release("no raw for the furnace in any chest — the mason makes it; the smelter helps elsewhere");
-            VillageColonyMod.LOGGER.info("Smelter {} leaves the furnace to help elsewhere — the mason makes its raw",
+            smelting.release("no free raw for the furnace — its supply order is open");
+            VillageColonyMod.LOGGER.info("Smelter {} leaves the furnace — its supply order is open",
                     workerId.toString().substring(0, 8));
 
             return true;
@@ -72,7 +89,6 @@ final class SmelterGathers {
         if (colony.isPresent() && MinecraftTypeAdapter.toItem(raw.get())
                 .filter(item -> ColonyChests.countIn(world,
                         ColonyChests.nearestFirst(world, colonyId, colony.get().center()), item) > 0).isPresent()) {
-            TaskOutcome.fruitless(smelting, "raw held by the reserve");
             smelting.release("the " + raw.get().name().toLowerCase(java.util.Locale.ROOT)
                     + " in the chests is held by the reserve — the smelter helps elsewhere");
 
@@ -81,7 +97,6 @@ final class SmelterGathers {
 
         if (raw.get() == ResourceType.SAND && colony.isPresent() && Crusher.covers(world, colony.get())) {
             Crusher.askTheMason(world, colony.get());
-            TaskOutcome.fruitless(smelting, "no sand");
             smelting.release("no sand in any chest — the mason crushes it; the smelter helps elsewhere");
             VillageColonyMod.LOGGER.info("Smelter {} leaves the furnace to help elsewhere — the crusher makes the sand",
                     workerId.toString().substring(0, 8));

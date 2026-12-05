@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * O lote da borda da vila — Regra 411 (ADR-068). Procura primeiro na faixa da borda, da beira da caixa até
@@ -111,6 +112,12 @@ public final class EdgeLotSearch {
     /** O lote da borda; vazio quando nem a faixa da borda nem o caminho para dentro têm lugar. */
     public static Optional<Site> find(ServerWorld world, UUID colonyId, VillageBounds box, ColonyPos start,
                                       List<Footprint> footprints) {
+        return find(world, colonyId, box, start, footprints, site -> true);
+    }
+
+    /** Aceita também a condição específica da construção antes de encerrar a busca. */
+    public static Optional<Site> find(ServerWorld world, UUID colonyId, VillageBounds box, ColonyPos start,
+                                      List<Footprint> footprints, Predicate<Site> accepts) {
         int columns = 0;
 
         for (int out : rings(box)) {
@@ -121,7 +128,7 @@ public final class EdgeLotSearch {
                     return Optional.empty();
                 }
 
-                Optional<Site> site = siteAround(world, colonyId, box, column, footprints);
+                Optional<Site> site = siteAround(world, colonyId, box, column, footprints, accepts);
 
                 if (site.isPresent()) {
                     VillageColonyMod.LOGGER.info("VC_EDGE_LOT colony={}: lot at {} on ring {} after {} columns",
@@ -138,7 +145,7 @@ public final class EdgeLotSearch {
 
     /** O lote com a porta virada para esta coluna de chão natural, dentro do alcance, fora do centro e com folga. */
     private static Optional<Site> siteAround(ServerWorld world, UUID colonyId, VillageBounds box, ColonyPos column,
-                                             List<Footprint> footprints) {
+                                             List<Footprint> footprints, Predicate<Site> accepts) {
         Optional<BlockPos> ground = LotGround.groundInColumn(world, column.x(), column.z(), column.y());
 
         if (ground.isEmpty() || !LotGround.isNaturalGround(world.getBlockState(ground.get()))
@@ -153,7 +160,8 @@ public final class EdgeLotSearch {
                             footprint.size(), footprint.doorSide())
                     .filter(found -> withinReach(box, found.origin(), found.size()))
                     .filter(found -> !inCenter(box, found.origin(), found.size()))
-                    .filter(found -> clearOfTheVillage(world, found));
+                    .filter(found -> clearOfTheVillage(world, found))
+                    .filter(accepts);
 
             if (site.isPresent()) {
                 return site;

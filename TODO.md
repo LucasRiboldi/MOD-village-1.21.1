@@ -8,6 +8,12 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Teste em jogo da 0.4.179
+
+- [ ] Reabra a vila costeira do deserto e fique perto da casa do lenhador em `-275,63,-7`. Aguarde até 5 minutos com a vila ativa. Confira se a casa permanece no lugar e o bosque aparece nos trechos secos. Em uma vila nova, compare a posição da casa com a margem e conte as 12 árvores.
+- [ ] Acompanhe um turno na mina. Quando outro mineiro ocupar o único ramal, confira se o pedido fica com quem espera e se a coleta retoma quando a passagem abre. Com obra aberta e uma cama livre na superfície, confira onde o construtor dorme na noite seguinte.
+- [ ] Acompanhe a fundição de arenito liso. Confira se o pedreiro produz arenito quando só há areia livre e se o fundidor pega outro pedido quando o primeiro está sem insumo. Use `/vc salvar` perto do sino depois do teste.
+
 ## Teste em jogo da 0.4.178
 
 - [ ] Reabra o mundo da nota e use `/vc lotes ligar`. Em uma obra nova com árvore no lote, confira que o tronco e a copa saem antes de o construtor começar. Na grade de pontos, ciano é chão livre, verde-lima é vegetação removível e laranja é árvore ou madeira protegida.

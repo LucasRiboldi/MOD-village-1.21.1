@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 05-12-2026 — Bosque na margem, espera na mina e fila da fornalha
+
+No jogo da 0.4.178, a vila de deserto `4b013b57` teve zero de doze árvores em volta da casa do lenhador. O construtor `bc87f7e7` voltou à cama subterrânea depois de quatro resgates, e o mineiro `17c5a8c0` devolveu a coleta enquanto o único ramal aberto tinha dono. Na opção C, a fundação verifica a área do bosque antes de pôr a casa, usa terra enraizada sob o tronco na areia seca e tenta recuperar bosques vazios de casas existentes. A seleção da cama do construtor considera a altura, e o tempo de espera pelo ramal ocupado fica fora dos guardas de devolução. A correção da fornalha foi reaproveitada da branch `codex/integrar-medicoes`. Insumo sem saldo livre deixa o pedido na fila, o pedreiro recebe o pedido quando pode produzir o cru e a entrega parcial conta para a quantidade da fundição. As regressões cobrem esses casos. O Sentinela fast 20261205T224058Z passou os unitários, as propriedades e os 1.364 GameTests. A recuperação no save do autor e a navegação pela boca da mina aguardam o próximo playtest.
+
 ## 05-12-2026 — Carvalho no lote da casa de deserto
 
 Na 0.4.177, a nota do autor registrou tronco dentro da casa em `-150,77,175`. O lenhador replantou antes de a casa abrir, e o registro da obra protegeu os troncos antes de a limpeza poder tirá-los. A regressão reproduziu o tronco restante. Na opção B, o mapa distingue árvores removíveis de madeira ou folhas protegidas e relê as colunas vizinhas quando a vegetação muda. A abertura limpa o volume e confirma que a vegetação saiu antes de registrar a obra. O evento `VC_LOT_TREES` registra o resultado. Regras 22 e 415. O Sentinela fast `20261205T171244Z` passou os unitários, as propriedades e os 1.356 GameTests.
