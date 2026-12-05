@@ -3,6 +3,7 @@ package com.villagecolony.fabric.integration;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.VillageBlend;
 import com.villagecolony.core.construction.model.VillageCore;
+import com.villagecolony.core.construction.model.VillageShore;
 import com.villagecolony.core.construction.model.VillageSurface;
 import com.villagecolony.core.type.ServerMemory;
 import net.minecraft.block.BlockState;
@@ -35,8 +36,8 @@ import java.util.Map;
  * volta, até {@link #REACH}, a mistura suave do topo de verdade com o nível da vila, numa faixa de 4 vezes o desnível. Calculada uma
  * vez por vila, com a planta inteira dela e a altura natural do gerador, e guardada: todos os chunks da vila veem a
  * mesma. Cada chunk só mexe nas próprias colunas — corta ou aterra com o bloco de cima e o de baixo da própria
- * coluna, tampa os vãos de caverna logo abaixo, e a árvore em pé sobre o chão cortado sai inteira. A água fora da
- * vila não é tocada; a de dentro vira chão, e a peça fixa sobre água ganha base até o piso (Regra 288).
+ * coluna, tampa os vãos de caverna logo abaixo, e a árvore em pé sobre o chão cortado sai inteira. A faixa de praia
+ * segue as peças, incluindo ruas, e desce até o leito. Cada peça sobre água ganha solo (Regra 288 e ADR-063, decisão 4).
  */
 public final class VillageGround {
 
@@ -47,7 +48,7 @@ public final class VillageGround {
     /** Até onde, além das peças, o chão da vila mistura com o terreno natural — e a vila referencia os chunks. */
     public static final int REACH = VillageBlend.MAX_WIDTH;
 
-    /** O miolo de degrau 1: cada peça e mais esta folga em volta dela (Regra 347). */
+    /** O miolo seco de degrau 1: cada peça e mais esta folga em volta dela (Regra 347). */
     static final int CORE_PAD = 4;
 
     /** Até quantos chunks do início da vila o jogo procura a referência ({@code addStructureReferences}). */
@@ -79,18 +80,18 @@ public final class VillageGround {
         private final int minX;
         private final int minZ;
         private final VillageSurface.Kind[][] kinds;
-        private final boolean[][] drainWater;
+        private final VillageShore shore;
         private final VillageBlend.Shape shape;
         private final Map<Long, Integer> doorFronts;
         private final Map<Long, Integer> aprons;
 
-        Plan(int minX, int minZ, VillageSurface.Kind[][] kinds, boolean[][] drainWater, VillageBlend.Shape shape,
+        Plan(int minX, int minZ, VillageSurface.Kind[][] kinds, VillageShore shore, VillageBlend.Shape shape,
              Map<Long, Integer> doorFronts, Map<Long, Integer> aprons) {
             this.aprons = Map.copyOf(aprons);
             this.minX = minX;
             this.minZ = minZ;
             this.kinds = kinds;
-            this.drainWater = drainWater;
+            this.shore = shore;
             this.shape = shape;
             this.doorFronts = Map.copyOf(doorFronts);
         }
@@ -121,18 +122,13 @@ public final class VillageGround {
         }
 
         boolean drainsWater(int x, int z) {
-            return drainWater[x - minX][z - minZ];
+            return covers(x, z) && shore.drainsWater(x - minX, z - minZ);
         }
 
         /** Se a coluna é de peça fixa (casa, lampião, enfeite), que ganha base quando está sobre água (Regra 288). */
         boolean founds(int x, int z) {
             return covers(x, z) && kinds[x - minX][z - minZ] == VillageSurface.Kind.FIXED;
         }
-    }
-
-    /** Regra 288: a água dentro da vila (cada peça + {@link #CORE_PAD}, Regra 347) é chão a moldar; só a de fora fica. */
-    static VillageSurface.Kind waterKind(boolean wet, boolean inCore) {
-        return VillageCore.waterKind(wet, inCore);
     }
 
     private static final Map<String, Plan> PLANS = new LinkedHashMap<>(CACHED, 0.75f, true) {
@@ -178,27 +174,47 @@ public final class VillageGround {
                 for (int lz = 0; lz < 16; lz++) {
                     int x = pos.getStartX() + lx;
                     int z = pos.getStartZ() + lz;
-                    boolean founds = plan.founds(x, z);
-                    Integer door = plan.doorFloor(x, z);
-                    Integer apron = plan.apronFloor(x, z);
-
-                    if (door == null && apron == null && !plan.shapes(x, z) && !founds) {
-                        continue;
-                    }
-
-                    int top = topOf(chunk, x, z, chunk.sampleHeightmap(Heightmap.Type.OCEAN_FLOOR_WG, x & 15, z & 15) + SCAN_ABOVE);
-
-                    // A entrada da porta, com caminho, e o patamar da casa ficam no piso (Regras 303 e 305).
-                    if (door != null) {
-                        DoorFronts.shape(world, chunk, x, z, top, door, soil);
-                    } else if (apron != null || !founds) {
-                        column(world, chunk, x, z, top, apron != null ? apron : plan.targetFor(x, z, top),
-                                plan.drainsWater(x, z), soil);
-                    } else {
-                        PieceGround.found(world, chunk, x, z, top, plan.targetFor(x, z, top), soil);
-                    }
+                    shapeColumn(world, chunk, x, z, plan, soil);
                 }
             }
+        }
+    }
+
+    /** Aplica o plano à coluna de verdade, inclusive quando a amostragem do mundo erra a linha da água. */
+    static void shapeColumn(StructureWorldAccess world, Chunk chunk, int x, int z, Plan plan, VillageSoil soil) {
+        if (!plan.covers(x, z)) {
+            return;
+        }
+
+        int localX = x - plan.minX;
+        int localZ = z - plan.minZ;
+        Integer door = plan.doorFloor(x, z);
+        Integer apron = plan.apronFloor(x, z);
+        boolean founds = plan.founds(x, z);
+        boolean shapesLand = plan.shapes(x, z);
+        boolean shapesShore = plan.shore.shapes(localX, localZ);
+        if (door == null && apron == null && !founds && !shapesLand && !shapesShore) {
+            return;
+        }
+
+        int from = chunk.sampleHeightmap(Heightmap.Type.OCEAN_FLOOR_WG, x & 15, z & 15) + SCAN_ABOVE;
+        int top = topOf(chunk, x, z, from);
+        int target = plan.targetFor(x, z, top);
+        // As peças, entradas e patamares conservam o apoio (Regras 288, 303, 304 e 305).
+        if (door != null) {
+            DoorFronts.shape(world, chunk, x, z, top, door, soil);
+        } else if (apron != null) {
+            column(world, chunk, x, z, top, apron, true, soil);
+        } else if (founds) {
+            PieceGround.found(world, chunk, x, z, top, target, soil);
+        } else if (shapesShore && VillageSoil.isWet(chunk, x, z, top)) {
+            if (plan.shore.supportsPiece(localX, localZ)) {
+                column(world, chunk, x, z, top, target, true, soil);
+            } else {
+                soil.fillShore(chunk, x, z, top, target, plan.shore.offset(localX, localZ));
+            }
+        } else if (shapesLand) {
+            column(world, chunk, x, z, top, target, plan.drainsWater(x, z), soil);
         }
     }
 
@@ -229,9 +245,14 @@ public final class VillageGround {
 
         int[][] natural = new int[width][depth];
         VillageSurface.Kind[][] kinds = new VillageSurface.Kind[width][depth];
-        boolean[][] wet = new boolean[width][depth];
-        boolean[][] drainWater = new boolean[width][depth];
-        VillageCore core = VillagePieces.coreOf(start, minX, minZ, CORE_PAD, width, depth);
+        VillageCore core = VillageCore.of(VillagePieces.footprints(start, minX, minZ, CORE_PAD), width, depth);
+        // O jogo procura a referência a até 8 chunks do início da vila: além disso a geração não alcança.
+        ChunkPos origin = start.getPos();
+        VillageBlend.Area reach = new VillageBlend.Area(
+                (origin.x - REFERENCE_CHUNKS) * 16 - minX, (origin.z - REFERENCE_CHUNKS) * 16 - minZ,
+                (origin.x + REFERENCE_CHUNKS) * 16 + 15 - minX, (origin.z + REFERENCE_CHUNKS) * 16 + 15 - minZ);
+        VillageShore shore = new VillageShore(VillagePieces.footprints(start, minX, minZ, 0),
+                width, depth, minX, minZ, reach);
         int samplesX = (width - 1) / SAMPLE + 2;
         int samplesZ = (depth - 1) / SAMPLE + 2;
         int[][] ground = new int[samplesX][samplesZ];
@@ -252,36 +273,17 @@ public final class VillageGround {
                 int j = z / SAMPLE;
                 double fx = (x % SAMPLE) / (double) SAMPLE;
                 double fz = (z % SAMPLE) / (double) SAMPLE;
-                int nearI = fx < 0.5 ? i : i + 1;
-                int nearJ = fz < 0.5 ? j : j + 1;
-                wet[x][z] = water[nearI][nearJ] > ground[nearI][nearJ];
-            }
-        }
-
-        for (int x = 0; x < width; x++) {
-            for (int z = 0; z < depth; z++) {
-                int i = x / SAMPLE;
-                int j = z / SAMPLE;
-                double fx = (x % SAMPLE) / (double) SAMPLE;
-                double fz = (z % SAMPLE) / (double) SAMPLE;
                 double floor = ground[i][j] * (1 - fx) * (1 - fz) + ground[i + 1][j] * fx * (1 - fz)
                         + ground[i][j + 1] * (1 - fx) * fz + ground[i + 1][j + 1] * fx * fz;
                 int nearI = fx < 0.5 ? i : i + 1;
                 int nearJ = fz < 0.5 ? j : j + 1;
-                boolean inCore = core.contains(x, z);
+                boolean wet = water[nearI][nearJ] > ground[nearI][nearJ];
 
-                // Regra 288: a água conta na altura da superfície dela; a de dentro da vila vira chão nessa altura.
-                natural[x][z] = wet[x][z] ? water[nearI][nearJ] : (int) Math.round(floor);
-                kinds[x][z] = waterKind(wet[x][z], inCore);
-                drainWater[x][z] = inCore;
+                // A altura de referência na água é a da superfície, inclusive ao assentar as peças sobre ela.
+                natural[x][z] = wet ? water[nearI][nearJ] : (int) Math.round(floor);
+                kinds[x][z] = VillageCore.waterKind(wet, shore.drainsWater(x, z));
             }
         }
-
-        // O jogo procura a referência a até 8 chunks do início da vila: além disso a geração não alcança.
-        ChunkPos origin = start.getPos();
-        VillageBlend.Area reach = new VillageBlend.Area(
-                (origin.x - REFERENCE_CHUNKS) * 16 - minX, (origin.z - REFERENCE_CHUNKS) * 16 - minZ,
-                (origin.x + REFERENCE_CHUNKS) * 16 + 15 - minX, (origin.z + REFERENCE_CHUNKS) * 16 + 15 - minZ);
 
         // As peças rígidas (as casas) descem ou sobem ao solo suavizado e viram o piso fixo (Regra 296).
         Map<Long, Integer> doorFronts = new java.util.HashMap<>();
@@ -295,7 +297,7 @@ public final class VillageGround {
                         + "\"core\":{},\"ms\":{},{}}", minX, minZ, width, depth, REACH, CORE_PAD,
                 (System.nanoTime() - began) / 1_000_000, placed);
 
-        return new Plan(minX, minZ, kinds, drainWater, shape, doorFronts, aprons);
+        return new Plan(minX, minZ, kinds, shore, shape, doorFronts, aprons);
     }
 
     /** A caixa de todas as peças da vila. */

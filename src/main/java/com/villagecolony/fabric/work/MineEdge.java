@@ -109,6 +109,11 @@ final class MineEdge {
      */
     static Optional<Choice> inside(ServerWorld world, UUID colonyId, BlockPos center, BlockPos avoid,
             java.util.function.Predicate<Choice> fits) {
+        return inside(world, colonyId, center, avoid, fits, false);
+    }
+
+    static Optional<Choice> inside(ServerWorld world, UUID colonyId, BlockPos center, BlockPos avoid,
+            java.util.function.Predicate<Choice> fits, boolean requireReach) {
         Optional<VillageBounds> bounds = VillageColonyMod.COLONIES.find(colonyId).flatMap(Colony::bounds);
 
         if (bounds.isEmpty()) {
@@ -128,6 +133,9 @@ final class MineEdge {
         }
 
         MineEntrance.rememberedMouth(colonyId).map(MinecraftTypeAdapter::toBlockPos).ifPresent(past::add);
+        for (var mine : VillageColonyMod.MINES.inColony(colonyId)) {
+            mine.camp().map(camp -> MinecraftTypeAdapter.toBlockPos(camp.mouth())).ifPresent(past::add);
+        }
 
         for (int inset : new int[] {1, 3, INSIDE}) {
             for (Side side : Side.values()) {
@@ -139,7 +147,7 @@ final class MineEdge {
                     int x = alongX ? along : side == Side.WEST ? box.minX() + inset : box.maxX() - inset;
                     int z = alongX ? (side == Side.NORTH ? box.minZ() + inset : box.maxZ() - inset) : along;
 
-                    considerMouth(world, center, past, side, x, z, reach, best, fallback, fits);
+                    considerMouth(world, center, past, side, x, z, reach, best, fallback, fits, requireReach);
                 }
             }
         }
@@ -181,7 +189,7 @@ final class MineEdge {
      */
     private static void considerMouth(
             ServerWorld world, BlockPos center, Set<BlockPos> avoid, Side side, int x, int z, Set<Long> reach,
-            Scored best, Scored fallback, java.util.function.Predicate<Choice> fits) {
+            Scored best, Scored fallback, java.util.function.Predicate<Choice> fits, boolean requireReach) {
 
         for (BlockPos other : avoid) {
             if (Math.abs(x - other.getX()) < AVOID && Math.abs(z - other.getZ()) < AVOID) {
@@ -191,14 +199,14 @@ final class MineEdge {
 
         Optional<BlockPos> mouth = MineSite.openEdgeMouth(world, center, x - center.getX(), z - center.getZ(), side);
 
-        if (mouth.isEmpty() || !fits.test(new Choice(mouth.get(), side))) {
+        if (mouth.isEmpty()) {
             return;
         }
 
         boolean reached = reach.contains(mouth.get().up().asLong());
 
         // Sem chegar a pé, só o que a busca de antes acharia: perto do nível do centro, e não o morro de fora da vila.
-        if (!reached && mouth.get().getY() - center.getY() > MineSite.LOOK_UP) {
+        if (!reached && (requireReach || mouth.get().getY() - center.getY() > MineSite.LOOK_UP)) {
             return;
         }
 
@@ -208,7 +216,7 @@ final class MineEdge {
         int score = score(water, hill) - overhang * OVERHANG_COST;
         Scored target = reached ? best : fallback;
 
-        if (score > target.score) {
+        if (score > target.score && fits.test(new Choice(mouth.get(), side))) {
             target.score = score;
             target.water = water;
             target.overhang = overhang;

@@ -1,18 +1,31 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
+import com.villagecolony.core.storage.model.WorkerStorage;
+import com.villagecolony.core.task.model.Task;
+import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskType;
+import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.CropPatch;
 import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ChestBlock;
 import net.minecraft.block.CropBlock;
+import net.minecraft.block.enums.ChestType;
+import net.minecraft.entity.EntityType;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -21,6 +34,86 @@ import java.util.UUID;
 public class FarmRoundGameTest implements FabricGameTest {
 
     private static final int FLOOR = 28;
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "farmer_harvest_storage", tickLimit = 20)
+    public void harvestWaitsForStorageAndResumesWithAPublicChest(TestContext context) throws Exception {
+        var world = context.getWorld();
+        BlockPos crop = context.getAbsolutePos(new BlockPos(2, 2, 2));
+        BlockPos ownAt = crop.west(2);
+        BlockPos publicAt = crop.east(2);
+        BlockPos reservedAt = crop.north(2);
+        BlockPos reservedPair = reservedAt.east();
+        var fixture = ColonyFixture.colonyAtWorld(crop);
+        var colony = fixture.colony();
+        colony.measure(new VillageBounds(crop.getX() - 4, crop.getY() - 2, crop.getZ() - 4,
+                crop.getX() + 4, crop.getY() + 4, crop.getZ() + 4));
+        var farmer = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, crop.south());
+        VillageColonyMod.WORKERS.register(farmer.getUuid(), colony.id()).assign(ProfessionType.FARMER);
+        fixture.owning(farmer.getUuid());
+        var storage = WorkerStorage.of(farmer.getUuid(), MinecraftTypeAdapter.toColonyPos(ownAt));
+        VillageColonyMod.STORAGES.register(storage);
+        UUID otherWorker = UUID.randomUUID();
+        fixture.owning(otherWorker);
+        VillageColonyMod.STORAGES.register(WorkerStorage.of(otherWorker, MinecraftTypeAdapter.toColonyPos(reservedAt)));
+        var chest = Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.NORTH);
+        world.setBlockState(reservedAt, chest.with(ChestBlock.CHEST_TYPE, ChestType.LEFT), 0);
+        world.setBlockState(reservedPair, chest.with(ChestBlock.CHEST_TYPE, ChestType.RIGHT), 0);
+        world.setBlockState(ownAt, Blocks.CHEST.getDefaultState());
+        world.setBlockState(publicAt, Blocks.CHEST.getDefaultState());
+        var own = (Inventory) world.getBlockEntity(ownAt);
+        var shared = (Inventory) world.getBlockEntity(publicAt);
+
+        try {
+            for (int slot = 0; slot < own.size(); slot++) {
+                own.setStack(slot, new ItemStack(Items.COBBLESTONE, 64));
+                shared.setStack(slot, new ItemStack(Items.COBBLESTONE, 64));
+            }
+            var ripe = Blocks.WHEAT.getDefaultState().with(CropBlock.AGE, CropBlock.MAX_AGE);
+            world.setBlockState(crop.down(), Blocks.FARMLAND.getDefaultState());
+            world.setBlockState(crop, ripe);
+            var task = Task.create(colony.id(), TaskType.COLLECT_FOOD, TaskPriority.PRODUCTION, ResourceType.WHEAT, 1);
+            var constructor = FarmerWork.Job.class.getDeclaredConstructor(Task.class, BlockPos.class);
+            constructor.setAccessible(true);
+            var job = constructor.newInstance(task, crop);
+            job.target = crop;
+
+            FarmerChores.harvest(world, farmer, job, storage);
+
+            context.assertTrue(world.getBlockState(crop).equals(ripe),
+                    "a lavoura deve ficar madura enquanto todos os baús estão cheios");
+            context.assertTrue(job.collected == 0, "a colheita adiada não é progresso");
+            context.assertTrue(((Inventory) world.getBlockEntity(reservedAt)).isEmpty()
+                            && ((Inventory) world.getBlockEntity(reservedPair)).isEmpty(),
+                    "o baú duplo de outro trabalhador não é público");
+
+            context.assertTrue(job.harvestRetryAt > world.getTime(), "a nova tentativa deve aguardar");
+            shared.clear();
+            FarmerChores.harvest(world, farmer, job, storage);
+            context.assertTrue(world.getBlockState(crop).equals(ripe), "a pausa deve valer mesmo com vaga no baú");
+
+            job.harvestRetryAt = world.getTime();
+            FarmerChores.harvest(world, farmer, job, storage);
+
+            context.assertFalse(CropPatch.isRipe(world.getBlockState(crop)), "a colheita não voltou com baú público livre");
+            context.assertTrue(shared.count(Items.WHEAT) == 1 && own.count(Items.WHEAT) == 0,
+                    "o trigo precisava ir inteiro para o baú público");
+            context.assertTrue(job.collected == shared.count(Items.WHEAT) + shared.count(Items.WHEAT_SEEDS),
+                    "só a colheita guardada deve contar como progresso");
+        } finally {
+            own.clear();
+            shared.clear();
+            world.setBlockState(ownAt, Blocks.AIR.getDefaultState());
+            world.setBlockState(publicAt, Blocks.AIR.getDefaultState());
+            world.setBlockState(reservedAt, Blocks.AIR.getDefaultState());
+            world.setBlockState(reservedPair, Blocks.AIR.getDefaultState());
+            world.setBlockState(crop, Blocks.AIR.getDefaultState());
+            world.setBlockState(crop.down(), Blocks.AIR.getDefaultState());
+            farmer.discard();
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
 
     /** Regra 332: o trigo maduro dentro do curral não é colheita do fazendeiro; o de fora é. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "farm_round_pen", tickLimit = 20)

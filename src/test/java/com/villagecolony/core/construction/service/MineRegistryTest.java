@@ -34,6 +34,25 @@ class MineRegistryTest {
     }
 
     @Test
+    void aMergedVillageKeepsTwoIndependentMines() {
+        MineRegistry registry = new MineRegistry();
+        UUID firstColony = UUID.randomUUID();
+        UUID otherColony = UUID.randomUUID();
+        Mine primary = registry.open(firstColony, shaft());
+        Mine other = registry.open(otherColony, MineShaft.from(new ColonyPos(-40, 64, 0), Side.WEST));
+        primary.arm(0).nextPosition();
+
+        assertTrue(registry.absorb(otherColony, firstColony));
+
+        assertSame(primary, registry.of(firstColony).orElseThrow());
+        assertTrue(registry.of(otherColony).isEmpty());
+        assertEquals(firstColony, other.colonyId());
+        assertEquals(2, registry.count());
+        assertEquals(1, primary.arm(0).cut());
+        assertEquals(0, other.arm(0).cut());
+    }
+
+    @Test
     void aColonyWithoutAMineHasNone() {
         assertTrue(new MineRegistry().of(UUID.randomUUID()).isEmpty());
     }

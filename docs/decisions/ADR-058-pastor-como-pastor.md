@@ -53,6 +53,22 @@ Em qualquer curral da vila, o pastor só abate um adulto quando há pelo menos t
 
 O pastor prioriza qualquer acesso alcançável do curral grande registrado, que é misto e sem limite de animais. Os médios aceitam apenas os seus grupos. Na ronda, o pastor pode realocar um animal fora do grupo do médio, respeitando o limite de uma separação por dia. Currais Vanilla mantêm seu manejo padrão. A contagem considera todos os cercados da vila e a reprodução procura pares adultos da mesma espécie e do mesmo curral.
 
+### Emenda de 04-12-2026 — pausa do rebanho na entrega
+
+A decisão da Regra 417 mantém os animais que já estão no curral na posição
+atual durante a entrada do animal na guia. A pausa termina quando a porteira
+fecha e a guia é solta, ou quando a tentativa é encerrada. A queda continua
+funcionando. A pausa fica em memória. Se a entrega for interrompida, a porteira
+fecha automaticamente quando a passagem estiver livre e a pausa termina.
+
+O `EntityMovementMixin` delega ao `PenGateGuard` a modificação do vetor
+de `Entity.move`. Isso cobre movimento próprio e empurrões, preserva a
+execução da IA Vanilla e evita gravar um animal imobilizado no mundo.
+
+A meta e a reserva de abate são de quatro adultos por espécie em cada curral
+(Regras 167 e 380). A expansão do curral grande segue os marcos e as distâncias
+da Regra 374.
+
 ## Consequências
 
 - O pastor deixa de levar de novo o animal que já está no curral, e a contagem do curral passa a subir com as entregas.

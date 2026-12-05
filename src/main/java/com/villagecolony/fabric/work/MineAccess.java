@@ -4,6 +4,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.movement.DetourMoves;
+import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.work.MinerWork.Job;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -88,7 +89,8 @@ final class MineAccess {
      * @return se o desvio começou
      */
     static boolean begin(ServerWorld world, VillagerEntity villager, Job job) {
-        Access access = ACCESS.get(job.task.colonyId());
+        UUID mineId = MineWorkSites.idOf(job.task.colonyId(), villager.getUuid());
+        Access access = ACCESS.get(mineId);
 
         if (access == null) {
             return false;
@@ -101,7 +103,7 @@ final class MineAccess {
                 MinerTerrain::digOnly, false, DetourMoves.Costs.MINER);
 
         if (walker.isEmpty()) {
-            failed(job.task.colonyId(), "no dig-only way from " + villager.getBlockPos().toShortString()
+            failed(mineId, "no dig-only way from " + villager.getBlockPos().toShortString()
                     + " down to the level at " + level.toShortString());
 
             return false;
@@ -149,9 +151,9 @@ final class MineAccess {
     }
 
     /** O acesso desta mina, escolhido uma vez quando o mapa de alcance dá a entrada como inalcançável. */
-    private static Optional<Access> accessOf(ServerWorld world, UUID colonyId) {
-        Optional<Mine> mine = VillageColonyMod.MINES.of(colonyId);
-        Access known = ACCESS.get(colonyId);
+    private static Optional<Access> accessOf(ServerWorld world, UUID mineId) {
+        Optional<Mine> mine = MineWorkSites.byIdOrPrimary(mineId);
+        Access known = ACCESS.get(mineId);
 
         if (mine.isEmpty()) {
             return Optional.empty();
@@ -161,7 +163,8 @@ final class MineAccess {
             return Optional.of(known);
         }
 
-        if (!entranceUnreached(colonyId)) {
+        UUID colonyId = mine.get().colonyId();
+        if (!entranceUnreached(colonyId, MineEntrance.surfaceOf(world, colonyId, mine.get()))) {
             return Optional.empty();
         }
 
@@ -181,7 +184,7 @@ final class MineAccess {
 
         Access access = new Access(mine.get(), start.get(), level);
 
-        ACCESS.put(colonyId, access);
+        ACCESS.put(mineId, access);
 
         VillageColonyMod.LOGGER.info(
                 "Mine {} entrance cannot be reached on foot — the miners will dig an access from {} down to the level at {}",
@@ -190,9 +193,9 @@ final class MineAccess {
         return Optional.of(access);
     }
 
-    private static boolean entranceUnreached(UUID colonyId) {
+    private static boolean entranceUnreached(UUID colonyId, ColonyPos mouth) {
         return ReachMap.of(colonyId)
-                .map(result -> result.unreached().stream().anyMatch(place -> place.startsWith("mine entrance")))
+                .map(result -> result.unreached().contains(MineGates.entranceLabel(mouth)))
                 .orElse(false);
     }
 

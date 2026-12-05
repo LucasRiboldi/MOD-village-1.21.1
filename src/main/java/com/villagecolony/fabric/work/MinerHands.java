@@ -286,7 +286,7 @@ public final class MinerHands {
         job.task.release("no room in the chests for what it mined");
         VillageColonyMod.WORKERS.find(workerId)
                 .ifPresent(worker -> worker.rest(job.task.requiredCapability()));
-        MineClaims.stepAside(job.task.colonyId(), workerId);
+        MineClaims.stepAside(MineWorkSites.idOf(job.task.colonyId(), workerId), workerId);
         release(workerId, job);
     }
 
@@ -477,7 +477,7 @@ public final class MinerHands {
         // E a vez na mina, se havia uma — 2026-08-29. Um mineiro preso
         // num poço devolvia a tarefa e a pegava de volta para sempre,
         // enquanto o outro esperava do lado de fora. Ver MineClaims.
-        MineClaims.stepAside(job.task.colonyId(), workerId);
+        MineClaims.stepAside(MineWorkSites.idOf(job.task.colonyId(), workerId), workerId);
 
         // E a pedra descansa para ele — ADR-010. A vez na mina resolve
         // dois mineiros disputando uma escada; não resolve a colônia

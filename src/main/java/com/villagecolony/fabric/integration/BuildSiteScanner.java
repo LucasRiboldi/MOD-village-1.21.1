@@ -131,7 +131,12 @@ public final class BuildSiteScanner {
      * trocar largura e profundidade ao virar para a rua. Separar os dois deixa
      * o scanner aprovar uma área diferente da que a obra vai ocupar.
      */
-    public record Footprint(ColonyPos size, Direction doorSide) {
+    public record Footprint(ColonyPos size, Direction doorSide,
+                            java.util.function.BiPredicate<ColonyPos, ColonyPos> location) {
+
+        public Footprint(ColonyPos size, Direction doorSide) {
+            this(size, doorSide, (origin, planSize) -> true);
+        }
 
         public Footprint {
             if (!doorSide.getAxis().isHorizontal()) {

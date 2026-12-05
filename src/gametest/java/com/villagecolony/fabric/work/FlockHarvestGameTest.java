@@ -82,14 +82,14 @@ public class FlockHarvestGameTest implements FabricGameTest {
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "flock_harvest_pens", tickLimit = 20)
-    public void villageSurplusKeepsTwoAdultsInTheVictimsPen(TestContext context) {
+    public void villageSurplusKeepsFourAdultsInTheVictimsPen(TestContext context) {
         Fixture f = setUp(context);
         List<CowEntity> cows = spawnCows(context, ShepherdFlock.FLOCK_TARGET + 2);
         var sheep = context.spawnEntity(EntityType.SHEEP, new BlockPos(6, FEET_Y, 7));
         sheep.setBreedingAge(0);
 
         try {
-            for (int i = 2; i < cows.size() - 1; i++) {
+            for (int i = 4; i < cows.size() - 1; i++) {
                 cows.get(i).setPosition(context.getAbsolutePos(new BlockPos(10, FEET_Y, 5 + i % 3)).toCenterPos());
             }
             cows.getLast().setBreedingAge(-24_000);
@@ -97,14 +97,14 @@ public class FlockHarvestGameTest implements FabricGameTest {
             context.assertTrue(flock.pens().size() == 2
                             && flock.adults(EntityType.COW).size() == ShepherdFlock.FLOCK_TARGET + 1,
                     "o cenário precisa ter excedente de vacas adultas somado entre dois currais");
-            context.assertFalse(harvest(context, f), "duas vacas, um filhote e uma ovelha não liberam abate local");
+            context.assertFalse(harvest(context, f), "quatro vacas, um filhote e uma ovelha não liberam abate local");
             context.assertTrue(cows.stream().allMatch(CowEntity::isAlive), "a reserva local foi tocada");
 
-            cows.get(2).setPosition(context.getAbsolutePos(new BlockPos(5, FEET_Y, 5)).toCenterPos());
-            context.assertTrue(harvest(context, f), "três adultas no primeiro curral liberam o excedente da vila");
-            context.assertTrue(cows.subList(0, 3).stream().filter(CowEntity::isAlive).count() == 2,
-                    "o primeiro curral precisa manter duas vacas adultas");
-            context.assertTrue(cows.subList(3, cows.size()).stream().allMatch(CowEntity::isAlive),
+            cows.get(4).setPosition(context.getAbsolutePos(new BlockPos(5, FEET_Y, 5)).toCenterPos());
+            context.assertTrue(harvest(context, f), "cinco adultas no primeiro curral liberam o excedente da vila");
+            context.assertTrue(cows.subList(0, 5).stream().filter(CowEntity::isAlive).count() == 4,
+                    "o primeiro curral precisa manter quatro vacas adultas");
+            context.assertTrue(cows.subList(5, cows.size()).stream().allMatch(CowEntity::isAlive),
                     "vacas do outro curral e o filhote devem permanecer vivos");
         } finally {
             sheep.discard();
@@ -131,6 +131,28 @@ public class FlockHarvestGameTest implements FabricGameTest {
                     "dois currais e um animal solto não formam par");
             context.assertTrue(!first.isInLove() && !second.isInLove() && !loose.isInLove(),
                     "nenhuma vaca deve receber comida entre currais ou solta");
+        } finally {
+            tearDown(context, f, cows);
+        }
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "flock_breed_target", tickLimit = 20)
+    public void eachPenHasItsOwnBreedingTarget(TestContext context) {
+        Fixture f = setUp(context);
+        var cows = spawnCows(context, 6);
+        var fullPen = cows.subList(0, 4);
+        var youngFlock = cows.subList(4, 6);
+        youngFlock.forEach(cow -> cow.setPosition(
+                context.getAbsolutePos(new BlockPos(9, FEET_Y, 5)).toCenterPos()));
+        context.getWorld().getEntity(f.shepherd).setPosition(
+                context.getAbsolutePos(new BlockPos(7, FEET_Y, 4)).toCenterPos());
+        try {
+            context.assertTrue(ShepherdFlock.tend(context.getWorld(), f.colony),
+                    "o curral com duas vacas ainda deve receber comida");
+            context.assertTrue(youngFlock.stream().allMatch(CowEntity::isInLove)
+                            && fullPen.stream().noneMatch(CowEntity::isInLove),
+                    "o curral com quatro adultas deve ficar fora do cruzamento");
         } finally {
             tearDown(context, f, cows);
         }

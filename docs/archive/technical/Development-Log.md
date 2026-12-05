@@ -2,6 +2,19 @@
 
 # Development-Log.md
 
+## 04-12-2026 — Margem natural das vilas
+
+As imagens de vilas de planície e deserto mostraram cantos retos e cortes abruptos na água. A regressão com uma casa e uma rua Vanilla reproduziu o canto quadrado. A opção 2 aprovada calcula o contorno da margem pela distância até as peças, sustenta as construções e termina o aterro numa faixa submersa. Entre os 27 GameTests focados, um confere a casa e a rua e outro usa blocos para verificar base sólida, areia, degraus e nível da água. A avaliação visual em uma vila recém-gerada continua pendente.
+
+## 04-12-2026 — Entrega do rebanho e expansão dos currais
+
+A regressão reproduziu o deslocamento dos animais perto da porteira. Durante a entrega, a posição dos moradores é preservada e o animal na guia continua entrando. Cada recinto agora controla a criação e conserva quatro adultos de cada espécie no abate. A cada 20 obras prontas, a vila planeja outro curral grande em um lote distante dos demais e junto a uma casa. Regras 167, 374, 380 e 417.
+
+
+## 04-12-2026 — Segundo arco e casa de mineiro, candidata 0.4.171
+
+A opção 1 do autor entrou na fila de obra reaproveitando o molde `mine_camp`. A construção exige 26 obras concluídas, lote alcançável na divisa e uma fileira sólida sob todo o arco. O save guarda as frentes separadamente e a cama do novo mineiro vincula o trabalho à segunda entrada. A fusão mantém até dois registros e preserva as estruturas no mundo (Regra 419, ADR-068 e ADR-007).
+
 ## 24-11-2026 — Grafo no deserto, candidata 0.4.128
 
 Na colônia `ea1997ba`, o log alternou entre 3 e 25 arestas. A frente da porta Vanilla em `844,62,319` e as quatro vizinhas tinham arenito liso no save. O piso fica dentro da peça `village/desert/streets/straight_02`. A regressão reproduziu a omissão da rua pela leitura do grafo com o índice vazio. A leitura agora usa a peça registrada para reconhecer o pavimento já existente. O cenário da BigHouseMOD verifica a entrada em piso de areia e a ligação contornando o desnível depois da caixa. As fundações pedem nova leitura depois do registro da construção. As nove notas da sessão estão agrupadas por assunto no `TODO.md`.
@@ -12811,3 +12824,26 @@ Escolhas do autor: N1-B1, 4B com raio de 8 blocos, 8C, 9C (escada de gelo adiada
 - Regra 418: `HerdHop` — puxada = passo com a corda esticada (mais de 6 blocos) e o animal no mesmo bloco; salto a cada 10; após 3 saltos sem chegar 2 blocos mais perto, o animal vai para o lado do pastor (`VC_HERD_HOP`).
 
 Testes: `PenFenceGameTest` (3; vermelhos com "dandelion" e com o buraco de ar antes da correção), `PenGateGameTest` (3; vermelhos com a porteira aberta no pulo e a ovelha a 3 blocos), `HerdHopGameTest` (vermelho: 0 saltos). Conjuntos do pastor e do curral verdes (30/30, quatro rodadas; uma falha isolada sem mensagem na primeira, compatível com o `PenEscapeGameTest` instável conhecido).
+
+## 2026-12-05 — Colheita espera espaço no baú (0.4.174)
+
+O playtest da 0.4.173 registrou 29 itens perdidos em 16 avisos de baú cheio. O autor escolheu a opção 3.
+O fazendeiro reserva a muda da própria colheita (Regra 7) e verifica se o restante cabe no baú dele e nos públicos,
+seguindo a Regra 143. Com espaço insuficiente, a planta fica no mesmo estado e o fazendeiro tenta novamente.
+O `FarmRoundGameTest` reproduziu a perda antes da correção e confirmou que a colheita volta quando um baú público tem espaço.
+Verificação final com `gradlew.bat build`, quatro GameTests focados e Sentinela `fast` (`20261205T045916Z`). As três suítes passaram, incluindo os 1.350 GameTests da candidata acumulada.
+
+## 2026-12-05 — Lote preparado antes de pôr a casa do mineiro (0.4.175)
+
+A casa pronta da fundação usa a mesma preparação de canteiro de uma obra comum (Regra 22). O molde só entra depois
+da terraplanagem, da limpeza e da conferência do espaço acima do piso. A busca das duas minas exige apoio seco e dois
+blocos livres diante da porta. Solo natural a um bloco acima do piso pode ser cortado pela terraplanagem existente
+(Regras 412 e 419). A segunda mina segue pela fila comum de obra.
+
+Dois GameTests reproduziram a aceitação da porta bloqueada e a falta de limpeza na margem do lote. A repetição
+focada passou cinco testes, incluindo a abertura real das duas minas. Os seis moldes têm a porta na mesma posição.
+
+Sentinela `fast` `20261205T051918Z` passou os testes de unidade, de propriedades e os 1.352 GameTests.
+O build e o `remapJar` terminaram com sucesso. A versão 0.4.175 foi instalada no TLauncher com SHA-256
+`FD1228C41A344CD1A170B5A9049DDB7B337F788643B2523E75FC1F601A6A893C`, igual ao build e à cópia em
+`downloads/`. A vistoria no jogo continua pendente.

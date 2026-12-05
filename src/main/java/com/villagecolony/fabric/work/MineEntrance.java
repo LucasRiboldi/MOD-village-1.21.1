@@ -101,12 +101,13 @@ public final class MineEntrance {
 
     /** Quantos níveis a mina já desceu desde a boca de superfície: 0 no primeiro. */
     public static int levelsDown(ServerWorld world, UUID colonyId, Mine mine) {
-        return chainOf(world, colonyId, mine.shaft()).size() - 1;
+        return chainOf(world, mine.id(), mine.shaft()).size() - 1;
     }
 
     /** A boca de superfície desta mina: a da cadeia guardada, ou a deduzida subindo os níveis. */
     public static ColonyPos surfaceOf(ServerWorld world, UUID colonyId, Mine mine) {
-        return chainOf(world, colonyId, mine.shaft()).getFirst();
+        return mine.camp().map(Mine.Camp::mouth)
+                .orElseGet(() -> chainOf(world, mine.id(), mine.shaft()).getFirst());
     }
 
     /** As entradas dos níveis, da superfície até a de agora. Uma só quando a mina não desceu. */
@@ -119,7 +120,7 @@ public final class MineEntrance {
             return route;
         }
 
-        List<ColonyPos> chain = chainOf(world, colonyId, now);
+        List<ColonyPos> chain = chainOf(world, mine.id(), now);
 
         route.add(MinecraftTypeAdapter.toBlockPos(chain.getFirst()));
 
@@ -187,7 +188,7 @@ public final class MineEntrance {
 
     /** Os níveis da escada de agora, da superfície até o atual; a rampa não é nível. */
     static List<MineShaft> levels(ServerWorld world, UUID colonyId, Mine mine) {
-        List<ColonyPos> chain = chainOf(world, colonyId, mine.shaft());
+        List<ColonyPos> chain = chainOf(world, mine.id(), mine.shaft());
         List<MineShaft> levels = new ArrayList<>();
 
         for (int level = 1; level < chain.size(); level++) {
@@ -209,7 +210,7 @@ public final class MineEntrance {
 
     /** As entradas da superfície até {@code entry}, na escada de agora; vazio se ela não passa por lá. */
     static List<ColonyPos> chainUpTo(ServerWorld world, UUID colonyId, Mine mine, ColonyPos entry) {
-        List<ColonyPos> chain = chainOf(world, colonyId, mine.shaft());
+        List<ColonyPos> chain = chainOf(world, mine.id(), mine.shaft());
         int at = chain.indexOf(entry);
 
         return at < 0 ? List.of() : List.copyOf(chain.subList(0, at + 1));
@@ -319,7 +320,7 @@ public final class MineEntrance {
      * sempre decide.
      */
     public static Optional<BlockPos> legDown(ServerWorld world, UUID colonyId, BlockPos miner, BlockPos target) {
-        Optional<Mine> mine = VillageColonyMod.MINES.of(colonyId);
+        Optional<Mine> mine = MineWorkSites.byIdOrPrimary(colonyId);
 
         if (mine.isEmpty()) {
             return Optional.empty();
@@ -357,7 +358,7 @@ public final class MineEntrance {
 
     /** Se o mineiro está fora da escada desta mina — na superfície ou longe dela (MineAccess, 2026-10-22). */
     static boolean outsideTheShaft(ServerWorld world, UUID colonyId, BlockPos miner) {
-        Optional<Mine> mine = VillageColonyMod.MINES.of(colonyId);
+        Optional<Mine> mine = MineWorkSites.byIdOrPrimary(colonyId);
 
         return mine.isPresent() && !nearTheShaft(world, miner, route(world, colonyId, mine.get()));
     }

@@ -68,8 +68,11 @@ Quando `L > U` numa coluna, duas âncoras estão mais longe em altura do que em 
 
 ### 4. Água (decisão 4)
 
-A margem vira praia de solo do bioma, em degraus até a água. A forma da margem segue o plano do contorno natural da vila
-junto da água (`TODO.md`, PR #113), sem parede reta. A fase 5 espera a escolha do autor naquele plano.
+A opção 2 aprovada pelo autor usa a união das caixas de casas e ruas para traçar uma margem contínua nas áreas
+em que o terreno encontra a água. A distância de cada coluna até a peça mais próxima arredonda os cantos e
+uma variação suave nas coordenadas do mundo alterna a largura. A margem usa areia, areia vermelha ou cascalho
+conforme o terreno local, com degraus submersos até o leito original. As peças, entradas e patamares têm base
+sólida. Vale para terreno gerado depois da atualização.
 
 ## Fases
 
@@ -79,10 +82,10 @@ junto da água (`TODO.md`, PR #113), sem parede reta. A fase 5 espera a escolha 
 | 2 ✅ 0.4.138 | leitura do mundo para o plano (`fabric/`): alturas, âncoras, o que fica fora; `VC_GRADE` diário | GameTest: plano lido de uma arena com casa, curral, caminho e mina |
 | 3 ✅ 0.4.139 | o Zelador executa o plano, com o orçamento pelo atraso e o segundo Zelador; sai a fila de quadrados (Regra 323) e a Regra 297 na casa pronta (Regra 357) | GameTest de acesso: depois do plano, uma busca a pé (degrau ≤ 1) do centro alcança todas as portas |
 | 4 | rampa e escada nos conflitos | GameTest: duas portas a 4 de altura e 3 passos ficam ligadas por rampa ou escada |
-| 5 | praia na margem, com o contorno natural | depende da escolha do plano da água |
+| 5 (candidata) | praia na margem da vila na geração, opção 2 | GameTests da casa e da rua Vanilla e dos degraus submersos; falta confirmação visual em jogo |
 
-Cada fase é um ciclo próprio: teste que falha antes, Sentinela, JAR, e o jogo do autor confirma pela linha `VC_GRADE`
-(degraus pendentes caindo dia a dia, portas alcançáveis).
+Cada fase é um ciclo próprio: teste que falha antes, Sentinela, JAR, e confirmação em jogo. Nas fases do Zelador, a linha `VC_GRADE` acompanha degraus e portas. Para a fase 5,
+compare vista aérea e ao nível da água de uma vila recém-gerada.
 
 ## Consequências
 

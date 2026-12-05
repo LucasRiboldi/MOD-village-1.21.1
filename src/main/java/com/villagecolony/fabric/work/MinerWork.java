@@ -251,6 +251,7 @@ public final class MinerWork {
      * @return quantos mineiros desta colônia estão com trabalho aberto
      */
     public static int run(ServerWorld world, Colony colony) {
+        MineWorkSites.update(world, colony);
         BlockPos center = MinecraftTypeAdapter.toBlockPos(colony.center());
 
         int open = 0;
@@ -374,7 +375,7 @@ public final class MinerWork {
 
     private static boolean hasHeldArm(Job job, UUID workerId) {
         return job.task.targetResource().group() != ResourceGroup.SAND
-                && MineClaims.armAlreadyHeld(job.task.colonyId(), workerId).isPresent();
+                && MineClaims.armAlreadyHeld(MineWorkSites.idOf(job.task.colonyId(), workerId), workerId).isPresent();
     }
 
     /** Índice do próximo candidato depois do mineiro que consumiu a busca. */
@@ -418,7 +419,11 @@ public final class MinerWork {
      * onde o corredor passa. Ver {@link MinerLeg#legTowards}.
      */
     static Optional<Mine> mineOf(Job job) {
-        return VillageColonyMod.MINES.of(job.task.colonyId());
+        return MineWorkSites.forWorker(job.task.colonyId(), job.task.executor().orElse(null));
+    }
+
+    static UUID mineIdOf(Job job) {
+        return MineWorkSites.idOf(job.task.colonyId(), job.task.executor().orElse(null));
     }
 
     /**

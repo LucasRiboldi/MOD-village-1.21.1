@@ -64,7 +64,8 @@ final class FreeZoneSearch {
 
             for (FreeGround.Candidate candidate : map.candidates(footprint.size().x(), footprint.size().z(), door,
                     MAX_SETBACK, MAX_SPREAD, from.getX(), from.getZ(), TRIES)) {
-                if (allowedThisTurn(colonyId, colony.bounds(), candidate)) {
+                if (footprint.location().test(new ColonyPos(candidate.originX(), from.getY(), candidate.originZ()),
+                        footprint.size()) && allowedThisTurn(colonyId, colony.bounds(), candidate)) {
                     choices.add(new Choice(footprint, candidate));
                 }
             }

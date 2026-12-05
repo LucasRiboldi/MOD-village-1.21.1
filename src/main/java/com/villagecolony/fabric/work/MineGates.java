@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.type.Side;
@@ -60,10 +61,12 @@ final class MineGates {
 
         // A boca da mina da colônia é o marcador do arco: ele é lido pelas peças, sem depender do topo (Regra 256).
         Set<MineGate.Standing> gates = new HashSet<>(known);
-        atTheMouth(world, colony).ifPresent(gate -> {
-            gates.add(gate);
-            com.villagecolony.fabric.integration.MineMouths.remember(colonyId, gate.mouth(), gate.descent());
-        });
+        for (Mine mine : VillageColonyMod.MINES.inColony(colonyId)) {
+            atTheMouth(world, mine).ifPresent(gate -> {
+                gates.add(gate);
+                com.villagecolony.fabric.integration.MineMouths.remember(colonyId, gate.mouth(), gate.descent());
+            });
+        }
 
         for (MineGate.Standing gate : gates) {
             frontOf(world, gate, terrain).ifPresent(fronts::add);
@@ -99,13 +102,19 @@ final class MineGates {
     }
 
     /** O arco ou o portão de pé na boca da mina desta colônia, se houver. */
-    private static Optional<MineGate.Standing> atTheMouth(ServerWorld world, Colony colony) {
-        return VillageColonyMod.MINES.of(colony.id())
-                .filter(mine -> !mine.shaft().isRamp())
-                .flatMap(mine -> MineGate.standingAtMouth(world,
-                        com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toBlockPos(
-                                MineEntrance.surfaceOf(world, colony.id(), mine)),
-                        com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toDirection(mine.shaft().descent())));
+    private static Optional<MineGate.Standing> atTheMouth(ServerWorld world, Mine mine) {
+        if (mine.shaft().isRamp()) {
+            return Optional.empty();
+        }
+        Side descent = mine.camp().map(Mine.Camp::descent).orElseGet(() -> mine.shaft().descent());
+        return MineGate.standingAtMouth(world,
+                com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toBlockPos(
+                        MineEntrance.surfaceOf(world, mine.colonyId(), mine)),
+                com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toDirection(descent));
+    }
+
+    static String entranceLabel(ColonyPos mouth) {
+        return "mine entrance " + mouth.x() + "," + mouth.y() + "," + mouth.z();
     }
 
     private static Optional<ColonyPos> mouthFront(ServerWorld world, Colony colony, WorldPathTerrain terrain) {

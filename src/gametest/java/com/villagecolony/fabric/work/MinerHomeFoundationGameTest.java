@@ -6,6 +6,7 @@ import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.event.VillageDetectionHandler;
+import com.villagecolony.fabric.integration.MineCamp;
 import com.villagecolony.fabric.integration.MineGate;
 import com.villagecolony.gametest.ColonyFixture;
 import com.villagecolony.core.worker.model.Worker;
@@ -16,6 +17,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 
 import java.util.List;
 import java.util.Optional;
@@ -121,6 +123,60 @@ public class MinerHomeFoundationGameTest implements FabricGameTest {
             }
         }
 
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "aaa_miner_home_foundation", tickLimit = 20)
+    public void theCampRejectsABlockedDoorApproach(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos anchor = context.getAbsolutePos(new BlockPos(1, 1, 1)).add(1_000_000, 0, 3_250_000);
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(anchor));
+        var plan = MineHomePlans.planFor(world, colony).getFirst();
+        var camp = MineCamp.templateFor(world, plan.id()).orElseThrow();
+        grassland(world, anchor);
+
+        for (Direction descent : Direction.Type.HORIZONTAL) {
+            BlockPos mouth = anchor.offset(descent, 24);
+            BlockPos step = MineCamp.corner(mouth, descent).offset(descent.rotateYCounterclockwise(), 10)
+                    .up().offset(descent.getOpposite());
+
+            context.assertTrue(MineCamp.fits(world, mouth, descent, camp.getSize()),
+                    "the house should fit with a clear doorway facing " + descent.getOpposite());
+            world.setBlockState(step.up(), Blocks.STONE.getDefaultState());
+            context.assertFalse(MineCamp.fits(world, mouth, descent, camp.getSize()),
+                    "the house accepted a stone block at the head of its approach facing " + descent.getOpposite());
+            world.setBlockState(step.up(), Blocks.AIR.getDefaultState());
+            world.setBlockState(step.down(), Blocks.AIR.getDefaultState());
+            context.assertFalse(MineCamp.fits(world, mouth, descent, camp.getSize()),
+                    "the house accepted a drop outside its door facing " + descent.getOpposite());
+        }
+
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "aaa_miner_home_foundation", tickLimit = 20)
+    public void theStampedHomeUsesConstructionSitePreparation(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos mouth = context.getAbsolutePos(new BlockPos(1, 1, 1)).add(1_000_000, 0, 3_270_000);
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(mouth));
+        var plan = MineHomePlans.planFor(world, colony).getFirst();
+        var camp = MineCamp.templateFor(world, plan.id()).orElseThrow();
+        grassland(world, mouth);
+
+        BlockPos margin = MineCamp.corner(mouth, Direction.SOUTH).add(13, 1, 2);
+        world.setBlockState(margin, Blocks.DANDELION.getDefaultState());
+        BlockPos interior = MineCamp.corner(mouth, Direction.SOUTH).add(10, 1, 2);
+        world.setBlockState(interior, Blocks.DANDELION.getDefaultState());
+
+        BlockPos step = MineCamp.corner(mouth, Direction.SOUTH).add(10, 1, -1);
+        world.setBlockState(step, Blocks.GRASS_BLOCK.getDefaultState());
+
+        context.assertTrue(
+                MineCamp.placeHouse(world, mouth, Direction.SOUTH, camp, colony.id(), plan).isPresent(),
+                "the house did not spawn on the prepared lot");
+        context.assertTrue(world.getBlockState(step).isAir(), "natural ground remained in front of the door");
+        context.assertTrue(world.getBlockState(interior).isAir(), "vegetation remained inside the miner home");
+        context.assertTrue(world.getBlockState(margin).isAir(), "the normal construction margin was not cleared");
         context.complete();
     }
 

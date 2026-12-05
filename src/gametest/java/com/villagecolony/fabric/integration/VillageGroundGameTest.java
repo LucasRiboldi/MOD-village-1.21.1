@@ -1,6 +1,8 @@
 package com.villagecolony.fabric.integration;
 
 import com.villagecolony.core.construction.model.VillageBlend;
+import com.villagecolony.core.construction.model.VillageCore;
+import com.villagecolony.core.construction.model.VillageShore;
 import com.villagecolony.core.construction.model.VillageSurface;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
@@ -18,6 +20,7 @@ import net.minecraft.world.chunk.UpgradeData;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 
 /**
  * A árvore em pé sobre o chão cortado sai inteira — autor, 2026-10-29, depois do jogo da 0.3.108 ("deixou partes
@@ -180,7 +183,7 @@ public class VillageGroundGameTest implements FabricGameTest {
     }
 
     /**
-     * Regra 288: dentro da vila, a coluna com água vira chão até a superfície da água, com o solo seco do próprio
+     * Regra 288: sob uma peça da vila, a coluna com água vira chão até a superfície, com o solo seco do próprio
      * chunk por cima — também quando a conta da vila a quer mais baixa que a água.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_ground_height", tickLimit = 5)
@@ -233,8 +236,7 @@ public class VillageGroundGameTest implements FabricGameTest {
     }
 
     /**
-     * Regra 288: a peça fixa (casa, lampião) sobre água ganha base até o piso dela; o lago dentro da vila é chão, e o
-     * de fora fica.
+     * Regra 288: a peça fixa (casa, lampião) sobre água ganha base até o piso dela.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_ground_height", tickLimit = 5)
     public void aPieceOverWaterGetsAFoundation(TestContext context) {
@@ -243,18 +245,78 @@ public class VillageGroundGameTest implements FabricGameTest {
         VillageSurface.Kind[][] kinds = {{free, free, free}, {free, piece, free}, {free, free, free}};
         int[][] natural = {{62, 62, 62}, {62, 63, 62}, {62, 62, 62}};
         VillageBlend.Area core = new VillageBlend.Area(0, 0, 2, 2);
-        VillageGround.Plan plan = new VillageGround.Plan(0, 0, kinds, new boolean[3][3],
-                VillageBlend.shape(natural, kinds, core, core), java.util.Map.of(), java.util.Map.of());
+        VillageShore shore = new VillageShore(List.of(core), 3, 3, 0, 0, core);
+        VillageGround.Plan plan = new VillageGround.Plan(0, 0, kinds, shore,
+                VillageBlend.shape(natural, kinds, core, core), Map.of(), Map.of());
 
         context.assertTrue(plan.founds(1, 1), "a peça sobre a água fica sem base");
         context.assertFalse(plan.founds(0, 0), "o chão livre virou base de peça");
         context.assertTrue(plan.targetFor(1, 1, 62) == 63, "a base não sobe até o piso da peça");
-        context.assertTrue(VillageGround.waterKind(true, true) == VillageSurface.Kind.FREE,
+        context.assertTrue(VillageCore.waterKind(true, true) == VillageSurface.Kind.FREE,
                 "o lago dentro da vila ficou água");
-        context.assertTrue(VillageGround.waterKind(true, false) == VillageSurface.Kind.WATER,
+        context.assertTrue(VillageCore.waterKind(true, false) == VillageSurface.Kind.WATER,
                 "o lago fora da vila virou chão");
-        context.assertTrue(VillageGround.waterKind(false, false) == VillageSurface.Kind.FREE,
+        context.assertTrue(VillageCore.waterKind(false, false) == VillageSurface.Kind.FREE,
                 "o chão seco fora da vila deixou de ser moldado");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_ground_height", tickLimit = 5)
+    public void theShoreStepsFromSolidRoadIntoShallowWater(TestContext context) {
+        ServerWorld world = context.getWorld();
+        ProtoChunk chunk = new ProtoChunk(new ChunkPos(90_004, 90_004), UpgradeData.NO_UPGRADE_DATA, world,
+                world.getRegistryManager().get(RegistryKeys.BIOME), null);
+        int x = chunk.getPos().getStartX();
+        int z = chunk.getPos().getStartZ();
+        int bed = 52;
+        int water = 62;
+        int width = 16;
+        VillageBlend.Area road = new VillageBlend.Area(0, 0, 1, 0);
+        VillageBlend.Area bounds = new VillageBlend.Area(0, 0, width - 1, 0);
+        VillageShore shore = new VillageShore(List.of(road), width, 1, x, z, bounds);
+        VillageSurface.Kind[][] kinds = new VillageSurface.Kind[width][1];
+        int[][] natural = new int[width][1];
+        for (int dx = 0; dx < width; dx++) {
+            natural[dx][0] = water;
+            kinds[dx][0] = VillageCore.waterKind(true, shore.drainsWater(dx, 0));
+            chunk.setBlockState(new BlockPos(x + dx, bed, z), Blocks.STONE.getDefaultState(), false);
+            for (int y = bed + 1; y <= water; y++) {
+                chunk.setBlockState(new BlockPos(x + dx, y, z), Blocks.WATER.getDefaultState(), false);
+            }
+        }
+        Heightmap.populateHeightmaps(chunk, EnumSet.of(Heightmap.Type.WORLD_SURFACE_WG, Heightmap.Type.OCEAN_FLOOR_WG));
+        chunk.setStatus(ChunkStatus.CARVERS);
+        VillageGround.Plan plan = new VillageGround.Plan(x, z, kinds, shore,
+                VillageBlend.shape(natural, kinds, road, bounds), Map.of(), Map.of());
+
+        int lastDry = 0;
+        for (int dx = 0; dx < width; dx++) {
+            VillageGround.shapeColumn(world, chunk, x + dx, z, plan, VillageSoil.GRASS);
+            if (shore.drainsWater(dx, 0)) {
+                lastDry = dx;
+            }
+        }
+
+        context.assertTrue(chunk.getBlockState(new BlockPos(x, water, z)).isOf(Blocks.GRASS_BLOCK),
+                "a rua ficou submersa");
+        context.assertTrue(chunk.getBlockState(new BlockPos(x, bed + 1, z)).isOf(Blocks.DIRT),
+                "a rua ficou sem base contínua até o leito");
+        context.assertTrue(chunk.getBlockState(new BlockPos(x + lastDry, water, z)).isOf(Blocks.SAND),
+                "a borda seca ficou sem areia");
+        int previous = water;
+        for (int dx = lastDry + 1; dx < width; dx++) {
+            int floor = chunk.sampleHeightmap(Heightmap.Type.OCEAN_FLOOR_WG, dx, 0);
+            if (dx == lastDry + 1) {
+                context.assertTrue(floor > bed, "a margem caiu direto para o leito");
+            }
+            context.assertTrue(floor <= previous && previous - floor <= 3, "a margem formou um paredão");
+            context.assertTrue(chunk.getBlockState(new BlockPos(x + dx, water, z)).isOf(Blocks.WATER),
+                    "a água sumiu acima da margem submersa");
+            context.assertTrue(chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE_WG, dx, 0) == water,
+                    "o relevo submerso mudou o nível da água");
+            previous = floor;
+        }
+        context.assertTrue(previous == bed, "o aterro passou da faixa da margem");
         context.complete();
     }
 

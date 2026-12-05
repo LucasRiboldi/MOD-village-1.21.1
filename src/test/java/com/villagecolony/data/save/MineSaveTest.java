@@ -87,6 +87,26 @@ class MineSaveTest {
         assertEquals(437, back.arm(0).cut());
     }
 
+    @Test
+    void bothMinesKeepTheirIdentityAndCampThroughTheSave() {
+        UUID colonyId = UUID.randomUUID();
+        Mine primary = Mine.restore(colonyId, MineShaft.from(MOUTH, Side.EAST), 17);
+        Mine.Camp camp = new Mine.Camp(UUID.randomUUID(), new ColonyPos(-40, 62, 8), Side.WEST);
+        Mine secondary = Mine.restore(colonyId, camp.buildingId(), camp, MineShaft.from(camp.mouth(), camp.descent()),
+                new int[] {42, 0, 0, 0});
+        ColonySavedData data = empty();
+        data.sync(List.of(colonyAt(colonyId)), List.of(), List.of(), List.of(), List.of(primary, secondary));
+
+        List<Mine> mines = roundTrip(data).mines();
+
+        assertEquals(2, mines.size());
+        assertEquals(colonyId, mines.getFirst().id());
+        assertEquals(17, mines.getFirst().arm(0).cut());
+        assertEquals(camp.buildingId(), mines.getLast().id());
+        assertEquals(camp, mines.getLast().camp().orElseThrow());
+        assertEquals(42, mines.getLast().arm(0).cut());
+    }
+
     /** A rampa de subida do fundo atravessa o save (ADR-036 17). */
     /** O formato do nível volta do save: com patamar e sem ele (Regra 254). */
     @Test

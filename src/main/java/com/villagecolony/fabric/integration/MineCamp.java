@@ -1,12 +1,15 @@
 package com.villagecolony.fabric.integration;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.construction.model.Blueprint;
+import com.villagecolony.core.construction.model.Building;
+import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.structure.StructureTemplate;
@@ -17,6 +20,7 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.random.Random;
 
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * O arco da mina e a casa do mineiro num molde só — Regra 412 (ADR-068). O molde {@code mine_camp} de cada estilo
@@ -29,6 +33,9 @@ public final class MineCamp {
 
     /** As colunas do arco no molde; a casa começa na seguinte. */
     static final int ARCH_WIDTH = 8;
+
+    /** A coluna da porta, na fileira 0 do molde composto (Regra 412). */
+    private static final int HOUSE_DOOR_X = 10;
 
     /** O nome do molde ao lado de cada {@code miner_house}. */
     static final String MODEL = "mine_camp";
@@ -45,8 +52,44 @@ public final class MineCamp {
                 .getTemplate(MinecraftTypeAdapter.toIdentifier(new ResourceId(minerHouse.namespace(), camp)));
     }
 
+    /** A identificação da obra guarda o rumo fixo da escada também antes de a primeira peça ser colocada. */
+    public static ResourceId orientedModel(ResourceId model, Direction descent) {
+        return new ResourceId(model.namespace(), model.path() + "_" + descent.asString());
+    }
+
+    public static Optional<Direction> descentOf(ResourceId id) {
+        if (!ColonyModels.isColonyModel(id)) {
+            return Optional.empty();
+        }
+
+        for (Direction descent : Direction.Type.HORIZONTAL) {
+            if (id.path().endsWith("/" + MODEL + "_" + descent.asString())) {
+                return Optional.of(descent);
+            }
+        }
+        return Optional.empty();
+    }
+
+    static ResourceId templateOf(ResourceId model, Direction descent) {
+        return new ResourceId(model.namespace(), model.path().substring(0, model.path().length()
+                - descent.asString().length() - 1));
+    }
+
+    public static int turns(Direction descent) {
+        return switch (descent) {
+            case WEST -> 1;
+            case NORTH -> 2;
+            case EAST -> 3;
+            default -> 0;
+        };
+    }
+
+    public static BlockPos mouthAt(BlockPos corner, Direction descent) {
+        return corner.subtract(corner(BlockPos.ORIGIN, descent));
+    }
+
     /** Onde fica, no mundo, o canto {@code (0, 0, 0)} do molde nesta boca: o piso da casa é o chão do arco. */
-    static BlockPos corner(BlockPos mouth, Direction descent) {
+    public static BlockPos corner(BlockPos mouth, Direction descent) {
         return MineGate.at(mouth, descent, 0, -1, MineGate.CENTER_Z);
     }
 
@@ -71,7 +114,8 @@ public final class MineCamp {
         BlockBox box = houseBox(mouth, descent, campSize);
         int floor = mouth.getY() - 1;
 
-        if (LotClearance.overlapsVillageStructure(world, new ColonyPos(box.getMinX(), box.getMinY(), box.getMinZ()),
+        if (!fitsHouseApproach(world, mouth, descent)
+                || LotClearance.overlapsVillageStructure(world, new ColonyPos(box.getMinX(), box.getMinY(), box.getMinZ()),
                 new ColonyPos(box.getMaxX(), box.getMaxY(), box.getMaxZ()))) {
             return false;
         }
@@ -82,31 +126,112 @@ public final class MineCamp {
                     return false;
                 }
 
-                Optional<BlockPos> ground = LotGround.groundInColumn(world, x, z, floor + 1, LotTerraform.MAX_CUT);
-
-                if (ground.isEmpty() || !LotTerraform.columnLevels(world, x, z, ground.get().getY(), floor)) {
+                BlockPos support = new BlockPos(x, floor, z);
+                Optional<BlockPos> ground = LotGround.groundInColumn(world, x, z, floor, LotTerraform.MAX_CUT);
+                if (ground.isEmpty() || !LotTerraform.columnLevels(world, x, z, ground.get().getY(), floor)
+                        || (ground.get().getY() >= floor && !LotGround.isLotGround(world, support))
+                        || BlockProtection.isColonyBuilt(support)) {
                     return false;
                 }
-            }
-        }
 
-        for (BlockPos at : BlockPos.iterate(box.getMinX(), floor + 1, box.getMinZ(), box.getMaxX(), box.getMaxY(),
-                box.getMaxZ())) {
-            BlockState state = world.getBlockState(at);
-            boolean clearable = state.isReplaceable() || state.isIn(BlockTags.LOGS) || state.isIn(BlockTags.LEAVES)
-                    || LotGround.isNaturalGround(state);
-
-            if (!state.isAir() && (!clearable || !BlockProtection.mayBreak(world, at, state))) {
-                return false;
+                for (int y = Math.max(floor, ground.get().getY()) + 1; y <= box.getMaxY(); y++) {
+                    BlockPos at = new BlockPos(x, y, z);
+                    BlockState state = world.getBlockState(at);
+                    if (!state.isAir() && (!state.getFluidState().isEmpty()
+                            || !BlockProtection.mayBreak(world, at, state)
+                            || !(LotGround.isLightDecor(state) || LotGrowth.isClearableOnSite(world, at, state)))) {
+                        return false;
+                    }
+                }
             }
         }
 
         return true;
     }
 
+    /** A frente da porta admite o mesmo corte de solo natural do lote, até um bloco (Regra 412). */
+    public static boolean fitsHouseApproach(ServerWorld world, BlockPos mouth, Direction descent) {
+        BlockPos feet = houseApproach(mouth, descent);
+        if (!world.isChunkLoaded(feet)) {
+            return false;
+        }
+
+        BlockPos floor = feet.down();
+        BlockState support = world.getBlockState(floor);
+        if (!(support.isSideSolidFullSquare(world, floor, Direction.UP) || support.isOf(Blocks.DIRT_PATH))
+                || !support.getFluidState().isEmpty() || !isOpen(world, feet.up())) {
+            return false;
+        }
+
+        return isOpen(world, feet) || (LotGround.isBiomeGround(world, feet)
+                && BlockProtection.mayBreak(world, feet, world.getBlockState(feet))
+                && LotTerraform.cutAbove(world, floor, 1).orElse(0) == 1
+                && LotGround.groundInColumn(world, feet.getX(), feet.getZ(), floor.getY(), LotTerraform.MAX_CUT)
+                        .filter(feet::equals).isPresent());
+    }
+
+    private static BlockPos houseApproach(BlockPos mouth, Direction descent) {
+        return MineGate.at(mouth, descent, HOUSE_DOOR_X, 0, MineGate.CENTER_Z).offset(descent.getOpposite());
+    }
+
+    private static boolean isOpen(ServerWorld world, BlockPos at) {
+        BlockState state = world.getBlockState(at);
+        return state.getFluidState().isEmpty() && state.getCollisionShape(world, at).isEmpty();
+    }
+
+    /** Aplaina o único degrau da frente da porta que a vistoria já aprovou (Regras 412 e 419). */
+    public static void prepareHouseApproach(ServerWorld world, BlockPos mouth, Direction descent) {
+        BlockPos feet = houseApproach(mouth, descent);
+        if (!isOpen(world, feet) && fitsHouseApproach(world, mouth, descent)) {
+            LotTerraform.levelFootprint(world, feet.getX(), feet.getZ(), 1, 1, feet.getY() - 1);
+        }
+    }
+
+    /** O canteiro inteiro, incluindo uma camada sólida na altura do piso, embaixo do arco. */
+    public static boolean fitsConstruction(ServerWorld world, Building lot) {
+        ColonyPos floor = lot.min();
+        ColonyPos top = lot.max();
+
+        for (int x = floor.x(); x <= top.x(); x++) {
+            for (int z = floor.z(); z <= top.z(); z++) {
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+                    return false;
+                }
+
+                BlockPos support = new BlockPos(x, floor.y(), z);
+                Optional<BlockPos> ground = LotGround.groundInColumn(world, x, z, floor.y(), LotTerraform.MAX_CUT);
+                if (ground.isEmpty() || !LotTerraform.columnLevels(world, x, z, ground.get().getY(), floor.y())
+                        || (ground.get().getY() >= floor.y() && !LotGround.isLotGround(world, support))
+                        || BlockProtection.isColonyBuilt(support)
+                        || !LotClearance.isClearAbove(world, x, z, Math.max(floor.y(), ground.get().getY()) + 1,
+                                top.y() - Math.max(floor.y(), ground.get().getY()))) {
+                    return false;
+                }
+            }
+        }
+
+        return !LotClearance.overlapsFoundationFootprint(floor, top)
+                && !LotClearance.overlapsVillageStructure(world, floor, top);
+    }
+
+    /** A camada de apoio ocupa toda a fileira do arco, inclusive debaixo da passagem. */
+    public static boolean hasArchFloor(ServerWorld world, BlockPos mouth, Direction descent) {
+        for (int column = 0; column < ARCH_WIDTH; column++) {
+            BlockPos floor = MineGate.at(mouth, descent, column, -1, MineGate.CENTER_Z);
+            if (!world.isChunkLoaded(floor) || !LotGround.isLotGround(world, floor)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Aplaina o chão e põe a casa do molde ao lado do arco; a caixa dela, ou vazio quando o molde não pôs nada. */
     public static Optional<BlockBox> placeHouse(ServerWorld world, BlockPos mouth, Direction descent,
-                                                StructureTemplate camp) {
+                                                StructureTemplate camp, UUID colonyId, Blueprint house) {
+        if (!fits(world, mouth, descent, camp.getSize())) {
+            return Optional.empty();
+        }
+
         BlockBox box = houseBox(mouth, descent, camp.getSize());
         ColonyPos origin = new ColonyPos(box.getMinX(), box.getMinY(), box.getMinZ());
 
@@ -114,6 +239,16 @@ public final class MineCamp {
                 new ColonyPos(box.getBlockCountX(), box.getBlockCountY(), box.getBlockCountZ()));
         LotTerraform.levelFootprint(world, box.getMinX(), box.getMinZ(), box.getBlockCountX(), box.getBlockCountZ(),
                 mouth.getY() - 1);
+        SitePreparation.clear(world, ConstructionProject.plan(colonyId, house.rotated(turns(descent) + 2), origin));
+
+        for (BlockPos at : BlockPos.iterate(box.getMinX(), box.getMinY() + 1, box.getMinZ(),
+                box.getMaxX(), box.getMaxY(), box.getMaxZ())) {
+            if (!world.getBlockState(at).isAir()) {
+                return Optional.empty();
+            }
+        }
+
+        prepareHouseApproach(world, mouth, descent);
 
         BlockPos corner = corner(mouth, descent);
         StructurePlacementData placement = new StructurePlacementData()

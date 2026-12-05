@@ -164,17 +164,18 @@ final class MinerSteps {
             // Na descida o prazo de aproximação não corre: ir até a boca pode
             // afastá-lo da pedra. Corre o prazo da descida, que aceita também
             // descer mais fundo como avanço (MineLease.outOfTimeOnDescent).
+            UUID mineId = MineWorkSites.idOf(job.task.colonyId(), workerId);
             Optional<BlockPos> down = MineEntrance.legDown(
-                    world, job.task.colonyId(), villager.getBlockPos(), job.target);
+                    world, mineId, villager.getBlockPos(), job.target);
 
             // A entrada no alto não se alcança a pé: o acesso cavado desde a vila (MineAccess, 2026-10-22).
-            if (down.isPresent() && MineEntrance.outsideTheShaft(world, job.task.colonyId(), villager.getBlockPos())) {
-                if (MineAccess.atTheStart(world, job.task.colonyId(), villager.getBlockPos())
+            if (down.isPresent() && MineEntrance.outsideTheShaft(world, mineId, villager.getBlockPos())) {
+                if (MineAccess.atTheStart(world, mineId, villager.getBlockPos())
                         && MineAccess.begin(world, villager, job)) {
                     return false;
                 }
 
-                Optional<BlockPos> access = MineAccess.leg(world, job.task.colonyId());
+                Optional<BlockPos> access = MineAccess.leg(world, mineId);
 
                 if (access.isPresent()) {
                     down = access;
@@ -404,14 +405,14 @@ final class MinerSteps {
 
         boolean sand = job.task.targetResource().group() == ResourceGroup.SAND;
 
-        int branches = VillageColonyMod.MINES.of(colonyId)
+        int branches = MineWorkSites.forWorker(colonyId, workerId)
                 .map(Mine::branchesOpenNow)
                 .orElse(Mine.ARMS);
 
         // O ramal continua exclusivo, mas o mineiro barrado não fica parado: ele raspa pedra exposta fora das
         // células planejadas da mina aberta, criando caminho de coleta enquanto espera. Se nada aparecer, a recusa
         // continua não sendo busca; o dono ainda precisa da passagem para soltar ou avançar o ramal.
-        boolean barred = !sand && MineClaims.heldByOther(colonyId, workerId, branches);
+        boolean barred = !sand && MineClaims.heldByOther(MineWorkSites.idOf(colonyId, workerId), workerId, branches);
         int[] skipped = {0};
         MiningTarget.Verdict[] judged = {MiningTarget.Verdict.no(MiningTarget.Rejection.NONE)};
 

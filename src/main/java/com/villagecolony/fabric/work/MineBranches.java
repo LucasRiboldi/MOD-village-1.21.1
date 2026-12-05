@@ -94,7 +94,7 @@ public final class MineBranches {
 
     /** Abre um ramal novo; falso quando nenhum serve agora, e a tentativa conta como falha. */
     static boolean expand(ServerWorld world, UUID colonyId, Mine mine) {
-        Progress progress = PROGRESS.computeIfAbsent(colonyId, ignored -> new Progress());
+        Progress progress = PROGRESS.computeIfAbsent(mine.id(), ignored -> new Progress());
         long now = world.getTime();
 
         if (now < progress.nextSearch) {
@@ -121,7 +121,7 @@ public final class MineBranches {
                 Verdict verdict = judge(world, branch, known);
 
                 if (verdict == Verdict.FREE) {
-                    open(world, colonyId, branch, progress.levels.getOrDefault(known.get(level), List.of()), progress);
+                    open(world, colonyId, mine, branch, progress.levels.getOrDefault(known.get(level), List.of()), progress);
 
                     return true;
                 }
@@ -162,13 +162,11 @@ public final class MineBranches {
         }
     }
 
-    private static void open(ServerWorld world, UUID colonyId, MineShaft branch, List<ColonyPos> parentChain,
+    private static void open(ServerWorld world, UUID colonyId, Mine mine, MineShaft branch, List<ColonyPos> parentChain,
                              Progress progress) {
-        VillageColonyMod.MINES.removeOfColony(colonyId);
+        Mine fresh = VillageColonyMod.MINES.replace(mine, branch);
 
-        Mine fresh = VillageColonyMod.MINES.open(colonyId, branch);
-
-        MineEntrance.branched(colonyId, parentChain, branch.entry());
+        MineEntrance.branched(mine.id(), parentChain, branch.entry());
         MineFurnishing.lightMine(world, fresh);
         progress.used.add(branch.entry());
         progress.branchOpen = true;
