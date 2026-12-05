@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 05-12-2026 — Carvalho no lote da casa de deserto
+
+Na 0.4.177, a nota do autor registrou tronco dentro da casa em `-150,77,175`. O lenhador replantou antes de a casa abrir, e o registro da obra protegeu os troncos antes de a limpeza poder tirá-los. A regressão reproduziu o tronco restante. Na opção B, o mapa distingue árvores removíveis de madeira ou folhas protegidas e relê as colunas vizinhas quando a vegetação muda. A abertura limpa o volume e confirma que a vegetação saiu antes de registrar a obra. O evento `VC_LOT_TREES` registra o resultado. Regras 22 e 415. O Sentinela fast `20261205T171244Z` passou os unitários, as propriedades e os 1.356 GameTests.
+
 ## 05-12-2026 — Mapa incremental, sinalizador e entrada da mina
 
 Na 0.4.175, o diário mostrou areia colocada pela terraplanagem da obra da fazenda junto à mina em `-127,75,149`. Regressões reproduziram a entrada bloqueada, a marca de rua que permanecia depois de a rua mudar de lugar e a repetição de partículas de recusa. A 0.4.176 reaproveita a leitura do terreno, agrupa plantas pela pegada e filtra a posição antes do limite. O sinalizador mostra o avanço da leitura e a suavização da obra respeita a folga da mina (Regras 356, 408 e 415).

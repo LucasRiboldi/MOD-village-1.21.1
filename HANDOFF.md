@@ -2,10 +2,15 @@
 
 Ponto de retomada para Codex ou Claude Code. Confira a branch, o estado do Git e os PRs abertos antes de trabalhar. O handoff da Fase 3 do MAE está no histórico do Git.
 
-## Retomada atual — 0.4.176 alpha (2026-12-05)
+## Retomada local — 0.4.178 (2026-12-05)
+
+- Na `codex/arvores-nos-lotes`, a opção B limpa a vegetação antes de entregar a obra para o construtor. Veja o roteiro da 0.4.178 no [TODO.md](TODO.md) e os eventos `VC_LOT_TREES` e `VC_FREE_MAP` no próximo playtest.
+- A candidata local combina essa branch com as alterações Java da `codex/metricas-por-profissao`. Os scripts de relatório continuam na worktree das métricas. Preserve as mudanças locais dessa worktree.
+
+## Última versão publicada — 0.4.176 alpha (2026-12-05)
 
 - Comece na `main` atualizada. A entrega une as candidatas 0.4.171 a 0.4.176. Confira o estado da versão em [STATE.md](STATE.md) e a evidência em [notas da 0.4.176](docs/releases/v0.4.176.md).
-- A 0.4.175 foi o ponto de partida confirmado no jogo. O último JAR local instalado é o 0.4.176, SHA-256 `8C5B6A8D80CAAD717FD3F1609D77597E81F5D51B95DEBA5182BAC9004E8CAFB8`. O arquivo do GitHub tem seu próprio hash, informado na página da versão.
+- A 0.4.175 foi o ponto de partida confirmado no jogo. O JAR local daquela entrega foi o 0.4.176, SHA-256 `8C5B6A8D80CAAD717FD3F1609D77597E81F5D51B95DEBA5182BAC9004E8CAFB8`. O arquivo do GitHub tem seu próprio hash, informado na página da versão.
 - Verificação local da entrega `20261205T074830Z`. Sentinela `fast` aprovado em unitários, propriedades e 1.354 GameTests. Para a publicação, confira a execução de CI vinculada à versão no GitHub.
 - Para diagnosticar lotes, siga `FreeZoneMap`, `FreeZoneSearch`, `LotMarker`, Regras 408 e 415 e ADR-067/ADR-071. A leitura acompanha alterações em terreno e ruas. Para a mina, veja `SiteSmoothing`, a Regra 356, o registro das bocas em `MineMouths` e a Regra 419 para o segundo arco.
 - Próximo passo de produto: validar a 0.4.176 pelo roteiro no [TODO.md](TODO.md). Ao receber o playtest, use a skill `vc-log-driven-fix`, confirme a versão no `latest.log` e cruze `VC_FREE_MAP`, `VC_SITE_EDGE` e os relatórios de `/vc salvar`. As confirmações de margem, curral e segunda mina continuam no roteiro.

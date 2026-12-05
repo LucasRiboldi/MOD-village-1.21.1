@@ -29,8 +29,9 @@ import java.util.UUID;
 /**
  * O sinalizador da escolha de lotes — Regra 408 (ADR-067). Para quem ligou {@code /vc lotes ligar}, a cada meio
  * segundo: o contorno branco do último lote testado, cada recusa recente na coluna culpada com a cor do motivo, o contorno
- * verde dos aceitos e a coluna de onde a busca partiu; em volta do jogador, uma grade ciano miúda nas colunas livres do
- * mapa de zonas livres (Regra 415). Faíscas das colunas lidas e progresso na barra de ação só para quem ligou.
+ * verde dos aceitos e a coluna de onde a busca partiu. Perto do jogador, a grade marca chão livre em ciano, árvores
+ * removíveis em verde-lima e obstáculos protegidos em laranja (Regra 415). Faíscas das colunas lidas e progresso na
+ * barra de ação só para quem ligou.
  */
 public final class LotMarker {
 
@@ -74,6 +75,8 @@ public final class LotMarker {
 
     /** A cor da grade das zonas livres (Regra 415). */
     static final Vector3f FREE_ZONE = new Vector3f(0.4f, 0.9f, 0.9f);
+    private static final Vector3f REMOVABLE_TREE_ZONE = new Vector3f(0.55f, 1.0f, 0.2f);
+    private static final Vector3f PROTECTED_TREE_ZONE = new Vector3f(1.0f, 0.55f, 0.15f);
 
     /** Até onde do jogador a grade das zonas livres vai, e de quantos em quantos blocos. */
     static final int ZONES_WITHIN = 24;
@@ -242,7 +245,9 @@ public final class LotMarker {
             return;
         }
 
-        DustParticleEffect effect = new DustParticleEffect(FREE_ZONE, 0.8f);
+        DustParticleEffect free = new DustParticleEffect(FREE_ZONE, 0.8f);
+        DustParticleEffect removable = new DustParticleEffect(REMOVABLE_TREE_ZONE, 0.8f);
+        DustParticleEffect protectedTree = new DustParticleEffect(PROTECTED_TREE_ZONE, 0.8f);
         int fromX = Math.floorDiv(player.getBlockX(), ZONES_STEP) * ZONES_STEP;
         int fromZ = Math.floorDiv(player.getBlockZ(), ZONES_STEP) * ZONES_STEP;
 
@@ -251,8 +256,15 @@ public final class LotMarker {
                 int x = fromX + dx;
                 int z = fromZ + dz;
 
-                if (map.get().flagAt(x, z) == FreeGround.FREE && world.isChunkLoaded(x >> 4, z >> 4)) {
-                    int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+                int flag = map.get().flagAt(x, z);
+                DustParticleEffect effect = switch (flag) {
+                    case FreeGround.FREE -> free;
+                    case FreeGround.REMOVABLE_TREE -> removable;
+                    case FreeGround.PROTECTED_TREE -> protectedTree;
+                    default -> null;
+                };
+                if (effect != null && world.isChunkLoaded(x >> 4, z >> 4)) {
+                    int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z);
                     world.spawnParticles(player, effect, true, x + 0.5, y + 0.15, z + 0.5, 1, 0, 0, 0, 0);
                 }
             }

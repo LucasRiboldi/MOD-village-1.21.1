@@ -8,6 +8,11 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Teste em jogo da 0.4.178
+
+- [ ] Reabra o mundo da nota e use `/vc lotes ligar`. Em uma obra nova com árvore no lote, confira que o tronco e a copa saem antes de o construtor começar. Na grade de pontos, ciano é chão livre, verde-lima é vegetação removível e laranja é árvore ou madeira protegida.
+- [ ] Se algo ficar no lugar, use `/vc bioma nota <texto>` perto da obra. Use `/vc salvar` ao terminar para registrar o teste.
+
 ## Teste em jogo da 0.4.176
 
 - [ ] Em uma vila em expansão, use `/vc lotes ligar` e confira o avanço na barra acima da hotbar. As faíscas mostram uma amostra da leitura perto do jogador.

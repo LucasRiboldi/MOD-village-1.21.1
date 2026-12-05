@@ -140,7 +140,7 @@ public final class VillagerLifecycleHandler {
         // trabalhador daria no mesmo hoje, mas deixaria a ordem
         // dependendo de o registro de tarefas não consultar o de
         // trabalhadores — e ele pode vir a consultar.
-        int releasedTasks = VillageColonyMod.TASKS.releaseAllOf(villagerId);
+        int releasedTasks = VillageColonyMod.TASKS.releaseAllOf(villagerId, "worker " + reason);
 
         // O destino também: um aldeão zumbificado e depois curado volta
         // com identidade nova, mas o UUID antigo ficaria no mapa para

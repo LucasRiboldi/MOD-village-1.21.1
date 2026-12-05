@@ -12,6 +12,7 @@ import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -165,6 +166,48 @@ public class FreeZoneMapGameTest implements FabricGameTest {
                     "A caixa maior precisa conservar o mapa e reler só a faixa nova");
         } finally {
             SweepState.NETWORK.remove(colony.id());
+            BuildSiteScanner.clear(colony.id());
+        }
+
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "free_zone_map", tickLimit = 60)
+    public void refreshesTreeGrowthAndCutLocallyWithoutALedgerEntry(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos anchor = context.getAbsolutePos(BlockPos.ORIGIN).add(1_200_000, 0, 3_900_000);
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(anchor));
+        grassland(world, anchor);
+        colony.restoreBounds(new VillageBounds(anchor.getX() - 5, anchor.getY() - 2, anchor.getZ() - 5,
+                anchor.getX() + 5, anchor.getY() + 5, anchor.getZ() + 5));
+
+        try {
+            FreeZoneMap.scanNow(world, colony).orElseThrow();
+            for (int y = 0; y < 4; y++) {
+                world.setBlockState(anchor.up(y), Blocks.OAK_LOG.getDefaultState());
+            }
+            world.setBlockState(anchor.up(4), Blocks.OAK_LEAVES.getDefaultState());
+            FreeGround grown = FreeZoneMap.scanNow(world, colony).orElseThrow();
+            context.assertTrue(grown.flagAt(anchor.getX(), anchor.getZ()) == FreeGround.REMOVABLE_TREE
+                            && grown.isFree(anchor.getX(), anchor.getZ(), 1, 1),
+                    "O carvalho natural deve aparecer como removível e permitir o lote");
+            context.assertTrue(FreeZoneMap.progress(colony.id()).orElseThrow().lastColumns().size() == 5,
+                    "O crescimento deve reler apenas a coluna da árvore e as quatro vizinhas");
+
+            world.setBlockState(anchor.up(4), Blocks.OAK_LEAVES.getDefaultState().with(LeavesBlock.PERSISTENT, true));
+            FreeGround protectedTree = FreeZoneMap.scanNow(world, colony).orElseThrow();
+            context.assertTrue(protectedTree.flagAt(anchor.getX(), anchor.getZ()) == FreeGround.PROTECTED_TREE
+                            && !protectedTree.isFree(anchor.getX(), anchor.getZ(), 1, 1),
+                    "A folha persistente deve proteger a coluna e bloquear o lote");
+
+            for (int y = 0; y <= 4; y++) {
+                world.setBlockState(anchor.up(y), Blocks.AIR.getDefaultState());
+            }
+            FreeGround cut = FreeZoneMap.scanNow(world, colony).orElseThrow();
+            context.assertTrue(cut.flagAt(anchor.getX(), anchor.getZ()) == FreeGround.FREE
+                            && FreeZoneMap.progress(colony.id()).orElseThrow().lastColumns().size() == 5,
+                    "O corte deve devolver a coluna e reler apenas a mesma vizinhança");
+        } finally {
             BuildSiteScanner.clear(colony.id());
         }
 

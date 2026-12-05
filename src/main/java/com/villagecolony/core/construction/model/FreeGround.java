@@ -34,6 +34,8 @@ public final class FreeGround {
     public static final int NOT_NATURAL = 32;
     /** Coluna que a varredura não leu (chunk descarregado). */
     public static final int UNKNOWN = 64;
+    public static final int REMOVABLE_TREE = 128;
+    public static final int PROTECTED_TREE = 256;
 
     /** Um lote livre: o canto, o tamanho, o lado da porta, a coluna de rua a que ela dá e o recuo até lá. */
     public record Candidate(int originX, int originZ, int sizeX, int sizeZ, Side door, int roadX, int roadZ,
@@ -111,6 +113,11 @@ public final class FreeGround {
         }
     }
 
+    /** A coluna entra na busca se estiver livre ou se bastar tirar uma árvore natural (ADR-071). */
+    private static boolean isBuildable(int flag) {
+        return (flag & ~REMOVABLE_TREE) == FREE;
+    }
+
     /** O motivo da coluna; {@link #UNKNOWN} fora do mapa. */
     public int flagAt(int x, int z) {
         int index = indexOf(x, z);
@@ -124,7 +131,7 @@ public final class FreeGround {
 
         for (int dx = 0; dx < width; dx++) {
             for (int dz = 0; dz < depth; dz++) {
-                int blocked = flags[dx * depth + dz] == FREE ? 0 : 1;
+                int blocked = isBuildable(flags[dx * depth + dz]) ? 0 : 1;
                 sums[(dx + 1) * (depth + 1) + dz + 1] = blocked + sums[dx * (depth + 1) + dz + 1]
                         + sums[(dx + 1) * (depth + 1) + dz] - sums[dx * (depth + 1) + dz];
             }
@@ -218,7 +225,7 @@ public final class FreeGround {
                 break;
             }
 
-            if (flag != FREE) {
+            if (!isBuildable(flag)) {
                 return null;
             }
         }
@@ -280,7 +287,7 @@ public final class FreeGround {
         int count = 0;
 
         for (int value : flags) {
-            if (flag == FREE ? value == FREE : (value & flag) != 0) {
+            if (flag == FREE ? isBuildable(value) : (value & flag) != 0) {
                 count++;
             }
         }

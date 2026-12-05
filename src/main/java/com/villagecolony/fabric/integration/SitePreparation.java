@@ -9,11 +9,17 @@ import com.villagecolony.core.type.ColonyPos;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * O canteiro limpo antes de a casa subir — o estado PREPARING.
@@ -102,6 +108,114 @@ public final class SitePreparation {
         return cleared;
     }
 
+    private record SiteTree(TreeHarvester.Plan plan, List<BlockPos> blocks) {
+    }
+
+    /** Regra 22: prepara o volume antes de a proteção da nova obra cobrir o lote. */
+    public static boolean prepareTreesForOpening(ServerWorld world, ConstructionProject project) {
+        ColonyPos origin = project.origin();
+        ColonyPos size = project.blueprint().size();
+        List<SiteTree> trees = new ArrayList<>();
+        Set<BlockPos> planned = new HashSet<>();
+        List<BlockPos> leaves = new ArrayList<>();
+
+        for (int dx = 0; dx < size.x(); dx++) {
+            for (int dz = 0; dz < size.z(); dz++) {
+                int x = origin.x() + dx;
+                int z = origin.z() + dz;
+                var chunk = world.getChunkManager().getWorldChunk(x >> 4, z >> 4);
+                if (chunk == null) {
+                    return treeRefusal(world, project, new BlockPos(x, origin.y(), z), "chunk_unloaded");
+                }
+
+                for (int dy = 0; dy < size.y(); dy++) {
+                    BlockPos at = new BlockPos(x, origin.y() + dy, z);
+                    BlockState state = chunk.getBlockState(at);
+                    if (!LotGrowth.isTreeBlock(state) || planned.contains(at)) {
+                        continue;
+                    }
+                    if (!BlockProtection.mayBreak(world, at, state)) {
+                        return treeRefusal(world, project, at, "protected");
+                    }
+                    if (state.isIn(BlockTags.LEAVES)) {
+                        leaves.add(at);
+                        continue;
+                    }
+
+                    TreeHarvester.Plan tree = TreeHarvester.plan(world, at);
+                    if (tree.isEmpty() || tree.blocks().stream()
+                            .anyMatch(log -> !LotGrowth.isLimbOnSite(world, log, world.getBlockState(log)))) {
+                        return treeRefusal(world, project, at, "protected_or_unverified_trunk");
+                    }
+                    List<BlockPos> canopy = TreeShape.connectedLeaves(world, tree.species(), tree.blocks());
+                    if (canopy.isEmpty()) {
+                        return treeRefusal(world, project, at, "no_natural_canopy");
+                    }
+                    List<BlockPos> blocks = new ArrayList<>(tree.blocks());
+                    blocks.addAll(canopy);
+                    trees.add(new SiteTree(tree, blocks));
+                    planned.addAll(blocks);
+                }
+            }
+        }
+
+        if (trees.isEmpty() && leaves.isEmpty()) {
+            return true;
+        }
+
+        List<ColonyPos> chests = ColonyChests.nearestFirst(world, project.colonyId(), origin);
+        int cleared = 0;
+        for (SiteTree tree : trees) {
+            for (BlockPos block : tree.blocks()) {
+                cleared += harvestTreeBlock(world, tree.plan(), block, chests);
+            }
+        }
+        for (BlockPos leaf : leaves) {
+            BlockState state = world.getBlockState(leaf);
+            if (state.isIn(BlockTags.LEAVES) && BlockProtection.mayBreak(world, leaf, state)
+                    && world.setBlockState(leaf, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL)) {
+                cleared++;
+            }
+        }
+
+        // A reserva só pode nascer quando os blocos que bloqueariam o construtor saírem de fato.
+        planned.addAll(leaves);
+        for (BlockPos block : planned) {
+            if (LotGrowth.isTreeBlock(world.getBlockState(block))) {
+                return treeRefusal(world, project, block, "still_occupied");
+            }
+        }
+        VillageColonyMod.LOGGER.info("VC_LOT_TREES colony={} origin={} result=cleared trees={} blocks={} rule=22",
+                project.colonyId(), origin, trees.size(), cleared);
+        return true;
+    }
+
+    private static boolean treeRefusal(ServerWorld world, ConstructionProject project, BlockPos at, String reason) {
+        VillageColonyMod.LOGGER.info("VC_LOT_TREES colony={} origin={} result=refused reason={} at={} block={} rule=22",
+                project.colonyId(), project.origin(), reason, at.toShortString(),
+                "chunk_unloaded".equals(reason) ? "unknown" : Registries.BLOCK.getId(world.getBlockState(at).getBlock()));
+        return false;
+    }
+
+    private static int harvestTreeBlock(ServerWorld world, TreeHarvester.Plan tree, BlockPos block,
+                                        List<ColonyPos> chests) {
+        boolean hadTreeBlock = LotGrowth.isTreeBlock(world.getBlockState(block));
+        for (ItemStack drop : TreeHarvester.breakOne(world, tree, block)) {
+            int left = drop.getCount();
+            for (ColonyPos chest : chests) {
+                left = ChestDepositor.deposit(world, chest, drop.getItem(), left);
+                if (left == 0) {
+                    break;
+                }
+            }
+            if (left > 0) {
+                world.spawnEntity(new ItemEntity(world, block.getX() + 0.5, block.getY() + 0.5,
+                        block.getZ() + 0.5, drop.copyWithCount(left)));
+            }
+        }
+        return hadTreeBlock && !LotGrowth.isTreeBlock(world.getBlockState(block)) ? 1 : 0;
+    }
+
     /**
      * Derruba a árvore natural inteira, em qualquer bioma, quando o tronco ocupa o lote ou sua margem
      * (Regra 22). A copa conectada também sai; proteção e drops vêm de {@link TreeHarvester}.
@@ -130,21 +244,7 @@ public final class SitePreparation {
                     visited.addAll(tree.blocks());
                     java.util.List<BlockPos> canopy = TreeShape.connectedLeaves(world, tree.species(), tree.blocks());
                     for (BlockPos block : java.util.stream.Stream.concat(tree.blocks().stream(), canopy.stream()).toList()) {
-                        for (ItemStack drop : TreeHarvester.breakOne(world, tree, block)) {
-                            int left = drop.getCount();
-                            for (ColonyPos chest : chests) {
-                                left = ChestDepositor.deposit(world, chest, drop.getItem(), left);
-                                if (left == 0) {
-                                    break;
-                                }
-                            }
-                            if (left > 0) {
-                                ItemStack remaining = drop.copyWithCount(left);
-                                world.spawnEntity(new ItemEntity(world, block.getX() + 0.5, block.getY() + 0.5,
-                                        block.getZ() + 0.5, remaining));
-                            }
-                        }
-                        cleared++;
+                        cleared += harvestTreeBlock(world, tree, block, chests);
                     }
                 }
             }

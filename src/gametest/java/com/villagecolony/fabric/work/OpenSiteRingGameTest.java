@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
+import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.Blueprint;
 import com.villagecolony.core.construction.model.BlueprintBlock;
 import com.villagecolony.core.construction.model.ConstructionProject;
@@ -10,12 +11,15 @@ import com.villagecolony.core.construction.model.ConstructionState;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.BuildSiteScanner;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 
 import java.util.List;
 import java.util.Optional;
@@ -138,6 +142,83 @@ public class OpenSiteRingGameTest implements FabricGameTest {
             force(world, base, false);
         }
 
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "open_site_tree", tickLimit = 30)
+    public void anOakInsideTheHouseIsClearedBeforeTheProjectOpens(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos base = context.getAbsolutePos(BlockPos.ORIGIN).add(2_900_000, 20, 2_900_000);
+        BlockPos origin = base.add(8, 2, 8);
+        ColonyPos lot = MinecraftTypeAdapter.toColonyPos(origin);
+        Colony colony = Colony.create(UUID.randomUUID(), lot);
+        Blueprint plan = Blueprint.of(ResourceId.vanilla("village/desert/houses/test_open_site_tree"), List.of(
+                new BlueprintBlock(new ColonyPos(0, 0, 0), ResourceId.vanilla("sandstone")),
+                new BlueprintBlock(new ColonyPos(6, 7, 10), ResourceId.vanilla("sandstone"))));
+        BuildSiteScanner.Site site = new BuildSiteScanner.Site(lot, Direction.NORTH, plan.size(), List.of());
+        ConstructionProject project = ConstructionProject.plan(colony.id(), plan, lot);
+        BlockPos trunk = origin.add(5, 0, 4);
+        BlockPos canopy = trunk.up(5);
+        BlockPos protectedLog = origin.add(9, 1, 3);
+        Building building = new Building(UUID.randomUUID(), colony.id(),
+                ResourceId.vanilla("village/desert/houses/test_protected_log"),
+                MinecraftTypeAdapter.toColonyPos(protectedLog), MinecraftTypeAdapter.toColonyPos(protectedLog));
+
+        force(world, base, true);
+        try {
+            for (int x = 0; x < SIDE; x++) {
+                for (int z = 0; z < SIDE; z++) {
+                    world.setBlockState(base.add(x, 1, z), Blocks.GRASS_BLOCK.getDefaultState());
+                }
+            }
+            for (int y = 0; y < 5; y++) {
+                world.setBlockState(trunk.up(y), Blocks.OAK_LOG.getDefaultState());
+            }
+            world.setBlockState(canopy, Blocks.OAK_LEAVES.getDefaultState());
+            world.setBlockState(canopy.east(), Blocks.OAK_LEAVES.getDefaultState());
+            world.setBlockState(protectedLog, Blocks.OAK_LOG.getDefaultState());
+            VillageColonyMod.BUILDINGS.register(building);
+
+            context.assertTrue(SiteOpening.openPlanned(world, colony, site, project, 1, "test").isPresent(),
+                    "O lote com carvalho removível deve abrir");
+            context.assertTrue(world.getBlockState(trunk).isAir(), "O tronco ficou dentro da casa aberta");
+            context.assertTrue(world.getBlockState(canopy).isAir() && world.getBlockState(canopy.east()).isAir(),
+                    "A copa ficou dentro da casa aberta");
+            context.assertTrue(world.getBlockState(protectedLog).isOf(Blocks.OAK_LOG),
+                    "Uma tora da construção vizinha foi removida");
+            context.assertTrue(project.state() == ConstructionState.BUILDING,
+                    "A obra limpa deve ficar disponível ao construtor");
+
+            VillageColonyMod.CONSTRUCTIONS.removeOfColony(colony.id());
+            BlockPos canopyTrunk = origin.add(6, 0, 7);
+            BlockPos protectedCanopy = canopyTrunk.up().east();
+            ColonyPos canopyPos = MinecraftTypeAdapter.toColonyPos(protectedCanopy);
+            VillageColonyMod.BUILDINGS.register(new Building(UUID.randomUUID(), colony.id(),
+                    ResourceId.vanilla("village/desert/houses/test_protected_canopy"), canopyPos, canopyPos));
+            world.setBlockState(canopyTrunk, Blocks.OAK_LOG.getDefaultState());
+            world.setBlockState(protectedCanopy, Blocks.OAK_LEAVES.getDefaultState());
+            ConstructionProject attached = ConstructionProject.plan(colony.id(), plan, lot);
+            context.assertTrue(SiteOpening.openPlanned(world, colony, site, attached, 1, "test").isEmpty(),
+                    "O tronco ligado a uma copa protegida deve impedir a abertura");
+            context.assertTrue(world.getBlockState(canopyTrunk).isOf(Blocks.OAK_LOG)
+                            && world.getBlockState(protectedCanopy).isOf(Blocks.OAK_LEAVES)
+                            && VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).isEmpty(),
+                    "A recusa deve preservar a árvore inteira e manter a vaga de obra livre");
+            world.setBlockState(canopyTrunk, Blocks.AIR.getDefaultState());
+
+            BlockPos protectedLeaf = origin.add(0, 3, 0);
+            world.setBlockState(protectedLeaf, Blocks.OAK_LEAVES.getDefaultState().with(LeavesBlock.PERSISTENT, true));
+            ConstructionProject refused = ConstructionProject.plan(colony.id(), plan, lot);
+            context.assertTrue(SiteOpening.openPlanned(world, colony, site, refused, 1, "test").isEmpty(),
+                    "A folha colocada pelo jogador deve impedir a abertura");
+            context.assertTrue(world.getBlockState(protectedLeaf).get(LeavesBlock.PERSISTENT)
+                            && VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).isEmpty(),
+                    "A folha protegida deve ficar e o construtor não deve receber a obra");
+        } finally {
+            VillageColonyMod.CONSTRUCTIONS.removeOfColony(colony.id());
+            VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
+            force(world, base, false);
+        }
         context.complete();
     }
 

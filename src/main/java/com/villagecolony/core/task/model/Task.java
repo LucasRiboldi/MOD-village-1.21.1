@@ -90,7 +90,7 @@ public final class Task {
             throw new IllegalArgumentException("Task amount must be positive: " + amount);
         }
 
-        return new Task(
+        Task task = new Task(
                 UUID.randomUUID(),
                 Objects.requireNonNull(colonyId, "colonyId"),
                 Objects.requireNonNull(type, "type"),
@@ -99,6 +99,8 @@ public final class Task {
                 amount,
                 TaskState.AVAILABLE,
                 null);
+        TaskTransitions.queued(task);
+        return task;
     }
 
     public UUID id() {

@@ -25,7 +25,7 @@ final class WorkerJobs {
 
     /** Solta as tarefas dele e esquece o trabalho de cada ofício. Devolve quantas tarefas voltaram à fila. */
     static int dropAll(UUID workerId) {
-        int released = VillageColonyMod.TASKS.releaseAllOf(workerId);
+        int released = VillageColonyMod.TASKS.releaseAllOf(workerId, "worker stranded");
 
         MinerWork.forget(workerId);
         SmelterWork.forget(workerId);
