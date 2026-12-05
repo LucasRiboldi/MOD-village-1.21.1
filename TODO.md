@@ -8,6 +8,11 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Teste em jogo da 0.4.176
+
+- [ ] Em uma vila em expansão, use `/vc lotes ligar` e confira o avanço na barra acima da hotbar. As faíscas mostram uma amostra da leitura perto do jogador.
+- [ ] Com uma obra nascendo ao lado da mina, confira se a passagem da entrada continua livre. Em seguida, use `/vc salvar` para guardar o diagnóstico.
+
 ## Teste em jogo da 0.4.175
 
 - [ ] Em uma vila recém-fundada, confira se a casa junto ao arco está com o interior e a frente da porta livres. Em uma vila que alcançar 26 construções prontas, faça a mesma conferência quando surgir o segundo arco.

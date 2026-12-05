@@ -13,9 +13,12 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +30,7 @@ import java.util.UUID;
  * O sinalizador da escolha de lotes — Regra 408 (ADR-067). Para quem ligou {@code /vc lotes ligar}, a cada meio
  * segundo: o contorno branco do último lote testado, cada recusa recente na coluna culpada com a cor do motivo, o contorno
  * verde dos aceitos e a coluna de onde a busca partiu; em volta do jogador, uma grade ciano miúda nas colunas livres do
- * mapa de zonas livres (Regra 415). Só partículas, enviadas só a quem ligou; nada no cliente.
+ * mapa de zonas livres (Regra 415). Faíscas das colunas lidas e progresso na barra de ação só para quem ligou.
  */
 public final class LotMarker {
 
@@ -36,6 +39,9 @@ public final class LotMarker {
 
     /** Quantas tentativas recentes aparecem. */
     static final int SHOWN = 64;
+
+    private static final int ATTEMPT_LIFETIME = 300;
+    private static final int SCAN_LIFETIME = 30;
 
     /** Até onde do jogador uma marca é desenhada. */
     static final int WITHIN = 96;
@@ -109,9 +115,26 @@ public final class LotMarker {
         return COLORS.getOrDefault(outcome, OTHER);
     }
 
-    /** As tentativas que aparecem: as {@value #SHOWN} mais novas. */
-    static List<LotJournal.Attempt> shown(List<LotJournal.Attempt> recent) {
-        return recent.subList(Math.max(0, recent.size() - SHOWN), recent.size());
+    /** Até {@value #SHOWN} tentativas, com a última marca por coluna e duração limitada (Regra 408). */
+    static List<LotJournal.Attempt> shown(List<LotJournal.Attempt> recent, long now) {
+        List<LotJournal.Attempt> result = new ArrayList<>();
+        Set<Long> refusals = new HashSet<>();
+        Set<Long> accepted = new HashSet<>();
+
+        for (LotJournal.Attempt attempt : recent.reversed()) {
+            if (now - attempt.tick() > ATTEMPT_LIFETIME || result.size() == SHOWN) {
+                break;
+            }
+
+            boolean first = attempt.accepted()
+                    ? accepted.add(BlockPos.asLong(attempt.lotX(), 0, attempt.lotZ()))
+                    : refusals.add(BlockPos.asLong(attempt.atX(), 0, attempt.atZ()));
+            if (first) {
+                result.add(attempt);
+            }
+        }
+
+        return List.copyOf(result.reversed());
     }
 
     private static void tick(MinecraftServer server) {
@@ -136,14 +159,16 @@ public final class LotMarker {
             return;
         }
 
-        freeZones(player.getServerWorld(), player, colony.get().id());
-        List<LotJournal.Attempt> recent = shown(LotJournal.recent(colony.get().id()));
+        ServerWorld world = player.getServerWorld();
+        UUID colonyId = colony.get().id();
+        freeZones(world, player, colonyId);
+        drawScan(world, player, colonyId);
+        List<LotJournal.Attempt> recent = shown(LotJournal.recent(colonyId), world.getTime());
 
         if (recent.isEmpty()) {
             return;
         }
 
-        ServerWorld world = player.getServerWorld();
         LotJournal.Attempt last = recent.getLast();
 
         outline(world, player, last, ParticleTypes.END_ROD);
@@ -155,6 +180,38 @@ public final class LotMarker {
             } else if (near(player, attempt.atX(), attempt.atZ())) {
                 world.spawnParticles(player, new DustParticleEffect(colorOf(attempt.outcome()), 2.0f), true,
                         attempt.atX() + 0.5, attempt.atY() + 1.2, attempt.atZ() + 0.5, 4, 0.15, 0.3, 0.15, 0);
+            }
+        }
+    }
+
+    /** Mostra o avanço da leitura da caixa e as últimas colunas visitadas (Regras 408 e 415). */
+    private static void drawScan(ServerWorld world, ServerPlayerEntity player, UUID colonyId) {
+        Optional<FreeZoneMap.Progress> progress = FreeZoneMap.progress(colonyId);
+
+        if (progress.isEmpty()) {
+            player.sendMessage(Text.literal("Lotes · aguardando a primeira busca"), true);
+            return;
+        }
+
+        FreeZoneMap.Progress scan = progress.get();
+        String status = "mapa pronto";
+        if (scan.checked() < scan.total()) {
+            int percent = (int) (100L * scan.checked() / scan.total());
+            status = "varredura " + percent + "% (" + scan.checked() + "/" + scan.total() + ")";
+        } else if (scan.pending() > 0) {
+            status = "atualizando " + scan.pending() + " colunas";
+        }
+
+        player.sendMessage(Text.literal("Lotes · " + status), true);
+        if (scan.lastColumns().isEmpty() || world.getTime() - scan.lastReadAt() > SCAN_LIFETIME) {
+            return;
+        }
+
+        for (BlockPos at : scan.lastColumns()) {
+            if (near(player, at.getX(), at.getZ()) && world.isChunkLoaded(at)) {
+                int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
+                world.spawnParticles(player, ParticleTypes.ELECTRIC_SPARK, true,
+                        at.getX() + 0.5, y + 0.65, at.getZ() + 0.5, 2, 0.1, 0.2, 0.1, 0);
             }
         }
     }

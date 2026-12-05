@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 05-12-2026 — Mapa incremental, sinalizador e entrada da mina
+
+Na 0.4.175, o diário mostrou areia colocada pela terraplanagem da obra da fazenda junto à mina em `-127,75,149`. Regressões reproduziram a entrada bloqueada, a marca de rua que permanecia depois de a rua mudar de lugar e a repetição de partículas de recusa. A 0.4.176 reaproveita a leitura do terreno, agrupa plantas pela pegada e filtra a posição antes do limite. O sinalizador mostra o avanço da leitura e a suavização da obra respeita a folga da mina (Regras 356, 408 e 415).
+
 ## 04-12-2026 — Margem natural das vilas
 
 As imagens de vilas de planície e deserto mostraram cantos retos e cortes abruptos na água. A regressão com uma casa e uma rua Vanilla reproduziu o canto quadrado. A opção 2 aprovada calcula o contorno da margem pela distância até as peças, sustenta as construções e termina o aterro numa faixa submersa. Entre os 27 GameTests focados, um confere a casa e a rua e outro usa blocos para verificar base sólida, areia, degraus e nível da água. A avaliação visual em uma vila recém-gerada continua pendente.

@@ -1,6 +1,6 @@
 # ADR-071 — O mapa de zonas livres escolhe o lote
 
-**Estado:** aceita pelo autor em 2026-12-04 (opção B). Regra 415. Emenda a busca da Regra 17 (lote na beira da rua),
+**Estado:** aceita pelo autor em 2026-12-04 (opção B), com atualização aprovada em 2026-12-05. Regra 415. Emenda a busca da Regra 17 (lote na beira da rua),
 que passa a ser a reserva. Candidata até o próximo jogo.
 
 ## Contexto
@@ -16,26 +16,30 @@ de 7x7 (594 perto de caminho). Havia lugar; a busca é que gastava as tentativas
 
 ## Decisão do autor (opção B)
 
-1. **Uma leitura em paralelo.** `FreeZoneMap` lê a caixa da vila coluna a coluna, 2.048 por chamada da busca de lotes,
-   e marca o motivo de cada coluna não servir: água, sem chão, chão não sólido, rua, construção da colônia, chunk não
-   carregado. Guarda também a altura do chão.
+1. **Uma leitura em paralelo.** A primeira busca inicia o `FreeZoneMap`, que continua a ler a caixa da vila em rodadas
+   de até 2.048 colunas por segundo de jogo. Guarda a altura do chão e a causa do bloqueio de cada coluna, como água,
+   rua, construção, falta de chão ou chunk descarregado.
 2. **As marcas por cima.** Lida a caixa, numa cópia entram as linhas do grafo, cada construção e a obra aberta com a
    folga da Regra 124 e as caixas das peças da vila gerada. A cópia é selada numa tabela de somas (`FreeGround`): saber
    se um retângulo inteiro está livre custa 4 leituras.
 3. **A busca pelos livres.** `FreeZoneSearch` pede ao mapa os retângulos livres de cada planta e lado de porta, com
-   desnível até 3 e a porta, pelo meio, de frente para uma rua ou linha do grafo a até 3 blocos de chão livre. Os 16
-   melhores pela nota do lote (`LotScore`: perto do centro, caminho curto) são conferidos no mundo pela mesma régua de
-   sempre (`LotLevel.flatGroundAt`). O diário dos lotes os grava como `FREE_MAP`.
+   desnível até 3 e a porta, pelo meio, de frente para uma rua ou linha do grafo a até 3 blocos de chão livre. As plantas
+   com a mesma largura, profundidade e lado de porta compartilham a busca. Os filtros de posição da planta e da borda
+   vêm antes do limite de 16 candidatos. A altura das plantas compatíveis ainda é conferida no mundo
+   (`LotLevel.flatGroundAt`). O diário dos lotes grava a origem como `FREE_MAP`.
 4. **A reserva.** Sem mapa pronto ou sem lote nele, a busca pela beira das ruas continua como antes.
-5. **Só memória.** O mapa nunca é gravado. As colunas são lidas de novo quando a caixa muda ou o mapa passa de um dia de
-   jogo; as marcas se refazem quando muda o número de construções, a obra aberta ou o tamanho do grafo.
-6. **À vista.** `VC_FREE_MAP` diz, ao selar, quanto ficou livre e por quê, e cada lote achado pelo mapa. Em
-   `/vc lotes ligar`, uma grade ciano miúda marca as colunas livres a até 24 blocos do jogador.
+5. **Só memória.** Quando a caixa muda, a interseção é reaproveitada. O mapa relê as colunas editadas e as de chunks
+   que entram ou saem. A releitura diária cobre alterações fora do diário. As marcas comparam as coordenadas do grafo,
+   reservas de caminhos, construções e obra, inclusive quando a quantidade permanece igual.
+6. **À vista.** `VC_FREE_MAP` registra as causas das colunas bloqueadas, os lotes aceitos e o motivo da busca de reserva.
+   Em `/vc lotes ligar`, a grade ciano marca colunas livres a até 24 blocos do jogador, as faíscas mostram uma amostra das
+   últimas colunas lidas e a barra de ação mostra o progresso da caixa inteira.
 
 ## Consequências
 
 - Nenhum lote testado pela busca nova cobre linha do grafo ou entra na folga de uma construção.
-- Enquanto o mapa é lido (uma caixa de ~22.000 colunas leva ~11 chamadas), a busca pela beira segue como antes.
+- Durante a primeira leitura, a busca pela beira continua disponível. Uma caixa de aproximadamente 22.000 colunas leva
+  cerca de 11 rodadas quando as colunas estão carregadas.
 - Custo medido no GameTest: 21 ms para 2.115 colunas na primeira leitura, a frio. O `VC_FREE_MAP ... ms=` do jogo diz o
   custo real.
 - A nota do lote decide entre os candidatos; a vez da borda (Regra 56) filtra pela rua do candidato, como na busca antiga.
