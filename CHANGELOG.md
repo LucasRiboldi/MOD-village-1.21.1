@@ -18,6 +18,32 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.176] — alpha, 2026-12-05
+
+- Atualiza o mapa de lotes por colunas alteradas e testa os formatos de construção compatíveis com o espaço e o acesso pela rua (Regra 415).
+- Mostra o progresso da varredura em `/vc lotes ligar`. Pontos de recusa repetidos compartilham a mesma marca, que some em 15 segundos (Regra 408).
+- Preserva a passagem da mina ao nivelar o entorno de uma obra (Regra 356).
+
+## [0.4.175] — candidata, 2026-12-05
+
+- Limpa o espaço da casa do mineiro antes de colocá-la. Na abertura das minas, exige apoio seco e passagem livre diante da casa (Regras 412 e 419).
+
+## [0.4.174] — candidata, 2026-12-05
+
+- Mantém a planta madura quando os baús não comportam a colheita. O fazendeiro tenta novamente quando houver espaço.
+
+## [0.4.173] — candidata, 2026-12-05
+
+- Arredonda a margem das vilas geradas junto da água e faz uma transição até o fundo, preservando o piso das casas e ruas (ADR-063).
+
+## [0.4.172] — candidata, 2026-12-05
+
+- Pausa os animais do curral durante a entrega, até o pastor soltar a guia e fechar a porteira. Amplia currais nas marcas de 20 e 40 construções prontas.
+
+## [0.4.171] — candidata, 2026-12-04
+
+- Após 25 construções prontas, permite uma obra na divisa com segundo arco de mina, piso sólido sob a abertura e casa para o mineiro que usa a frente (Regra 419).
+
 ## [0.4.170] — candidata, 2026-12-04
 
 ### Corrigido

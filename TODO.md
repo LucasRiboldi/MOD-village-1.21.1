@@ -12,6 +12,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 
 - [ ] Em uma vila em expansão, use `/vc lotes ligar` e confira o avanço na barra acima da hotbar. As faíscas mostram uma amostra da leitura perto do jogador.
 - [ ] Com uma obra nascendo ao lado da mina, confira se a passagem da entrada continua livre. Em seguida, use `/vc salvar` para guardar o diagnóstico.
+- [ ] Em vila recém-gerada junto da água, confira a margem arredondada e a transição em degraus abaixo da superfície. Em um curral, acompanhe uma entrega com a guia e verifique se o rebanho espera até o fechamento da porteira.
 
 ## Teste em jogo da 0.4.175
 
