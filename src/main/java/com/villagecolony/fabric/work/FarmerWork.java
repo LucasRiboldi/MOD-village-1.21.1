@@ -127,8 +127,8 @@ public final class FarmerWork {
         Chore chore = Chore.HARVEST;
 
         int collected;
-
         int stalled;
+        long harvestRetryAt;
 
         /** Até quando a roça dele fica sem ser relida — {@link OwnFarm#QUIET_TICKS}. */
         long ownFarmQuietUntil;

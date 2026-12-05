@@ -1,6 +1,5 @@
 package com.villagecolony.fabric.work;
 
-import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.movement.Cell;
@@ -36,7 +35,7 @@ final class MineDigLimit {
 
     /** A trava da mina desta colônia; sem mina, nada é travado. */
     static MineDigLimit of(ServerWorld world, UUID colonyId) {
-        return VillageColonyMod.MINES.of(colonyId)
+        return MineWorkSites.byIdOrPrimary(colonyId)
                 .map(mine -> of(MineEntrance.levels(world, colonyId, mine), mine))
                 .orElse(new MineDigLimit(Set.of(), Integer.MAX_VALUE));
     }

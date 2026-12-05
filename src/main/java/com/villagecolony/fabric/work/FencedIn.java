@@ -292,7 +292,11 @@ final class FencedIn {
 
     /** A ronda respeita a porteira durante toda a entrega, inclusive quando ela já estava aberta. */
     static void holdForDelivery(ServerWorld world, BlockPos gate) {
-        if (open(world, gate)) OPENED.put(gate.toImmutable(), world.getTime() + OPEN_TICKS);
+        holdForDelivery(world, gate, world.getTime() + OPEN_TICKS);
+    }
+
+    static void holdForDelivery(ServerWorld world, BlockPos gate, long closeAt) {
+        if (open(world, gate)) OPENED.put(gate.toImmutable(), closeAt);
     }
 
     /** Regra 299: só libera a guia quando a porteira está fisicamente fechada. */

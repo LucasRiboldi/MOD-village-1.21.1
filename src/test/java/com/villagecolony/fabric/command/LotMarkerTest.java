@@ -55,6 +55,19 @@ class LotMarkerTest {
     }
 
     @Test
+    void repeatedRefusalsShareOneMarkerAndOldAttemptsExpire() {
+        UUID colony = UUID.randomUUID();
+        ColonyPos size = new ColonyPos(7, 9, 7);
+        LotJournal.Search search = LotJournal.Search.VILLAGE_RINGS;
+        var old = new LotJournal.Attempt(2, colony, search, 0, 0, 0, 0, size, "OCCUPIED", 8, 70, 0, "", "");
+        var repeat = new LotJournal.Attempt(500, colony, search, 0, 0, 0, 0, size, "ROAD", 9, 70, 0, "", "");
+        var latest = new LotJournal.Attempt(501, colony, search, 0, 0, 0, 0, size, "OCCUPIED", 9, 70, 0, "", "");
+
+        assertEquals(List.of(latest), LotMarker.shown(List.of(old, repeat, latest), 501));
+        assertTrue(LotMarker.shown(List.of(old, repeat, latest), 1000).isEmpty());
+    }
+
+    @Test
     @DisplayName("Regra 408: só as tentativas mais novas aparecem, e a última é a mais nova")
     void onlyTheNewestAttemptsAreShown() {
         List<LotJournal.Attempt> recent = new ArrayList<>();
@@ -63,7 +76,7 @@ class LotMarkerTest {
                     0, new ColonyPos(7, 9, 7), "OCCUPIED", index, 70, 0, "minecraft:stone", ""));
         }
 
-        List<LotJournal.Attempt> shown = LotMarker.shown(recent);
+        List<LotJournal.Attempt> shown = LotMarker.shown(recent, LotMarker.SHOWN + 19);
         assertEquals(LotMarker.SHOWN, shown.size(), "Regra 408: apareceram tentativas demais");
         assertEquals(LotMarker.SHOWN + 19, shown.getLast().tick(), "a última mostrada não é a mais nova");
     }

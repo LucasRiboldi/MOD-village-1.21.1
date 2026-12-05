@@ -51,30 +51,31 @@ final class MineRestart {
 
     /** Uma desistência deste mineiro; recomeça a escada quando a conta fecha. */
     static boolean afterGiveUp(ServerWorld world, UUID colonyId, UUID workerId) {
-        Optional<Mine> mine = VillageColonyMod.MINES.of(colonyId);
+        Optional<Mine> mine = MineWorkSites.forWorker(colonyId, workerId);
 
         if (mine.isEmpty() || !(world.getEntity(workerId) instanceof VillagerEntity miner)) {
             return false;
         }
 
+        UUID mineId = mine.get().id();
         ColonyPos entry = mine.get().shaft().entry();
 
         if (miner.getBlockY() - entry.y() < ABOVE) {
-            STRUCK.remove(colonyId);
+            STRUCK.remove(mineId);
             return false;
         }
 
         long now = world.getTime();
-        Strikes before = STRUCK.get(colonyId);
+        Strikes before = STRUCK.get(mineId);
         Strikes counted = before == null || now - before.first() > WINDOW
                 ? new Strikes(1, now) : new Strikes(before.count() + 1, before.first());
 
         if (counted.count() < STRIKES) {
-            STRUCK.put(colonyId, counted);
+            STRUCK.put(mineId, counted);
             return false;
         }
 
-        STRUCK.remove(colonyId);
+        STRUCK.remove(mineId);
 
         return restart(world, colonyId, mine.get());
     }
@@ -87,7 +88,7 @@ final class MineRestart {
      */
     static boolean restart(ServerWorld world, UUID colonyId, Mine mine) {
         ColonyPos entry = mine.shaft().entry();
-        ColonyPos mouth = MineEntrance.rememberedMouth(colonyId)
+        ColonyPos mouth = MineEntrance.rememberedMouth(mine.id())
                 .filter(remembered -> remembered.y() - entry.y() >= ABOVE && atTheSurface(world, remembered))
                 .orElseGet(() -> MineEntrance.surfaceOf(world, colonyId, mine));
 
@@ -97,12 +98,15 @@ final class MineRestart {
             return false;
         }
 
-        VillageColonyMod.MINES.removeOfColony(colonyId);
+        var descent = mine.camp().map(Mine.Camp::descent).orElseGet(() -> mine.shaft().descent().clockwise());
+        Mine fresh = VillageColonyMod.MINES.replace(mine, MineShaft.from(mouth, descent));
 
-        Mine fresh = VillageColonyMod.MINES.open(colonyId, MineShaft.from(mouth, mine.shaft().descent().clockwise()));
-
-        MineEntrance.opened(colonyId, fresh.entry());
-        MineFurnishing.furnishAndLight(world, fresh);
+        MineEntrance.opened(mine.id(), fresh.entry());
+        if (mine.camp().isPresent()) {
+            MineFurnishing.lightMine(world, fresh);
+        } else {
+            MineFurnishing.furnishAndLight(world, fresh);
+        }
         VillageColonyMod.LOGGER.info("Mine {} goes back to its first mouth at {} and turns {} — the miners could not get"
                         + " down to the level at y={} (Regra 119)", colonyId.toString().substring(0, 8),
                 MinecraftTypeAdapter.toBlockPos(mouth).toShortString(), fresh.shaft().descent(), entry.y());

@@ -71,6 +71,11 @@ final class LotSeeking {
             // ADR-043: casa pendente não impede outras obras após esgotar a busca local.
         }
 
+        Optional<ConstructionProject> mineCamp = SecondMineCamp.plan(world, colony, builders);
+        if (mineCamp.isPresent()) {
+            return mineCamp;
+        }
+
         // A casa do fazendeiro perto da plantação grande (Regra 382), procurada como a do mineiro.
         if (FarmerHomePlans.isOwed(VillageColonyMod.BUILDINGS.ofColony(colony.id()))) {
             Optional<Blueprint> house = HousePlans.houseFor(world, colony);
@@ -119,6 +124,7 @@ final class LotSeeking {
         // pediu "um espaço livre <b>dentro da vila</b>", e a varredura em
         // anéis a partir do centro já devolve o lote livre mais perto.
         boolean farming = FarmPlans.isFarm(blueprint.id());
+        boolean extraPen = PenPlans.isAdditional(colony, blueprint);
 
         // A ponta que já rendeu continua rendendo, e isso vem antes da
         // varredura — 2026-08-26. Sem isto a colônia pagava dezessete
@@ -126,7 +132,7 @@ final class LotSeeking {
         // um bloco calçado, e o lote de sete por sete continuou sem
         // caber. Quem autorizou a rua a crescer foi a varredura que
         // terminou sem lote, e essa autorização vale para o trecho.
-        if (!farming && RoadExtension.isGrowing(colony.id())) {
+        if (!farming && !extraPen && RoadExtension.isGrowing(colony.id())) {
             Optional<ConstructionProject> onTheStretch =
                     RoadGrowthPlanning.keepGrowing(world, colony, blueprint, plans, builders);
 
@@ -147,7 +153,7 @@ final class LotSeeking {
 
         Optional<BuildSiteScanner.Site> site = BuildSiteScanner.findForFootprints(
                 world, colony.id(), colony.center(), ConstructionPlanner.searchRadius(colony),
-                SiteOpening.footprintsFor(plans));
+                extraPen ? PenPlans.footprints(world, colony, plans) : SiteOpening.footprintsFor(plans));
 
         if (site.isEmpty()) {
             // Duas respostas, e a diferença importa: uma diz que não há
@@ -165,6 +171,12 @@ final class LotSeeking {
             // raio inteiro. Ver SweepState.stillLookingForALot.
             if (SweepState.stillLookingForALot(colony.id())) {
                 return ConstructionPlanner.silent(colony, IdleReason.SWEEP_INCOMPLETE, "looking for a lot");
+            }
+
+            if (extraPen) {
+                LotTypeRefusals.refuse(colony.id(), HousePlans.constructionType(blueprint.id()), world.getTime());
+                return ConstructionPlanner.silent(colony, IdleReason.NO_TARGET,
+                        "no large pen lot far from other pens and near a house");
             }
 
             // A Regra 15, e é aqui que ela cabe: a varredura terminou o

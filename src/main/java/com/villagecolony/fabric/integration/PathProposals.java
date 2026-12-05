@@ -56,6 +56,13 @@ public final class PathProposals {
                 || WAITING.getOrDefault(colonyId, Set.of()).stream().anyMatch(at -> at.x() == x && at.z() == z);
     }
 
+    /** As colunas reservadas agora, inclusive antes de o grafo publicar a próxima rede (Regra 415). */
+    static Set<Long> wantedColumns(UUID colonyId) {
+        Set<Long> columns = new HashSet<>(PLANNED.getOrDefault(colonyId, Set.of()));
+        WAITING.getOrDefault(colonyId, Set.of()).forEach(at -> columns.add(ColonyRoads.column(at.x(), at.z())));
+        return Set.copyOf(columns);
+    }
+
     static void clearAll() {
         WAITING.clear();
         PLANNED.clear();

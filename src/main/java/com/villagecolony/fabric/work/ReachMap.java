@@ -272,10 +272,9 @@ public final class ReachMap {
                     MinecraftTypeAdapter.toBlockPos(chest));
         }
 
-        VillageColonyMod.MINES.of(colony.id()).ifPresent(mine -> {
+        VillageColonyMod.MINES.inColony(colony.id()).forEach(mine -> {
             ColonyPos mouth = MineEntrance.surfaceOf(world, colony.id(), mine);
-            places.put("mine entrance " + mouth.x() + "," + mouth.y() + "," + mouth.z(),
-                    MinecraftTypeAdapter.toBlockPos(mouth));
+            places.put(MineGates.entranceLabel(mouth), MinecraftTypeAdapter.toBlockPos(mouth));
         });
 
         VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).ifPresent(project -> places.put(

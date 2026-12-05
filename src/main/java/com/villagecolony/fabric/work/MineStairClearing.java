@@ -4,6 +4,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineShaft;
+import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.EditLedger;
 import com.villagecolony.fabric.integration.MineGate;
@@ -18,7 +19,6 @@ import net.minecraft.util.math.Direction;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * A escada da boca da mina fica aberta — Regra 356 (autor, 2026-11-25, jogo da 0.4.136: "o portal da mina se fechou
@@ -37,20 +37,27 @@ final class MineStairClearing {
 
     /** Uma passada nas bocas da superfície desta colônia; diz quantos blocos tirou. */
     static int pass(ServerWorld world, Colony colony) {
-        Optional<Mine> mine = VillageColonyMod.MINES.of(colony.id());
+        List<Mine> mines = VillageColonyMod.MINES.inColony(colony.id());
 
-        if (mine.isEmpty() || mine.get().shaft().isRamp()) {
+        if (mines.isEmpty()) {
             return 0;
         }
 
         int cleared = 0;
 
         for (Map.Entry<BlockPos, Direction> mouth : MineMouths.of(colony.id()).entrySet()) {
+            Mine mine = mines.stream()
+                    .filter(site -> mouth.getKey().equals(MinecraftTypeAdapter.toBlockPos(
+                            MineEntrance.surfaceOf(world, colony.id(), site))))
+                    .findFirst().orElse(mines.getFirst());
+            if (mine.shaft().isRamp()) {
+                continue;
+            }
             // O céu da boca fica aberto desde o primeiro dia (Regra 359).
             cleared += clearSky(world, mouth.getKey(), mouth.getValue(), BUDGET - cleared);
 
             // O mineiro ainda está no primeiro nível: a escada é dele.
-            if (mine.get().entry().y() > mouth.getKey().getY() - MineShaft.DESCENT) {
+            if (mine.entry().y() > mouth.getKey().getY() - MineShaft.DESCENT) {
                 continue;
             }
 

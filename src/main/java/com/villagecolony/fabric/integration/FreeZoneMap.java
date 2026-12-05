@@ -10,15 +10,21 @@ import com.villagecolony.core.construction.model.FreeGround;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.world.GeneratedVillages;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -32,16 +38,19 @@ import java.util.UUID;
  * selada ({@link FreeGround}). Só memória: o mapa nunca é gravado, e o mundo continua a fonte da verdade
  * ({@link LotLevel#flatGroundAt} confere o lote escolhido).
  *
- * <p>Refaz as colunas quando a caixa muda ou o mapa passa de um dia de jogo; refaz só as marcas quando muda o número de
- * construções, a obra aberta ou o tamanho do grafo.
+ * <p>Conserva as colunas lidas quando a caixa cresce e relê as alteradas ou as de chunks que entram ou saem.
+ * A releitura diária cobre alterações que não passaram pelo diário. As marcas usam o conteúdo do grafo e das estruturas.
  */
 public final class FreeZoneMap {
 
-    /** Colunas lidas por chamada da busca de lotes. */
+    /** Colunas lidas por rodada. */
     static final int COLUMNS_PER_PASS = 2048;
 
     /** Um dia de jogo: o mapa mais velho que isso é lido de novo. */
     static final long MAX_AGE_TICKS = 24_000L;
+
+    private static final int SCAN_INTERVAL = 20;
+    private static final int TRACE_POINTS = 16;
 
     private static final Map<UUID, Scan> SCANS = new HashMap<>();
 
@@ -54,18 +63,44 @@ public final class FreeZoneMap {
         final VillageBounds box;
         final FreeGround columns;
         final long startedAt;
+        final int aroundY;
+        final Set<Long> dirty = new LinkedHashSet<>();
         int next;
         int passes;
         long nanos;
+        long lastReadAt = Long.MIN_VALUE;
+        long lastSearchReport = -200;
+        List<BlockPos> lastColumns = List.of();
+        List<Long> graph = List.of();
         @Nullable FreeGround sealed;
-        String marks = "";
+        @Nullable Set<BlockBox> pieces;
+        @Nullable Marks marks;
         boolean logged;
 
-        Scan(VillageBounds box, long startedAt) {
+        Scan(VillageBounds box, int aroundY, long startedAt, @Nullable Scan previous, boolean reuseColumns) {
             this.box = box;
-            this.columns = new FreeGround(box.minX(), box.minZ(), box.maxX() - box.minX() + 1,
-                    box.maxZ() - box.minZ() + 1);
-            this.startedAt = startedAt;
+            this.aroundY = aroundY;
+            this.startedAt = previous != null && reuseColumns ? previous.startedAt : startedAt;
+            int width = box.maxX() - box.minX() + 1;
+            int depth = box.maxZ() - box.minZ() + 1;
+
+            if (previous != null && reuseColumns) {
+                this.columns = previous.columns.copyInto(box.minX(), box.minZ(), width, depth);
+                graph = previous.graph;
+                previous.dirty.forEach(this::markColumn);
+            } else {
+                this.columns = new FreeGround(box.minX(), box.minZ(), width, depth);
+            }
+        }
+
+        void markColumn(int x, int z) {
+            if (box.containsColumn(x, z)) {
+                dirty.add(ColonyRoads.column(x, z));
+            }
+        }
+
+        void markColumn(long column) {
+            markColumn(ColonyRoads.xOf(column), ColonyRoads.zOf(column));
         }
 
         int total() {
@@ -73,7 +108,85 @@ public final class FreeZoneMap {
         }
     }
 
+    private record Plot(ColonyPos origin, ColonyPos size) {
+        static Plot of(ConstructionProject project) {
+            return new Plot(project.origin(), project.blueprint().size());
+        }
+    }
+
+    private record Marks(List<Long> roads, Set<Long> wantedRoads, List<Building> buildings, Optional<Plot> project) {
+    }
+
+    /** Estado do mapa e amostra das colunas lidas no último lote de trabalho (Regras 408 e 415). */
+    public record Progress(int checked, int total, int pending, long lastReadAt, List<BlockPos> lastColumns) {
+    }
+
     private FreeZoneMap() {
+    }
+
+    public static void register() {
+        ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> chunkChanged(world, chunk.getPos()));
+        ServerChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> chunkChanged(world, chunk.getPos()));
+        ServerTickEvents.END_WORLD_TICK.register(FreeZoneMap::tick);
+    }
+
+    private static void tick(ServerWorld world) {
+        if (world != world.getServer().getOverworld() || world.getTime() % SCAN_INTERVAL != 0) {
+            return;
+        }
+
+        SCANS.forEach((id, scan) -> {
+            if (scan.next < scan.total() || !scan.dirty.isEmpty()) {
+                VillageColonyMod.COLONIES.find(id).ifPresent(colony -> ready(world, colony));
+            }
+        });
+    }
+
+    private static void chunkChanged(ServerWorld world, ChunkPos chunk) {
+        if (world != world.getServer().getOverworld()) {
+            return;
+        }
+
+        for (Scan scan : SCANS.values()) {
+            int fromX = Math.max(scan.box.minX(), chunk.getStartX());
+            int fromZ = Math.max(scan.box.minZ(), chunk.getStartZ());
+            int toX = Math.min(scan.box.maxX(), chunk.getEndX());
+            int toZ = Math.min(scan.box.maxZ(), chunk.getEndZ());
+
+            if (fromX <= toX && fromZ <= toZ) {
+                scan.pieces = null;
+            }
+
+            for (int x = fromX; x <= toX; x++) {
+                for (int z = fromZ; z <= toZ; z++) {
+                    scan.markColumn(x, z);
+                }
+            }
+        }
+    }
+
+    /** Reabre apenas a coluna do bloco editado, se houver um mapa naquela área (Regra 415). */
+    static void columnChanged(ServerWorld world, BlockPos pos) {
+        if (world == world.getServer().getOverworld()) {
+            SCANS.values().forEach(scan -> scan.markColumn(pos.getX(), pos.getZ()));
+        }
+    }
+
+    public static Optional<Progress> progress(UUID colonyId) {
+        Scan scan = SCANS.get(colonyId);
+        return scan == null ? Optional.empty() : Optional.of(
+                new Progress(scan.next, scan.total(), scan.dirty.size(), scan.lastReadAt, scan.lastColumns));
+    }
+
+    static void reportSearch(ServerWorld world, UUID id, String result, int shapes, int candidates, int checked) {
+        Scan scan = SCANS.get(id);
+        long now = world.getTime();
+
+        if (scan != null && now - scan.lastSearchReport >= 200) {
+            scan.lastSearchReport = now;
+            VillageColonyMod.LOGGER.info("VC_FREE_MAP colony={} search={} shapes={} candidates={} checked={} rule=415",
+                    id.toString().substring(0, 8), result, shapes, candidates, checked);
+        }
     }
 
     /**
@@ -116,40 +229,88 @@ public final class FreeZoneMap {
         Scan scan = SCANS.get(colony.id());
         long now = world.getTime();
 
-        if (scan == null || !scan.box.equals(box) || now - scan.startedAt > MAX_AGE_TICKS) {
-            scan = new Scan(box, now);
+        int aroundY = colony.center().y();
+        boolean reuse = scan != null && scan.aroundY == aroundY && now - scan.startedAt <= MAX_AGE_TICKS;
+
+        if (scan == null || !reuse || !scan.box.equals(box)) {
+            scan = new Scan(box, aroundY, now, scan, reuse);
             SCANS.put(colony.id(), scan);
         }
 
+        ColonyRoads graph = graphOf(colony.id());
+        List<Long> roads = graph == null ? List.of() : graph.columns();
+        refreshRoads(scan, roads);
+
+        boolean due = scan.lastReadAt == Long.MIN_VALUE || now - scan.lastReadAt >= SCAN_INTERVAL;
+        boolean read = (due || budget == Integer.MAX_VALUE) && readNext(world, colony.id(), scan, budget, now);
+
         if (scan.next < scan.total()) {
-            long start = System.nanoTime();
-            int aroundY = colony.center().y();
-            int end = (int) Math.min((long) scan.next + budget, scan.total());
-
-            for (int index = scan.next; index < end; index++) {
-                int x = scan.columns.minX() + index / scan.columns.depth();
-                int z = scan.columns.minZ() + index % scan.columns.depth();
-                readColumn(world, colony.id(), scan.columns, x, z, aroundY);
-            }
-
-            scan.next = end;
-            scan.passes++;
-            scan.nanos += System.nanoTime() - start;
-
-            if (scan.next < scan.total()) {
-                return Optional.ofNullable(scan.sealed);
-            }
+            return Optional.empty();
         }
 
-        String marks = marksSignature(colony.id());
+        Marks marks = marksOf(colony.id(), box, roads);
+        boolean changedMarks = !marks.equals(scan.marks);
 
-        if (scan.sealed == null || !marks.equals(scan.marks)) {
-            scan.sealed = marked(world, colony.id(), scan.columns);
+        if (scan.sealed == null || changedMarks || read || scan.pieces == null) {
+            boolean report = scan.sealed == null || changedMarks;
+            if (scan.pieces == null) {
+                scan.pieces = piecesIn(world, box);
+            }
+            scan.sealed = marked(scan.columns, marks, scan.pieces);
             scan.marks = marks;
-            log(colony.id(), scan);
+            if (report) {
+                log(colony.id(), scan);
+            }
         }
 
         return Optional.of(scan.sealed);
+    }
+
+    private static boolean readNext(ServerWorld world, UUID id, Scan scan, int budget, long now) {
+        if (scan.next == scan.total() && scan.dirty.isEmpty()) {
+            return false;
+        }
+
+        long start = System.nanoTime();
+        List<BlockPos> points = new ArrayList<>(TRACE_POINTS);
+        int count = 0;
+        int work = (int) Math.min((long) scan.total() - scan.next + scan.dirty.size(), budget);
+        int stride = Math.max(1, work / TRACE_POINTS);
+        int end = scan.next + Math.min(budget, scan.total() - scan.next);
+
+        while (scan.next < end) {
+            int index = scan.next++;
+            int x = scan.columns.minX() + index / scan.columns.depth();
+            int z = scan.columns.minZ() + index % scan.columns.depth();
+            boolean changed = scan.dirty.remove(ColonyRoads.column(x, z));
+
+            if (changed || scan.columns.flagAt(x, z) == FreeGround.UNKNOWN) {
+                readColumn(world, id, scan.columns, x, z, scan.aroundY);
+                rememberPoint(points, count++, stride, x, scan.aroundY, z);
+            }
+        }
+
+        var dirty = scan.dirty.iterator();
+        while (count < budget && dirty.hasNext()) {
+            long column = dirty.next();
+            dirty.remove();
+            int x = ColonyRoads.xOf(column);
+            int z = ColonyRoads.zOf(column);
+            readColumn(world, id, scan.columns, x, z, scan.aroundY);
+            rememberPoint(points, count++, stride, x, scan.aroundY, z);
+        }
+
+        scan.lastReadAt = now;
+        scan.lastColumns = List.copyOf(points);
+        scan.passes++;
+        scan.nanos += System.nanoTime() - start;
+        return count > 0;
+    }
+
+    private static void rememberPoint(List<BlockPos> points, int count, int stride, int x, int y, int z) {
+        if (count % stride == 0 && points.size() < TRACE_POINTS) {
+            points.add(new BlockPos(x, y, z));
+        }
     }
 
     /** O motivo de uma coluna, pelo chão que a busca de lotes enxerga ({@link LotGround#groundInColumn}). */
@@ -170,9 +331,9 @@ public final class FreeZoneMap {
         BlockState state = world.getBlockState(ground);
         int flag;
 
-        if (state.getFluidState().isIn(FluidTags.WATER)) {
+        if (state.getFluidState().isIn(FluidTags.WATER) || world.getFluidState(ground.up()).isIn(FluidTags.WATER)) {
             flag = FreeGround.WATER;
-        } else if (RoadIndex.isRoadArea(world, colonyId, ground)) {
+        } else if (RoadIndex.isPavedRoadArea(world, colonyId, ground)) {
             flag = FreeGround.ROAD;
         } else if (BlockProtection.isColonyBuilt(ground)) {
             flag = FreeGround.STRUCTURE;
@@ -185,49 +346,57 @@ public final class FreeZoneMap {
         map.column(x, z, flag, ground.getY());
     }
 
-    /** O que muda as marcas sem mudar as colunas: construções, a obra aberta e o grafo. */
-    private static String marksSignature(UUID colonyId) {
-        ColonyRoads graph = graphOf(colonyId);
-        String open = VillageColonyMod.CONSTRUCTIONS.openOf(colonyId)
-                .map(project -> project.origin().toString()).orElse("-");
+    /** Atualiza também o chão das linhas que entraram ou saíram do grafo (Regra 415). */
+    private static void refreshRoads(Scan scan, List<Long> roads) {
+        if (roads.equals(scan.graph)) {
+            return;
+        }
 
-        return VillageColonyMod.BUILDINGS.all().size() + "|" + open + "|"
-                + (graph == null ? -1 : graph.columns().size());
+        Set<Long> before = new HashSet<>(scan.graph);
+        Set<Long> after = new HashSet<>(roads);
+        after.stream().filter(column -> !before.contains(column)).forEach(scan::markColumn);
+        before.stream().filter(column -> !after.contains(column)).forEach(scan::markColumn);
+        scan.graph = roads;
     }
 
-    /** A cópia das colunas com as marcas: o grafo, cada construção e a obra com a folga, e as peças da vila gerada. */
-    private static FreeGround marked(ServerWorld world, UUID colonyId, FreeGround columns) {
+    /** As marcas usam a geometria atual, inclusive quando a quantidade de ruas ou construções não muda. */
+    private static Marks marksOf(UUID colonyId, VillageBounds box, List<Long> roads) {
+        int gap = LotSpacing.GAP;
+        List<Building> buildings = VillageColonyMod.BUILDINGS.all().stream().filter(building ->
+                building.max().x() + gap >= box.minX() && building.min().x() - gap <= box.maxX()
+                        && building.max().z() + gap >= box.minZ() && building.min().z() - gap <= box.maxZ()).toList();
+        return new Marks(roads, PathProposals.wantedColumns(colonyId), buildings,
+                VillageColonyMod.CONSTRUCTIONS.openOf(colonyId).map(Plot::of));
+    }
+
+    /** A cópia das colunas com as marcas do grafo, das construções, da obra e da vila gerada. */
+    private static FreeGround marked(FreeGround columns, Marks marks, Set<BlockBox> pieces) {
         FreeGround map = columns.copy();
         int gap = LotSpacing.GAP;
-        ColonyRoads graph = graphOf(colonyId);
 
-        if (graph != null) {
-            for (long column : graph.columns()) {
-                map.block(ColonyRoads.xOf(column), ColonyRoads.zOf(column), FreeGround.GRAPH);
+        for (long column : marks.roads()) {
+            map.block(ColonyRoads.xOf(column), ColonyRoads.zOf(column), FreeGround.GRAPH);
+        }
+
+        for (long column : marks.wantedRoads()) {
+            int x = ColonyRoads.xOf(column);
+            int z = ColonyRoads.zOf(column);
+            if ((columns.flagAt(x, z) & (FreeGround.WATER | FreeGround.UNKNOWN | FreeGround.NO_GROUND)) == 0) {
+                map.block(x, z, FreeGround.ROAD);
             }
         }
 
-        for (Building building : VillageColonyMod.BUILDINGS.all()) {
+        for (Building building : marks.buildings()) {
             map.blockBox(building.min().x() - gap, building.min().z() - gap,
                     building.max().x() + gap, building.max().z() + gap, FreeGround.STRUCTURE);
         }
 
-        Optional<ConstructionProject> open = VillageColonyMod.CONSTRUCTIONS.openOf(colonyId);
-
-        if (open.isPresent()) {
-            ColonyPos origin = open.get().origin();
-            ColonyPos size = open.get().blueprint().size();
+        marks.project().ifPresent(project -> {
+            ColonyPos origin = project.origin();
+            ColonyPos size = project.size();
             map.blockBox(origin.x() - gap, origin.z() - gap, origin.x() + size.x() - 1 + gap,
                     origin.z() + size.z() - 1 + gap, FreeGround.STRUCTURE);
-        }
-
-        Set<BlockBox> pieces = new HashSet<>();
-
-        for (int x = map.minX(); x < map.minX() + map.width(); x += 16) {
-            for (int z = map.minZ(); z < map.minZ() + map.depth(); z += 16) {
-                pieces.addAll(GeneratedVillages.structuresAt(world, x, z));
-            }
-        }
+        });
 
         for (BlockBox piece : pieces) {
             map.blockBox(piece.getMinX(), piece.getMinZ(), piece.getMaxX(), piece.getMaxZ(), FreeGround.STRUCTURE);
@@ -235,6 +404,20 @@ public final class FreeZoneMap {
 
         map.seal();
         return map;
+    }
+
+    private static Set<BlockBox> piecesIn(ServerWorld world, VillageBounds box) {
+        Set<BlockBox> pieces = new HashSet<>();
+
+        for (int x = box.minX() >> 4; x <= (box.maxX() >> 4); x++) {
+            for (int z = box.minZ() >> 4; z <= (box.maxZ() >> 4); z++) {
+                if (world.isChunkLoaded(x, z)) {
+                    pieces.addAll(GeneratedVillages.structuresAt(world, x << 4, z << 4));
+                }
+            }
+        }
+
+        return pieces;
     }
 
     private static @Nullable ColonyRoads graphOf(UUID colonyId) {

@@ -48,6 +48,8 @@ import java.util.UUID;
  */
 final class FarmerChores {
 
+    private static final int HARVEST_RETRY_TICKS = 20;
+
     private FarmerChores() {
     }
 
@@ -298,29 +300,35 @@ final class FarmerChores {
     }
 
     /**
-     * Colhe, replanta e guarda.
+     * Guarda a colheita antes de trocar a planta madura pela muda.
      *
-     * <p>A ordem importa: a semente sai da própria colheita, então é
-     * preciso ter o que caiu em mãos antes de replantar. O que sobra vai
-     * para o baú.
+     * <p>A semente sai da própria colheita (Regra 7). Se o restante não
+     * couber nos baús, a planta madura fica disponível para nova tentativa.
      */
     static void harvest(
             ServerWorld world, VillagerEntity villager, Job job, WorkerStorage storage) {
 
-        BlockState state = world.getBlockState(job.target);
+        if (world.getTime() < job.harvestRetryAt) {
+            return;
+        }
 
-        villager.swingHand(Hand.MAIN_HAND);
+        BlockState state = world.getBlockState(job.target);
 
         List<ItemStack> drops = new ArrayList<>(
                 Block.getDroppedStacks(state, world, job.target, null, null, ItemStack.EMPTY));
+        BlockState replacement = CropPatch.reserveSeed(state, drops);
+        UUID colonyId = job.task.colonyId();
+        if (!ChestDepositor.depositHarvest(world, storage.chestPosition(), colonyId, job.target, drops)) {
+            job.harvestRetryAt = world.getTime() + HARVEST_RETRY_TICKS;
+            IdleLog.recordAt(colonyId, FarmerWork.SUBJECT, IdleReason.STORAGE_FULL,
+                    "ripe crop left in place", world.getTime());
+            return;
+        }
 
-        // Replantar antes de guardar — a Regra 7, onde ela nasceu. O
-        // jogo devolve a semente junto com a comida, e ela sai do que
-        // caiu em vez de sair do baú.
-        boolean replanted = CropPatch.replant(world, job.target, state, drops);
-
-        int took = store(world, storage, drops);
-
+        villager.swingHand(Hand.MAIN_HAND);
+        world.setBlockState(job.target, replacement, Block.NOTIFY_ALL);
+        IdleLog.clear(colonyId, FarmerWork.SUBJECT);
+        int took = drops.stream().filter(drop -> !drop.isEmpty()).mapToInt(ItemStack::getCount).sum();
         job.collected += took;
 
         // O trigo que passa da reserva vira pão — 2026-09-30.
@@ -332,7 +340,7 @@ final class FarmerChores {
                 took,
                 job.target.toShortString(),
                 job.collected,
-                replanted ? "replanted" : "nothing left to replant");
+                replacement.isAir() ? "nothing left to replant" : "replanted");
         ActionJournal.action(villager.getUuid(), "HARVESTED", "crop", took, job.target, "");
         WorkerStrikes.worked(villager.getUuid(), job.task);
         if (took > 0) {
@@ -340,40 +348,5 @@ final class FarmerChores {
         }
 
         FarmerWork.release(villager.getUuid(), job);
-    }
-
-    /**
-     * Guarda no baú do fazendeiro o que sobrou depois de replantar.
-     *
-     * <p>Devolve quantos <b>entraram</b>. O {@code ChestDepositor}
-     * devolve quantos não couberam, e ler ao contrário foi o defeito que
-     * o mineiro cometeu no primeiro teste dele — todo item guardado
-     * virava uma linha de "baú cheio" com o baú vazio ao lado.
-     */
-    static int store(
-            ServerWorld world, WorkerStorage storage, List<ItemStack> drops) {
-
-        int stored = 0;
-
-        for (ItemStack drop : drops) {
-            if (drop.isEmpty()) {
-                continue;
-            }
-
-            int leftOver = ChestDepositor.deposit(
-                    world, storage.chestPosition(), drop.getItem(), drop.getCount());
-
-            stored += drop.getCount() - leftOver;
-
-            if (leftOver > 0) {
-                VillageColonyMod.LOGGER.warn(
-                        "Chest of farmer at {} filled up — {} of {} lost",
-                        storage.chestPosition(),
-                        leftOver,
-                        drop.getCount());
-            }
-        }
-
-        return stored;
     }
 }

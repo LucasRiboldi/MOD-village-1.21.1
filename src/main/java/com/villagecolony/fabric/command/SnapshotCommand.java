@@ -181,12 +181,19 @@ public final class SnapshotCommand {
     private static void appendWorks(ServerWorld world, Colony colony, StringBuilder text) {
         var id = colony.id();
         text.append("\n== mina\n");
-        VillageColonyMod.MINES.of(id).ifPresentOrElse(mine -> text.append("entrada=").append(mine.entry())
-                .append(" níveis=").append(MineEntrance.levelsDown(world, id, mine))
-                .append(" hélices=").append(mine.helicesTried())
-                .append(" recusas ativas no traçado=").append(MineMarks.activeIn(world, mine))
-                .append(" cortes por braço=").append(java.util.Arrays.toString(mine.cuts())).append('\n'),
-                () -> text.append("Nenhuma mina aberta.\n"));
+        var mines = VillageColonyMod.MINES.inColony(id);
+        if (mines.isEmpty()) {
+            text.append("Nenhuma mina aberta.\n");
+        }
+        for (var mine : mines) {
+            text.append("mina=").append(mine.id())
+                    .append(" boca=").append(MineEntrance.surfaceOf(world, id, mine))
+                    .append(" entrada=").append(mine.entry())
+                    .append(" níveis=").append(MineEntrance.levelsDown(world, id, mine))
+                    .append(" hélices=").append(mine.helicesTried())
+                    .append(" recusas ativas no traçado=").append(MineMarks.activeIn(world, mine))
+                    .append(" cortes por braço=").append(java.util.Arrays.toString(mine.cuts())).append('\n');
+        }
         var chests = ColonyChests.nearestFirst(world, id, colony.center());
         text.append("Pedregulho nos baús acessíveis da colônia: ")
                 .append(ColonyChests.countIn(world, chests, Items.COBBLESTONE))

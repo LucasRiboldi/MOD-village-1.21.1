@@ -228,6 +228,13 @@ public final class StructureBlueprintReader {
      *     disso seria pior que não construir
      */
     public static Optional<Blueprint> read(ServerWorld world, ResourceId structure) {
+        var descent = MineCamp.descentOf(structure);
+        if (descent.isPresent()) {
+            var template = ColonyModels.sourceFor(MineCamp.templateOf(structure, descent.get()));
+            return read(world, structure, template)
+                    .map(plan -> plan.withStreetLayer(0).rotated(MineCamp.turns(descent.get())));
+        }
+
         return read(world, structure, ColonyModels.sourceFor(structure));
     }
 

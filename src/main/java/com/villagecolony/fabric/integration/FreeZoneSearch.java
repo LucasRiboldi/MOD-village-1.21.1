@@ -15,7 +15,9 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -50,50 +52,74 @@ final class FreeZoneSearch {
 
         Optional<FreeGround> map = FreeZoneMap.ready(world, colony.get());
 
-        return map.isEmpty() ? Optional.empty() : find(world, colony.get(), map.get(), from, footprints);
+        if (map.isEmpty()) {
+            FreeZoneMap.reportSearch(world, colonyId, "pending", 0, 0, 0);
+            return Optional.empty();
+        }
+
+        return find(world, colony.get(), map.get(), from, footprints);
     }
 
     /** O mesmo, sobre um mapa já pronto. */
     static Optional<Site> find(ServerWorld world, Colony colony, FreeGround map, BlockPos from,
                                List<Footprint> footprints) {
         UUID colonyId = colony.id();
-        List<Choice> choices = new ArrayList<>();
-
+        Map<Shape, List<Footprint>> shapes = new LinkedHashMap<>();
         for (Footprint footprint : footprints) {
-            Side door = MinecraftTypeAdapter.toSide(footprint.doorSide());
-
-            for (FreeGround.Candidate candidate : map.candidates(footprint.size().x(), footprint.size().z(), door,
-                    MAX_SETBACK, MAX_SPREAD, from.getX(), from.getZ(), TRIES)) {
-                if (allowedThisTurn(colonyId, colony.bounds(), candidate)) {
-                    choices.add(new Choice(footprint, candidate));
-                }
-            }
+            Shape shape = new Shape(footprint.size().x(), footprint.size().z(),
+                    MinecraftTypeAdapter.toSide(footprint.doorSide()));
+            shapes.computeIfAbsent(shape, ignored -> new ArrayList<>()).add(footprint);
         }
 
+        List<Choice> choices = new ArrayList<>();
+        Optional<VillageBounds> bounds = colony.bounds();
+        shapes.forEach((shape, plans) -> {
+            List<FreeGround.Candidate> candidates = map.candidates(shape.width(), shape.depth(), shape.door(),
+                    MAX_SETBACK, MAX_SPREAD, from.getX(), from.getZ(), TRIES,
+                    candidate -> allowedThisTurn(colonyId, bounds, candidate)
+                            && plans.stream().anyMatch(plan -> fitsLocation(plan, candidate, from.getY())));
+            for (FreeGround.Candidate candidate : candidates) {
+                List<Footprint> compatible = plans.stream()
+                        .filter(plan -> fitsLocation(plan, candidate, from.getY())).toList();
+                choices.add(new Choice(compatible, candidate));
+            }
+        });
+
         if (choices.isEmpty()) {
+            FreeZoneMap.reportSearch(world, colonyId, "no_candidates", shapes.size(), 0, 0);
             return Optional.empty();
         }
 
         choices.sort(Comparator.comparingDouble(choice -> choice.candidate().score()));
         LotJournal.searching(colonyId, LotJournal.Search.FREE_MAP, from.getX(), from.getZ());
 
+        int checked = 0;
         for (Choice choice : choices.subList(0, Math.min(TRIES, choices.size()))) {
+            checked++;
             Optional<Site> site = siteOf(world, colonyId, from, choice);
 
             if (site.isPresent()) {
                 VillageColonyMod.LOGGER.info("VC_FREE_MAP colony={} lot={},{} size={}x{} door={} setback={}"
-                                + " candidates={} rule=415", colonyId.toString().substring(0, 8),
+                                + " shapes={} candidates={} checked={} rule=415", colonyId.toString().substring(0, 8),
                         choice.candidate().originX(), choice.candidate().originZ(), choice.candidate().sizeX(),
                         choice.candidate().sizeZ(), choice.candidate().door(), choice.candidate().setback(),
-                        choices.size());
+                        shapes.size(), choices.size(), checked);
                 return site;
             }
         }
 
+        FreeZoneMap.reportSearch(world, colonyId, "live_rejected", shapes.size(), choices.size(), checked);
         return Optional.empty();
     }
 
-    private record Choice(Footprint footprint, FreeGround.Candidate candidate) {
+    private record Shape(int width, int depth, Side door) {
+    }
+
+    private record Choice(List<Footprint> plans, FreeGround.Candidate candidate) {
+    }
+
+    private static boolean fitsLocation(Footprint plan, FreeGround.Candidate candidate, int y) {
+        return plan.location().test(new ColonyPos(candidate.originX(), y, candidate.originZ()), plan.size());
     }
 
     /** Na vez da borda, só o lote cuja rua cai na faixa da borda (Regra 56), como na busca pela beira. */
@@ -132,11 +158,15 @@ final class FreeZoneSearch {
             path.add(MinecraftTypeAdapter.toColonyPos(ground.get()));
         }
 
-        ColonyPos size = choice.footprint().size();
-        Optional<Integer> floor = LotLevel.flatGroundAt(world, colonyId, candidate.originX(), candidate.originZ(),
-                roadY, roadY, size);
+        for (ColonyPos size : choice.plans().stream().map(Footprint::size).distinct().toList()) {
+            Optional<Integer> floor = LotLevel.flatGroundAt(world, colonyId, candidate.originX(), candidate.originZ(),
+                    roadY, roadY, size);
+            if (floor.isPresent()) {
+                return Optional.of(new Site(new ColonyPos(candidate.originX(), floor.get(), candidate.originZ()),
+                        choice.plans().getFirst().doorSide(), size, path));
+            }
+        }
 
-        return floor.map(y -> new Site(new ColonyPos(candidate.originX(), y, candidate.originZ()),
-                choice.footprint().doorSide(), size, path));
+        return Optional.empty();
     }
 }

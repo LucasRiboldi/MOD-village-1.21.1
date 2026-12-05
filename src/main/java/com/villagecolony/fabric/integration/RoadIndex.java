@@ -411,10 +411,11 @@ public final class RoadIndex {
      * espacial. Uma troca manual de bloco jamais cria essa reserva sozinha.
      */
     public static boolean isRoadArea(ServerWorld world, UUID colonyId, BlockPos pos) {
-        if (PathProposals.isWanted(colonyId, pos.getX(), pos.getZ())) {
-            return true;
-        }
+        return PathProposals.isWanted(colonyId, pos.getX(), pos.getZ()) || isPavedRoadArea(world, colonyId, pos);
+    }
 
+    /** O pavimento reconhecido no chão, sem as reservas de caminho aplicadas à parte (Regra 415). */
+    static boolean isPavedRoadArea(ServerWorld world, UUID colonyId, BlockPos pos) {
         BlockState state = world.getBlockState(pos);
         boolean biomePath = VillageRoad.isBiomePath(state);
 

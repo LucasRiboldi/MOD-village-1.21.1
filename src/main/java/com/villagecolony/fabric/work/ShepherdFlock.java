@@ -28,9 +28,8 @@ import java.util.UUID;
 
 /**
  * O pastor alimenta pares com a comida que a espécie aceita (ADR-038 P2c e ADR-039 E2).
- * Com currais, as espécies de corte formam pares no mesmo recinto. A meta de adultos por
- * espécie soma todos os currais e sobe de 8 para 16 com pelo menos 32 itens de alimento
- * aceito nos baús (Regra 238). A ração da Regra 117 só atende a meta de 8.
+ * As espécies de corte têm meta de quatro adultos por curral (Regra 380). Fora desse manejo,
+ * a Regra 238 permite uma meta maior quando há alimento nos baús.
  */
 public final class ShepherdFlock {
 
@@ -38,8 +37,8 @@ public final class ShepherdFlock {
         ServerMemory.register(ShepherdFlock.class, ShepherdFlock::clearAll);
     }
 
-    /** Adultos de cada espécie a partir dos quais o pastor para de criar — autor, 2026-10-22 (eram 12). */
-    public static final int FLOCK_TARGET = 8;
+    /** Meta de adultos por espécie e por curral (Regras 167 e 380). */
+    public static final int FLOCK_TARGET = 4;
 
     /** Comida da espécie nos baús a partir da qual o rebanho cresce além da meta — Regra 238 (autor, 2026-11-11). */
     public static final int SURPLUS_FOOD = 32;
@@ -125,10 +124,10 @@ public final class ShepherdFlock {
         for (EntityType<? extends AnimalEntity> species : SPECIES) {
             List<List<AnimalEntity>> groups = breedingGroups(world, species, area, flock);
             List<AnimalEntity> adults = groups.stream().flatMap(List::stream).toList();
-            int target = creationTarget(world, species, adults, chests);
+            int target = usesPens(species, flock) ? FLOCK_TARGET : creationTarget(world, species, adults, chests);
             targets.put(species, target);
             for (int pair = 0; pair < PAIRS_PER_ROUND; pair++) {
-                if (!pairOf(world, colony, species, groups, adults.size(), target, chests, null)) {
+                if (!pairOf(world, colony, species, groups, target, chests, null)) {
                     break;
                 }
 
@@ -167,7 +166,7 @@ public final class ShepherdFlock {
             List<List<AnimalEntity>> groups = breedingGroups(world, species, area, flock);
             List<AnimalEntity> adults = groups.stream().flatMap(List::stream).toList();
 
-            if (adults.size() >= FLOCK_TARGET || groups.stream().noneMatch(group -> group.size() >= 2)) {
+            if (groups.stream().noneMatch(group -> group.size() >= 2 && group.size() < FLOCK_TARGET)) {
                 continue;
             }
 
@@ -224,22 +223,13 @@ public final class ShepherdFlock {
 
     static boolean breedForWool(ServerWorld world, Colony colony, Box area, List<ColonyPos> chests) {
         List<List<AnimalEntity>> groups = breedingGroups(world, EntityType.SHEEP, area, PenFlock.read(world, colony));
-        int sheep = groups.stream().mapToInt(List::size).sum();
-        if (sheep >= FLOCK_TARGET) {
-            VillageColonyMod.LOGGER.info(
-                    "Colony {} — no wool and the flock is full ({} sheep): the wool grows back on its own",
-                    colony.id().toString().substring(0, 8), sheep);
-            return false;
-        }
-
-        return pairOf(world, colony, EntityType.SHEEP, groups, sheep, FLOCK_TARGET, chests, null);
+        return pairOf(world, colony, EntityType.SHEEP, groups, FLOCK_TARGET, chests, null);
     }
 
     /** A ajuda ociosa usa o mesmo rebanho, o próprio pastor e somente trigo dos baús. */
     static boolean feedSheep(ServerWorld world, Colony colony, VillagerEntity shepherd, List<ColonyPos> chests) {
         var groups = breedingGroups(world, EntityType.SHEEP, areaOf(colony), PenFlock.read(world, colony));
-        int adults = groups.stream().mapToInt(List::size).sum();
-        return pairOf(world, colony, EntityType.SHEEP, groups, adults, FLOCK_TARGET, chests, shepherd);
+        return pairOf(world, colony, EntityType.SHEEP, groups, FLOCK_TARGET, chests, shepherd);
     }
 
     /**
@@ -267,13 +257,17 @@ public final class ShepherdFlock {
     }
 
     /** Criação de corte por curral. A criação anterior à obra e as demais espécies usam a área da vila. */
-    private static List<List<AnimalEntity>> breedingGroups(ServerWorld world,
+    static List<List<AnimalEntity>> breedingGroups(ServerWorld world,
             EntityType<? extends AnimalEntity> species, Box area, PenFlock flock) {
-        if (LIVESTOCK.contains(species) && !flock.pens().isEmpty()) {
+        if (usesPens(species, flock)) {
             return flock.pens().stream().map(stock -> stock.adults(species)).toList();
         }
         return List.of(world.getEntitiesByType(species, area, animal -> animal.isAlive() && !animal.isBaby())
                 .stream().map(AnimalEntity.class::cast).toList());
+    }
+
+    private static boolean usesPens(EntityType<?> species, PenFlock flock) {
+        return LIVESTOCK.contains(species) && !flock.pens().isEmpty();
     }
 
     private static int creationTarget(ServerWorld world, EntityType<?> species,
@@ -282,12 +276,15 @@ public final class ShepherdFlock {
                 .mapToInt(food -> ColonyChests.countIn(world, chests, food)).sum());
     }
 
-    private record Pair(VillagerEntity shepherd, AnimalEntity first, AnimalEntity second) {
+    private record Pair(VillagerEntity shepherd, AnimalEntity first, AnimalEntity second, int adults) {
     }
 
     private static Pair readyPair(ServerWorld world, Colony colony, List<List<AnimalEntity>> groups,
-            VillagerEntity helper) {
+            int target, VillagerEntity helper) {
         for (List<AnimalEntity> group : groups) {
+            if (group.size() >= target) {
+                continue;
+            }
             List<AnimalEntity> ready = group.stream().filter(animal -> animal.getBreedingAge() == 0
                     && !animal.isInLove() && !ShepherdHerding.isHerded(animal.getUuid())).toList();
             for (int i = 0; i < ready.size(); i++) {
@@ -299,12 +296,12 @@ public final class ShepherdFlock {
                     }
                     if (helper != null) {
                         if (reachesBoth(helper, first, second)) {
-                            return new Pair(helper, first, second);
+                            return new Pair(helper, first, second, group.size());
                         }
                     } else {
                         VillagerEntity shepherd = nearbyShepherd(world, colony, first, second);
                         if (shepherd != null) {
-                            return new Pair(shepherd, first, second);
+                            return new Pair(shepherd, first, second, group.size());
                         }
                     }
                 }
@@ -319,18 +316,20 @@ public final class ShepherdFlock {
     }
 
     private static boolean pairOf(ServerWorld world, Colony colony, EntityType<? extends AnimalEntity> species,
-            List<List<AnimalEntity>> groups, int adults, int target, List<ColonyPos> chests, VillagerEntity helper) {
-        if (adults < 2 || adults >= target) {
+            List<List<AnimalEntity>> groups, int target, List<ColonyPos> chests, VillagerEntity helper) {
+        if (groups.stream().noneMatch(group -> group.size() >= 2 && group.size() < target)) {
             return false;
         }
-        Pair pair = readyPair(world, colony, groups, helper);
+        Pair pair = readyPair(world, colony, groups, target, helper);
         if (pair == null) {
             if (helper == null) {
-                PenLog.breedingWait(colony, species, adults, target, "no_reachable_ready_pair");
+                PenLog.breedingWait(colony, species, groups.stream().mapToInt(List::size).sum(), target,
+                        "no_reachable_ready_pair");
             }
             return false;
         }
 
+        int adults = pair.adults();
         List<Item> foods = helper == null ? foodOf(species, pair.first()) : List.of(Items.WHEAT);
         for (Item food : foods) {
             if (mayFeed(world, chests, food) && ColonyChests.withdraw(world, chests, food, PAIR_FOOD) == PAIR_FOOD) {

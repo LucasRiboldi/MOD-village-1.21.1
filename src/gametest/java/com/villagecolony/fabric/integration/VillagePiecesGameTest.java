@@ -138,6 +138,35 @@ public class VillagePiecesGameTest implements FabricGameTest {
         context.complete();
     }
 
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_shore", tickLimit = 5)
+    public void theCoastRoundsTheVillageWithoutFloodingItsRoad(TestContext context) {
+        var world = context.getWorld();
+        var templates = world.getStructureTemplateManager();
+        ChunkPos origin = new ChunkPos(49_000, -49_000);
+        BlockPos position = new BlockPos(origin.getStartX(), 63, origin.getStartZ());
+        PoolStructurePiece house = house(templates, position);
+        BlockBox houseBox = house.getBoundingBox();
+        BlockPos roadPosition = new BlockPos(houseBox.getMinX(), 63, houseBox.getMaxZ() + 1);
+        var roadElement = StructurePoolElement.ofSingle("minecraft:village/plains/streets/straight_01")
+                .apply(StructurePool.Projection.TERRAIN_MATCHING);
+        BlockBox roadBox = roadElement.getBoundingBox(templates, roadPosition, BlockRotation.NONE);
+        var road = new PoolStructurePiece(templates, roadElement, roadPosition, 1, BlockRotation.NONE, roadBox,
+                StructureLiquidSettings.APPLY_WATERLOGGING);
+        var start = new StructureStart(world.getRegistryManager().get(RegistryKeys.STRUCTURE)
+                .get(StructureKeys.VILLAGE_PLAINS), origin, 0, new StructurePiecesList(List.of(house, road)));
+        VillageGround.Plan plan = VillageGround.planOf(world, start, world.getChunkManager().getChunkGenerator());
+
+        context.assertTrue(plan.drainsWater(houseBox.getMinX(), houseBox.getMinZ()),
+                "a fundacao da casa precisa de solo");
+        context.assertTrue(plan.drainsWater(roadBox.getMaxX(), roadBox.getMaxZ()),
+                "a peca de rua precisa de solo ate a ponta");
+        context.assertTrue(plan.drainsWater(houseBox.getMinX(), houseBox.getMinZ() - 3),
+                "faltou praia ao lado da casa");
+        context.assertFalse(plan.drainsWater(houseBox.getMinX() - 4, houseBox.getMinZ() - 4),
+                "o canto quadrado da casa ainda vira terra acima da agua");
+        context.complete();
+    }
+
     private static PoolStructurePiece house(StructureTemplateManager templates, BlockPos pos) {
         StructurePoolElement element = StructurePoolElement.ofSingle(HOUSE).apply(StructurePool.Projection.RIGID);
         BlockBox box = element.getBoundingBox(templates, pos, BlockRotation.NONE);

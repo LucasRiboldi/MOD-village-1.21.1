@@ -7,6 +7,7 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceGroup;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -15,8 +16,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.WorldChunk;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -64,12 +70,7 @@ public final class ChestDepositor {
         if (handle == null) return amount;
 
         Inventory inventory = handle.inventory();
-        int remaining = amount;
-
-        remaining = fillExistingStacks(inventory, item, remaining);
-        remaining = fillEmptySlots(inventory, item, remaining,
-                ChestSlotCap.slotsOpenFor(emptySlots(inventory), slotsHolding(inventory, item),
-                        handle.named() || uncapped));
+        int remaining = fill(inventory, item, amount, handle.named() || uncapped);
 
         inventory.markDirty();
         // O balanço do dia (Regra 344): o que entrou e o que não coube.
@@ -77,6 +78,83 @@ public final class ChestDepositor {
         ItemFlow.refused(item, remaining);
 
         return remaining;
+    }
+
+    /**
+     * Guarda toda a colheita, ou deixa os baús intactos para que a planta possa esperar.
+     * O excedente do baú de ofício vai para os baús públicos, pela Regra 143.
+     */
+    public static boolean depositHarvest(ServerWorld world, ColonyPos ownChest, UUID colonyId,
+            BlockPos crop, List<ItemStack> drops) {
+        List<ItemStack> remaining = drops.stream().filter(drop -> !drop.isEmpty()).map(ItemStack::copy).toList();
+        if (remaining.isEmpty()) {
+            return true;
+        }
+
+        Map<Inventory, SimpleInventory> staged = new LinkedHashMap<>();
+        ChestInventories.at(world, ownChest)
+                .ifPresent(handle -> stageHarvest(handle, handle.named(), remaining, staged));
+        if (hasItems(remaining)) {
+            Set<ColonyPos> publicChests = new LinkedHashSet<>(PublicChests.of(world, colonyId, crop));
+            Set<ColonyPos> seen = new HashSet<>();
+            for (ColonyPos chest : publicChests) {
+                ChestInventories.at(world, chest)
+                        .filter(handle -> publicChests.containsAll(handle.members()) && seen.add(handle.key()))
+                        .ifPresent(handle -> stageHarvest(handle, true, remaining, staged));
+                if (!hasItems(remaining)) {
+                    break;
+                }
+            }
+        }
+        if (hasItems(remaining)) {
+            return false;
+        }
+
+        staged.forEach((inventory, updated) -> {
+            for (int slot = 0; slot < inventory.size(); slot++) {
+                ItemStack stack = updated.getStack(slot);
+                if (!ItemStack.areEqual(inventory.getStack(slot), stack)) {
+                    inventory.setStack(slot, stack);
+                }
+            }
+            inventory.markDirty();
+        });
+        for (ItemStack drop : drops) {
+            if (!drop.isEmpty()) {
+                ItemFlow.in(drop.getItem(), drop.getCount()); // Regra 344: só o que entrou de fato
+            }
+        }
+        return true;
+    }
+
+    private static boolean hasItems(List<ItemStack> stacks) {
+        return stacks.stream().anyMatch(stack -> !stack.isEmpty());
+    }
+
+    private static void stageHarvest(ChestInventories.Handle handle, boolean uncapped,
+            List<ItemStack> remaining, Map<Inventory, SimpleInventory> staged) {
+        Inventory inventory = handle.inventory();
+        SimpleInventory copy = new SimpleInventory(inventory.size());
+        for (int slot = 0; slot < inventory.size(); slot++) {
+            copy.setStack(slot, inventory.getStack(slot).copy());
+        }
+        boolean changed = false;
+        for (ItemStack stack : remaining) {
+            if (!stack.isEmpty()) {
+                int left = fill(copy, stack.getItem(), stack.getCount(), uncapped);
+                changed |= left != stack.getCount();
+                stack.setCount(left);
+            }
+        }
+        if (changed) {
+            staged.put(inventory, copy);
+        }
+    }
+
+    private static int fill(Inventory inventory, Item item, int amount, boolean uncapped) {
+        int remaining = fillExistingStacks(inventory, item, amount);
+        return fillEmptySlots(inventory, item, remaining,
+                ChestSlotCap.slotsOpenFor(emptySlots(inventory), slotsHolding(inventory, item), uncapped));
     }
 
     /**

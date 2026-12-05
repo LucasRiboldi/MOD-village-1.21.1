@@ -103,9 +103,10 @@ final class SiteSmoothing {
                 int x = minX + gx;
                 int z = minZ + gz;
 
+                // Regra 356: mantém a passagem e a escada da mina fora do corte e do aterro do entorno.
                 if (x >= x0 && x <= x1 && z >= z0 && z <= z1) {
                     columns[gx][gz] = new Column(VillageSurface.Kind.FIXED, roadY, Blocks.AIR.getDefaultState());
-                } else if (insideAny(others, x, z) || !world.isChunkLoaded(x >> 4, z >> 4)) {
+                } else if (insideAny(others, x, z) || MineMouths.isNear(x, z) || !world.isChunkLoaded(x >> 4, z >> 4)) {
                     columns[gx][gz] = NONE;
                 } else {
                     columns[gx][gz] = column(world, x, z, roadY);

@@ -8,6 +8,24 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Teste em jogo da 0.4.176
+
+- [ ] Em uma vila em expansão, use `/vc lotes ligar` e confira o avanço na barra acima da hotbar. As faíscas mostram uma amostra da leitura perto do jogador.
+- [ ] Com uma obra nascendo ao lado da mina, confira se a passagem da entrada continua livre. Em seguida, use `/vc salvar` para guardar o diagnóstico.
+- [ ] Em vila recém-gerada junto da água, confira a margem arredondada e a transição em degraus abaixo da superfície. Em um curral, acompanhe uma entrega com a guia e verifique se o rebanho espera até o fechamento da porteira.
+
+## Teste em jogo da 0.4.175
+
+- [ ] Em uma vila recém-fundada, confira se a casa junto ao arco está com o interior e a frente da porta livres. Em uma vila que alcançar 26 construções prontas, faça a mesma conferência quando surgir o segundo arco.
+
+## Teste em jogo da 0.4.171 (2026-12-04)
+
+- [ ] Em vila com pelo menos 26 construções prontas, conferir um segundo arco na divisa, solo contínuo sob o vão e um mineiro dormindo na casa e entrando na nova mina. Usar `/vc salvar` para conferir as duas bocas e salvar o diagnóstico.
+
+## Jogo da 0.4.173 (2026-12-05)
+
+- [ ] 🧪 Opção 3, candidata 0.4.174. Confirmar que o fazendeiro mantém a planta madura quando os baús estão cheios e volta a colher ao liberar espaço no baú dele ou em um baú público. O log do jogo anterior registrou 29 itens perdidos em 16 avisos.
+
 ## Jogo da 0.4.160 (2026-12-03)
 
 - [x] Grupo 1, opção C (0.4.161, Regras 399–402 e emenda da 398): coleira pela área da vila, terra vira areia, `VC_HIRED`, mapa fora do sino, tábua de telhado fora da rua. Candidata.
@@ -41,7 +59,7 @@ Colônia 364fc303, 9 notas, grafo no modo `atual`. Relatório: `docs/testing/rel
 - [ ] 🟡 P4 — a mina e o mineiro tratam o bloco que cai (cascalho) como a areia.
 - [ ] 🟡 P5 — composteira e poste com a tocha do mod na borda da fazenda grande, no modelo.
 - [ ] 🟡 P6 — aldeões comuns com nomes brasileiros comuns e sem repetir, nunca "Morador 397c".
-- [ ] 🟡 P7 — formato da vila ao encontrar água: hoje o terreno da vila fica quadrado onde a água chega; a borda deve acompanhar a margem e criar cenários mais naturais, menos quadrados. Causa e solução ainda não investigadas.
+- [ ] 🟡 P7 — contorno natural da vila junto à água (opção 2, ADR-063, decisão 4): a margem contorna casas e ruas e desce em degraus submersos. Falta conferir o desenho visto de cima e ao nível da água numa vila recém-gerada de planície e noutra de deserto.
 
 ## Jogo da 0.4.150 na planície (2026-11-26)
 
@@ -78,7 +96,9 @@ Colônia df5db219, 20 notas. Relatório: `docs/testing/relatorios/jogo-20261126-
   7. margem plana com suavização em volta do arco e da casa do mineiro;
   8. ✅ pastor: animal preso depois de 10 puxadas salta 3 blocos — opção 8C, Regra 418 na 0.4.170 (`VC_HERD_HOP`); conferir no jogo;
   9. ⏸️ pastor: escada de gelo temporária (500 tiques) para subir paredão — opção 9C do autor (04-12): adiada até ver o item 8 no jogo.
-- [x] Porteira aberta durante o pulo do pastor (jogo da 0.4.160: 9 fugas, ovelha entregue 3 vezes): opção 4B com raio 8, Regra 417 na 0.4.170 (`VC_PEN_GATE_CLEAR`, `GATE_RETRY`). Conferir no jogo: nenhum `EXIT` durante a entrega.
+- [x] Porteira aberta durante o pulo do pastor (jogo da 0.4.160: 9 fugas, ovelha entregue 3 vezes): Regra 417. Conferir no jogo a pausa dos moradores até fechar a porteira e soltar a guia.
+- [ ] Verificar no jogo a primeira expansão de curral grande aos 20 prédios prontos, a criação e a reserva de quatro adultos por espécie em cada curral.
+- [ ] Diagnosticar outras fugas do curral (`EXIT`): localizar a abertura, incluindo cerca no barranco, antes de corrigir.
 - [ ] 🟡 Números do jogo da 0.4.167: ciclo dos trabalhadores média 83 ms, p95 146 ms; lenhador 50% encalhado e um lenhador 2.400 s sem cama; construtor 100% ocioso.
 - [ ] Pesquisa pedida pelo autor (03-12): regras de escolha e construção só para terreno de montanha em forma de pirâmide, sem mexer nas outras.
 - [ ] ⚪ K6 — chão em áreas retangulares com degrau de 1 (etapa 3 do ADR-064), adiado pelo autor.

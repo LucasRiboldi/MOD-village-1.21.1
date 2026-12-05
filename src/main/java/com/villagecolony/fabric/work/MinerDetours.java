@@ -70,7 +70,7 @@ public final class MinerDetours {
         // Regra do autor de 2026-10-22: nada de piso no ar para fora da montanha (MinerTerrain), e se
         // precisar construir, desce antes de ir de lado (DetourMoves.Costs.MINER). Nos níveis do topo, nada de
         // túnel fora do desenho da mina (Regra 348).
-        MineDigLimit limit = MineDigLimit.of(world, job.task.colonyId());
+        MineDigLimit limit = MineDigLimit.of(world, MinerWork.mineIdOf(job));
         Optional<DetourWalker> walker = DetourWalker.plan(
                 world,
                 villager.getUuid(),
@@ -167,14 +167,14 @@ public final class MinerDetours {
                     walker.placed());
 
             if (access) {
-                MineAccess.dug(job.task.colonyId(), villager.getBlockPos());
+                MineAccess.dug(MinerWork.mineIdOf(job), villager.getBlockPos());
             }
 
             return false;
         }
 
         if (access) {
-            MineAccess.failed(job.task.colonyId(), "the tunnel stopped — " + walker.why());
+            MineAccess.failed(MinerWork.mineIdOf(job), "the tunnel stopped — " + walker.why());
         }
 
         MinerHands.giveUp(world, villager.getUuid(), job, "its detour failed — " + walker.why());
@@ -195,7 +195,7 @@ public final class MinerDetours {
             return false;
         }
 
-        MineDigLimit limit = MineDigLimit.of(world, job.task.colonyId());
+        MineDigLimit limit = MineDigLimit.of(world, MinerWork.mineIdOf(job));
         Optional<MineStepDown> descent = MineStepDown.start(world, feet, job.target,
                 MineStepDown.heading(feet, job.target, villager.getHorizontalFacing()),
                 cell -> limit.mayCut(MinecraftTypeAdapter.toColonyPos(cell)));

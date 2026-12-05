@@ -116,6 +116,65 @@ public class FreeZoneMapGameTest implements FabricGameTest {
         context.complete();
     }
 
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "free_zone_map", tickLimit = 60)
+    public void refreshesAnEditedColumnAndARelocatedRoad(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos anchor = context.getAbsolutePos(BlockPos.ORIGIN).add(1_150_000, 0, 3_900_000);
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(anchor));
+        BlockPos firstRoad = anchor.add(-2, -1, 0);
+        BlockPos secondRoad = anchor.add(2, -1, 0);
+        BlockPos edited = anchor.add(0, -1, 1);
+        grassland(world, anchor);
+        colony.restoreBounds(new VillageBounds(anchor.getX() - 3, anchor.getY() - 2, anchor.getZ() - 3,
+                anchor.getX() + 3, anchor.getY() + 2, anchor.getZ() + 3));
+
+        try {
+            RoadNetwork.publish(colony.id(), colony.center(), List.of(roadColumn(firstRoad)));
+            FreeZoneMap.scanNow(world, colony).orElseThrow();
+            RoadNetwork.publish(colony.id(), colony.center(), List.of(roadColumn(secondRoad)));
+            FreeGround moved = FreeZoneMap.scanNow(world, colony).orElseThrow();
+            context.assertTrue((moved.flagAt(secondRoad.getX(), secondRoad.getZ()) & FreeGround.GRAPH) != 0
+                            && (moved.flagAt(firstRoad.getX(), firstRoad.getZ()) & FreeGround.GRAPH) == 0,
+                    "O mapa precisa mover a marca mesmo quando a quantidade de ruas é igual");
+
+            PathProposals.add(colony.id(), edited);
+            FreeGround withProposal = FreeZoneMap.scanNow(world, colony).orElseThrow();
+            context.assertTrue((withProposal.flagAt(edited.getX(), edited.getZ()) & FreeGround.ROAD) != 0,
+                    "O pedido de caminho precisa reservar a coluna");
+            PathProposals.drain(colony.id());
+            FreeGround withoutProposal = FreeZoneMap.scanNow(world, colony).orElseThrow();
+            context.assertTrue(withoutProposal.flagAt(edited.getX(), edited.getZ()) == FreeGround.FREE,
+                    "A reserva retirada precisa devolver a coluna ao mapa");
+
+            var previous = world.getBlockState(edited);
+            world.setBlockState(edited, Blocks.WATER.getDefaultState());
+            EditLedger.player(world, edited, previous, world.getBlockState(edited));
+            FreeGround refreshed = FreeZoneMap.scanNow(world, colony).orElseThrow();
+            context.assertTrue((refreshed.flagAt(edited.getX(), edited.getZ()) & FreeGround.WATER) != 0,
+                    "O mapa precisa atualizar a coluna que recebeu água");
+            context.assertTrue(FreeZoneMap.progress(colony.id()).orElseThrow().lastColumns()
+                            .equals(List.of(edited.withY(anchor.getY()))),
+                    "A atualização precisa reler só a coluna editada");
+
+            colony.restoreBounds(new VillageBounds(anchor.getX() - 3, anchor.getY() - 2, anchor.getZ() - 3,
+                    anchor.getX() + 4, anchor.getY() + 2, anchor.getZ() + 3));
+            FreeGround expanded = FreeZoneMap.scanNow(world, colony).orElseThrow();
+            context.assertTrue(expanded.width() == 8 && (expanded.flagAt(edited.getX(), edited.getZ())
+                            & FreeGround.WATER) != 0 && FreeZoneMap.progress(colony.id()).orElseThrow().lastColumns()
+                            .stream().allMatch(at -> at.getX() == anchor.getX() + 4),
+                    "A caixa maior precisa conservar o mapa e reler só a faixa nova");
+        } finally {
+            SweepState.NETWORK.remove(colony.id());
+            BuildSiteScanner.clear(colony.id());
+        }
+
+        context.complete();
+    }
+
+    private static long roadColumn(BlockPos at) {
+        return ColonyRoads.column(at.getX(), at.getZ());
+    }
+
     private static boolean touchesGraph(LotJournal.Attempt attempt, Set<Long> graph) {
         for (int x = attempt.lotX(); x < attempt.lotX() + attempt.size().x(); x++) {
             for (int z = attempt.lotZ(); z < attempt.lotZ() + attempt.size().z(); z++) {

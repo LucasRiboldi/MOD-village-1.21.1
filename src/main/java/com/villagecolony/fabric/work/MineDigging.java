@@ -137,6 +137,7 @@ public final class MineDigging {
             return exposedStoneFallback(world, workerId, colonyId, center);
         }
 
+        UUID mineId = mine.get().id();
         IdleLog.clear(colonyId, SURFACE_SUBJECT);
 
         // Regra 348: nos níveis do topo a mina é uma descida só, sem braço e sem escada girada.
@@ -144,14 +145,14 @@ public final class MineDigging {
         mine.get().keepOneDescent(top);
 
         // O ramal novo vai para o minério que a vila precisa — ADR-039 D3.
-        int[] order = MineClaims.armAlreadyHeld(colonyId, workerId).isPresent()
+        int[] order = MineClaims.armAlreadyHeld(mineId, workerId).isPresent()
                 ? new int[] {0, 1, 2, 3}
                 : VillageColonyMod.COLONIES.find(colonyId)
                         .map(colony -> MineOreHeading.order(world, colony, mine.get()))
                         .orElse(new int[] {0, 1, 2, 3});
         mine.get().skipTheSharedHall();
         OptionalInt claimed = MineClaims.claimArm(
-                colonyId, workerId, mine.get().branchesOpenNow(), index -> !mine.get().arm(index).isDone(), order);
+                mineId, workerId, mine.get().branchesOpenNow(), index -> !mine.get().arm(index).isDone(), order);
 
         if (claimed.isEmpty()) {
             // Nenhum ramal aceita picareta: os abertos estão com outros, ou todos
@@ -191,15 +192,15 @@ public final class MineDigging {
                     return Optional.empty();
                 }
 
-                if (!MineBottomRetry.isDue(colonyId, world.getTime())) {
+                if (!MineBottomRetry.isDue(mineId, world.getTime())) {
                     return Optional.empty();
                 }
 
                 if (MineTrouble.abandonAtBottom(world, colonyId, mine.get(), center)) {
-                    MineBottomRetry.clear(colonyId);
+                    MineBottomRetry.clear(mineId);
                     IdleLog.clear(colonyId, ARM_SUBJECT);
                 } else {
-                    MineBottomRetry.defer(colonyId, world.getTime());
+                    MineBottomRetry.defer(mineId, world.getTime());
                     IdleLog.recordAt(
                             colonyId,
                             ARM_SUBJECT,
@@ -217,7 +218,7 @@ public final class MineDigging {
             // cava. Só conta quando não há mineiro trabalhando — com
             // digger ocupado a volta ainda pode render, e cobrá-la seria
             // punir a mina cheia.
-            if (MineClaims.diggersIn(colonyId) == 0
+            if (MineClaims.diggersIn(mineId) == 0
                     && mine.get().turnedWithoutAPickaxe()) {
 
                 if (top) {
@@ -234,7 +235,7 @@ public final class MineDigging {
                     ARM_SUBJECT,
                     IdleReason.NO_TARGET,
                     "every open branch is taken or finished — "
-                            + MineClaims.diggersIn(colonyId) + " digger(s) in "
+                            + MineClaims.diggersIn(mineId) + " digger(s) in "
                             + mine.get().branchesOpenNow() + " open branch(es)");
 
             // Cada ramal é de um mineiro só (MineClaims). Quem não achou ramal
@@ -315,13 +316,13 @@ public final class MineDigging {
      * ia cavar nela.
      */
     public static Optional<MineArm> armOf(UUID colonyId, UUID workerId) {
-        Optional<Mine> mine = VillageColonyMod.MINES.of(colonyId);
+        Optional<Mine> mine = MineWorkSites.forWorker(colonyId, workerId);
 
         if (mine.isEmpty()) {
             return Optional.empty();
         }
 
-        OptionalInt held = MineClaims.armAlreadyHeld(colonyId, workerId);
+        OptionalInt held = MineClaims.armAlreadyHeld(mine.get().id(), workerId);
 
         return held.isPresent()
                 ? Optional.of(mine.get().arm(held.getAsInt()))
@@ -359,7 +360,7 @@ public final class MineDigging {
     public static Optional<MineArm> armToWalk(
             UUID colonyId, UUID workerId, BlockPos villager) {
 
-        Optional<Mine> mine = VillageColonyMod.MINES.of(colonyId);
+        Optional<Mine> mine = MineWorkSites.forWorker(colonyId, workerId);
 
         if (mine.isEmpty()) {
             return Optional.empty();
@@ -419,7 +420,7 @@ public final class MineDigging {
     static Optional<Mine> mineOf(
             ServerWorld world, UUID workerId, UUID colonyId, BlockPos center) {
 
-        Optional<Mine> known = VillageColonyMod.MINES.of(colonyId);
+        Optional<Mine> known = MineWorkSites.forWorker(colonyId, workerId);
 
         if (known.isPresent()) {
             net.minecraft.entity.Entity miner = world.getEntity(workerId);

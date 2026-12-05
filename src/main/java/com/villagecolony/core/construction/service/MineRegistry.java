@@ -3,6 +3,7 @@ package com.villagecolony.core.construction.service;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineShaft;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -11,102 +12,113 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Uma mina por colônia — 2026-08-20.
- *
- * <p><b>Uma, e não uma por mineiro.</b> A mina é da colônia: dois
- * mineiros da mesma vila descem a mesma escada e avançam a mesma
- * fronteira. Antes disto cada trabalhador levava a sua cópia da geometria
- * e o seu cursor, e o segundo mineiro repetia bloco a bloco o caminho que
- * o primeiro já tinha aberto.
- *
- * <p>É o registro que o save grava, pelo mesmo motivo do
- * {@link BuildingRegistry}: sem ele a colônia reabre o mundo sem saber
- * onde está a própria mina.
- */
+/** Registra até duas escavações independentes por colônia, na ordem em que foram abertas. */
 public final class MineRegistry {
 
-    /** Ordem de inserção, para log e gravação reproduzíveis. */
-    private final Map<UUID, Mine> mines = new LinkedHashMap<>();
+    private static final int MAX_MINES = 2;
 
-    /**
-     * Abre a mina desta colônia, ou devolve a que já existe.
-     *
-     * <p>Nunca substitui: uma segunda boca apagaria a fronteira da
-     * primeira, e o mineiro recomeçaria a escada dentro da mina que ele
-     * mesmo cavou.
-     */
+    private final Map<UUID, List<Mine>> colonies = new LinkedHashMap<>();
+
+    /** Abre a mina principal, ou devolve a que já existe com a fronteira preservada. */
     public Mine open(UUID colonyId, MineShaft shaft) {
-        Objects.requireNonNull(colonyId, "colonyId");
         Objects.requireNonNull(shaft, "shaft");
-
-        return mines.computeIfAbsent(colonyId, id -> Mine.open(id, shaft));
+        return of(colonyId).orElseGet(() -> {
+            Mine mine = Mine.open(colonyId, shaft);
+            restore(mine);
+            return mine;
+        });
     }
 
-    /** Recoloca no registro a mina que o save trouxe. */
-    public void restore(Mine mine) {
-        Objects.requireNonNull(mine, "mine");
-
-        mines.put(mine.colonyId(), mine);
-    }
-
-    /** A mina desta colônia, se ela já abriu uma. */
-    public Optional<Mine> of(UUID colonyId) {
-        if (colonyId == null) {
+    /** Abre o segundo local de escavação depois que a obra terminou. */
+    public Optional<Mine> openCamp(UUID colonyId, Mine.Camp camp) {
+        if (of(colonyId).isEmpty() || inColony(colonyId).size() >= MAX_MINES) {
             return Optional.empty();
         }
 
-        return Optional.ofNullable(mines.get(colonyId));
+        Mine mine = Mine.openCamp(colonyId, camp);
+        restore(mine);
+        return Optional.of(mine);
     }
 
-    /** Todas as minas, para gravar. */
+    /** Recoloca no registro a mina que o save trouxe, respeitando a ordem e o limite. */
+    public void restore(Mine mine) {
+        Objects.requireNonNull(mine, "mine");
+        List<Mine> sites = colonies.computeIfAbsent(mine.colonyId(), ignored -> new ArrayList<>());
+
+        for (int index = 0; index < sites.size(); index++) {
+            if (sites.get(index).id().equals(mine.id())) {
+                sites.set(index, mine);
+                return;
+            }
+        }
+        if (sites.size() < MAX_MINES) {
+            sites.add(mine);
+        }
+    }
+
+    /** Troca somente a geometria da mina que chegou ao fim, na mesma posição do registro. */
+    public Mine replace(Mine mine, MineShaft shaft) {
+        List<Mine> sites = colonies.get(mine.colonyId());
+        if (sites == null || !sites.contains(mine)) {
+            throw new IllegalArgumentException("Mina fora do registro: " + mine.id());
+        }
+
+        Mine replacement = mine.replaceShaft(shaft);
+        sites.set(sites.indexOf(mine), replacement);
+        return replacement;
+    }
+
+    /** A primeira mina desta colônia é a principal. */
+    public Optional<Mine> of(UUID colonyId) {
+        List<Mine> sites = colonies.get(colonyId);
+        return sites == null || sites.isEmpty() ? Optional.empty() : Optional.of(sites.getFirst());
+    }
+
+    public List<Mine> inColony(UUID colonyId) {
+        List<Mine> sites = colonies.get(colonyId);
+        return sites == null ? List.of() : List.copyOf(sites);
+    }
+
+    public Optional<Mine> byId(UUID id) {
+        return colonies.values().stream().flatMap(List::stream).filter(mine -> mine.id().equals(id)).findFirst();
+    }
+
+    /** Todas as minas, na mesma ordem usada para restaurá-las. */
     public Collection<Mine> all() {
-        return List.copyOf(mines.values());
+        return colonies.values().stream().flatMap(List::stream).toList();
     }
 
-    /**
-     * A mina da colônia absorvida, na fusão — ADR-007 §3.
-     *
-     * <p>A ADR diz as duas coisas: a tabela manda manter a mina da absorvida,
-     * o texto manda manter a do sobrevivente e esquecer a outra. As duas
-     * cabem: sem mina, o sobrevivente herda a da absorvida; com mina, a
-     * outra é esquecida — a escada fica no mundo, só deixa de ser trabalhada.
-     *
-     * @return se a mina da absorvida passou para o sobrevivente
-     */
+    /** A fusão conserva as minas do sobrevivente e preenche vagas com as da colônia absorvida — ADR-007 §8. */
     public boolean absorb(UUID absorbed, UUID survivor) {
-        Mine theirs = mines.remove(absorbed);
-
-        if (theirs == null || mines.containsKey(survivor)) {
+        if (absorbed.equals(survivor)) {
+            return false;
+        }
+        List<Mine> theirs = colonies.remove(absorbed);
+        if (theirs == null) {
             return false;
         }
 
-        theirs.joinColony(survivor);
-        mines.put(survivor, theirs);
-
-        return true;
-    }
-
-    /**
-     * Esquece a mina desta colônia.
-     *
-     * <p>Colônia abandonada, e o teste que se limpa pelo identificador
-     * sem tocar no vizinho — ver {@code ColonyFixture}.
-     */
-    public void removeOfColony(UUID colonyId) {
-        if (colonyId == null) {
-            return;
+        boolean inherited = false;
+        for (Mine mine : theirs) {
+            if (inColony(survivor).size() >= MAX_MINES) {
+                break;
+            }
+            mine.joinColony(survivor);
+            restore(mine);
+            inherited = true;
         }
-
-        mines.remove(colonyId);
+        return inherited;
     }
 
-    /** Esvazia o registro. Chamado ao abrir e ao fechar o mundo. */
+    public void removeOfColony(UUID colonyId) {
+        colonies.remove(colonyId);
+    }
+
     public void clear() {
-        mines.clear();
+        colonies.clear();
     }
 
     public int count() {
-        return mines.size();
+        return colonies.values().stream().mapToInt(List::size).sum();
     }
 }

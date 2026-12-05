@@ -400,23 +400,15 @@ public final class CropPatch {
     }
 
     /**
-     * Colhe e replanta, tirando a muda do que caiu.
+     * Reserva a muda da própria colheita, conforme a Regra 7.
      *
-     * <p>O bloco sai antes de a muda entrar, e a muda é retirada de
-     * {@code drops}: o que vai para o baú é o que sobra depois de repor a
-     * lavoura. Sem semente no que caiu — um datapack estranho, ou a
-     * colheita já pobre — o campo fica arado e vazio, e isso é dito no
-     * log em vez de fingir que replantou.
+     * <p>A muda sai de {@code drops} antes de verificar espaço nos baús.
+     * O chamador só aplica o estado resultante após guardar a colheita.
      *
-     * @param drops o que a colheita devolveu. A muda é <b>removida</b>
-     *     daqui quando o replantio acontece
-     * @return se a lavoura foi reposta
+     * @param drops o que a colheita devolveu
+     * @return a muda a plantar ou ar quando a colheita não trouxe semente
      */
-    public static boolean replant(
-            ServerWorld world, BlockPos at, BlockState harvested, List<ItemStack> drops) {
-
-        world.removeBlock(at, false);
-
+    public static BlockState reserveSeed(BlockState harvested, List<ItemStack> drops) {
         Block crop = harvested.getBlock();
 
         for (ItemStack dropped : drops) {
@@ -428,11 +420,8 @@ public final class CropPatch {
                 continue;
             }
 
-            world.setBlockState(at, crop.getDefaultState(), Block.NOTIFY_ALL);
-
             dropped.decrement(1);
-
-            return true;
+            return crop.getDefaultState();
         }
 
         // Trigo devolve semente, que não é o próprio bloco: a semente é
@@ -447,14 +436,11 @@ public final class CropPatch {
                 continue;
             }
 
-            world.setBlockState(at, item.getBlock().getDefaultState(), Block.NOTIFY_ALL);
-
             dropped.decrement(1);
-
-            return true;
+            return item.getBlock().getDefaultState();
         }
 
-        return false;
+        return Blocks.AIR.getDefaultState();
     }
 
     /** Se este bloco é terra arada — onde a lavoura cabe. */
@@ -474,7 +460,7 @@ public final class CropPatch {
      * {@code BlockItem} carrega o bloco que ele coloca, e se esse bloco é
      * {@code CropBlock} então é semente. Trigo, cenoura, batata,
      * beterraba e o que um datapack acrescentar entram sem serem citados
-     * — é a mesma escolha que o {@link #replant} já fazia.
+     * — a mesma escolha que {@link #reserveSeed} faz.
      *
      * @return se a muda entrou
      */

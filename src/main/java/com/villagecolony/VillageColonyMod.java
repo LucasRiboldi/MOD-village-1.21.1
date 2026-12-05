@@ -221,6 +221,7 @@ public class VillageColonyMod implements ModInitializer {
         com.villagecolony.fabric.integration.BlockJournal.register();
         // O diário dos lotes testados (Regra 407).
         com.villagecolony.fabric.integration.LotJournal.register();
+        com.villagecolony.fabric.integration.FreeZoneMap.register();
         com.villagecolony.fabric.work.AnalyticsLog.register();
         com.villagecolony.fabric.work.IdleHelps.register();
         com.villagecolony.fabric.work.VillagerMoves.register();

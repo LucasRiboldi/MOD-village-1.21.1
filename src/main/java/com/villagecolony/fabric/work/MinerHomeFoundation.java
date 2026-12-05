@@ -64,14 +64,14 @@ public final class MinerHomeFoundation {
         }
 
         BlockPos mouth = MinecraftTypeAdapter.toBlockPos(mine.get().shaft().entry());
+        Blueprint plan = plans.getFirst();
         Optional<BlockBox> box = MineCamp.placeHouse(world, mouth,
-                MinecraftTypeAdapter.toDirection(mine.get().shaft().descent()), camp.get());
+                MinecraftTypeAdapter.toDirection(mine.get().shaft().descent()), camp.get(), colony.id(), plan);
 
         if (box.isEmpty()) {
             return false;
         }
 
-        Blueprint plan = plans.getFirst();
         VillageColonyMod.BUILDINGS.register(new Building(UUID.randomUUID(), colony.id(), plan.id(),
                 new ColonyPos(box.get().getMinX(), box.get().getMinY(), box.get().getMinZ()),
                 new ColonyPos(box.get().getMaxX(), box.get().getMaxY(), box.get().getMaxZ()), true));

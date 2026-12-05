@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.fabric.integration.PenGateGuard;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -16,6 +17,9 @@ import java.util.List;
 
 /** Travessia física do pastor e entrega pela porteira, Regra 299 e ADR-058. */
 final class ShepherdDelivery {
+    /** Cinco segundos de porteira aberta sem o animal entrar. */
+    static final long ENTRY_WINDOW = 100;
+
     private final PenMoves.Motion motion = new PenMoves.Motion();
     private FencedIn.Exit crossing;
     private boolean airborne;
@@ -60,6 +64,7 @@ final class ShepherdDelivery {
             if (FencedIn.closeForDelivery(world, pen.gate())) {
                 PenTether.release(animal);
                 animal.detachLeash(true, false);
+                PenGateGuard.release(world, pen.gate());
                 if (animal instanceof SheepEntity) PostGrass.inPen(world, animal.getBlockPos());
                 VillageColonyMod.LOGGER.info("Shepherd {} brought a {} into the pen at {}",
                         shepherd.getUuidAsString().substring(0, 8), animal.getType().getUntranslatedName(),
@@ -79,28 +84,32 @@ final class ShepherdDelivery {
     }
 
     /**
-     * Regra 417: a porteira abre só com o pastor dentro e o animal na casa de fora, depois de afastar os de dentro;
-     * sem entrada em {@link PenGateGuard#ENTRY_WINDOW} tiques, fecha e tenta de novo.
+     * Regra 417: a porteira abre só com o pastor dentro e o animal na casa de fora, com os animais de dentro parados;
+     * sem entrada em {@link #ENTRY_WINDOW} tiques, fecha e tenta de novo.
      *
      * @return se ela está aberta para o animal passar
      */
     private boolean openGate(ServerWorld world, VillagerEntity shepherd, AnimalEntity animal, ShepherdHerding.Herd herd) {
         var pen = herd.pen;
         long now = world.getTime();
-        if (openedAt >= 0 && now - openedAt > PenGateGuard.ENTRY_WINDOW) {
-            FencedIn.closeForDelivery(world, pen.gate());
+        if (openedAt >= 0 && now - openedAt > ENTRY_WINDOW) {
+            if (FencedIn.closeForDelivery(world, pen.gate())) {
+                PenGateGuard.release(world, pen.gate());
+                openedAt = -1;
+            }
             PenLog.herdEvent(world, shepherd.getUuid(), animal.getUuid(), pen.gate(), "GATE_RETRY", "no_entry_in_5s");
-            openedAt = -1;
             return false;
         }
         if (openedAt < 0) {
             boolean atFront = animal.squaredDistanceTo(Vec3d.ofBottomCenter(pen.outside())) <= 0.75 * 0.75
                     || animal.getBoundingBox().intersects(new net.minecraft.util.math.Box(pen.gate()));
             if (!atFront || !pen.reach().contains(shepherd.getBlockPos())) return false;
-            PenGateGuard.clear(world, pen, animal);
+            var residents = world.getEntitiesByClass(AnimalEntity.class, ShepherdPens.areaOf(pen),
+                    resident -> resident != animal && resident.isAlive() && pen.reach().contains(resident.getBlockPos()));
+            if (!PenGateGuard.hold(pen.gate(), residents)) return false;
             openedAt = now;
         }
-        FencedIn.holdForDelivery(world, pen.gate());
+        FencedIn.holdForDelivery(world, pen.gate(), openedAt + ENTRY_WINDOW + 1);
         return true;
     }
 

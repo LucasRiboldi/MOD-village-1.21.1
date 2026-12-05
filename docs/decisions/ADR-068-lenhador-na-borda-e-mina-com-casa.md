@@ -44,3 +44,16 @@ lote que `MineHomeSiteSearch` acha em 24 blocos de raio, onde o chão servir.
 - Colunas em chunk descarregado são puladas (`LotGround.groundInColumn`), sem forçar carregamento.
 - `MineCamp` (integração) dá a caixa da casa, confere se ela cabe e a põe recortando o molde `mine_camp` (`StructurePlacementData.setBoundingBox`); `MineEdge.inside` e `MineOpening.open` recebem a exigência da fundação. O caracol da escada vira para o lado do baú, e a casa fica a 2 colunas da primeira pista; o pátio da mina (Regra 293) é posto antes da casa e não derruba bloco da colônia.
 - "Lado direito" na proposta de 03-12 era do desenho visto de cima; para quem entra na mina, a casa fica à esquerda, oposta ao baú, como no desenho aprovado.
+
+## Emenda de 2026-12-04 — segunda mina e moradia na divisa
+
+Ao alcançar 26 construções concluídas, a vila pode pôr na fila de obra um segundo conjunto de arco e casa de mineiro feito com o molde `mine_camp`. A regra também vale para vilas de saves anteriores. A busca usa uma entrada alcançável na divisa, fora dos lotes ocupados. Se o terreno não comportar a fundação ou fechar a passagem, o lote é recusado e a fila pode tentar outro.
+
+A fileira completa de piso sob o arco, inclusive sob o vão, fica sólida. A segunda mina abre depois de o conjunto ficar pronto. A cama do canteiro é reservada ao mineiro que trabalha nessa entrada. Essa frente conserva as próprias escadas, braços de escavação e boca de superfície (Regra 419).
+
+## Emenda de 2026-12-05 — canteiro da casa e frente da porta
+
+A casa pronta da fundação usa a mesma preparação de canteiro de uma obra comum (Regra 22). Depois de aplainar e limpar o
+terreno, o molde só é posto com o espaço acima do piso livre. O lote do primeiro e do segundo arco exige um bloco de
+apoio seco no nível do piso e dois blocos livres diante da porta. Para obter essa passagem, a terraplanagem comum
+pode cortar até um bloco de solo natural que esteja à frente (Regras 412 e 419).
