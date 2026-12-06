@@ -56,6 +56,7 @@ final class PenRegroup {
             for (AnimalEntity animal : world.getEntitiesByClass(AnimalEntity.class,
                     ShepherdPens.areaOf(mixed),
                     candidate -> candidate.isAlive() && candidate.canBeLeashed() && !candidate.isLeashed()
+                            && !ShepherdHerding.isHerded(candidate.getUuid())
                             && mixed.reach().contains(candidate.getBlockPos())
                             && mixed.theme().filter(theme -> theme.accepts(candidate.getType())).isEmpty()
                             && !HerdCandidates.sheltersAnimal(world, candidate.getBlockPos()))) {

@@ -54,6 +54,7 @@ final class HerdCandidates {
     static boolean isCandidate(ServerWorld world, Colony colony, AnimalEntity candidate) {
         return candidate.isAlive()
                 && candidate.canBeLeashed()
+                && !ShepherdHerding.isHerded(candidate.getUuid())
                 && (!candidate.isLeashed() || candidate.getLeashHolder() instanceof LeashKnotEntity)
                 && !ShepherdFlock.isPenned(world, candidate)
                 && !isInAnyPen(world, colony, candidate)
