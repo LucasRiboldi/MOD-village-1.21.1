@@ -2,6 +2,12 @@
 
 Ponto de retomada para Codex ou Claude Code. Confira a branch, o estado do Git e os PRs abertos antes de trabalhar. O handoff da Fase 3 do MAE está no histórico do Git.
 
+## Retomada — 0.4.184 e auditoria pós-playtest (2026-12-06)
+
+- A candidata 0.4.184 está em `codex/mina-segura-04184`. A correção da escada da mina, o resultado do Sentinela e o teste pendente em jogo estão no [estado atual](STATE.md) e no [TODO](TODO.md).
+- Quando o autor disser “Execute o prompt padrão de auditoria pós-playtest” ou anunciar um playtest geral, abra a [skill de playtest](.agents/skills/vc-log-driven-fix/SKILL.md) e siga o [roteiro de auditoria](docs/testing/prompt-auditoria-pos-playtest.md). Identifique a versão carregada, compare os cenários com a sessão anterior, preencha a tabela antes/depois de todas as profissões e dê um veredito por correção. Aguarde a escolha do autor para alterar o mod.
+- Use a [auditoria da 0.4.183](docs/testing/relatorios/jogo-20261206-122225-auditoria.md) como referência inicial para o mesmo mundo. Atualize a comparação em um novo relatório por sessão.
+
 ## Retomada — 0.4.183 alpha (2026-12-06)
 
 - A branch de integração `codex/grafo-mina-04181` reuniu a candidata 0.4.182, as correções de acesso da mina, reserva por animal e escolha de poste. A referência para retomar é o [registro da 0.4.183](docs/releases/v0.4.183.md).

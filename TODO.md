@@ -19,6 +19,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] Feche e reabra o Minecraft, entre no mesmo mundo e rode `/vc mina grafo ligar` perto do arco. Confira se o mineiro passa por baixo do arco e usa os degraus para descer e voltar depois das expansões.
 - [ ] Acompanhe dois pastores perto de um animal solto e de uma casa com cerca. Confira se apenas um recolhe o animal e se a amarração, quando necessária, usa um poste externo.
 - [ ] Gere o relatório com `/vc salvar` perto do sino. Verifique no log a versão, os motivos `no side` da mina e os eventos `VC_FLOCK_EVENT` para o animal observado.
+- [ ] Investigar o suprimento físico que faltou em 06/12 (Regra 51). Os 11 eventos somaram 178 unidades. Foram 116 toras de carvalho, 59 pedregulhos, uma bancada de ferraria, um alto-forno e uma mesa de cartografia. [Evidência](docs/testing/relatorios/jogo-20261206-122225-auditoria.md#p1-05--suprimento-excepcional).
 
 ## Teste em jogo da 0.4.182
 
