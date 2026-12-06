@@ -19,6 +19,69 @@ Download: na [página de versões](https://github.com/LucasRiboldi/MOD-village-1
 do GitHub — o JAR saiu do repositório (ADR-036, item 26). Cada versão traz o
 SHA-256 do JAR na descrição.
 
+## 🧭 Comece por aqui
+
+| Quero... | Acesse |
+| --- | --- |
+| 📦 Instalar e jogar | [Instalação](#instalação) |
+| 🏘️ Conhecer a colônia | [O que o mod faz](#o-que-o-mod-faz) e [profissões](#profissões-e-funções) |
+| 🔍 Ver comandos e diagnósticos | [Comandos e dados de análise](#comandos-e-dados-de-análise) |
+| 🛠️ Desenvolver ou continuar o projeto | [Desenvolvimento e verificação](#desenvolvimento-e-verificação) e [HANDOFF.md](HANDOFF.md) |
+
+> 🟡 **Versão alpha:** recursos e correções ainda precisam de testes no jogo. Consulte as [pendências abertas](#-pendências-para-o-próximo-teste).
+
+## 🏘️ Conheça a colônia
+
+Os aldeões trabalham em profissões diferentes, usam recursos guardados em baús e ajudam a vila a crescer. Estes são alguns dos ícones usados pelo próprio mod:
+
+| ⛏️ Mineiro | 🌾 Fazendeiro | 🐑 Pastor | 🧹 Zelador | 🏗️ Construtor |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="src/main/resources/assets/villagecolony/textures/gui/overlays/professions/miner.png" alt="Ícone do mineiro" width="48"> | <img src="src/main/resources/assets/villagecolony/textures/gui/overlays/professions/farmer.png" alt="Ícone do fazendeiro" width="48"> | <img src="src/main/resources/assets/villagecolony/textures/gui/overlays/professions/shepherd.png" alt="Ícone do pastor" width="48"> | <img src="src/main/resources/assets/villagecolony/textures/gui/overlays/professions/groundskeeper.png" alt="Ícone do zelador" width="48"> | <img src="src/main/resources/assets/villagecolony/textures/gui/overlays/professions/builder.png" alt="Ícone do construtor" width="48"> |
+
+O desenho abaixo resume a relação entre as atividades; os detalhes e as condições de cada profissão estão na [lista de profissões](#profissões-e-funções).
+
+```mermaid
+flowchart LR
+    A[🌳 Recursos do mundo] --> B[👷 Trabalho dos aldeões]
+    B --> C[📦 Baús da colônia]
+    C --> D[🏗️ Construções e atividades]
+```
+
+### ⛏️ Explore a mina
+
+O grafo mostra o caminho planejado e o estado da passagem. Nas versões que incluem esse recurso, use:
+
+```text
+/vc mina grafo ligar
+/vc mina grafo desligar
+```
+
+```mermaid
+flowchart LR
+    A[Entrada da mina] --> B[Descida]
+    B --> C[Ronda lateral]
+    C --> D[Continuação da descida]
+```
+
+### 🔍 Acompanhe a vila
+
+Use `/vc lotes ligar` para visualizar a busca de terrenos e `/vc lotes desligar` para ocultá-la. Antes de sair do mundo, use `/vc salvar` para registrar os dados da sessão.
+
+```mermaid
+flowchart LR
+    A[🎮 Testar no mundo] --> B[💾 /vc salvar]
+    B --> C[📋 Analisar registros]
+    C --> D[🔧 Planejar melhorias]
+```
+
+Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as funções e os detalhes de cada um.
+
+### 📌 Pendências para o próximo teste
+
+- 🎮 [Testar a candidata 0.4.183 no jogo](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/139).
+- 🧹 [Implementar o plano de nivelamento do Zelador](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/140).
+- 📦 [Acompanhar a publicação da release após o merge](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/141).
+
 **Versão 0.4.183 alpha.** O grafo guarda os degraus da mina e abre uma ronda lateral a cada 20 blocos de descida. Use `/vc mina grafo ligar` para ver o traçado. Na entrada, o mineiro usa a passagem acima do piso. Cada animal em coleta fica reservado para um pastor, que usa um poste externo quando precisa amarrá-lo.
 
 **Versão 0.4.176 alpha.** A varredura da vila reaproveita colunas conhecidas e considera as plantas que cabem em cada lote. `/vc lotes ligar` mostra o progresso acima da hotbar e faíscas nas colunas recém-lidas. A terraplanagem de uma nova obra preserva a entrada da mina.
