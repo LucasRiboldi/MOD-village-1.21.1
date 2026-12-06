@@ -8,8 +8,6 @@ import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.BlueprintBlock;
 import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.construction.model.ConstructionState;
-import com.villagecolony.core.construction.model.ConstructionOutcome;
-import com.villagecolony.core.construction.model.SkipReason;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskState;
@@ -278,6 +276,8 @@ public final class BuilderWork {
         Optional<BlueprintBlock> next = project.nextBlock();
 
         if (next.isEmpty()) {
+            job.unreachable.reset();
+
             if (project.isFinished()) {
                 complete(world, project, job, workerId);
             } else if (BuildWait.holds(world, project, workerId)) {
@@ -303,14 +303,13 @@ public final class BuilderWork {
 
             // Todo lugar de pé no alcance já foi recusado pela navegação: a
             // peça vai para o fim da fila agora, e não em duzentos tiques.
-            if (foot.isEmpty() && project.remaining().size() > 1) {
-                setAside(world, project, job, next.get(), target, "no place to stand within reach can be walked to");
+            if (foot.isEmpty()) {
+                UnreachablePieces.setAside(world, project, job, next.get(), target, "no place to stand within reach can be walked to");
 
                 return true;
             }
 
-            BlockPos spot = foot.orElseGet(
-                    () -> BuilderApproach.footOf(world, project, target, villager.getBlockPos()));
+            BlockPos spot = foot.get();
 
             WorkTargets.set(workerId, MineApproachPath.legToward(world, villager, spot), BuilderApproach.ARRIVAL);
 
@@ -319,6 +318,10 @@ public final class BuilderWork {
             }
 
             if (job.stall.stuck(world, villager)) {
+                if (job.unreachable.reject(villager, spot)) {
+                    return HelperReach.gaveUp(job, workerId, spot, target);
+                }
+
                 // Parado no mesmo bloco há quinze segundos de expediente. A
                 // desistência conta (WorkerStrikes) só nos guardas de caminhada,
                 // nunca na falta de material.
@@ -338,7 +341,7 @@ public final class BuilderWork {
 
             // A peça que não se alcança fica de lado, e a obra segue pela próxima — A-6.
             if (++job.stalled % SET_ASIDE_AFTER == 0 && project.remaining().size() > 1) {
-                setAside(world, project, job, next.get(), target,
+                UnreachablePieces.setAside(world, project, job, next.get(), target,
                         "the builder walked " + job.stalled + " ticks without reaching it");
 
                 return true;
@@ -374,7 +377,7 @@ public final class BuilderWork {
             }
 
             if (++job.stalled % SET_ASIDE_AFTER == 0 && project.remaining().size() > 1) {
-                setAside(world, project, job, next.get(), target, "someone kept standing where it goes");
+                UnreachablePieces.setAside(world, project, job, next.get(), target, "someone kept standing where it goes");
             }
 
             return true;
@@ -390,18 +393,6 @@ public final class BuilderWork {
         job.progress = 0;
 
         return BuilderPlacement.placeOne(world, project, job, workerId, next.get(), target);
-    }
-
-    /** A peça que não se alcança vai para o fim da fila, e a obra segue pela próxima — A-6. */
-    private static void setAside(
-            ServerWorld world, ConstructionProject project, Job job, BlueprintBlock piece, BlockPos target,
-            String why) {
-
-        project.defer(piece, ConstructionOutcome.skipped(project.worldPositionOf(piece), SkipReason.UNREACHABLE),
-                BuilderPlacement.supportFingerprint(world, target));
-        VillageColonyMod.LOGGER.info("Project {} sets {} at {} aside — {}; it goes on with the next piece",
-                project.id(), piece.block(), target.toShortString(), why);
-        job.stalled = 0;
     }
 
     /**

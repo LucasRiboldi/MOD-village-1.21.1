@@ -42,7 +42,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * As mãos do mineiro: cavar a pedra, fechar a tarefa, soltá-la ou desistir dela — separado de
+ * As mãos do mineiro: cavar a pedra, fechar a tarefa ou soltar suas reservas — separado de
  * {@link MinerWork} em 2026-09-24, quando ele passou de 500 linhas. Os
  * comentários vieram junto sem mudança.
  */
@@ -421,78 +421,5 @@ public final class MinerHands {
         WorkTargets.clear(workerId);
 
         return true;
-    }
-
-    /**
-     * Devolve a tarefa quando o mineiro não chega à pedra.
-     *
-     * <p>O cursor da busca é esquecido junto: sem isso a passagem
-     * seguinte reencontraria exatamente a mesma pedra inalcançável, que é
-     * a roda que a Regra 9 fechou do lado do lenhador.
-     */
-    static void giveUp(ServerWorld world, UUID workerId, Job job, String why) {
-        VillageColonyMod.LOGGER.info(
-                "Miner {} gave up the stone at {} — {}. Task back to the queue. {}",
-                workerId,
-                job.target.toShortString(),
-                why,
-                world.getEntity(workerId) instanceof VillagerEntity villager
-                        ? MinerReport.whyNotReached(world, villager, job.target)
-                        : "the miner left the world");
-        ActionJournal.action(workerId, "GAVE_UP", "stone", 0, job.target, why);
-        // Ferro que a mina não tem descansa na colônia (IronRest, autor 2026-10-21).
-        com.villagecolony.fabric.integration.IronRest.minerGaveUp(
-                job.task.colonyId(), job.wanted, job.toward, job.collected, world.getTime());
-
-        job.task.release(why);
-
-        // Preso muito acima do nível da mina, duas vezes: a escada recomeça do topo (MineRestart, Regra 119).
-        MineRestart.afterGiveUp(world, job.task.colonyId(), workerId);
-
-        // <b>E a pedra ganha prazo</b> — E44, 2026-09-10. Segurar a
-        // posição (logo abaixo) continua certo; segurar SEM PRAZO é o
-        // laço que a sessão das 08:33 mediu: o mineiro gasta 2.400
-        // tiques andando até ela, desiste, o outro assume o ramal e
-        // recebe A MESMA pedra. Marcar vem antes de segurar de
-        // propósito — quem lê a marca é a passagem seguinte, e ela
-        // precisa achá-la já posta. Ver MineMarks.
-        MineMarks.refuse(world, job.target);
-
-        // E o ponto onde ele parou, se é uma descida — F-1, 2026-10-02. Ver
-        // MineDescent: a pedra muda, o ponto onde a descida trava não. A mina não
-        // fecha por isso (regra do autor, 2026-10-11): o ponto fica de castigo e o
-        // mineiro cava outro caminho. Fechar a mina por uma descida travada fechou,
-        // no playtest da 0.3.25, a mina boa por um buraco a 90 blocos dela.
-        if (world.getEntity(workerId) instanceof VillagerEntity stuck
-                && !StrandedEscape.isOut(world, stuck.getBlockPos())) {
-            MineDescent.stoppedAt(world.getTime(), stuck.getBlockPos(), job.target);
-        }
-
-        // A posição volta para o cursor da galeria — 2026-08-27. Sem
-        // isto o mod marchava pela ordem de cavar com o mundo intacto.
-        MineTrouble.couldNotReach(job.task.colonyId(), job.target);
-
-        release(workerId, job);
-
-        // E a vez na mina, se havia uma — 2026-08-29. Um mineiro preso
-        // num poço devolvia a tarefa e a pegava de volta para sempre,
-        // enquanto o outro esperava do lado de fora. Ver MineClaims.
-        MineClaims.stepAside(MineWorkSites.idOf(job.task.colonyId(), workerId), workerId);
-
-        // E a pedra descansa para ele — ADR-010. A vez na mina resolve
-        // dois mineiros disputando uma escada; não resolve a colônia
-        // inteira sem pedra alcançável, que é quando ele precisa ir
-        // ajudar noutra coisa em vez de repetir a mesma parede.
-        //
-        // <b>E passa pela porta única desde 2026-09-10</b>: a contagem de
-        // desistências que tira o trabalhador do ofício mora no rest, e
-        // chamá-lo por fora do WorkerStrikes deixaria o mineiro sem a
-        // linha do relatório que as outras seis têm.
-        WorkerStrikes.gaveUp(workerId, job.task);
-
-        // O cursor da varredura de areia sai junto: sem isso a passagem
-        // seguinte reencontraria exatamente a mesma areia inalcançável,
-        // que é a roda que a Regra 9 fechou do lado do lenhador.
-        SandGathering.forget(workerId);
     }
 }

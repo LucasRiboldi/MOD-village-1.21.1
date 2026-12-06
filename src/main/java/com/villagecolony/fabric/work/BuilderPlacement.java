@@ -334,13 +334,16 @@ public final class BuilderPlacement {
             // de obra. A de lado por apoio não: sem mudança no apoio ela falharia igual.
             // E a que já ficou de lado vezes demais surge no lugar — autor, 2026-10-20: tentada para
             // sempre, a última peça inalcançável segurava a obra aberta (UnreachablePieces).
-            if (nothingElse && piece.reason() == SkipReason.UNREACHABLE && UnreachablePieces.isDue(project, piece)) {
+            boolean retryReach = nothingElse && piece.reason() == SkipReason.UNREACHABLE
+                    && !UnreachablePieces.isCoolingDown(world, project);
+
+            if (retryReach && UnreachablePieces.isDue(project, piece)) {
                 UnreachablePieces.surge(world, project, piece);
 
                 continue;
             }
 
-            if (nothingElse && piece.reason() == SkipReason.UNREACHABLE && project.retry(piece)) {
+            if (retryReach && project.retry(piece)) {
                 VillageColonyMod.LOGGER.info("Project {} retries {} at {} — nothing else is left to place",
                         project.id(), piece.block(), target.toShortString());
 
@@ -362,7 +365,8 @@ public final class BuilderPlacement {
             // peça de parede na parede que existe; a vizinhança delas nunca ia
             // mudar, e a obra ficou aberta por três sessões. A pergunta é a
             // mesma que o construtor faz ao assentar — ver shaped.
-            if (fitsNow(world, project, piece, target) && project.retry(piece)) {
+            if (piece.reason() != SkipReason.UNREACHABLE
+                    && fitsNow(world, project, piece, target) && project.retry(piece)) {
                 VillageColonyMod.LOGGER.info(
                         "Project {} retries {} at {} — it fits against the wall now",
                         project.id(),

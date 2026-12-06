@@ -64,7 +64,7 @@ public final class RoadRegionEvents {
 
     /**
      * Um bloco mudou no mundo: o quadrado dele fica sujo para a colônia cuja caixa o contém, se a mudança importa ao grafo
-     * ({@link #matters}). Planta que cresce e folha que cai não sujam nada.
+     * ({@link #matters}). A vegetação que muda a disponibilidade de um lote também avisa o mapa (ADR-071).
      */
     public static void changed(World world, BlockPos pos, BlockState before, BlockState after) {
         if (!(world instanceof ServerWorld server) || !server.getServer().isOnThread()
@@ -72,6 +72,7 @@ public final class RoadRegionEvents {
             return;
         }
 
+        FreeZoneMap.treeChanged(pos, before, after);
         boolean roadChange = matters(world, pos, before, after);
         // Dois blocos sólidos podem ter apoio e proteção diferentes, sem alterar a presença de colisão.
         if (!roadChange && (REFUSED.isEmpty() || before.getBlock() == after.getBlock())) {

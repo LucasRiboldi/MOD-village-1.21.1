@@ -184,9 +184,26 @@ public final class MineDigging {
                 return Optional.empty();
             }
 
+            if (mine.get().graph().rampSource().isPresent()) {
+                return Optional.empty();
+            }
+
+            if (advance == Mine.LevelAdvance.EXHAUSTED && !mine.get().shaft().isRamp()) {
+                if (MineBottomRetry.isDue(mineId, world.getTime())) {
+                    if (MineExit.openAtBottom(world, mine.get(), center)) {
+                        MineBottomRetry.clear(mineId);
+                        IdleLog.clear(colonyId, ARM_SUBJECT);
+                    } else {
+                        MineBottomRetry.defer(mineId, world.getTime());
+                        IdleLog.recordAt(colonyId, ARM_SUBJECT, IdleReason.NO_TARGET,
+                                "no safe dry ramp outside the village in loaded terrain", world.getTime());
+                    }
+                }
+                return Optional.empty();
+            }
+
             if (advance == Mine.LevelAdvance.EXHAUSTED || advance == Mine.LevelAdvance.BLOCKED) {
-                if (MineBranches.expand(world, colonyId, mine.get())
-                        || MineTrouble.climbOutAtBottom(colonyId, mine.get(), center)) {
+                if (MineBranches.expand(world, colonyId, mine.get())) {
                     IdleLog.clear(colonyId, ARM_SUBJECT);
 
                     return Optional.empty();

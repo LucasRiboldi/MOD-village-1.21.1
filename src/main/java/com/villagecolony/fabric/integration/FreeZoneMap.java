@@ -18,6 +18,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.Heightmap;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -172,6 +173,25 @@ public final class FreeZoneMap {
         }
     }
 
+    /** A copa pode classificar o tronco de uma coluna vizinha. A releitura fica nessa cruz (ADR-071, Regra 415). */
+    static void treeChanged(BlockPos pos, BlockState before, BlockState after) {
+        if (SCANS.isEmpty() || (!LotGrowth.isTreeBlock(before) && !LotGrowth.isTreeBlock(after))
+                || (before.getBlock() == after.getBlock()
+                    && BlockProtection.isPlayerPlaced(before) == BlockProtection.isPlayerPlaced(after))) {
+            return;
+        }
+
+        int x = pos.getX();
+        int z = pos.getZ();
+        for (Scan scan : SCANS.values()) {
+            scan.markColumn(x, z);
+            scan.markColumn(x - 1, z);
+            scan.markColumn(x + 1, z);
+            scan.markColumn(x, z - 1);
+            scan.markColumn(x, z + 1);
+        }
+    }
+
     public static Optional<Progress> progress(UUID colonyId) {
         Scan scan = SCANS.get(colonyId);
         return scan == null ? Optional.empty() : Optional.of(
@@ -323,7 +343,11 @@ public final class FreeZoneMap {
         Optional<BlockPos> found = LotGround.groundInColumn(world, x, z, aroundY, LotTerraform.MAX_CUT);
 
         if (found.isEmpty()) {
-            map.column(x, z, FreeGround.NO_GROUND, aroundY);
+            BlockPos top = new BlockPos(x, aroundY + LotTerraform.MAX_CUT + 1, z);
+            BlockState topState = world.getBlockState(top);
+            int flag = LotGrowth.isTreeBlock(topState) && !LotGrowth.isLooseGrowth(topState)
+                    ? FreeGround.PROTECTED_TREE : FreeGround.NO_GROUND;
+            map.column(x, z, flag, aroundY);
             return;
         }
 
@@ -337,13 +361,35 @@ public final class FreeZoneMap {
             flag = FreeGround.ROAD;
         } else if (BlockProtection.isColonyBuilt(ground)) {
             flag = FreeGround.STRUCTURE;
+        } else if (LotGrowth.isTreeBlock(state)) {
+            flag = FreeGround.PROTECTED_TREE;
         } else if (!LotGround.isLotGround(world, ground)) {
             flag = FreeGround.NOT_NATURAL;
         } else {
-            flag = FreeGround.FREE;
+            flag = treeFlag(world, ground);
         }
 
         map.column(x, z, flag, ground.getY());
+    }
+
+    private static int treeFlag(ServerWorld world, BlockPos ground) {
+        int x = ground.getX();
+        int z = ground.getZ();
+        int top = Math.min(ground.getY() + BuildSiteScanner.VERTICAL_CLEARANCE,
+                world.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z) - 1);
+        int flag = FreeGround.FREE;
+
+        for (int y = ground.getY() + 1; y <= top; y++) {
+            BlockPos at = new BlockPos(x, y, z);
+            BlockState state = world.getBlockState(at);
+            if (LotGrowth.isTreeBlock(state)) {
+                if (!LotGrowth.isClearable(world, at, state) || !BlockProtection.mayBreak(world, at, state)) {
+                    return FreeGround.PROTECTED_TREE;
+                }
+                flag = FreeGround.REMOVABLE_TREE;
+            }
+        }
+        return flag;
     }
 
     /** Atualiza também o chão das linhas que entraram ou saíram do grafo (Regra 415). */
@@ -434,11 +480,13 @@ public final class FreeZoneMap {
         }
 
         VillageColonyMod.LOGGER.info("VC_FREE_MAP colony={} box={}x{} columns={} free={} graph={} road={} structure={}"
-                        + " water={} noGround={} notNatural={} unknown={} passes={} ms={} rebuilt={} rule=415",
+                        + " water={} noGround={} notNatural={} unknown={} removableTree={} protectedTree={}"
+                        + " passes={} ms={} rebuilt={} rule=415",
                 colonyId.toString().substring(0, 8), map.width(), map.depth(), scan.total(), map.freeColumns(),
                 map.count(FreeGround.GRAPH), map.count(FreeGround.ROAD), map.count(FreeGround.STRUCTURE),
                 map.count(FreeGround.WATER), map.count(FreeGround.NO_GROUND), map.count(FreeGround.NOT_NATURAL),
-                map.count(FreeGround.UNKNOWN), scan.passes, scan.nanos / 1_000_000, scan.logged);
+                map.count(FreeGround.UNKNOWN), map.count(FreeGround.REMOVABLE_TREE),
+                map.count(FreeGround.PROTECTED_TREE), scan.passes, scan.nanos / 1_000_000, scan.logged);
         scan.logged = true;
     }
 }

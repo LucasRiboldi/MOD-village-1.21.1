@@ -76,7 +76,7 @@ final class FarmRound {
             }
 
             if (!WorkHours.isWorkTime(world, farmer)) {
-                end(id);
+                end(id, "work hours ended");
                 continue;
             }
 
@@ -97,18 +97,18 @@ final class FarmRound {
     }
 
     /** A ronda deste fazendeiro acaba: chegou a tarefa da fila ou o expediente terminou. */
-    static void end(UUID farmer) {
+    static void end(UUID farmer, String reason) {
         Task round = ROUNDS.remove(farmer);
 
         if (round != null && round.isHeld()) {
-            round.cancel();
+            round.cancel(reason);
         }
     }
 
     /** Não há nada a fazer na roça: a ronda acaba, e ele descansa antes da próxima. */
     static void nothingLeft(ServerWorld world, UUID farmer) {
         if (ROUNDS.containsKey(farmer)) {
-            end(farmer);
+            end(farmer, "nothing remains in the farm round");
             RESTING.put(farmer, world.getTime() + REST);
         }
     }

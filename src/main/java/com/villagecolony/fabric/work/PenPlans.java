@@ -129,7 +129,7 @@ final class PenPlans {
 
         return world.getEntitiesByClass(net.minecraft.entity.decoration.LeashKnotEntity.class, area, knot -> true)
                 .stream()
-                .anyMatch(knot -> ShepherdHerding.tiedAt(world, knot.getAttachedBlockPos()) >= CROWDED_POST);
+                .anyMatch(knot -> NearbyFences.tiedAt(world, knot.getAttachedBlockPos()) >= CROWDED_POST);
     }
 
     static boolean isPen(ResourceId id) {

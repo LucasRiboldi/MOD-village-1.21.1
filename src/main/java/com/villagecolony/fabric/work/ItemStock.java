@@ -160,7 +160,7 @@ public final class ItemStock {
         // A obra manda (Regra 232): com a obra aberta esperando material, a ordem de estoque cede a bancada.
         if (buildWaits(colony.get().id())) {
             ORDERS.remove(job.task.id());
-            CraftingWork.finish(job, workerId, "the open build waits for material", pathOf(item));
+            CraftingWork.finish(job, workerId, "the open build waits for material", pathOf(item), "RESERVED_FOR_BUILD");
 
             return Optional.of(false);
         }
@@ -171,24 +171,26 @@ public final class ItemStock {
 
         if (ColonyChests.countIn(world, chests, item) >= reserve) {
             ORDERS.remove(job.task.id());
-            CraftingWork.finish(job, workerId, "stocked " + reserve + " of " + pathOf(item), pathOf(item));
+            CraftingWork.finish(job, workerId, "stocked " + reserve + " of " + pathOf(item), pathOf(item),
+                    "GOAL_MET");
 
             return Optional.of(false);
         }
 
         Optional<ColonyPos> own = VillageColonyMod.STORAGES.of(workerId).map(WorkerStorage::chestPosition);
-        boolean made = own.isPresent()
-                ? ColonySupply.stockToward(world, colony.get().id(), colony.get().center(), item, reserve, own.get())
-                : ColonySupply.stockToward(world, colony.get().id(), colony.get().center(), item, reserve);
+        ColonySupply.StockResult result =
+                ColonySupply.stockResult(world, colony.get().id(), colony.get().center(), item, reserve, own);
 
-        if (!made) {
+        if (!result.successful()) {
             SKIPPED.put(item, world.getTime());
             ORDERS.remove(job.task.id());
-            CraftingWork.finish(job, workerId, "could not make " + pathOf(item) + " for the stock", pathOf(item));
+            CraftingWork.finish(job, workerId, "could not make " + pathOf(item) + " for the stock", pathOf(item),
+                    result.status().name());
 
             return Optional.of(false);
         }
 
+        CraftingWork.recordDeposit(workerId, job, item, result.delivered());
         job.crafted++;
 
         return Optional.of(true);

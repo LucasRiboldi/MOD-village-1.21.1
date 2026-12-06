@@ -58,9 +58,46 @@ volta subindo, sempre seguro, pondo bloco para subir.
 | D5 | `NetworkRoute`, `MinerDirectPath` | Caminho direto quando a navegação do jogo chega; senão, de centro em centro de nó pronto até o pai do nó em obra. |
 | D6 | `NetworkDigging`, `NetworkSafety.secureCorridor` | Nó com fluido no centro, ou cuja pedra segura fluido, é vedado; corredor pronto tem piso garantido e aberturas vedadas. O enchimento **surge** (pedregulho), a mina não gasta recurso da vila — 0.3.51, 2026-10-13, como o `MineFlooding` já fazia para o fluido. |
 | D7 | `NetworkDigging.nextOrDescend` | Sem nó aberto nem em obra, os ramais antigos terminam e a escadaria desce um nível. |
-| D8 | `NetworkDigging.nextOrDescend` | No fundo, o nível ganha até 4 anéis de caminhos laterais; depois a mina volta subindo pela rampa (`MineTrouble.climbOutAtBottom`) e abre boca nova na borda oposta. |
+| D8 | `NetworkDigging.nextOrDescend` | No fundo, o nível ganha até 4 anéis de caminhos laterais; depois a mina volta subindo pela rampa. A emenda a D7 e D8 descreve o traçado atual. |
 | D9 | `MineSave` (`network`, `networkHub`) | O nível de agora é gravado; nó em obra volta aberto. A mina antiga do save vira o nível 0 da rede assim que o salão está cavado. |
 
-**Diferenças da proposta:** a altura entre níveis ficou em 10 (a da escadaria em caracol de dois
+## Emenda a D7 e D8 — Rondas adaptáveis e saída da mina (05-12-2026, opção C)
+
+A mina usa os painéis 3×3 da geometria atual. A cada 20 blocos verticais medidos a partir
+da entrada, o ramal principal percorre uma ronda horizontal antes de avançar. O painel aberto
+serve de acesso. A ronda escolhe até duas galerias seguras sem minério e pode aceitar mais
+rumos quando encontra veio. Cada galeria usa de 3 a 14 blocos de comprimento, com 10 como
+alvo sem minério. Piso ausente, teto aberto, blocos protegidos, blocos instáveis e proximidade
+de líquido limitam a escavação. O save registra a geometria escolhida e a conclusão da ronda.
+
+Quando a mina chega ao limite inferior escavável, a rampa parte do último salão.
+Usa os mesmos painéis, agora subindo um bloco por avanço. Só aceita uma saída seca
+de três blocos de largura além da caixa medida da vila, com rota conferida no terreno
+carregado. Sem rota válida, o mineiro espera e volta a procurar. O save mantém a ligação
+com a descida original. O comando `/vc mina grafo ligar` desenha a mina próxima apenas
+para o jogador, e `/vc mina grafo desligar` encerra a visualização.
+
+## Emenda a D2, D7 e D9 — Galerias e escada preservada (06-12-2026, opção C)
+
+A ronda conserva a passagem 3 × 3 e escolhe até três galerias. Há retas com
+alvos de 6, 10 ou 18 blocos, curvas planas à esquerda e à direita e duas curvas
+longas com escada depois da dobra. Em um local largo, a descida pode sair de
+paredes diferentes. Minério encontrado na sondagem aumenta a chance do rumo,
+com peso maior para carvão ou ferro em falta na vila. Piso e teto firmes,
+trechos protegidos, líquidos e blocos instáveis limitam a escolha. A ronda pode
+encurtar quando a sondagem encontra um risco. O log `VC_MINE_ROUND` registra as
+peças escolhidas e `VC_MINE_ROUND_END` informa se a ronda foi concluída ou bloqueada.
+
+Cada avanço guarda o traçado dos caracóis e patamares antigos. Esses pisos ficam
+protegidos do corte e podem receber reparo perto do mineiro. O save grava a
+geometria de cada etapa e o formato das curvas. Galerias antigas sem formato
+continuam retas. Quando a escada antiga ainda não está no save, a recuperação
+confere fisicamente as etapas deduzidas antes de registrá-las. Se o rastro desde
+a superfície estiver ausente, o mineiro pode voltar por apoios caminháveis do
+grafo que estejam carregados.
+
+## Diferenças da proposta anterior
+
+A altura entre níveis ficou em 10 (a da escadaria em caracol de dois
 lances de 5), não em 8; a segunda escadaria de volta (D8) é a rampa que já existia no fundo, e não
 uma escada por nível.

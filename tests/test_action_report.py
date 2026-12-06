@@ -125,3 +125,22 @@ class ByItemTest(unittest.TestCase):
         self.assertEqual(4, items["oak_stairs"]["made"])
         self.assertEqual(1, items["oak_stairs"]["outcomes"]["CRAFTED: no logs left in the colony chests"])
         self.assertEqual(1, items["oak_stairs"]["outcomes"]["SET_ASIDE: no material"])
+
+    def test_reports_deposits_zero_output_and_time_by_reason(self):
+        records = [
+            {"t": 0, "worker": "m", "prof": "MASON", "action": "CRAFT_STATUS",
+             "what": "sandstone", "detail": "GOAL_MET stock target reached"},
+            {"t": 20, "worker": "m", "prof": "MASON", "action": "CRAFT_DEPOSIT",
+             "what": "sandstone", "n": 4},
+            {"t": 80, "worker": "f", "prof": "FARMER", "action": "TASK_CANCELLED",
+             "detail": "work hours ended"},
+            {"t": 100, "worker": "c", "prof": "CARPENTER", "action": "STATE",
+             "detail": "from IDLE NO_OPEN_REQUEST | para WALK destino=3, 5, 9", "ticks": 80},
+        ]
+        items = action_report.by_item(records)
+        by_prof, by_worker, minutes = action_report.summarize(records)
+        self.assertEqual(4, items["sandstone"]["delivered"])
+        self.assertEqual(1, items["sandstone"]["statuses"]["GOAL_MET"])
+        self.assertEqual(80, by_prof["CARPENTER"]["reason_ticks"][("IDLE", "NO_OPEN_REQUEST")])
+        self.assertEqual(80, by_worker["c"]["reason_ticks"][("IDLE", "NO_OPEN_REQUEST")])
+        self.assertIn("work hours ended", action_report.render(by_prof, by_worker, minutes))

@@ -165,6 +165,10 @@ public final class MineBranches {
     private static void open(ServerWorld world, UUID colonyId, Mine mine, MineShaft branch, List<ColonyPos> parentChain,
                              Progress progress) {
         Mine fresh = VillageColonyMod.MINES.replace(mine, branch);
+        mine.graph().previousStages().forEach(fresh.graph()::recordStage);
+        if (!parentChain.isEmpty()) {
+            MineBranchStairs.between(parentChain.getLast(), branch.entry()).ifPresent(fresh.graph()::recordStage);
+        }
 
         MineEntrance.branched(mine.id(), parentChain, branch.entry());
         MineFurnishing.lightMine(world, fresh);

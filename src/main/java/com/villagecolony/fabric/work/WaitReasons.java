@@ -2,7 +2,10 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.task.model.Task;
+import com.villagecolony.core.task.model.TaskState;
+import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.core.worker.model.Worker;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -47,6 +50,40 @@ final class WaitReasons {
         }
 
         return held.get(0).type().name() + ":" + held.get(0).targetResource().name();
+    }
+
+    static String timelineReason(Worker worker, WorkTime.State state) {
+        var phase = ShepherdHerding.phaseOf(worker.villagerId());
+        if (phase.isPresent()) {
+            return "HERD_PHASE=" + phase.get().name();
+        }
+        if (state == WorkTime.State.WAIT || state == WorkTime.State.BLOCKED) {
+            return reasonOf(worker.villagerId());
+        }
+        if (state != WorkTime.State.IDLE || worker.profession().isEmpty()) {
+            return "";
+        }
+        return switch (worker.profession().get()) {
+            case LUMBERJACK -> demandReason(worker.colonyId(), TaskType.COLLECT_WOOD);
+            case CARPENTER -> demandReason(worker.colonyId(), TaskType.CRAFT_WOOD_MATERIAL);
+            case GROUNDSKEEPER -> PathLinks.planOf(worker.colonyId()).isPresent()
+                    ? "PAVING_PENDING" : "NO_ACTIVE_PATH_PLAN";
+            default -> "";
+        };
+    }
+
+    private static String demandReason(UUID colonyId, TaskType type) {
+        boolean assigned = false;
+        for (Task task : VillageColonyMod.TASKS.ofColony(colonyId)) {
+            if (task.type() != type || !task.isOpen()) {
+                continue;
+            }
+            if (task.state() == TaskState.AVAILABLE) {
+                return "DEMAND_WAITING_FOR_WORKER";
+            }
+            assigned = true;
+        }
+        return assigned ? "DEMAND_ASSIGNED" : "NO_OPEN_REQUEST";
     }
 
     /** Fecha a janela: a linha de cada colônia, e a conta recomeça. */

@@ -5,6 +5,9 @@ import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.coordination.IdleReason;
+import com.villagecolony.core.coordination.WorkAssignment;
+import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ResourceGroup;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
@@ -33,12 +36,26 @@ import java.util.UUID;
  * ciclo de trabalho que estava muda.
  *
  * <p>Silenciosa quando não há mineiro com trabalho: quem responde nesse
- * caso é {@code MinerWork.reportIdle}, e ele fala uma vez por motivo e
+ * caso é {@code reportIdle}, e ele fala uma vez por motivo e
  * não uma vez por ciclo.
  */
 public final class MinerReport {
 
     private MinerReport() {
+    }
+
+    /** Por que não houve trabalho de mineração, uma vez por motivo. */
+    static void reportIdle(Colony colony) {
+        int able = WorkAssignment.countCapableOf(
+                colony.id(), TaskType.COLLECT_STONE.required(), VillageColonyMod.WORKERS);
+
+        if (able == 0) {
+            IdleLog.record(colony.id(), MinerWork.SUBJECT, IdleReason.NO_WORKER);
+
+            return;
+        }
+
+        IdleLog.record(colony.id(), MinerWork.SUBJECT, IdleReason.NO_TASK, able + " able to mine");
     }
 
     /**

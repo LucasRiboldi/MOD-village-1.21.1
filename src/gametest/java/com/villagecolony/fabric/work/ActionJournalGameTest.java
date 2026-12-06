@@ -6,7 +6,10 @@ import com.villagecolony.core.task.model.TaskPriority;
 import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.worker.model.ProfessionType;
+import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.entity.EntityType;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -104,6 +107,64 @@ public class ActionJournalGameTest implements FabricGameTest {
         }
 
         context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "action_journal_travel", tickLimit = 20)
+    public void queueAndObservedTravelAreRecordedForEachAttempt(TestContext context) throws IOException {
+        Path before = ActionJournal.file();
+        Path journal = Files.createTempFile("journal-travel", ".jsonl");
+        BlockPos start = context.getAbsolutePos(new BlockPos(1, 2, 1));
+        var villager = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, start);
+        UUID worker = villager.getUuid();
+        UUID colony = UUID.randomUUID();
+        Task task = null;
+
+        try {
+            ActionJournal.flush();
+            ActionJournal.writeTo(journal);
+            VillageColonyMod.WORKERS.register(worker, colony).assign(ProfessionType.MINER);
+            task = VillageColonyMod.TASKS.create(colony, TaskType.COLLECT_STONE, TaskPriority.PRODUCTION,
+                    ResourceType.COBBLESTONE, 4);
+            task.reserveFor(worker);
+            WorkTargets.set(worker, start.east(8));
+            WorkTime.stateOf(worker, villager);
+            WorkTime.stateOf(worker, villager);
+            ActionJournal.flush();
+            String queued = Files.readString(journal);
+            context.assertTrue(queued.indexOf("TASK_QUEUED") >= 0
+                            && queued.indexOf("TASK_QUEUED") < queued.indexOf("TASK_TAKEN")
+                            && queued.lines().findFirst().orElseThrow().contains(colony.toString().substring(0, 8)),
+                    "a fila deve identificar a colônia antes de alguém pegar a tarefa: " + queued);
+            context.assertTrue(!queued.contains("TASK_TRAVEL_STARTED"), "destino sozinho não prova deslocamento");
+
+            villager.refreshPositionAndAngles(start.east(), 0, 0);
+            WorkTime.stateOf(worker, villager);
+            villager.refreshPositionAndAngles(start.east(2), 0, 0);
+            WorkTime.stateOf(worker, villager);
+            task.release("first approach blocked");
+            task.reserveFor(worker);
+            villager.refreshPositionAndAngles(start.east(3), 0, 0);
+            WorkTime.stateOf(worker, villager);
+            task.release("second approach blocked");
+
+            ActionJournal.flush();
+            List<String> travel = Files.readAllLines(journal).stream()
+                    .filter(line -> line.contains("TASK_TRAVEL_STARTED")).toList();
+            String id = task.id().toString().substring(0, 8);
+            context.assertTrue(travel.size() == 2 && travel.stream().allMatch(line -> line.contains(id)),
+                    "o primeiro movimento deve sair uma vez a cada tentativa: " + travel);
+            context.complete();
+        } finally {
+            ActionJournal.flush();
+            ActionJournal.writeTo(before);
+            WorkTargets.clear(worker);
+            if (task != null) {
+                VillageColonyMod.TASKS.remove(task.id());
+            }
+            VillageColonyMod.WORKERS.remove(worker);
+            villager.discard();
+            Files.deleteIfExists(journal);
+        }
     }
 
     /** A soltura diz por quê; sem motivo, cai no estado de onde saiu — AUD-25. */

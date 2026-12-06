@@ -68,14 +68,12 @@ final class SmelterFallback {
     }
 
     /**
-     * Regra 339: sem o cru do pedido em nenhum baú e nada a fundir para as obras, o fundidor solta o pedido. Ele conta como
-     * pedido sem resultado para o guarda de laço (Regra 191), que o segura e o solta quando o cru aparecer nos baús; livre,
-     * o fundidor faz o que o ofício faz sem tarefa.
+     * Regra 339: sem cru livre e sem peça para as obras, o fundidor devolve o pedido.
+     * A fila o oferece assim que o saldo livre mudar ({@link SmeltInput}, Regra 191).
      */
     static void letGo(UUID workerId, com.villagecolony.core.task.model.Task task, String looked) {
         String why = looked + " — the order waits for it, the smelter is free";
 
-        TaskOutcome.fruitless(task, why);
         StopLog.stopped("Smelter", workerId, why);
         task.release(why);
     }
@@ -92,6 +90,7 @@ final class SmelterFallback {
                 .map(task -> task.isOpen() || task.isHeld())
                 .map(alive -> !alive)
                 .orElse(true));
+        SmeltDone.forgetClosedTasks();
     }
 
     /** Se já é hora de trabalhar para a obra enquanto o pedido espera. */

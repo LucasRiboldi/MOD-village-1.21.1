@@ -18,7 +18,8 @@ de 7x7 (594 perto de caminho). Havia lugar; a busca é que gastava as tentativas
 
 1. **Uma leitura em paralelo.** A primeira busca inicia o `FreeZoneMap`, que continua a ler a caixa da vila em rodadas
    de até 2.048 colunas por segundo de jogo. Guarda a altura do chão e a causa do bloqueio de cada coluna, como água,
-   rua, construção, falta de chão ou chunk descarregado.
+   rua, construção, falta de chão ou chunk descarregado. Árvores removíveis entram entre os terrenos disponíveis.
+   Madeira e folhas protegidas bloqueiam a busca.
 2. **As marcas por cima.** Lida a caixa, numa cópia entram as linhas do grafo, cada construção e a obra aberta com a
    folga da Regra 124 e as caixas das peças da vila gerada. A cópia é selada numa tabela de somas (`FreeGround`): saber
    se um retângulo inteiro está livre custa 4 leituras.
@@ -30,10 +31,16 @@ de 7x7 (594 perto de caminho). Havia lugar; a busca é que gastava as tentativas
 4. **A reserva.** Sem mapa pronto ou sem lote nele, a busca pela beira das ruas continua como antes.
 5. **Só memória.** Quando a caixa muda, a interseção é reaproveitada. O mapa relê as colunas editadas e as de chunks
    que entram ou saem. A releitura diária cobre alterações fora do diário. As marcas comparam as coordenadas do grafo,
-   reservas de caminhos, construções e obra, inclusive quando a quantidade permanece igual.
+   reservas de caminhos, construções e obra, inclusive quando a quantidade permanece igual. Uma alteração de tronco
+   ou folha marca a própria coluna e as quatro vizinhas imediatas para releitura. Mudanças só na distância de uma folha
+   ao tronco não alteram a classificação.
 6. **À vista.** `VC_FREE_MAP` registra as causas das colunas bloqueadas, os lotes aceitos e o motivo da busca de reserva.
-   Em `/vc lotes ligar`, a grade ciano marca colunas livres a até 24 blocos do jogador, as faíscas mostram uma amostra das
-   últimas colunas lidas e a barra de ação mostra o progresso da caixa inteira.
+   Em `/vc lotes ligar`, a grade até 24 blocos do jogador usa ciano para chão livre, verde-lima para árvores removíveis
+   e laranja para madeira ou folhas protegidas. As faíscas mostram uma amostra das últimas colunas lidas e a barra de
+   ação mostra o progresso da caixa inteira.
+7. **Antes de abrir a obra.** A proteção da obra só começa depois da conferência final da vegetação no volume (Regra 22).
+   A limpeza tira tronco e copa de árvores naturais. `VC_LOT_TREES` informa quantas árvores e blocos saíram ou registra
+   o motivo e a posição do bloqueio.
 
 ## Consequências
 

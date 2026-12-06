@@ -14,7 +14,6 @@ import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 
 import java.util.HashMap;
 import java.util.List;
@@ -28,9 +27,8 @@ import java.util.function.Predicate;
  * animal criável solto ou amarrado mais perto até a borda + 10 e põe a corda
  * (corda infinita: não gasta item). Para onde ele o leva — Regra 196
  * ({@link ShepherdPens}): para dentro do cercado com lugar mais perto da casa.
- * Só sem cercado, ou com todos lotados, o solto vai para a cerca mais perto da
- * cama (até {@link #MAX_TIED} por cerca); sem cerca, para um poste que ele põe ao
- * lado da casa.
+ * Sem curral na vila, o solto vai para o poste externo mais perto da cama
+ * (até {@link #MAX_TIED} por poste) ou para um poste novo ao lado da casa (Regra 255).
  */
 final class ShepherdHerding {
 
@@ -203,8 +201,8 @@ final class ShepherdHerding {
 
     /**
      * A coleta deste pastor: o animal solto (ou amarrado em poste) mais perto, para o cercado da espécie
-     * dele (Regra 72, {@link ShepherdPens#forSpecies}); sem cercado com lugar, o solto vai para a cerca
-     * mais perto ou para um poste novo ao lado da casa, e só quando a vila não tem cercado com lugar (Regra 196). Sem
+     * dele (Regra 72, {@link ShepherdPens#forSpecies}). Sem curral na vila, o solto vai para o poste externo
+     * mais perto ou para um poste novo ao lado da casa (Regras 196 e 255). Sem
      * nada a recolher, separa um curral misto. Só recolhe dentro da caixa da vila; a vila sem caixa usa 48 blocos em
      * volta do centro (Regra 283).
      */
@@ -232,7 +230,7 @@ final class ShepherdHerding {
             }
 
             // Com curral na vila, nunca amarra: o animal espera a próxima tentativa, e o log diz por que o curral não
-            // serviu (Regra 255). Sem curral nenhum, só o solto vai para a cerca ou para o poste novo (Regra 196).
+            // serviu (Regra 255). Sem curral nenhum, só o solto vai para o poste existente ou para o poste novo (Regra 196).
             if (hasPens) {
                 continue;
             }
@@ -243,7 +241,7 @@ final class ShepherdHerding {
 
             if (!fenceRead) {
                 fenceRead = true;
-                fence = nearestFence(world, home).filter(at -> tiedAt(world, at) < MAX_TIED);
+                fence = NearbyFences.nearestTetherPost(world, home);
                 newPost = fence.isPresent() ? Optional.empty() : ShepherdPens.postBesideHome(world, colony.id(), home);
             }
 
@@ -290,6 +288,12 @@ final class ShepherdHerding {
      */
     static boolean step(ServerWorld world, UUID shepherdId, Herd herd) {
         Entity animalEntity = world.getEntity(herd.animal);
+
+        if (herd.phase != Phase.JUMP_OUT && animalEntity instanceof AnimalEntity animal
+                && heldByAnother(animal, shepherdId)) {
+            abort(world, shepherdId, herd, "leash_held_by_another");
+            return false;
+        }
 
         if (herd.pen != null && herd.pen.reach().isEmpty()) {
             var enclosure = FencedIn.penAt(world, herd.pen.inside());
@@ -436,7 +440,8 @@ final class ShepherdHerding {
                     .map(worker -> ShepherdPens.placePost(world, worker.colonyId(), herd.fence))
                     .orElse(false);
 
-            if (!posted) {
+            if (!posted || !NearbyFences.isTetherPost(world, herd.fence)
+                    || NearbyFences.tiedAt(world, herd.fence) >= MAX_TIED) {
                 abort(world, shepherdId, herd, "no_post");
                 return false;
             }
@@ -473,27 +478,21 @@ final class ShepherdHerding {
         VillageColonyMod.LOGGER.info("Shepherd {} dropped the herd in phase {} after {} ticks, heading for {}",
                 shepherdId.toString().substring(0, 8), herd.phase, world.getTime() - herd.since,
                 herd.pen != null ? herd.pen.gate().toShortString() : "a post");
-        PenTether.release(world.getEntity(herd.animal));
-        if (world.getEntity(herd.animal) instanceof AnimalEntity animal
-                && animal.getLeashHolder() != null && animal.getLeashHolder().getUuid().equals(shepherdId)
-                && !HerdDeadline.tieNearby(world, animal)) {
-            animal.detachLeash(true, false);
+        if (world.getEntity(herd.animal) instanceof AnimalEntity animal && !heldByAnother(animal, shepherdId)) {
+            PenTether.release(animal);
+            if (animal.getLeashHolder() != null && animal.getLeashHolder().getUuid().equals(shepherdId)
+                    && !HerdDeadline.tieNearby(world, animal)) {
+                animal.detachLeash(true, false);
+            }
         }
 
         WorkTargets.clear(shepherdId);
         NEXT_TRY.put(shepherdId, world.getTime() + COOLDOWN);
     }
 
-    static Optional<BlockPos> nearestFence(ServerWorld world, BlockPos from) {
-        return NearbyFences.nearestFence(world, from);
-    }
-
-    /** Quantos animais estão amarrados nesta cerca. */
-    static int tiedAt(ServerWorld world, BlockPos fence) {
-        List<AnimalEntity> tied = world.getEntitiesByClass(AnimalEntity.class, new Box(fence).expand(10),
-                animal -> animal.getLeashHolder() instanceof LeashKnotEntity knot
-                        && knot.getAttachedBlockPos().equals(fence));
-
-        return tied.size();
+    /** Uma coleta antiga não toma a corda de outro pastor ou jogador (Regra 299). */
+    private static boolean heldByAnother(AnimalEntity animal, UUID shepherdId) {
+        Entity holder = animal.getLeashHolder();
+        return holder != null && !(holder instanceof LeashKnotEntity) && !holder.getUuid().equals(shepherdId);
     }
 }

@@ -128,7 +128,7 @@ public final class WorkTime {
             State state = stateOf(id, villager);
             VillagerDay.sample(villager, true);
             VillagerTimeline.sample(id, state.name(), now, villager.getBlockPos(),
-                    state == State.WAIT || state == State.BLOCKED ? WaitReasons.reasonOf(id) : "",
+                    WaitReasons.timelineReason(worker, state),
                     villager.getNavigation().isFollowingPath() ? villager.getNavigation().getTargetPos() : null);
             BADGES.put(id, badgeFor(id, state, now));
             IdleWatch.sample(world, id, state);
@@ -163,7 +163,8 @@ public final class WorkTime {
         walker.still = moved ? 0 : walker.still + 1;
         walker.last = here;
 
-        return classify(
+        boolean hasTarget = WorkTargets.of(id).isPresent();
+        State state = classify(
                 StrandedWorkers.isStranded(id) || PenEscape.isEscaping(id),
                 GROUND_WORK.getOrDefault(id, Long.MIN_VALUE) > villager.getWorld().getTime(),
                 !VillageColonyMod.TASKS.assignedTo(id).isEmpty() || GroundPickup.isHelping(id)
@@ -171,8 +172,14 @@ public final class WorkTime {
                         || ShepherdHerding.isHerding(id) || ShepherdRound.isWalking(id) || FarmRound.isOnRound(id) || BuildingUpkeep.isVisiting(id),
                 swungSinceLastSample(villager),
                 moved,
-                WorkTargets.of(id).isPresent(),
+                hasTarget,
                 walker.still);
+
+        if (moved && hasTarget && state == State.WALK) {
+            ActionJournal.travel(id, here);
+        }
+
+        return state;
     }
 
     /**

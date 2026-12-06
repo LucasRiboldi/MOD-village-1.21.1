@@ -22,9 +22,12 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -62,6 +65,9 @@ public final class ActionJournal {
     /** A tarefa que cada aldeão segura agora: o número dela vai em cada ação dele (Regra 344, telemetria T1). */
     private static final Map<UUID, UUID> HOLDING = new HashMap<>();
 
+    /** Tarefas cujo primeiro deslocamento da tentativa já saiu no diário (Regra 344, telemetria T7). */
+    private static final Set<UUID> TRAVEL_RECORDED = new HashSet<>();
+
     private static @Nullable Path file;
 
     private static long now;
@@ -83,10 +89,11 @@ public final class ActionJournal {
                 flush();
             }
         });
-        TaskTransitions.observe(ActionJournal::onTask);
+        TaskTransitions.observe(ActionJournal::onTask, ActionJournal::queued);
     }
 
     private static void open(MinecraftServer server) {
+        now = server.getOverworld().getTime();
         Path logs = server.getRunDirectory().resolve("logs");
 
         try {
@@ -96,6 +103,11 @@ public final class ActionJournal {
             VillageColonyMod.LOGGER.warn("The action journal is off — cannot create {}", logs, failure);
             file = null;
         }
+    }
+
+    private static void queued(Task task) {
+        append(null, "TASK_QUEUED", task.type().name(), task.targetResource().name(), task.amount(), null,
+                -1, "", task.id(), task.colonyId());
     }
 
     /** Cada passo de tarefa: pegou, começou, terminou, soltou, cancelou. */
@@ -116,20 +128,23 @@ public final class ActionJournal {
                 ? null
                 : TAKEN_AT.remove(task.id());
 
-        // A soltura diz por quê quando quem soltou disse; senão, o estado de onde
-        // saiu, como antes — AUD-25.
-        String detail = to == TaskState.AVAILABLE && !task.releaseReason().isBlank()
-                ? task.releaseReason()
-                : from.name();
+        // A soltura e o cancelamento registram o motivo informado ou o estado anterior — AUD-25.
+        String reason = switch (to) {
+            case AVAILABLE -> task.releaseReason();
+            case CANCELLED -> task.cancelReason();
+            default -> "";
+        };
+        String detail = reason.isBlank() ? from.name() : reason;
 
         if (to == TaskState.RESERVED || to == TaskState.EXECUTING) {
             HOLDING.put(worker, task.id());
         } else {
             HOLDING.remove(worker, task.id());
+            TRAVEL_RECORDED.remove(task.id());
         }
 
         append(worker, action, task.type().name(), task.targetResource().name(), task.amount(), null,
-                since == null ? -1 : now - since, detail, task.id());
+                since == null ? -1 : now - since, detail, task.id(), task.colonyId());
     }
 
     /**
@@ -142,9 +157,15 @@ public final class ActionJournal {
      */
     public static void action(UUID worker, String action, String what, int amount, @Nullable BlockPos at,
             String detail) {
-        append(worker, action, "", what, amount, at, -1, detail, HOLDING.get(worker));
+        append(worker, action, "", what, amount, at, -1, detail, HOLDING.get(worker), null);
         BedChoice.worked(worker, action, at);
         BlockLedger.action(worker, action, what, amount);
+    }
+
+    /** Registra a entrega física com o identificador do pedido, mesmo quando a entrega é parcial. */
+    static void taskDeposit(UUID worker, Task task, String action, String item, int count, String detail) {
+        append(worker, action, task.type().name(), item, count, null, -1, detail, task.id(), task.colonyId());
+        BlockLedger.action(worker, action, item, count);
     }
 
     /**
@@ -153,7 +174,15 @@ public final class ActionJournal {
      */
     static void state(UUID worker, String from, String to, long ticks, BlockPos at, String reason) {
         append(worker, "STATE", "", to, 0, at, ticks, "from " + from + (reason.isEmpty() ? "" : " " + reason),
-                HOLDING.get(worker));
+                HOLDING.get(worker), null);
+    }
+
+    /** Primeiro movimento observado com destino de trabalho nesta tentativa (Regra 344, telemetria T7). */
+    static void travel(UUID worker, BlockPos at) {
+        UUID taskId = HOLDING.get(worker);
+        if (file != null && taskId != null && TRAVEL_RECORDED.add(taskId)) {
+            append(worker, "TASK_TRAVEL_STARTED", "", "", 0, at, -1, "", taskId, null);
+        }
     }
 
     /** O nome curto de um item, para a coluna {@code what}. */
@@ -165,25 +194,24 @@ public final class ActionJournal {
     private static final java.util.Set<String> FAILURES = java.util.Set.of(
             "TASK_RELEASED", "GAVE_UP", "SET_ASIDE", "TARGET_REJECTED", "STRANDED", "SKIPPED", "REFUSED");
 
-    private static void append(UUID worker, String action, String task, String what, int amount,
-            @Nullable BlockPos at, long ticks, String detail, @Nullable UUID taskId) {
+    private static void append(@Nullable UUID worker, String action, String task, String what, int amount,
+            @Nullable BlockPos at, long ticks, String detail, @Nullable UUID taskId, @Nullable UUID taskColony) {
 
         if (file == null) {
             return;
         }
 
-        String profession = VillageColonyMod.WORKERS.find(worker)
+        Optional<Worker> found = worker == null ? Optional.empty() : VillageColonyMod.WORKERS.find(worker);
+        String profession = found
                 .flatMap(Worker::profession)
                 .map(Enum::name)
                 .orElse("NONE");
-        String colony = VillageColonyMod.WORKERS.find(worker)
-                .map(found -> found.colonyId().toString().substring(0, 8))
-                .orElse("");
+        UUID colony = taskColony != null ? taskColony : found.map(Worker::colonyId).orElse(null);
 
         StringBuilder line = new StringBuilder(160)
                 .append("{\"t\":").append(now)
-                .append(",\"colony\":\"").append(colony)
-                .append("\",\"worker\":\"").append(worker.toString(), 0, 8)
+                .append(",\"colony\":\"").append(shortId(colony))
+                .append("\",\"worker\":\"").append(shortId(worker))
                 .append("\",\"prof\":\"").append(profession)
                 .append("\",\"action\":\"").append(action).append('"');
 
@@ -220,6 +248,10 @@ public final class ActionJournal {
         if (PENDING.size() >= MAX_PENDING) {
             flush();
         }
+    }
+
+    private static String shortId(@Nullable UUID id) {
+        return id == null ? "" : id.toString().substring(0, 8);
     }
 
     private static void field(StringBuilder line, String name, String value) {
@@ -282,5 +314,6 @@ public final class ActionJournal {
         PENDING.clear();
         TAKEN_AT.clear();
         HOLDING.clear();
+        TRAVEL_RECORDED.clear();
     }
 }

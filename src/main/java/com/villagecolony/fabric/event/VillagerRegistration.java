@@ -300,7 +300,7 @@ final class VillagerRegistration {
         }
 
         for (UUID villagerId : demoted) {
-            VillageColonyMod.TASKS.releaseAllOf(villagerId);
+            VillageColonyMod.TASKS.releaseAllOf(villagerId, "worker lost profession");
             WorkTargets.clear(villagerId);
             MinerWork.forget(villagerId);
             SmelterWork.forget(villagerId);

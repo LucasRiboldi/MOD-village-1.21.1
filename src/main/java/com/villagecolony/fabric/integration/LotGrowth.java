@@ -47,6 +47,10 @@ final class LotGrowth {
                 || state.isOf(Blocks.MANGROVE_ROOTS);
     }
 
+    static boolean isTreeBlock(BlockState state) {
+        return state.isIn(BlockTags.LOGS) || state.isIn(BlockTags.LEAVES);
+    }
+
     /**
      * A limpeza de árvores naturais no lote vale em todos os biomas (Regra 22).
      */

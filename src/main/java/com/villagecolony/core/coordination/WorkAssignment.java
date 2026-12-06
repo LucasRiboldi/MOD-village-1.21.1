@@ -318,8 +318,10 @@ public final class WorkAssignment {
             BiPredicate<Worker, Task> canReserveTask,
             Capability capability) {
 
-        // O pedido em espera fica na fila e não trava o próximo (Regra 191).
-        Optional<Task> task = tasks.nextFor(colonyId, capability, candidate -> !TaskLoopGuard.isHeld(candidate));
+        // Um pedido de fundição sem saldo livre fica na fila sem bloquear os demais (Regra 191).
+        boolean checkSmeltInput = capability == Capability.SMELT_ITEMS;
+        Optional<Task> task = tasks.nextFor(colonyId, capability, candidate -> !TaskLoopGuard.isHeld(candidate)
+                && (!checkSmeltInput || canReserveTask.test(worker, candidate)));
 
         if (task.isEmpty()) {
             return false;
@@ -329,7 +331,7 @@ public final class WorkAssignment {
             return false;
         }
 
-        if (!canReserveTask.test(worker, task.get())) {
+        if (!checkSmeltInput && !canReserveTask.test(worker, task.get())) {
             return false;
         }
 

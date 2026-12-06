@@ -32,7 +32,7 @@ import java.util.Optional;
  */
 public final class BuilderHome {
 
-    /** A distância, na horizontal, da cama à obra acima da qual o construtor se muda. */
+    /** A distância da cama à obra, incluindo a altura, acima da qual o construtor se muda. */
     static final int FAR = 30;
 
     /** Uma passada a cada trinta segundos. */
@@ -76,7 +76,8 @@ public final class BuilderHome {
             }
 
             if (freeBedNear(world, site).map(head -> move(world, builder, head)).orElse(false)
-                    || (home.isPresent() && swapWithIdle(world, colony, builder, home.get(), site))) {
+                    || home.filter(head -> Math.abs(head.getY() - site.getY()) <= FAR)
+                            .map(head -> swapWithIdle(world, colony, builder, head, site)).orElse(false)) {
                 moved++;
                 VillageColonyMod.LOGGER.info("VC_BUILDER_HOME worker={} bed={} site={} rule=376",
                         builder.getUuid().toString().substring(0, 8),
@@ -152,8 +153,9 @@ public final class BuilderHome {
 
     private static long squared(BlockPos a, BlockPos b) {
         long dx = (long) a.getX() - b.getX();
+        long dy = (long) a.getY() - b.getY();
         long dz = (long) a.getZ() - b.getZ();
 
-        return dx * dx + dz * dz;
+        return dx * dx + dy * dy + dz * dz;
     }
 }

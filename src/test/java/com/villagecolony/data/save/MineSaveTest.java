@@ -4,6 +4,8 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.ColonyLifecycle;
 import com.villagecolony.core.colony.model.ColonyState;
 import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.construction.model.MineArm;
+import com.villagecolony.core.construction.model.MineRound;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Side;
@@ -130,6 +132,40 @@ class MineSaveTest {
 
         assertEquals(mine.shaft(), back.shaft());
         assertEquals(33, back.shaft().ascent());
+        assertEquals(mine.graph().rampSource().orElseThrow(), back.graph().rampSource().orElseThrow());
+    }
+
+    @Test
+    void anUnfinishedRoundKeepsItsSurveyedDirectionsAfterReload() {
+        UUID colonyId = UUID.randomUUID();
+        Mine mine = Mine.open(colonyId, MineShaft.from(MOUTH, Side.EAST));
+        MineRound round = new MineRound(new ColonyPos(38, 45, -8), List.of(
+                new MineRound.Gallery(Side.EAST, 18, MineRound.Shape.DOWN_RIGHT),
+                new MineRound.Gallery(Side.WEST, 12, MineRound.Shape.TURN_LEFT),
+                new MineRound.Gallery(Side.SOUTH, 6)), false);
+        mine.graph().recordRound(round);
+
+        Mine back = roundTrip(savedWith(colonyAt(colonyId), mine)).mines().getFirst();
+
+        assertEquals(round, back.graph().roundAt(44).orElseThrow());
+    }
+
+    @Test
+    void allThreeStairsKeepTheirShapeAndFloorsAfterReload() {
+        UUID colonyId = UUID.randomUUID();
+        Mine mine = Mine.open(colonyId, new MineShaft(MOUTH, Side.EAST, Side.WEST));
+        for (int level = 0; level < 3; level++) {
+            mine.arms().forEach(MineArm::finish);
+            assertEquals(Mine.LevelAdvance.DEEPENED, mine.advanceIfEveryArmIsDone());
+        }
+
+        Mine back = roundTrip(savedWith(colonyAt(colonyId), mine)).mines().getFirst();
+
+        assertEquals(3, back.graph().previousStages().size());
+        assertEquals(List.copyOf(mine.graph().previousStages()), List.copyOf(back.graph().previousStages()));
+        assertEquals(mine.graph().stairFloors(), back.graph().stairFloors());
+        assertFalse(back.graph().previousStages().iterator().next().landings());
+        assertTrue(back.graph().stairTo(back.entry()).orElseThrow().landings());
     }
 
     /**
