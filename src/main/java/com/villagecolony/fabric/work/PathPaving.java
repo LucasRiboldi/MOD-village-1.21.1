@@ -170,7 +170,7 @@ public final class PathPaving {
 
             if (turn.walked > GIVE_UP_AFTER) {
                 // Coluna inalcançável sai do trecho até uma mudança relevante no terreno (Regras 177 e 295).
-                skipStep(colonyId, turn, plan, step);
+                skipStep(colonyId, turn, plan, step, "path unreachable");
 
                 endTurn(colonyId);
                 return;
@@ -182,7 +182,7 @@ public final class PathPaving {
 
         // Nada se calça sobre a água (Regra 264): a coluna é recusada e sai do grafo na releitura.
         if (isOverWater(world, floor)) {
-            skipStep(colonyId, turn, plan, step);
+            skipStep(colonyId, turn, plan, step, "water under path");
             return;
         }
 
@@ -195,7 +195,7 @@ public final class PathPaving {
                 com.villagecolony.fabric.integration.TreeClearing.HEADROOM, chests);
 
         if (!layAndRecord(world, colonyId, paver.getUuid(), step)) {
-            skipStep(colonyId, turn, plan, step);
+            skipStep(colonyId, turn, plan, step, "terrain changed or protected");
             return;
         }
 
@@ -219,7 +219,9 @@ public final class PathPaving {
                 || (world.getBlockState(floor).isAir() && !world.getFluidState(floor.down()).isEmpty());
     }
 
-    private static void skipStep(UUID colonyId, Turn turn, PathLinks.Plan plan, PathStep step) {
+    private static void skipStep(UUID colonyId, Turn turn, PathLinks.Plan plan, PathStep step, String reason) {
+        ActionJournal.action(turn.worker, "SET_ASIDE", "path_column", 1,
+                new BlockPos(step.x(), step.floorY(), step.z()), reason);
         RoadRegionEvents.refused(colonyId, step);
         plan.next++;
         turn.walked = 0;

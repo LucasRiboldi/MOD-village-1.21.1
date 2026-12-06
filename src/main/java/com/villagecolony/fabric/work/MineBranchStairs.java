@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.core.construction.model.MineGraph;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Side;
@@ -7,7 +8,9 @@ import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /** Como um nível se liga ao de cima quando sai de um ramal qualquer, não só do ramal zero — Regra 182. */
 final class MineBranchStairs {
@@ -62,6 +65,31 @@ final class MineBranchStairs {
         }
 
         return best;
+    }
+
+    /** Confirma a presença das escadas no mundo antes de registrá-las em saves antigos (ADR-042 D9). */
+    static void recoverStages(ServerWorld world, MineGraph graph, List<ColonyPos> chain, boolean[] cut) {
+        for (int index = 1; index < chain.size(); index++) {
+            between(chain.get(index - 1), chain.get(index))
+                    .filter(stage -> hasWalkableStairs(world, stage, cut))
+                    .ifPresent(graph::recordStage);
+        }
+    }
+
+    private static boolean hasWalkableStairs(ServerWorld world, MineShaft stage, boolean[] cut) {
+        int ready = 0;
+        Set<ColonyPos> floors = MineGraph.stageFloors(stage);
+        for (ColonyPos floor : floors) {
+            BlockPos at = MinecraftTypeAdapter.toBlockPos(floor);
+            if (!world.isChunkLoaded(at)) {
+                cut[0] = true;
+                return false;
+            }
+            if (MineRounds.solid(world, at) && MineRounds.open(world, at.up()) && MineRounds.open(world, at.up(2))) {
+                ready++;
+            }
+        }
+        return ready >= floors.size() * 0.85;
     }
 
     private static double armStairShare(ServerWorld world, MineShaft level, boolean[] cut) {

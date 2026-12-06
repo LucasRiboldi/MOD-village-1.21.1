@@ -207,7 +207,7 @@ public final class FarmerWork {
             Job current = JOBS.get(worker.get());
 
             if (current == null || FarmRound.isRound(current.task)) {
-                FarmRound.end(worker.get());
+                FarmRound.end(worker.get(), "replaced by a queued farm request");
                 JOBS.put(worker.get(), new Job(task, MinecraftTypeAdapter.toBlockPos(colony.center())));
             }
 

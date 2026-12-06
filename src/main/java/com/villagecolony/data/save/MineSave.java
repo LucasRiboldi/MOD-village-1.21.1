@@ -156,6 +156,7 @@ final class MineSave {
             entry.putBoolean(ARCH, mine.archRaised());
             entry.putInt(ASCENT, mine.shaft().ascent());
             entry.putBoolean(LANDINGS, mine.shaft().landings());
+            MineGraphSave.write(entry, mine);
 
             list.add(entry);
         }
@@ -258,13 +259,14 @@ final class MineSave {
             // As chaves "network" e "networkHub" de saves anteriores à Regra 119 ficam no disco e não são
             // lidas: a rede de corredores (ADR-042) saiu do mod.
 
+            MineGraphSave.read(entry, mine);
             found.add(mine);
         }
 
         return found;
     }
 
-    private static Optional<Side> sideNamed(String name) {
+    static Optional<Side> sideNamed(String name) {
         for (Side side : Side.values()) {
             if (side.name().equals(name)) {
                 return Optional.of(side);

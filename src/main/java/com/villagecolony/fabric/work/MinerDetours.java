@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.construction.model.MineArm;
 import com.villagecolony.core.movement.DetourMoves;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.fabric.brain.WorkHours;
@@ -30,6 +31,9 @@ import java.util.UUID;
  * e para isso já existe a marca do E44.
  */
 public final class MinerDetours {
+
+    /** Desistências seguidas num ramal, sem pedra cavada entre elas, antes de ele acabar. */
+    static final int UNREACHABLE_BEFORE_DONE = 3;
 
     static final int PER_TARGET = 2;
 
@@ -173,11 +177,21 @@ public final class MinerDetours {
             return false;
         }
 
+        UUID mine = MinerWork.mineIdOf(job);
+        String why = "its detour failed — " + walker.why();
+
         if (access) {
-            MineAccess.failed(MinerWork.mineIdOf(job), "the tunnel stopped — " + walker.why());
+            MineAccess.failed(mine, "the tunnel stopped — " + walker.why());
+            giveUpOnAccess(world, villager, job, aimFor(villager.getUuid(), job.target), why);
+            return true;
         }
 
-        MinerHands.giveUp(world, villager.getUuid(), job, "its detour failed — " + walker.why());
+        Optional<BlockPos> down = MineEntrance.legDown(world, mine, villager.getBlockPos(), job.target);
+        if (down.isPresent()) {
+            giveUpOnAccess(world, villager, job, down.get(), why);
+        } else {
+            giveUp(world, villager.getUuid(), job, why);
+        }
 
         return true;
     }
@@ -253,8 +267,138 @@ public final class MinerDetours {
             return false;
         }
 
-        MinerHands.giveUp(world, villager.getUuid(), job, "its dug way down stopped — " + descent.why());
+        giveUpOnAccess(world, villager, job, descent.feet(), "its dug way down stopped — " + descent.why());
 
         return true;
+    }
+
+    /**
+     * Um guarda de travamento disparou: primeiro o desvio, depois a desistência
+     * — ADR-025, fase 2. Ver MinerDetours.
+     */
+    static void stuck(ServerWorld world, VillagerEntity villager, Job job,
+            Optional<BlockPos> down, String why) {
+        if (tryDetour(world, villager, job, why)) {
+            return;
+        }
+
+        Optional<BlockPos> way = WorkTargets.of(villager.getUuid())
+                .filter(target -> target.getY() - villager.getBlockY() >= MinerSteps.CLIMB_OUT_BELOW);
+        boolean belowItsWay = way.isPresent();
+        Optional<MineArm> arm = MineDigging.armOf(job.task.colonyId(), villager.getUuid());
+
+        if (down.isPresent()) {
+            giveUpOnAccess(world, villager, job, down.get(), why);
+        } else {
+            giveUp(world, villager.getUuid(), job, why);
+        }
+
+        // O ramal cuja pedra ninguém alcança acaba: sem isso o nível não descia nunca e a
+        // mina morria com um ramal só aberto (playtest 0.3.32, 11 desistências, 0 cavado).
+        if (down.isEmpty() && arm.isPresent() && !arm.get().isDone()
+                && arm.get().blockedAgain(UNREACHABLE_BEFORE_DONE)) {
+            VillageColonyMod.LOGGER.info("Mine {} closes a branch after {} stones nobody could reach — {}",
+                    job.task.colonyId().toString().substring(0, 8), UNREACHABLE_BEFORE_DONE, why);
+        }
+
+        // Dois ou mais abaixo de para onde ia, sem desvio: aldeão sobe um, e devolver a
+        // tarefa o deixava girando no mesmo buraco a cada pega (playtest 0.3.31, "5 blocks
+        // below it and unable to climb"). A fuga do encalhado o tira de lá.
+        if (belowItsWay) {
+            StrandedWorkers.strandBelow(villager.getUuid(), villager.getBlockPos(), way.get(),
+                    "below its way and unable to climb", world.getTime());
+        }
+    }
+
+    /**
+     * Devolve a tarefa quando o mineiro não chega à pedra.
+     *
+     * <p>O cursor da busca é esquecido junto: sem isso a passagem
+     * seguinte reencontraria exatamente a mesma pedra inalcançável, que é
+     * a roda que a Regra 9 fechou do lado do lenhador.
+     */
+    static void giveUp(ServerWorld world, UUID workerId, Job job, String why) {
+        giveUp(world, workerId, job, why, true);
+    }
+
+    /** Uma falha no acesso da mina pertence ao percurso deste aldeão (Regra 29). */
+    static void giveUpOnAccess(ServerWorld world, VillagerEntity villager, Job job, BlockPos leg, String why) {
+        UUID worker = villager.getUuid();
+        UUID mine = MineWorkSites.idOf(job.task.colonyId(), worker);
+        BlockPos origin = villager.getBlockPos();
+        MineApproachPath.blocked(world.getTime(), worker, mine, origin);
+        ActionJournal.action(worker, "SET_ASIDE", "mine_access", 0, leg, why);
+        giveUp(world, worker, job, "mine access at " + leg.toShortString() + ": " + why,
+                !MineEntrance.outsideTheShaft(world, mine, origin));
+    }
+
+    private static void giveUp(ServerWorld world, UUID workerId, Job job, String why, boolean reachedMine) {
+        VillageColonyMod.LOGGER.info(
+                "Miner {} gave up the stone at {} — {}. Task back to the queue. {}",
+                workerId,
+                job.target.toShortString(),
+                why,
+                world.getEntity(workerId) instanceof VillagerEntity villager
+                        ? MinerReport.whyNotReached(world, villager, job.target)
+                        : "the miner left the world");
+        ActionJournal.action(workerId, "GAVE_UP", "stone", 0, job.target, why);
+        // Ferro que a mina não tem descansa na colônia (IronRest, autor 2026-10-21).
+        if (reachedMine) {
+            com.villagecolony.fabric.integration.IronRest.minerGaveUp(
+                    job.task.colonyId(), job.wanted, job.toward, job.collected, world.getTime());
+        }
+
+        job.task.release(why);
+
+        // Preso muito acima do nível da mina, duas vezes: a escada recomeça do topo (MineRestart, Regra 119).
+        MineRestart.afterGiveUp(world, job.task.colonyId(), workerId);
+
+        // <b>E a pedra ganha prazo</b> — E44, 2026-09-10. Segurar a
+        // posição (logo abaixo) continua certo; segurar SEM PRAZO é o
+        // laço que a sessão das 08:33 mediu: o mineiro gasta 2.400
+        // tiques andando até ela, desiste, o outro assume o ramal e
+        // recebe A MESMA pedra. Marcar vem antes de segurar de
+        // propósito — quem lê a marca é a passagem seguinte, e ela
+        // precisa achá-la já posta. Ver MineMarks.
+        if (reachedMine) {
+            MineMarks.refuse(world, job.target);
+        }
+
+        // E o ponto onde ele parou, se é uma descida — F-1, 2026-10-02. Ver
+        // MineDescent: a pedra muda, o ponto onde a descida trava não. A mina não
+        // fecha por isso (regra do autor, 2026-10-11): o ponto fica de castigo e o
+        // mineiro cava outro caminho. Fechar a mina por uma descida travada fechou,
+        // no playtest da 0.3.25, a mina boa por um buraco a 90 blocos dela.
+        if (reachedMine && world.getEntity(workerId) instanceof VillagerEntity stuck
+                && !StrandedEscape.isOut(world, stuck.getBlockPos())) {
+            MineDescent.stoppedAt(world.getTime(), stuck.getBlockPos(), job.target);
+        }
+
+        // A posição volta para o cursor da galeria — 2026-08-27. Sem
+        // isto o mod marchava pela ordem de cavar com o mundo intacto.
+        MineTrouble.couldNotReach(job.task.colonyId(), job.target);
+
+        MinerHands.release(workerId, job);
+
+        // E a vez na mina, se havia uma — 2026-08-29. Um mineiro preso
+        // num poço devolvia a tarefa e a pegava de volta para sempre,
+        // enquanto o outro esperava do lado de fora. Ver MineClaims.
+        MineClaims.stepAside(MineWorkSites.idOf(job.task.colonyId(), workerId), workerId);
+
+        // E a pedra descansa para ele — ADR-010. A vez na mina resolve
+        // dois mineiros disputando uma escada; não resolve a colônia
+        // inteira sem pedra alcançável, que é quando ele precisa ir
+        // ajudar noutra coisa em vez de repetir a mesma parede.
+        //
+        // <b>E passa pela porta única desde 2026-09-10</b>: a contagem de
+        // desistências que tira o trabalhador do ofício mora no rest, e
+        // chamá-lo por fora do WorkerStrikes deixaria o mineiro sem a
+        // linha do relatório que as outras seis têm.
+        WorkerStrikes.gaveUp(workerId, job.task);
+
+        // O cursor da varredura de areia sai junto: sem isso a passagem
+        // seguinte reencontraria exatamente a mesma areia inalcançável,
+        // que é a roda que a Regra 9 fechou do lado do lenhador.
+        SandGathering.forget(workerId);
     }
 }

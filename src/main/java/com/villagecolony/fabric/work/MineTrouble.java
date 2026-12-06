@@ -314,41 +314,13 @@ public final class MineTrouble {
                         + " and tries it again", colonyId.toString().substring(0, 8));
     }
 
-    /**
-     * No fundo do mundo a mina não para: anda para longe do centro da vila e
-     * sobe em rampa até a altura do centro — ADR-036 item 17.
-     *
-     * @return se virou rampa; a rampa já feita, ou sem altura para subir, não
-     */
-    public static boolean climbOutAtBottom(UUID colonyId, Mine mine, BlockPos center) {
-        if (mine.camp().isPresent() || mine.shaft().isRamp()) {
-            return false;
-        }
 
-        ColonyPos floor = mine.shaft().hallFloor();
-        int steps = Math.min(MAX_RAMP_STEPS, center.getY() - floor.y());
-
-        if (steps <= 0) {
-            return false;
-        }
-
-        Side away = Side.awayFrom(MinecraftTypeAdapter.toColonyPos(center), floor, mine.shaft().descent());
-
-        mine.climbOut(floor, away, steps);
-
-        VillageColonyMod.LOGGER.info("Mine {} reached the world bottom and climbs out {} — a ramp of {} steps from {}",
-                colonyId, away, steps, MinecraftTypeAdapter.toBlockPos(floor).toShortString());
-
-        return true;
-    }
-
-    /** O teto da rampa: a altura do mundo inteiro, de rocha-mãe ao céu. */
-    static final int MAX_RAMP_STEPS = 384;
 
     /**
      * O fundo não reaproveita a mesma abertura: em vila fundada na água,
      * tenta antes a descida selada; nos demais casos o ciclo começa no lado
-     * oposto da vila — ou, depois da rampa, no lado para onde ela subiu.
+     * oposto da vila. Rampas antigas ainda podem deixar uma abertura no rumo
+     * em que subiram. As rampas com origem registrada param na saída (ADR-042 D7).
      */
     public static boolean abandonAtBottom(
             ServerWorld world, UUID colonyId, Mine mine, BlockPos center) {

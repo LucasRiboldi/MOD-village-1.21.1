@@ -425,6 +425,10 @@ final class ColonyCycleRunner {
      * {@link com.villagecolony.fabric.work.HelperReach#mayStart}.
      */
     static boolean canReserveTask(ServerWorld world, UUID colonyId, @Nullable Worker worker, Task task) {
+        if (worker != null && !MinerWork.accessAllows(world, worker.villagerId(), task)) {
+            return false;
+        }
+
         return switch (ReservationGate.of(task.type())) {
             case NONE -> !com.villagecolony.fabric.integration.IronRest.blocks(colonyId, task, world.getTime());
             case EMPTY_SWEEP -> !EmptySweeps.isWaiting(colonyId, task.targetResource(), world.getTime())

@@ -3295,7 +3295,7 @@ public class MinerGameTest implements FabricGameTest {
      * <b>E a pedra de superfície também tem prazo</b> — E44, o segundo
      * achado do {@code gauntlet-verifier} em 2026-09-10.
      *
-     * <p>O {@code MinerHands.giveUp} marca <b>toda</b> pedra largada, e a
+     * <p>O {@code MinerDetours.giveUp} marca a pedra largada quando o mineiro já chegou à mina, e a
      * primeira versão do conserto só tinha ensinado o lado da escada a
      * perguntar pela marca. Numa colônia sem boca de mina viável — o caso
      * que o teste acima monta — o E44 continuava inteiro: mesma pedra

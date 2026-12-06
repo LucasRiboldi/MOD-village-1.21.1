@@ -25,14 +25,13 @@ import java.util.UUID;
  *
  * <p><b>O que NÃO faz</b>: não decide a falha nem libera a tarefa. Quem mede "não chegou mais perto
  * da pedra nem desceu" e cede a tarefa é o guarda de descida que já existe
- * ({@link MineLease#outOfTimeOnDescent} → {@code MinerSteps.stuck} → {@code MinerHands.giveUp}).
+ * ({@link MineLease#outOfTimeOnDescent} → {@code MinerDetours.stuck} → {@code MinerDetours.giveUp}).
  * Assim não há dois sistemas de travamento (ressalva do autor): este só escolhe o alvo de
  * <b>caminhada</b>; o destino da tarefa ({@code job.target}) não muda.
  *
  * <p>Confirmado no código (Yarn 1.21.1): {@code findPathTo(BlockPos, int)} devolve {@code Path} ou
- * {@code null}; {@code reachesTarget()} é true só quando o caminho chega ao alvo; um caminho
- * parcial tem {@code path != null}, nós presentes e {@code reachesTarget()==false}. Reusa o padrão
- * de cache do {@link MinerDirectPath} (um A* por janela, não por tique).
+ * {@code null}. A chegada usa a posição final real em três eixos, como em
+ * {@link MinerDirectPath}, pois a navegação pode mudar a altura do alvo (Regra 29).
  */
 final class MineApproachPath {
 
@@ -50,13 +49,15 @@ final class MineApproachPath {
     static final double PROGRESS_MIN = 2.0;
 
     private static final class Approach {
-        BlockPos mouth;
+        final BlockPos mouth;
+        BlockPos origin;
         BlockPos waypoint;
         double closest;
         long at;
 
-        Approach(BlockPos mouth, BlockPos waypoint, double closest, long at) {
+        Approach(BlockPos mouth, BlockPos origin, BlockPos waypoint, double closest, long at) {
             this.mouth = mouth;
+            this.origin = origin;
             this.waypoint = waypoint;
             this.closest = closest;
             this.at = at;
@@ -64,6 +65,12 @@ final class MineApproachPath {
     }
 
     private static final Map<UUID, Approach> APPROACHES = new HashMap<>();
+
+    private static final long RETRY_AFTER = 600;
+    private record BlockedLeg(UUID mine, BlockPos origin, long at) {
+    }
+
+    private static final Map<UUID, BlockedLeg> BLOCKED = new HashMap<>();
 
     private MineApproachPath() {
     }
@@ -87,23 +94,26 @@ final class MineApproachPath {
             APPROACHES.remove(id);
         }
 
-        boolean atWaypoint = known != null && known.waypoint != null
-                && villager.getBlockPos().isWithinDistance(known.waypoint.toCenterPos(), NEAR + 1.0);
+        BlockPos origin = villager.getBlockPos();
+        boolean moved = known != null && !origin.equals(known.origin);
+        boolean atWaypoint = moved && known.waypoint != null && !known.waypoint.equals(mouth)
+                && origin.isWithinDistance(known.waypoint.toCenterPos(), NEAR + 1.0);
 
         // Recalcula ao chegar no waypoint, ao vencer a janela, ou sem estado ainda.
-        boolean recompute = known == null || atWaypoint || now - known.at >= RECHECK_TICKS;
+        boolean recompute = known == null || atWaypoint || (moved && known.waypoint == null)
+                || now - known.at >= RECHECK_TICKS;
 
-        if (!recompute && known.waypoint != null) {
-            return known.waypoint;
+        if (!recompute) {
+            return known.waypoint == null ? mouth : known.waypoint;
         }
 
         Path path = villager.getNavigation().findPathTo(mouth, NEAR);
-        double toMouth = dist(villager.getBlockPos(), mouth);
+        double toMouth = dist(origin, mouth);
+        BlockPos end = path == null || path.getEnd() == null ? null : path.getEnd().getBlockPos();
 
         // A navegação alcança a boca (inteira ou a NEAR dela): o alvo é a boca.
-        if (path != null && (path.reachesTarget()
-                || (path.getEnd() != null && path.getEnd().getBlockPos().getManhattanDistance(mouth) <= NEAR))) {
-            APPROACHES.put(id, new Approach(mouth.toImmutable(), mouth.toImmutable(),
+        if (MinerDirectPath.endReachesApproach(end, mouth)) {
+            APPROACHES.put(id, new Approach(mouth.toImmutable(), origin.toImmutable(), mouth.toImmutable(),
                     Math.min(toMouth, known == null ? toMouth : known.closest), now));
 
             return mouth;
@@ -112,27 +122,21 @@ final class MineApproachPath {
         // Caminho parcial: o fim é um waypoint caminhável, se encurta a distância à boca com
         // progresso útil. Sem caminho (path==null) ou sem progresso: mantém o alvo e deixa o
         // guarda de descida contar a falta de avanço.
-        if (path != null && path.getEnd() != null) {
-            BlockPos end = path.getEnd().getBlockPos();
+        if (end != null) {
             double endToMouth = dist(end, mouth);
-            double best = known == null ? Double.MAX_VALUE : known.closest;
+            double best = known == null ? toMouth : Math.min(toMouth, known.closest);
 
             if (usefulProgress(endToMouth, best) && !end.equals(villager.getBlockPos())) {
-                APPROACHES.put(id, new Approach(mouth.toImmutable(), end.toImmutable(), endToMouth, now));
+                APPROACHES.put(id, new Approach(mouth.toImmutable(), origin.toImmutable(), end.toImmutable(), endToMouth, now));
 
                 return end;
             }
         }
 
-        if (known == null) {
-            APPROACHES.put(id, new Approach(mouth.toImmutable(), null, toMouth, now));
+        double best = known == null ? toMouth : Math.min(toMouth, known.closest);
+        APPROACHES.put(id, new Approach(mouth.toImmutable(), origin.toImmutable(), null, best, now));
 
-            return mouth;
-        }
-
-        known.at = now;
-
-        return known.waypoint != null ? known.waypoint : mouth;
+        return mouth;
     }
 
     /** Daqui para longe, o fazendeiro e o construtor também andam por etapas. */
@@ -169,6 +173,33 @@ final class MineApproachPath {
         return Math.sqrt(a.getSquaredDistance(b));
     }
 
+    /** Uma descida falhou depois de o mineiro tentar o desvio (Regra 29). */
+    static void blocked(long now, UUID workerId, UUID mine, BlockPos origin) {
+        BLOCKED.values().removeIf(leg -> now - leg.at() >= RETRY_AFTER);
+        BLOCKED.put(workerId, new BlockedLeg(mine, origin.toImmutable(), now));
+    }
+
+    static boolean isWaiting(long now, UUID workerId, UUID mine, BlockPos origin) {
+        BlockedLeg leg = BLOCKED.get(workerId);
+
+        if (leg == null || !leg.mine().equals(mine)) {
+            return false;
+        }
+
+        if (now - leg.at() >= RETRY_AFTER || origin.getManhattanDistance(leg.origin()) > NEAR) {
+            BLOCKED.remove(workerId);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    static void forgetWorker(UUID workerId) {
+        forget(workerId);
+        BLOCKED.remove(workerId);
+    }
+
     /** Esquece o percurso deste mineiro — ao liberar a tarefa ou entrar no nível. */
     static void forget(UUID workerId) {
         APPROACHES.remove(workerId);
@@ -176,5 +207,6 @@ final class MineApproachPath {
 
     static void clearAll() {
         APPROACHES.clear();
+        BLOCKED.clear();
     }
 }

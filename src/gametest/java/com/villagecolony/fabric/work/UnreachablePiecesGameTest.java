@@ -92,6 +92,24 @@ public class UnreachablePiecesGameTest implements FabricGameTest {
         context.complete();
     }
 
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "unreachable_pieces", tickLimit = 20)
+    public void fittingPieceStaysAsideWhileOtherWorkRemains(TestContext context) {
+        BlueprintBlock blocked = new BlueprintBlock(new ColonyPos(0, 0, 0), ResourceId.vanilla("glass_pane"));
+        BlueprintBlock ready = new BlueprintBlock(new ColonyPos(1, 0, 0), ResourceId.vanilla("stone"));
+        ConstructionProject project = ConstructionProject.plan(UUID.randomUUID(),
+                Blueprint.of(ResourceId.vanilla("test_wall"), List.of(blocked, ready)),
+                MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(2, 2, 2))));
+        project.moveTo(ConstructionState.PREPARING);
+        project.moveTo(ConstructionState.BUILDING);
+        setAside(context, project, blocked, 1);
+
+        BuilderPlacement.reconsiderDeferredPieces(context.getWorld(), project);
+
+        context.assertTrue(project.nextBlock().filter(ready::equals).isPresent(), "a outra peça precisa avançar");
+        context.assertTrue(project.deferredPieces().size() == 1, "caber não comprova que o construtor consegue chegar");
+        context.complete();
+    }
+
     private static void setAside(TestContext context, ConstructionProject project, BlueprintBlock piece, int times) {
         for (int time = 0; time < times; time++) {
             project.defer(piece, ConstructionOutcome.skipped(project.worldPositionOf(piece), SkipReason.UNREACHABLE),

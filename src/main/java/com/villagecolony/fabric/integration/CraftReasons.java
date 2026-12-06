@@ -61,7 +61,7 @@ public final class CraftReasons {
      *
      * @param bill a receita que o livro devolveu, vazia quando não há
      */
-    public static void couldNotMake(
+    public static ColonySupply.StockStatus couldNotMake(
             Item item,
             Optional<CraftingLookup.Bill> bill,
             ServerWorld world,
@@ -83,6 +83,7 @@ public final class CraftReasons {
                 CraftingLookup.billFor(world, item, CraftingLookup.producing(world, item));
 
         String why;
+        ColonySupply.StockStatus status;
 
         if (anyRecipe.isEmpty()) {
             // <b>E "sem receita" ainda era impreciso</b> — 2026-09-19, na
@@ -95,19 +96,20 @@ public final class CraftReasons {
             // fundidor por outro caminho. Dizer isso é a diferença entre
             // "a planta pede o impossível" e "a peça é de outra
             // profissão".
-            why = CraftingLookup.smeltingInputsFor(world, item).isEmpty()
+            boolean smelted = !CraftingLookup.smeltingInputsFor(world, item).isEmpty();
+            status = smelted ? ColonySupply.StockStatus.SMELTER_RECIPE : ColonySupply.StockStatus.NO_RECIPE;
+            why = !smelted
                     ? "no bench or stonecutter recipe, and the furnace makes none either"
                     : "it comes from the furnace, not the bench — the smelter owns it";
-        } else if (bill.isPresent()) {
-            why = shortOf(bill.get(), world, chests);
         } else {
-            why = shortOf(anyRecipe.get(), world, chests);
+            status = ColonySupply.StockStatus.INPUT_MISSING;
+            why = shortOf(bill.orElseGet(anyRecipe::get), world, chests);
         }
 
         if (why.equals(SAID.get(item))) {
             // Mesmo motivo do que já foi dito: calar é o certo, senão a
             // linha vira enxurrada.
-            return;
+            return status;
         }
 
         if (SAID.size() >= MAX_ITEMS) {
@@ -117,6 +119,8 @@ public final class CraftReasons {
         SAID.put(item, why);
 
         VillageColonyMod.LOGGER.info("The colony could not make {} — {}", item, why);
+
+        return status;
     }
 
     /** Quais ingredientes faltam, e quanto de cada um. */

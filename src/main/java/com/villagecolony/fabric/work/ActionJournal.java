@@ -128,11 +128,13 @@ public final class ActionJournal {
                 ? null
                 : TAKEN_AT.remove(task.id());
 
-        // A soltura diz por quê quando quem soltou disse; senão, o estado de onde
-        // saiu, como antes — AUD-25.
-        String detail = to == TaskState.AVAILABLE && !task.releaseReason().isBlank()
-                ? task.releaseReason()
-                : from.name();
+        // A soltura e o cancelamento registram o motivo informado ou o estado anterior — AUD-25.
+        String reason = switch (to) {
+            case AVAILABLE -> task.releaseReason();
+            case CANCELLED -> task.cancelReason();
+            default -> "";
+        };
+        String detail = reason.isBlank() ? from.name() : reason;
 
         if (to == TaskState.RESERVED || to == TaskState.EXECUTING) {
             HOLDING.put(worker, task.id());

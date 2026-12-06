@@ -27,6 +27,7 @@ public final class Mine {
     private UUID colonyId;
     private final UUID id;
     private final @Nullable Camp camp;
+    private final MineGraph graph = new MineGraph();
 
     /** Acampamento aprovado na borda da vila. A entrada de superfície não muda quando a mina desce. */
     public record Camp(UUID buildingId, ColonyPos mouth, Side descent) {
@@ -291,6 +292,7 @@ public final class Mine {
             return LevelAdvance.EXHAUSTED;
         }
 
+        graph.recordStage(shaft);
         restartArmsOn(shaft.deepened());
 
         return LevelAdvance.DEEPENED;
@@ -301,7 +303,13 @@ public final class Mine {
      * degraus a partir de {@code floor}, rumo a {@code away}, com um ramal só.
      */
     public void climbOut(ColonyPos floor, Side away, int steps) {
+        graph.recordStage(shaft);
+        graph.recordRampSource(shaft);
         restartArmsOn(MineShaft.ramp(floor, away, steps));
+    }
+
+    public MineGraph graph() {
+        return graph;
     }
 
     private void restartArmsOn(MineShaft next) {

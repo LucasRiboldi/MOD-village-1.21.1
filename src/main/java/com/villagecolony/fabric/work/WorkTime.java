@@ -128,7 +128,7 @@ public final class WorkTime {
             State state = stateOf(id, villager);
             VillagerDay.sample(villager, true);
             VillagerTimeline.sample(id, state.name(), now, villager.getBlockPos(),
-                    state == State.WAIT || state == State.BLOCKED ? WaitReasons.reasonOf(id) : "",
+                    WaitReasons.timelineReason(worker, state),
                     villager.getNavigation().isFollowingPath() ? villager.getNavigation().getTargetPos() : null);
             BADGES.put(id, badgeFor(id, state, now));
             IdleWatch.sample(world, id, state);
