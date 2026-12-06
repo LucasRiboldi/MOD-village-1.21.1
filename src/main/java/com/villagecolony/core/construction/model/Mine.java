@@ -3,6 +3,8 @@ package com.villagecolony.core.construction.model;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Side;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -11,57 +13,30 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * A mina de uma colônia, e até onde cada ramal dela já foi cavado.
+ * Uma das minas da colônia, com a geometria do poço e os cursores de seus ramais.
  *
- * <p>{@link MineShaft} é a forma — a geometria da escada, das salas e da
- * galeria. {@link MineArm} é um ramal: a mesma escada, um rumo de
- * galeria, e o cursor daquele rumo. Isto aqui é a <b>mina daquela
- * colônia</b>: o poço mais os quatro ramais que saem dele.
- *
- * <p><b>Por que ela precisava existir.</b> Até 2026-08-20 a mina era
- * campo de um {@code Job} do {@code MinerWork} — memória, e só. Fechar o
- * mundo apagava as duas coisas que custam a refazer:
- *
- * <ul>
- *   <li><b>a boca.</b> A sessão seguinte reprocurava o primeiro bloco
- *       sólido na coluna do fim da vila, e esse bloco tinha sido cavado:
- *       a busca descia mais, achava outro, e a mina de ontem ganhava uma
- *       entrada nova alguns blocos abaixo — duas escadas para a mesma
- *       colônia;
- *   <li><b>o cursor.</b> Voltava a zero, e o mineiro revarria índice por
- *       índice tudo o que já estava aberto para chegar onde parou.
- * </ul>
- *
- * <p><b>Eram um cursor e um dono até 2026-09-04</b>, e são quatro ramais
- * desde então — decisão do autor: <i>"mineiros distintos escolhem
- * caminhos de perfuração distintos dentro das minas"</i>, na forma de
- * <i>ramais da mesma escada</i>. O que mudou não foi a geometria: o nível
- * já era um anel de quatro braços em volta do poço, percorridos <b>em
- * sequência</b> por um mineiro só. São os mesmos quatro, agora ao mesmo
- * tempo.
- *
- * <p>Mutável de propósito, como {@code Colony}: o cursor de um ramal anda
- * a cada posição olhada, e trocar o registro inteiro sessenta e quatro
- * vezes por busca seria cerimônia sem ganho.
+ * <p>O save preserva a entrada e o progresso de cada frente. Os ramais de uma mesma mina
+ * compartilham o poço, mas cada {@link MineArm} tem rumo e cursor próprios.
+ * O segundo acampamento tem geometria e identificação separadas (Regra 419).
  */
 public final class Mine {
 
-    /**
-     * Quantos ramais saem do poço.
-     *
-     * <p>Quatro, e o número não é escolha nova: é o
-     * {@code TURNS_PER_LEVEL} de antes, com outro nome. A galeria vira no
-     * sentido horário, e na quarta curva ela está de volta ao rumo em que
-     * começou — o nível deu a volta. Um quinto ramal recavaria o
-     * primeiro.
-     *
-     * <p>É também o teto de mineiros simultâneos numa mina. O quinto
-     * mineiro de uma colônia espera, e isso é a geometria falando: não há
-     * onde pôr mais um sem dois na mesma frente.
-     */
+    /** Quatro ramais por poço, um por rumo. Cada ramal aceita um mineiro por vez. */
     public static final int ARMS = 4;
 
     private UUID colonyId;
+    private final UUID id;
+    private final @Nullable Camp camp;
+    private final MineGraph graph = new MineGraph();
+
+    /** Acampamento aprovado na borda da vila. A entrada de superfície não muda quando a mina desce. */
+    public record Camp(UUID buildingId, ColonyPos mouth, Side descent) {
+        public Camp {
+            Objects.requireNonNull(buildingId, "buildingId");
+            Objects.requireNonNull(mouth, "mouth");
+            Objects.requireNonNull(descent, "descent");
+        }
+    }
 
     /**
      * O poço: boca, descida, e o rumo do primeiro ramal.
@@ -75,26 +50,9 @@ public final class Mine {
     private final List<MineArm> arms = new ArrayList<>(ARMS);
 
     /**
-     * Se o arco da boca já foi erguido uma vez — 2026-09-11.
-     *
-     * <p><b>Existe porque ler o mundo não basta aqui.</b> O arco é posto
-     * de graça e reconferido a cada passagem de {@code MineDigging.mineOf},
-     * e o único teste que ele tinha era se o lugar estava substituível.
-     * Quebrar a pedra deixa ar, ar é substituível, e o arco voltava: para
-     * o código, <i>"o dono do mundo desfez"</i> e <i>"ainda não construí"</i>
-     * eram o mesmo estado. O autor achou em jogo, e a frase foi <i>"deve
-     * permitir que seja destruído normalmente e não reaparecendo
-     * infinitamente"</i>.
-     *
-     * <p>O baú da boca <b>não</b> é governado por isto, e de propósito:
-     * ele é lido do mundo por {@code ColonyChests} e {@code MinerHaul},
-     * que precisam achá-lo onde ele está. O vestígio dele é ele mesmo —
-     * um baú é um baú, e {@code furnish} já sai quando acha um.
-     *
-     * <p>Falso numa mina que o save trouxe sem a chave, e é o que mantém
-     * o conserto que a chamada repetida existia para fazer: mina anterior
-     * à Regra 30 (2026-08-22) ganha o arco na primeira passagem, registra,
-     * e não tenta mais.
+     * Se o arco da boca já foi erguido. A mina principal pode construí-lo uma vez, inclusive ao carregar
+     * um save antigo sem a chave. O arco do segundo acampamento vem da obra. Quebrar o arco
+     * não faz nascer outro. O baú é lido diretamente do mundo (Regra 30 e Regra 419).
      */
     private boolean archRaised;
 
@@ -138,8 +96,10 @@ public final class Mine {
     /** Nível do topo, de uma descida só: ramais 1 a 3 fechados (Regra 348). Lido do mundo, fora do save. */
     private boolean oneDescent;
 
-    private Mine(UUID colonyId, MineShaft shaft, int[] cuts) {
+    private Mine(UUID colonyId, UUID id, @Nullable Camp camp, MineShaft shaft, int[] cuts) {
         this.colonyId = Objects.requireNonNull(colonyId, "colonyId");
+        this.id = Objects.requireNonNull(id, "id");
+        this.camp = camp;
         this.shaft = Objects.requireNonNull(shaft, "shaft");
 
         MineShaft heading = shaft;
@@ -153,7 +113,21 @@ public final class Mine {
 
     /** Uma mina que começa agora, com as picaretas no primeiro degrau. */
     public static Mine open(UUID colonyId, MineShaft shaft) {
-        return new Mine(colonyId, shaft, new int[ARMS]);
+        return new Mine(colonyId, colonyId, null, shaft, new int[ARMS]);
+    }
+
+    /** O acampamento e a escavação compartilham a identidade da construção. */
+    public static Mine openCamp(UUID colonyId, Camp camp) {
+        return new Mine(colonyId, camp.buildingId(), camp, MineShaft.from(camp.mouth(), camp.descent()), new int[ARMS]);
+    }
+
+    /** Mantém identidade e vínculo com a casa quando a escavação precisa mudar de frente. */
+    public Mine replaceShaft(MineShaft next) {
+        Mine replacement = new Mine(colonyId, id, camp, next, new int[ARMS]);
+        if (camp != null && archRaised) {
+            replacement.archIsUp();
+        }
+        return replacement;
     }
 
     /**
@@ -172,18 +146,31 @@ public final class Mine {
 
     /** A mina que o save trouxe, com a fronteira de cada ramal. */
     public static Mine restore(UUID colonyId, MineShaft shaft, int[] cuts) {
+        return restore(colonyId, colonyId, null, shaft, cuts);
+    }
+
+    /** Identidade gravada da mina e, quando existe, o vínculo com o acampamento. */
+    public static Mine restore(UUID colonyId, UUID id, @Nullable Camp camp, MineShaft shaft, int[] cuts) {
         for (int cut : cuts) {
             if (cut < 0) {
                 throw new IllegalArgumentException("cut negativo: " + cut);
             }
         }
 
-        return new Mine(colonyId, shaft, cuts);
+        return new Mine(colonyId, id, camp, shaft, cuts);
     }
 
     /** Passa para a colônia que absorveu a sua — ADR-007 §3. Só o MineRegistry chama. */
     public void joinColony(UUID colonyId) {
         this.colonyId = Objects.requireNonNull(colonyId, "colonyId");
+    }
+
+    public UUID id() {
+        return id;
+    }
+
+    public Optional<Camp> camp() {
+        return Optional.ofNullable(camp);
     }
 
     public UUID colonyId() {
@@ -305,6 +292,7 @@ public final class Mine {
             return LevelAdvance.EXHAUSTED;
         }
 
+        graph.recordStage(shaft);
         restartArmsOn(shaft.deepened());
 
         return LevelAdvance.DEEPENED;
@@ -315,7 +303,13 @@ public final class Mine {
      * degraus a partir de {@code floor}, rumo a {@code away}, com um ramal só.
      */
     public void climbOut(ColonyPos floor, Side away, int steps) {
+        graph.recordStage(shaft);
+        graph.recordRampSource(shaft);
         restartArmsOn(MineShaft.ramp(floor, away, steps));
+    }
+
+    public MineGraph graph() {
+        return graph;
     }
 
     private void restartArmsOn(MineShaft next) {

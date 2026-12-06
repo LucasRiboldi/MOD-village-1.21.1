@@ -86,7 +86,7 @@ final class MineVein {
                 }
 
                 if (!entry.isEmpty()) {
-                    nbt.put(mine.colonyId() + "|" + index, entry);
+                    nbt.put(mine.id() + "|" + index, entry);
                 }
             }
         }
@@ -101,7 +101,7 @@ final class MineVein {
                     ? com.villagecolony.fabric.integration.WorkMemoryKeys.uuid(key.substring(0, bar)) : null;
             String tail = bar > 0 ? key.substring(bar + 1) : "";
             int index = tail.length() == 1 && Character.isDigit(tail.charAt(0)) ? tail.charAt(0) - '0' : -1;
-            Optional<com.villagecolony.core.construction.model.Mine> mine = VillageColonyMod.MINES.of(colony);
+            Optional<com.villagecolony.core.construction.model.Mine> mine = colony == null ? Optional.empty() : MineWorkSites.byIdOrPrimary(colony);
 
             if (index < 0 || mine.isEmpty() || index >= mine.get().arms().size()) {
                 continue;

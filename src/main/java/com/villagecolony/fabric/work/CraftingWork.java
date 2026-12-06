@@ -136,6 +136,7 @@ public final class CraftingWork {
 
         /** Quantas peças esta tarefa já rendeu. */
         int crafted;
+        int delivered;
 
         /** Até quanto a peça da tarefa vai, fixado na primeira passagem; -1 antes dela. */
         int goalTarget = -1;
@@ -413,6 +414,11 @@ public final class CraftingWork {
 
     /** O mesmo, com o item que de fato saiu da bancada: o diário grava o produto, e não o alvo da tarefa (Regra 232). */
     static void finish(Job job, UUID workerId, String why, String product) {
+        boolean produced = job.delivered > 0 || job.crafted > 0;
+        finish(job, workerId, why, product, produced && !CraftBarrier.stopped(why) ? "PRODUCED" : "BLOCKED");
+    }
+
+    static void finish(Job job, UUID workerId, String why, String product, String status) {
         if (job.task.state() == TaskState.RESERVED) {
             job.task.start();
         }
@@ -429,6 +435,7 @@ public final class CraftingWork {
             TaskOutcome.fruitless(job.task, why);
         }
 
+        ActionJournal.action(workerId, "CRAFT_STATUS", product, 0, null, status + " " + why);
         job.task.complete();
         WorkerStrikes.worked(workerId, job.task);
 
@@ -444,6 +451,14 @@ public final class CraftingWork {
                 job.crafted,
                 why);
         ActionJournal.action(workerId, "CRAFTED", product, job.crafted, null, why);
+    }
+
+    static void recordDeposit(UUID workerId, Job job, net.minecraft.item.Item item, int delivered) {
+        if (delivered > 0) {
+            job.delivered += delivered;
+            ActionJournal.taskDeposit(workerId, job.task, "CRAFT_DEPOSIT", ActionJournal.idOf(item),
+                    delivered, "stock crafted and stored");
+        }
     }
 
     /** Esquece o trabalho de um trabalhador que deixou de existir. */

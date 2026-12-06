@@ -17,6 +17,57 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] Fazenda: `SWEEP_INCOMPLETE` e `NO_TARGET` repetidos, apesar de 86% de trabalho na janela final. Medir retrabalho antes de alterar a varredura.
 - [ ] Lotes: conferir amostras de `NOT_NATURAL_GROUND` e colunas laranja em `/vc lotes ligar`. Contagens de recusas e de colunas com árvores não comprovam erro nem mostram quantas árvores distintas existem.
 
+## Teste em jogo da 0.4.183
+
+- [ ] Feche e reabra o Minecraft, entre no mesmo mundo e rode `/vc mina grafo ligar` perto do arco. Confira se o mineiro passa por baixo do arco e usa os degraus para descer e voltar depois das expansões.
+- [ ] Acompanhe dois pastores perto de um animal solto e de uma casa com cerca. Confira se apenas um recolhe o animal e se a amarração, quando necessária, usa um poste externo.
+- [ ] Gere o relatório com `/vc salvar` perto do sino. Verifique no log a versão, os motivos `no side` da mina e os eventos `VC_FLOCK_EVENT` para o animal observado.
+
+## Teste em jogo da 0.4.182
+
+- [ ] Reabra o mundo e, perto do arco, rode `/vc mina grafo ligar`. Confira as curvas e os novos corredores quando uma ronda abrir. Em um salão largo, compare a parede escolhida com os minérios próximos.
+- [ ] Acompanhe o mineiro descendo e voltando por três etapas. Reabra o mundo e confira se os degraus continuam no grafo. Termine com `/vc mina grafo desligar` e `/vc salvar`.
+
+## Teste em jogo da 0.4.181
+
+- [ ] Reabra o Minecraft e entre na vila. Perto do arco, digite `/vc mina ` e procure a sugestão `grafo`. Rode `/vc mina grafo ligar` e confirme as partículas. Rode `/vc mina grafo desligar` e confira que elas param.
+- [ ] Acompanhe uma mina que avance 20 blocos abaixo da entrada. Confira se o mineiro abre uma ronda antes de descer de novo e se o desenho reaparece ao reabrir o mundo. No fundo escavável, confira se a rampa sobe para além da vila e termina em terra firme.
+
+## Teste em jogo da 0.4.180
+
+- [ ] Reabra a vila e acompanhe um mineiro com coleta em andamento. Se a descida estiver bloqueada, observe se ele tenta outro caminho. Quando não houver passagem, confira se ele para de pegar o mesmo pedido imediatamente. Abra a passagem e acompanhe a próxima tentativa.
+- [ ] Em obra com várias peças, acompanhe uma peça inacessível. Confira se o construtor tenta outro ponto para se apoiar e pode avançar nas peças acessíveis. Depois desobstrua a área e acompanhe a retomada.
+- [ ] Peça arenito com e sem areia livre. Compare o que entrou no baú com os motivos do diário. Observe uma ronda do fazendeiro e uma entrega do pastor. Rode `/vc salvar` perto do sino no fim do teste.
+
+## Teste em jogo da 0.4.179
+
+- [ ] Reabra a vila costeira do deserto e fique perto da casa do lenhador em `-275,63,-7`. Aguarde até 5 minutos com a vila ativa. Confira se a casa permanece no lugar e o bosque aparece nos trechos secos. Em uma vila nova, compare a posição da casa com a margem e conte as 12 árvores.
+- [ ] Acompanhe um turno na mina. Quando outro mineiro ocupar o único ramal, confira se o pedido fica com quem espera e se a coleta retoma quando a passagem abre. Com obra aberta e uma cama livre na superfície, confira onde o construtor dorme na noite seguinte.
+- [ ] Acompanhe a fundição de arenito liso. Confira se o pedreiro produz arenito quando só há areia livre e se o fundidor pega outro pedido quando o primeiro está sem insumo. Use `/vc salvar` perto do sino depois do teste.
+
+## Teste em jogo da 0.4.178
+
+- [ ] Reabra o mundo da nota e use `/vc lotes ligar`. Em uma obra nova com árvore no lote, confira que o tronco e a copa saem antes de o construtor começar. Na grade de pontos, ciano é chão livre, verde-lima é vegetação removível e laranja é árvore ou madeira protegida.
+- [ ] Se algo ficar no lugar, use `/vc bioma nota <texto>` perto da obra. Use `/vc salvar` ao terminar para registrar o teste.
+
+## Teste em jogo da 0.4.176
+
+- [ ] Em uma vila em expansão, use `/vc lotes ligar` e confira o avanço na barra acima da hotbar. As faíscas mostram uma amostra da leitura perto do jogador.
+- [ ] Com uma obra nascendo ao lado da mina, confira se a passagem da entrada continua livre. Em seguida, use `/vc salvar` para guardar o diagnóstico.
+- [ ] Em vila recém-gerada junto da água, confira a margem arredondada e a transição em degraus abaixo da superfície. Em um curral, acompanhe uma entrega com a guia e verifique se o rebanho espera até o fechamento da porteira.
+
+## Teste em jogo da 0.4.175
+
+- [ ] Em uma vila recém-fundada, confira se a casa junto ao arco está com o interior e a frente da porta livres. Em uma vila que alcançar 26 construções prontas, faça a mesma conferência quando surgir o segundo arco.
+
+## Teste em jogo da 0.4.171 (2026-12-04)
+
+- [ ] Em vila com pelo menos 26 construções prontas, conferir um segundo arco na divisa, solo contínuo sob o vão e um mineiro dormindo na casa e entrando na nova mina. Usar `/vc salvar` para conferir as duas bocas e salvar o diagnóstico.
+
+## Jogo da 0.4.173 (2026-12-05)
+
+- [ ] 🧪 Opção 3, candidata 0.4.174. Confirmar que o fazendeiro mantém a planta madura quando os baús estão cheios e volta a colher ao liberar espaço no baú dele ou em um baú público. O log do jogo anterior registrou 29 itens perdidos em 16 avisos.
+
 ## Jogo da 0.4.160 (2026-12-03)
 
 - [x] Grupo 1, opção C (0.4.161, Regras 399–402 e emenda da 398): coleira pela área da vila, terra vira areia, `VC_HIRED`, mapa fora do sino, tábua de telhado fora da rua. Candidata.
@@ -50,7 +101,7 @@ Colônia 364fc303, 9 notas, grafo no modo `atual`. Relatório: `docs/testing/rel
 - [ ] 🟡 P4 — a mina e o mineiro tratam o bloco que cai (cascalho) como a areia.
 - [ ] 🟡 P5 — composteira e poste com a tocha do mod na borda da fazenda grande, no modelo.
 - [ ] 🟡 P6 — aldeões comuns com nomes brasileiros comuns e sem repetir, nunca "Morador 397c".
-- [ ] 🟡 P7 — formato da vila ao encontrar água: hoje o terreno da vila fica quadrado onde a água chega; a borda deve acompanhar a margem e criar cenários mais naturais, menos quadrados. Causa e solução ainda não investigadas.
+- [ ] 🟡 P7 — contorno natural da vila junto à água (opção 2, ADR-063, decisão 4): a margem contorna casas e ruas e desce em degraus submersos. Falta conferir o desenho visto de cima e ao nível da água numa vila recém-gerada de planície e noutra de deserto.
 
 ## Jogo da 0.4.150 na planície (2026-11-26)
 
@@ -87,7 +138,9 @@ Colônia df5db219, 20 notas. Relatório: `docs/testing/relatorios/jogo-20261126-
   7. margem plana com suavização em volta do arco e da casa do mineiro;
   8. ✅ pastor: animal preso depois de 10 puxadas salta 3 blocos — opção 8C, Regra 418 na 0.4.170 (`VC_HERD_HOP`); conferir no jogo;
   9. ⏸️ pastor: escada de gelo temporária (500 tiques) para subir paredão — opção 9C do autor (04-12): adiada até ver o item 8 no jogo.
-- [x] Porteira aberta durante o pulo do pastor (jogo da 0.4.160: 9 fugas, ovelha entregue 3 vezes): opção 4B com raio 8, Regra 417 na 0.4.170 (`VC_PEN_GATE_CLEAR`, `GATE_RETRY`). Conferir no jogo: nenhum `EXIT` durante a entrega.
+- [x] Porteira aberta durante o pulo do pastor (jogo da 0.4.160: 9 fugas, ovelha entregue 3 vezes): Regra 417. Conferir no jogo a pausa dos moradores até fechar a porteira e soltar a guia.
+- [ ] Verificar no jogo a primeira expansão de curral grande aos 20 prédios prontos, a criação e a reserva de quatro adultos por espécie em cada curral.
+- [ ] Diagnosticar outras fugas do curral (`EXIT`): localizar a abertura, incluindo cerca no barranco, antes de corrigir.
 - [ ] 🟡 Números do jogo da 0.4.167: ciclo dos trabalhadores média 83 ms, p95 146 ms; lenhador 50% encalhado e um lenhador 2.400 s sem cama; construtor 100% ocioso.
 - [ ] Pesquisa pedida pelo autor (03-12): regras de escolha e construção só para terreno de montanha em forma de pirâmide, sem mexer nas outras.
 - [ ] ⚪ K6 — chão em áreas retangulares com degrau de 1 (etapa 3 do ADR-064), adiado pelo autor.

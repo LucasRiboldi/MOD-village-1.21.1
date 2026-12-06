@@ -3,8 +3,12 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.core.coordination.SupplyException;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.BlueprintBlock;
+import com.villagecolony.core.construction.model.ConstructionOutcome;
 import com.villagecolony.core.construction.model.ConstructionProject;
+import com.villagecolony.core.construction.model.SkipReason;
+import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.VillageStyle;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.Block;
@@ -19,7 +23,10 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * A peça que o construtor não alcança surge no lugar — decisão do autor, 2026-10-20.
@@ -36,9 +43,46 @@ final class UnreachablePieces {
     /** Quantas vezes de lado por alcance antes de surgir. */
     static final int TRIES = 3;
 
+    private static final int RETRY_AFTER = 100;
+    private static final Map<UUID, Long> LAST_BLOCKED = new HashMap<>();
+
+    static {
+        ServerMemory.register(UnreachablePieces.class, LAST_BLOCKED::clear);
+    }
+
     private static boolean failed;
 
     private UnreachablePieces() {
+    }
+
+    /** A peça que não se alcança vai para o fim da fila, e a obra segue pela próxima — A-6. */
+    static void setAside(
+            ServerWorld world, ConstructionProject project, BuilderWork.Job job, BlueprintBlock piece, BlockPos target,
+            String why) {
+
+        project.defer(piece, ConstructionOutcome.skipped(project.worldPositionOf(piece), SkipReason.UNREACHABLE),
+                BuilderPlacement.supportFingerprint(world, target));
+        blocked(world, project);
+        job.task.executor().ifPresent(worker -> {
+            WorkTargets.clear(worker);
+            ActionJournal.action(worker, "SET_ASIDE", piece.block().path(), 0, target, why);
+        });
+        job.stall.reset();
+        VillageColonyMod.LOGGER.info("Project {} sets {} at {} aside — {}; it goes on with the next piece",
+                project.id(), piece.block(), target.toShortString(), why);
+        job.stalled = 0;
+    }
+
+    private static void blocked(ServerWorld world, ConstructionProject project) {
+        long now = world.getTime();
+        LAST_BLOCKED.values().removeIf(at -> now - at >= RETRY_AFTER);
+        LAST_BLOCKED.put(project.id(), now);
+    }
+
+    static boolean isCoolingDown(ServerWorld world, ConstructionProject project) {
+        Long at = LAST_BLOCKED.get(project.id());
+
+        return at != null && world.getTime() - at < RETRY_AFTER;
     }
 
     /** Se esta peça de lado por alcance já esperou o bastante. */

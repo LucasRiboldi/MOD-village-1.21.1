@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.coordination.BedPlan;
 import com.villagecolony.core.type.ColonyPos;
@@ -168,6 +169,8 @@ final class BedChoice {
         Map<UUID, VillagerEntity> villagers = new HashMap<>();
         Map<UUID, Optional<ProfessionType>> professions = new HashMap<>();
         List<BedPlan.Sleeper> sleepers = new ArrayList<>();
+        List<Building> mineCamps = VillageColonyMod.BUILDINGS.ofColony(colony.id()).stream()
+                .filter(Building::finished).filter(SecondMineCamp::isCamp).toList();
 
         for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
             if (!(world.getEntity(worker.villagerId()) instanceof VillagerEntity villager)
@@ -175,7 +178,9 @@ final class BedChoice {
                 continue;
             }
 
-            Optional<BlockPos> home = homeOf(world, villager).filter(pos -> inside(box, pos));
+            Optional<BlockPos> home = homeOf(world, villager).filter(pos -> inside(box, pos))
+                    .filter(pos -> mineCamps.stream().noneMatch(
+                            camp -> camp.contains(MinecraftTypeAdapter.toColonyPos(pos))));
 
             if (home.isEmpty()) {
                 continue;
@@ -202,6 +207,7 @@ final class BedChoice {
         Set<BlockPos> reachable = ReachMap.reachableCells(world, colony);
         List<ColonyPos> free = freeBeds(world, box).stream()
                 .filter(bed -> !banned.contains(bed))
+                .filter(bed -> mineCamps.stream().noneMatch(camp -> camp.contains(bed)))
                 .filter(bed -> reachable.isEmpty()
                         || ReachMap.reaches(reachable, MinecraftTypeAdapter.toBlockPos(bed), 2))
                 .filter(bed -> ChestScanner.freeChestBeside(world, MinecraftTypeAdapter.toBlockPos(bed),
@@ -350,7 +356,7 @@ final class BedChoice {
                 .toList();
     }
 
-    private static Optional<BlockPos> homeOf(ServerWorld world, VillagerEntity villager) {
+    static Optional<BlockPos> homeOf(ServerWorld world, VillagerEntity villager) {
         return villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME)
                 .filter(home -> home.dimension().equals(world.getRegistryKey()))
                 .map(GlobalPos::pos);

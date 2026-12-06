@@ -5,6 +5,9 @@ import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.coordination.IdleReason;
+import com.villagecolony.core.coordination.WorkAssignment;
+import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ResourceGroup;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
@@ -33,12 +36,26 @@ import java.util.UUID;
  * ciclo de trabalho que estava muda.
  *
  * <p>Silenciosa quando não há mineiro com trabalho: quem responde nesse
- * caso é {@code MinerWork.reportIdle}, e ele fala uma vez por motivo e
+ * caso é {@code reportIdle}, e ele fala uma vez por motivo e
  * não uma vez por ciclo.
  */
 public final class MinerReport {
 
     private MinerReport() {
+    }
+
+    /** Por que não houve trabalho de mineração, uma vez por motivo. */
+    static void reportIdle(Colony colony) {
+        int able = WorkAssignment.countCapableOf(
+                colony.id(), TaskType.COLLECT_STONE.required(), VillageColonyMod.WORKERS);
+
+        if (able == 0) {
+            IdleLog.record(colony.id(), MinerWork.SUBJECT, IdleReason.NO_WORKER);
+
+            return;
+        }
+
+        IdleLog.record(colony.id(), MinerWork.SUBJECT, IdleReason.NO_TASK, able + " able to mine");
     }
 
     /**
@@ -107,21 +124,21 @@ public final class MinerReport {
             return "looking for sand";
         }
 
-        Optional<UUID> digger = MineClaims.otherDiggerIn(job.task.colonyId(), workerId);
+        Optional<UUID> digger = MineClaims.otherDiggerIn(MinerWork.mineIdOf(job), workerId);
 
         if (digger.isPresent()) {
             // <b>Os ramais abertos agora, e não os quatro</b> — E2, 2026-10-08:
             // com a escada ainda num ramal só a linha dizia "1 of 4 taken", e o
             // segundo mineiro parecia esperar com três livres. Ver MineBranch.
-            Optional<Mine> mine = VillageColonyMod.MINES.of(job.task.colonyId());
+            Optional<Mine> mine = MinerWork.mineOf(job);
             int open = mine.map(Mine::branchesOpenNow).orElse(Mine.ARMS);
-            String states = mine.map(found -> " — " + MineClaims.branches(job.task.colonyId(), found))
+            String states = mine.map(found -> " — " + MineClaims.branches(found.id(), found))
                     .orElse("");
 
             return open < Mine.ARMS
                     ? "waiting for a branch — the shaft is one branch until the gallery starts, "
                             + shortId(digger.get()) + " has it" + states
-                    : "waiting for a branch — " + MineClaims.diggersIn(job.task.colonyId())
+                    : "waiting for a branch — " + MineClaims.diggersIn(MinerWork.mineIdOf(job))
                             + " of " + open + " open taken" + states;
         }
 

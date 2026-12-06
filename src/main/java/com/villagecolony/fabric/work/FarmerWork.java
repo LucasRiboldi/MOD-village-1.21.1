@@ -127,8 +127,8 @@ public final class FarmerWork {
         Chore chore = Chore.HARVEST;
 
         int collected;
-
         int stalled;
+        long harvestRetryAt;
 
         /** Até quando a roça dele fica sem ser relida — {@link OwnFarm#QUIET_TICKS}. */
         long ownFarmQuietUntil;
@@ -207,7 +207,7 @@ public final class FarmerWork {
             Job current = JOBS.get(worker.get());
 
             if (current == null || FarmRound.isRound(current.task)) {
-                FarmRound.end(worker.get());
+                FarmRound.end(worker.get(), "replaced by a queued farm request");
                 JOBS.put(worker.get(), new Job(task, MinecraftTypeAdapter.toBlockPos(colony.center())));
             }
 

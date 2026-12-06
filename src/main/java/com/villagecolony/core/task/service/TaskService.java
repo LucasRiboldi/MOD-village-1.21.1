@@ -162,10 +162,15 @@ public final class TaskService {
      * @return quantas voltaram para a fila
      */
     public int releaseAllOf(UUID workerId) {
+        return releaseAllOf(workerId, "");
+    }
+
+    /** Devolve as tarefas do aldeão à fila e registra a causa (Regra 344). */
+    public int releaseAllOf(UUID workerId, String reason) {
         int released = 0;
 
         for (Task task : assignedTo(workerId)) {
-            task.release();
+            task.release(reason);
             released++;
         }
 

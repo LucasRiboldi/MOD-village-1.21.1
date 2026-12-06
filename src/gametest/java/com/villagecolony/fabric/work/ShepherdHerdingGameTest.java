@@ -139,6 +139,7 @@ public class ShepherdHerdingGameTest implements FabricGameTest {
         ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(4, 1, 4));
         insideTheArena(context, fixture);
         BlockPos fence = new BlockPos(1, 1, 1);
+        context.setBlockState(fence.down(), Blocks.STONE.getDefaultState());
         context.setBlockState(fence, Blocks.OAK_FENCE.getDefaultState());
         VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 1, 2));
         CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(10, 1, 10));
@@ -194,7 +195,9 @@ public class ShepherdHerdingGameTest implements FabricGameTest {
     public void theShepherdGathersOnlyInsideTheVillageBox(TestContext context) {
         ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(4, 1, 4));
         insideTheArena(context, fixture);
-        context.setBlockState(new BlockPos(1, 1, 1), Blocks.OAK_FENCE.getDefaultState());
+        BlockPos post = new BlockPos(1, 1, 1);
+        context.setBlockState(post.down(), Blocks.STONE.getDefaultState());
+        context.setBlockState(post, Blocks.OAK_FENCE.getDefaultState());
         VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 1, 2));
         CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(10, 1, 10));
         PigEntity pig = context.spawnEntity(EntityType.PIG, new BlockPos(2, 1, -3));
@@ -241,18 +244,17 @@ public class ShepherdHerdingGameTest implements FabricGameTest {
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_herding_the_shepherd_walks_the_cow_to_the_fence", tickLimit = 600)
     public void theShepherdWalksTheCowToTheFence(TestContext context) {
-        for (int x = 0; x <= 7; x++) {
-            for (int z = 0; z <= 7; z++) {
-                context.setBlockState(new BlockPos(x, 0, z), Blocks.STONE.getDefaultState());
-            }
-        }
+        int floorY = 160;
+        Arena.floor(context, 11, floorY, Blocks.STONE.getDefaultState());
 
-        ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(4, 1, 4));
-        // Cantos opostos: a 7 da cerca a vaca não conta como "em curral" (a arena é fechada).
-        BlockPos fence = new BlockPos(0, 1, 0);
+        ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(4, floorY + 1, 4));
+        // A sete blocos do poste em cada eixo, a vaca não conta como "em curral" (a arena é fechada).
+        BlockPos fence = new BlockPos(1, floorY + 1, 1);
         context.setBlockState(fence, Blocks.OAK_FENCE.getDefaultState());
-        VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(1, 1, 2));
-        CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(7, 1, 7));
+        context.assertTrue(NearbyFences.isTetherPost(context.getWorld(), context.getAbsolutePos(fence)),
+                "O poste do teste precisa estar a céu aberto.");
+        VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, floorY + 1, 2));
+        CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(8, floorY + 1, 8));
         cow.setAiDisabled(true);
         Arena.holdWorkTime(context, 1_000);
 
@@ -321,12 +323,59 @@ public class ShepherdHerdingGameTest implements FabricGameTest {
         });
     }
 
-    /** Regra 269: quando a coleta acaba sem chegar, o animal fica amarrado na cerca mais perto, e não solto. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_single_claim", tickLimit = 40)
+    public void twoShepherdsNeverFetchOrTakeTheSameAnimal(TestContext context) {
+        ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(4, 1, 4));
+        insideTheArena(context, fixture);
+        BlockPos post = new BlockPos(1, 1, 1);
+        context.setBlockState(post.down(), Blocks.STONE.getDefaultState());
+        context.setBlockState(post, Blocks.OAK_FENCE.getDefaultState());
+        VillagerEntity first = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 1, 2));
+        VillagerEntity second = context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 1, 2));
+        CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(10, 1, 10));
+        Arena.holdWorkTime(context, 1_000);
+
+        context.waitAndRun(5, () -> {
+            try {
+                for (VillagerEntity shepherd : java.util.List.of(first, second)) {
+                    fixture.owning(shepherd.getUuid());
+                    VillageColonyMod.WORKERS.register(shepherd.getUuid(), fixture.colony().id())
+                            .assign(ProfessionType.SHEPHERD);
+                }
+                var world = context.getWorld();
+                ShepherdHerding.plan(world, fixture.colony(), id -> false);
+                boolean firstAssigned = ShepherdHerding.isHerding(first.getUuid());
+                context.assertTrue(firstAssigned != ShepherdHerding.isHerding(second.getUuid()),
+                        "exatamente um pastor deve reservar a vaca antes de pegar a corda");
+                VillagerEntity assigned = firstAssigned ? first : second;
+                VillagerEntity rival = firstAssigned ? second : first;
+                cow.attachLeash(assigned, true);
+                rival.refreshPositionAndAngles(cow.getX() + 1, cow.getY(), cow.getZ(), 0, 0);
+                var stale = new ShepherdHerding.Herd(cow.getUuid(), context.getAbsolutePos(post), world.getTime());
+                context.assertFalse(ShepherdHerding.step(world, rival.getUuid(), stale),
+                        "a coleta antiga precisa terminar quando a corda esta com outro pastor");
+                context.assertTrue(cow.getLeashHolder() == assigned, "o pastor rival tomou a corda");
+            } finally {
+                cow.discard();
+                first.discard();
+                second.discard();
+                fixture.cleanUp();
+            }
+            context.complete();
+        });
+    }
+
+    /** Regra 269: quando a coleta acaba sem chegar, tenta o poste permitido mais perto. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_deadline_tied_animal", tickLimit = 40)
-    public void aDroppedAnimalIsTiedToTheNearestFence(TestContext context) {
+    public void aDroppedAnimalUsesAnOutdoorPostInsteadOfAHouseFence(TestContext context) {
         ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(4, 1, 4));
         BlockPos fence = new BlockPos(1, 1, 1);
+        context.setBlockState(fence.down(), Blocks.STONE.getDefaultState());
         context.setBlockState(fence, Blocks.OAK_FENCE.getDefaultState());
+        BlockPos porch = new BlockPos(4, 1, 2);
+        context.setBlockState(porch.down(), Blocks.STONE.getDefaultState());
+        context.setBlockState(porch, Blocks.OAK_FENCE.getDefaultState());
+        context.setBlockState(porch.up(3), Blocks.OAK_PLANKS.getDefaultState());
         VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 1, 3));
         CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(4, 1, 3));
         context.getWorld().setTimeOfDay(1_000);

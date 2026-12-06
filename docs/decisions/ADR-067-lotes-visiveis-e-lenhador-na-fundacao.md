@@ -30,13 +30,14 @@ sem bloco, sem a coluna que reprovou e sem dizer qual busca testava o lote nem d
    também dentro do `game_report.py`, faz a lista de problemas: as recusas mais perto do centro primeiro, os motivos
    por faixa de distância e por bloco, e de onde cada busca partiu.
 2. **O sinalizador** (Regra 408). `/vc lotes ligar` e `/vc lotes desligar` mostram, só para quem ligou, as últimas
-   tentativas da vila mais perto: o contorno do lote testado por último, cada recusa na coluna culpada com a cor do
-   motivo, os aceitos em verde e a partida da busca. Só partículas do servidor, como o contorno de obra (`SiteMarker`).
+   tentativas da vila mais perto. O contorno branco marca o último teste e a origem da busca. Cada coluna mostra a
+   recusa mais recente, os aceitos aparecem em verde e as marcas expiram após 300 tiques. Faíscas mostram uma amostra da
+   leitura atual e a barra de ação mostra o progresso do mapa (ADR-071).
 3. **A casa do lenhador nasce com a vila** (Regra 409). Na fundação, depois da mina, a casa do lenhador
    (`majest_lumberjack`, com cama e baú) é posta pronta dentro da caixa, perto da borda do lado mais longe da boca da
    mina, e registrada como construção terminada, como a casa do mineiro (Regra 260). Doze árvores nascem em volta dela,
    dentro e fora da caixa, no espaçamento mínimo em que as copas não se tocam entre si nem tocam a casa. As camas são
-   reavaliadas na hora, e o lenhador dorme ali. Vale só para vila nova.
+   reavaliadas na hora, e o lenhador dorme ali. A casa nasce apenas na fundação. Desde a candidata 0.4.179, o lote precisa comportar o bosque em solo seco. Em areia seca, só o bloco sob a árvore recebe terra enraizada. O ciclo da colônia tenta recuperar o bosque vazio de casas existentes.
 4. **O lenhador corta primeiro o bosque dele** (Regra 410). Com a casa do lenhador de pé, a busca de árvore começa no
    bosque em volta dela; só procura longe quando o bosque não tem árvore madura.
 5. **A Regra 387 sai.** A casa pedida por árvore longe é substituída pela casa da fundação.

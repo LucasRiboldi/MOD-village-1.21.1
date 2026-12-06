@@ -40,10 +40,10 @@ final class VillagePieces {
     }
 
     /**
-     * O miolo da vila — Regra 347: a caixa de cada peça, nas coordenadas da grade e com a folga {@code pad} em volta,
-     * somadas; o espaço entre peças afastadas fica fora.
+     * As caixas das peças nas coordenadas da grade, com folga para o miolo seco (Regra 347) ou sem folga
+     * para calcular o contorno na água (ADR-063, decisão 4).
      */
-    static VillageCore coreOf(StructureStart start, int minX, int minZ, int pad, int width, int depth) {
+    static List<VillageBlend.Area> footprints(StructureStart start, int minX, int minZ, int pad) {
         List<VillageBlend.Area> parts = new ArrayList<>();
 
         for (StructurePiece piece : start.getChildren()) {
@@ -52,7 +52,7 @@ final class VillagePieces {
                     box.getMaxX() - minX + pad, box.getMaxZ() - minZ + pad));
         }
 
-        return VillageCore.of(parts, width, depth);
+        return parts;
     }
 
     /**

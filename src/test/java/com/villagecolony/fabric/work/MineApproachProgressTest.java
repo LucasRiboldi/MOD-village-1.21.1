@@ -1,6 +1,9 @@
 package com.villagecolony.fabric.work;
 
+import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,6 +14,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * repetido. Lógica pura, sem mundo.
  */
 class MineApproachProgressTest {
+
+    @Test
+    void blockedApproachWaitsOnlyForThisWorkerAndMine() {
+        UUID worker = UUID.randomUUID();
+        UUID mine = UUID.randomUUID();
+        BlockPos origin = new BlockPos(5, 63, 9);
+
+        try {
+            MineApproachPath.blocked(100, worker, mine, origin);
+            assertTrue(MineApproachPath.isWaiting(699, worker, mine, origin));
+            assertFalse(MineApproachPath.isWaiting(101, UUID.randomUUID(), mine, origin));
+            assertFalse(MineApproachPath.isWaiting(101, worker, UUID.randomUUID(), origin));
+            assertFalse(MineApproachPath.isWaiting(700, worker, mine, origin));
+
+            MineApproachPath.blocked(800, worker, mine, origin);
+            assertFalse(MineApproachPath.isWaiting(801, worker, mine, origin.east(3)));
+        } finally {
+            MineApproachPath.clearAll();
+        }
+    }
 
     @Test
     void closerByTheMarginIsProgress() {

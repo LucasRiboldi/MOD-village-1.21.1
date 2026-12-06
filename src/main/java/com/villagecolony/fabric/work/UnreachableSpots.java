@@ -81,15 +81,28 @@ final class UnreachableSpots {
             return false;
         }
 
+        return reject(villager, spot);
+    }
+
+    boolean reject(VillagerEntity villager, BlockPos spot) {
+        if (!villager.getBlockPos().isWithinDistance(spot, NEAR)) {
+            return false;
+        }
+
         if (spots.size() >= CAP) {
             spots.clear();
         }
 
         spots.add(spot.toImmutable());
         current = null;
-        forget(brain);
+        forget(villager.getBrain());
 
         return true;
+    }
+
+    void reset() {
+        spots.clear();
+        current = null;
     }
 
     private static void forget(Brain<?> brain) {

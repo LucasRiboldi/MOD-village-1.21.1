@@ -48,7 +48,7 @@ public final class TaskProgressWatch {
     /** Amostra de um trabalhador que ainda tem tarefa, uma vez por segundo. */
     static void sample(ServerWorld world, UUID workerId, WorkTime.State state) {
         List<Task> tasks = VillageColonyMod.TASKS.assignedTo(workerId);
-        if (tasks.isEmpty()) {
+        if (tasks.isEmpty() || MinerSteps.waitingForBranch(workerId)) {
             STALLED.remove(workerId);
             return;
         }

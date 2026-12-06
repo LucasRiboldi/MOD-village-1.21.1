@@ -6,8 +6,6 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.ColonyEdits;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineArm;
-import com.villagecolony.core.coordination.IdleReason;
-import com.villagecolony.core.coordination.WorkAssignment;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskState;
@@ -251,6 +249,7 @@ public final class MinerWork {
      * @return quantos mineiros desta colônia estão com trabalho aberto
      */
     public static int run(ServerWorld world, Colony colony) {
+        MineWorkSites.update(world, colony);
         BlockPos center = MinecraftTypeAdapter.toBlockPos(colony.center());
 
         int open = 0;
@@ -274,7 +273,7 @@ public final class MinerWork {
         dropClosedJobs();
 
         if (open == 0) {
-            reportIdle(colony);
+            MinerReport.reportIdle(colony);
         } else {
             IdleLog.clear(colony.id(), SUBJECT);
         }
@@ -286,20 +285,6 @@ public final class MinerWork {
         MinerReport.report(world, colony);
 
         return open;
-    }
-
-    /** Por que não houve trabalho de mineração, uma vez por motivo. */
-    static void reportIdle(Colony colony) {
-        int able = WorkAssignment.countCapableOf(
-                colony.id(), TaskType.COLLECT_STONE.required(), VillageColonyMod.WORKERS);
-
-        if (able == 0) {
-            IdleLog.record(colony.id(), SUBJECT, IdleReason.NO_WORKER);
-
-            return;
-        }
-
-        IdleLog.record(colony.id(), SUBJECT, IdleReason.NO_TASK, able + " able to mine");
     }
 
     /** Um tique de trabalho para cada mineiro com pedra em mãos. */
@@ -374,7 +359,7 @@ public final class MinerWork {
 
     private static boolean hasHeldArm(Job job, UUID workerId) {
         return job.task.targetResource().group() != ResourceGroup.SAND
-                && MineClaims.armAlreadyHeld(job.task.colonyId(), workerId).isPresent();
+                && MineClaims.armAlreadyHeld(MineWorkSites.idOf(job.task.colonyId(), workerId), workerId).isPresent();
     }
 
     /** Índice do próximo candidato depois do mineiro que consumiu a busca. */
@@ -418,7 +403,11 @@ public final class MinerWork {
      * onde o corredor passa. Ver {@link MinerLeg#legTowards}.
      */
     static Optional<Mine> mineOf(Job job) {
-        return VillageColonyMod.MINES.of(job.task.colonyId());
+        return MineWorkSites.forWorker(job.task.colonyId(), job.task.executor().orElse(null));
+    }
+
+    static UUID mineIdOf(Job job) {
+        return MineWorkSites.idOf(job.task.colonyId(), job.task.executor().orElse(null));
     }
 
     /**
@@ -463,6 +452,14 @@ public final class MinerWork {
         MineClaims.retainOnly(JOBS.keySet());
     }
 
+    /** Segura a oferta de coleta ao mineiro durante a espera pelo acesso (Regra 29). */
+    public static boolean accessAllows(ServerWorld world, UUID workerId, Task task) {
+        return task.type() != TaskType.COLLECT_STONE || task.targetResource().group() == ResourceGroup.SAND
+                || !(world.getEntity(workerId) instanceof VillagerEntity miner)
+                || !MineApproachPath.isWaiting(world.getTime(), workerId,
+                        MineWorkSites.idOf(task.colonyId(), workerId), miner.getBlockPos());
+    }
+
     /** Esquece o trabalho deste aldeão. Morte, zumbificação, dispensa. */
     public static void forget(UUID workerId) {
         JOBS.remove(workerId);
@@ -470,6 +467,7 @@ public final class MinerWork {
         WorkTargets.clear(workerId);
         SandGathering.forget(workerId);
         MinerDirectPath.forget(workerId);
+        MineApproachPath.forgetWorker(workerId);
 
         // Na hora, e não no ciclo seguinte: morte e zumbificação passam
         // por aqui, e a mina não fica meio minuto fechada por causa de

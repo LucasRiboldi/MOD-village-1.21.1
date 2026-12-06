@@ -1,0 +1,114 @@
+package com.villagecolony.data.save;
+
+import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.construction.model.MineRound;
+import com.villagecolony.core.construction.model.MineShaft;
+import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.type.Side;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** Geometria escolhida para as rondas e a ligação da descida com a rampa (ADR-042). */
+final class MineGraphSave {
+    private MineGraphSave() {
+    }
+
+    static void write(NbtCompound entry, Mine mine) {
+        NbtList rounds = new NbtList();
+        for (MineRound round : mine.graph().rounds()) {
+            NbtCompound saved = position(round.feet());
+            saved.putBoolean("closed", round.closed());
+            NbtList galleries = new NbtList();
+            for (MineRound.Gallery gallery : round.galleries()) {
+                NbtCompound branch = new NbtCompound();
+                branch.putString("direction", gallery.direction().name());
+                branch.putInt("length", gallery.length());
+                if (gallery.shape() != MineRound.Shape.STRAIGHT) {
+                    branch.putString("shape", gallery.shape().name());
+                }
+                galleries.add(branch);
+            }
+            saved.put("galleries", galleries);
+            rounds.add(saved);
+        }
+        if (!rounds.isEmpty()) {
+            entry.put("rounds", rounds);
+        }
+        NbtList stages = new NbtList();
+        for (MineShaft stage : mine.graph().previousStages()) {
+            stages.add(writeStage(stage));
+        }
+        if (!stages.isEmpty()) {
+            entry.put("stairStages", stages);
+        }
+        mine.graph().rampSource().ifPresent(source -> entry.put("rampSource", writeStage(source)));
+    }
+
+    static void read(NbtCompound entry, Mine mine) {
+        NbtList rounds = entry.getList("rounds", NbtElement.COMPOUND_TYPE);
+        for (int index = 0; index < rounds.size(); index++) {
+            NbtCompound saved = rounds.getCompound(index);
+            NbtList galleries = saved.getList("galleries", NbtElement.COMPOUND_TYPE);
+            List<MineRound.Gallery> branches = new ArrayList<>();
+            for (int branch = 0; branch < galleries.size(); branch++) {
+                NbtCompound gallery = galleries.getCompound(branch);
+                int length = gallery.getInt("length");
+                MineRound.Shape shape = shapeNamed(gallery.getString("shape"));
+                if (shape != null && length >= shape.minLength() && length <= MineRound.MAX_LENGTH) {
+                    MineSave.sideNamed(gallery.getString("direction"))
+                            .ifPresent(side -> branches.add(new MineRound.Gallery(side, length, shape)));
+                }
+            }
+            mine.graph().recordRound(new MineRound(position(saved), branches, saved.getBoolean("closed")));
+        }
+
+        NbtList stages = entry.getList("stairStages", NbtElement.COMPOUND_TYPE);
+        for (int index = 0; index < stages.size(); index++) {
+            readStage(stages.getCompound(index)).ifPresent(mine.graph()::recordStage);
+        }
+        if (mine.shaft().isRamp() && entry.contains("rampSource", NbtElement.COMPOUND_TYPE)) {
+            readStage(entry.getCompound("rampSource")).ifPresent(mine.graph()::recordRampSource);
+        }
+    }
+
+    private static NbtCompound writeStage(MineShaft stage) {
+        NbtCompound saved = position(stage.entry());
+        saved.putString("descent", stage.descent().name());
+        saved.putString("gallery", stage.gallery().name());
+        saved.putBoolean("landings", stage.landings());
+        return saved;
+    }
+
+    private static Optional<MineShaft> readStage(NbtCompound saved) {
+        return MineSave.sideNamed(saved.getString("descent")).map(descent -> {
+            Side gallery = MineSave.sideNamed(saved.getString("gallery")).orElse(descent);
+            return new MineShaft(position(saved), descent, gallery, 0, saved.getBoolean("landings"));
+        });
+    }
+
+    private static MineRound.@org.jspecify.annotations.Nullable Shape shapeNamed(String name) {
+        for (MineRound.Shape shape : MineRound.Shape.values()) {
+            if (shape.name().equals(name)) {
+                return shape;
+            }
+        }
+        return name.isEmpty() ? MineRound.Shape.STRAIGHT : null;
+    }
+
+    private static NbtCompound position(ColonyPos position) {
+        NbtCompound saved = new NbtCompound();
+        saved.putInt("x", position.x());
+        saved.putInt("y", position.y());
+        saved.putInt("z", position.z());
+        return saved;
+    }
+
+    private static ColonyPos position(NbtCompound saved) {
+        return new ColonyPos(saved.getInt("x"), saved.getInt("y"), saved.getInt("z"));
+    }
+}

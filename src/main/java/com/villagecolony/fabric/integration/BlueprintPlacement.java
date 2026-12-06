@@ -33,6 +33,10 @@ public final class BlueprintPlacement {
             return com.villagecolony.core.construction.model.LampPostPlan.blueprintOf(id);
         }
 
+        if (MineCamp.descentOf(id).isPresent()) {
+            return StructureBlueprintReader.read(world, id);
+        }
+
         return StructureBlueprintReader.read(world, id)
                 .map(FarmBlueprint::asBuilt)
                 .map(blueprint -> BiomeBlueprints.styled(world, colonyId, blueprint))
@@ -55,6 +59,10 @@ public final class BlueprintPlacement {
      */
     public static Optional<Blueprint> resumedBlueprintOf(
             ServerWorld world, UUID colonyId, ResourceId id, ColonyPos origin) {
+        if (MineCamp.descentOf(id).isPresent()) {
+            return blueprintOf(world, colonyId, id, origin);
+        }
+
         return orientedBlueprintOf(world, colonyId, id, origin).map(byRoad -> {
             Blueprint best = withLocalMaterials(world, colonyId, origin, byRoad);
             int bestStanding = standing(world, best, origin);

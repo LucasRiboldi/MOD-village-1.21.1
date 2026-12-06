@@ -175,6 +175,7 @@ final class ColonyCycleRunner {
     static void runCycleOf(ServerWorld overworld, Colony colony, boolean mayPlan) {
         long mark = System.nanoTime();
 
+        com.villagecolony.fabric.work.LumberjackHomeFoundation.recoverGrove(overworld, colony);
         VillageForest.PopulationPlanting forest = VillageForest.plantForPopulation(
                 overworld, colony, VillagerScanner.livingAdultPopulation(overworld, colony));
         if (forest == VillageForest.PopulationPlanting.PLANTED) {
@@ -424,6 +425,10 @@ final class ColonyCycleRunner {
      * {@link com.villagecolony.fabric.work.HelperReach#mayStart}.
      */
     static boolean canReserveTask(ServerWorld world, UUID colonyId, @Nullable Worker worker, Task task) {
+        if (worker != null && !MinerWork.accessAllows(world, worker.villagerId(), task)) {
+            return false;
+        }
+
         return switch (ReservationGate.of(task.type())) {
             case NONE -> !com.villagecolony.fabric.integration.IronRest.blocks(colonyId, task, world.getTime());
             case EMPTY_SWEEP -> !EmptySweeps.isWaiting(colonyId, task.targetResource(), world.getTime())

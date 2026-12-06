@@ -47,7 +47,7 @@ public final class MineTrouble {
      * {@link MineArm#holdPositionAt}.
      */
     public static void couldNotReach(UUID colonyId, BlockPos stone) {
-        VillageColonyMod.MINES.of(colonyId).ifPresent(mine -> {
+        VillageColonyMod.MINES.inColony(colonyId).forEach(mine -> {
             ColonyPos at = MinecraftTypeAdapter.toColonyPos(stone);
 
             // <b>Perguntado aos quatro ramais</b> — 2026-09-04, e sem
@@ -122,17 +122,17 @@ public final class MineTrouble {
      */
     public static void flooded(UUID colonyId, UUID workerId, BlockPos at) {
         // Quem alarga o nível não tem ramal para encerrar (Regra 193).
-        if (MineClaims.armAlreadyHeld(colonyId, workerId).isEmpty()) {
+        if (MineClaims.armAlreadyHeld(MineWorkSites.idOf(colonyId, workerId), workerId).isEmpty()) {
             return;
         }
 
-        VillageColonyMod.MINES.of(colonyId).ifPresent(mine -> {
+        MineWorkSites.forWorker(colonyId, workerId).ifPresent(mine -> {
             // <b>O ramal de quem cavou</b> — 2026-09-04. A água é do
             // lugar em que a picareta bateu, e só aquele rumo entra nela;
             // encerrar os quatro tiraria três mineiros de frentes que
             // estão secas.
             OptionalInt claimed =
-                    MineClaims.claimArm(colonyId, workerId, mine.branchesOpenNow());
+                    MineClaims.claimArm(mine.id(), workerId, mine.branchesOpenNow());
 
             if (claimed.isEmpty()) {
                 return;
@@ -140,7 +140,7 @@ public final class MineTrouble {
 
             mine.arm(claimed.getAsInt()).finish();
 
-            MineClaims.releaseArm(colonyId, workerId);
+            MineClaims.releaseArm(mine.id(), workerId);
 
             mine.deepenIfEveryArmIsDone();
 
@@ -206,11 +206,14 @@ public final class MineTrouble {
         }
 
         // Antes de culpar a boca, um ramal novo; boca nova só quando nada mais resta (Regra 182).
-        if (!MineBranches.mayOpenNewMouth(colonyId)
-                && (MineBranches.expand(world, colonyId, mine) || !MineBranches.mayOpenNewMouth(colonyId))) {
+        if (!MineBranches.mayOpenNewMouth(mine.id())
+                && (MineBranches.expand(world, colonyId, mine) || !MineBranches.mayOpenNewMouth(mine.id()))) {
             return;
         }
 
+        if (mine.camp().isPresent()) {
+            return;
+        }
         Side descent = MineCuts.sideOf(colonyId);
 
         // Com a caixa medida, a boca nova também nasce na faixa da borda, longe da
@@ -249,11 +252,10 @@ public final class MineTrouble {
                 Mine.HELICES_BEFORE_BLAMING_THE_MOUTH,
                 mouth.get().toShortString());
 
-        VillageColonyMod.MINES.removeOfColony(colonyId);
-        MineBranches.clear(colonyId);
+        MineBranches.clear(mine.id());
 
-        Mine replacement = VillageColonyMod.MINES.open(
-                colonyId,
+        Mine replacement = VillageColonyMod.MINES.replace(
+                mine,
                 MineShaft.from(MinecraftTypeAdapter.toColonyPos(mouth.get()), descent));
 
         MineFurnishing.furnishAndLight(world, replacement);
@@ -301,57 +303,29 @@ public final class MineTrouble {
      * arco.
      */
     static void retryTheStair(UUID colonyId, Mine mine, long now) {
-        if (!MineBottomRetry.isDue(colonyId, now)) {
+        if (!MineBottomRetry.isDue(mine.id(), now)) {
             return;
         }
 
-        MineBottomRetry.defer(colonyId, now);
+        MineBottomRetry.defer(mine.id(), now);
         mine.retryTheStair();
 
         VillageColonyMod.LOGGER.info("Mine {} closed its stair before the hall — it keeps its one stair under the arch"
                         + " and tries it again", colonyId.toString().substring(0, 8));
     }
 
-    /**
-     * No fundo do mundo a mina não para: anda para longe do centro da vila e
-     * sobe em rampa até a altura do centro — ADR-036 item 17.
-     *
-     * @return se virou rampa; a rampa já feita, ou sem altura para subir, não
-     */
-    public static boolean climbOutAtBottom(UUID colonyId, Mine mine, BlockPos center) {
-        if (mine.shaft().isRamp()) {
-            return false;
-        }
 
-        ColonyPos floor = mine.shaft().hallFloor();
-        int steps = Math.min(MAX_RAMP_STEPS, center.getY() - floor.y());
-
-        if (steps <= 0) {
-            return false;
-        }
-
-        Side away = Side.awayFrom(MinecraftTypeAdapter.toColonyPos(center), floor, mine.shaft().descent());
-
-        mine.climbOut(floor, away, steps);
-
-        VillageColonyMod.LOGGER.info("Mine {} reached the world bottom and climbs out {} — a ramp of {} steps from {}",
-                colonyId, away, steps, MinecraftTypeAdapter.toBlockPos(floor).toShortString());
-
-        return true;
-    }
-
-    /** O teto da rampa: a altura do mundo inteiro, de rocha-mãe ao céu. */
-    static final int MAX_RAMP_STEPS = 384;
 
     /**
      * O fundo não reaproveita a mesma abertura: em vila fundada na água,
      * tenta antes a descida selada; nos demais casos o ciclo começa no lado
-     * oposto da vila — ou, depois da rampa, no lado para onde ela subiu.
+     * oposto da vila. Rampas antigas ainda podem deixar uma abertura no rumo
+     * em que subiram. As rampas com origem registrada param na saída (ADR-042 D7).
      */
     public static boolean abandonAtBottom(
             ServerWorld world, UUID colonyId, Mine mine, BlockPos center) {
 
-        if (!MineBranches.mayOpenNewMouth(colonyId)) {
+        if (mine.camp().isPresent() || !MineBranches.mayOpenNewMouth(mine.id())) {
             return false;
         }
 
@@ -362,11 +336,10 @@ public final class MineTrouble {
                 .filter(route -> box.isEmpty() || MineEdge.nearTheEdge(box.get(), route.entry()));
         if (waterAccess.isPresent() && walkableFromTheVillage(world, colonyId, waterAccess.get().entry())
                 && waterAccess.get().place(world)) {
-            VillageColonyMod.MINES.removeOfColony(colonyId);
-            MineBranches.clear(colonyId);
+            MineBranches.clear(mine.id());
 
-            Mine replacement = VillageColonyMod.MINES.open(
-                    colonyId,
+            Mine replacement = VillageColonyMod.MINES.replace(
+                    mine,
                     MineShaft.from(
                             MinecraftTypeAdapter.toColonyPos(waterAccess.get().entry()), opposite));
 
@@ -397,11 +370,10 @@ public final class MineTrouble {
             return false;
         }
 
-        VillageColonyMod.MINES.removeOfColony(colonyId);
-        MineBranches.clear(colonyId);
+        MineBranches.clear(mine.id());
 
-        Mine replacement = VillageColonyMod.MINES.open(
-                colonyId,
+        Mine replacement = VillageColonyMod.MINES.replace(
+                mine,
                 MineShaft.from(MinecraftTypeAdapter.toColonyPos(mouth.get()), opposite));
 
         MineFurnishing.furnishAndLight(world, replacement);
@@ -438,7 +410,7 @@ public final class MineTrouble {
      */
     public static void pickaxeTook(UUID colonyId, UUID workerId) {
         // Quem alarga o nível não tem ramal: a pedra dele não prova que a escada se cava (Regra 193).
-        if (MineClaims.armAlreadyHeld(colonyId, workerId).isEmpty()) {
+        if (MineClaims.armAlreadyHeld(MineWorkSites.idOf(colonyId, workerId), workerId).isEmpty()) {
             return;
         }
 
@@ -449,7 +421,7 @@ public final class MineTrouble {
         // é justamente o caminho do laço; o da mina só sai daqui, porque
         // só aqui houve prova de que o desenho se cava. Ver
         // Mine.turnsWithoutAPickaxe.
-        VillageColonyMod.MINES.of(colonyId).ifPresent(Mine::pickaxeTook);
-        MineBranches.dug(colonyId);
+        MineWorkSites.forWorker(colonyId, workerId).ifPresent(Mine::pickaxeTook);
+        MineBranches.dug(MineWorkSites.idOf(colonyId, workerId));
     }
 }

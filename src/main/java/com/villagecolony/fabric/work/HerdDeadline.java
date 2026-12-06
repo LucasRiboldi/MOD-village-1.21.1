@@ -11,8 +11,8 @@ import java.util.Optional;
 /**
  * O prazo da coleta do pastor e o fim dela sem chegar — Regra 269 (autor, 2026-11-13): o prazo é o
  * {@link ShepherdHerding#TIMEOUT} mais {@value #TICKS_PER_BLOCK} tiques por bloco do caminho (do pastor ao animal e do
- * animal ao curral ou ao poste), medido quando a coleta começa; e o animal que estava na corda fica amarrado na cerca
- * mais perto, em vez de solto.
+ * animal ao curral ou ao poste), medido quando a coleta começa; e o animal que estava na corda fica amarrado no poste externo
+ * mais perto com vaga.
  */
 final class HerdDeadline {
 
@@ -41,9 +41,9 @@ final class HerdDeadline {
         return Math.abs(from.getX() - to.getX()) + Math.abs(from.getZ() - to.getZ());
     }
 
-    /** Amarra o animal na cerca mais perto; sem cerca ao alcance, ele fica solto. */
+    /** Amarra o animal no poste externo mais perto com vaga. Sem poste ao alcance, ele fica solto. */
     static boolean tieNearby(ServerWorld world, AnimalEntity animal) {
-        Optional<BlockPos> fence = ShepherdHerding.nearestFence(world, animal.getBlockPos());
+        Optional<BlockPos> fence = NearbyFences.nearestTetherPost(world, animal.getBlockPos());
 
         if (fence.isEmpty()) {
             return false;

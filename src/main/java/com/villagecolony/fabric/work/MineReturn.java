@@ -7,6 +7,7 @@ import com.villagecolony.core.movement.Cell;
 import com.villagecolony.core.movement.Terrain;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -15,6 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -51,9 +53,8 @@ import java.util.UUID;
  *       retorno, nem na subida de reserva do {@link ClimbOut}.
  * </ol>
  *
- * <p>Sem rastro (mundo recém-carregado) ou sem volta, a subida de sempre segue,
- * mirando a borda da caixa em vez do centro da vila, e o retorno é tentado de
- * novo a cada {@link #RETRY_PASSES} passagens.
+ * <p>Se faltar o rastro desde a superfície, o mineiro usa as etapas registradas
+ * do grafo (ADR-042 D7). Sem passagem, a subida de reserva mira a borda da vila.
  */
 public final class MineReturn {
 
@@ -88,7 +89,11 @@ public final class MineReturn {
 
         final Map<BlockPos, Integer> index = new HashMap<>();
 
-        void reset(BlockPos entrance) {
+        boolean fromSurface;
+        boolean fromGraph;
+
+        void reset(BlockPos entrance, boolean atTheSurface) {
+            fromSurface = atTheSurface;
             cells.clear();
             index.clear();
             add(entrance);
@@ -122,6 +127,8 @@ public final class MineReturn {
         /** A pisada do rastro mais perto da boca já alcançada. */
         int at;
 
+        final boolean fromGraph;
+
         DetourWalker walker;
 
         int stalls;
@@ -132,6 +139,7 @@ public final class MineReturn {
             this.cells = List.copyOf(trail.cells);
             this.index = Map.copyOf(trail.index);
             this.at = cells.size() - 1;
+            this.fromGraph = trail.fromGraph;
         }
     }
 
@@ -161,7 +169,7 @@ public final class MineReturn {
         Trail trail = TRAILS.computeIfAbsent(id, ignored -> new Trail());
 
         if (atTheSurface || trail.cells.isEmpty()) {
-            trail.reset(feet);
+            trail.reset(feet, atTheSurface);
         } else {
             trail.add(feet);
         }
@@ -171,6 +179,35 @@ public final class MineReturn {
     static boolean protectsFloor(BlockPos floor) {
         BlockPos feet = floor.up();
         return TRAILS.values().stream().anyMatch(trail -> trail.index.containsKey(feet));
+    }
+
+    /** Reabre o caminho pela escada arquivada, usando apenas apoios secos e carregados (ADR-042 D7). */
+    private static Optional<Trail> recordedTrail(ServerWorld world, UUID id, BlockPos feet) {
+        return VillageColonyMod.WORKERS.find(id)
+                .filter(worker -> worker.profession().orElse(null) == ProfessionType.MINER)
+                .flatMap(worker -> MineWorkSites.forWorker(worker.colonyId(), id))
+                .filter(mine -> !mine.graph().previousStages().isEmpty())
+                .flatMap(mine -> {
+                    List<BlockPos> route = MineEntrance.route(world, mine.id(), mine).stream()
+                            .map(floor -> MineEntrance.footing(world, floor.up())).distinct().toList();
+                    Optional<BlockPos> nearest = route.stream()
+                            .filter(at -> at.getSquaredDistance(feet) <= 49)
+                            .min(Comparator.comparingDouble(at -> at.getSquaredDistance(feet)));
+                    if (nearest.isEmpty() || feet.getY() >= route.getFirst().getY()) {
+                        return Optional.empty();
+                    }
+
+                    List<BlockPos> prefix = route.subList(0, route.indexOf(nearest.get()) + 1);
+                    if (prefix.stream().anyMatch(at -> !MineRounds.loaded(world, at)
+                            || !BuilderApproach.standable(world, at))) {
+                        return Optional.empty();
+                    }
+                    Trail graph = new Trail();
+                    graph.fromGraph = true;
+                    prefix.forEach(graph::add);
+                    graph.add(feet);
+                    return Optional.of(graph);
+                });
     }
 
     /**
@@ -183,6 +220,9 @@ public final class MineReturn {
 
         if (retrace == null) {
             Trail trail = TRAILS.get(id);
+            if (trail == null || !trail.fromSurface) {
+                trail = recordedTrail(world, id, villager.getBlockPos()).orElse(trail);
+            }
 
             if (trail == null || trail.cells.size() < 2) {
                 return false;
@@ -192,8 +232,9 @@ public final class MineReturn {
             RETRACES.put(id, retrace);
 
             VillageColonyMod.LOGGER.info(
-                    "Stranded worker {} goes back the way it came — {} steps of trail up to the mine entrance at {}",
-                    shortId(id), retrace.cells.size(), retrace.cells.get(0).toShortString());
+                    "Stranded worker {} returns via {} ({} points), entrance at {}",
+                    shortId(id), retrace.fromGraph ? "mine graph" : "trail", retrace.cells.size(),
+                    retrace.cells.getFirst().toShortString());
         }
 
         if (retrace.cooldown > 0) {
@@ -218,8 +259,9 @@ public final class MineReturn {
             return false;
         }
 
-        int aim = Math.max(0, retrace.at - SEGMENT);
-        Set<BlockPos> goals = new HashSet<>(retrace.cells.subList(0, aim + 1));
+        int aim = Math.max(0, retrace.at - (retrace.fromGraph ? 1 : SEGMENT));
+        Set<BlockPos> goals = retrace.fromGraph ? Set.of(retrace.cells.get(aim))
+                : new HashSet<>(retrace.cells.subList(0, aim + 1));
 
         Optional<DetourWalker> walker = DetourWalker.plan(world, id, feet, retrace.cells.get(aim),
                 goals::contains, Set.of(), true, MinerTerrain.over(MineReturn::sealedTerrain), true);

@@ -134,7 +134,7 @@ public class ShepherdPensGameTest implements FabricGameTest {
         VillageColonyMod.STORAGES.register(WorkerStorage.of(shepherd, chest));
 
         try {
-            context.assertTrue(ShepherdHerding.nearestFence(world, home).isEmpty(), "o cenário já tem cerca");
+            context.assertTrue(NearbyFences.nearestTetherPost(world, home).isEmpty(), "o cenário já tem cerca");
 
             Optional<BlockPos> spot = ShepherdPens.postBesideHome(world, colony.id(), home);
 

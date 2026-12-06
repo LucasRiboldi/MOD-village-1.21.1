@@ -12,6 +12,46 @@
 
 Ponto de retomada para Codex ou Claude Code. Confira a branch, o estado do Git e os PRs abertos antes de trabalhar. O handoff da Fase 3 do MAE está no histórico do Git.
 
+## Retomada — 0.4.183 alpha (2026-12-06)
+
+- A branch de integração `codex/grafo-mina-04181` reuniu a candidata 0.4.182, as correções de acesso da mina, reserva por animal e escolha de poste. A referência para retomar é o [registro da 0.4.183](docs/releases/v0.4.183.md).
+- Sentinela fast `20261206T072216Z` aprovado com 1.372 GameTests. JAR local instalado no TLauncher. SHA-256 igual no build, em `downloads/` e na pasta `mods/`: `087644FB0B68A4110AE13C32F5F9F70C92C1CE864966F4958B23FDB60153FF37`.
+- Reconstrua com `./gradlew.bat remapJar` na versão `v0.4.183-alpha`. O SHA-256 do JAR distribuído sai no [GitHub Releases](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.183-alpha). O teste do mesmo mundo está no [TODO.md](TODO.md). Após `/vc salvar`, procure `no side` e `VC_FLOCK_EVENT` no log.
+
+## Retomada local — 0.4.181 (2026-12-06)
+
+- Branch local `codex/grafo-mina-04181`. É a integração do grafo, das rondas e da rampa da mina com todo o código da candidata 0.4.180.
+- Sentinela fast `20261206T033807Z` aprovado, com 1.368 GameTests. A 0.4.181 está instalada no TLauncher com SHA-256 `C05BA81C…C329`. O teste visual está no roteiro do [TODO.md](TODO.md).
+- Para reconstruir o JAR, use `./gradlew.bat remapJar -Pmod_version=0.4.181`.
+
+## Retomada local — 0.4.180 (2026-12-05)
+
+- Sentinela fast `20261205T234850Z` aprovado em unitários, propriedades e 1.365 GameTests. JAR de referência com SHA-256 `35BF89F0…C08D`. Os cenários dessa versão podem ser testados na 0.4.181.
+- A opção C usa a branch `codex/bosque-margem-profissoes` sobre a candidata 0.4.179. As mudanças ficam nesta worktree. Preserve o trabalho de `codex/integrar-medicoes` e `codex/metricas-por-profissao`.
+- O roteiro de jogo está em [TODO.md](TODO.md). Depois de salvar o diagnóstico com `/vc salvar`, use `python scripts/action_report.py` para ver os motivos do mineiro e da obra, os depósitos de oficina e o tempo por fase ou motivo. Confira a versão carregada em `latest.log`.
+- Para reconstruir o JAR, use `./gradlew.bat remapJar -Pmod_version=0.4.180`.
+
+## Retomada local — 0.4.179 (2026-12-05)
+
+- Branch: `codex/bosque-margem-profissoes`, sobre a main `dbb3085c`. O commit `2a7c9bed` traz a base usada na candidata 0.4.178. A correção do fundidor foi reaproveitada da `codex/integrar-medicoes`, com o recorte da opção C.
+- Sentinela fast `20261205T224058Z` aprovado em unitários, propriedades e 1.364 GameTests. Roteiro no [TODO.md](TODO.md). Comece pela casa do lenhador em `-275,63,-7`, acompanhe um turno da mina e da fornalha e registre com `/vc salvar`.
+- Para reconstruir o JAR, use `./gradlew.bat remapJar -Pmod_version=0.4.179`. Para a próxima análise, confirme a versão carregada no `latest.log` e compare `VC_LUMBER_HOME`, `VC_BUILDER_HOME` e os motivos de espera da mina e da fornalha.
+
+## Retomada local — 0.4.178 (2026-12-05)
+
+- Na `codex/arvores-nos-lotes`, a opção B limpa a vegetação antes de entregar a obra para o construtor. Veja o roteiro da 0.4.178 no [TODO.md](TODO.md) e os eventos `VC_LOT_TREES` e `VC_FREE_MAP` no próximo playtest.
+- A candidata local combina essa branch com as alterações Java da `codex/metricas-por-profissao`. Os scripts de relatório continuam na worktree das métricas. Preserve as mudanças locais dessa worktree.
+
+## Última versão publicada — 0.4.176 alpha (2026-12-05)
+
+- Comece na `main` atualizada. A entrega une as candidatas 0.4.171 a 0.4.176. Confira o estado da versão em [STATE.md](STATE.md) e a evidência em [notas da 0.4.176](docs/releases/v0.4.176.md).
+- A 0.4.175 foi o ponto de partida confirmado no jogo. O JAR local daquela entrega foi o 0.4.176, SHA-256 `8C5B6A8D80CAAD717FD3F1609D77597E81F5D51B95DEBA5182BAC9004E8CAFB8`. O arquivo do GitHub tem seu próprio hash, informado na página da versão.
+- Verificação local da entrega `20261205T074830Z`. Sentinela `fast` aprovado em unitários, propriedades e 1.354 GameTests. Para a publicação, confira a execução de CI vinculada à versão no GitHub.
+- Para diagnosticar lotes, siga `FreeZoneMap`, `FreeZoneSearch`, `LotMarker`, Regras 408 e 415 e ADR-067/ADR-071. A leitura acompanha alterações em terreno e ruas. Para a mina, veja `SiteSmoothing`, a Regra 356, o registro das bocas em `MineMouths` e a Regra 419 para o segundo arco.
+- Próximo passo de produto: validar a 0.4.176 pelo roteiro no [TODO.md](TODO.md). Ao receber o playtest, use a skill `vc-log-driven-fix`, confirme a versão no `latest.log` e cruze `VC_FREE_MAP`, `VC_SITE_EDGE` e os relatórios de `/vc salvar`. As confirmações de margem, curral e segunda mina continuam no roteiro.
+- O PR #113 contém o plano antigo da margem no TODO. A implementação já está na série 0.4.173 e a confirmação em jogo segue aberta. Preserve as alterações locais de outras worktrees.
+- Para publicar outra versão, siga o roteiro de Git mais abaixo. Use o workflow `Release` após o CI verde do commit da `main`.
+
 ## Entrega — 0.4.170 publicada (2026-12-04)
 
 - **Main:** o PR da `fix/pastor-e-curral` leva as candidatas 0.4.165 a 0.4.170 (branches empilhadas `feat/lotes-e-lenhador` → `feat/mapa-zonas-livres` → `fix/pastor-e-curral`, Regras 407–418, ADR-067 a ADR-071). A `main` (`118b8f8b`) já é ancestral; não há merge a fazer na branch. Merge só com CI verde (memória do autor: pode fazer sem perguntar quando for o próximo passo).

@@ -5,22 +5,19 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.MovementType;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Regra 417 (opção 4B, raio de 8 blocos; jogo 0.4.160: 9 fugas pela porteira que ficava aberta enquanto o pastor pulava
- * a cerca, a mesma ovelha entregue três vezes): a porteira fica fechada enquanto o pastor pula a cerca; só abre com ele
- * dentro e o animal na casa de fora, depois de mandar para o fundo os animais de dentro a até 8 blocos dela; sem
- * entrada em 5 segundos, fecha e tenta de novo.
- */
+/** Regra 417: porteira fechada durante o pulo e moradores parados até encerrar a entrega. */
 public final class PenGateGameTest implements FabricGameTest {
 
     /** Altura própria: os lotes rodam juntos, e a fileira de 14 blocos não pode abrir a arena de um vizinho. */
@@ -89,8 +86,8 @@ public final class PenGateGameTest implements FabricGameTest {
         context.complete();
     }
 
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_gate_clears_inside", tickLimit = 20)
-    public void beforeOpeningTheAnimalsNearTheGateGoToTheBack(TestContext context) {
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_gate_holds_inside", tickLimit = 20)
+    public void residentsStayInPlaceAndResumeAfterDelivery(TestContext context) {
         ShepherdPens.Pen pen = pen(context);
         VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, Y + 1, 4));
         shepherd.setAiDisabled(true);
@@ -98,21 +95,38 @@ public final class PenGateGameTest implements FabricGameTest {
         SheepEntity sheep = context.spawnEntity(EntityType.SHEEP, new BlockPos(3, Y + 1, 5));
         cow.attachLeash(shepherd, true);
         ShepherdHerding.Herd herd = herd(context, pen, cow, ShepherdHerding.Phase.ENTER);
-        try {
+        SheepEntity far = context.spawnEntity(EntityType.SHEEP, new BlockPos(3, Y + 1, 12));
+        var nearPosition = sheep.getPos();
+        var farPosition = far.getPos();
+        ShepherdHerding.step(context.getWorld(), shepherd.getUuid(), herd);
+        context.assertTrue(open(context, pen), "com o pastor dentro e o animal na frente, a porteira abre");
+        context.assertTrue(sheep.getPos().equals(nearPosition), "a entrega deslocou a ovelha perto da porteira");
+        cow.setAiDisabled(true);
+        context.runAtTick(3, () -> {
+            sheep.addVelocity(0.25, 0, 0);
+            far.addVelocity(0.25, 0, 0);
+        });
+        context.runAtTick(7, () -> {
+            context.assertTrue(sheep.getPos().squaredDistanceTo(nearPosition) < 0.01,
+                    "os esbarros deslocaram a ovelha perto da porteira");
+            context.assertTrue(far.getPos().squaredDistanceTo(farPosition) < 0.01,
+                    "a ovelha longe da porteira tambem deve ficar parada");
+            cow.refreshPositionAndAngles(nearPosition.x, nearPosition.y, nearPosition.z - 1, 0, 0);
             ShepherdHerding.step(context.getWorld(), shepherd.getUuid(), herd);
-            context.assertTrue(open(context, pen), "com o pastor dentro e o animal na frente, a porteira abre");
-            double distance = Math.sqrt(sheep.getBlockPos().getSquaredDistance(pen.gate()));
-            context.assertTrue(distance > PenGateGuard.CLEAR_RADIUS && pen.reach().contains(sheep.getBlockPos()),
-                    "Regra 417: a ovelha de dentro ficou a " + distance + " blocos da porteira aberta");
-        } finally {
+            context.assertFalse(open(context, pen), "a porteira deve fechar assim que a vaca estiver dentro");
+            context.assertFalse(cow.isLeashed(), "o pastor deve soltar a vaca entregue");
+            far.move(MovementType.SELF, new Vec3d(0.25, 0, 0));
+            context.assertTrue(far.getPos().squaredDistanceTo(farPosition) > 0.01,
+                    "porteira fechada e guia solta devem liberar o rebanho");
             removeGate(context);
             WorkTargets.clear(shepherd.getUuid());
             PenTether.release(cow);
             shepherd.discard();
             cow.discard();
             sheep.discard();
-        }
-        context.complete();
+            far.discard();
+            context.complete();
+        });
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_gate_retry", tickLimit = 160)
@@ -134,9 +148,9 @@ public final class PenGateGameTest implements FabricGameTest {
             ShepherdHerding.step(context.getWorld(), shepherd.getUuid(), herd);
             long waited = context.getWorld().getTime() - start;
             boolean isOpen = open(context, pen);
-            if (waited < PenGateGuard.ENTRY_WINDOW && isOpen) {
+            if (waited < ShepherdDelivery.ENTRY_WINDOW && isOpen) {
                 seen[0] = true;
-            } else if (seen[0] && !isOpen && waited >= PenGateGuard.ENTRY_WINDOW) {
+            } else if (seen[0] && !isOpen && waited >= ShepherdDelivery.ENTRY_WINDOW) {
                 seen[1] = true;
             } else if (seen[1] && isOpen) {
                 seen[2] = true;
@@ -146,7 +160,7 @@ public final class PenGateGameTest implements FabricGameTest {
                 shepherd.discard();
                 cow.discard();
                 context.complete();
-            } else if (waited > PenGateGuard.ENTRY_WINDOW + 40) {
+            } else if (waited > ShepherdDelivery.ENTRY_WINDOW + 40) {
                 removeGate(context);
                 PenTether.release(cow);
                 shepherd.discard();

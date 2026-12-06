@@ -94,6 +94,8 @@ public class FurnaceFeedGameTest implements FabricGameTest {
 
         VillageColonyMod.TASKS.create(
                 colony.id(), TaskType.SMELT_MATERIAL, TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.SMOOTH_SANDSTONE, 6);
+        Task mining = VillageColonyMod.TASKS.create(
+                colony.id(), TaskType.COLLECT_STONE, TaskPriority.PRODUCTION, ResourceType.SANDSTONE, 6);
 
         try {
             VillageColonyMod.WORKERS.find(mason).orElseThrow().assign(ProfessionType.MASON);
@@ -106,6 +108,8 @@ public class FurnaceFeedGameTest implements FabricGameTest {
                     .count();
 
             context.assertTrue(orders == 1, "a fundição parada sem cru não pediu arenito ao pedreiro: " + orders);
+            context.assertTrue(mining.state() == TaskState.CANCELLED,
+                    "o arenito ficou com dois pedidos após confirmar a receita do pedreiro");
         } finally {
             VillageColonyMod.TASKS.ofColony(colony.id()).forEach(task -> VillageColonyMod.TASKS.remove(task.id()));
             forget(colony, mason);

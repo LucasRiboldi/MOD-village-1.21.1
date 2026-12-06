@@ -45,6 +45,7 @@ public final class Task {
     private @Nullable UUID executorId;
 
     private String releaseReason = "";
+    private String cancelReason = "";
 
     private Task(
             UUID id,
@@ -90,7 +91,7 @@ public final class Task {
             throw new IllegalArgumentException("Task amount must be positive: " + amount);
         }
 
-        return new Task(
+        Task task = new Task(
                 UUID.randomUUID(),
                 Objects.requireNonNull(colonyId, "colonyId"),
                 Objects.requireNonNull(type, "type"),
@@ -99,6 +100,8 @@ public final class Task {
                 amount,
                 TaskState.AVAILABLE,
                 null);
+        TaskTransitions.queued(task);
+        return task;
     }
 
     public UUID id() {
@@ -262,15 +265,25 @@ public final class Task {
      * entrou no baú.
      */
     public void cancel() {
+        cancel("");
+    }
+
+    /** Cancela a tarefa e registra o motivo para o diário de ações. */
+    public void cancel(String why) {
         if (state == TaskState.COMPLETED) {
             throw new IllegalStateException("Cannot cancel a completed task: " + id);
         }
 
         @Nullable UUID had = executorId;
         TaskState from = state;
+        this.cancelReason = java.util.Objects.requireNonNull(why, "why");
         this.executorId = null;
         this.state = TaskState.CANCELLED;
         TaskTransitions.moved(this, from, TaskState.CANCELLED, had);
+    }
+
+    public String cancelReason() {
+        return cancelReason;
     }
 
     public boolean belongsTo(UUID colonyId) {

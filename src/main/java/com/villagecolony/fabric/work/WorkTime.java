@@ -188,7 +188,7 @@ public final class WorkTime {
             });
             VillagerDay.sample(villager, true);
             VillagerTimeline.sample(id, state.name(), now, villager.getBlockPos(),
-                    state == State.WAIT || state == State.BLOCKED ? WaitReasons.reasonOf(id) : "",
+                    WaitReasons.timelineReason(worker, state),
                     villager.getNavigation().isFollowingPath() ? villager.getNavigation().getTargetPos() : null);
             BADGES.put(id, badgeFor(id, state, now));
             IdleWatch.sample(world, id, state);
@@ -284,14 +284,21 @@ public final class WorkTime {
         boolean swinging = swungSinceLastSample(villager);
         walker.productiveSwing = walker.hasTask && swinging;
 
-        return classify(
+        boolean hasTarget = WorkTargets.of(id).isPresent();
+        State state = classify(
                 StrandedWorkers.isStranded(id) || PenEscape.isEscaping(id),
                 GROUND_WORK.getOrDefault(id, Long.MIN_VALUE) > villager.getWorld().getTime(),
                 walker.hasTask,
                 swinging,
                 moved,
-                WorkTargets.of(id).isPresent(),
+                hasTarget,
                 walker.still);
+
+        if (moved && hasTarget && state == State.WALK) {
+            ActionJournal.travel(id, here);
+        }
+
+        return state;
     }
 
     /**

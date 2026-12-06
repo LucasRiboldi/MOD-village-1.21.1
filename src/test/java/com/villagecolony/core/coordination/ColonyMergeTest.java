@@ -166,7 +166,7 @@ class ColonyMergeTest {
     }
 
     @Test
-    void theSurvivorKeepsItsOwnMineAndTheOtherIsForgotten() {
+    void theSurvivorKeepsItsPrimaryMineAndInheritsOneMore() {
         Colony small = colonyWithBeds(0, 3);
         Colony big = colonyWithBeds(40, 10);
         mines.open(small.id(), MineShaft.from(new ColonyPos(0, 64, 0), Side.NORTH));
@@ -174,7 +174,8 @@ class ColonyMergeTest {
 
         ColonyMerge.Result result = merge(small, big);
 
-        assertFalse(result.mineInherited());
+        assertTrue(result.mineInherited());
+        assertEquals(2, mines.inColony(big.id()).size());
         assertSame(own, mines.of(big.id()).orElseThrow());
         assertFalse(mines.of(small.id()).isPresent());
     }

@@ -143,9 +143,10 @@ final class CraftingSteps {
                 return true;
             }
 
-            if (stockFor(world, colony.get(), workerId, item.get(), remaining.getValue())) {
-                // Bancada do mod: a unidade rende o dobro (2026-10-13).
-                ModBenchBonus.grantExtra(world, workerId, item.get(), colony.get().center());
+            ColonySupply.StockResult result = stockFor(world, colony.get(), workerId, item.get(), remaining.getValue());
+
+            if (result.successful()) {
+                recordWithBenchBonus(world, job, workerId, item.get(), colony.get().center(), result.delivered());
 
                 return true;
             }
@@ -188,7 +189,8 @@ final class CraftingSteps {
         }
 
         if (have >= job.goalTarget) {
-            CraftingWork.finish(job, workerId, "made the " + piece.name().toLowerCase(java.util.Locale.ROOT) + " it was asked");
+            CraftingWork.finish(job, workerId, "stock reached the requested amount", ActionJournal.idOf(item.get()),
+                    "GOAL_MET");
 
             return Optional.of(false);
         }
@@ -196,30 +198,46 @@ final class CraftingSteps {
         Optional<Item> reserved = BuildReserve.takenFromTheBuild(world, colony.get(), chests, item.get());
 
         if (reserved.isPresent()) {
-            CraftingWork.finish(job, workerId, "the open build still needs the " + reserved.get());
+            CraftingWork.finish(job, workerId, "the open build still needs the " + reserved.get(),
+                    ActionJournal.idOf(item.get()), "RESERVED_FOR_BUILD");
 
             return Optional.of(false);
         }
 
-        if (!stockFor(world, colony.get(), workerId, item.get(), job.goalTarget)) {
-            return Optional.empty();
+        ColonySupply.StockResult result = stockFor(world, colony.get(), workerId, item.get(), job.goalTarget);
+
+        if (!result.successful()) {
+            // O carpinteiro ainda pode usar a conversão de toras da Regra 192.
+            if (job.task.type() == TaskType.CRAFT_WOOD_MATERIAL) {
+                return Optional.empty();
+            }
+
+            CraftingWork.finish(job, workerId, "could not make the requested item", ActionJournal.idOf(item.get()),
+                    result.status().name());
+
+            return Optional.of(false);
         }
 
-        // Bancada do mod: a unidade rende o dobro (2026-10-13).
-        ModBenchBonus.grantExtra(world, workerId, item.get(), colony.get().center());
+        recordWithBenchBonus(world, job, workerId, item.get(), colony.get().center(), result.delivered());
 
         job.crafted++;
 
         return Optional.of(true);
     }
 
+    private static void recordWithBenchBonus(
+            ServerWorld world, Job job, UUID workerId, Item item, ColonyPos near, int delivered) {
+        // Bancada do mod: a unidade rende o dobro (2026-10-13).
+        int bonus = ModBenchBonus.grantExtra(world, workerId, item, near) ? 1 : 0;
+        CraftingWork.recordDeposit(workerId, job, item, delivered + bonus);
+    }
+
     /** Faz a peça com material de toda a vila e a guarda no baú da profissão (ADR-038 P3c). */
-    private static boolean stockFor(ServerWorld world, Colony colony, UUID workerId, Item item, int target) {
+    private static ColonySupply.StockResult stockFor(
+            ServerWorld world, Colony colony, UUID workerId, Item item, int target) {
         Optional<ColonyPos> own = VillageColonyMod.STORAGES.of(workerId).map(WorkerStorage::chestPosition);
 
-        return own.isPresent()
-                ? ColonySupply.stockToward(world, colony.id(), colony.center(), item, target, own.get())
-                : ColonySupply.stockToward(world, colony.id(), colony.center(), item, target);
+        return ColonySupply.stockResult(world, colony.id(), colony.center(), item, target, own);
     }
 
     /**

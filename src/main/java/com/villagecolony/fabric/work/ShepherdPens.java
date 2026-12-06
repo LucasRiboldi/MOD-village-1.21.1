@@ -437,7 +437,7 @@ final class ShepherdPens {
 
             if (world.getBlockState(at).isAir() && world.getBlockState(at.up()).isAir()
                     && below.isSolidBlock(world, at.down()) && !com.villagecolony.fabric.integration.VillageRoad.isPathBlock(below)
-                    && world.isSkyVisible(at) && !hasLonePostNear(world, at)) {
+                    && NearbyFences.clearForPost(world, at) && !hasLonePostNear(world, at)) {
                 return Optional.of(at.toImmutable());
             }
         }
@@ -448,7 +448,7 @@ final class ShepherdPens {
     /** Se há um poste solto (cerca sem cerca ao lado) a até {@link #POST_RADIUS} daqui. */
     static boolean hasLonePostNear(ServerWorld world, BlockPos near) {
         for (BlockPos at : BlockPos.iterateOutwards(near, POST_RADIUS, 2, POST_RADIUS)) {
-            if (isLonePost(world, at)) {
+            if (NearbyFences.isTetherPost(world, at)) {
                 return true;
             }
         }
@@ -456,28 +456,14 @@ final class ShepherdPens {
         return false;
     }
 
-    private static boolean isLonePost(ServerWorld world, BlockPos at) {
-        if (!world.getBlockState(at).isIn(net.minecraft.registry.tag.BlockTags.FENCES)) {
-            return false;
-        }
-
-        for (net.minecraft.util.math.Direction side : net.minecraft.util.math.Direction.Type.HORIZONTAL) {
-            BlockState next = world.getBlockState(at.offset(side));
-
-            if (next.isIn(net.minecraft.registry.tag.BlockTags.FENCES)
-                    || next.isIn(net.minecraft.registry.tag.BlockTags.FENCE_GATES)
-                    || next.isIn(net.minecraft.registry.tag.BlockTags.WALLS)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     /** Põe o poste: uma cerca sai do baú e vira bloco. */
     static boolean placePost(ServerWorld world, UUID colonyId, BlockPos at) {
         if (!world.getBlockState(at).isAir()) {
-            return world.getBlockState(at).isIn(net.minecraft.registry.tag.BlockTags.FENCES);
+            return NearbyFences.isTetherPost(world, at);
+        }
+        if (!world.getBlockState(at.up()).isAir() || !world.getBlockState(at.down()).isSolidBlock(world, at.down())
+                || !NearbyFences.clearForPost(world, at)) {
+            return false;
         }
 
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colonyId, MinecraftTypeAdapter.toColonyPos(at));

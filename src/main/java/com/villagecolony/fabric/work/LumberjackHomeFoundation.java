@@ -8,6 +8,7 @@ import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
+import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.type.Side;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.BuildSiteScanner;
@@ -23,7 +24,10 @@ import com.villagecolony.fabric.integration.VillageForest;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -33,7 +37,7 @@ import java.util.UUID;
  * mineiro (Regra 260, {@link MinerHomeFoundation}); doze árvores nascem em volta dela ({@link LumberjackGrove}) e as
  * camas são reavaliadas na hora. O lote é o da borda (Regra 411, ADR-068, {@link EdgeLotSearch}): da beira da vila até
  * dez blocos para fora, a começar pelo lado mais longe da boca da mina; sem lugar ali, para dentro, nunca no centro.
- * Sem planta ou sem lote, nada é posto.
+ * A casa só nasce quando o lote comporta também o bosque.
  */
 public final class LumberjackHomeFoundation {
 
@@ -42,6 +46,12 @@ public final class LumberjackHomeFoundation {
 
     /** Quantos anéis de lugares o bosque pode usar. */
     private static final int GROVE_RINGS = 3;
+    private static final long GROVE_RECHECK_TICKS = 6_000;
+    private static final Map<UUID, Long> NEXT_GROVE_CHECK = new HashMap<>();
+
+    static {
+        ServerMemory.register(LumberjackHomeFoundation.class, NEXT_GROVE_CHECK::clear);
+    }
 
     private LumberjackHomeFoundation() {
     }
@@ -62,18 +72,67 @@ public final class LumberjackHomeFoundation {
         Optional<ColonyPos> mouth = VillageColonyMod.MINES.of(colony.id()).map(mine -> mine.shaft().entry());
         ColonyPos start = startOn(box, farSide(box, mouth), colony.center().y());
         LotJournal.searching(colony.id(), LotJournal.Search.LUMBERJACK_HOME, start.x(), start.z());
+        List<TreeSpecies> species = speciesAt(world, colony);
+        if (species.isEmpty()) {
+            return false;
+        }
+        int canopy = LumberjackGrove.canopyOf(species);
+        Map<BlockPos, Boolean> suitable = new HashMap<>();
         Optional<BuildSiteScanner.Site> site = EdgeLotSearch.find(world, colony.id(), box, start,
-                SiteOpening.footprintsFor(List.of(plan.get())));
+                SiteOpening.footprintsFor(List.of(plan.get())),
+                found -> groveFits(world, plot(colony, plan.get().id(), found.origin(), found.size()), canopy, suitable));
 
         if (site.isEmpty()) {
-            VillageColonyMod.LOGGER.info("VC_LUMBER_HOME colony={}: no lot on the edge of the village from {} on foundation",
+            VillageColonyMod.LOGGER.info("VC_LUMBER_HOME colony={}: no lot with room for the grove from {} on foundation",
                     colony.id().toString().substring(0, 8), start);
             return false;
         }
 
         Optional<Building> house = place(world, colony, plan.get(), site.get());
-        house.ifPresent(built -> plantGrove(world, colony, built));
+        house.ifPresent(built -> plantGrove(world, colony, built, species));
         return house.isPresent();
+    }
+
+    /** Recupera o bosque vazio de uma casa existente durante o ciclo da colônia. */
+    public static void recoverGrove(ServerWorld world, Colony colony) {
+        if (world.getTime() < NEXT_GROVE_CHECK.getOrDefault(colony.id(), Long.MIN_VALUE)) {
+            return;
+        }
+        NEXT_GROVE_CHECK.put(colony.id(), world.getTime() + GROVE_RECHECK_TICKS);
+        LumberjackGrove.homeOf(colony.id()).filter(Building::finished).ifPresent(house -> {
+            BlockPos middle = MinecraftTypeAdapter.toBlockPos(LumberjackGrove.middleOf(house));
+            List<TreeSpecies> species = speciesAt(world, colony);
+            if (!species.isEmpty() && world.isChunkLoaded(middle)
+                    && LumberjackGrove.treeFor(world, colony.id(), middle, log -> true).isEmpty()) {
+                plantGrove(world, colony, house, species);
+            }
+        });
+    }
+
+    private static List<TreeSpecies> speciesAt(ServerWorld world, Colony colony) {
+        return VillageBiomes.forestSpeciesAt(world, colony.center()).orElse(List.of());
+    }
+
+    private static boolean groveFits(ServerWorld world, Building house, int canopy, Map<BlockPos, Boolean> suitable) {
+        int spacing = LumberjackGrove.spacingFor(canopy);
+        List<BlockPos> accepted = new ArrayList<>(LumberjackGrove.TREES);
+        for (BlockPos at : grovePlaces(house, canopy)) {
+            if (accepted.stream().anyMatch(other -> at.getSquaredDistance(other) < (double) spacing * spacing)
+                    || !suitable.computeIfAbsent(at.withY(0), key -> VillageForest.canPlantGroveAt(world, at, canopy))) {
+                continue;
+            }
+            accepted.add(at);
+            if (accepted.size() == LumberjackGrove.TREES) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static List<BlockPos> grovePlaces(Building house, int canopy) {
+        ColonyPos middle = LumberjackGrove.middleOf(house);
+        return LumberjackGrove.places(house, canopy, GROVE_RINGS).stream()
+                .filter(at -> LumberjackGrove.inGrove(middle, at)).toList();
     }
 
     /** A planta do estilo da vila, ou a comum. */
@@ -142,9 +201,7 @@ public final class LumberjackHomeFoundation {
             return Optional.empty();
         }
 
-        ColonyPos max = new ColonyPos(origin.x() + turned.size().x() - 1, origin.y() + turned.size().y() - 1,
-                origin.z() + turned.size().z() - 1);
-        Building house = new Building(UUID.randomUUID(), colony.id(), plan.id(), origin, max, true);
+        Building house = plot(colony, plan.id(), origin, turned.size());
         VillageColonyMod.BUILDINGS.register(house);
         RoadRegionEvents.buildingPlaced(colony.id());
         VillageColonyMod.LOGGER.info("VC_LUMBER_HOME colony={}: the lumberjack home {} stands at {} on foundation",
@@ -153,17 +210,16 @@ public final class LumberjackHomeFoundation {
         return Optional.of(house);
     }
 
+    private static Building plot(Colony colony, ResourceId model, ColonyPos origin, ColonyPos size) {
+        ColonyPos max = new ColonyPos(origin.x() + size.x() - 1, origin.y() + size.y() - 1, origin.z() + size.z() - 1);
+        return new Building(UUID.randomUUID(), colony.id(), model, origin, max, true);
+    }
+
     /** As doze árvores em volta da casa, das espécies do bioma, sem copa tocando copa nem a casa. */
-    private static void plantGrove(ServerWorld world, Colony colony, Building house) {
-        List<TreeSpecies> species = VillageBiomes.forestSpeciesAt(world, colony.center()).orElse(List.of());
-
-        if (species.isEmpty()) {
-            return;
-        }
-
+    private static void plantGrove(ServerWorld world, Colony colony, Building house, List<TreeSpecies> species) {
         int canopy = LumberjackGrove.canopyOf(species);
         List<BlockPos> planted = VillageForest.plantGrove(world, colony, species,
-                LumberjackGrove.places(house, canopy, GROVE_RINGS), LumberjackGrove.TREES,
+                grovePlaces(house, canopy), LumberjackGrove.TREES,
                 LumberjackGrove.spacingFor(canopy), canopy);
 
         VillageColonyMod.LOGGER.info("VC_LUMBER_HOME colony={}: {} of {} grove trees around the home, {} blocks apart",

@@ -258,6 +258,16 @@ final class SiteOpening {
     /** A obra já escolhida ocupa a vaga do construtor; é o que a Regra 213 reaproveita. */
     static Optional<ConstructionProject> openPlanned(ServerWorld world, Colony colony, BuildSiteScanner.Site site,
                                                      ConstructionProject project, int builders, String drawnFrom) {
+        // A vaga de obra é única, e a obra do save que ainda não renasceu
+        // também a ocupa: quem chega aqui sem passar pela retomada não abre.
+        if (VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).isPresent()
+                || VillageColonyMod.CONSTRUCTIONS.pendingOf(colony.id()).isPresent()) {
+            VillageColonyMod.LOGGER.warn(
+                    "Refused construction for colony {}: a project is already open or waits to resume",
+                    colony.id());
+            return Optional.empty();
+        }
+
         // Vela e tocha soltas saem com a obra (Regra 212).
         com.villagecolony.fabric.integration.LotClearance.clearLightDecor(world, project.origin(), project.blueprint().size());
 
@@ -280,13 +290,7 @@ final class SiteOpening {
             return Optional.empty();
         }
 
-        // A vaga de obra é única, e a obra do save que ainda não renasceu
-        // também a ocupa: quem chega aqui sem passar pela retomada não abre.
-        if (VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).isPresent()
-                || VillageColonyMod.CONSTRUCTIONS.pendingOf(colony.id()).isPresent()) {
-            VillageColonyMod.LOGGER.warn(
-                    "Refused construction for colony {}: a project is already open or waits to resume",
-                    colony.id());
+        if (!SitePreparation.prepareTreesForOpening(world, project)) {
             return Optional.empty();
         }
 

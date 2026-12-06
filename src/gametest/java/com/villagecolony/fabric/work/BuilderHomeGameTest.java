@@ -59,10 +59,42 @@ public class BuilderHomeGameTest implements FabricGameTest {
                     "o adulto sem profissão ficou sem a cama do construtor: " + home(idle).toShortString());
         } finally {
             fixture.cleanUp();
+            removeBed(world, nearFoot);
+            removeBed(world, farFoot);
             world.setChunkForced(farFoot.getX() >> 4, farFoot.getZ() >> 4, false);
         }
 
         context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "builder_home", tickLimit = 40)
+    public void aBedBelowTheVillageIsNotNearTheBuild(TestContext context) {
+        ServerWorld world = context.getWorld();
+        ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(1, 2, 1));
+        BlockPos site = context.getAbsolutePos(new BlockPos(2, 90, 2));
+        BlockPos below = site.down(85);
+        BlockPos surface = site.east(7);
+        try {
+            bed(world, below);
+            bed(world, surface);
+            Worker builder = fixture.emptyHandedWorker(context, ProfessionType.BUILDER, new BlockPos(3, 2, 6));
+            VillagerEntity worker = (VillagerEntity) world.getEntity(builder.villagerId());
+            VillageFoundation.giveHome(world, worker, below);
+
+            context.assertTrue(BuilderHome.settle(world, fixture.colony(), site) == 1
+                            && home(worker).equals(surface.south()),
+                    "o construtor manteve uma cama 85 blocos abaixo da obra");
+        } finally {
+            fixture.cleanUp();
+            removeBed(world, below);
+            removeBed(world, surface);
+        }
+        context.complete();
+    }
+
+    private static void removeBed(ServerWorld world, BlockPos foot) {
+        world.removeBlock(foot, false);
+        world.removeBlock(foot.south(), false);
     }
 
     /** Uma cama com o pé em {@code foot} e a cabeceira ao sul, sobre pedra. */

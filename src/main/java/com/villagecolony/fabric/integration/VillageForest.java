@@ -199,7 +199,7 @@ public final class VillageForest {
 
         for (BlockPos candidate : candidates(colony, colony.id().hashCode() + species.name().hashCode() + avoid.size())) {
             Optional<BlockPos> tree = plantAt(world, colony, generator.get(), candidate, avoid, MIN_TREE_DISTANCE,
-                    CANOPY_RADIUS, "village_tree");
+                    CANOPY_RADIUS, false);
             if (tree.isPresent()) {
                 return tree;
             }
@@ -219,20 +219,43 @@ public final class VillageForest {
                 break;
             }
             generatorFor(species.get(planted.size() % species.size())).flatMap(generator ->
-                    plantAt(world, colony, generator, place, planted, spacing, canopy, "lumberjack_grove"))
+                    plantAt(world, colony, generator, place, planted, spacing, canopy, true))
                     .ifPresent(planted::add);
         }
         return planted;
     }
 
+    /** Verifica o solo e a copa do bosque sem alterar o terreno. */
+    public static boolean canPlantGroveAt(ServerWorld world, BlockPos candidate, int canopy) {
+        return naturalGroundAt(world, candidate)
+                .filter(ground -> groveSoil(world, ground))
+                .filter(ground -> hasClearableNaturalCanopy(world, ground, canopy))
+                .isPresent();
+    }
+
+    private static boolean groveSoil(ServerWorld world, BlockPos ground) {
+        BlockState state = world.getBlockState(ground);
+        return !PlayerClearedPlants.isCleared(ground) && (state.isIn(BlockTags.DIRT) || drySand(state));
+    }
+
+    private static boolean drySand(BlockState state) {
+        return (state.isOf(Blocks.SAND) || state.isOf(Blocks.RED_SAND)) && state.getFluidState().isEmpty();
+    }
+
     /** Uma árvore madura no chão natural da coluna, com a copa livre; o mato da copa volta se o jogo não a gerar. */
     private static Optional<BlockPos> plantAt(ServerWorld world, Colony colony, SaplingGenerator generator,
-            BlockPos candidate, List<BlockPos> avoid, int spacing, int canopy, String source) {
+            BlockPos candidate, List<BlockPos> avoid, int spacing, int canopy, boolean grove) {
         Optional<BlockPos> ground = naturalGroundAt(world, candidate);
         if (ground.isEmpty()
                 || tooCloseTo(ground.get(), avoid, spacing)
+                || (grove && !groveSoil(world, ground.get()))
                 || !hasClearableNaturalCanopy(world, ground.get(), canopy)) {
             return Optional.empty();
+        }
+        BlockState soil = world.getBlockState(ground.get());
+        boolean prepareSoil = grove && drySand(soil);
+        if (prepareSoil) {
+            world.setBlockState(ground.get(), Blocks.ROOTED_DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
         }
         Map<BlockPos, BlockState> cleared = clearNaturalCover(world, ground.get(), canopy);
         if (generator.generate(
@@ -243,8 +266,11 @@ public final class VillageForest {
                 world.getRandom())) {
             VillageTrees.rememberTree(colony.id(), ground.get().up());
             PlacedLogs.scan(world, net.minecraft.util.math.BlockBox.create(ground.get().add(-3, 1, -3),
-                    ground.get().add(3, 16, 3)), source);
+                    ground.get().add(3, 16, 3)), grove ? "lumberjack_grove" : "village_tree");
             return Optional.of(ground.get().up());
+        }
+        if (prepareSoil) {
+            world.setBlockState(ground.get(), soil, Block.NOTIFY_LISTENERS);
         }
         restore(world, cleared);
         return Optional.empty();

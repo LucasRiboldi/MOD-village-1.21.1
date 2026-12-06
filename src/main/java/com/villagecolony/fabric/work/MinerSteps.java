@@ -50,10 +50,19 @@ final class MinerSteps {
     /** Quantos blocos abaixo do destino, sem desvio, tornam o mineiro encalhado. */
     static final int CLIMB_OUT_BELOW = 2;
 
-    /** Desistências seguidas num ramal, sem pedra cavada entre elas, antes de ele acabar. */
-    static final int UNREACHABLE_BEFORE_DONE = 3;
-
     private MinerSteps() {
+    }
+
+    /** Espera por um dos ramais abertos, sem alvo de coleta alternativo. */
+    static boolean waitingForBranch(UUID workerId) {
+        Job job = MinerWork.JOBS.get(workerId);
+        return job != null && job.target == null && MinerWork.isOngoing(job.task) && branchOccupied(workerId, job);
+    }
+
+    private static boolean branchOccupied(UUID workerId, Job job) {
+        return job.task.targetResource().group() != ResourceGroup.SAND
+                && MineClaims.heldByOther(MinerWork.mineIdOf(job), workerId,
+                        MinerWork.mineOf(job).map(Mine::branchesOpenNow).orElse(Mine.ARMS));
     }
 
     /**
@@ -157,6 +166,10 @@ final class MinerSteps {
 
                     return false;
                 }
+
+                if (verdict.workPosition() != null) {
+                    job.approach = verdict.workPosition();
+                }
             }
 
             // Fora da mina, primeiro a boca de superfície e a descida nível por
@@ -164,17 +177,18 @@ final class MinerSteps {
             // Na descida o prazo de aproximação não corre: ir até a boca pode
             // afastá-lo da pedra. Corre o prazo da descida, que aceita também
             // descer mais fundo como avanço (MineLease.outOfTimeOnDescent).
+            UUID mineId = MineWorkSites.idOf(job.task.colonyId(), workerId);
             Optional<BlockPos> down = MineEntrance.legDown(
-                    world, job.task.colonyId(), villager.getBlockPos(), job.target);
+                    world, mineId, villager.getBlockPos(), job.target);
 
             // A entrada no alto não se alcança a pé: o acesso cavado desde a vila (MineAccess, 2026-10-22).
-            if (down.isPresent() && MineEntrance.outsideTheShaft(world, job.task.colonyId(), villager.getBlockPos())) {
-                if (MineAccess.atTheStart(world, job.task.colonyId(), villager.getBlockPos())
+            if (down.isPresent() && MineEntrance.outsideTheShaft(world, mineId, villager.getBlockPos())) {
+                if (MineAccess.atTheStart(world, mineId, villager.getBlockPos())
                         && MineAccess.begin(world, villager, job)) {
                     return false;
                 }
 
-                Optional<BlockPos> access = MineAccess.leg(world, job.task.colonyId());
+                Optional<BlockPos> access = MineAccess.leg(world, mineId);
 
                 if (access.isPresent()) {
                     down = access;
@@ -261,23 +275,23 @@ final class MinerSteps {
 
         // E se ele saiu do lugar — 2026-09-03. Ver WorkStall, que faz a pergunta do expediente sozinho.
         if (job.stall.stuck(world, villager)) {
-            stuck(world, villager, job, "it has not moved a block in "
+            MinerDetours.stuck(world, villager, job, down, "it has not moved a block in "
                     + job.stall.ticks() + " ticks of work time");
         } else if (job.lease.outOfTime(world, villager, job.target)) {
             // E se ele anda sem chegar mais perto — E44, 2026-09-10. O caso que os outros não pegam:
             // quem contorna sem fim sai do bloco (escapa do guarda de imobilidade) e ainda tem 2.400
             // tiques de orçamento pela frente. Ver MineLease.
-            stuck(world, villager, job, "it got no closer than "
+            MinerDetours.stuck(world, villager, job, down, "it got no closer than "
                     + String.format("%.1f", job.lease.closest())
                     + " blocks in " + job.lease.ticks()
                     + " ticks of work time");
         } else if (down.isPresent() && job.descent.outOfTimeOnDescent(world, villager, job.target)) {
-            stuck(world, villager, job, "the way down got no closer than "
+            MinerDetours.stuck(world, villager, job, down, "the way down got no closer than "
                     + String.format("%.1f", job.descent.closest())
                     + " blocks and no deeper in " + job.descent.ticks()
                     + " ticks of work time");
         } else if (job.stalled >= MinerWork.STALL_LIMIT) {
-            stuck(world, villager, job, "it walked for "
+            MinerDetours.stuck(world, villager, job, down, "it walked for "
                     + job.stalled + " ticks of work time without arriving");
         } else {
             walkToward(world, workerId, job, villager, down);
@@ -351,38 +365,6 @@ final class MinerSteps {
     }
 
     /**
-     * Um guarda de travamento disparou: primeiro o desvio, depois a desistência
-     * — ADR-025, fase 2. Ver MinerDetours.
-     */
-    private static void stuck(ServerWorld world, VillagerEntity villager, Job job, String why) {
-        if (MinerDetours.tryDetour(world, villager, job, why)) {
-            return;
-        }
-
-        Optional<BlockPos> way = WorkTargets.of(villager.getUuid())
-                .filter(target -> target.getY() - villager.getBlockY() >= CLIMB_OUT_BELOW);
-        boolean belowItsWay = way.isPresent();
-        Optional<MineArm> arm = MineDigging.armOf(job.task.colonyId(), villager.getUuid());
-
-        MinerHands.giveUp(world, villager.getUuid(), job, why);
-
-        // O ramal cuja pedra ninguém alcança acaba: sem isso o nível não descia nunca e a
-        // mina morria com um ramal só aberto (playtest 0.3.32, 11 desistências, 0 cavado).
-        if (arm.isPresent() && !arm.get().isDone() && arm.get().blockedAgain(UNREACHABLE_BEFORE_DONE)) {
-            VillageColonyMod.LOGGER.info("Mine {} closes a branch after {} stones nobody could reach — {}",
-                    job.task.colonyId().toString().substring(0, 8), UNREACHABLE_BEFORE_DONE, why);
-        }
-
-        // Dois ou mais abaixo de para onde ia, sem desvio: aldeão sobe um, e devolver a
-        // tarefa o deixava girando no mesmo buraco a cada pega (playtest 0.3.31, "5 blocks
-        // below it and unable to climb"). A fuga do encalhado o tira de lá.
-        if (belowItsWay) {
-            StrandedWorkers.strandBelow(villager.getUuid(), villager.getBlockPos(), way.get(),
-                    "below its way and unable to climb", world.getTime());
-        }
-    }
-
-    /**
      * Acha o próximo bloco, reserva-o e manda o aldeão andar até lá.
      *
      * <p><b>Dois caminhos, e quem decide é o recurso da tarefa.</b> Pedra
@@ -404,14 +386,10 @@ final class MinerSteps {
 
         boolean sand = job.task.targetResource().group() == ResourceGroup.SAND;
 
-        int branches = VillageColonyMod.MINES.of(colonyId)
-                .map(Mine::branchesOpenNow)
-                .orElse(Mine.ARMS);
-
         // O ramal continua exclusivo, mas o mineiro barrado não fica parado: ele raspa pedra exposta fora das
         // células planejadas da mina aberta, criando caminho de coleta enquanto espera. Se nada aparecer, a recusa
         // continua não sendo busca; o dono ainda precisa da passagem para soltar ou avançar o ramal.
-        boolean barred = !sand && MineClaims.heldByOther(colonyId, workerId, branches);
+        boolean barred = branchOccupied(workerId, job);
         int[] skipped = {0};
         MiningTarget.Verdict[] judged = {MiningTarget.Verdict.no(MiningTarget.Rejection.NONE)};
 

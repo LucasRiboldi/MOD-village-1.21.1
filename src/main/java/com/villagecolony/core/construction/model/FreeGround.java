@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * O mapa de zonas livres da vila — Regra 415 (ADR-071). Uma célula por coluna da caixa da vila, com o motivo de ela não
@@ -33,6 +34,8 @@ public final class FreeGround {
     public static final int NOT_NATURAL = 32;
     /** Coluna que a varredura não leu (chunk descarregado). */
     public static final int UNKNOWN = 64;
+    public static final int REMOVABLE_TREE = 128;
+    public static final int PROTECTED_TREE = 256;
 
     /** Um lote livre: o canto, o tamanho, o lado da porta, a coluna de rua a que ela dá e o recuo até lá. */
     public record Candidate(int originX, int originZ, int sizeX, int sizeZ, Side door, int roadX, int roadZ,
@@ -110,6 +113,11 @@ public final class FreeGround {
         }
     }
 
+    /** A coluna entra na busca se estiver livre ou se bastar tirar uma árvore natural (ADR-071). */
+    private static boolean isBuildable(int flag) {
+        return (flag & ~REMOVABLE_TREE) == FREE;
+    }
+
     /** O motivo da coluna; {@link #UNKNOWN} fora do mapa. */
     public int flagAt(int x, int z) {
         int index = indexOf(x, z);
@@ -123,7 +131,7 @@ public final class FreeGround {
 
         for (int dx = 0; dx < width; dx++) {
             for (int dz = 0; dz < depth; dz++) {
-                int blocked = flags[dx * depth + dz] == FREE ? 0 : 1;
+                int blocked = isBuildable(flags[dx * depth + dz]) ? 0 : 1;
                 sums[(dx + 1) * (depth + 1) + dz + 1] = blocked + sums[dx * (depth + 1) + dz + 1]
                         + sums[(dx + 1) * (depth + 1) + dz] - sums[dx * (depth + 1) + dz];
             }
@@ -169,6 +177,12 @@ public final class FreeGround {
      */
     public List<Candidate> candidates(int sizeX, int sizeZ, Side door, int maxSetback, int maxSpread,
                                       int centerX, int centerZ, int limit) {
+        return candidates(sizeX, sizeZ, door, maxSetback, maxSpread, centerX, centerZ, limit, candidate -> true);
+    }
+
+    /** Aplica as regras de posição antes de limitar os candidatos mais bem classificados. */
+    public List<Candidate> candidates(int sizeX, int sizeZ, Side door, int maxSetback, int maxSpread,
+                                      int centerX, int centerZ, int limit, Predicate<Candidate> allowed) {
         List<Candidate> found = new ArrayList<>();
 
         for (int originX = minX; originX + sizeX <= minX + width; originX++) {
@@ -180,7 +194,7 @@ public final class FreeGround {
                 Candidate candidate = facingAStreet(originX, originZ, sizeX, sizeZ, door, maxSetback, maxSpread,
                         centerX, centerZ);
 
-                if (candidate != null) {
+                if (candidate != null && allowed.test(candidate)) {
                     found.add(candidate);
                 }
             }
@@ -211,7 +225,7 @@ public final class FreeGround {
                 break;
             }
 
-            if (flag != FREE) {
+            if (!isBuildable(flag)) {
                 return null;
             }
         }
@@ -247,9 +261,24 @@ public final class FreeGround {
 
     /** Uma cópia não selada, com as mesmas colunas: as marcas de estrutura e do grafo se refazem nela. */
     public FreeGround copy() {
-        FreeGround copy = new FreeGround(minX, minZ, width, depth);
-        System.arraycopy(flags, 0, copy.flags, 0, flags.length);
-        System.arraycopy(heights, 0, copy.heights, 0, heights.length);
+        return copyInto(minX, minZ, width, depth);
+    }
+
+    /** Uma caixa nova que conserva as leituras na interseção. */
+    public FreeGround copyInto(int newX, int newZ, int newWidth, int newDepth) {
+        FreeGround copy = new FreeGround(newX, newZ, newWidth, newDepth);
+        int fromZ = Math.max(minZ, newZ);
+        int toZ = Math.min(minZ + depth, newZ + newDepth);
+
+        if (fromZ < toZ) {
+            for (int x = Math.max(minX, newX); x < Math.min(minX + width, newX + newWidth); x++) {
+                int from = indexOf(x, fromZ);
+                int to = copy.indexOf(x, fromZ);
+                System.arraycopy(flags, from, copy.flags, to, toZ - fromZ);
+                System.arraycopy(heights, from, copy.heights, to, toZ - fromZ);
+            }
+        }
+
         return copy;
     }
 
@@ -258,7 +287,7 @@ public final class FreeGround {
         int count = 0;
 
         for (int value : flags) {
-            if (flag == FREE ? value == FREE : (value & flag) != 0) {
+            if (flag == FREE ? isBuildable(value) : (value & flag) != 0) {
                 count++;
             }
         }

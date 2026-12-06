@@ -72,9 +72,12 @@ public final class VillagerTimeline {
         }
 
         if (track.state.equals(state)) {
-            if (!reason.isEmpty()) {
-                track.reason = reason;
+            if (!track.reason.equals(reason)) {
+                String previousDetail = describe(track.reason, track.destination);
+                ActionJournal.state(id, state, state, now - track.since, at, previousDetail);
+                track.since = now;
             }
+            track.reason = reason;
             track.destination = destination;
             track.candidate = "";
             track.seen = 0;

@@ -38,6 +38,10 @@ public final class IdleWatch {
 
     /** Uma amostra deste trabalhador no expediente; chamada pelo {@code WorkTime}. */
     static void sample(ServerWorld world, UUID workerId, WorkTime.State state) {
+        if (MinerSteps.waitingForBranch(workerId)) {
+            WAITING.remove(workerId);
+            return;
+        }
         if (state == WorkTime.State.WALK) {
             return;
         }

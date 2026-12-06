@@ -41,12 +41,12 @@ class FlockHarvestTest {
 
     /**
      * Regra 380 (nota do jogo da 0.4.145, J6 🅲: "só depois de ter uma quantidade mínima, que qualquer abate daquela raça
-     * pode acontecer"): nenhum abate com menos de 6 adultos da espécie, mesmo que a meta de criação seja menor.
+     * pode acontecer"): nenhum abate com menos de 4 adultos da espécie, mesmo que a meta de criação seja menor.
      */
     @Test
-    void noHarvestBelowSixAdultsWhateverTheTarget() {
-        assertEquals(0, FlockHarvest.surplus(6, 2));
-        assertEquals(1, FlockHarvest.surplus(7, 2));
-        assertEquals(0, FlockHarvest.surplus(5, 0));
+    void keepsFourAdultsWhateverTheTarget() {
+        assertEquals(0, FlockHarvest.surplus(4, 2));
+        assertEquals(1, FlockHarvest.surplus(5, 2));
+        assertEquals(0, FlockHarvest.surplus(3, 0));
     }
 }

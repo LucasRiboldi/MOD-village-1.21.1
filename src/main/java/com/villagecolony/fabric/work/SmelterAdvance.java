@@ -16,6 +16,7 @@ import net.minecraft.server.world.ServerWorld;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * O fundidor ocioso adianta a produção — regra do autor, 2026-10-12: <i>"deve ficar
@@ -62,7 +63,7 @@ public final class SmelterAdvance {
         for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
             if (worker.profession().filter(ProfessionType.SMELTER::equals).isPresent()
                     && VillageColonyMod.TASKS.assignedTo(worker.villagerId()).isEmpty()) {
-                int made = smeltOnce(world, colony);
+                int made = smeltOnce(world, colony, worker.villagerId());
                 if (made > 0) {
                     WorkTime.produced(worker.villagerId(), world.getTime());
                     smelted += made;
@@ -74,7 +75,7 @@ public final class SmelterAdvance {
     }
 
     /** Uma fornada: o primeiro cru com sobra cujo produto ainda cabe no teto. */
-    static int smeltOnce(ServerWorld world, Colony colony) {
+    private static int smeltOnce(ServerWorld world, Colony colony, UUID worker) {
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
 
         for (var entry : world.getRecipeManager().listAllOfType(RecipeType.SMELTING)) {
@@ -100,6 +101,7 @@ public final class SmelterAdvance {
                         ColonyChests.deposit(world, chests, raw, left);
                     }
                     if (taken > left) {
+                        SmeltDone.stocked(colony.id(), worker, made, taken - left, "SMELTED_STOCK", "stock replenishment");
                         return taken - left;
                     }
                 }
@@ -137,6 +139,7 @@ public final class SmelterAdvance {
             }
 
             if (taken - left > 0) {
+                SmeltDone.stocked(colony.id(), worker, made, taken - left, "SMELTED_STOCK", "stock replenishment");
                 VillageColonyMod.LOGGER.info(
                         "Colony {} — an idle smelter reserved {} {} as {}",
                         colony.id().toString().substring(0, 8), taken - left, raw, made);

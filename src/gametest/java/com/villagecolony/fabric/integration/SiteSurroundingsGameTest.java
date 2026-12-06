@@ -1,16 +1,21 @@
 package com.villagecolony.fabric.integration;
 
+import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.construction.model.Blueprint;
 import com.villagecolony.core.construction.model.BlueprintBlock;
 import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
+import com.villagecolony.core.type.Side;
+import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 
 import java.util.List;
 import java.util.UUID;
@@ -78,6 +83,44 @@ public class SiteSurroundingsGameTest implements FabricGameTest {
             }
         } finally {
             for (BlockPos at : BlockPos.iterate(origin.add(-HALF, -9, -HALF), origin.add(HALF + 1, 9, HALF + 1))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS);
+            }
+        }
+
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "site_surroundings", tickLimit = 20)
+    public void theBuildDoesNotFillTheMineMouth(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(BlockPos.ORIGIN).add(4_500_000, 60, 4_500_000);
+        BlockPos mouth = origin.add(2, -1, 0);
+        UUID colonyId = UUID.randomUUID();
+
+        try {
+            for (int dx = -HALF; dx <= HALF + 1; dx++) {
+                for (int dz = -HALF; dz <= HALF + 11; dz++) {
+                    int ground = dx >= 2 ? origin.getY() - 4 : origin.getY();
+                    column(world, origin.add(dx, 0, dz), ground);
+                }
+            }
+
+            VillageColonyMod.MINES.open(colonyId, MineShaft.from(MinecraftTypeAdapter.toColonyPos(mouth), Side.EAST));
+            MineMouths.remember(colonyId, mouth, Direction.EAST);
+            Blueprint plan = Blueprint.of(ResourceId.vanilla("surroundings_near_mine"), List.of(
+                    new BlueprintBlock(new ColonyPos(0, 0, 0), ResourceId.vanilla("cobblestone")),
+                    new BlueprintBlock(new ColonyPos(1, 0, 11), ResourceId.vanilla("cobblestone")))).withStreetLayer(0);
+            SiteSurroundings.level(world, ConstructionProject.plan(colonyId, plan,
+                    MinecraftTypeAdapter.toColonyPos(origin)));
+
+            context.assertTrue(world.getBlockState(mouth).isAir() && world.getBlockState(mouth.up()).isAir(),
+                    "O aterro da obra tapou a boca da mina");
+            context.assertTrue(topOf(world, origin.add(2, 0, 10), origin.getY()) > origin.getY() - 4,
+                    "A obra ainda precisa suavizar o terreno fora da passagem da mina");
+        } finally {
+            MineMouths.forget(colonyId);
+            VillageColonyMod.MINES.removeOfColony(colonyId);
+            for (BlockPos at : BlockPos.iterate(origin.add(-HALF, -9, -HALF), origin.add(HALF + 1, 9, HALF + 11))) {
                 world.setBlockState(at, Blocks.AIR.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS);
             }
         }

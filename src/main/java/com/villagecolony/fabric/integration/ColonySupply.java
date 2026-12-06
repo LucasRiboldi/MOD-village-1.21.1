@@ -116,13 +116,33 @@ public final class ColonySupply {
     public static boolean stockToward(
             ServerWorld world, UUID colonyId, ColonyPos near, Item item, int target, ColonyPos output) {
 
+        return stockResult(world, colonyId, near, item, target, Optional.of(output)).successful();
+    }
+
+    public enum StockStatus {
+        GOAL_MET, PRODUCED, NO_RECIPE, SMELTER_RECIPE, INPUT_MISSING, OUTPUT_FULL
+    }
+
+    /** Estado da ordem neste passo, com a quantidade que entrou no baú (Regra 344). */
+    public record StockResult(StockStatus status, int delivered) {
+        public boolean successful() {
+            return status == StockStatus.GOAL_MET || status == StockStatus.PRODUCED;
+        }
+    }
+
+    public static StockResult stockResult(
+            ServerWorld world, UUID colonyId, ColonyPos near, Item item, int target, Optional<ColonyPos> output) {
         List<ColonyPos> chests = new java.util.ArrayList<>(ColonyChests.nearestFirst(world, colonyId, near));
+        output.ifPresent(chest -> {
+            chests.remove(chest);
+            chests.add(0, chest);
+        });
 
-        chests.remove(output);
-        chests.add(0, output);
+        if (ColonyChests.countIn(world, chests, item) >= target) {
+            return new StockResult(StockStatus.GOAL_MET, 0);
+        }
 
-        return ColonyChests.countIn(world, chests, item) >= target
-                || craft(world, chests, item);
+        return craftResult(world, chests, item, RECIPE_DEPTH);
     }
 
     /**
@@ -157,6 +177,11 @@ public final class ColonySupply {
     private static boolean craft(
             ServerWorld world, List<ColonyPos> chests, Item item, int depth) {
 
+        return craftResult(world, chests, item, depth).successful();
+    }
+
+    private static StockResult craftResult(
+            ServerWorld world, List<ColonyPos> chests, Item item, int depth) {
         Optional<CraftingLookup.Bill> found = billFor(world, chests, item);
 
         if (missing(world, chests, found) && depth > 0 && makeWhatIsMissing(
@@ -178,9 +203,7 @@ public final class ColonySupply {
             // vezes esperando cut_sandstone com <b>190 arenitos no
             // baú</b>, e não havia uma linha dizendo o que faltava — o
             // mesmo movimento que decidiu o P1.3 e o P1.6 numa leitura.
-            CraftReasons.couldNotMake(item, found, world, chests);
-
-            return false;
+            return new StockResult(CraftReasons.couldNotMake(item, found, world, chests), 0);
         }
 
         CraftingLookup.Bill bill = found.get();
@@ -193,19 +216,19 @@ public final class ColonySupply {
                     "The colony could make {} and has nowhere to put it — every chest is full",
                     item);
 
-            return false;
+            return new StockResult(StockStatus.OUTPUT_FULL, 0);
         }
 
         for (Map.Entry<Item, Integer> part : bill.ingredients().entrySet()) {
             ColonyChests.withdraw(world, chests, part.getKey(), part.getValue());
         }
 
-        ChestDepositor.deposit(world, room.get(), bill.result(), bill.resultCount());
+        int delivered = bill.resultCount() - ChestDepositor.deposit(world, room.get(), bill.result(), bill.resultCount());
 
         VillageColonyMod.LOGGER.info(
-                "The colony made {} {} out of {}", bill.resultCount(), item, bill.ingredients());
+                "The colony made {} {} out of {}", delivered, item, bill.ingredients());
 
-        return true;
+        return new StockResult(StockStatus.PRODUCED, delivered);
     }
 
     private static Optional<CraftingLookup.Bill> billFor(

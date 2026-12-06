@@ -96,6 +96,19 @@ class FreeGroundTest {
     }
 
     @Test
+    void thePositionFilterRunsBeforeLimitingCandidates() {
+        FreeGround ground = fieldWithAStreet();
+        ground.seal();
+
+        List<FreeGround.Candidate> top = ground.candidates(5, 5, Side.SOUTH, 0, 3, 105, 210, 3);
+        assertTrue(top.stream().allMatch(candidate -> candidate.originX() < 130));
+
+        List<FreeGround.Candidate> filtered = ground.candidates(5, 5, Side.SOUTH, 0, 3, 105, 210, 3,
+                candidate -> candidate.originX() >= 130);
+        assertEquals(List.of(130, 131, 132), filtered.stream().map(FreeGround.Candidate::originX).toList());
+    }
+
+    @Test
     void aSteepLotIsNotACandidate() {
         FreeGround ground = fieldWithAStreet();
 

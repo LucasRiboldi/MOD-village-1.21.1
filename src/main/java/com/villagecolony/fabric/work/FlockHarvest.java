@@ -22,7 +22,7 @@ import java.util.UUID;
  * O pastor colhe couro e carne do excedente do rebanho — decisão do autor, 2026-10-14.
  *
  * <p>Abate um adulto por ciclo quando o total da espécie nos currais excede a meta de criação.
- * O curral da vítima precisa ter ao menos três adultos da espécie antes do abate (Regras 167 e 238).
+ * O curral da vítima precisa manter quatro adultos da espécie depois do abate (Regra 380).
  *
  * <p>O drop de cada espécie é depositado direto no baú (o padrão da tosquia em
  * {@link ShepherdWork}, não a loot table caindo no chão), e a <b>carne crua acima da reserva de
@@ -30,9 +30,6 @@ import java.util.UUID;
  * galinha já larga no chão sozinha (Vanilla); quem o recolhe é a coleta do chão, não esta classe.
  */
 public final class FlockHarvest {
-
-    /** Adultos da espécie exigidos no curral antes do abate, para preservar dois (Regra 167). */
-    private static final int MIN_PEN_ADULTS = 3;
 
     /** Quanto de cada item fica sempre guardado no baú antes de cozinhar/processar o excedente. */
     static final int ITEM_KEEP = 16;
@@ -50,7 +47,7 @@ public final class FlockHarvest {
     }
 
     /** Nenhum abate da espécie com menos adultos que isto, seja qual for a meta (Regra 380). */
-    static final int MIN_BEFORE_HARVEST = 6;
+    static final int MIN_BEFORE_HARVEST = 4;
 
     /** Quantos adultos excedem a meta de criação da espécie, com o piso de {@value #MIN_BEFORE_HARVEST} (Regra 380). */
     static int surplus(int adults, int target) {
@@ -76,7 +73,7 @@ public final class FlockHarvest {
 
             for (PenFlock.Stock stock : flock.pens()) {
                 List<AnimalEntity> local = stock.adults(species);
-                if (local.size() < MIN_PEN_ADULTS) {
+                if (surplus(local.size(), target) == 0) {
                     continue;
                 }
                 for (AnimalEntity victim : local) {

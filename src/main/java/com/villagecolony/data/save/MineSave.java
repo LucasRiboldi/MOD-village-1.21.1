@@ -133,6 +133,16 @@ final class MineSave {
             NbtCompound entry = new NbtCompound();
 
             entry.putUuid(COLONY_ID, mine.colonyId());
+            entry.putUuid("id", mine.id());
+            mine.camp().ifPresent(camp -> {
+                NbtCompound anchor = new NbtCompound();
+                anchor.putUuid("building", camp.buildingId());
+                anchor.putInt(ENTRY_X, camp.mouth().x());
+                anchor.putInt(ENTRY_Y, camp.mouth().y());
+                anchor.putInt(ENTRY_Z, camp.mouth().z());
+                anchor.putString(DESCENT, camp.descent().name());
+                entry.put("camp", anchor);
+            });
             entry.putInt(ENTRY_X, mine.entry().x());
             entry.putInt(ENTRY_Y, mine.entry().y());
             entry.putInt(ENTRY_Z, mine.entry().z());
@@ -146,6 +156,7 @@ final class MineSave {
             entry.putBoolean(ARCH, mine.archRaised());
             entry.putInt(ASCENT, mine.shaft().ascent());
             entry.putBoolean(LANDINGS, mine.shaft().landings());
+            MineGraphSave.write(entry, mine);
 
             list.add(entry);
         }
@@ -226,8 +237,15 @@ final class MineSave {
                     entry.getInt(ENTRY_Y),
                     entry.getInt(ENTRY_Z));
 
+            NbtCompound anchor = entry.getCompound("camp");
+            UUID id = entry.containsUuid("id") ? entry.getUuid("id") : colonyId;
+            Mine.Camp camp = anchor.containsUuid("building")
+                    ? sideNamed(anchor.getString(DESCENT)).map(side -> new Mine.Camp(anchor.getUuid("building"),
+                            new ColonyPos(anchor.getInt(ENTRY_X), anchor.getInt(ENTRY_Y), anchor.getInt(ENTRY_Z)),
+                            side)).orElse(null)
+                    : null;
             Mine mine = Mine.restore(
-                    colonyId,
+                    colonyId, id, camp,
                     new MineShaft(entrance, descent.get(), gallery.get(), Math.max(0, entry.getInt(ASCENT)),
                             entry.getBoolean(LANDINGS)),
                     cuts);
@@ -241,13 +259,14 @@ final class MineSave {
             // As chaves "network" e "networkHub" de saves anteriores à Regra 119 ficam no disco e não são
             // lidas: a rede de corredores (ADR-042) saiu do mod.
 
+            MineGraphSave.read(entry, mine);
             found.add(mine);
         }
 
         return found;
     }
 
-    private static Optional<Side> sideNamed(String name) {
+    static Optional<Side> sideNamed(String name) {
         for (Side side : Side.values()) {
             if (side.name().equals(name)) {
                 return Optional.of(side);

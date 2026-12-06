@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.coordination.StockRules;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.type.ServerMemory;
@@ -12,23 +13,13 @@ import net.minecraft.item.Item;
 import net.minecraft.server.world.ServerWorld;
 
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /**
- * Se há o que fundir para este pedido num baú da colônia — a trava
- * {@code SMELT_INPUT} da reserva (playtest de 2026-10-08). Sem ela o fundidor
- * pegava a tarefa de lingote, não achava minério em nenhum dos 34 baús, soltava
- * — e a pegava de novo no tique seguinte: 191 vezes em 12 minutos, 0 feitas.
- *
- * <p>É a mesma pergunta que o {@code SmelterWork} faz ao começar (o livro de
- * receitas diz o cru, os baús da Regra 45 dizem se ele existe), feita antes de
- * reservar: tarefa sem entrada — nem a do pedido, nem a de peça que as obras usam —
- * não é elegível, e o fundidor fica livre para outra coisa. A resposta vale por
- * tique, por colônia e pedido: a distribuição pergunta por trabalhador.
+ * Saldo livre para a fundição na fila e na execução (Regras 191 e 340).
+ * A resposta da fila vale por tique, por colônia e produto.
  */
 public final class SmeltInput {
 
@@ -44,7 +35,7 @@ public final class SmeltInput {
     private SmeltInput() {
     }
 
-    /** Se algum baú da colônia tem um cru que a fornalha transforma neste recurso. */
+    /** Se a fornalha pode começar o pedido com o saldo livre dos baús. */
     public static boolean inChests(ServerWorld world, UUID colonyId, ResourceType wanted) {
         String key = colonyId + "|" + wanted;
         Answer cached = ASKED.get(key);
@@ -66,11 +57,6 @@ public final class SmeltInput {
         return present;
     }
 
-    /**
-     * O cru do pedido, ou o de alguma peça que as obras usam: com este, o fundidor
-     * pega o pedido e trabalha para a obra enquanto o cru dele não chega
-     * ({@link SmelterFallback}, pedido do autor de 2026-09-30).
-     */
     private static boolean hasRaw(ServerWorld world, UUID colonyId, Item made) {
         Colony colony = VillageColonyMod.COLONIES.find(colonyId).orElse(null);
 
@@ -79,20 +65,30 @@ public final class SmeltInput {
         }
 
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colonyId, colony.center());
-        Set<Item> products = new LinkedHashSet<>();
-
-        products.add(made);
-        products.addAll(SmelterFallback.wanted(world, colony));
-
-        for (Item product : products) {
-            for (Item raw : CraftingLookup.smeltingInputsFor(world, product)) {
-                if (ColonyChests.countIn(world, chests, raw) > 0) {
+        for (Item raw : CraftingLookup.smeltingInputsFor(world, made)) {
+            int buildNeed = BuildReserve.buildNeedOf(colony, raw);
+            if (available(world, chests, raw, made, buildNeed) > 0) {
+                return true;
+            }
+            for (Item precursor : CraftingLookup.smeltingInputsFor(world, raw)) {
+                if (available(world, chests, precursor, raw, BuildReserve.buildNeedOf(colony, precursor)) > 0) {
                     return true;
                 }
             }
         }
 
         return false;
+    }
+
+    /** A reserva é da colônia inteira, mesmo quando o insumo está espalhado em vários baús. */
+    static int available(ServerWorld world, List<ColonyPos> chests, Item raw, Item made, int buildNeed) {
+        int rawCount = ColonyChests.countIn(world, chests, raw);
+        if (rawCount <= buildNeed) {
+            return 0;
+        }
+        int madeCount = ColonyChests.countIn(world, chests, made);
+        return Math.min(rawCount - buildNeed, StockRules.rawThatMayBeSmelted(
+                MinecraftTypeAdapter.toResourceType(raw).orElse(null), rawCount, madeCount));
     }
 
     public static void clearAll() {

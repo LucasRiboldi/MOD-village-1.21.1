@@ -203,7 +203,7 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         return path;
     }
 
-    private static ColonyPos floorOf(ColonyPos feet) {
+    static ColonyPos floorOf(ColonyPos feet) {
         return new ColonyPos(feet.x(), feet.y() - 1, feet.z());
     }
 
@@ -326,7 +326,7 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
      * O patamar da dobra depois do lance {@code index / LANDING_BLOCKS} do caracol que começa em {@code top}: as
      * {@link #LANDING_ROWS} fileiras além do último degrau, nas mesmas três pistas e na altura dele.
      */
-    private static ColonyPos landing(ColonyPos top, Side first, int index) {
+    static ColonyPos landing(ColonyPos top, Side first, int index) {
         Flight flight = flight(top, first, index / LANDING_BLOCKS);
         int within = index % LANDING_BLOCKS;
         int row = HELIX_SIDE + 1 + within / STAIR_STEP_BLOCKS;
@@ -418,7 +418,7 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
     }
 
     /** O canto do salão de onde sai este ramal: o de fora nos rumos {@code gallery} e à esquerda dele. */
-    private ColonyPos corner() {
+    ColonyPos corner() {
         ColonyPos center = hallCenter();
         Side left = gallery.clockwise().opposite();
 

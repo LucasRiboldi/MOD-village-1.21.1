@@ -221,6 +221,7 @@ public class VillageColonyMod implements ModInitializer {
         com.villagecolony.fabric.integration.BlockJournal.register();
         // O diário dos lotes testados (Regra 407).
         com.villagecolony.fabric.integration.LotJournal.register();
+        com.villagecolony.fabric.integration.FreeZoneMap.register();
         com.villagecolony.fabric.work.AnalyticsLog.register();
         com.villagecolony.fabric.work.IdleHelps.register();
         com.villagecolony.fabric.work.VillagerMoves.register();
@@ -245,6 +246,7 @@ public class VillageColonyMod implements ModInitializer {
         com.villagecolony.fabric.command.BlockCommand.register();
         // /vc lotes ligar|desligar: o sinalizador da escolha de lotes (Regra 408).
         com.villagecolony.fabric.command.LotCommand.register();
+        com.villagecolony.fabric.work.MineGraphCommand.register();
         com.villagecolony.fabric.command.SnapshotCommand.register();
         com.villagecolony.fabric.command.GraphModeCommand.register();
         com.villagecolony.fabric.command.BiomeCheck.register();

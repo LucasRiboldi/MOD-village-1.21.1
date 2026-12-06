@@ -10,6 +10,47 @@ O GameTest do pastor reproduziu a falta do estado sem demanda em `VC_TIME v1`. O
 
 O Sentinela `20261204T184802Z` passou em unitários, propriedades e 1.347 GameTests obrigatórios. Os 230 testes Python passaram. Os dois relatórios de linha de comando foram conferidos com um log misto v1/v2.
 
+## 06-12-2026 — Acesso aos degraus e coleta dos pastores
+
+No jogo da 0.4.182, a primeira ronda terminou e houve 88 falhas `no side`. Na entrada em `(200,70,803)`, o arenito era o apoio da passagem. O mineiro procurava caminho na altura do piso registrado no grafo. A 0.4.183 usa o espaço livre acima dele e preserva a leitura de rotas antigas. O jogo também registrou 85 eventos `LEASHED` alternados no mesmo porco e amarrações na cerca de uma varanda. Agora o pastor respeita a reserva do animal e escolhe um poste isolado, com chão firme e a céu aberto. Três regressões falharam na 0.4.182 e passaram na 0.4.183. O teste de rota confirmou os apoios e a ida e volta após três expansões, com descida de 72 blocos. O Sentinela fast `20261206T072216Z` passou com 1.372 GameTests. JAR instalado no TLauncher com SHA-256 `087644FB…FF37`. Aguardando teste no save do autor.
+
+## 06-12-2026 — Escada registrada e novas galerias da mina
+
+A candidata local 0.4.182 guarda os degraus por etapa e protege seus apoios de novos cortes. As rondas têm retas com alvos de 6, 10 e 18 blocos, duas curvas no mesmo nível e duas curvas com descida longa. A sondagem favorece paredes seguras com minério, sobretudo quando falta ferro ou carvão. Os eventos `VC_MINE_ROUND` e `VC_MINE_ROUND_END` informam o formato e o resultado da ronda. As regressões reproduziram a perda da proteção após três expansões e o veio fora do alcance da galeria. Um aldeão desceu 72 blocos e voltou pelo grafo sem rastro. O teste de save confirmou o traçado e os apoios. O Sentinela fast `20261206T050304Z` passou nos unitários, nas propriedades e nos 1.371 GameTests. O JAR foi instalado no TLauncher com SHA-256 `FD83A01B…8BC8`. O mundo do autor aguarda o teste do `TODO.md`.
+
+## 06-12-2026 — Grafo da mina disponível no TLauncher
+
+O log do jogo mostrou que o TLauncher carregou a 0.4.180 e recusou `/vc mina grafo ligar`. A candidata 0.4.181 reuniu as mudanças da 0.4.180 com o grafo, as rondas a cada 20 blocos e a rampa de saída. O GameTest executa os dois comandos com um jogador comum. O Sentinela fast `20261206T033807Z` passou e o JAR foi instalado com SHA-256 `C05BA81C…C329`. A confirmação visual continua no roteiro do `TODO.md`.
+
+## 05-12-2026 — Acesso à mina, peças de lado e medição da produção
+
+Opção C sobre a base 0.4.179. O mineiro só aceita um caminho inteiro para a boca se o ponto final também alcançar a altura da entrada. Após tentar desvio e ainda falhar na descida, a espera se aplica àquele mineiro, mina e posição. O construtor põe uma peça de lado após esgotar os pontos de aproximação e aguarda mudança do apoio ou uma nova tentativa sem outra peça pronta. O diário registra o motivo de encerramento da produção separadamente da quantidade depositada pela receita. Também registra a fase do rebanho, o motivo do fim da ronda da roça, a situação da fila de madeira e o estado do traçado de caminhos. A regressão da obra reproduziu a peça que voltava à fila antes de avançar na outra. O teste do relatório reproduziu a falta das novas métricas.
+
+## 05-12-2026 — Bosque na margem, espera na mina e fila da fornalha
+
+No jogo da 0.4.178, a vila de deserto `4b013b57` teve zero de doze árvores em volta da casa do lenhador. O construtor `bc87f7e7` voltou à cama subterrânea depois de quatro resgates, e o mineiro `17c5a8c0` devolveu a coleta enquanto o único ramal aberto tinha dono. Na opção C, a fundação verifica a área do bosque antes de pôr a casa, usa terra enraizada sob o tronco na areia seca e tenta recuperar bosques vazios de casas existentes. A seleção da cama do construtor considera a altura, e o tempo de espera pelo ramal ocupado fica fora dos guardas de devolução. A correção da fornalha foi reaproveitada da branch `codex/integrar-medicoes`. Insumo sem saldo livre deixa o pedido na fila, o pedreiro recebe o pedido quando pode produzir o cru e a entrega parcial conta para a quantidade da fundição. As regressões cobrem esses casos. O Sentinela fast 20261205T224058Z passou os unitários, as propriedades e os 1.364 GameTests. A recuperação no save do autor e a navegação pela boca da mina aguardam o próximo playtest.
+
+## 05-12-2026 — Carvalho no lote da casa de deserto
+
+Na 0.4.177, a nota do autor registrou tronco dentro da casa em `-150,77,175`. O lenhador replantou antes de a casa abrir, e o registro da obra protegeu os troncos antes de a limpeza poder tirá-los. A regressão reproduziu o tronco restante. Na opção B, o mapa distingue árvores removíveis de madeira ou folhas protegidas e relê as colunas vizinhas quando a vegetação muda. A abertura limpa o volume e confirma que a vegetação saiu antes de registrar a obra. O evento `VC_LOT_TREES` registra o resultado. Regras 22 e 415. O Sentinela fast `20261205T171244Z` passou os unitários, as propriedades e os 1.356 GameTests.
+
+## 05-12-2026 — Mapa incremental, sinalizador e entrada da mina
+
+Na 0.4.175, o diário mostrou areia colocada pela terraplanagem da obra da fazenda junto à mina em `-127,75,149`. Regressões reproduziram a entrada bloqueada, a marca de rua que permanecia depois de a rua mudar de lugar e a repetição de partículas de recusa. A 0.4.176 reaproveita a leitura do terreno, agrupa plantas pela pegada e filtra a posição antes do limite. O sinalizador mostra o avanço da leitura e a suavização da obra respeita a folga da mina (Regras 356, 408 e 415).
+
+## 04-12-2026 — Margem natural das vilas
+
+As imagens de vilas de planície e deserto mostraram cantos retos e cortes abruptos na água. A regressão com uma casa e uma rua Vanilla reproduziu o canto quadrado. A opção 2 aprovada calcula o contorno da margem pela distância até as peças, sustenta as construções e termina o aterro numa faixa submersa. Entre os 27 GameTests focados, um confere a casa e a rua e outro usa blocos para verificar base sólida, areia, degraus e nível da água. A avaliação visual em uma vila recém-gerada continua pendente.
+
+## 04-12-2026 — Entrega do rebanho e expansão dos currais
+
+A regressão reproduziu o deslocamento dos animais perto da porteira. Durante a entrega, a posição dos moradores é preservada e o animal na guia continua entrando. Cada recinto agora controla a criação e conserva quatro adultos de cada espécie no abate. A cada 20 obras prontas, a vila planeja outro curral grande em um lote distante dos demais e junto a uma casa. Regras 167, 374, 380 e 417.
+
+
+## 04-12-2026 — Segundo arco e casa de mineiro, candidata 0.4.171
+
+A opção 1 do autor entrou na fila de obra reaproveitando o molde `mine_camp`. A construção exige 26 obras concluídas, lote alcançável na divisa e uma fileira sólida sob todo o arco. O save guarda as frentes separadamente e a cama do novo mineiro vincula o trabalho à segunda entrada. A fusão mantém até dois registros e preserva as estruturas no mundo (Regra 419, ADR-068 e ADR-007).
+
 ## 24-11-2026 — Grafo no deserto, candidata 0.4.128
 
 Na colônia `ea1997ba`, o log alternou entre 3 e 25 arestas. A frente da porta Vanilla em `844,62,319` e as quatro vizinhas tinham arenito liso no save. O piso fica dentro da peça `village/desert/streets/straight_02`. A regressão reproduziu a omissão da rua pela leitura do grafo com o índice vazio. A leitura agora usa a peça registrada para reconhecer o pavimento já existente. O cenário da BigHouseMOD verifica a entrada em piso de areia e a ligação contornando o desnível depois da caixa. As fundações pedem nova leitura depois do registro da construção. As nove notas da sessão estão agrupadas por assunto no `TODO.md`.
@@ -12819,3 +12860,26 @@ Escolhas do autor: N1-B1, 4B com raio de 8 blocos, 8C, 9C (escada de gelo adiada
 - Regra 418: `HerdHop` — puxada = passo com a corda esticada (mais de 6 blocos) e o animal no mesmo bloco; salto a cada 10; após 3 saltos sem chegar 2 blocos mais perto, o animal vai para o lado do pastor (`VC_HERD_HOP`).
 
 Testes: `PenFenceGameTest` (3; vermelhos com "dandelion" e com o buraco de ar antes da correção), `PenGateGameTest` (3; vermelhos com a porteira aberta no pulo e a ovelha a 3 blocos), `HerdHopGameTest` (vermelho: 0 saltos). Conjuntos do pastor e do curral verdes (30/30, quatro rodadas; uma falha isolada sem mensagem na primeira, compatível com o `PenEscapeGameTest` instável conhecido).
+
+## 2026-12-05 — Colheita espera espaço no baú (0.4.174)
+
+O playtest da 0.4.173 registrou 29 itens perdidos em 16 avisos de baú cheio. O autor escolheu a opção 3.
+O fazendeiro reserva a muda da própria colheita (Regra 7) e verifica se o restante cabe no baú dele e nos públicos,
+seguindo a Regra 143. Com espaço insuficiente, a planta fica no mesmo estado e o fazendeiro tenta novamente.
+O `FarmRoundGameTest` reproduziu a perda antes da correção e confirmou que a colheita volta quando um baú público tem espaço.
+Verificação final com `gradlew.bat build`, quatro GameTests focados e Sentinela `fast` (`20261205T045916Z`). As três suítes passaram, incluindo os 1.350 GameTests da candidata acumulada.
+
+## 2026-12-05 — Lote preparado antes de pôr a casa do mineiro (0.4.175)
+
+A casa pronta da fundação usa a mesma preparação de canteiro de uma obra comum (Regra 22). O molde só entra depois
+da terraplanagem, da limpeza e da conferência do espaço acima do piso. A busca das duas minas exige apoio seco e dois
+blocos livres diante da porta. Solo natural a um bloco acima do piso pode ser cortado pela terraplanagem existente
+(Regras 412 e 419). A segunda mina segue pela fila comum de obra.
+
+Dois GameTests reproduziram a aceitação da porta bloqueada e a falta de limpeza na margem do lote. A repetição
+focada passou cinco testes, incluindo a abertura real das duas minas. Os seis moldes têm a porta na mesma posição.
+
+Sentinela `fast` `20261205T051918Z` passou os testes de unidade, de propriedades e os 1.352 GameTests.
+O build e o `remapJar` terminaram com sucesso. A versão 0.4.175 foi instalada no TLauncher com SHA-256
+`FD1228C41A344CD1A170B5A9049DDB7B337F788643B2523E75FC1F601A6A893C`, igual ao build e à cópia em
+`downloads/`. A vistoria no jogo continua pendente.

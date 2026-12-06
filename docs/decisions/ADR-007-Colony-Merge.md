@@ -178,3 +178,7 @@ vila gerada, funde também quando uma construção de uma fica a até
 `ColonyIdentity.NEIGHBOUR_GAP` (32) de uma da outra — pedido do autor: "se
 estiverem a poucos blocos uma da outra também". A mesma régua decide, na
 ADR-003 Emenda 5, que um aglomerado novo não é colônia nova.
+
+# 8. Emenda de 2026-12-04 — duas minas por colônia
+
+A Regra 419 atualiza o limite de uma mina das seções 3 e 6. A fusão conserva as minas registradas da sobrevivente, incluindo a posição da principal, e preenche vagas até o total de duas com os registros da absorvida. A identidade acompanha cada mina que permanece ativa. Todas as estruturas físicas ficam no mundo.

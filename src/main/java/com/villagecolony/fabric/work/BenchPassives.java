@@ -263,25 +263,27 @@ public final class BenchPassives {
 
     /** Abaixo da meta, o pastor só alimenta um par quando está perto de ambos (Regra 68). */
     static boolean breed(ServerWorld world, Colony colony) {
+        PenFlock flock = PenFlock.read(world, colony);
         for (BlockPos bench : BenchPresence.of(world, colony, ProfessionType.SHEPHERD)) {
             for (var species : ShepherdFlock.SPECIES) {
-                List<? extends AnimalEntity> adults = world.getEntitiesByType(species, new Box(bench).expand(FLOCK_REACH),
-                        animal -> animal.isAlive() && !animal.isBaby());
+                Box area = new Box(bench).expand(FLOCK_REACH);
+                for (List<AnimalEntity> adults : ShepherdFlock.breedingGroups(world, species, area, flock)) {
+                    if (adults.size() >= ShepherdFlock.FLOCK_TARGET) {
+                        continue;
+                    }
 
-                if (adults.size() >= ShepherdFlock.FLOCK_TARGET) {
-                    continue;
-                }
+                    List<AnimalEntity> ready = adults.stream()
+                            .filter(animal -> area.contains(animal.getPos())
+                                    && animal.getBreedingAge() == 0 && !animal.isInLove()
+                                    && ShepherdFlock.nearbyShepherd(world, colony, animal) != null).limit(2).toList();
 
-                List<? extends AnimalEntity> ready = adults.stream()
-                        .filter(animal -> animal.getBreedingAge() == 0 && !animal.isInLove()
-                                && ShepherdFlock.nearbyShepherd(world, colony, animal) != null).limit(2).toList();
-
-                if (ready.size() == 2 && ShepherdFlock.nearbyShepherd(world, colony, ready.get(0))
-                        == ShepherdFlock.nearbyShepherd(world, colony, ready.get(1))) {
-                    ready.forEach(animal -> animal.lovePlayer(null));
-                    VillageColonyMod.LOGGER.info("Colony {} — a pair of {} bred by the shepherd bench (Regra 132)",
-                            colony.id().toString().substring(0, 8), species.getUntranslatedName());
-                    return true;
+                    if (ready.size() == 2 && ShepherdFlock.nearbyShepherd(world, colony, ready.get(0))
+                            == ShepherdFlock.nearbyShepherd(world, colony, ready.get(1))) {
+                        ready.forEach(animal -> animal.lovePlayer(null));
+                        VillageColonyMod.LOGGER.info("Colony {} — a pair of {} bred by the shepherd bench (Regra 132)",
+                                colony.id().toString().substring(0, 8), species.getUntranslatedName());
+                        return true;
+                    }
                 }
             }
         }

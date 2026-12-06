@@ -59,6 +59,13 @@ final class UrgentPlans {
             return owed;
         }
 
+        if (PenPlans.hasLargePen(buildings)) {
+            List<Blueprint> extraPen = PenPlans.forColony(world, colony, buildings);
+            if (!extraPen.isEmpty()) {
+                return extraPen;
+            }
+        }
+
         // O fazendeiro parado pede a plantação grande, em todo bioma (Regras 241 e 267).
         List<Blueprint> farm = LargeFarmPlans.forColony(world, colony, buildings);
 

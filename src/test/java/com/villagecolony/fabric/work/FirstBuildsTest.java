@@ -1,9 +1,18 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.core.construction.model.Building;
+import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.type.ResourceId;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Regra 374 (notas do jogo da 0.4.145, J2 🅲: "as duas primeiras construções de qualquer vila é um curral grande e uma
@@ -36,5 +45,44 @@ class FirstBuildsTest {
         assertEquals(false, LotSeeking.needsTheFarmersReach(LargeFarmPlans.MODEL));
         assertEquals(true, LotSeeking.needsTheFarmersReach(
                 com.villagecolony.core.type.ResourceId.vanilla("village/plains/houses/plains_small_farm_1")));
+    }
+
+    @Test
+    void oneMoreLargePenIsDueAtTwentyAndFortyFinishedBuildings() {
+        UUID colony = UUID.randomUUID();
+        ColonyPos at = new ColonyPos(0, 64, 0);
+        ResourceId house = ResourceId.vanilla("village/plains/houses/plains_small_house_1");
+        List<Building> buildings = new ArrayList<>();
+        buildings.add(new Building(UUID.randomUUID(), colony, house, at, at, false));
+        buildings.add(new Building(UUID.randomUUID(), colony, PenPlans.MODEL, at, at));
+        for (int finished = 2; finished <= 19; finished++) {
+            buildings.add(new Building(UUID.randomUUID(), colony, house, at, at));
+        }
+        assertFalse(PenPlans.owesLargePen(buildings));
+
+        buildings.add(new Building(UUID.randomUUID(), colony, house, at, at));
+        assertTrue(PenPlans.owesLargePen(buildings));
+
+        buildings.add(new Building(UUID.randomUUID(), colony, PenPlans.MODEL, at, at));
+        for (int finished = 22; finished <= 39; finished++) {
+            buildings.add(new Building(UUID.randomUUID(), colony, house, at, at));
+        }
+        assertFalse(PenPlans.owesLargePen(buildings));
+
+        buildings.add(new Building(UUID.randomUUID(), colony, house, at, at));
+        assertTrue(PenPlans.owesLargePen(buildings));
+    }
+
+    @Test
+    void anotherLargePenMustBeFarFromEveryPenAndNearAHouse() {
+        var lot = new PenPlans.Bounds(101, 0, 110, 9);
+        var first = new PenPlans.Bounds(-8, 0, 0, 9);
+        var second = new PenPlans.Bounds(210, 0, 220, 9);
+        var nearbyHouse = new PenPlans.Bounds(120, 0, 125, 9);
+        var distantHouse = new PenPlans.Bounds(121, 0, 125, 9);
+        assertTrue(PenPlans.validLot(lot, List.of(first), List.of(nearbyHouse)));
+        assertFalse(PenPlans.validLot(lot, List.of(first, second), List.of(nearbyHouse)));
+        assertFalse(PenPlans.validLot(lot, List.of(first), List.of(distantHouse)));
+        assertFalse(PenPlans.validLot(lot, List.of(first), List.of()));
     }
 }

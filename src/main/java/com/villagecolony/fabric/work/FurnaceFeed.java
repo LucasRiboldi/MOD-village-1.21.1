@@ -6,6 +6,7 @@ import com.villagecolony.core.coordination.CraftFamily;
 import com.villagecolony.core.coordination.WorkAssignment;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskState;
 import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Production;
@@ -60,14 +61,24 @@ public final class FurnaceFeed {
                 continue;
             }
 
-            if (VillageColonyMod.TASKS.ofColony(colony.id()).stream().noneMatch(task -> isOrderFor(task, type.get()))) {
-                VillageColonyMod.TASKS.create(
-                        colony.id(), TaskType.CRAFT_STONE_MATERIAL, TaskPriority.CONSTRUCTION_MATERIAL, type.get(), ORDER);
-
-                VillageColonyMod.LOGGER.info(
-                        "Colony {} has no {} for the furnace — the mason makes {} by the recipe",
-                        colony.id().toString().substring(0, 8), name(raw), ORDER);
+            ResourceType resource = type.get();
+            List<Task> orders = VillageColonyMod.TASKS.ofColony(colony.id()).stream()
+                    .filter(task -> task.isOpen() && task.targetResource() == resource)
+                    .toList();
+            if (orders.stream().anyMatch(task -> isOrder(task)
+                    || (task.type() == TaskType.COLLECT_STONE && task.isHeld()))) {
+                return true;
             }
+
+            // Uma rota por insumo. O mineiro que já assumiu a coleta mantém a frente (Regra 29).
+            orders.stream()
+                    .filter(task -> task.type() == TaskType.COLLECT_STONE && task.state() == TaskState.AVAILABLE)
+                    .forEach(Task::cancel);
+            VillageColonyMod.TASKS.create(
+                    colony.id(), TaskType.CRAFT_STONE_MATERIAL, TaskPriority.CONSTRUCTION_MATERIAL, resource, ORDER);
+            VillageColonyMod.LOGGER.info(
+                    "Colony {} has no {} for the furnace — the mason makes {} by the recipe",
+                    colony.id().toString().substring(0, 8), name(raw), ORDER);
 
             return true;
         }
@@ -76,15 +87,15 @@ public final class FurnaceFeed {
     }
 
     /**
-     * A fundição aberta sem cru em nenhum baú chama o pedreiro (Regra 249). A trava {@code SMELT_INPUT} não deixa o
+     * A fundição aberta sem cru livre chama o pedreiro (Regra 249). A trava {@code SMELT_INPUT} não deixa o
      * fundidor pegá-la, e o pedido de cru só saía da mão dele ({@link SmelterGathers#handOff}): sem esta passada, o
      * arenito liso do deserto ficou aberto 78 minutos com 405 areias nos baús.
      */
     static void orderForWaitingSmelts(ServerWorld world, Colony colony) {
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
-
         for (Task task : List.copyOf(VillageColonyMod.TASKS.ofColony(colony.id()))) {
-            if (task.type() != TaskType.SMELT_MATERIAL || !task.isOpen()) {
+            if (task.type() != TaskType.SMELT_MATERIAL || task.state() != TaskState.AVAILABLE
+                    || SmeltInput.inChests(world, colony.id(), task.targetResource())) {
                 continue;
             }
 
@@ -93,8 +104,8 @@ public final class FurnaceFeed {
                     .map(made -> CraftingLookup.smeltingInputsFor(world, made))
                     .orElse(List.of());
 
-            if (!raws.isEmpty() && raws.stream().allMatch(raw -> ColonyChests.countIn(world, chests, raw) == 0)) {
-                askTheMason(world, colony, raws);
+            if (!raws.isEmpty() && !askTheMason(world, colony, raws)) {
+                SmelterGathers.supplyWaiting(world, colony, chests, task, raws);
             }
         }
     }
@@ -163,10 +174,6 @@ public final class FurnaceFeed {
     private static boolean isFeed(ResourceType type) {
         return type.production() == Production.MINED
                 && CraftFamily.of(type.name().toLowerCase(java.util.Locale.ROOT)) == TaskType.CRAFT_STONE_MATERIAL;
-    }
-
-    private static boolean isOrderFor(Task task, ResourceType raw) {
-        return task.isOpen() && task.type() == TaskType.CRAFT_STONE_MATERIAL && task.targetResource() == raw;
     }
 
     /** A receita existe, os baús têm cada ingrediente inteiro, e nenhum sai da obra aberta. */

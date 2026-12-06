@@ -5,11 +5,13 @@ import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.CraftingLookup;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -20,6 +22,23 @@ import java.util.Optional;
  * que ele mudar o mod acompanha sozinho.
  */
 public class CraftingLookupGameTest implements FabricGameTest {
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "recipe_cut")
+    public void sandstoneRecipesUseOneInputPerPiece(TestContext context) {
+        var bill = CraftingLookup.billFor(context.getWorld(), Items.SMOOTH_SANDSTONE_STAIRS,
+                item -> item == Items.SMOOTH_SANDSTONE);
+        context.assertTrue(bill.isPresent() && bill.get().resultCount() == 1
+                        && bill.get().ingredients().equals(Map.of(Items.SMOOTH_SANDSTONE, 1)),
+                "o cortador deve gastar um arenito liso por escada lisa");
+        for (var alternative : new Item[] {Items.SANDSTONE_STAIRS, Items.CUT_SANDSTONE}) {
+            var alternativeBill = CraftingLookup.billFor(context.getWorld(), alternative, item -> item == Items.SANDSTONE);
+            context.assertTrue(alternativeBill.isPresent()
+                            && alternativeBill.get().ingredients().equals(
+                                    Map.of(Items.SANDSTONE, alternativeBill.get().resultCount())),
+                    alternative + " deve render uma peça por arenito comum, sem fundição");
+        }
+        context.complete();
+    }
 
     /** Tronco vira tábua, e o jogo é quem diz quantas. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "recipe_log")

@@ -84,7 +84,8 @@ public final class MineFlooding {
         ColonyPos cell = MinecraftTypeAdapter.toColonyPos(at);
 
         for (com.villagecolony.core.construction.model.Mine mine : VillageColonyMod.MINES.all()) {
-            if (mine.plannedCells().contains(cell)) {
+            if (mine.plannedCells().contains(cell)
+                    || mine.graph().rounds().stream().anyMatch(round -> round.contains(cell))) {
                 return true;
             }
         }

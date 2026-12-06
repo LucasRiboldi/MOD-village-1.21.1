@@ -50,7 +50,14 @@ public final class MineCuts {
         net.minecraft.entity.Entity body = world.getEntity(workerId);
         BlockPos miner = body != null ? body.getBlockPos() : null;
 
+        boolean verifiedExit = mine.graph().rampSource().isPresent();
+        int surfaceY = arm == mine.arm(0) && !arm.shaft().isRamp()
+                ? MineEntrance.surfaceOf(world, mine.colonyId(), mine).y() : 0;
         for (int look = 0; look < MineDigging.CUTS_PER_SEARCH; look++) {
+            Optional<BlockPos> round = MineRounds.next(world, mine, arm, surfaceY);
+            if (round.isPresent()) {
+                return round;
+            }
             if (arm.reachedTheEndOfTheArm()) {
                 // <b>O teto de raio do autor</b> — 2026-09-04: "o mineiro
                 // deve priorizar o perímetro da vila". Ver MineShaft.ARM.
@@ -63,9 +70,15 @@ public final class MineCuts {
                 break;
             }
 
+            int cursor = arm.cut();
             BlockPos at = MinecraftTypeAdapter.toBlockPos(arm.nextPosition());
+            if (verifiedExit && !MineExit.panelIsSafe(world, arm.shaft(),
+                    cursor - cursor % MineShaft.STAIR_STEP_BLOCKS)) {
+                arm.holdPosition();
+                return Optional.empty();
+            }
 
-            if (MineMouth.isPortalBlock(
+            if (!verifiedExit && MineMouth.isPortalBlock(
                     MinecraftTypeAdapter.toBlockPos(mine.entry()),
                     MinecraftTypeAdapter.toDirection(mine.shaft().descent()),
                     at)) {
@@ -164,6 +177,10 @@ public final class MineCuts {
                 // Impossível de trabalhar é impossível, e vai pela mesma
                 // porta do bedrock: conta para a curva, e a galeria
                 // contorna o vão em vez de mirar para dentro dele.
+                if (verifiedExit) {
+                    arm.holdPosition();
+                    return Optional.empty();
+                }
                 if (hitUndiggable(arm, workerId, "stone with nowhere to stand")) {
                     break;
                 }
@@ -193,6 +210,10 @@ public final class MineCuts {
                 // MineTrouble.couldNotReach existe para impedir. Contando, o ramal
                 // acaba depois de MineDigging.BLOCKED_BEFORE_TURNING recusas e a mina
                 // desce um nível — que é resposta, e não marcha.
+                if (verifiedExit) {
+                    arm.holdPosition();
+                    return Optional.empty();
+                }
                 if (hitUndiggable(arm, workerId, "stone it cannot reach")) {
                     break;
                 }

@@ -8,6 +8,7 @@ import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.integration.CraftingLookup;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.Item;
@@ -145,12 +146,21 @@ public final class ValueGoods {
                     com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toResourceId(item), colony) > 0);
 
             if (recipe.isPresent()) {
-                int crafted = batch(world, chests, recipe.get());
+                Recipe selected = recipe.get();
+                int reserve = trade.get() == ProfessionType.SMELTER
+                        ? BuildReserve.buildNeedOf(colony, selected.raw()) : 0;
+                int crafted = batch(world, chests, selected, reserve);
 
                 if (crafted > 0) {
                     villager.swingHand(Hand.MAIN_HAND);
-                    ActionJournal.action(worker.villagerId(), "CRAFTED", ActionJournal.idOf(recipe.get().product()),
-                            crafted, null, "value goods");
+                    if (trade.get() == ProfessionType.SMELTER && CraftingLookup.smeltingInputsFor(
+                            world, selected.product()).contains(selected.raw())) {
+                        SmeltDone.stocked(colony.id(), worker.villagerId(), selected.product(), crafted,
+                                "SMELTED_STOCK", "value goods");
+                    } else {
+                        ActionJournal.action(worker.villagerId(), "CRAFTED", ActionJournal.idOf(selected.product()),
+                                crafted, null, "value goods");
+                    }
                     made++;
                 }
             }
@@ -265,7 +275,11 @@ public final class ValueGoods {
      * @return quanto do produto saiu
      */
     static int batch(ServerWorld world, List<ColonyPos> chests, Recipe recipe) {
-        int spare = ColonyChests.countIn(world, chests, recipe.raw()) - recipe.keep();
+        return batch(world, chests, recipe, 0);
+    }
+
+    private static int batch(ServerWorld world, List<ColonyPos> chests, Recipe recipe, int buildReserve) {
+        int spare = ColonyChests.countIn(world, chests, recipe.raw()) - recipe.keep() - buildReserve;
         // O lote é de BATCH do cru, ou de uma receita quando ela pede mais que isso (o composto). Abaixo da reserva sai ao
         // menos uma receita, mesmo que ela renda mais que a reserva (4 tijolos de pedra para a reserva de 1, Regra 340).
         int missing = StockReserve.of(recipe.product()) - ColonyChests.countIn(world, chests, recipe.product());
