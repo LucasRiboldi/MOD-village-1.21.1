@@ -410,6 +410,11 @@ final class MinerSteps {
                 });
 
         if (found.isEmpty()) {
+            if (!sand && MineWorkSites.forWorker(colonyId, workerId)
+                    .filter(mine -> MineStairBypass.waits(world, mine)).isPresent()) {
+                job.task.release("mine stair blocked by fluid");
+                MinerWork.forget(workerId);
+            }
             return !barred || skipped[0] > 0;
         }
 

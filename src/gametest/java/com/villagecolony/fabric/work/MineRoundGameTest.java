@@ -13,7 +13,6 @@ import com.villagecolony.gametest.Arena;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -85,7 +84,11 @@ public class MineRoundGameTest implements FabricGameTest {
         context.assertTrue(MineEntrance.legDown(world, mine.id(), top, target).filter(down.get(1)::equals).isPresent(),
                 "A descida do mineiro tem que mirar os pes acima do piso do grafo: esperado " + down.get(1)
                         + ", recebido " + MineEntrance.legDown(world, mine.id(), top, target));
-        VillagerEntity miner = context.spawnEntity(EntityType.VILLAGER, relative.up());
+        VillagerEntity miner = EntityType.VILLAGER.create(world);
+        miner.refreshPositionAndAngles(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, 0, 0);
+        // O teste fornece os destinos e usa a navegação Vanilla para percorrê-los.
+        miner.getBrain().clear();
+        world.spawnEntity(miner);
         UUID worker = miner.getUuid();
         int[] visited = {0};
         boolean[] done = {false};
@@ -103,7 +106,6 @@ public class MineRoundGameTest implements FabricGameTest {
         BlockPos[] last = {null};
         int[] stuck = {0};
         context.runAtEveryTick(() -> {
-            miner.getBrain().forget(MemoryModuleType.WALK_TARGET);
             if (done[0] || !miner.isOnGround()) {
                 return;
             }

@@ -8,6 +8,12 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Teste em jogo da 0.4.184
+
+- [ ] Reabra o Minecraft com a 0.4.184 e entre no save da 0.4.183. Perto da mina, rode `/vc mina grafo ligar`. Acompanhe o trecho antes bloqueado pela água em `(-28,42,51)`. Confira se o mineiro mantém o piso, desce e volta com recursos.
+- [ ] Quando a vila atingir 26 construções concluídas, confira o segundo arco na divisa, o piso sólido na abertura e se o segundo mineiro usa a casa e a mina associadas.
+- [ ] Use `/vc salvar` perto do sino. Compare `VC_MINE_STAIR_BYPASS`, `VC_MINE_STAIR_BLOCKED` e os motivos de devolução com os de encalhe físico no playtest anterior.
+
 ## Teste em jogo da 0.4.183
 
 - [ ] Feche e reabra o Minecraft, entre no mesmo mundo e rode `/vc mina grafo ligar` perto do arco. Confira se o mineiro passa por baixo do arco e usa os degraus para descer e voltar depois das expansões.

@@ -245,7 +245,7 @@ public final class MinerLeg {
         double mouthDistance = Math.sqrt(villager.getSquaredDistance(mouth));
 
         for (int index = 0; index < scanned; index++) {
-            BlockPos candidate = MinerReach.at(mine.shaft().positionAt(index));
+            BlockPos candidate = MinerReach.at(mine.positionAt(index));
             double distance = Math.sqrt(villager.getSquaredDistance(candidate));
             if (distance > LEG
                     || candidate.getY() < villager.getY()
@@ -293,7 +293,7 @@ public final class MinerLeg {
 
         for (int i = 0; i < scanned; i++) {
             double away =
-                    Math.sqrt(position.getSquaredDistance(MinerReach.at(mine.shaft().positionAt(i))));
+                    Math.sqrt(position.getSquaredDistance(MinerReach.at(mine.positionAt(i))));
 
             if (away < best) {
                 best = away;
@@ -354,7 +354,7 @@ public final class MinerLeg {
         // guarda de imobilidade não pega quem <b>gira</b>. Dois minutos
         // por tentativa, até o guarda de travamento devolver a tarefa.
         //
-        if (Math.sqrt(villager.getSquaredDistance(MinerReach.at(mine.shaft().positionAt(here))))
+        if (Math.sqrt(villager.getSquaredDistance(MinerReach.at(mine.positionAt(here))))
                 > IN_THE_PASSAGE) {
 
             return null;
@@ -400,12 +400,12 @@ public final class MinerLeg {
         // camadas do peito e da cabeça são abertas e ninguém fica de pé
         // nelas, então parar nelas travaria a descida no primeiro degrau.
         // **Ficar de pé** decide onde a perna termina.
-        BlockPos start = MinerReach.at(mine.shaft().positionAt(here));
+        BlockPos start = MinerReach.at(mine.positionAt(here));
 
         BlockPos step = footing.standable(start) ? start : null;
 
         for (int i = here + direction; i >= 0 && i < scanned; i += direction) {
-            BlockPos ahead = MinerReach.at(mine.shaft().positionAt(i));
+            BlockPos ahead = MinerReach.at(mine.positionAt(i));
 
             if (Math.sqrt(villager.getSquaredDistance(ahead)) > LEG) {
                 break;

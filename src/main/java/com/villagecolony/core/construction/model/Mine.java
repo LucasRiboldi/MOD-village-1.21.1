@@ -105,7 +105,7 @@ public final class Mine {
         MineShaft heading = shaft;
 
         for (int index = 0; index < ARMS; index++) {
-            arms.add(new MineArm(heading, index < cuts.length ? cuts[index] : 0));
+            arms.add(new MineArm(graph, heading, index < cuts.length ? cuts[index] : 0));
 
             heading = heading.turned();
         }
@@ -206,6 +206,7 @@ public final class Mine {
         for (MineArm arm : arms) {
             cells.addAll(arm.shaft().plannedCells());
         }
+        cells.addAll(graph.shiftedCells());
 
         return cells;
     }

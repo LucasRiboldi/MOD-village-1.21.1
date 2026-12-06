@@ -96,6 +96,16 @@ confere fisicamente as etapas deduzidas antes de registrá-las. Se o rastro desd
 a superfície estiver ausente, o mineiro pode voltar por apoios caminháveis do
 grafo que estejam carregados.
 
+## Emenda a D1, D5 e D9 — Desvio seco de degrau (06-12-2026, opção C)
+
+Se um painel de descida tocar água ou lava, a mina pode deslocar seus nove
+blocos de passagem em até dois blocos para um dos lados. O desvio precisa manter
+piso e teto firmes e se ligar aos degraus anterior e seguinte. A frente
+preserva a vedação, os pisos registrados, a entrada e as galerias existentes.
+O save guarda o deslocamento por painel e conserva os apoios das etapas
+anteriores. Sem desvio seguro, a mina aguarda e só volta a oferecer coleta
+quando o bloqueio some ou aparece uma rota seca.
+
 ## Diferenças da proposta anterior
 
 A altura entre níveis ficou em 10 (a da escadaria em caracol de dois

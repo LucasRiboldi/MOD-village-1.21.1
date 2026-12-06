@@ -132,7 +132,7 @@ public final class MineEntrance {
             Optional<MineShaft> stair = stageBetween(mine, above, below);
 
             if (stair.isPresent()) {
-                stair.get().waypoints().stream()
+                mine.graph().stairWaypoints(stair.get()).stream()
                         .map(MinecraftTypeAdapter::toBlockPos)
                         .forEach(route::add);
             } else {
@@ -141,7 +141,7 @@ public final class MineEntrance {
         }
 
         if (mine.graph().rampSource().isPresent()) {
-            now.waypoints().stream().map(MinecraftTypeAdapter::toBlockPos).forEach(route::add);
+            mine.graph().stairWaypoints(now).stream().map(MinecraftTypeAdapter::toBlockPos).forEach(route::add);
         }
         return route;
     }

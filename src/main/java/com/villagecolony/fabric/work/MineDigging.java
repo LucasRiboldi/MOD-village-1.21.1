@@ -138,6 +138,9 @@ public final class MineDigging {
         }
 
         UUID mineId = mine.get().id();
+        if (MineStairBypass.waits(world, mine.get())) {
+            return Optional.empty();
+        }
         IdleLog.clear(colonyId, SURFACE_SUBJECT);
 
         // Regra 348: nos níveis do topo a mina é uma descida só, sem braço e sem escada girada.

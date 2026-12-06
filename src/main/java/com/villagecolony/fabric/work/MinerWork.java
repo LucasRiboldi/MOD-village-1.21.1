@@ -454,8 +454,14 @@ public final class MinerWork {
 
     /** Segura a oferta de coleta ao mineiro durante a espera pelo acesso (Regra 29). */
     public static boolean accessAllows(ServerWorld world, UUID workerId, Task task) {
-        return task.type() != TaskType.COLLECT_STONE || task.targetResource().group() == ResourceGroup.SAND
-                || !(world.getEntity(workerId) instanceof VillagerEntity miner)
+        if (task.type() != TaskType.COLLECT_STONE || task.targetResource().group() == ResourceGroup.SAND) {
+            return true;
+        }
+        if (MineWorkSites.forWorker(task.colonyId(), workerId)
+                .filter(mine -> MineStairBypass.waits(world, mine)).isPresent()) {
+            return false;
+        }
+        return !(world.getEntity(workerId) instanceof VillagerEntity miner)
                 || !MineApproachPath.isWaiting(world.getTime(), workerId,
                         MineWorkSites.idOf(task.colonyId(), workerId), miner.getBlockPos());
     }

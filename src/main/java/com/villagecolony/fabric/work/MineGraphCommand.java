@@ -141,7 +141,7 @@ public final class MineGraphCommand {
         for (MineShaft level : MineEntrance.levels(world, mine.colonyId(), mine)) {
             for (int arm = 0; arm < (level.isRamp() ? 1 : Mine.ARMS); arm++) {
                 for (int index = 0; !level.beyondTheArm(index); index++) {
-                    addNear(markers, at, level.positionAt(index));
+                    addNear(markers, at, mine.graph().positionAt(level, index));
                 }
                 level = level.turned();
             }

@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.ColonyLifecycle;
 import com.villagecolony.core.colony.model.ColonyState;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineArm;
+import com.villagecolony.core.construction.model.MineGraph;
 import com.villagecolony.core.construction.model.MineRound;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
@@ -64,6 +65,31 @@ class MineSaveTest {
                 List.of(mine));
 
         return data;
+    }
+
+    @Test
+    void shiftedStairKeepsTheRouteAndItsFloorAcrossLevelsAndReload() {
+        UUID colonyId = UUID.randomUUID();
+        MineShaft shaft = MineShaft.from(MOUTH, Side.EAST);
+        Mine mine = Mine.open(colonyId, shaft);
+        int panel = MineShaft.STAIR_STEP_BLOCKS;
+        ColonyPos first = shaft.positionAt(panel);
+        MineGraph.StairShift shift = new MineGraph.StairShift(first, Side.NORTH, -1);
+        mine.graph().recordShift(shift);
+        for (int level = 0; level < 3; level++) {
+            mine.arms().forEach(MineArm::finish);
+            assertEquals(Mine.LevelAdvance.DEEPENED, mine.advanceIfEveryArmIsDone());
+        }
+
+        Mine back = roundTrip(savedWith(colonyAt(colonyId), mine)).mines().getFirst();
+        assertEquals(List.of(shift), List.copyOf(back.graph().stairShifts()));
+        for (int index = panel; index < 2 * panel; index++) {
+            ColonyPos original = shaft.positionAt(index);
+            ColonyPos shifted = new ColonyPos(original.x(), original.y(), original.z() + 1);
+            assertEquals(shifted, back.graph().positionAt(shaft, index));
+            assertTrue(back.graph().shiftedCells().contains(shifted));
+        }
+        assertTrue(back.graph().stairFloors().contains(new ColonyPos(first.x(), first.y() - 1, first.z() + 1)));
     }
 
     /** A boca, os dois lados e a fronteira — os quatro que o mundo não diz. */

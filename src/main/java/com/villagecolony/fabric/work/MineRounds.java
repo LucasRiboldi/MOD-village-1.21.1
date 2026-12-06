@@ -46,10 +46,10 @@ final class MineRounds {
 
             MineRound round = mine.graph().roundAt(y).orElse(null);
             if (round == null) {
-                if (!panelIsOpen(world, shaft, after)) {
+                if (!panelIsOpen(world, arm, after)) {
                     continue;
                 }
-                round = planAtPanel(world, mine, shaft, after);
+                round = planAtPanel(world, mine, arm, after);
                 mine.graph().recordRound(round);
                 VillageColonyMod.LOGGER.info("VC_MINE_ROUND mine={} depth={} at={} galleries={} pieces={} status={}",
                         mine.id(), surfaceY - y, round.feet(), round.galleries().size(), round.galleries(),
@@ -68,7 +68,7 @@ final class MineRounds {
         return Optional.empty();
     }
 
-    private static MineRound planAtPanel(ServerWorld world, Mine mine, MineShaft shaft, int after) {
+    private static MineRound planAtPanel(ServerWorld world, Mine mine, MineArm arm, int after) {
         Set<ColonyPos> reservedCuts = new HashSet<>(mine.plannedCells());
         MineShaft next = mine.shaft().deepened();
         for (int index = 0; index < Mine.ARMS; index++) {
@@ -78,12 +78,12 @@ final class MineRounds {
         Set<ColonyPos> protectedFloors = protectedFloors(mine, reservedCuts);
         var ores = MineGalleryPlanner.orePriority(world, mine);
         int panel = after - MineShaft.STAIR_STEP_BLOCKS;
-        ColonyPos middle = shaft.positionAt(panel + MineShaft.STAIR_HEADROOM);
+        ColonyPos middle = arm.positionAt(panel + MineShaft.STAIR_HEADROOM);
         MineRound best = new MineRound(middle, List.of(), false);
         ArrayDeque<ColonyPos> open = new ArrayDeque<>();
         Set<ColonyPos> seen = new HashSet<>();
         for (int lane : new int[] {1, 2, 0}) {
-            ColonyPos feet = shaft.positionAt(panel + MineShaft.STAIR_HEADROOM * lane);
+            ColonyPos feet = arm.positionAt(panel + MineShaft.STAIR_HEADROOM * lane);
             open.add(feet);
             seen.add(feet);
         }
@@ -122,9 +122,9 @@ final class MineRounds {
                 && solid(world, at.down()) && open(world, at) && open(world, at.up()) && open(world, at.up(2));
     }
 
-    private static boolean panelIsOpen(ServerWorld world, MineShaft shaft, int after) {
+    private static boolean panelIsOpen(ServerWorld world, MineArm arm, int after) {
         for (int index = after - MineShaft.STAIR_STEP_BLOCKS; index < after; index++) {
-            BlockPos cell = MinecraftTypeAdapter.toBlockPos(shaft.positionAt(index));
+            BlockPos cell = MinecraftTypeAdapter.toBlockPos(arm.positionAt(index));
             if (!loaded(world, cell) || !open(world, cell)) {
                 return false;
             }
@@ -221,7 +221,7 @@ final class MineRounds {
         return true;
     }
 
-    private static boolean safeCell(ServerWorld world, BlockPos cell) {
+    static boolean safeCell(ServerWorld world, BlockPos cell) {
         for (Direction direction : Direction.Type.HORIZONTAL) {
             if (!loaded(world, cell.offset(direction))) {
                 return false;

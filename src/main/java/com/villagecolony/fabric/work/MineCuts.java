@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineArm;
+import com.villagecolony.core.construction.model.MineGraph;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.construction.service.MineRecovery;
 import com.villagecolony.core.type.ColonyPos;
@@ -99,7 +100,9 @@ public final class MineCuts {
 
             BlockState state = world.getBlockState(at);
 
-            if (MineRock.isOpenSpace(world, at, state)) {
+            boolean floodedStair = top && MineGraph.isStairCut(arm.shaft(), cursor)
+                    && !state.getFluidState().isEmpty();
+            if (!floodedStair && MineRock.isOpenSpace(world, at, state)) {
                 // Já aberto, ou água e lava. Nenhum dos dois se cava.
                 //
                 // <b>E a tocha da própria mina</b> — 2026-08-28. Uma
@@ -127,15 +130,21 @@ public final class MineCuts {
                 continue;
             }
 
-            if (MineFlooding.holdsBackFluid(world, at)) {
+            if (floodedStair || MineFlooding.holdsBackFluid(world, at)) {
                 // <b>Pedra que segura líquido fica</b> — pedido do autor,
                 // 2026-09-25: "não deixar o mineiro quebrar o bloco que tem
                 // líquido atrás". Conta para a curva como o bedrock: a
                 // galeria contorna a nascente em vez de abri-la.
-                if (top && arm.cut() <= MineShaft.CARVED + arm.shaft().landingBlocks()) {
+                if (top && (MineGraph.isStairCut(arm.shaft(), cursor)
+                        || arm.cut() <= MineShaft.CARVED + arm.shaft().landingBlocks())) {
+                    if (MineStairBypass.plan(world, mine, arm.shaft(), cursor)) {
+                        arm.rewindTo(cursor - cursor % MineShaft.STAIR_STEP_BLOCKS);
+                        continue;
+                    }
                     arm.holdPosition();
+                    MineStairBypass.waitAt(world, mine, arm.shaft(), cursor, at);
                     // Regra 405: o log diz qual líquido e onde.
-                    String fluid = MineFlooding.fluidBeside(world, at)
+                    String fluid = (floodedStair ? Optional.of(at) : MineFlooding.fluidBeside(world, at))
                             .map(source -> net.minecraft.registry.Registries.FLUID
                                     .getId(world.getFluidState(source).getFluid()).getPath() + " at " + source.toShortString())
                             .orElse("fluid");

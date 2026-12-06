@@ -1,12 +1,14 @@
 package com.villagecolony.core.construction.model;
 
 import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.type.Side;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -25,7 +27,74 @@ public final class MineGraph {
     private final Map<Integer, MineRound> rounds = new LinkedHashMap<>();
     private final Map<ColonyPos, MineShaft> stepsTo = new LinkedHashMap<>();
     private final Set<ColonyPos> stairFloors = new HashSet<>();
+    private final Map<ColonyPos, StairShift> stairShifts = new LinkedHashMap<>();
+    private final Set<ColonyPos> shiftedCells = new HashSet<>();
     private @Nullable MineShaft rampSource;
+
+    /** Deslocamento lateral de um painel 3 × 3, sem mudar a altura do degrau (ADR-042 D1/D9). */
+    public record StairShift(ColonyPos first, Side lanes, int offset) {
+        public StairShift {
+            if (offset == 0 || offset < -2 || offset > 2) {
+                throw new IllegalArgumentException("Invalid stair shift: " + offset);
+            }
+        }
+
+        ColonyPos translate(ColonyPos position) {
+            return new ColonyPos(position.x() + lanes.offsetX() * offset, position.y(),
+                    position.z() + lanes.offsetZ() * offset);
+        }
+    }
+
+    public Collection<StairShift> stairShifts() {
+        return Collections.unmodifiableCollection(stairShifts.values());
+    }
+
+    public Set<ColonyPos> shiftedCells() {
+        return Collections.unmodifiableSet(shiftedCells);
+    }
+
+    public boolean hasShift(ColonyPos first) {
+        return stairShifts.containsKey(first);
+    }
+
+    public void recordShift(StairShift shift) {
+        if (stairShifts.putIfAbsent(shift.first(), shift) != null) {
+            return;
+        }
+        ColonyPos first = shift.translate(shift.first());
+        for (int lane = 0; lane < MineShaft.STAIR_LANES; lane++) {
+            int x = first.x() + shift.lanes().offsetX() * lane;
+            int z = first.z() + shift.lanes().offsetZ() * lane;
+            stairFloors.add(new ColonyPos(x, first.y() - 1, z));
+            for (int height = 0; height < STAIR_HEADROOM; height++) {
+                shiftedCells.add(new ColonyPos(x, first.y() + height, z));
+            }
+        }
+    }
+
+    /** Identifica o vão dos degraus de descida entre os salões do nível. */
+    public static boolean isStairCut(MineShaft stage, int index) {
+        return !stage.isRamp() && index >= 0 && (index < CARVED
+                || (index >= SHARED_BLOCKS && index < SHARED_BLOCKS + ARM_STAIRS * STAIR_STEP_BLOCKS));
+    }
+
+    public ColonyPos positionAt(MineShaft stage, int index) {
+        ColonyPos original = stage.positionAt(index);
+        if (stairShifts.isEmpty() || !isStairCut(stage, index)) {
+            return original;
+        }
+        StairShift shift = stairShifts.get(stage.positionAt(index - index % STAIR_STEP_BLOCKS));
+        return shift == null ? original : shift.translate(original);
+    }
+
+    public List<ColonyPos> stairWaypoints(MineShaft stage) {
+        return stage.waypoints().stream().map(this::stairWaypoint).toList();
+    }
+
+    private ColonyPos stairWaypoint(ColonyPos floor) {
+        StairShift shift = stairShifts.get(new ColonyPos(floor.x(), floor.y() + 1, floor.z()));
+        return shift == null ? floor : shift.translate(floor);
+    }
 
     public Collection<MineShaft> previousStages() {
         return Collections.unmodifiableCollection(stepsTo.values());
