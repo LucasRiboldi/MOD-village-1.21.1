@@ -9,6 +9,7 @@
 - Próximo agente deve ler o plano, criar testes falhos no núcleo e integrar
   `GradePlan`, `GradeWork` e `GroundSmoothing` com GameTests e `VC_GRADE`.
 - Mudanças antigas do worktree foram preservadas e não entram neste commit.
+- Pendências abertas no GitHub: [#139 playtest 0.4.183](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/139), [#140 plano do Zelador](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/140) e [#141 Release pós-merge](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/141).
 
 Ponto de retomada para Codex ou Claude Code. Confira a branch, o estado do Git e os PRs abertos antes de trabalhar. O handoff da Fase 3 do MAE está no histórico do Git.
 
