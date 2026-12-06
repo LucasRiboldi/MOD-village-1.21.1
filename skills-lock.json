@@ -1,17 +1,67 @@
 {
-  "version": 1,
   "skills": {
+    "claude-md-sync": {
+      "commit": "ceec0354a3caab09a23bf9aece61dee76e8516c3",
+      "computedHash": "590afd7b54d1306dcbb76c4e2300b7509cfa4832fc714ddfb77fcebb353ff165",
+      "skillName": "syncing-claude-md",
+      "skillPath": "plugins/humaninloop/skills/syncing-claude-md/SKILL.md",
+      "source": "deepeshBodh/human-in-loop",
+      "sourceType": "github"
+    },
+    "delta-torch": {
+      "commit": "2a30b30199d39b4c35ef8b4618c93951ba992c33",
+      "computedHash": "62aa2ab3627a867fde8dd1d453be3a92257098d919794f54c4cc0c7f2848a031",
+      "skillPath": "skills/delta-torch/SKILL.md",
+      "source": "MethosPi/delta-torch",
+      "sourceType": "github"
+    },
+    "handoff-guard": {
+      "commit": "2a30b30199d39b4c35ef8b4618c93951ba992c33",
+      "computedHash": "6d831b93e5d74d2f4f2a262d68fdff5ee5a918cf913a2b24ea5e083fd77c3d16",
+      "skillPath": "skills/handoff-guard/SKILL.md",
+      "source": "MethosPi/delta-torch",
+      "sourceType": "github"
+    },
+    "handoff-resume": {
+      "commit": "2a30b30199d39b4c35ef8b4618c93951ba992c33",
+      "computedHash": "dfe44f9b4ccf03f7b8b80e464be14a06a6512a81089a4731ae1826d7d1308fab",
+      "skillPath": "skills/handoff-resume/SKILL.md",
+      "source": "MethosPi/delta-torch",
+      "sourceType": "github"
+    },
+    "handoff-save": {
+      "commit": "2a30b30199d39b4c35ef8b4618c93951ba992c33",
+      "computedHash": "6e523aa65b7e43b4d085064f5e278c7843331cf0c54408e660047f64f60ca352",
+      "skillPath": "skills/handoff-save/SKILL.md",
+      "source": "MethosPi/delta-torch",
+      "sourceType": "github"
+    },
+    "handoff-status": {
+      "commit": "2a30b30199d39b4c35ef8b4618c93951ba992c33",
+      "computedHash": "b5204ad32b55a117730b6ba7934b6d9af149e6b024a2676c7b942f9434cec3f0",
+      "skillPath": "skills/handoff-status/SKILL.md",
+      "source": "MethosPi/delta-torch",
+      "sourceType": "github"
+    },
     "minecraft-modding": {
-      "source": "Jahrome907/minecraft-agent-skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": ".agents/skills/minecraft-modding/SKILL.md",
-      "computedHash": "beae3c4121acf641885d23a7d89b93a19cf68e9058d41254d19f440c4a1d557f"
+      "source": "Jahrome907/minecraft-agent-skills",
+      "sourceType": "github"
     },
     "minecraft-testing": {
-      "source": "Jahrome907/minecraft-agent-skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": ".agents/skills/minecraft-testing/SKILL.md",
-      "computedHash": "cbd5804fbb1377c1ab0a685cdd0a80f435d92749c42085f04f730d3b1a83f543"
+      "source": "Jahrome907/minecraft-agent-skills",
+      "sourceType": "github"
+    },
+    "syncing-claude-md": {
+      "commit": "ceec0354a3caab09a23bf9aece61dee76e8516c3",
+      "computedHash": "ef4e88dc5f22a7666d453b0e00f0849af29ba8d9a2bc2e65b67c7bac9cba8d48",
+      "skillPath": "plugins/humaninloop/skills/syncing-claude-md/SKILL.md",
+      "source": "deepeshBodh/human-in-loop",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

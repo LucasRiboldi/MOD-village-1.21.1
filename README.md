@@ -1090,6 +1090,7 @@ no Sentinela atualizam esse tutorial no mesmo commit.
   fixa) e comparação com a linha de base `docs/testing/sim-baseline.json` (`scripts/sim_gate.py`): trabalho,
   travado, obras, mudanças do grafo, partes soltas, blocos surgidos e encalhes por dia. Indicativo: marca o que piorou e
   o que melhorou, e só reprova com `--strict` (a mesma semente varia muito entre rodadas).
+  O expediente só é comparável com uma linha de base da mesma versão de `VC_TIME`.
 
 Os casos MAE de elegibilidade, proteção, interrupção e persistência entram nas
 suites `unit` e `gametest` existentes. Comandos focados e limites constam no

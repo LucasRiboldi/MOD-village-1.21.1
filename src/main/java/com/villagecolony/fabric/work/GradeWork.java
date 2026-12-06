@@ -235,6 +235,12 @@ final class GradeWork {
         return state == null || state.day != day ? 0 : state.doneToday;
     }
 
+    /** O plano já lido tem colunas de terreno para o Zelador (DEC-103a). */
+    static boolean hasPending(UUID colonyId) {
+        State state = STATES.get(colonyId);
+        return state != null && state.next < state.queue.size();
+    }
+
     /**
      * Se o plano de alturas cobre esta coluna — Regra 391 (L3 🅱️ do jogo da 0.4.150): o plano é a única régua, e o vão entre
      * as casas ({@link BuildingGaps}) não mexe na coluna dele. Sem plano lido, nenhuma.

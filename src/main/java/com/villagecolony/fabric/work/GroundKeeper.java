@@ -205,6 +205,12 @@ public final class GroundKeeper {
         GRAPH.put(colonyId, new long[] {toPave, offLine});
     }
 
+    /** A última leitura do grafo já encontrou serviço para o Zelador. */
+    static boolean hasRoadDemand(UUID colonyId) {
+        long[] graph = GRAPH.get(colonyId);
+        return graph != null && (graph[0] > 0 || graph[1] > 0);
+    }
+
     private static void count(ServerWorld world, UUID colonyId, int slot, int amount) {
         long today = Math.floorDiv(world.getTimeOfDay(), WorkClock.DAY);
         long[] day = DAY.computeIfAbsent(colonyId, ignored -> new long[4]);

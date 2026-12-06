@@ -114,7 +114,7 @@ final class ShepherdDyes {
         }
 
         if (!shepherd.getBlockPos().isWithinDistance(job.flower(), 2.5)) {
-            WorkTargets.set(shepherd.getUuid(), job.flower(), 1);
+            WorkTargets.set(shepherd.getUuid(), job.flower(), 1, WorkTargets.Purpose.PRODUCTIVE);
             return true;
         }
 

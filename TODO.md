@@ -8,6 +8,15 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Jogo da 0.4.180 — taiga (2026-12-05)
+
+- [ ] Mineiros: `COLLECT_STONE` abandonada com `WORK_STALLED`, 0% de trabalho e 33% de encalhe na janela final. Investigar a descida, o retorno e os pontos de coleta separadamente.
+- [ ] Alcance e ruas: `VC_REACH` visitou uma célula e marcou 0 de 33 destinos. A leitura começou sobre uma tora. O grafo listou três pontos isolados. Verificar se o zero vem do ponto de partida e quais trajetos realmente falham.
+- [ ] Pastor: coleta abandonada por falta de progresso, 78% de caminhada e 2% de trabalho. Houve perda de guia, uma entrega seguida de saída e reprodução adiada por falta de par pronto e alcançável. Verificar contenção e rota em separado.
+- [ ] Produção e obra: 9 lacunas de suprimento, 2 pedregulhos no estoque e casa com 10 peças pendentes. Conferir esperas rotuladas como `DIRT` no carpinteiro e fundidor, areia e vaso no pedreiro, e ócio do lenhador. O rótulo de espera não comprova falta de estoque.
+- [ ] Fazenda: `SWEEP_INCOMPLETE` e `NO_TARGET` repetidos, apesar de 86% de trabalho na janela final. Medir retrabalho antes de alterar a varredura.
+- [ ] Lotes: conferir amostras de `NOT_NATURAL_GROUND` e colunas laranja em `/vc lotes ligar`. Contagens de recusas e de colunas com árvores não comprovam erro nem mostram quantas árvores distintas existem.
+
 ## Jogo da 0.4.160 (2026-12-03)
 
 - [x] Grupo 1, opção C (0.4.161, Regras 399–402 e emenda da 398): coleira pela área da vila, terra vira areia, `VC_HIRED`, mapa fora do sino, tábua de telhado fora da rua. Candidata.

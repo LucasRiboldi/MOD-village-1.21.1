@@ -67,6 +67,10 @@ final class SmelterFallback {
         return MISSES.merge(taskId, 1, Integer::sum);
     }
 
+    static boolean isWaitingForInput(UUID taskId) {
+        return MISSES.containsKey(taskId);
+    }
+
     /**
      * Regra 339: sem o cru do pedido em nenhum baú e nada a fundir para as obras, o fundidor solta o pedido. Ele conta como
      * pedido sem resultado para o guarda de laço (Regra 191), que o segura e o solta quando o cru aparecer nos baús; livre,

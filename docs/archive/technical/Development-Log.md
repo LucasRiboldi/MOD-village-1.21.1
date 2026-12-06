@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 04-12-2026 — F1a, medição do expediente (#121)
+
+`WorkTime` emite segundos por estado em `VC_TIME v2`. Uma passada do Zelador entra em uma amostra e o destino marcado só conta como deslocamento quando há movimento. Os relatórios de tempo e de jogo aplicam a DEC-103/103a e mantêm a leitura dos logs v1. A Regra 51 considera o tempo com demanda. O Sentinela compara métricas de expediente apenas com uma base da mesma versão.
+
+O GameTest do pastor reproduziu a falta do estado sem demanda em `VC_TIME v1`. O deslocamento para abastecimento foi exercitado com um destino de teste. Nenhuma rota de abastecimento a pé foi identificada nos fluxos atuais. A detecção de repetição cobre a alternância entre dois blocos com o mesmo destino. A linha de base da vila ainda depende do playtest do autor.
+
+O Sentinela `20261204T184802Z` passou em unitários, propriedades e 1.347 GameTests obrigatórios. Os 230 testes Python passaram. Os dois relatórios de linha de comando foram conferidos com um log misto v1/v2.
+
 ## 24-11-2026 — Grafo no deserto, candidata 0.4.128
 
 Na colônia `ea1997ba`, o log alternou entre 3 e 25 arestas. A frente da porta Vanilla em `844,62,319` e as quatro vizinhas tinham arenito liso no save. O piso fica dentro da peça `village/desert/streets/straight_02`. A regressão reproduziu a omissão da rua pela leitura do grafo com o índice vazio. A leitura agora usa a peça registrada para reconhecer o pavimento já existente. O cenário da BigHouseMOD verifica a entrada em piso de areia e a ligação contornando o desnível depois da caixa. As fundações pedem nova leitura depois do registro da construção. As nove notas da sessão estão agrupadas por assunto no `TODO.md`.

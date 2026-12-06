@@ -74,12 +74,12 @@ def findings(log_lines, records):
     for serious, text in player_report.to_fix(player_report.collect(log_lines)):
         found.append((0, ("🔴 " if serious else "⚠ ") + "Para corrigir — " + text))
 
-    seconds, _windows = time_ledger.collect(log_lines)
-    for profession, row in sorted(seconds.items()):
-        total = row["total"] or 1
-        pct = {state: 100 * row[state] / total for state in time_ledger.STATES}
-        for said in time_ledger.verdict(profession, pct):
-            found.append((1, f"{profession}: {said}"))
+    time_reports = list(time_ledger.reports(log_lines))
+    for version, _windows, rows in time_reports:
+        suffix = f" (VC_TIME v{version})" if len(time_reports) > 1 else ""
+        for profession, _total, _pct, phrases in rows:
+            for said in phrases:
+                found.append((1, f"{profession}: {said}{suffix}"))
 
     for text in log_lines:
         death = DEATH.search(text)
@@ -167,13 +167,10 @@ def terrain_print(terrain_logs, log_paths):
 
 
 def time_ledger_print(log_lines):
-    seconds, windows = time_ledger.collect(log_lines)
-    print(f"{windows} janelas de 5 min")
-    for profession, row in sorted(seconds.items()):
-        total = row["total"] or 1
-        pct = {state: 100 * row[state] / total for state in time_ledger.STATES}
-        print(f"{profession:<12}" + "".join(f"{state} {pct[state]:.0f}%  " for state in time_ledger.STATES)
-              + "; ".join(time_ledger.verdict(profession, pct)))
+    for version, windows, rows in time_ledger.reports(log_lines):
+        print(f"VC_TIME v{version} · {windows} janelas")
+        for row in rows:
+            print(time_ledger.format_summary(*row))
 
 
 GRADE_LINE = re.compile(r"VC_GRADE version=1 colony=(\w+) day=(\d+) columns=(\d+) anchors=(\d+) doors=(\d+) "

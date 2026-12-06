@@ -7,6 +7,48 @@ SPEC = importlib.util.spec_from_file_location("time_ledger", SCRIPT)
 time_ledger = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(time_ledger)
 
+V2 = ("VC_TIME version=2 colony=ab12cd34 window=300s MASON[s=100 work=14 professional_travel=3 "
+      "logistics_travel=0 productive_blocked=1 idle=1 navigation_failure=1 behavior_failure=0 no_demand=80]")
+
+
+def summary(line):
+    _, _, rows = next(time_ledger.reports([line]))
+    return rows[0]
+
+
+class VersionTwoTest(unittest.TestCase):
+    def test_counts_are_exact_and_history_stays_separate(self):
+        old = "VC_TIME version=1 colony=ab12cd34 window=300s MASON[s=300 walk=100]"
+        new, windows = time_ledger.collect([old, V2], version=2)
+        self.assertEqual(1, windows)
+        self.assertEqual(100, new["MASON"]["total"])
+        self.assertEqual(14, new["MASON"]["work"])
+        historical, _ = time_ledger.collect([old, V2])
+        self.assertEqual(300, historical["MASON"]["walk"])
+
+    def test_rule_51_excludes_no_demand_from_its_denominator(self):
+        _, _, pct, said = summary(V2)
+        self.assertEqual(80, pct["no_demand"])
+        self.assertIn("SEM DEMANDA (80%)", said)
+        self.assertFalse(any(s.startswith("REGRA 51") for s in said), said)
+        self.assertFalse(any(s.startswith(("TRABALHO EFETIVO", "DESLOCAMENTO PROFISSIONAL")) for s in said), said)
+        over_limit = V2.replace("work=14", "work=13").replace("behavior_failure=0", "behavior_failure=1")
+        _, _, _, said = summary(over_limit)
+        self.assertTrue(any(s.startswith("REGRA 51 (20%") for s in said), said)
+
+    def test_empty_or_all_no_demand_does_not_raise_alerts(self):
+        for total in (0, 9):
+            with self.subTest(total=total):
+                line = f"VC_TIME version=2 colony=ab12cd34 window=300s MASON[s={total} no_demand={total}]"
+                _, _, _, said = summary(line)
+                self.assertEqual(["SEM DEMANDA (100%)"] if total else [], said)
+
+    def test_unknown_state_is_reported(self):
+        line = "VC_TIME version=2 colony=ab12cd34 window=300s MASON[s=2 unknown_state=2]"
+        _, _, pct, said = summary(line)
+        self.assertEqual(100, pct["unknown_state"])
+        self.assertTrue(any("unknown_state" in s for s in said), said)
+
 
 def shares(work=0, walk=0, wait=0, blocked=0, idle=0, stranded=0):
     return {"work": work, "walk": walk, "wait": wait, "blocked": blocked, "idle": idle, "stranded": stranded}

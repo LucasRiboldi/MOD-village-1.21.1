@@ -62,7 +62,11 @@ public final class SmelterAdvance {
         for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
             if (worker.profession().filter(ProfessionType.SMELTER::equals).isPresent()
                     && VillageColonyMod.TASKS.assignedTo(worker.villagerId()).isEmpty()) {
-                smelted += smeltOnce(world, colony);
+                int made = smeltOnce(world, colony);
+                if (made > 0) {
+                    WorkTime.produced(worker.villagerId(), world.getTime());
+                    smelted += made;
+                }
             }
         }
 
