@@ -8,6 +8,28 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Teste em jogo da 0.4.183
+
+- [ ] Feche e reabra o Minecraft, entre no mesmo mundo e rode `/vc mina grafo ligar` perto do arco. Confira se o mineiro passa por baixo do arco e usa os degraus para descer e voltar depois das expansões.
+- [ ] Acompanhe dois pastores perto de um animal solto e de uma casa com cerca. Confira se apenas um recolhe o animal e se a amarração, quando necessária, usa um poste externo.
+- [ ] Gere o relatório com `/vc salvar` perto do sino. Verifique no log a versão, os motivos `no side` da mina e os eventos `VC_FLOCK_EVENT` para o animal observado.
+
+## Teste em jogo da 0.4.182
+
+- [ ] Reabra o mundo e, perto do arco, rode `/vc mina grafo ligar`. Confira as curvas e os novos corredores quando uma ronda abrir. Em um salão largo, compare a parede escolhida com os minérios próximos.
+- [ ] Acompanhe o mineiro descendo e voltando por três etapas. Reabra o mundo e confira se os degraus continuam no grafo. Termine com `/vc mina grafo desligar` e `/vc salvar`.
+
+## Teste em jogo da 0.4.181
+
+- [ ] Reabra o Minecraft e entre na vila. Perto do arco, digite `/vc mina ` e procure a sugestão `grafo`. Rode `/vc mina grafo ligar` e confirme as partículas. Rode `/vc mina grafo desligar` e confira que elas param.
+- [ ] Acompanhe uma mina que avance 20 blocos abaixo da entrada. Confira se o mineiro abre uma ronda antes de descer de novo e se o desenho reaparece ao reabrir o mundo. No fundo escavável, confira se a rampa sobe para além da vila e termina em terra firme.
+
+## Teste em jogo da 0.4.180
+
+- [ ] Reabra a vila e acompanhe um mineiro com coleta em andamento. Se a descida estiver bloqueada, observe se ele tenta outro caminho. Quando não houver passagem, confira se ele para de pegar o mesmo pedido imediatamente. Abra a passagem e acompanhe a próxima tentativa.
+- [ ] Em obra com várias peças, acompanhe uma peça inacessível. Confira se o construtor tenta outro ponto para se apoiar e pode avançar nas peças acessíveis. Depois desobstrua a área e acompanhe a retomada.
+- [ ] Peça arenito com e sem areia livre. Compare o que entrou no baú com os motivos do diário. Observe uma ronda do fazendeiro e uma entrega do pastor. Rode `/vc salvar` perto do sino no fim do teste.
+
 ## Teste em jogo da 0.4.179
 
 - [ ] Reabra a vila costeira do deserto e fique perto da casa do lenhador em `-275,63,-7`. Aguarde até 5 minutos com a vila ativa. Confira se a casa permanece no lugar e o bosque aparece nos trechos secos. Em uma vila nova, compare a posição da casa com a margem e conte as 12 árvores.

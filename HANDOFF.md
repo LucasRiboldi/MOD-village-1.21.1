@@ -2,6 +2,25 @@
 
 Ponto de retomada para Codex ou Claude Code. Confira a branch, o estado do Git e os PRs abertos antes de trabalhar. O handoff da Fase 3 do MAE está no histórico do Git.
 
+## Retomada — 0.4.183 alpha (2026-12-06)
+
+- A branch de integração `codex/grafo-mina-04181` reuniu a candidata 0.4.182, as correções de acesso da mina, reserva por animal e escolha de poste. A referência para retomar é o [registro da 0.4.183](docs/releases/v0.4.183.md).
+- Sentinela fast `20261206T072216Z` aprovado com 1.372 GameTests. JAR local instalado no TLauncher. SHA-256 igual no build, em `downloads/` e na pasta `mods/`: `087644FB0B68A4110AE13C32F5F9F70C92C1CE864966F4958B23FDB60153FF37`.
+- Reconstrua com `./gradlew.bat remapJar` na versão `v0.4.183-alpha`. O SHA-256 do JAR distribuído sai no [GitHub Releases](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.183-alpha). O teste do mesmo mundo está no [TODO.md](TODO.md). Após `/vc salvar`, procure `no side` e `VC_FLOCK_EVENT` no log.
+
+## Retomada local — 0.4.181 (2026-12-06)
+
+- Branch local `codex/grafo-mina-04181`. É a integração do grafo, das rondas e da rampa da mina com todo o código da candidata 0.4.180.
+- Sentinela fast `20261206T033807Z` aprovado, com 1.368 GameTests. A 0.4.181 está instalada no TLauncher com SHA-256 `C05BA81C…C329`. O teste visual está no roteiro do [TODO.md](TODO.md).
+- Para reconstruir o JAR, use `./gradlew.bat remapJar -Pmod_version=0.4.181`.
+
+## Retomada local — 0.4.180 (2026-12-05)
+
+- Sentinela fast `20261205T234850Z` aprovado em unitários, propriedades e 1.365 GameTests. JAR de referência com SHA-256 `35BF89F0…C08D`. Os cenários dessa versão podem ser testados na 0.4.181.
+- A opção C usa a branch `codex/bosque-margem-profissoes` sobre a candidata 0.4.179. As mudanças ficam nesta worktree. Preserve o trabalho de `codex/integrar-medicoes` e `codex/metricas-por-profissao`.
+- O roteiro de jogo está em [TODO.md](TODO.md). Depois de salvar o diagnóstico com `/vc salvar`, use `python scripts/action_report.py` para ver os motivos do mineiro e da obra, os depósitos de oficina e o tempo por fase ou motivo. Confira a versão carregada em `latest.log`.
+- Para reconstruir o JAR, use `./gradlew.bat remapJar -Pmod_version=0.4.180`.
+
 ## Retomada local — 0.4.179 (2026-12-05)
 
 - Branch: `codex/bosque-margem-profissoes`, sobre a main `dbb3085c`. O commit `2a7c9bed` traz a base usada na candidata 0.4.178. A correção do fundidor foi reaproveitada da `codex/integrar-medicoes`, com o recorte da opção C.

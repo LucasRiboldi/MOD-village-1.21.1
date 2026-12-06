@@ -2,6 +2,22 @@
 
 # Development-Log.md
 
+## 06-12-2026 — Acesso aos degraus e coleta dos pastores
+
+No jogo da 0.4.182, a primeira ronda terminou e houve 88 falhas `no side`. Na entrada em `(200,70,803)`, o arenito era o apoio da passagem. O mineiro procurava caminho na altura do piso registrado no grafo. A 0.4.183 usa o espaço livre acima dele e preserva a leitura de rotas antigas. O jogo também registrou 85 eventos `LEASHED` alternados no mesmo porco e amarrações na cerca de uma varanda. Agora o pastor respeita a reserva do animal e escolhe um poste isolado, com chão firme e a céu aberto. Três regressões falharam na 0.4.182 e passaram na 0.4.183. O teste de rota confirmou os apoios e a ida e volta após três expansões, com descida de 72 blocos. O Sentinela fast `20261206T072216Z` passou com 1.372 GameTests. JAR instalado no TLauncher com SHA-256 `087644FB…FF37`. Aguardando teste no save do autor.
+
+## 06-12-2026 — Escada registrada e novas galerias da mina
+
+A candidata local 0.4.182 guarda os degraus por etapa e protege seus apoios de novos cortes. As rondas têm retas com alvos de 6, 10 e 18 blocos, duas curvas no mesmo nível e duas curvas com descida longa. A sondagem favorece paredes seguras com minério, sobretudo quando falta ferro ou carvão. Os eventos `VC_MINE_ROUND` e `VC_MINE_ROUND_END` informam o formato e o resultado da ronda. As regressões reproduziram a perda da proteção após três expansões e o veio fora do alcance da galeria. Um aldeão desceu 72 blocos e voltou pelo grafo sem rastro. O teste de save confirmou o traçado e os apoios. O Sentinela fast `20261206T050304Z` passou nos unitários, nas propriedades e nos 1.371 GameTests. O JAR foi instalado no TLauncher com SHA-256 `FD83A01B…8BC8`. O mundo do autor aguarda o teste do `TODO.md`.
+
+## 06-12-2026 — Grafo da mina disponível no TLauncher
+
+O log do jogo mostrou que o TLauncher carregou a 0.4.180 e recusou `/vc mina grafo ligar`. A candidata 0.4.181 reuniu as mudanças da 0.4.180 com o grafo, as rondas a cada 20 blocos e a rampa de saída. O GameTest executa os dois comandos com um jogador comum. O Sentinela fast `20261206T033807Z` passou e o JAR foi instalado com SHA-256 `C05BA81C…C329`. A confirmação visual continua no roteiro do `TODO.md`.
+
+## 05-12-2026 — Acesso à mina, peças de lado e medição da produção
+
+Opção C sobre a base 0.4.179. O mineiro só aceita um caminho inteiro para a boca se o ponto final também alcançar a altura da entrada. Após tentar desvio e ainda falhar na descida, a espera se aplica àquele mineiro, mina e posição. O construtor põe uma peça de lado após esgotar os pontos de aproximação e aguarda mudança do apoio ou uma nova tentativa sem outra peça pronta. O diário registra o motivo de encerramento da produção separadamente da quantidade depositada pela receita. Também registra a fase do rebanho, o motivo do fim da ronda da roça, a situação da fila de madeira e o estado do traçado de caminhos. A regressão da obra reproduziu a peça que voltava à fila antes de avançar na outra. O teste do relatório reproduziu a falta das novas métricas.
+
 ## 05-12-2026 — Bosque na margem, espera na mina e fila da fornalha
 
 No jogo da 0.4.178, a vila de deserto `4b013b57` teve zero de doze árvores em volta da casa do lenhador. O construtor `bc87f7e7` voltou à cama subterrânea depois de quatro resgates, e o mineiro `17c5a8c0` devolveu a coleta enquanto o único ramal aberto tinha dono. Na opção C, a fundação verifica a área do bosque antes de pôr a casa, usa terra enraizada sob o tronco na areia seca e tenta recuperar bosques vazios de casas existentes. A seleção da cama do construtor considera a altura, e o tempo de espera pelo ramal ocupado fica fora dos guardas de devolução. A correção da fornalha foi reaproveitada da branch `codex/integrar-medicoes`. Insumo sem saldo livre deixa o pedido na fila, o pedreiro recebe o pedido quando pode produzir o cru e a entrega parcial conta para a quantidade da fundição. As regressões cobrem esses casos. O Sentinela fast 20261205T224058Z passou os unitários, as propriedades e os 1.364 GameTests. A recuperação no save do autor e a navegação pela boca da mina aguardam o próximo playtest.
