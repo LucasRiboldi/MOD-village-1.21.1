@@ -34,6 +34,15 @@ class GameReportTest(unittest.TestCase):
         self.assertTrue(any("oak_planks: +5 por fora" in text for text in found), found)
         self.assertEqual("ofício Vanilla farmer stripped 1×", found[-1])
 
+    def test_version_two_findings_match_the_ledger(self):
+        row = ("VC_TIME version=2 colony=ab12cd34 window=300s SMELTER[s=100 work=20 "
+               "productive_blocked=30 no_demand=50]")
+        found = game_report.findings([row], [])
+        self.assertTrue(any("SEM DEMANDA (50%)" in text for _, text in found), found)
+        _, _, rows = next(game_report.time_ledger.reports([row]))
+        _, _, _, said = rows[0]
+        self.assertCountEqual([(1, f"SMELTER: {phrase}") for phrase in said], found)
+
     def test_the_report_has_the_findings_and_every_section(self):
         report = game_report.build(LOG, [], "2026-11-20 20:00")
         self.assertIn("## Achados, do mais grave ao menos", report)

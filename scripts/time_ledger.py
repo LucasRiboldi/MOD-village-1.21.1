@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """O tempo dos aldeões numa sessão de jogo — Regra 50 (2026-10-02).
 
-Soma as linhas ``VC_TIME`` do log (``WorkTime``) e diz, por profissão, quanto
-do expediente foi trabalho, caminhada, espera, bloqueio, ócio e encalhe.
+Soma o expediente por ofício. A versão 2 mede segundos exatos por estado
+(DEC-103/103a). A versão 1 preserva a régua histórica de percentuais arredondados.
 
 Uso:
     python scripts/time_ledger.py [log ...]
@@ -10,14 +10,8 @@ Uso:
 Sem argumento, lê ``latest.log`` da instalação de teste
 (``%APPDATA%/.minecraft/logs``). Aceita ``.log.gz``.
 
-Critério (Regra 50): profissão com mais de 40% do expediente sem trabalhar
-(esperando + bloqueado + ocioso + encalhado) pede melhoria de fluxo; com mais
-de 10% bloqueado + encalhado, pede correção de travamento.
-
-Regra 51 (decisão do autor, 2026-10-08): ocioso + bloqueado + encalhado acima de
-15% reprova a profissão — quem fica sem tarefa tem de entrar na cadeia de
-alternativas (ver docs/research/2026-10-08-tempo-ocioso.md). A espera fica fora da
-conta, e acima de 40% vira alerta. Quem não tem ofício (NONE) fica fora de toda a conta (Regra 270).
+Na versão 2, a Regra 51 soma ócio, bloqueio produtivo e falhas sobre o tempo
+com demanda. Os percentuais apresentados por estado usam o expediente inteiro.
 """
 
 import gzip
@@ -26,20 +20,26 @@ import re
 import sys
 from collections import defaultdict
 
-LINE = re.compile(r"VC_TIME version=1 colony=(\w+) window=(\d+)s(.*)")
+LINE = re.compile(r"VC_TIME version=(\d+) colony=\w+ window=\d+s(.*)")
 WAIT_LINE = re.compile(r"VC_TIME_WAIT version=1 colony=(\w+) window=(\d+)s(.*)")
 WAIT_ENTRY = re.compile(r"(\w+)\[s=\d+((?: [^\]=]+=\d+)*)\]")
-ENTRY = re.compile(r"(\w+)\[s=(\d+) ([^\]]*)\]")
-STATES = ("work", "walk", "wait", "blocked", "idle", "stranded")
+ENTRY = re.compile(r"(\w+)\[s=(\d+)(?: ([^\]]*))?\]")
+LEGACY_STATES = ("work", "walk", "wait", "blocked", "idle", "stranded")
+STATES = ("work", "professional_travel", "logistics_travel", "productive_blocked", "idle",
+          "navigation_failure", "behavior_failure", "no_demand")
+RULE_51_STATES = ("productive_blocked", "idle", "navigation_failure", "behavior_failure")
+VERSIONS = (2, 1)
 
 FLOW_LIMIT = 40
 STALL_LIMIT = 10
 RULE_51_LIMIT = 15
 WAIT_ALERT = 40
+WORK_TARGET = 70
+PROFESSIONAL_TRAVEL_LIMIT = 15
 
 
 def verdict(profession, pct):
-    """As frases do veredito desta profissão, a partir das porcentagens de cada estado."""
+    """As frases da régua histórica (v1), a partir dos percentuais aproximados."""
     idle_share = pct["wait"] + pct["blocked"] + pct["idle"] + pct["stranded"]
     stall_share = pct["blocked"] + pct["stranded"]
     rule_51 = pct["idle"] + pct["blocked"] + pct["stranded"]
@@ -55,32 +55,90 @@ def verdict(profession, pct):
     return said
 
 
+def measured_verdict(row, pct):
+    """Avalia a DEC-103/103a com os segundos exatos, antes de arredondar para exibição."""
+    said = []
+    if row.get("no_demand", 0):
+        said.append(f"SEM DEMANDA ({pct['no_demand']:.0f}%)")
+    unknown = sorted(row.keys() - {"total", *STATES})
+    if unknown:
+        said.append("ESTADOS DESCONHECIDOS " + ", ".join(unknown))
+    invalid_total = sum(seconds for state, seconds in row.items() if state != "total") != row["total"]
+    if invalid_total:
+        said.append("SOMA DE ESTADOS DIFERE DO TOTAL")
+    if unknown or invalid_total:
+        return said
+
+    demand = row["total"] - row.get("no_demand", 0)
+    if not demand:
+        return said
+
+    rule_51 = sum(row.get(state, 0) for state in RULE_51_STATES)
+    work = row.get("work", 0)
+    travel = row.get("professional_travel", 0)
+    navigation = row.get("navigation_failure", 0)
+    if 100 * rule_51 > RULE_51_LIMIT * demand:
+        said.append(f"REGRA 51 ({100 * rule_51 / demand:.0f}% ócio+bloqueio+falhas)")
+    if 100 * work < WORK_TARGET * demand:
+        said.append(f"TRABALHO EFETIVO ({100 * work / demand:.2f}%, meta ≥ {WORK_TARGET}%)")
+    if 100 * travel > PROFESSIONAL_TRAVEL_LIMIT * demand:
+        said.append(f"DESLOCAMENTO PROFISSIONAL ({100 * travel / demand:.2f}%, limite {PROFESSIONAL_TRAVEL_LIMIT}%)")
+    if navigation:
+        said.append(f"FALHA DE NAVEGAÇÃO ({navigation} s)")
+    return said
+
+
 def lines(path):
     opener = gzip.open if path.endswith(".gz") else open
     with opener(path, "rt", encoding="utf-8", errors="replace") as handle:
         yield from handle
 
 
-def collect(text_lines):
-    """Segundos por profissão e estado, e quantas janelas; o sem ofício fica fora (Regra 270)."""
-    seconds = defaultdict(lambda: defaultdict(float))
+def collect(text_lines, version=1):
+    """Segundos por profissão e estado para uma versão. Regra 270 exclui o sem ofício."""
+    seconds = defaultdict(lambda: defaultdict(int))
     windows = 0
 
     for text in text_lines:
         match = LINE.search(text)
-        if not match:
+        if not match or int(match.group(1)) != version:
             continue
         windows += 1
-        for profession, total, shares in ENTRY.findall(match.group(3)):
+        for profession, total, shares in ENTRY.findall(match.group(2)):
             if profession == "NONE":
                 continue
             total = int(total)
             seconds[profession]["total"] += total
             for pair in shares.split():
                 state, share = pair.split("=")
-                seconds[profession][state] += total * int(share) / 100
+                value = int(share)
+                seconds[profession][state] += total * value / 100 if version == 1 else value
 
     return seconds, windows
+
+
+def summarize(version, seconds):
+    states = LEGACY_STATES if version == 1 else STATES
+    for profession, row in sorted(seconds.items()):
+        total = row["total"]
+        extra = sorted(row.keys() - {"total", *states})
+        pct = {state: 100 * row.get(state, 0) / (total or 1) for state in (*states, *extra)}
+        said = verdict(profession, pct) if version == 1 else measured_verdict(row, pct)
+        yield profession, total, pct, said
+
+
+def reports(text_lines):
+    """Entrega uma régua por versão, em ordem decrescente."""
+    text_lines = list(text_lines)
+    for version in VERSIONS:
+        seconds, windows = collect(text_lines, version)
+        if windows:
+            yield version, windows, list(summarize(version, seconds))
+
+
+def format_summary(profession, total, pct, said):
+    states = " ".join(f"{state}={share:.1f}%" for state, share in pct.items())
+    return f"{profession} ({total:.0f} s) {states} | " + ("; ".join(said) or "ok")
 
 
 def collect_waits(text_lines):
@@ -101,24 +159,16 @@ def collect_waits(text_lines):
 
 def main(paths):
     text = [line for path in paths for line in lines(path)]
-    seconds, windows = collect(text)
+    time_reports = list(reports(text))
 
-    if not seconds:
+    if not time_reports:
         print("Nenhuma linha VC_TIME — o JAR é anterior à Regra 50, ou a vila não foi atendida.")
         return 1
 
-    print(f"{windows} janelas de 5 min\n")
-    header = f"{'profissão':<12}{'segundos':>9}" + "".join(f"{s:>10}" for s in STATES) + "   veredito"
-    print(header)
-    print("-" * len(header))
-
-    for profession in sorted(seconds):
-        row = seconds[profession]
-        total = row["total"] or 1
-        pct = {s: 100 * row[s] / total for s in STATES}
-        said = verdict(profession, pct)
-        print(f"{profession:<12}{row['total']:>9.0f}" + "".join(f"{pct[s]:>9.0f}%" for s in STATES)
-              + "   " + ("; ".join(said) or "ok"))
+    for version, windows, rows in time_reports:
+        print(f"VC_TIME v{version} · {windows} janelas")
+        for row in rows:
+            print(format_summary(*row))
 
     waits = collect_waits(text)
     if waits:

@@ -67,6 +67,10 @@ final class SmelterFallback {
         return MISSES.merge(taskId, 1, Integer::sum);
     }
 
+    static boolean isWaitingForInput(UUID taskId) {
+        return MISSES.containsKey(taskId);
+    }
+
     /**
      * Regra 339: sem cru livre e sem peça para as obras, o fundidor devolve o pedido.
      * A fila o oferece assim que o saldo livre mudar ({@link SmeltInput}, Regra 191).

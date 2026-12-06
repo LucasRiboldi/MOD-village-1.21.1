@@ -43,6 +43,16 @@ class MeasureTest(unittest.TestCase):
         self.assertEqual(metrics["sem_tarefa"], 20.0)
         self.assertEqual(metrics["espera"], 15.0)
 
+    def test_current_time_metrics_use_v2_when_the_log_contains_both_versions(self):
+        v2 = ("VC_TIME version=2 colony=aaaa window=300s MINER[s=100 work=50 productive_blocked=5 "
+              "idle=5 navigation_failure=4 behavior_failure=6 no_demand=30]\n")
+        metrics = sim_gate.measure(str(self.report(LOG + v2)))
+        self.assertEqual(metrics["versao_tempo"], 2)
+        self.assertEqual(set(metrics["por_profissao"]), {"MINER"})
+        self.assertEqual(metrics["trabalho"], 50.0)
+        self.assertEqual(metrics["travado"], 10.0)
+        self.assertEqual(metrics["espera"], 5.0)
+
     def test_graph_changes_count_only_reads_that_differ(self):
         metrics = sim_gate.measure(str(self.report()))
 
@@ -63,6 +73,14 @@ class MeasureTest(unittest.TestCase):
 
 
 class CompareTest(unittest.TestCase):
+
+    def test_legacy_baseline_is_only_comparable_for_non_time_metrics(self):
+        base = {"trabalho": 40.0, "travado": 10.0, "encalhes_dia": 5.0}
+        now = {"versao_tempo": 2, "trabalho": 0.0, "travado": 40.0, "encalhes_dia": 20.0}
+        verdicts = {name: verdict for name, _, _, verdict in sim_gate.compare(now, base)}
+        self.assertEqual(verdicts["trabalho"], "info")
+        self.assertEqual(verdicts["travado"], "info")
+        self.assertEqual(verdicts["encalhes_dia"], "pior")
 
     def test_worse_beyond_slack_is_pior_and_within_is_igual(self):
         base = {"trabalho": 40.0, "travado": 10.0, "grafo_dia": 5.0}

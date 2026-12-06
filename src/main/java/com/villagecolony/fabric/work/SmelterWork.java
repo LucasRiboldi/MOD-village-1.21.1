@@ -453,6 +453,7 @@ public final class SmelterWork {
                 "Smelter {} made {} out of {} — {} this task", workerId, made.getItem(), raw.getItem(), job.smelted);
         ActionJournal.action(workerId, "SMELTED", ActionJournal.idOf(made.getItem()), made.getCount() - leftOver, null, "");
         WorkerStrikes.worked(workerId, job.task);
+        WorkTime.produced(workerId, world.getTime());
         if (world.getEntity(workerId) instanceof VillagerEntity smelter) { smelter.swingHand(Hand.MAIN_HAND); }
         // A tarefa termina na quantidade pedida, e não quando o cru acaba (Regra 308).
         return !SmeltDone.reached(job.task, made.getItem(), made.getCount() - leftOver);

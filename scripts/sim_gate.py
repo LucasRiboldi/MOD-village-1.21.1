@@ -71,18 +71,12 @@ def _read(path):
 
 
 def time_shares(log_lines):
-    """Por profissão, a porcentagem de cada estado no expediente; o sem ofício fica fora (Regra 270)."""
-    seconds, _ = _time_ledger().collect(log_lines)
-    shares = {}
-
-    for profession, row in seconds.items():
-        total = row.get("total", 0)
-
-        if total > 0:
-            shares[profession] = {state: 100 * row.get(state, 0) / total
-                                  for state in ("work", "walk", "wait", "blocked", "idle", "stranded")}
-
-    return shares
+    """Porcentagens por ofício na versão mais recente do log, sem misturar réguas."""
+    for version, _windows, rows in _time_ledger().reports(log_lines):
+        shares = {profession: pct for profession, total, pct, _said in rows if total > 0}
+        if shares:
+            return version, shares
+    return None, {}
 
 
 def graph_changes(log_lines):
@@ -122,7 +116,7 @@ def measure(report_dir):
     days_found = DAYS.search(signals)
     seed_found = SEED.search(signals)
     days = max(1, int(days_found.group(1))) if days_found else 1
-    shares = time_shares(log_lines)
+    time_version, shares = time_shares(log_lines)
     changes, loose = graph_changes(log_lines)
     surged = {}
 
@@ -135,13 +129,17 @@ def measure(report_dir):
 
         return sum(sum(row[state] for state in states) for row in shares.values()) / len(shares)
 
+    stalled = ("navigation_failure", "behavior_failure") if time_version == 2 else ("blocked", "stranded")
+    waiting = "productive_blocked" if time_version == 2 else "wait"
+
     return {
         "dias": days,
         "semente": seed_found.group(1) if seed_found else "",
+        "versao_tempo": time_version,
         "trabalho": round(average(("work",)), 1),
-        "travado": round(average(("blocked", "stranded")), 1),
+        "travado": round(average(stalled), 1),
         "sem_tarefa": round(average(("idle",)), 1),
-        "espera": round(average(("wait",)), 1),
+        "espera": round(average((waiting,)), 1),
         "obras_dia": round(len(FINISHED.findall(text)) / days, 2),
         "grafo_dia": round(changes / days, 1),
         "soltas": loose,
@@ -156,10 +154,14 @@ def measure(report_dir):
 def compare(current, base):
     """Para cada número: (nome, base, atual, veredito). Veredito: melhor, pior, igual ou info."""
     rows = []
+    current_version = current.get("versao_tempo", 1)
+    same_time_version = current_version is not None and base and current_version == base.get("versao_tempo", 1)
 
     for name, direction, slack in METRICS:
         now = current.get(name)
         before = base.get(name) if base else None
+        if name in ("trabalho", "travado", "sem_tarefa", "espera") and not same_time_version:
+            before = None
 
         if before is None or direction == 0:
             rows.append((name, before, now, "info"))
@@ -226,6 +228,8 @@ def main(argv):
 
         if not usable:
             print("sem base comparável (falta, ou outra semente ou outros dias): só informa\n")
+        elif current.get("versao_tempo") != base.get("versao_tempo", 1):
+            print("métricas de expediente sem base da mesma versão de VC_TIME: só informa\n")
 
         print("| número | base | agora | veredito |\n| --- | --- | --- | --- |")
 

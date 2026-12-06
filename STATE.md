@@ -125,6 +125,8 @@ Nos jogos, a maior parte do expediente é espera, bloqueio ou ócio: 11% de trab
 80% parado e fazendeiro 0%. **Aceite do Beta:** dois playtests seguidos, em dois biomas, com todo ofício abaixo de 40%
 parado (espera + bloqueio + ócio + encalhe) e nenhum travado; a meta da 1.0 é a Regra 51 (≤ 15%) em três biomas.
 
+**F1a (#121), em revisão.** `VC_TIME v2` separa os oito estados do expediente. `time_ledger.py` e `game_report.py` aplicam a Regra 51 da DEC-103/103a e mostram o tempo sem demanda. Falta medir a linha de base no playtest do autor.
+
 ## O que o próximo jogo precisa mostrar
 
 Vila nova com a 0.4.100; os itens 1 a 6 vêm da 0.4.74 e seguem sem medida. Depois de jogar: `time_ledger.py`, `action_report.py`, `cost_ledger.py` e o Spark (§0.4).

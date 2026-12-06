@@ -59,8 +59,11 @@ public final class WorkTargets {
      *     dizer que chegou
      * @param leadingAnimal se a rota precisa permanecer fora das casas durante a condução
      */
-    private record Destination(BlockPos at, int arrival, boolean leadingAnimal) {
+    private record Destination(BlockPos at, int arrival, boolean leadingAnimal, Purpose purpose) {
     }
+
+    /** Intenção do destino para a telemetria do expediente (DEC-103). */
+    public enum Purpose { WORKPLACE, PRODUCTIVE, RESTOCK }
 
     /**
      * Escrito pelo ciclo da colônia, lido pela thread do servidor no
@@ -86,12 +89,21 @@ public final class WorkTargets {
      * e o que sobra é nada.
      */
     public static void set(UUID villagerId, BlockPos target, int arrival) {
-        TARGETS.put(villagerId, new Destination(target.toImmutable(), arrival, false));
+        set(villagerId, target, arrival, Purpose.WORKPLACE);
+    }
+
+    public static void set(UUID villagerId, BlockPos target, int arrival, Purpose purpose) {
+        TARGETS.put(villagerId, new Destination(target.toImmutable(), arrival, false, purpose));
     }
 
     /** O pastor leva um animal na guia e precisa de uma rota sem portas (ADR-004). */
     public static void setLeadingAnimal(UUID villagerId, BlockPos target, int arrival) {
-        TARGETS.put(villagerId, new Destination(target.toImmutable(), arrival, true));
+        TARGETS.put(villagerId, new Destination(target.toImmutable(), arrival, true, Purpose.PRODUCTIVE));
+    }
+
+    public static Purpose purposeOf(UUID villagerId) {
+        Destination destination = TARGETS.get(villagerId);
+        return destination == null ? Purpose.WORKPLACE : destination.purpose();
     }
 
     public static boolean isLeadingAnimal(UUID villagerId) {
