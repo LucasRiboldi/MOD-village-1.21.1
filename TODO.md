@@ -8,6 +8,12 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Pendências registradas no GitHub
+
+- [ ] [#139](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/139) — playtest da 0.4.183: mina, grafo e rebanho.
+- [ ] [#140](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/140) — plano do Zelador: remover blocos isolados e nivelar o grafo.
+- [ ] [#141](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/141) — gerar JAR 0.4.183 e publicar Release pós-merge.
+
 ## Jogo da 0.4.180 — taiga (2026-12-05)
 
 - [ ] Mineiros: `COLLECT_STONE` abandonada com `WORK_STALLED`, 0% de trabalho e 33% de encalhe na janela final. Investigar a descida, o retorno e os pontos de coleta separadamente.
