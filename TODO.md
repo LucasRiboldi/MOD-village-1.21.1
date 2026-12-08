@@ -8,6 +8,28 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Jogo da 0.4.184 (2026-12-08)
+
+Colônia 7e6bb4cf, taiga, sem notas. Relatório: `docs/testing/relatorios/jogo-20261208-1912.md`. A vila parou depois da
+1ª hora (9 obras em 2h45): toda busca de lote exige porta virada para rua a até 3 blocos, inclusive o mapa de zonas
+livres (882 `no_candidates` com 12.435 colunas livres). O rebanho ficou na meta (4/4/4/3, 53 saídas). Escolhas do autor:
+
+- [x] Grama do jogador sobre a escada da mina apagada 28 vezes: a limpeza da escada e do céu da boca respeita a Regra 334
+  (`MineStairPlayerGroundGameTest`, commit `f8858329`). Candidata.
+- [ ] 🔴 V1 (opção B) — lote livre abre a própria rua: sem lote de frente para rua, o mapa de zonas livres aceita o
+  retângulo livre mais perto do centro a até 32 blocos de uma rua por chão, e a vila abre um ramal até a porta. Emenda as
+  Regras 17 e 415; ADR nova.
+- [ ] 🔴 V2 — taiga: na preparação da área da obra, troncos cortados deixam pedaços no mundo. Não pode sobrar tronco.
+  Diagnosticar e corrigir.
+- [ ] 🔴 M1 — o mineiro nunca para de minerar: a obra só dá prioridade ao material que pede; sem obra, ele segue minerando.
+  Atualizar as regras.
+- [ ] 🟠 M2 — caminhos da mina muito maiores e mais áreas mineradas; rever o sistema de criação de caminhos da mina.
+- [ ] 🔴 M3 — a escadaria nunca é destruída; é contínua, com 3 blocos de largura do início ao fim; curvas e laterais só
+  começam 2 blocos depois do fim da escada.
+- [ ] 🟠 M4 — a cada 30 blocos de descida, na próxima zona que não seja escada, num canto qualquer, um quarto com porta e
+  cama para o mineiro dormir e voltar a ele, sem subir a escada toda todo dia.
+- [ ] 🔵 Nota de 06-12 (neve): a água das estruturas do mod (curral grande, fazenda) nunca congela.
+
 ## Teste em jogo da 0.4.184
 
 - [ ] Reabra o Minecraft com a 0.4.184 e entre no save da 0.4.183. Perto da mina, rode `/vc mina grafo ligar`. Acompanhe o trecho antes bloqueado pela água em `(-28,42,51)`. Confira se o mineiro mantém o piso, desce e volta com recursos.
