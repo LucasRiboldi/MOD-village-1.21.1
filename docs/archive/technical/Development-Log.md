@@ -12879,3 +12879,19 @@ Sentinela `fast` `20261205T051918Z` passou os testes de unidade, de propriedades
 O build e o `remapJar` terminaram com sucesso. A versão 0.4.175 foi instalada no TLauncher com SHA-256
 `FD1228C41A344CD1A170B5A9049DDB7B337F788643B2523E75FC1F601A6A893C`, igual ao build e à cópia em
 `downloads/`. A vistoria no jogo continua pendente.
+
+## 2026-12-08 — O lote livre abre a própria rua (Regra 420, 0.4.185)
+
+No jogo da 0.4.184 a vila fez 9 obras em 2h45 e parou: o mapa de zonas livres tinha 12.435 colunas livres, mas 882
+buscas terminaram em `no_candidates`, porque toda busca exigia a porta a até 3 blocos de uma rua. Opção B do autor
+(ADR-072): o mapa faz uma segunda passada, depois da de frente para rua e antes da beira. `FreeGround.farCandidates`
+mede, por busca em largura a partir das colunas de rua e do grafo, quantos passos de chão construível (degrau de até 1)
+separam cada coluna da rua, e aceita o retângulo livre cuja frente da porta fica a até 32 passos. O lote é conferido no
+nível do próprio chão; o ramal do grafo (Regra 389) leva a rua até a porta. Telemetria: `VC_FREE_MAP ... reach=far
+steps=` e a busca `FREE_MAP_FAR` no diário dos lotes.
+
+`FreeGroundFarTest` cobre a passada, o limite de passos e o degrau alto. `FreeZoneFarLotGameTest` monta uma rua com as
+duas beiras tomadas por construções: sem a passada longe nenhum lote sai (vermelho); com ela, o lote sai pela
+`FREE_MAP_FAR`. Sentinela `fast` `20261208T232759Z` passou unitários, propriedades e os 1.377 GameTests. JAR 0.4.185
+instalado no TLauncher com SHA-256 `E6DB13F3342D5CF49C6D6BE7F3ACE94F1A4F141163E97FC0CDDCCC87FB981520`, igual ao build e
+à cópia em `downloads/`. Falta conferir no jogo.

@@ -16,9 +16,10 @@ livres (882 `no_candidates` com 12.435 colunas livres). O rebanho ficou na meta 
 
 - [x] Grama do jogador sobre a escada da mina apagada 28 vezes: a limpeza da escada e do céu da boca respeita a Regra 334
   (`MineStairPlayerGroundGameTest`, commit `f8858329`). Candidata.
-- [ ] 🔴 V1 (opção B) — lote livre abre a própria rua: sem lote de frente para rua, o mapa de zonas livres aceita o
-  retângulo livre mais perto do centro a até 32 blocos de uma rua por chão, e a vila abre um ramal até a porta. Emenda as
-  Regras 17 e 415; ADR nova.
+- [x] V1 (opção B) — lote livre abre a própria rua: sem lote de frente para rua, o mapa de zonas livres aceita o
+  retângulo livre cuja frente da porta chega a uma rua andando até 32 passos pelo chão; o ramal sai do grafo (Regra 420,
+  ADR-072, `FreeGroundFarTest`, `FreeZoneFarLotGameTest`). Candidata 0.4.185: conferir no jogo `VC_FREE_MAP ... reach=far`
+  e buscas `FREE_MAP_FAR` no `lot_report.py`, e se a vila volta a crescer depois da 1ª hora.
 - [ ] 🔴 V2 — taiga: na preparação da área da obra, troncos cortados deixam pedaços no mundo. Não pode sobrar tronco.
   Diagnosticar e corrigir.
 - [ ] 🔴 M1 — o mineiro nunca para de minerar: a obra só dá prioridade ao material que pede; sem obra, ele segue minerando.

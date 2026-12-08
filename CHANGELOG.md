@@ -18,6 +18,14 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.185] — candidata local, 2026-12-08
+
+- O lote livre abre a própria rua (Regra 420, ADR-072). Sem lote de frente para rua, o mapa de zonas livres faz uma
+  segunda passada: aceita o retângulo livre cuja frente da porta chega a uma rua ou linha do grafo andando até 32 passos
+  por chão construível (degrau de até 1 bloco). O lote fica no nível do próprio chão, e o ramal do grafo leva a rua até a
+  porta. O log diz `VC_FREE_MAP ... reach=far steps=` e o diário dos lotes grava `FREE_MAP_FAR`.
+- A limpeza da escada e do céu da boca da mina não apaga mais o chão posto pelo jogador (emenda da Regra 334).
+
 ## [0.4.183] — alpha, 2026-12-06
 
 - O grafo da mina guarda as etapas, os degraus e seus apoios. A mina abre rondas a cada 20 blocos, com trechos retos e curvas. Em salões largos, a sondagem prioriza paredes seguras com minério. No fundo escavável, o grafo planeja uma rampa de saída em direção ao exterior da vila. Veja o percurso com `/vc mina grafo ligar`.

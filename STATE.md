@@ -1,10 +1,11 @@
-# STATE — 2026-12-06
+# STATE — 2026-12-08
 
 > Arquivo de estado vivo. **Sobrescreve, não acumula; teto de 150 linhas.** Consulte o [STATE de 13-11, candidatas 0.3.58–0.4.74](docs/archive/technical/Historico-2026-11.md) e os históricos de [outubro](docs/archive/technical/Historico-2026-10.md) e [setembro](docs/archive/technical/Historico-2026-09.md).
 >
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.185 (branch `fix/vila-parada-e-grama`, sobre a `codex/mina-segura-04184`, sem push).** Jogo da 0.4.184: a vila parou depois da 1ª hora porque toda busca de lote exigia porta a até 3 blocos de uma rua. Opção B do autor: o lote livre abre a própria rua (Regra 420, ADR-072); sem lote de frente para rua, o mapa aceita o retângulo livre cuja porta chega à rua andando até 32 passos pelo chão, e o ramal sai do grafo. Inclui a grama do jogador preservada na escada da mina (emenda da 334). Testes: `FreeGroundFarTest` (3), `FreeZoneFarLotGameTest` (vermelho sem a passada longe). Sentinela fast `20261208T232759Z` PASS (1.377 GameTests). JAR SHA-256 `E6DB13F3…1520` instalado. Espera jogo: `VC_FREE_MAP ... reach=far`, `FREE_MAP_FAR` no `lot_report.py` e a vila crescendo depois da 1ª hora. Fila do autor: M1, M3, M2, M4, V2 ([TODO](TODO.md)).
 - **Candidata 0.4.184, opção C do playtest.** A escada da mina registra o desvio seco de um painel 3 × 3, conserva seus degraus e mantém a rocha que segura água ou lava (ADR-042). Sem passagem segura, a coleta espera até a frente poder avançar. As devoluções agora registram a causa efetiva. Sentinela fast `20261206T165311Z` PASS (1.374 GameTests). A validação no mundo do autor está no [TODO](TODO.md).
 
 - **0.4.183 alpha, acesso da mina e pastores (opção C).** A descida mira o espaço livre acima do apoio que a 0.4.182 passou a proteger. Os formatos das rondas e a escolha de paredes com minério continuam disponíveis. Cada animal fica reservado para um pastor durante a coleta, e a amarração usa poste externo isolado. Um aldeão desceu 72 blocos e voltou pelo grafo depois de três expansões. Sentinela fast `20261206T072216Z` PASS (1.372 GameTests). JAR local instalado no TLauncher, SHA-256 `087644FB…FF37`. O [registro de release](docs/releases/v0.4.183.md) descreve a versão do GitHub. Teste no mundo do autor em [TODO.md](TODO.md).
