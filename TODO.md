@@ -22,8 +22,12 @@ livres (882 `no_candidates` com 12.435 colunas livres). O rebanho ficou na meta 
   e buscas `FREE_MAP_FAR` no `lot_report.py`, e se a vila volta a crescer depois da 1ª hora.
 - [ ] 🔴 V2 — taiga: na preparação da área da obra, troncos cortados deixam pedaços no mundo. Não pode sobrar tronco.
   Diagnosticar e corrigir.
-- [ ] 🔴 M1 — o mineiro nunca para de minerar: a obra só dá prioridade ao material que pede; sem obra, ele segue minerando.
-  Atualizar as regras.
+- [x] M1 (opção C) — o mineiro nunca para de minerar (Regras 421 e 422, ADR-073). Causa no jogo: a escada única do topo
+  esperou água em 640,47,-367 das 00:31 às 03:13 e a fila suspendeu a coleta de todos; e a meta de pedra tinha teto de
+  uma pilha por dia. Agora: desvio seco, vedação da nascente, ronda de espera, boca de 3 em toda galeria e sem teto
+  diário (`MineFluidGameTest`, `MineWaitingRoundGameTest`, `MineStairPointsTest`). Candidata 0.4.186: conferir
+  `VC_MINE_STAIR_SEAL`, nenhum `assigned 0 tasks` longo com coleta de pedra aberta e o trabalho do mineiro no
+  `time_ledger.py`. Fica de fora: carvão e ferro mantêm a meta antiga (piso 64 + obra); baú cheio ainda para a coleta.
 - [ ] 🟠 M2 — caminhos da mina muito maiores e mais áreas mineradas; rever o sistema de criação de caminhos da mina.
 - [ ] 🔴 M3 — a escadaria nunca é destruída; é contínua, com 3 blocos de largura do início ao fim; curvas e laterais só
   começam 2 blocos depois do fim da escada.

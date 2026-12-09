@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 317
+- **Cita a regra:** 319
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 4
 - **Fora de vigor:** 14
@@ -431,3 +431,5 @@ classe prova menos ainda.
 | 418 | O animal preso na corda salta (autor 04-12, jogo da 0.4.166: a ovelha ficou 17 minutos na… | cita | HerdHopGameTest |
 | 419 | A segunda mina tem casa na divisa (autor 04-12, opção 1, ADR-068). A partir de 26 constru… | nenhum |  |
 | 420 | O lote livre abre a própria rua (autor 08-12, jogo da 0.4.184: a vila parou depois da 1ª… | cita | FreeGroundFarTest, FreeZoneFarLotGameTest |
+| 421 | O mineiro nunca para de minerar (autor 08-12, jogo da 0.4.184: os 5 mineiros ficaram 98,8… | cita | MineFluidGameTest, MineWaitingRoundGameTest |
+| 422 | Todo caminho da mina tem 3 de largura desde a boca (autor 08-12, ao escolher a opção C: "… | cita | MineRoundGameTest, MineStairPointsTest, MineWaitingRoundGameTest |

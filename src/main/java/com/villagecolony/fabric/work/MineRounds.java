@@ -15,16 +15,29 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 import java.util.ArrayDeque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 /** A ronda segura ganha prioridade sobre o próximo painel da descida principal (ADR-042 D2 e D7). */
 final class MineRounds {
 
     private static final int WALL_SEARCH = 5;
     private static final int MAX_WALL_STARTS = 12;
+
+    /** Quantos painéis acima da pedra travada a ronda de espera tenta, de 3 em 3 blocos de altura (Regra 421). */
+    static final int WAITING_ROUNDS = 6;
+
+    /** A resposta de {@link #stairIdles} por mina, válida no tique em que foi dada. */
+    private static final Map<UUID, long[]> IDLE_ANSWERS = new HashMap<>();
+
+    static {
+        com.villagecolony.core.type.ServerMemory.register(MineRounds.class, IDLE_ANSWERS::clear);
+    }
 
     private MineRounds() {
     }
@@ -65,7 +78,64 @@ final class MineRounds {
                 mine.graph().recordRound(round.finish());
             }
         }
+        return waiting(world, mine, arm);
+    }
+
+    /**
+     * Regra 421: com a escada esperando, a ronda de espera sai do painel aberto logo acima da pedra travada e, acabada
+     * ela, dos painéis acima, de 3 em 3 blocos de altura.
+     */
+    static Optional<BlockPos> waiting(ServerWorld world, Mine mine, MineArm arm) {
+        Optional<Integer> blocked = MineStairBypass.waitingIndex(mine);
+        if (blocked.isEmpty() || arm != mine.arm(0) || arm.shaft().isRamp()) {
+            return Optional.empty();
+        }
+
+        int step = MineShaft.STAIR_STEP_BLOCKS;
+        int after = blocked.get() - blocked.get() % step;
+        for (int tried = 0; tried < WAITING_ROUNDS && after >= step; tried++, after -= step * MineShaft.HEADROOM) {
+            if (!panelIsOpen(world, arm, after)) {
+                continue;
+            }
+            int floorY = arm.positionAt(after - step).y() - 1;
+            MineRound round = mine.graph().roundAt(floorY).orElse(null);
+            if (round == null) {
+                round = planAtPanel(world, mine, arm, after);
+                mine.graph().recordRound(round);
+                VillageColonyMod.LOGGER.info("VC_MINE_ROUND mine={} depth=wait at={} galleries={} pieces={} status={}"
+                                + " rule=421", mine.id(), round.feet(), round.galleries().size(), round.galleries(),
+                        round.galleries().isEmpty() ? "no_safe_wall" : "waiting");
+            }
+            if (round.closed()) {
+                continue;
+            }
+            Optional<BlockPos> target = nextInRound(world, mine, round);
+            if (target.isPresent()) {
+                return target;
+            }
+            VillageColonyMod.LOGGER.info("VC_MINE_ROUND_END mine={} depth=wait status={}", mine.id(),
+                    complete(world, round) ? "complete" : "blocked");
+            mine.graph().recordRound(round.finish());
+        }
         return Optional.empty();
+    }
+
+    /**
+     * Se a escada desta mina espera e nenhuma ronda de espera tem pedra: só então a coleta de pedra fica suspensa
+     * (Regra 421). A resposta vale pelo tique.
+     */
+    static boolean stairIdles(ServerWorld world, Mine mine) {
+        if (!MineStairBypass.waits(world, mine)) {
+            return false;
+        }
+        long now = world.getTime();
+        long[] answer = IDLE_ANSWERS.get(mine.id());
+        if (answer != null && answer[0] == now) {
+            return answer[1] != 0;
+        }
+        boolean idles = waiting(world, mine, mine.arm(0)).isEmpty();
+        IDLE_ANSWERS.put(mine.id(), new long[] {now, idles ? 1 : 0});
+        return idles;
     }
 
     private static MineRound planAtPanel(ServerWorld world, Mine mine, MineArm arm, int after) {

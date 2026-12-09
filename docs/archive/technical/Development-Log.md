@@ -12895,3 +12895,25 @@ duas beiras tomadas por construções: sem a passada longe nenhum lote sai (verm
 `FREE_MAP_FAR`. Sentinela `fast` `20261208T232759Z` passou unitários, propriedades e os 1.377 GameTests. JAR 0.4.185
 instalado no TLauncher com SHA-256 `E6DB13F3342D5CF49C6D6BE7F3ACE94F1A4F141163E97FC0CDDCCC87FB981520`, igual ao build e
 à cópia em `downloads/`. Falta conferir no jogo.
+
+## 2026-12-08 — O mineiro nunca para de minerar (Regras 421 e 422, 0.4.186)
+
+No jogo da 0.4.184 os 5 mineiros ficaram 98,8% parados com 9 a 21 coletas de pedra abertas. Às 00:30:57 a escada única
+do topo (Regra 348) bateu numa pedra que segurava água em 640,47,-367; o desvio seco não vale no primeiro painel, a
+escada ficou esperando a água sumir e `MinerWork.accessAllows` suspendeu a coleta de todos até o fim (03:13). A meta de
+pedra também tinha um teto de uma pilha por dia (`MineSupply`), que zerava com qualquer obra aberta.
+
+Opção C do autor (ADR-073), com o pedido de que todo caminho novo da mina tenha 3 de largura encostado numa parede do
+grafo: a escada tenta o desvio seco, depois veda a nascente com o enchimento da mina (`MineStairSeal`, até 3 vezes por
+pedra) e só espera água da vila ou da colônia. Enquanto espera, `MineRounds.waiting` planeja a ronda de espera no painel
+aberto acima da pedra travada e nos de cima, de 3 em 3 blocos; a fila só suspende a coleta sem ronda de espera com pedra
+(`MineRounds.stairIdles`). `MineGalleryPlanner.flushMouth` exige 3 pistas de passagem (aberta ou planejada), com degrau de
+até 1, na boca de toda galeria. `MineStairPoints` não desloca a entrada no subsolo. `MineSupply` saiu.
+
+Testes: `MineFluidGameTest` (vedação servida; água da colônia ainda espera), `MineWaitingRoundGameTest` (ronda de espera
+e boca de 3) e `MineStairPointsTest`; os três novos falharam com as mudanças desligadas. O `MineRoundGameTest` de peças
+largas passou a abrir uma sala 3 × 3 em volta do ponto de partida. Os 176 GameTests de mina passaram focados. A primeira
+rodada do Sentinela derrubou o `StripLotOpeningGameTest`: a rocha do teste novo estava na mesma altura relativa (40) e os
+lotes rodam em paralelo; o teste foi para a altura 300 e apaga a rocha no fim. Sentinela `fast` `20261209T003702Z` passou
+os 1.380 GameTests. JAR 0.4.186 instalado com SHA-256
+`F64E08B251326E4C4300C3BB7730145DA44F1EF582942F6E437A6FE51CD7CB2E`, igual ao build e a `downloads/`. Falta o jogo.

@@ -84,6 +84,30 @@ final class MineGalleryPlanner {
         return List.copyOf(chosen);
     }
 
+    /**
+     * Regra 422: a boca da galeria encosta inteira numa passagem do grafo da mina. Cada uma das 3 pistas da fileira de
+     * saída tem 2 blocos de passagem de altura, com degrau de até 1 bloco, para o caminho novo nunca começar por um vão
+     * de uma pista. Passagem é o que está aberto ou o que a mina já planejou abrir ({@code graph}).
+     */
+    static boolean flushMouth(ServerWorld world, ColonyPos feet, MineRound.Gallery gallery, Set<ColonyPos> graph) {
+        for (int lane = -1; lane <= 1; lane++) {
+            boolean passable = false;
+            for (int low = -1; low <= 1 && !passable; low++) {
+                passable = passage(world, gallery.cell(feet, 0, lane, low), graph)
+                        && passage(world, gallery.cell(feet, 0, lane, low + 1), graph);
+            }
+            if (!passable) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean passage(ServerWorld world, ColonyPos cell, Set<ColonyPos> graph) {
+        BlockPos at = MinecraftTypeAdapter.toBlockPos(cell);
+        return graph.contains(cell) || (MineRounds.loaded(world, at) && MineRounds.open(world, at));
+    }
+
     private static @org.jspecify.annotations.Nullable Candidate probe(ServerWorld world, ColonyPos feet, Side side,
             MineRound.Shape shape, Set<ColonyPos> protectedFloors, Set<ColonyPos> reservedCuts,
             ToIntFunction<BlockState> ores) {
@@ -96,6 +120,9 @@ final class MineGalleryPlanner {
             case STRAIGHT, DOWN_RIGHT -> MineRound.MAX_LENGTH;
         };
         MineRound.Gallery trial = new MineRound.Gallery(side, limit, shape);
+        if (!flushMouth(world, feet, trial, reservedCuts)) {
+            return null;
+        }
         Set<ColonyPos> oreCells = new HashSet<>();
 
         for (int row = 1; row <= limit && MineRounds.safeRow(world, feet, trial, row, protectedFloors); row++) {

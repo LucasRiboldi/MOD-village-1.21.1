@@ -88,6 +88,7 @@
       "com.villagecolony.fabric.work.SmoothRefusalGameTest",
       "com.villagecolony.fabric.work.FallingSandGuardGameTest",
       "com.villagecolony.fabric.work.MineStairPlayerGroundGameTest",
+      "com.villagecolony.fabric.work.MineWaitingRoundGameTest",
       "com.villagecolony.fabric.work.GradeSurveyGameTest",
       "com.villagecolony.fabric.work.GradeWorkGameTest",
       "com.villagecolony.fabric.work.GroundKeeperPavingGameTest",

@@ -238,6 +238,10 @@ public class MineRoundGameTest implements FabricGameTest {
             for (BlockPos at : BlockPos.iterate(from, to)) {
                 world.setBlockState(at, Blocks.STONE.getDefaultState());
             }
+            // A ronda sai de uma passagem aberta de 3 × 3 (Regra 422).
+            for (BlockPos at : BlockPos.iterate(origin.add(-1, 0, -1), origin.add(1, 2, 1))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState());
+            }
             Set<Side> walls = EnumSet.noneOf(Side.class);
             Set<MineRound.Shape> shapes = EnumSet.noneOf(MineRound.Shape.class);
             int eastWithoutOre = 0;

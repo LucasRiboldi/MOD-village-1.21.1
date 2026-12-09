@@ -411,7 +411,7 @@ final class MinerSteps {
 
         if (found.isEmpty()) {
             if (!sand && MineWorkSites.forWorker(colonyId, workerId)
-                    .filter(mine -> MineStairBypass.waits(world, mine)).isPresent()) {
+                    .filter(mine -> MineRounds.stairIdles(world, mine)).isPresent()) {
                 job.task.release("mine stair blocked by fluid");
                 MinerWork.forget(workerId);
             }

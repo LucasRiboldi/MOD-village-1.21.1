@@ -196,8 +196,12 @@ public class MineFluidGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * Regra 421: sem desvio seco, a escada única veda a nascente e corta a pedra. A vedação usa o enchimento da mina,
+     * e a água deixa de encostar no corte.
+     */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_fluid", tickLimit = 20)
-    public void theFirstCutWithWaterBehindItIsNotServed(TestContext context) {
+    public void theFirstCutWithWaterBehindItIsSealedAndServed(TestContext context) {
         solidRock(context);
 
         Colony colony = colony(context);
@@ -205,6 +209,35 @@ public class MineFluidGameTest implements FabricGameTest {
         BlockPos spring = first.down();
 
         context.getWorld().setBlockState(spring, Blocks.WATER.getDefaultState());
+        context.assertTrue(MineFlooding.holdsBackFluid(context.getWorld(), first),
+                "o cenário não pôs água encostada no primeiro corte");
+
+        Optional<BlockPos> target = MineDigging.nextTarget(
+                context.getWorld(), UUID.randomUUID(), colony.id(), context.getAbsolutePos(ENTRY));
+
+        context.assertTrue(target.filter(first::equals).isPresent(),
+                "Regra 421: a escada devia vedar a nascente e servir o corte: " + target);
+        context.assertTrue(context.getWorld().getFluidState(spring).isEmpty()
+                        && context.getWorld().getBlockState(spring).isFullCube(context.getWorld(), spring),
+                "Regra 421: a nascente devia virar enchimento da mina, e está " + context.getWorld().getBlockState(spring));
+        context.assertFalse(MineFlooding.holdsBackFluid(context.getWorld(), first),
+                "Regra 421: a pedra cortada ainda segura líquido");
+        context.complete();
+    }
+
+    /** Água da colônia não se veda (Regra 3): a escada única espera, e a fila não oferece a frente bloqueada. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_fluid", tickLimit = 20)
+    public void theFirstCutWithColonyWaterBehindItWaits(TestContext context) {
+        solidRock(context);
+
+        Colony colony = colony(context);
+        BlockPos first = MinecraftTypeAdapter.toBlockPos(mineOf(context, colony).positionAt(0));
+        BlockPos spring = first.down();
+
+        context.getWorld().setBlockState(spring, Blocks.WATER.getDefaultState());
+        VillageColonyMod.BUILDINGS.register(new com.villagecolony.core.construction.model.Building(UUID.randomUUID(),
+                colony.id(), com.villagecolony.core.type.ResourceId.vanilla("colony_well"),
+                MinecraftTypeAdapter.toColonyPos(spring), MinecraftTypeAdapter.toColonyPos(spring)));
 
         // O controle: a pedra está de fato encostada na água.
         context.assertTrue(MineFlooding.holdsBackFluid(context.getWorld(), first),
@@ -224,6 +257,7 @@ public class MineFluidGameTest implements FabricGameTest {
         UUID other = UUID.randomUUID();
         context.assertFalse(MinerWork.accessAllows(context.getWorld(), other, task),
                 "a fila ofereceu de novo uma frente bloqueada");
+        VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
         context.getWorld().setBlockState(spring, Blocks.STONE.getDefaultState());
         context.assertTrue(MinerWork.accessAllows(context.getWorld(), other, task),
                 "a fila manteve a coleta suspensa depois da remoção da água");

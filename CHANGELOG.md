@@ -18,6 +18,16 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.186] — candidata local, 2026-12-08
+
+- O mineiro nunca para de minerar (Regra 421, ADR-073). Diante da pedra que segura líquido, a escada única do topo tenta o
+  desvio seco; sem desvio, veda a nascente com o enchimento da mina e corta a pedra. Só espera água da vila ou da colônia.
+  Enquanto espera, o mineiro cava uma ronda de espera e a fila segue oferecendo a coleta de pedra. A meta de pedra pede o
+  que cabe nos baús dos mineiros, com ou sem obra, sem o teto de uma pilha por dia. Log: `VC_MINE_STAIR_SEAL`,
+  `VC_MINE_STAIR_WAIT`, `VC_MINE_ROUND depth=wait`.
+- Todo caminho da mina tem 3 de largura desde a boca (Regra 422): a galeria nova só nasce onde as 3 pistas encostam numa
+  passagem da mina, e a escada que gira no subsolo fica na mesma entrada.
+
 ## [0.4.185] — candidata local, 2026-12-08
 
 - O lote livre abre a própria rua (Regra 420, ADR-072). Sem lote de frente para rua, o mapa de zonas livres faz uma

@@ -52,7 +52,19 @@ final class MineStairBypass {
     }
 
     static void waitAt(ServerWorld world, Mine mine, MineShaft shaft, int index, BlockPos at) {
-        WAITING.put(mine.id(), new Obstruction(shaft, index, at.toImmutable(), world.getTime() + RECHECK));
+        Obstruction before = WAITING.put(mine.id(),
+                new Obstruction(shaft, index, at.toImmutable(), world.getTime() + RECHECK));
+        if (before == null || !before.at().equals(at)) {
+            VillageColonyMod.LOGGER.info("VC_MINE_STAIR_WAIT mine={} at={} index={} rule=421",
+                    mine.id().toString().substring(0, 8), at.toShortString(), index);
+        }
+    }
+
+    /** O índice da escada que espera, se esta mina espera (Regra 421: a ronda de espera sai do painel de antes). */
+    static Optional<Integer> waitingIndex(Mine mine) {
+        Obstruction obstruction = WAITING.get(mine.id());
+        return obstruction == null || !obstruction.shaft().equals(mine.shaft())
+                ? Optional.empty() : Optional.of(obstruction.index());
     }
 
     /** A fila volta a oferecer coleta quando o obstáculo some ou o entorno permite um desvio. */

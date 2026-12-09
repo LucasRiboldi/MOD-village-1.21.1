@@ -130,6 +130,7 @@ public final class MineCuts {
                 continue;
             }
 
+            boolean sealedStair = false;
             if (floodedStair || MineFlooding.holdsBackFluid(world, at)) {
                 // <b>Pedra que segura líquido fica</b> — pedido do autor,
                 // 2026-09-25: "não deixar o mineiro quebrar o bloco que tem
@@ -141,6 +142,13 @@ public final class MineCuts {
                         arm.rewindTo(cursor - cursor % MineShaft.STAIR_STEP_BLOCKS);
                         continue;
                     }
+                    // Regra 421: sem desvio seco, a escada única veda a nascente e segue; só espera o que não seca.
+                    sealedStair = MineStairSeal.dryUp(world, mine, at);
+                }
+                if (sealedStair) {
+                    state = world.getBlockState(at);
+                } else if (top && (MineGraph.isStairCut(arm.shaft(), cursor)
+                        || arm.cut() <= MineShaft.CARVED + arm.shaft().landingBlocks())) {
                     arm.holdPosition();
                     MineStairBypass.waitAt(world, mine, arm.shaft(), cursor, at);
                     // Regra 405: o log diz qual líquido e onde.
@@ -156,10 +164,17 @@ public final class MineCuts {
                     }
                     return Optional.empty();
                 }
-                if (hitUndiggable(arm, workerId, "stone that holds back water or lava")) {
-                    break;
-                }
+                if (!sealedStair) {
+                    if (hitUndiggable(arm, workerId, "stone that holds back water or lava")) {
+                        break;
+                    }
 
+                    continue;
+                }
+            }
+
+            if (sealedStair && MineRock.isOpenSpace(world, at, state)) {
+                // A vedação tirou a água da própria escada: a célula já está aberta.
                 continue;
             }
 

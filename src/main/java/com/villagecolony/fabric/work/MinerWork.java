@@ -452,13 +452,13 @@ public final class MinerWork {
         MineClaims.retainOnly(JOBS.keySet());
     }
 
-    /** Segura a oferta de coleta ao mineiro durante a espera pelo acesso (Regra 29). */
+    /** Segura a coleta na espera do acesso (Regra 29); escada parada só segura sem ronda de espera (Regra 421). */
     public static boolean accessAllows(ServerWorld world, UUID workerId, Task task) {
         if (task.type() != TaskType.COLLECT_STONE || task.targetResource().group() == ResourceGroup.SAND) {
             return true;
         }
         if (MineWorkSites.forWorker(task.colonyId(), workerId)
-                .filter(mine -> MineStairBypass.waits(world, mine)).isPresent()) {
+                .filter(mine -> MineRounds.stairIdles(world, mine)).isPresent()) {
             return false;
         }
         return !(world.getEntity(workerId) instanceof VillagerEntity miner)

@@ -433,7 +433,7 @@ public final class Mine {
         helicesTried++;
 
         turnsWithoutAPickaxe = 0;
-        restartArmsOn(stairPoints.next(shaft, helicesTried));
+        restartArmsOn(stairPoints.next(shaft, helicesTried, graph.stairTo(shaft.entry()).isPresent()));
     }
 
     /**

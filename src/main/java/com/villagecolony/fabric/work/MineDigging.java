@@ -138,7 +138,7 @@ public final class MineDigging {
         }
 
         UUID mineId = mine.get().id();
-        if (MineStairBypass.waits(world, mine.get())) {
+        if (MineRounds.stairIdles(world, mine.get())) {
             return Optional.empty();
         }
         IdleLog.clear(colonyId, SURFACE_SUBJECT);
