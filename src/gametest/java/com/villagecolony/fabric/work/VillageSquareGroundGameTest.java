@@ -73,4 +73,48 @@ public class VillageSquareGroundGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /** Regra 438: a rua do deserto nascida em caminho de areia é chão da linha e já conta como calçada. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_square_ground", tickLimit = 5)
+    public void theDesertSandPathStreetIsGround(TestContext context) {
+        var world = context.getWorld();
+        BlockPos street = context.getAbsolutePos(new BlockPos(3, 2, 3));
+        var chunk = world.getChunk(street);
+        var village = world.getRegistryManager().get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_DESERT);
+        var element = StructurePoolElement.ofSingle("minecraft:village/desert/streets/straight_01")
+                .apply(StructurePool.Projection.TERRAIN_MATCHING);
+        var piece = new PoolStructurePiece(world.getStructureTemplateManager(), element, street, 1,
+                BlockRotation.NONE, BlockBox.create(street.add(-1, -1, -1), street.add(1, 2, 1)),
+                StructureLiquidSettings.APPLY_WATERLOGGING);
+        var start = new StructureStart(village, chunk.getPos(), 0, new StructurePiecesList(List.of(piece)));
+
+        var previousStarts = new HashMap<>(chunk.getStructureStarts());
+        var previousReferences = new HashMap<>(chunk.getStructureReferences());
+        previousReferences.computeIfPresent(village, (key, references) -> new LongOpenHashSet(references));
+        chunk.setStructureStart(village, start);
+        chunk.addStructureReference(village, chunk.getPos().toLong());
+        world.setBlockState(street.down(), Blocks.SANDSTONE.getDefaultState());
+        world.setBlockState(street, com.villagecolony.fabric.content.ModContent.SAND_PATH.getDefaultState());
+
+        try {
+            context.assertTrue(BlockProtection.isVillageStreet(world, street), "a fixture não registrou a rua Vanilla");
+
+            WorldPathTerrain terrain = new WorldPathTerrain(world, UUID.randomUUID());
+            OptionalInt ground = terrain.groundY(street.getX(), street.getZ(), street.getY());
+
+            context.assertTrue(ground.orElse(Integer.MIN_VALUE) == street.getY(),
+                    "Regra 438: a rua de caminho de areia da vila não é chão da linha: " + ground);
+            context.assertTrue(com.villagecolony.fabric.integration.RoadPaving.isAlreadyPaved(world, street),
+                    "Regra 438: a rua de caminho de areia não conta como calçada");
+        } finally {
+            chunk.setStructureStarts(previousStarts);
+            chunk.setStructureReferences(previousReferences);
+
+            for (BlockPos at : BlockPos.iterate(0, 1, 0, 7, 7, 7)) {
+                context.setBlockState(at.toImmutable(), Blocks.AIR);
+            }
+        }
+
+        context.complete();
+    }
 }

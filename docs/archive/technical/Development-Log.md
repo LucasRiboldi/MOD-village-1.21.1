@@ -13085,3 +13085,14 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 - **Testes:** `VillageSquareGroundGameTest` (vermelho provado), `CityStreetsTest.theVillageSquareIsWalkedButNotPaved`
   (mutação provada); Sentinela fast PASS 20261209T195604Z.
 - **Bancada 1 dia:** planície 39/38, deserto 30/31, taiga 31/31 (nós/arestas), `loose` vazio nos três.
+
+## 2026-12-09 — A rua do deserto nasce em caminho de areia (Regra 438, 0.4.196)
+
+- **Agente:** Claude Code, Opus 5.5. Pesquisa em `docs/research/2026-12-09-deserto-caminho-de-areia-na-geracao.md`;
+  autor escolheu a opção B (ruas e praça na geração).
+- **Feito:** `DesertFloorPathProcessor` (registro em `Registries.STRUCTURE_PROCESSOR`, troca no `reprocess`, depois da
+  projeção) e os pools `village/desert/{streets,zombie/streets,town_centers}` copiados do Vanilla 1.21.1 com o processador
+  em cada peça; o traçado aceita o caminho de areia da peça da vila como chão (`WorldPathTerrain`).
+- **Testes:** `DesertStreetPathGameTest` (2, vermelhos antes), `VillageSquareGroundGameTest.theDesertSandPathStreetIsGround`
+  (vermelho antes); Sentinela fast PASS 20261209T205413Z.
+- **Bancada deserto 1 dia:** 30 nós/31 arestas, sem porta solta; `toPave` 158 → 98; mapa com rua e praça em caminho.

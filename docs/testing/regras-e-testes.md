@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 328
+- **Cita a regra:** 329
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 6
 - **Fora de vigor:** 14
@@ -444,3 +444,4 @@ classe prova menos ainda.
 | 431 | A folha protegida não segura o tronco (autor, V2 do jogo da 0.4.184 na taiga: "troncos co… | cita | OpenSiteRingGameTest, TreeProtectedLeafGameTest |
 | 436 | Um grafo só (autor 09-12, L4 9🅰️ e opção B da etapa 4, ADR-065): o grafo de ruas é sempre… | cita | CityStreetsTest, TestHouse |
 | 437 | Andar não é calçar (autor 09-12, opção C do deserto sem grafo, ADR-065): o terreno do tra… | cita | CityStreetsTest, VillageSquareGroundGameTest |
+| 438 | A rua do deserto nasce em caminho de areia (autor 09-12, opção B da pesquisa docs/researc… | cita | DesertStreetPathGameTest, VillageSquareGroundGameTest |

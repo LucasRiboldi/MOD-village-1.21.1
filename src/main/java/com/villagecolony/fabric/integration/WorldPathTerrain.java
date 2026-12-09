@@ -137,7 +137,8 @@ public final class WorldPathTerrain implements PathTerrain {
                     || VillageRoad.isStreetPlank(world, at, state) || MineYard.isYard(at, state)
                     || VillageRoad.isNativeBiomeStreet(world, at, state);
 
-            if (!state.isOf(Blocks.DIRT_PATH) && !floor && RoadPaving.refusalOfTheGround(world, at, state).isPresent()) {
+            // O caminho de terra e o de areia já são rua (Regra 438: a rua do deserto nasce em caminho de areia).
+            if (!VillageRoad.isPathBlock(state) && !floor && RoadPaving.refusalOfTheGround(world, at, state).isPresent()) {
                 // Regra 437: o chão original da vila fora das construções é passagem, como a praça de arenito do sino.
                 if (!isVillageFloor(x, z, at, state)) {
                     return OptionalInt.empty();

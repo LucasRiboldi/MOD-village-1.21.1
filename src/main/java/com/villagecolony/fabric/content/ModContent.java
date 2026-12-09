@@ -119,6 +119,7 @@ public final class ModContent {
         registerBlock("builder_bench", BUILDER_BENCH);
         registerBlock("miner_bench", MINER_BENCH);
         registerBlock("sand_path", SAND_PATH);
+        DesertFloorPathProcessor.register(); // Regra 438: a rua do deserto nasce em caminho de areia.
         registerTorch();
 
         // A pá faz o caminho de areia como faz o de terra (receita escolhida pelo autor, 2026-10-27).
