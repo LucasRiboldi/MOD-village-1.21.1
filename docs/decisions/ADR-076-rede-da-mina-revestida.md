@@ -31,10 +31,19 @@ Pesquisa: `docs/research/2026-12-09-rede-da-mina-revestida.md`.
 3. **Todo salão de ramal.** O salão do nível é do ramal zero; o salão de cada ramal é do mineiro daquele ramal.
 4. **Ordem.** A escada vem antes (Regra 423); depois a rede do salão aberto, parede por parede, o corredor antes das
    galerias, do salão para fora; depois a descida.
-5. **Partes seguintes** (mesma decisão, em entregas separadas): a casca de pedras mescladas (acima de y=0 pedra,
+5. **Escada reta na boca (Regra 426, parte 1b).** O primeiro nível de mina nova é `MineShaft.opening`: 10 degraus
+   retos no rumo da descida e duas fileiras planas, com o mesmo número de células do caracol (108); o salão fica no fim,
+   entrando pela pista do meio, e é aberto fileira a fileira a partir dela. Os ramais e todos os níveis de baixo seguem o
+   caracol. A forma (`straight`) é salva com a mina e com a escada guardada. A escada aberta da boca (Regra 356) segue a
+   forma da mina que nasceu nela; boca antiga ou sem mina conhecida fica no caracol, para o Zelador nunca abrir uma vala
+   reta onde a mina era em caracol.
+6. **O nível alcança a rede.** O alcance do nível (`MineEntrance.LEVEL_REACH`) passa a cobrir a escada reta (30 blocos
+   da boca até o salão mais longe, com folga de 4), e a pedra ou o mineiro dentro de uma peça gravada da rede, não acima
+   da entrada do nível, estão no nível: da superfície o mineiro vai à boca e desce, em vez de cavar direto para a pedra.
+7. **Partes seguintes** (mesma decisão, em entregas separadas): a casca de pedras mescladas (acima de y=0 pedra,
    pedregulho e andesito; abaixo, ardósia, pedregulho de ardósia e tufo; sorteio fixo por posição), o bloco que cai
-   trocado pelo firme (`MineFill.compacted`), o minério da casca recolhido para o mineiro, a guarda da rede inteira
-   (bloco que surge vira corte, buraco tapado), e a escada reta de 10 blocos na primeira descida.
+   trocado pelo firme (`MineFill.compacted`), o minério da casca recolhido para o mineiro e a guarda da rede inteira
+   (bloco que surge vira corte, buraco tapado).
 
 ## Consequências
 
@@ -42,3 +51,7 @@ Pesquisa: `docs/research/2026-12-09-rede-da-mina-revestida.md`.
   nível seguinte demora mais.
 - As paredes que já tinham ronda num save antigo ficam com ela (a peça na parede vale como corredor).
 - Corredores de salões diferentes podem se cruzar; o cruzamento é passagem.
+- Mina que já existia segue em caracol até recomeçar; se recomeçar na mesma boca (`MineRestart`), a escada nova é a reta, e
+  as dobras do caracol antigo ficam como estão.
+- O alcance maior do nível também vale para os níveis em caracol: o mineiro a até 34 blocos da entrada, abaixo dela,
+  conta como dentro do nível.

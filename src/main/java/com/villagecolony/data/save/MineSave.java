@@ -78,6 +78,9 @@ final class MineSave {
      */
     private static final String LANDINGS = "landings";
 
+    /** A boca em escada reta (Regra 426); sem a chave, o caracol de antes. */
+    private static final String STRAIGHT = "straight";
+
 
     /**
      * Qual geometria de mina escreveu esta fronteira — 2026-08-27.
@@ -156,6 +159,7 @@ final class MineSave {
             entry.putBoolean(ARCH, mine.archRaised());
             entry.putInt(ASCENT, mine.shaft().ascent());
             entry.putBoolean(LANDINGS, mine.shaft().landings());
+            entry.putBoolean(STRAIGHT, mine.shaft().straight());
             MineGraphSave.write(entry, mine);
 
             list.add(entry);
@@ -247,7 +251,7 @@ final class MineSave {
             Mine mine = Mine.restore(
                     colonyId, id, camp,
                     new MineShaft(entrance, descent.get(), gallery.get(), Math.max(0, entry.getInt(ASCENT)),
-                            entry.getBoolean(LANDINGS)),
+                            entry.getBoolean(LANDINGS), entry.getBoolean(STRAIGHT)),
                     cuts);
 
             // Sem chave, getBoolean devolve falso e a abertura permanece

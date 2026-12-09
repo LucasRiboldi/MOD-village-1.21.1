@@ -18,13 +18,16 @@ final class MineBranchStairs {
     private MineBranchStairs() {
     }
 
-    /** O nível de {@code above} que leva à entrada {@code below}: pelo ramal zero de sempre, ou por outro (Regra 182). */
+    /**
+     * O nível de {@code above} que leva à entrada {@code below}: pelo ramal zero de sempre, em caracol ou pela escada reta
+     * da boca (Regra 426), ou por outro ramal (Regra 182).
+     */
     static Optional<MineShaft> between(ColonyPos above, ColonyPos below) {
         for (Side descent : Side.values()) {
-            MineShaft plain = MineShaft.from(above, descent);
-
-            if (plain.deepened().entry().equals(below)) {
-                return Optional.of(plain);
+            for (MineShaft plain : List.of(MineShaft.from(above, descent), MineShaft.opening(above, descent))) {
+                if (plain.deepened().entry().equals(below)) {
+                    return Optional.of(plain);
+                }
             }
         }
 

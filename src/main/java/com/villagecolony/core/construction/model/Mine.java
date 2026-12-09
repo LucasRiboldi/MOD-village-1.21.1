@@ -118,7 +118,7 @@ public final class Mine {
 
     /** O acampamento e a escavação compartilham a identidade da construção. */
     public static Mine openCamp(UUID colonyId, Camp camp) {
-        return new Mine(colonyId, camp.buildingId(), camp, MineShaft.from(camp.mouth(), camp.descent()), new int[ARMS]);
+        return new Mine(colonyId, camp.buildingId(), camp, MineShaft.opening(camp.mouth(), camp.descent()), new int[ARMS]);
     }
 
     /** Mantém identidade e vínculo com a casa quando a escavação precisa mudar de frente. */

@@ -1,8 +1,11 @@
 package com.villagecolony.fabric.integration;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineShaft;
+import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.core.type.Side;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -77,9 +80,14 @@ public final class MineMouths {
         return false;
     }
 
-    /** As células do caracol do primeiro nível, da boca para baixo: o buraco que fica aberto (Regra 356). */
+    /**
+     * As células da escada do primeiro nível, da boca para baixo: o buraco que fica aberto (Regra 356). A boca de mina
+     * aberta em escada reta (Regra 426) dá a escada reta; a de antes, e a boca sem mina conhecida, o caracol.
+     */
     public static List<BlockPos> stairCells(BlockPos mouth, Direction descent) {
-        MineShaft shaft = MineShaft.from(MinecraftTypeAdapter.toColonyPos(mouth), MinecraftTypeAdapter.toSide(descent));
+        ColonyPos at = MinecraftTypeAdapter.toColonyPos(mouth);
+        Side side = MinecraftTypeAdapter.toSide(descent);
+        MineShaft shaft = opensStraight(at) ? MineShaft.opening(at, side) : MineShaft.from(at, side);
         List<BlockPos> cells = new ArrayList<>(MineShaft.CARVED);
 
         for (int index = 0; index < MineShaft.CARVED; index++) {
@@ -87,6 +95,19 @@ public final class MineMouths {
         }
 
         return cells;
+    }
+
+    /** Se alguma mina conhecida nasceu nesta boca em escada reta: no primeiro nível ainda, ou com a escada guardada. */
+    static boolean opensStraight(ColonyPos mouth) {
+        for (Mine mine : VillageColonyMod.MINES.all()) {
+            if ((mine.shaft().straight() && mine.shaft().entry().equals(mouth))
+                    || mine.graph().previousStages().stream()
+                            .anyMatch(stage -> stage.straight() && stage.entry().equals(mouth))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static boolean near(int x, int z, int mouthX, int mouthZ) {

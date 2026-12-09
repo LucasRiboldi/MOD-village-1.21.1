@@ -45,7 +45,9 @@ public final class MineStairPoints {
 
         shifts++;
 
-        return MineShaft.from(shiftedEntry(firstEntry, shifts), shaft.descent().clockwise());
+        ColonyPos shifted = shiftedEntry(firstEntry, shifts);
+        return shaft.straight() ? MineShaft.opening(shifted, shaft.descent().clockwise())
+                : MineShaft.from(shifted, shaft.descent().clockwise());
     }
 
     int shifts() {

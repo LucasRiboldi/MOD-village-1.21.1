@@ -66,7 +66,7 @@ final class MineStairKeeper {
         }
         int flight = MineShaft.HELIX_SIDE * MineShaft.STAIR_STEP_BLOCKS;
         int base = MineShaft.ARM_END;
-        if (shaft.isArmZero()) {
+        if (shaft.levelLandings()) {
             for (int turn = 0; turn < MineShaft.HELIX_FLIGHTS - 1 && cut >= (turn + 1) * flight; turn++) {
                 Optional<BlockPos> rock = firstRock(world, mine, shaft, base + turn * MineShaft.LANDING_BLOCKS);
                 if (rock.isPresent()) {

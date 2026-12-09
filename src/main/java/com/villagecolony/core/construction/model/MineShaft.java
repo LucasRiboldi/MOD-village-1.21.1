@@ -30,8 +30,12 @@ import java.util.Objects;
  * do último degrau do lance abrem na altura dele, um patamar de 3 x 3 com tocha na parede de fora. Nenhuma célula
  * muda de lugar: o patamar fica no fim da ordem, e o mineiro o abre logo após o lance (Regra 423). Só nível novo o tem;
  * o que já estava sendo cavado termina sem ele.
+ *
+ * <p><b>A boca</b> ({@code straight}, Regra 426, ADR-076): o primeiro nível desce por uma escada reta de
+ * {@value #OPENING_STEPS} degraus no rumo {@code descent}, para longe da vila, e mais duas fileiras planas; o salão fica
+ * no fim dela, e os ramais e os níveis de baixo seguem o caracol. Mesmo número de células, sem patamar no lance reto.
  */
-public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent, boolean landings) {
+public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent, boolean landings, boolean straight) {
 
     /** Quatro lances: o caracol dá uma volta inteira. */
     public static final int HELIX_FLIGHTS = 4;
@@ -41,6 +45,9 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
 
     /** Quantos degraus o caracol inteiro desce. */
     public static final int DESCENT = HELIX_FLIGHTS * HELIX_SIDE;
+
+    /** Degraus da escada reta da boca (Regra 426); as fileiras que sobram até {@link #DESCENT} são planas. */
+    public static final int OPENING_STEPS = 10;
 
     /** Altura livre de túneis e áreas de coleta. */
     public static final int HEADROOM = 3;
@@ -65,7 +72,7 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
     public static final int HALL_SIDE = 9;
 
     /** Do meio do salão até a borda. */
-    private static final int HALF = HALL_SIDE / 2;
+    static final int HALF = HALL_SIDE / 2;
 
     /** O salão do nível, ao pé do caracol. */
     public static final int SEARCH_AREA_BLOCKS = HALL_SIDE * HALL_SIDE * HEADROOM;
@@ -113,14 +120,19 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         }
     }
 
+    /** Em caracol: todo nível abaixo da boca, e a boca que o save já tinha. */
+    public MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent, boolean landings) {
+        this(entry, descent, gallery, ascent, landings, false);
+    }
+
     /** Sem patamar: a mina que o save já tinha, e a rampa do fundo. */
     public MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent) {
-        this(entry, descent, gallery, ascent, false);
+        this(entry, descent, gallery, ascent, false, false);
     }
 
     /** Um nível que desce, sem patamar. */
     public MineShaft(ColonyPos entry, Side descent, Side gallery) {
-        this(entry, descent, gallery, 0, false);
+        this(entry, descent, gallery, 0, false, false);
     }
 
     /** A rampa de {@code steps} degraus que sobe do piso {@code floor} rumo a {@code away}. */
@@ -146,15 +158,21 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         return new MineShaft(entry, descent, descent.clockwise().clockwise(), 0, true);
     }
 
+    /** A boca da mina (Regra 426): escada reta para {@code descent}, salão no fim dela, ramais em caracol. */
+    public static MineShaft opening(ColonyPos mouth, Side descent) {
+        return new MineShaft(mouth, descent, descent.clockwise().clockwise(), 0, true, true);
+    }
+
     /** O mesmo caracol, com o próximo ramal em sentido horário. */
     public MineShaft turned() {
-        return new MineShaft(entry, descent, gallery.clockwise(), ascent, landings);
+        return new MineShaft(entry, descent, gallery.clockwise(), ascent, landings, straight);
     }
 
     /** Tenta a mesma boca com o caracol orientado para o próximo lado, no mesmo formato. */
     public MineShaft rerouted() {
         return isRamp() ? ramp(entry, descent.clockwise(), ascent)
-                : new MineShaft(entry, descent.clockwise(), descent.clockwise().clockwise().clockwise(), 0, landings);
+                : new MineShaft(entry, descent.clockwise(), descent.clockwise().clockwise().clockwise(), 0, landings,
+                        straight);
     }
 
     /** O próximo nível começa no meio do salão do ramal zero, o do canto de {@code gallery}, já com patamar. */
@@ -167,13 +185,18 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         return gallery == descent.clockwise().clockwise();
     }
 
+    /** Se este ramal abre os patamares do caracol do nível: o ramal zero, fora da escada reta da boca. */
+    public boolean levelLandings() {
+        return landings && !isRamp() && !straight && isArmZero();
+    }
+
     /** Blocos de patamar no fim deste ramal: o do caracol dele e, no ramal zero, o do caracol do nível. */
     public int landingBlocks() {
         if (!landings || isRamp()) {
             return 0;
         }
 
-        return isArmZero() ? 2 * HELIX_LANDING_BLOCKS : HELIX_LANDING_BLOCKS;
+        return levelLandings() ? 2 * HELIX_LANDING_BLOCKS : HELIX_LANDING_BLOCKS;
     }
 
     /**
@@ -231,7 +254,7 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         }
 
         if (index < CARVED) {
-            return helix(entry, descent, index);
+            return straight ? straightCell(index) : helix(entry, descent, index);
         }
 
         if (index < SHARED_BLOCKS) {
@@ -296,10 +319,10 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
     }
 
     /** O topo de um lance do caracol e o rumo em que ele desce. */
-    private record Flight(ColonyPos top, Side towards) {
+    record Flight(ColonyPos top, Side towards) {
     }
 
-    private static Flight flight(ColonyPos top, Side first, int flight) {
+    static Flight flight(ColonyPos top, Side first, int flight) {
         Side towards = first;
         int x = top.x();
         int z = top.z();
@@ -315,11 +338,11 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
 
     /** A célula {@code index} dos patamares deste ramal: os do caracol do nível (ramal zero) e depois os do dele. */
     private ColonyPos landingCell(int index) {
-        if (isArmZero() && index < HELIX_LANDING_BLOCKS) {
+        if (levelLandings() && index < HELIX_LANDING_BLOCKS) {
             return landing(entry, descent, index);
         }
 
-        return landing(corner(), gallery, isArmZero() ? index - HELIX_LANDING_BLOCKS : index);
+        return landing(corner(), gallery, levelLandings() ? index - HELIX_LANDING_BLOCKS : index);
     }
 
     /**
@@ -340,34 +363,9 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
                 flight.top().z() + flight.towards().offsetZ() * row + sideways.offsetZ() * lane);
     }
 
-    /**
-     * As tochas de parede dos patamares deste ramal (Regra 254): uma por patamar, na pista do meio, à altura da
-     * cabeça, presa na rocha de fora da dobra, que nenhum nível cava ({@code MineShaftLayoutTest}).
-     */
+    /** As tochas de parede dos patamares deste ramal (Regra 254), presas na rocha que nenhum nível cava. */
     public java.util.List<WallLight> landingLights() {
-        java.util.List<WallLight> lights = new java.util.ArrayList<>();
-
-        if (landingBlocks() > 0) {
-            addLandingLights(corner(), gallery, lights);
-        }
-        if (landingBlocks() > HELIX_LANDING_BLOCKS) {
-            addLandingLights(entry, descent, lights);
-        }
-
-        return lights;
-    }
-
-    private static void addLandingLights(ColonyPos top, Side first, java.util.List<WallLight> lights) {
-        for (int turn = 0; turn < HELIX_FLIGHTS - 1; turn++) {
-            Flight flight = flight(top, first, turn);
-            Side sideways = flight.towards().clockwise().opposite();
-            int row = HELIX_SIDE + LANDING_ROWS;
-
-            lights.add(new WallLight(new ColonyPos(
-                    flight.top().x() + flight.towards().offsetX() * row + sideways.offsetX(),
-                    flight.top().y() - HELIX_SIDE + 2,
-                    flight.top().z() + flight.towards().offsetZ() * row + sideways.offsetZ()), flight.towards()));
-        }
+        return MineShaftLights.landingLights(this);
     }
 
     private static ColonyPos stair(ColonyPos top, Side towards, int index) {
@@ -383,14 +381,32 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
                 top.z() + towards.offsetZ() * step + sideways.offsetZ() * lane);
     }
 
+    /** A célula {@code index} da escada reta: fileira a fileira no rumo da descida, um degrau abaixo até o último. */
+    private ColonyPos straightCell(int index) {
+        int row = index / STAIR_STEP_BLOCKS + 1;
+        int lane = index % STAIR_STEP_BLOCKS / STAIR_HEADROOM;
+        Side sideways = descent.clockwise().opposite();
+
+        return new ColonyPos(
+                entry.x() + descent.offsetX() * row + sideways.offsetX() * lane,
+                entry.y() - Math.min(row, OPENING_STEPS) + 1 + index % STAIR_HEADROOM,
+                entry.z() + descent.offsetZ() * row + sideways.offsetZ() * lane);
+    }
+
     /** O piso no pé do caracol que começa em {@code top}: a coluna de {@code top}, {@link #DESCENT} abaixo. */
     private static int bottomFloorY(ColonyPos top) {
         return top.y() - DESCENT;
     }
 
-    /** O meio do salão do nível: à esquerda do pé do caracol, por onde o último lance sai. */
-    private ColonyPos hallCenter() {
+    /** O meio do salão do nível: à esquerda do pé do caracol, ou adiante da escada reta, na pista do meio. */
+    ColonyPos hallCenter() {
         Side out = descent.clockwise().opposite();
+
+        if (straight) {
+            int ahead = DESCENT + HALF + 1;
+            return new ColonyPos(entry.x() + descent.offsetX() * ahead + out.offsetX(), entry.y() - OPENING_STEPS,
+                    entry.z() + descent.offsetZ() * ahead + out.offsetZ());
+        }
 
         return new ColonyPos(
                 entry.x() + out.offsetX() * (HALF + 1),
@@ -403,7 +419,8 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
      * meio para os lados — o mineiro abre a área sem perder o caminho físico de volta.
      */
     private ColonyPos hall(int index) {
-        Side along = descent.clockwise().opposite();
+        Side along = straight ? descent : descent.clockwise().opposite();
+        Side across = straight ? descent.clockwise().opposite() : descent;
         int column = index / HEADROOM;
         int layer = index % HEADROOM;
         int row = column / HALL_SIDE - HALF;
@@ -412,9 +429,9 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         ColonyPos center = hallCenter();
 
         return new ColonyPos(
-                center.x() + along.offsetX() * row + descent.offsetX() * offset,
+                center.x() + along.offsetX() * row + across.offsetX() * offset,
                 center.y() + 1 + layer,
-                center.z() + along.offsetZ() * row + descent.offsetZ() * offset);
+                center.z() + along.offsetZ() * row + across.offsetZ() * offset);
     }
 
     /** O canto do salão de onde sai este ramal: o de fora nos rumos {@code gallery} e à esquerda dele. */
@@ -451,38 +468,13 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
     /** Espaçamento das tochas da colônia na escada e no salão (Regra 353). */
     public static final int LIGHT_SPACING = 6;
 
-    /**
-     * Onde vão as tochas de chão deste ramal, nos pés: uma grade de {@link #LIGHT_SPACING} no salão do
-     * nível e no do ramal, nunca no degrau. A grade fica a metade do espaçamento do meio de cada salão, sem
-     * passar da borda dele, longe do caracol do nível seguinte (que desce do meio do salão do ramal) e dos cantos
-     * de onde saem os ramais. A rampa do fundo não tem salão.
-     */
+    /** As tochas de chão deste ramal (Regra 353): grade nos dois salões, nunca no degrau; a rampa não tem. */
     public java.util.List<ColonyPos> lightSpots() {
-        if (isRamp()) {
-            return java.util.List.of();
-        }
-
-        int off = Math.min(LIGHT_SPACING / 2, HALF - 1);
-        Side along = descent.clockwise().opposite();
-        Side armAlong = gallery.clockwise().opposite();
-        ColonyPos hall = hallCenter();
-        ColonyPos arm = armHallCenter();
-        java.util.List<ColonyPos> spots = new java.util.ArrayList<>();
-
-        for (int a : new int[] {-off, off}) {
-            for (int b : new int[] {-off, off}) {
-                spots.add(new ColonyPos(hall.x() + along.offsetX() * a + descent.offsetX() * b, hall.y() + 1,
-                        hall.z() + along.offsetZ() * a + descent.offsetZ() * b));
-                spots.add(new ColonyPos(arm.x() + armAlong.offsetX() * a + gallery.offsetX() * b, arm.y() + 1,
-                        arm.z() + armAlong.offsetZ() * a + gallery.offsetZ() * b));
-            }
-        }
-
-        return spots;
+        return MineShaftLights.lightSpots(this);
     }
 
     /** O meio do salão do ramal, piso: de onde o nível seguinte desce. */
-    private ColonyPos armHallCenter() {
+    ColonyPos armHallCenter() {
         Side along = gallery.clockwise().opposite();
         ColonyPos corner = corner();
 

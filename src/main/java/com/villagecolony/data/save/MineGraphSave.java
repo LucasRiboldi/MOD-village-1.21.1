@@ -101,13 +101,15 @@ final class MineGraphSave {
         saved.putString("descent", stage.descent().name());
         saved.putString("gallery", stage.gallery().name());
         saved.putBoolean("landings", stage.landings());
+        saved.putBoolean("straight", stage.straight());
         return saved;
     }
 
     private static Optional<MineShaft> readStage(NbtCompound saved) {
         return MineSave.sideNamed(saved.getString("descent")).map(descent -> {
             Side gallery = MineSave.sideNamed(saved.getString("gallery")).orElse(descent);
-            return new MineShaft(position(saved), descent, gallery, 0, saved.getBoolean("landings"));
+            return new MineShaft(position(saved), descent, gallery, 0, saved.getBoolean("landings"),
+                    saved.getBoolean("straight"));
         });
     }
 

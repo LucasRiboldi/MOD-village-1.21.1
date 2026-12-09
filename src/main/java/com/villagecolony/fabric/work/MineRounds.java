@@ -112,6 +112,18 @@ final class MineRounds {
         return pieces;
     }
 
+    /**
+     * Numa peça da rede gravada (Regra 425), não acima da entrada do nível: o mineiro e a pedra ali estão no nível,
+     * mesmo além do alcance dele ({@code MineEntrance.LEVEL_REACH}).
+     */
+    static boolean inNetwork(Mine mine, BlockPos at, BlockPos levelEntry) {
+        if (at.getY() > levelEntry.getY() + 2) {
+            return false;
+        }
+        ColonyPos cell = MinecraftTypeAdapter.toColonyPos(at);
+        return mine.graph().rounds().stream().anyMatch(round -> round.contains(cell));
+    }
+
     private static ColonyPos atWall(ColonyPos center, Side side) {
         int half = MineShaft.HALL_SIDE / 2;
         return new ColonyPos(center.x() + side.offsetX() * half, center.y(), center.z() + side.offsetZ() * half);

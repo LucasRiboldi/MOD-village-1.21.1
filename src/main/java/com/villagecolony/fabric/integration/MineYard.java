@@ -79,7 +79,7 @@ public final class MineYard {
         BlockPos center = centerOf(mouth, descent);
         int discY = mouth.getY() - 1;
         int changed = 0;
-        // O caracol da boca nunca vira pátio: tapado por areia, ele não está aberto, e a pedra o selava (Regra 356).
+        // A escada da boca nunca vira pátio: tapado por areia, ele não está aberto, e a pedra o selava (Regra 356).
         java.util.Set<BlockPos> stair = new java.util.HashSet<>(MineMouths.stairCells(mouth, descent));
 
         for (int dx = -radius; dx <= radius; dx++) {

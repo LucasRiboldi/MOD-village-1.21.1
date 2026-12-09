@@ -176,6 +176,21 @@ class MineSaveTest {
         assertEquals(round, back.graph().roundAt(round.feet()).orElseThrow());
     }
 
+    /** Regra 426: a boca em escada reta volta reta, como nível de agora e como escada guardada do nível de baixo. */
+    @Test
+    void theStraightMouthSurvivesTheRoundTrip() {
+        UUID colonyId = UUID.randomUUID();
+        MineShaft mouth = MineShaft.opening(new ColonyPos(10, 70, 10), Side.WEST);
+        Mine atTheMouth = Mine.open(colonyId, mouth);
+        Mine below = Mine.restore(colonyId, mouth.deepened(), 0);
+        below.graph().recordStage(mouth);
+
+        assertEquals(mouth, roundTrip(savedWith(colonyAt(colonyId), atTheMouth)).mines().getFirst().shaft());
+        Mine back = roundTrip(savedWith(colonyAt(colonyId), below)).mines().getFirst();
+        assertEquals(mouth, back.graph().stairTo(mouth.deepened().entry()).orElseThrow());
+        assertEquals(false, back.shaft().straight());
+    }
+
     /** Regra 425: a rede inteira de uma parede, várias peças no mesmo piso, volta igual depois de salvar. */
     @Test
     void theWholeSpineOfAWallSurvivesTheRoundTrip() {

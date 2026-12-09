@@ -18,6 +18,15 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.190] — candidata local, 2026-12-09
+
+- A boca da mina desce por escada reta (Regra 426, ADR-076, parte 1b). Toda mina nova desce da boca por 10 degraus retos,
+  3 de largura, para longe da vila; o primeiro salão fica no fim da escada, e os níveis de baixo seguem em caracol até
+  o fundo. A forma fica salva. A escada que o Zelador mantém aberta na boca segue a forma da mina: as bocas antigas ficam
+  em caracol.
+- O nível cobre a rede: a pedra num corredor da rede, longe do salão, ainda é do nível, e o mineiro na superfície vai à
+  boca e desce por ela.
+
 ## [0.4.189] — candidata local, 2026-12-09
 
 - A mina é uma rede planejada e salva (Regra 425, ADR-076, parte 1a). Do meio de cada parede de salão sai um corredor

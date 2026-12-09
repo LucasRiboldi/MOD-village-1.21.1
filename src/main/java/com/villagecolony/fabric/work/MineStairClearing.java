@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * A escada da boca da mina fica aberta — Regra 356 (autor, 2026-11-25, jogo da 0.4.136: "o portal da mina se fechou
- * sozinho"). Depois que a mina desce abaixo do primeiro nível, o caracol da boca já foi cavado; o chão natural e a pedra
+ * sozinho"). Depois que a mina desce abaixo do primeiro nível, a escada da boca já foi cavado; o chão natural e a pedra
  * que aparecem nele — areia que caiu, aterro, o pátio refeito — são tirados pelo Zelador, de cima para baixo. Enquanto o
  * mineiro ainda cava o primeiro nível, a escada é dele. O chão natural por cima da boca sai desde o primeiro dia, sem
  * tocar no arco (Regra 359). A coluna em que o jogador mexeu no chão fica como ele deixou (Regra 334).
@@ -73,7 +73,7 @@ final class MineStairClearing {
         return cleared;
     }
 
-    /** Tira o que tapa o caracol desta boca, de cima para baixo; diz quantos blocos tirou, até {@code budget}. */
+    /** Tira o que tapa a escada desta boca, de cima para baixo; diz quantos blocos tirou, até {@code budget}. */
     static int clear(ServerWorld world, BlockPos mouth, Direction descent, int budget) {
         List<BlockPos> cells = MineMouths.stairCells(mouth, descent).stream()
                 .sorted((a, b) -> Integer.compare(b.getY(), a.getY()))

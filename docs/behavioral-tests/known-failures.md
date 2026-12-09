@@ -5,6 +5,16 @@ número de execuções e evidência; nenhuma sai daqui sem correção verificada
 
 ---
 
+## KF-017 — `MineRoundGameTest.aVillagerWalksDownAndBackAfterThreeExpansions` caiu uma vez na bateria inteira
+
+**ABERTO.** 09-12, branch `fix/vila-parada-e-grama`, Sentinela `fast` `20261209T040835Z` (1.387 GameTests): "parou na
+perna 2 de 37", descendo um bloco no primeiro lance do caracol. A mesma árvore passou na rodada anterior
+(`20261209T040153Z`) e na de 0.4.189 (`20261209T033435Z`); isolado (classe focada) passou 3 de 3. O teste usa a escada em
+caracol e a navegação Vanilla entre pontos; a parte 1b da ADR-076 não muda o caracol. A área do teste (48 x 48, 72 de
+fundo) é a maior da bateria: interferência de arena vizinha, como na KF-008, é hipótese, não medida.
+
+---
+
 ## KF-016 — `BuilderGameTest.theProjectThatRanOutOfMaterialWakesWhenTheChestIsFilled` caiu uma vez no CI
 
 **ABERTO.** 19-11, CI do PR #89 em `d0eb4a6e` (0.4.93, 1.197 GameTests): caiu 1 vez; o commit só mexia em testes de

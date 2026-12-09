@@ -124,7 +124,9 @@ public final class MineGraph {
             floors.add(floorOf(stage.positionAt(index)));
         }
         for (int index = 0; stage.landings() && index < HELIX_LANDING_BLOCKS; index += STAIR_HEADROOM) {
-            floors.add(floorOf(landing(stage.entry(), stage.descent(), index)));
+            if (!stage.straight()) {
+                floors.add(floorOf(landing(stage.entry(), stage.descent(), index)));
+            }
             floors.add(floorOf(landing(stage.corner(), stage.gallery(), index)));
         }
         MineShaft arm = stage;

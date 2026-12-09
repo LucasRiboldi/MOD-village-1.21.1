@@ -135,8 +135,15 @@ public class MineRoundGameTest implements FabricGameTest {
                 }
                 return;
             }
-            context.assertTrue(stuck[0]++ < 65, "O aldeao parou na perna " + visited[0] + " de "
-                    + down.size() + " em " + miner.getBlockPos() + " indo a " + destination);
+            if (stuck[0]++ >= 65) {
+                // O bloco no destino e sob o aldeão separa a arena vizinha (KF-017) do aldeão preso na beira do degrau.
+                context.assertTrue(false, "O aldeao parou na perna " + visited[0] + " de " + down.size() + " em "
+                        + miner.getBlockPos() + " indo a " + destination + " (destino: "
+                        + world.getBlockState(destination).getBlock() + ", sob o destino: "
+                        + world.getBlockState(destination.down()).getBlock() + ", sob o aldeao: "
+                        + world.getBlockState(miner.getBlockPos().down()).getBlock() + ", x="
+                        + String.format(java.util.Locale.ROOT, "%.2f z=%.2f", miner.getX(), miner.getZ()) + ")");
+            }
             if (!destination.equals(last[0]) || miner.getNavigation().isIdle()) {
                 var path = miner.getNavigation().findPathTo(destination, 0);
                 context.assertTrue(path != null && path.reachesTarget(),

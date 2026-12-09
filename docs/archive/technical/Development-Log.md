@@ -12977,3 +12977,28 @@ SHA-256 `CC1B19A6906EFDDCA77F0E39AF25E7E77BB3274EDD04999E2227A6EE25DC9116`, igua
 
 Para a parte 1b ficou mapeado: a escada reta cabe nos 108 índices da escada de hoje (10 degraus e 2 fileiras planas), mas
 `MineEntrance.stepOf` e `MineBranchStairs.between` refazem o passo entre níveis supondo o caracol.
+
+## 2026-12-09 — A boca da mina desce por escada reta (Regra 426, 0.4.190, M2 parte 1b)
+
+Pedido do autor (M2, ADR-076): "a primeira descida da mina deve ter uma escadaria reta de 10 blocos de descida", com o
+primeiro salão no fim dela e o desenho descendo até o fundo. `MineShaft` ganhou a forma `straight` e a fábrica
+`opening`: as 108 células do caracol do nível viram 10 degraus retos no rumo da descida e 2 fileiras planas; o salão fica
+adiante da escada, centrado na pista do meio, e é aberto fileira a fileira a partir dela (`hall` troca os eixos). Sem
+patamar no lance reto (`levelLandings`). `deepened` volta ao caracol. As tochas saíram para `MineShaftLights`, para o
+arquivo ficar abaixo de 500 linhas.
+
+Toda boca nova usa `opening` (`MineOpening`, `MineRestart`, `MineTrouble`, `Mine.openCamp`, `MineStairPoints` mantém a
+forma). A forma é salva (`straight` em `MineSave` e `MineGraphSave`). `MineBranchStairs.between` reconhece a escada reta
+entre a boca e o nível 2. Achado no caminho: `MineMouths.stairCells` servia a escada aberta da boca (Regra 356) a partir
+da posição só; com a forma nova, as bocas antigas em caracol ganhariam uma vala reta do Zelador. Agora a forma vem da mina
+registrada que nasceu na boca, e a boca sem mina conhecida fica no caracol. Também: `MineEntrance.LEVEL_REACH` (22) não
+cobria a escada reta (célula mais longe a 30) e nem a rede da parte 1a; passou a 34, e `MineRounds.inNetwork` faz a pedra
+e o mineiro numa peça gravada da rede contarem como no nível (`legDown`).
+
+Testes: `MineOpeningStairTest` (4), `MineOpeningLevelTest` (2), `MineSaveTest.theStraightMouthSurvivesTheRoundTrip`,
+`MineShaftLayoutTest` nos dois formatos e `MineOpeningGameTest`. Vermelho provado com o comportamento antigo em três
+pontos (forma, rede no caminho, boca antiga). Sentinela: três rodadas com uma queda cada de teste instável
+(`ShepherdHerdingGameTest`, KF-008, isolado 3 de 3; `MineRoundGameTest.aVillagerWalksDownAndBackAfterThreeExpansions`,
+nova KF-017, duas vezes na perna 2, isolado 3 de 3); o aviso dela passou a dizer o bloco no destino e sob o aldeão. A
+quarta rodada (`20261209T042106Z`) passou os 1.387. JAR 0.4.190 instalado, SHA-256
+`E65DCEB652D011A273922C158109F399A3CCB0A535C05E993B8ACF2B81838C67`, igual ao build e a `downloads/`.
