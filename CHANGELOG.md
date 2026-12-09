@@ -26,7 +26,8 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
   disso não vai atrás de ninguém e fica no trabalho. Aldeão que não é do mod conversa como no Vanilla, mas só com outro
   que também não é do mod.
 - A guarda cobre a rede inteira da mina (Regra 428, ADR-076, parte 3): a cada 200 tiques, além da escada, as galerias já
-  abertas são conferidas; o chão furado é tapado e o bloco que surgiu no caminho é o próximo corte do mineiro.
+  abertas são conferidas; o chão furado é tapado e o bloco que surgiu no caminho é o próximo corte do mineiro. Só conta
+  fileira que é túnel, com parede dos dois lados e teto: caverna e céu não são aterrados.
 
 ## [0.4.191] — candidata local, 2026-12-09
 

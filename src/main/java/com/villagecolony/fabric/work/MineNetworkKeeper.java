@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineRound;
+import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.minecraft.server.world.ServerWorld;
@@ -15,9 +16,9 @@ import java.util.Set;
  * galeria gravados no mapa da mina são conferidas com ela ({@link MineStairKeeper#check}) — chão furado é tapado, e o
  * bloco que surgiu no caminho vira o próximo corte.
  *
- * <p>Fileira aberta é a do começo da galeria em diante enquanto o caminho do meio está livre na altura dos pés e da
- * cabeça; a primeira fechada encerra a galeria. Assim a caverna que cruza uma galeria ainda não cavada não vira
- * conserto, e a galeria por abrir continua pela ordem dela.
+ * <p>Fileira aberta é a do começo da galeria em diante enquanto ela é túnel: o caminho do meio livre nos pés e na
+ * cabeça, com parede dos dois lados e teto. A primeira que não é encerra a galeria. Assim a caverna e o céu que cruzam
+ * uma galeria ainda não cavada não viram conserto, e a galeria por abrir continua pela ordem dela.
  */
 final class MineNetworkKeeper {
 
@@ -43,16 +44,26 @@ final class MineNetworkKeeper {
         return floors;
     }
 
-    /** Se a fileira já foi aberta: o meio dela livre nos pés e na cabeça. */
+    /** Se a fileira já foi aberta como túnel: o meio livre nos pés e na cabeça, e parede nos lados e no teto. */
     private static boolean isOpened(ServerWorld world, MineRound round, MineRound.Gallery gallery, int row) {
         for (int height = 0; height <= 1; height++) {
-            BlockPos at = MinecraftTypeAdapter.toBlockPos(gallery.cell(round.feet(), row, 0, height));
-
-            if (!MineRounds.loaded(world, at) || !MineRock.isOpenSpace(world, at, world.getBlockState(at))) {
+            if (!isOpen(world, gallery.cell(round.feet(), row, 0, height))) {
                 return false;
             }
         }
 
-        return true;
+        return isClosed(world, gallery.cell(round.feet(), row, -2, 0))
+                && isClosed(world, gallery.cell(round.feet(), row, 2, 0))
+                && isClosed(world, gallery.cell(round.feet(), row, 0, MineShaft.HEADROOM));
+    }
+
+    private static boolean isOpen(ServerWorld world, ColonyPos cell) {
+        BlockPos at = MinecraftTypeAdapter.toBlockPos(cell);
+        return MineRounds.loaded(world, at) && MineRock.isOpenSpace(world, at, world.getBlockState(at));
+    }
+
+    private static boolean isClosed(ServerWorld world, ColonyPos cell) {
+        BlockPos at = MinecraftTypeAdapter.toBlockPos(cell);
+        return MineRounds.loaded(world, at) && !MineRock.isOpenSpace(world, at, world.getBlockState(at));
     }
 }

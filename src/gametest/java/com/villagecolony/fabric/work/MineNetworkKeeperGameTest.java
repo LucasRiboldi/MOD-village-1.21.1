@@ -30,7 +30,8 @@ public class MineNetworkKeeperGameTest implements FabricGameTest {
         UUID colonyId = UUID.randomUUID();
         ColonyPos feet = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(2, 140, 6)));
         MineRound.Gallery gallery = new MineRound.Gallery(Side.EAST, 10);
-        MineRound round = new MineRound(feet, List.of(gallery), false);
+        MineRound.Gallery cave = new MineRound.Gallery(Side.WEST, 1);
+        MineRound round = new MineRound(feet, List.of(gallery, cave), false);
         BlockPos origin = MinecraftTypeAdapter.toBlockPos(feet);
         BlockPos low = origin.add(-2, -3, -3);
         BlockPos high = origin.add(12, 4, 3);
@@ -54,6 +55,13 @@ public class MineNetworkKeeperGameTest implements FabricGameTest {
             world.setBlockState(at(gallery, feet, 7, 0, 0), Blocks.AIR.getDefaultState());
             world.setBlockState(at(gallery, feet, 7, 0, 1), Blocks.AIR.getDefaultState());
             world.setBlockState(at(gallery, feet, 7, 1, 1), Blocks.STONE.getDefaultState());
+            // Uma caverna sem parede nem teto na boca de outra galeria: não é túnel aberto, e o chão dela fica.
+            for (int lane = -2; lane <= 2; lane++) {
+                for (int height = -1; height <= MineShaft.HEADROOM; height++) {
+                    world.setBlockState(at(cave, feet, 1, lane, height), Blocks.AIR.getDefaultState());
+                }
+            }
+            BlockPos caveFloor = at(cave, feet, 1, 0, -1);
             mine.graph().recordRound(round);
             VillageColonyMod.MINES.restore(mine);
 
@@ -67,6 +75,8 @@ public class MineNetworkKeeperGameTest implements FabricGameTest {
             context.assertTrue(MineNetworkKeeper.openedFloors(world, mine).stream()
                             .noneMatch(floor -> floor.equals(MinecraftTypeAdapter.toColonyPos(at(gallery, feet, 7, 0, -1)))),
                     "a caverna além da parte aberta não é fileira aberta");
+            context.assertTrue(world.getBlockState(caveFloor).isAir(),
+                    "Regra 428: a caverna aberta na boca da galeria não é túnel e não devia ser aterrada");
         } finally {
             for (BlockPos at : BlockPos.iterate(low, high)) {
                 world.setBlockState(at, Blocks.AIR.getDefaultState());

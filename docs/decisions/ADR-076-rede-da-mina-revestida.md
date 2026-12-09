@@ -52,8 +52,9 @@ Pesquisa: `docs/research/2026-12-09-rede-da-mina-revestida.md`.
 8. **A guarda da rede** (parte 3, Regra 428): a conferência da escada (`MineStairKeeper.check`, a cada 200 tiques)
    cobre também as fileiras abertas de cada galeria gravada (`MineNetworkKeeper.openedFloors`): o chão furado recebe o
    enchimento da mina, e o bloco que surgiu no vão entra na fila de conserto, antes de qualquer outro corte. Fileira
-   aberta é a do começo da galeria em diante enquanto o meio está livre nos pés e na cabeça; a primeira fechada encerra a
-   galeria, para a caverna que cruza uma galeria por abrir não virar conserto.
+   aberta é a do começo da galeria em diante enquanto ela é túnel: o meio livre nos pés e na cabeça, com parede dos dois
+   lados e teto. A primeira que não é encerra a galeria, para a caverna ou o céu que cruzam uma galeria por abrir não
+   virarem conserto nem aterro.
 
 ## Consequências
 
