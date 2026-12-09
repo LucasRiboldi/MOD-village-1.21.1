@@ -32,7 +32,7 @@ livres (882 `no_candidates` com 12.435 colunas livres). O rebanho ficou na meta 
   - [x] Parte 1a: rede por parede de salão, salva no mapa da mina, em todo salão de ramal (Regra 425, 0.4.189).
   - [x] Parte 1b: a primeira descida é uma escada reta de 10 blocos; o desenho desce até o fundo do mapa (Regra 426, 0.4.190).
   - [x] Parte 2: casca de pedras mescladas antes do miolo; bloco que cai vira o firme; minério da casca recolhido (Regra 427, 0.4.191).
-  - [ ] Parte 3: guarda da rede inteira (bloco que surge vira corte, buraco tapado).
+  - [x] Parte 3: guarda da rede inteira (bloco que surge vira corte, buraco tapado) (Regra 428, 0.4.192).
 - [x] M3 (opção C) — a escada da mina é contínua e nunca é destruída (Regra 423, ADR-074). Galerias só das paredes dos
   salões, a 2 blocos da escada; patamar logo depois do lance; sem desvio de lado; conferência e conserto da escada a
   cada 200 tiques (`MineStairKeeperGameTest`, `MineRoundGameTest`, `MineFluidGameTest`). Candidata 0.4.187: conferir

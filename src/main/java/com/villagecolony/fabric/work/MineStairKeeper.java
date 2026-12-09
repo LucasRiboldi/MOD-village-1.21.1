@@ -25,7 +25,8 @@ import java.util.UUID;
 /**
  * A escada da mina fica inteira, contínua e com 3 de largura (Regra 423): o patamar de cada dobra abre logo depois
  * do seu lance, e a escada já cavada é conferida de tempos em tempos — o degrau sem piso recebe o enchimento da mina,
- * e o bloco que surgiu no caminho vira o próximo corte do mineiro.
+ * e o bloco que surgiu no caminho vira o próximo corte do mineiro. A mesma conferência cobre as fileiras abertas da
+ * rede gravada (Regra 428, {@link MineNetworkKeeper}).
  */
 final class MineStairKeeper {
 
@@ -116,7 +117,7 @@ final class MineStairKeeper {
         return Optional.empty();
     }
 
-    /** Confere a escada cavada desta mina, uma vez a cada {@link #CHECK_TICKS}. */
+    /** Confere a escada cavada e a rede aberta desta mina, uma vez a cada {@link #CHECK_TICKS}. */
     static void check(ServerWorld world, Mine mine, MineArm arm) {
         long now = world.getTime();
         Long last = CHECKED.get(mine.id());
@@ -136,6 +137,8 @@ final class MineStairKeeper {
                 floors.add(new ColonyPos(feet.x(), feet.y() - 1, feet.z()));
             }
         }
+        Set<ColonyPos> network = MineNetworkKeeper.openedFloors(world, mine);
+        floors.addAll(network);
         floors.removeAll(mine.plannedCells());
 
         int filled = 0;
@@ -160,8 +163,8 @@ final class MineStairKeeper {
         }
         BLOCKED.put(mine.id(), blocked);
         if (filled > 0 || !blocked.isEmpty()) {
-            VillageColonyMod.LOGGER.info("VC_MINE_STAIR_CHECK mine={} floors={} filled={} blocked={} rule=423",
-                    mine.id(), floors.size(), filled, blocked.size());
+            VillageColonyMod.LOGGER.info("VC_MINE_STAIR_CHECK mine={} floors={} network={} filled={} blocked={} rule=423,428",
+                    mine.id(), floors.size(), network.size(), filled, blocked.size());
         }
     }
 }

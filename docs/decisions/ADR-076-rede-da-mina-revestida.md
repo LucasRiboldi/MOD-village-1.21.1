@@ -49,8 +49,11 @@ Pesquisa: `docs/research/2026-12-09-rede-da-mina-revestida.md`.
    de alturas), o que a colônia, a vila ou o jogador puseram (`BlockProtection.mayBreak`), bloco com conteúdo, leito de
    rocha, a casca da vila, o vão onde há alguém e o bloco que não é cheio nem vão (tocha, escada de mão, trilho). Só as
    seis faces: líquido só passa por face.
-8. **Parte seguinte** (mesma decisão, entrega separada): a guarda da rede inteira (bloco que surge vira corte, buraco
-   tapado).
+8. **A guarda da rede** (parte 3, Regra 428): a conferência da escada (`MineStairKeeper.check`, a cada 200 tiques)
+   cobre também as fileiras abertas de cada galeria gravada (`MineNetworkKeeper.openedFloors`): o chão furado recebe o
+   enchimento da mina, e o bloco que surgiu no vão entra na fila de conserto, antes de qualquer outro corte. Fileira
+   aberta é a do começo da galeria em diante enquanto o meio está livre nos pés e na cabeça; a primeira fechada encerra a
+   galeria, para a caverna que cruza uma galeria por abrir não virar conserto.
 
 ## Consequências
 
@@ -62,6 +65,6 @@ Pesquisa: `docs/research/2026-12-09-rede-da-mina-revestida.md`.
   as dobras do caracol antigo ficam como estão.
 - A casca muda o subsolo em volta da passagem: a pedra natural vizinha vira uma das três da mistura, e o minério
   encostado na passagem sai junto. A escada e a rede antigas recebem a casca só quando uma pedra delas é cortada de novo.
-- O corte de degrau do `MineStepDown` (descida de emergência) não põe casca; fica para a guarda da parte 3.
+- O corte de degrau do `MineStepDown` (descida de emergência) não põe casca; a guarda confere o vão, não a parede.
 - O alcance maior do nível também vale para os níveis em caracol: o mineiro a até 34 blocos da entrada, abaixo dela,
   conta como dentro do nível.
