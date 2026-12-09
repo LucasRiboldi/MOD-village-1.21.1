@@ -20,6 +20,8 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 
 ## [0.4.192] — candidata local, 2026-12-09
 
+- Não sobra tronco (Regra 431, V2): a folha da copa que encosta numa obra, numa peça da vila ou numa rua fica onde
+  está, mas não impede mais que o tronco inteiro seja cortado. Na taiga um abeto assim recusava o mesmo lote sem fim.
 - `/vc grafos ligar|desligar` liga ou desliga de uma vez o sinalizador de lotes e zonas livres, o grafo da vila e o
   grafo da mina (Regra 430). Os comandos de cada um continuam.
 - Aldeão da colônia conversa só na reunião da praça (Regra 429): das 10.000 às 11.000, e só com outro da colônia. Fora

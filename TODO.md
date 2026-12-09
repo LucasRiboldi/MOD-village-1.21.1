@@ -20,8 +20,10 @@ livres (882 `no_candidates` com 12.435 colunas livres). O rebanho ficou na meta 
   retângulo livre cuja frente da porta chega a uma rua andando até 32 passos pelo chão; o ramal sai do grafo (Regra 420,
   ADR-072, `FreeGroundFarTest`, `FreeZoneFarLotGameTest`). Candidata 0.4.185: conferir no jogo `VC_FREE_MAP ... reach=far`
   e buscas `FREE_MAP_FAR` no `lot_report.py`, e se a vila volta a crescer depois da 1ª hora.
-- [ ] 🔴 V2 — taiga: na preparação da área da obra, troncos cortados deixam pedaços no mundo. Não pode sobrar tronco.
-  Diagnosticar e corrigir.
+- [x] V2 — taiga: tronco que sobrava no mundo (Regra 431, 0.4.192). No jogo da 0.4.184 um abeto em 627,71,-391 recusou
+  o mesmo lote 1.297 vezes (`VC_LOT_TREES ... protected_or_unverified_trunk`) até o autor derrubá-lo à mão: uma folha
+  da copa dentro de área protegida anulava a árvore inteira. Agora a folha protegida fica e o tronco sai inteiro
+  (`TreeProtectedLeafGameTest`). Conferir no jogo: nenhuma recusa repetida no mesmo `at=` e nenhum tronco solto.
 - [x] M1 (opção C) — o mineiro nunca para de minerar (Regras 421 e 422, ADR-073). Causa no jogo: a escada única do topo
   esperou água em 640,47,-367 das 00:31 às 03:13 e a fila suspendeu a coleta de todos; e a meta de pedra tinha teto de
   uma pilha por dia. Agora: desvio seco, vedação da nascente, ronda de espera, boca de 3 em toda galeria e sem teto
@@ -42,6 +44,9 @@ livres (882 `no_candidates` com 12.435 colunas livres). O rebanho ficou na meta 
   lava. Feito na 0.4.188 (Regra 424, ADR-075), só chunks novos; espera jogo num mundo novo.
 - [ ] 🟠 M4 — a cada 30 blocos de descida, na próxima zona que não seja escada, num canto qualquer, um quarto com porta e
   cama para o mineiro dormir e voltar a ele, sem subir a escada toda todo dia.
+  Espera escolha do autor (09-12): a troca diária de camas (`BedChoice`) só oferece cama da vila alcançável a pé e com
+  baú livre ao lado, e o acampamento da segunda mina (`SecondMineCamp`) já é um caso à parte. Decidir como a cama do
+  quarto entra nessa conta antes de construir (ADR nova).
 - [ ] 🔵 Nota de 06-12 (neve): a água das estruturas do mod (curral grande, fazenda) nunca congela.
 
 ## Teste em jogo da 0.4.184

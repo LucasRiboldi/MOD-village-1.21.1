@@ -13018,3 +13018,22 @@ Testes: `MineShellTest` (mistura e família por y), `MineShellGameTest` (água, 
 passagem; e o mineiro com água ao lado segue na pedra). Vermelho provado duas vezes (parede que não troca; mineiro sem a
 chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado, SHA-256
 `7A5043C63CABFADD8687B3CCB2E5467CEA2E9ACD29CEBB5C4219D8F87BBA67DF`, igual ao build e a `downloads/`.
+
+## 2026-12-09 — Guarda da rede, conversa na reunião, comando dos grafos e tronco na taiga (Regras 428–431, 0.4.192)
+
+- **Agente:** Claude Code, Opus 5.5. Pedido do autor de 09-12 autorizou M2 parte 3, M4, V2, a regra de interação e o
+  comando único dos grafos, com push ao fim.
+- **Regra 428 (M2 parte 3):** `MineNetworkKeeper.openedFloors` entra na conferência de `MineStairKeeper.check`. O
+  Sentinela pegou `MineWaitingRoundGameTest` caindo: ar natural na boca de galeria contava como fileira aberta e a
+  guarda aterrou 349 blocos. Fileira aberta passou a exigir túnel (parede nos lados e teto); o caso entrou no
+  `MineNetworkKeeperGameTest`, com vermelho provado.
+- **Regra 429:** `WorkHours.mayMeet`/`mayPair` nas três injeções da ADR-004; `canSeek` guarda quem procura, porque o
+  Vanilla testa quem procura antes dos parceiros na mesma chamada (`FindEntityTask.create`).
+- **Regra 430:** `GraphsCommand` (`/vc grafos ligar|desligar`).
+- **Regra 431 (V2):** no jogo da 0.4.184 um abeto em 627,71,-391 recusou o lote 1.297 vezes; `TreeHarvester.plan`
+  devolvia vazio se uma folha da copa estivesse protegida. A folha protegida fica e o tronco sai. O
+  `OpenSiteRingGameTest` exigia a recusa antiga (teste do Codex de 05-12, sem regra citada) e passou a exigir a Regra 431.
+- **M4 não implementado:** a troca diária de camas (`BedChoice`) só oferece cama da vila alcançável a pé e com baú
+  livre, e tiraria o mineiro do quarto no subsolo. Exige decisão do autor (ADR nova).
+- **Verificação:** Sentinela `fast` antes do V2 `20261209T045922Z` PASS (1.392); final no commit do V2.
+

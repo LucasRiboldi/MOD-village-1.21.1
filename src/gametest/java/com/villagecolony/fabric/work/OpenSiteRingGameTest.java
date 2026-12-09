@@ -198,13 +198,14 @@ public class OpenSiteRingGameTest implements FabricGameTest {
             world.setBlockState(canopyTrunk, Blocks.OAK_LOG.getDefaultState());
             world.setBlockState(protectedCanopy, Blocks.OAK_LEAVES.getDefaultState());
             ConstructionProject attached = ConstructionProject.plan(colony.id(), plan, lot);
-            context.assertTrue(SiteOpening.openPlanned(world, colony, site, attached, 1, "test").isEmpty(),
-                    "O tronco ligado a uma copa protegida deve impedir a abertura");
-            context.assertTrue(world.getBlockState(canopyTrunk).isOf(Blocks.OAK_LOG)
-                            && world.getBlockState(protectedCanopy).isOf(Blocks.OAK_LEAVES)
-                            && VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).isEmpty(),
-                    "A recusa deve preservar a árvore inteira e manter a vaga de obra livre");
-            world.setBlockState(canopyTrunk, Blocks.AIR.getDefaultState());
+            // Regra 431: a folha protegida fora do lote fica, e o tronco dentro dele sai inteiro.
+            context.assertTrue(SiteOpening.openPlanned(world, colony, site, attached, 1, "test").isPresent(),
+                    "Regra 431: a copa protegida fora do lote não pode segurar o tronco dentro dele");
+            context.assertTrue(world.getBlockState(canopyTrunk).isAir()
+                            && world.getBlockState(protectedCanopy).isOf(Blocks.OAK_LEAVES),
+                    "Regra 431: o tronco devia sair e a folha protegida devia ficar");
+            VillageColonyMod.CONSTRUCTIONS.removeOfColony(colony.id());
+            world.setBlockState(protectedCanopy, Blocks.AIR.getDefaultState());
 
             BlockPos protectedLeaf = origin.add(0, 3, 0);
             world.setBlockState(protectedLeaf, Blocks.OAK_LEAVES.getDefaultState().with(LeavesBlock.PERSISTENT, true));

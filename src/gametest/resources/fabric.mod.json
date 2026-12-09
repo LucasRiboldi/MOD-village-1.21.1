@@ -293,6 +293,7 @@
       "com.villagecolony.fabric.work.MineOpeningGameTest",
       "com.villagecolony.fabric.work.MineShellGameTest",
       "com.villagecolony.fabric.work.MineNetworkKeeperGameTest",
+      "com.villagecolony.fabric.integration.TreeProtectedLeafGameTest",
       "com.villagecolony.fabric.work.MinerDirectPathGameTest",
       "com.villagecolony.fabric.work.ShepherdFeedingGameTest",
       "com.villagecolony.fabric.work.OutskirtsPlantingGameTest",
