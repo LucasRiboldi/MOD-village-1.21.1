@@ -16,6 +16,7 @@ import com.villagecolony.fabric.integration.StripLot;
 import com.villagecolony.fabric.integration.StructureBlueprintReader;
 import com.villagecolony.fabric.integration.BuildSiteScanner;
 import com.villagecolony.fabric.integration.SweepPersistence;
+import com.villagecolony.gametest.Arena;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
@@ -41,6 +42,16 @@ public class StripLotOpeningGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "strip_lot_opening")
     public void thePlannerOpensTheStripLotAndPavesItsPath(TestContext context) {
         ServerWorld world = context.getWorld();
+
+        // O que outro lote deixou neste lugar: uma pedra a cada dois blocos na faixa, nenhum quadrado 3x3 limpo.
+        // Sem a limpeza da arena nenhum lote cabe (na CI: "0 lots fit").
+        for (int x = 0; x <= 10; x += 2) {
+            for (int z = 8; z <= 21; z += 2) {
+                context.setBlockState(new BlockPos(x, Y + 1, z), Blocks.STONE.getDefaultState());
+            }
+        }
+
+        Arena.clear(context, new BlockPos(-3, Y - 3, -3), new BlockPos(13, Y + 10, 24));
 
         for (int x = 0; x <= 10; x++) {
             for (int z = 0; z <= 21; z++) {

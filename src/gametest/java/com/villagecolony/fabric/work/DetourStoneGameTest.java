@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.gametest.Arena;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.ChestBlockEntity;
@@ -27,6 +28,7 @@ public class DetourStoneGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "detour_stone_roof")
     public void aDetourNeverEndsOnARoof(TestContext context) {
         ServerWorld world = context.getWorld();
+        Arena.clear(context, new BlockPos(-3, FLOOR - 3, -3), new BlockPos(11, FLOOR + 8, 11));
 
         for (int x = 0; x <= 8; x++) {
             for (int z = 0; z <= 8; z++) {

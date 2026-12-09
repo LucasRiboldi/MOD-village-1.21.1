@@ -3,6 +3,7 @@ package com.villagecolony.fabric.integration;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.gametest.Arena;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
@@ -83,7 +84,10 @@ public class BellCenterGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Limpa a arena antes do piso: o cenário fica acima de y 27, fora da limpeza do jogo. */
     private static void grass(TestContext context) {
+        Arena.clear(context, new BlockPos(-3, FLOOR - 10, -3), new BlockPos(11, FLOOR + 8, 11));
+
         for (int x = 0; x <= 8; x++) {
             for (int z = 0; z <= 8; z++) {
                 context.getWorld().setBlockState(context.getAbsolutePos(new BlockPos(x, FLOOR, z)),
