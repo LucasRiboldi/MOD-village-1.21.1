@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 06-12-2026 — Desvio seco da escada e motivos de devolução
+
+Na sessão da 0.4.183, a descida encontrou água em `(-28,42,51)`. Houve 599 retiradas de tarefa, 594 devoluções e uma conclusão. Em três eventos, o aldeão estava fisicamente encalhado. A 0.4.184 procura um desvio lateral seco para a escada 3 × 3, guarda o trajeto no grafo e protege os apoios. Sem rota segura, a frente aguarda e a fila para de oferecer coleta naquela mina. As devoluções identificam espera, falta de progresso ou encalhe físico. A vila do autor terminou a sessão com 22 construções concluídas, abaixo das 26 exigidas para o segundo arco. O GameTest do segundo arco confirmou o piso, a moradia e a mina associada. O teste de três expansões passou a controlar os destinos do aldeão sem a rotina autônoma competir com a caminhada. O Sentinela fast `20261206T165311Z` passou nos unitários, nas propriedades e nos 1.374 GameTests.
+
 ## 04-12-2026 — F1a, medição do expediente (#121)
 
 `WorkTime` emite segundos por estado em `VC_TIME v2`. Uma passada do Zelador entra em uma amostra e o destino marcado só conta como deslocamento quando há movimento. Os relatórios de tempo e de jogo aplicam a DEC-103/103a e mantêm a leitura dos logs v1. A Regra 51 considera o tempo com demanda. O Sentinela compara métricas de expediente apenas com uma base da mesma versão.
@@ -12883,3 +12887,160 @@ Sentinela `fast` `20261205T051918Z` passou os testes de unidade, de propriedades
 O build e o `remapJar` terminaram com sucesso. A versão 0.4.175 foi instalada no TLauncher com SHA-256
 `FD1228C41A344CD1A170B5A9049DDB7B337F788643B2523E75FC1F601A6A893C`, igual ao build e à cópia em
 `downloads/`. A vistoria no jogo continua pendente.
+
+## 2026-12-08 — O lote livre abre a própria rua (Regra 420, 0.4.185)
+
+No jogo da 0.4.184 a vila fez 9 obras em 2h45 e parou: o mapa de zonas livres tinha 12.435 colunas livres, mas 882
+buscas terminaram em `no_candidates`, porque toda busca exigia a porta a até 3 blocos de uma rua. Opção B do autor
+(ADR-072): o mapa faz uma segunda passada, depois da de frente para rua e antes da beira. `FreeGround.farCandidates`
+mede, por busca em largura a partir das colunas de rua e do grafo, quantos passos de chão construível (degrau de até 1)
+separam cada coluna da rua, e aceita o retângulo livre cuja frente da porta fica a até 32 passos. O lote é conferido no
+nível do próprio chão; o ramal do grafo (Regra 389) leva a rua até a porta. Telemetria: `VC_FREE_MAP ... reach=far
+steps=` e a busca `FREE_MAP_FAR` no diário dos lotes.
+
+`FreeGroundFarTest` cobre a passada, o limite de passos e o degrau alto. `FreeZoneFarLotGameTest` monta uma rua com as
+duas beiras tomadas por construções: sem a passada longe nenhum lote sai (vermelho); com ela, o lote sai pela
+`FREE_MAP_FAR`. Sentinela `fast` `20261208T232759Z` passou unitários, propriedades e os 1.377 GameTests. JAR 0.4.185
+instalado no TLauncher com SHA-256 `E6DB13F3342D5CF49C6D6BE7F3ACE94F1A4F141163E97FC0CDDCCC87FB981520`, igual ao build e
+à cópia em `downloads/`. Falta conferir no jogo.
+
+## 2026-12-08 — O mineiro nunca para de minerar (Regras 421 e 422, 0.4.186)
+
+No jogo da 0.4.184 os 5 mineiros ficaram 98,8% parados com 9 a 21 coletas de pedra abertas. Às 00:30:57 a escada única
+do topo (Regra 348) bateu numa pedra que segurava água em 640,47,-367; o desvio seco não vale no primeiro painel, a
+escada ficou esperando a água sumir e `MinerWork.accessAllows` suspendeu a coleta de todos até o fim (03:13). A meta de
+pedra também tinha um teto de uma pilha por dia (`MineSupply`), que zerava com qualquer obra aberta.
+
+Opção C do autor (ADR-073), com o pedido de que todo caminho novo da mina tenha 3 de largura encostado numa parede do
+grafo: a escada tenta o desvio seco, depois veda a nascente com o enchimento da mina (`MineStairSeal`, até 3 vezes por
+pedra) e só espera água da vila ou da colônia. Enquanto espera, `MineRounds.waiting` planeja a ronda de espera no painel
+aberto acima da pedra travada e nos de cima, de 3 em 3 blocos; a fila só suspende a coleta sem ronda de espera com pedra
+(`MineRounds.stairIdles`). `MineGalleryPlanner.flushMouth` exige 3 pistas de passagem (aberta ou planejada), com degrau de
+até 1, na boca de toda galeria. `MineStairPoints` não desloca a entrada no subsolo. `MineSupply` saiu.
+
+Testes: `MineFluidGameTest` (vedação servida; água da colônia ainda espera), `MineWaitingRoundGameTest` (ronda de espera
+e boca de 3) e `MineStairPointsTest`; os três novos falharam com as mudanças desligadas. O `MineRoundGameTest` de peças
+largas passou a abrir uma sala 3 × 3 em volta do ponto de partida. Os 176 GameTests de mina passaram focados. A primeira
+rodada do Sentinela derrubou o `StripLotOpeningGameTest`: a rocha do teste novo estava na mesma altura relativa (40) e os
+lotes rodam em paralelo; o teste foi para a altura 300 e apaga a rocha no fim. Sentinela `fast` `20261209T003702Z` passou
+os 1.380 GameTests. JAR 0.4.186 instalado com SHA-256
+`F64E08B251326E4C4300C3BB7730145DA44F1EF582942F6E437A6FE51CD7CB2E`, igual ao build e a `downloads/`. Falta o jogo.
+
+## 2026-12-08 — A escada da mina é contínua (Regra 423, 0.4.187)
+
+Pedido do autor no jogo da 0.4.184: a escada nunca é destruída, tem 3 de largura do início ao fim, e curvas e laterais
+só começam 2 blocos depois do fim dela. Opção C (ADR-074). Três coisas contrariavam o pedido: a ronda saía de um painel
+aberto da escada a cada 20 blocos (e a ronda de espera da Regra 421 também); o patamar das dobras (Regra 254) vinha no
+fim da ordem do ramal; e a escada do topo desviava um painel de lado diante da água.
+
+Agora a ronda sai do meio de uma parede de salão aberto do ramal zero (`MineRounds.next`/`planAtWall`), uma parede por
+vez, com folga de 2 blocos de toda célula de escada (`MineStairZone`). `MineStairKeeper` abre o patamar da dobra antes do
+lance seguinte e confere a escada cavada a cada 200 tiques: piso que falta recebe o enchimento da mina; rocha no caminho
+vira o próximo corte. O desvio de lado saiu (`MineStairBypass` ficou só com a espera); os desvios gravados continuam
+valendo pelo `MineGraph`. `MineRound.INTERVAL` e `afterStairPanel` saíram.
+
+Testes: `MineStairKeeperGameTest` (patamar e conserto) e `aGalleryStopsTwoBlocksShortOfTheStair` falharam com o guardião
+ou a folga desligados. O primeiro teste da folga, sobre a mina real, passava sem ela (as galerias de meio de parede já
+ficam longe da escada); ficou como conferência, e a prova passou a ser o teste do mecanismo. Os testes de desvio seco do
+`MineFluidGameTest` viraram "veda e segue reta"; testes antigos do `MinerGameTest` abrem agora o patamar junto com a
+escada. Três rodadas do Sentinela derrubaram `aVillagerWalksDownAndBackAfterThreeExpansions`, que nunca falhou focado: o
+fim de cada lote solta todos os chunks forçados, e a nova disposição das arenas deixou a descida dele num chunk solto. Os
+testes novos deixaram de forçar chunk, e esse teste passou a reforçar os seus a cada tique. Sentinela `fast`
+`20261209T015528Z` passou os 1.383 GameTests. O `restore` do foco chegou a apagar o registro do teste novo no
+`fabric.mod.json`; o `GameTestRegistryTest` pegou. JAR 0.4.187 instalado com SHA-256
+`40473AA0D520DDB4A2C25731DE5D4C0062FB4711DA163749E6810F64943B0AE2`, igual ao build e a `downloads/`. Falta o jogo.
+
+## 2026-12-08 — Lava não nasce na área da vila (Regra 424, 0.4.188)
+
+Pedido do autor no jogo da 0.4.184: "na area de nascimento da vila em nenhum profundidade ou altura nasce lava"; opção 2,
+na geração do mundo (ADR-075). Pesquisa no código do 1.21.1 (`docs/research/2026-12-08-lava-na-area-da-vila.md`): a lava
+nasce no aquífero (abaixo de y=-54 e bolsões fundos, passo NOISE), nas cavernas (CARVERS), nos lagos e nascentes e em
+estruturas (FEATURES, raio de 1 chunk). A área é a mesma do chão da vila (`VillageGround.REACH`, 64 blocos além das peças).
+
+`VillageLava` decide; três injeções delegam: fim de `NoiseChunkGenerator.carve` (lava vira ar), começo de
+`LakeFeature.generate` (lago de lava não nasce) e fim de `ChunkGenerator.generateFeatures` no mixin que já existia (lava
+dos 3×3 chunks da área vira pedra ou ardósia). `VillageLavaGameTest`: 3 testes; com a regra desligada (pela propriedade
+`vc.red`, porque o Error Prone recusa `false &&`), caem o do fundo e o do lago. Sentinela `fast` `20261209T024915Z`
+passou os 1.386 GameTests; `mixin_safety.py` sem falha. JAR 0.4.188 instalado com SHA-256
+`AF4BB701DC2934E605124E6A8DD6D10C8126A8FBE9AEA581F24752825BC06A20`, igual ao build e a `downloads/`. Falta o jogo num
+mundo novo.
+
+## 2026-12-09 — A mina é uma rede planejada e salva (Regra 425, 0.4.189, M2 parte 1a)
+
+M2 do jogo da 0.4.184: "caminhos da mina muito maiores e mais áreas mineradas". O registro de 06-12 tinha 5 rondas de uma
+galeria cada (3, 4, 5, 12, 12 blocos). O autor escolheu a opção C e a ampliou (casca de pedras mescladas, bloco que cai
+vira firme, minério da casca recolhido, guarda da rede, escada reta de 10 na primeira descida, desenho até o fundo):
+ADR-076, pesquisa em `docs/research/2026-12-09-rede-da-mina-revestida.md`. Esta entrega é a parte 1a.
+
+`MineSpine` (core) desenha a rede de uma parede: corredor de até 32 blocos e, a cada 6, duas galerias de até 16 além
+do corredor; cada fileira passa por um `RowCheck`. `MineRounds.spineAtWall` corta a rede na folga de 2 blocos da escada
+(Regra 423), em toda célula planejada deste nível e do seguinte e no piso delas. O `MineGraph` grava as rondas pelos pés
+(antes, pelo piso: uma por andar). A rede vale para o salão de cada ramal; a parede sem rede guarda uma peça vazia
+fechada. O planejador por minério (`MineGalleryPlanner`) ficou com o teto antigo de 18 em constante própria.
+
+Testes: `MineSpineTest` (5) e `MineSaveTest.theWholeSpineOfAWallSurvivesTheRoundTrip` (falharia com a chave por piso);
+`MineRoundGameTest.onlyTheOpenHallStartsARoundAwayFromTheStair` passou a pedir corredor de mais de 18, galerias e várias
+peças gravadas no mesmo piso. Sentinela `fast` `20261209T033435Z` passou os 1.386 GameTests. JAR 0.4.189 instalado,
+SHA-256 `CC1B19A6906EFDDCA77F0E39AF25E7E77BB3274EDD04999E2227A6EE25DC9116`, igual ao build e a `downloads/`.
+
+Para a parte 1b ficou mapeado: a escada reta cabe nos 108 índices da escada de hoje (10 degraus e 2 fileiras planas), mas
+`MineEntrance.stepOf` e `MineBranchStairs.between` refazem o passo entre níveis supondo o caracol.
+
+## 2026-12-09 — A boca da mina desce por escada reta (Regra 426, 0.4.190, M2 parte 1b)
+
+Pedido do autor (M2, ADR-076): "a primeira descida da mina deve ter uma escadaria reta de 10 blocos de descida", com o
+primeiro salão no fim dela e o desenho descendo até o fundo. `MineShaft` ganhou a forma `straight` e a fábrica
+`opening`: as 108 células do caracol do nível viram 10 degraus retos no rumo da descida e 2 fileiras planas; o salão fica
+adiante da escada, centrado na pista do meio, e é aberto fileira a fileira a partir dela (`hall` troca os eixos). Sem
+patamar no lance reto (`levelLandings`). `deepened` volta ao caracol. As tochas saíram para `MineShaftLights`, para o
+arquivo ficar abaixo de 500 linhas.
+
+Toda boca nova usa `opening` (`MineOpening`, `MineRestart`, `MineTrouble`, `Mine.openCamp`, `MineStairPoints` mantém a
+forma). A forma é salva (`straight` em `MineSave` e `MineGraphSave`). `MineBranchStairs.between` reconhece a escada reta
+entre a boca e o nível 2. Achado no caminho: `MineMouths.stairCells` servia a escada aberta da boca (Regra 356) a partir
+da posição só; com a forma nova, as bocas antigas em caracol ganhariam uma vala reta do Zelador. Agora a forma vem da mina
+registrada que nasceu na boca, e a boca sem mina conhecida fica no caracol. Também: `MineEntrance.LEVEL_REACH` (22) não
+cobria a escada reta (célula mais longe a 30) e nem a rede da parte 1a; passou a 34, e `MineRounds.inNetwork` faz a pedra
+e o mineiro numa peça gravada da rede contarem como no nível (`legDown`).
+
+Testes: `MineOpeningStairTest` (4), `MineOpeningLevelTest` (2), `MineSaveTest.theStraightMouthSurvivesTheRoundTrip`,
+`MineShaftLayoutTest` nos dois formatos e `MineOpeningGameTest`. Vermelho provado com o comportamento antigo em três
+pontos (forma, rede no caminho, boca antiga). Sentinela: três rodadas com uma queda cada de teste instável
+(`ShepherdHerdingGameTest`, KF-008, isolado 3 de 3; `MineRoundGameTest.aVillagerWalksDownAndBackAfterThreeExpansions`,
+nova KF-017, duas vezes na perna 2, isolado 3 de 3); o aviso dela passou a dizer o bloco no destino e sob o aldeão. A
+quarta rodada (`20261209T042106Z`) passou os 1.387. JAR 0.4.190 instalado, SHA-256
+`E65DCEB652D011A273922C158109F399A3CCB0A535C05E993B8ACF2B81838C67`, igual ao build e a `downloads/`.
+
+## 2026-12-09 — A mina tem casca (Regra 427, 0.4.191, M2 parte 2)
+
+Pedido do autor (M2, ADR-076): casca de pedras mescladas em volta da chapa 3 x 3, água que não entra, bloco que cai trocado
+pelo parecido firme e minério da casca recolhido. Nova `MineShell`: em `MinerHands.mine`, na primeira batida de uma pedra
+que é passagem planejada de alguma mina (`MineFlooding.isPassage`, agora público), cada vizinho de face que não é passagem
+vira parede antes da recusa por líquido e da trava de bloco solto. Pedra sorteada fixa pela posição (`MathHelper.hashCode`):
+acima de y=0 pedra, pedregulho e andesito; abaixo ardósia, pedregulho de ardósia e tufo. Bloco que cai vira
+`MineFill.compacted` (sem parecido, fica). Minério (`c:ores`) sai como a picareta o tiraria e vai por `MinerHaul.deposit`.
+Ficam: superfície e acima (mapa de alturas `MOTION_BLOCKING_NO_LEAVES` − 1), `BlockProtection.mayBreak`, bloco com
+conteúdo, leito de rocha, casca da vila, vão com alguém, bloco que não é cheio nem vão (tocha, escada de mão, trilho).
+
+Testes: `MineShellTest` (mistura e família por y), `MineShellGameTest` (água, minério, areia, caverna, baú e a própria
+passagem; e o mineiro com água ao lado segue na pedra). Vermelho provado duas vezes (parede que não troca; mineiro sem a
+chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado, SHA-256
+`7A5043C63CABFADD8687B3CCB2E5467CEA2E9ACD29CEBB5C4219D8F87BBA67DF`, igual ao build e a `downloads/`.
+
+## 2026-12-09 — Guarda da rede, conversa na reunião, comando dos grafos e tronco na taiga (Regras 428–431, 0.4.192)
+
+- **Agente:** Claude Code, Opus 5.5. Pedido do autor de 09-12 autorizou M2 parte 3, M4, V2, a regra de interação e o
+  comando único dos grafos, com push ao fim.
+- **Regra 428 (M2 parte 3):** `MineNetworkKeeper.openedFloors` entra na conferência de `MineStairKeeper.check`. O
+  Sentinela pegou `MineWaitingRoundGameTest` caindo: ar natural na boca de galeria contava como fileira aberta e a
+  guarda aterrou 349 blocos. Fileira aberta passou a exigir túnel (parede nos lados e teto); o caso entrou no
+  `MineNetworkKeeperGameTest`, com vermelho provado.
+- **Regra 429:** `WorkHours.mayMeet`/`mayPair` nas três injeções da ADR-004; `canSeek` guarda quem procura, porque o
+  Vanilla testa quem procura antes dos parceiros na mesma chamada (`FindEntityTask.create`).
+- **Regra 430:** `GraphsCommand` (`/vc grafos ligar|desligar`).
+- **Regra 431 (V2):** no jogo da 0.4.184 um abeto em 627,71,-391 recusou o lote 1.297 vezes; `TreeHarvester.plan`
+  devolvia vazio se uma folha da copa estivesse protegida. A folha protegida fica e o tronco sai. O
+  `OpenSiteRingGameTest` exigia a recusa antiga (teste do Codex de 05-12, sem regra citada) e passou a exigir a Regra 431.
+- **M4 não implementado:** a troca diária de camas (`BedChoice`) só oferece cama da vila alcançável a pé e com baú
+  livre, e tiraria o mineiro do quarto no subsolo. Exige decisão do autor (ADR nova).
+- **Verificação:** Sentinela `fast` antes do V2 `20261209T045922Z` PASS (1.392); final no commit do V2.

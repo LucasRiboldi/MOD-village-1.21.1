@@ -10,9 +10,11 @@
     "GatherItemsVillagerTaskMixin",
     "HostileSpawnMixin",
     "ItemStackCraftMixin",
+    "LakeFeatureMixin",
     "LandPathNodeMakerMixin",
     "MeetVillagerTaskMixin",
     "MoveToTargetTaskMixin",
+    "NoiseChunkGeneratorMixin",
     "VillagerDataMixin",
     "VillagerEntityMixin",
     "WorldChunkBlockChangeMixin"

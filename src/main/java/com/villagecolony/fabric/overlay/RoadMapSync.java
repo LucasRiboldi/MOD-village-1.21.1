@@ -74,6 +74,11 @@ public final class RoadMapSync {
         });
     }
 
+    /** Se o desenho do grafo da vila está ligado para este jogador. */
+    public static boolean isWatching(UUID player) {
+        return WATCHERS.containsKey(player);
+    }
+
     /** Liga ou desliga o desenho para este jogador; desligar apaga o que está na tela. */
     public static void set(ServerPlayerEntity player, boolean on) {
         if (on) {

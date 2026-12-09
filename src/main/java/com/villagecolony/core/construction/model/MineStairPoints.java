@@ -31,10 +31,11 @@ public final class MineStairPoints {
 
     /**
      * A escada da partida {@code helicesTried}: o mesmo ponto girado, ou, a cada volta completa, um ponto novo.
-     * A rampa só gira — ela já é a saída do fundo.
+     * A rampa só gira — ela já é a saída do fundo. No subsolo ({@code underground}) a escada só gira na mesma
+     * entrada: o ponto deslocado ficaria fora do salão, desligado da mina (Regra 422).
      */
-    MineShaft next(MineShaft shaft, int helicesTried) {
-        if (shaft.isRamp() || helicesTried % TURNS != 0 || shifts >= SHIFTS) {
+    MineShaft next(MineShaft shaft, int helicesTried, boolean underground) {
+        if (shaft.isRamp() || underground || helicesTried % TURNS != 0 || shifts >= SHIFTS) {
             return shaft.rerouted();
         }
 
@@ -44,7 +45,9 @@ public final class MineStairPoints {
 
         shifts++;
 
-        return MineShaft.from(shiftedEntry(firstEntry, shifts), shaft.descent().clockwise());
+        ColonyPos shifted = shiftedEntry(firstEntry, shifts);
+        return shaft.straight() ? MineShaft.opening(shifted, shaft.descent().clockwise())
+                : MineShaft.from(shifted, shaft.descent().clockwise());
     }
 
     int shifts() {

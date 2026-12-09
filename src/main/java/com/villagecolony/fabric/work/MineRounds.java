@@ -4,6 +4,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineArm;
 import com.villagecolony.core.construction.model.MineRound;
+import com.villagecolony.core.construction.model.MineSpine;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Side;
@@ -14,122 +15,186 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
-import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
-/** A ronda segura ganha prioridade sobre o próximo painel da descida principal (ADR-042 D2 e D7). */
+/**
+ * A ronda segura ganha prioridade sobre o próximo painel da descida principal (ADR-042 D2 e D7). Ela sai das paredes
+ * dos salões, nunca da escada, e fica a {@link MineStairZone#CLEARANCE} blocos dela (Regra 423).
+ */
 final class MineRounds {
 
-    private static final int WALL_SEARCH = 5;
-    private static final int MAX_WALL_STARTS = 12;
+    /** A resposta de {@link #stairIdles} por mina, válida no tique em que foi dada. */
+    private static final Map<UUID, long[]> IDLE_ANSWERS = new HashMap<>();
+
+    static {
+        com.villagecolony.core.type.ServerMemory.register(MineRounds.class, IDLE_ANSWERS::clear);
+    }
 
     private MineRounds() {
     }
 
-    static Optional<BlockPos> next(ServerWorld world, Mine mine, MineArm arm, int surfaceY) {
+    /**
+     * Regras 423 e 425: cada salão aberto do ramal tem uma rede por parede ({@link MineSpine}), na ordem de
+     * {@link Side#values()}: o corredor sai do meio da parede, para fora do salão, e as galerias saem do corredor. O
+     * salão do nível é do ramal zero; o salão de cada ramal é dele.
+     */
+    static Optional<BlockPos> next(ServerWorld world, Mine mine, MineArm arm) {
         MineShaft shaft = arm.shaft();
-        if (shaft.isRamp() || arm != mine.arm(0)) {
+        if (shaft.isRamp()) {
             return Optional.empty();
         }
+        boolean armZero = arm == mine.arm(0);
 
-        int depth = surfaceY - shaft.entry().y();
-        int first = Math.max(MineRound.INTERVAL, (Math.floorDiv(depth, MineRound.INTERVAL) + 1) * MineRound.INTERVAL);
-        for (int y = surfaceY - first; y >= shaft.entry().y() - MineShaft.DESCENT - MineShaft.ARM_STAIRS;
-                y -= MineRound.INTERVAL) {
-            int after = MineRound.afterStairPanel(shaft, y);
-            if (after < 0 || after > arm.cut()) {
+        for (int[] hall : MineStairZone.halls()) {
+            if (arm.cut() < hall[1]) {
                 break;
             }
+            if (!armZero && hall[0] == MineShaft.CARVED) {
+                continue;
+            }
+            ColonyPos center = MineStairZone.hallCenter(shaft, hall[0], hall[1]);
+            if (!walkable(world, MinecraftTypeAdapter.toBlockPos(center))) {
+                continue;
+            }
+            Optional<BlockPos> target = hallNetwork(world, mine, center);
+            if (target.isPresent()) {
+                return target;
+            }
+        }
+        return Optional.empty();
+    }
 
-            MineRound round = mine.graph().roundAt(y).orElse(null);
-            if (round == null) {
-                if (!panelIsOpen(world, shaft, after)) {
+    private static Optional<BlockPos> hallNetwork(ServerWorld world, Mine mine, ColonyPos center) {
+        for (Side side : Side.values()) {
+            for (MineRound round : spineOf(world, mine, center, side)) {
+                if (round.closed() || round.galleries().isEmpty()) {
                     continue;
                 }
-                round = planAtPanel(world, mine, shaft, after);
-                mine.graph().recordRound(round);
-                VillageColonyMod.LOGGER.info("VC_MINE_ROUND mine={} depth={} at={} galleries={} pieces={} status={}",
-                        mine.id(), surfaceY - y, round.feet(), round.galleries().size(), round.galleries(),
-                        round.galleries().isEmpty() ? "no_safe_wall" : "planned");
-            }
-            if (!round.closed()) {
                 Optional<BlockPos> target = nextInRound(world, mine, round);
                 if (target.isPresent()) {
                     return target;
                 }
-                VillageColonyMod.LOGGER.info("VC_MINE_ROUND_END mine={} depth={} status={}", mine.id(),
-                        surfaceY - y, complete(world, round) ? "complete" : "blocked");
+                VillageColonyMod.LOGGER.info("VC_MINE_ROUND_END mine={} depth=hall at={} status={}", mine.id(),
+                        round.feet(), complete(world, round) ? "complete" : "blocked");
                 mine.graph().recordRound(round.finish());
             }
         }
         return Optional.empty();
     }
 
-    private static MineRound planAtPanel(ServerWorld world, Mine mine, MineShaft shaft, int after) {
+    /**
+     * A rede gravada desta parede; a primeira vez, planejada e gravada inteira. A parede sem espinha guarda uma peça
+     * vazia, para não ser planejada de novo.
+     */
+    private static List<MineRound> spineOf(ServerWorld world, Mine mine, ColonyPos center, Side side) {
+        ColonyPos wall = atWall(center, side);
+        if (mine.graph().roundAt(wall).isEmpty()) {
+            List<MineRound> planned = spineAtWall(world, mine, center, side);
+            if (planned.isEmpty()) {
+                mine.graph().recordRound(new MineRound(wall, List.of(), true));
+            }
+            planned.forEach(mine.graph()::recordRound);
+            VillageColonyMod.LOGGER.info("VC_MINE_SPINE mine={} at={} side={} main={} branches={} rule=425",
+                    mine.id(), wall, side, planned.isEmpty() ? 0 : planned.getFirst().galleries().getFirst().length(),
+                    Math.max(0, planned.size() - 1));
+        }
+        List<MineRound> pieces = new ArrayList<>();
+        for (ColonyPos feet : MineSpine.pieceFeet(wall, side)) {
+            mine.graph().roundAt(feet).ifPresent(pieces::add);
+        }
+        return pieces;
+    }
+
+    /**
+     * Numa peça da rede gravada (Regra 425), não acima da entrada do nível: o mineiro e a pedra ali estão no nível,
+     * mesmo além do alcance dele ({@code MineEntrance.LEVEL_REACH}).
+     */
+    static boolean inNetwork(Mine mine, BlockPos at, BlockPos levelEntry) {
+        if (at.getY() > levelEntry.getY() + 2) {
+            return false;
+        }
+        ColonyPos cell = MinecraftTypeAdapter.toColonyPos(at);
+        return mine.graph().rounds().stream().anyMatch(round -> round.contains(cell));
+    }
+
+    private static ColonyPos atWall(ColonyPos center, Side side) {
+        int half = MineShaft.HALL_SIDE / 2;
+        return new ColonyPos(center.x() + side.offsetX() * half, center.y(), center.z() + side.offsetZ() * half);
+    }
+
+    /**
+     * Regra 421 com a 423: com a escada esperando, o mineiro cava as rondas dos salões já abertos. A coleta de pedra
+     * só fica suspensa se nenhum salão tem ronda com pedra.
+     */
+    static Optional<BlockPos> waiting(ServerWorld world, Mine mine, MineArm arm) {
+        if (MineStairBypass.waitingIndex(mine).isEmpty()) {
+            return Optional.empty();
+        }
+        return next(world, mine, arm);
+    }
+
+    /**
+     * Se a escada desta mina espera e nenhuma ronda de salão tem pedra: só então a coleta de pedra fica suspensa
+     * (Regra 421). A resposta vale pelo tique.
+     */
+    static boolean stairIdles(ServerWorld world, Mine mine) {
+        if (!MineStairBypass.waits(world, mine)) {
+            return false;
+        }
+        long now = world.getTime();
+        long[] answer = IDLE_ANSWERS.get(mine.id());
+        if (answer != null && answer[0] == now) {
+            return answer[1] != 0;
+        }
+        boolean idles = waiting(world, mine, mine.arm(0)).isEmpty();
+        IDLE_ANSWERS.put(mine.id(), new long[] {now, idles ? 1 : 0});
+        return idles;
+    }
+
+    /**
+     * A espinha da parede {@code side} deste salão (Regra 425), cortada antes da escada (folga da Regra 423), de toda
+     * célula planejada deste nível e do seguinte, e do piso que segura uma delas.
+     */
+    static List<MineRound> spineAtWall(ServerWorld world, Mine mine, ColonyPos center, Side side) {
         Set<ColonyPos> reservedCuts = new HashSet<>(mine.plannedCells());
         MineShaft next = mine.shaft().deepened();
         for (int index = 0; index < Mine.ARMS; index++) {
             reservedCuts.addAll(next.plannedCells());
             next = next.turned();
         }
-        Set<ColonyPos> protectedFloors = protectedFloors(mine, reservedCuts);
-        var ores = MineGalleryPlanner.orePriority(world, mine);
-        int panel = after - MineShaft.STAIR_STEP_BLOCKS;
-        ColonyPos middle = shaft.positionAt(panel + MineShaft.STAIR_HEADROOM);
-        MineRound best = new MineRound(middle, List.of(), false);
-        ArrayDeque<ColonyPos> open = new ArrayDeque<>();
-        Set<ColonyPos> seen = new HashSet<>();
-        for (int lane : new int[] {1, 2, 0}) {
-            ColonyPos feet = shaft.positionAt(panel + MineShaft.STAIR_HEADROOM * lane);
-            open.add(feet);
-            seen.add(feet);
-        }
+        Set<ColonyPos> keepOut = protectedFloors(mine, reservedCuts);
+        keepOut.addAll(MineStairZone.around(mine));
+        return MineSpine.plan(atWall(center, side), side,
+                (feet, gallery, row) -> rowIsFree(feet, gallery, row, keepOut, reservedCuts));
+    }
 
-        int checked = 0;
-        while (!open.isEmpty() && checked++ < MAX_WALL_STARTS) {
-            ColonyPos feet = open.removeFirst();
-            BlockPos at = MinecraftTypeAdapter.toBlockPos(feet);
-            if (!walkable(world, at)) {
-                continue;
+    private static boolean rowIsFree(ColonyPos feet, MineRound.Gallery gallery, int row, Set<ColonyPos> keepOut,
+            Set<ColonyPos> reservedCuts) {
+        for (int lane = -1; lane <= 1; lane++) {
+            if (reservedCuts.contains(gallery.cell(feet, row, lane, -1))
+                    || reservedCuts.contains(gallery.cell(feet, row, lane, MineShaft.HEADROOM))) {
+                return false;
             }
-            boolean wide = Direction.Type.HORIZONTAL.stream()
-                    .allMatch(side -> walkable(world, at.offset(side)) && walkable(world, at.offset(side, 2)));
-            List<MineRound.Gallery> galleries = MineGalleryPlanner.plan(world, feet, protectedFloors,
-                    reservedCuts, ores, wide, mine.id().getLeastSignificantBits());
-            if (galleries.stream().anyMatch(gallery -> gallery.shape().descends())) {
-                return new MineRound(feet, galleries, false);
-            }
-            if (galleries.size() > best.galleries().size()) {
-                best = new MineRound(feet, galleries, false);
-            }
-
-            for (Side side : Side.values()) {
-                ColonyPos beside = new ColonyPos(feet.x() + side.offsetX(), feet.y(), feet.z() + side.offsetZ());
-                if (Math.abs(beside.x() - middle.x()) + Math.abs(beside.z() - middle.z()) <= WALL_SEARCH
-                        && seen.add(beside)) {
-                    open.add(beside);
+            for (int height = 0; height < MineShaft.HEADROOM; height++) {
+                ColonyPos cell = gallery.cell(feet, row, lane, height);
+                if (keepOut.contains(cell) || (row > 1 && reservedCuts.contains(cell))) {
+                    return false;
                 }
             }
         }
-        return best;
+        return true;
     }
 
     private static boolean walkable(ServerWorld world, BlockPos at) {
         return loaded(world, at) && loaded(world, at.down()) && loaded(world, at.up(2))
                 && solid(world, at.down()) && open(world, at) && open(world, at.up()) && open(world, at.up(2));
-    }
-
-    private static boolean panelIsOpen(ServerWorld world, MineShaft shaft, int after) {
-        for (int index = after - MineShaft.STAIR_STEP_BLOCKS; index < after; index++) {
-            BlockPos cell = MinecraftTypeAdapter.toBlockPos(shaft.positionAt(index));
-            if (!loaded(world, cell) || !open(world, cell)) {
-                return false;
-            }
-        }
-        return true;
     }
 
     private static Set<ColonyPos> protectedFloors(Mine mine, Set<ColonyPos> reservedCuts) {
@@ -221,7 +286,7 @@ final class MineRounds {
         return true;
     }
 
-    private static boolean safeCell(ServerWorld world, BlockPos cell) {
+    static boolean safeCell(ServerWorld world, BlockPos cell) {
         for (Direction direction : Direction.Type.HORIZONTAL) {
             if (!loaded(world, cell.offset(direction))) {
                 return false;

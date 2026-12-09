@@ -17,6 +17,7 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +30,8 @@ final class MineGalleryPlanner {
     private static final int SHORT = 6;
     private static final int STANDARD = 10;
     private static final int MIN_STRAIGHT = 3;
+    /** A galeria mais longa que a escolha por minério propõe. */
+    private static final int LONGEST = 18;
 
     private record Candidate(MineRound.Gallery gallery, int oreWeight) {
         int weight() {
@@ -53,9 +56,15 @@ final class MineGalleryPlanner {
 
     static List<MineRound.Gallery> plan(ServerWorld world, ColonyPos feet, Set<ColonyPos> protectedFloors,
             Set<ColonyPos> reservedCuts, ToIntFunction<BlockState> ores, boolean wide, long seed) {
+        return plan(world, feet, protectedFloors, reservedCuts, ores, wide, seed, EnumSet.allOf(Side.class));
+    }
+
+    /** O mesmo plano, só nos rumos dados: a ronda do salão sai da parede para fora (Regra 423). */
+    static List<MineRound.Gallery> plan(ServerWorld world, ColonyPos feet, Set<ColonyPos> protectedFloors,
+            Set<ColonyPos> reservedCuts, ToIntFunction<BlockState> ores, boolean wide, long seed, Set<Side> sides) {
         List<Candidate> flat = new ArrayList<>();
         List<Candidate> down = new ArrayList<>();
-        for (Side side : Side.values()) {
+        for (Side side : sides) {
             for (MineRound.Shape shape : MineRound.Shape.values()) {
                 if (shape.descends() && !wide) {
                     continue;
@@ -84,6 +93,30 @@ final class MineGalleryPlanner {
         return List.copyOf(chosen);
     }
 
+    /**
+     * Regra 422: a boca da galeria encosta inteira numa passagem do grafo da mina. Cada uma das 3 pistas da fileira de
+     * saída tem 2 blocos de passagem de altura, com degrau de até 1 bloco, para o caminho novo nunca começar por um vão
+     * de uma pista. Passagem é o que está aberto ou o que a mina já planejou abrir ({@code graph}).
+     */
+    static boolean flushMouth(ServerWorld world, ColonyPos feet, MineRound.Gallery gallery, Set<ColonyPos> graph) {
+        for (int lane = -1; lane <= 1; lane++) {
+            boolean passable = false;
+            for (int low = -1; low <= 1 && !passable; low++) {
+                passable = passage(world, gallery.cell(feet, 0, lane, low), graph)
+                        && passage(world, gallery.cell(feet, 0, lane, low + 1), graph);
+            }
+            if (!passable) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean passage(ServerWorld world, ColonyPos cell, Set<ColonyPos> graph) {
+        BlockPos at = MinecraftTypeAdapter.toBlockPos(cell);
+        return graph.contains(cell) || (MineRounds.loaded(world, at) && MineRounds.open(world, at));
+    }
+
     private static @org.jspecify.annotations.Nullable Candidate probe(ServerWorld world, ColonyPos feet, Side side,
             MineRound.Shape shape, Set<ColonyPos> protectedFloors, Set<ColonyPos> reservedCuts,
             ToIntFunction<BlockState> ores) {
@@ -93,9 +126,12 @@ final class MineGalleryPlanner {
         int limit = switch (shape) {
             case TURN_LEFT, TURN_RIGHT -> 12;
             case DOWN_LEFT -> 16;
-            case STRAIGHT, DOWN_RIGHT -> MineRound.MAX_LENGTH;
+            case STRAIGHT, DOWN_RIGHT -> LONGEST;
         };
         MineRound.Gallery trial = new MineRound.Gallery(side, limit, shape);
+        if (!flushMouth(world, feet, trial, reservedCuts)) {
+            return null;
+        }
         Set<ColonyPos> oreCells = new HashSet<>();
 
         for (int row = 1; row <= limit && MineRounds.safeRow(world, feet, trial, row, protectedFloors); row++) {
@@ -123,7 +159,7 @@ final class MineGalleryPlanner {
             return null;
         }
         if (shape == MineRound.Shape.STRAIGHT) {
-            int target = lastOre > STANDARD ? MineRound.MAX_LENGTH : length < STANDARD ? SHORT : STANDARD;
+            int target = lastOre > STANDARD ? LONGEST : length < STANDARD ? SHORT : STANDARD;
             length = Math.min(length, Math.max(target, lastOre + 1));
         }
         return new Candidate(new MineRound.Gallery(side, length, shape), weight);

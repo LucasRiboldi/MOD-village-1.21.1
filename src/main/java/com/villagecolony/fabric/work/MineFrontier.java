@@ -76,14 +76,14 @@ public final class MineFrontier {
     static void findTheFrontier(ServerWorld world, Mine mine, MineArm arm) {
         OptionalInt frontier =
                 arm.frontierWhereRockBegins(
-                        i -> isStillClosed(world, mine, arm.shaft().positionAt(i)));
+                        i -> isStillClosed(world, mine, arm.positionAt(i)));
 
         if (frontier.isEmpty()) {
             return;
         }
 
         int step = frontier.getAsInt();
-        BlockPos at = MinecraftTypeAdapter.toBlockPos(arm.shaft().positionAt(step));
+        BlockPos at = MinecraftTypeAdapter.toBlockPos(arm.positionAt(step));
 
         VillageColonyMod.LOGGER.debug(
                 "The gallery really ends at {} — the cursor was {} steps ahead of it",

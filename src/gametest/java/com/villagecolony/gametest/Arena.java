@@ -2,9 +2,16 @@ package com.villagecolony.gametest;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.coordination.WorkClock;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.Clearable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 
 /**
  * Montagem de terreno que vários GameTests copiavam — ADR-035 §7.
@@ -33,6 +40,34 @@ public final class Arena {
                 context.getWorld().setChunkForced(cx, cz, force);
             }
         }
+    }
+
+    /**
+     * Esvazia a caixa entre os dois cantos relativos: ar em todo bloco, conteúdo de baú apagado antes (nada cai
+     * no chão) e toda entidade que não é jogador removida.
+     *
+     * <p>Todo lote reaproveita as mesmas posições do mundo, e o jogo só limpa a caixa da estrutura com folga de
+     * 3 blocos dos lados e 20 acima ({@code StructureTestUtil.clearArea}). Com a estrutura vazia de 8×8×8, o que
+     * um teste põe acima de y 27 ou além de x/z 10 fica para o lote seguinte. O teste cujo cenário passa dessa
+     * caixa chama isto antes de montar, senão herda os blocos de quem rodou antes no mesmo lugar.
+     */
+    public static void clear(TestContext context, BlockPos lowCorner, BlockPos highCorner) {
+        ServerWorld world = context.getWorld();
+        BlockPos low = context.getAbsolutePos(lowCorner);
+        BlockPos high = context.getAbsolutePos(highCorner);
+        BlockPos min = new BlockPos(Math.min(low.getX(), high.getX()), Math.min(low.getY(), high.getY()),
+                Math.min(low.getZ(), high.getZ()));
+        BlockPos max = new BlockPos(Math.max(low.getX(), high.getX()), Math.max(low.getY(), high.getY()),
+                Math.max(low.getZ(), high.getZ()));
+
+        for (BlockPos pos : BlockPos.iterate(min, max)) {
+            Clearable.clear(world.getBlockEntity(pos));
+            world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+        }
+
+        world.getEntitiesByClass(Entity.class, new Box(min.getX(), min.getY(), min.getZ(), max.getX() + 1,
+                max.getY() + 1, max.getZ() + 1), entity -> !(entity instanceof PlayerEntity))
+                .forEach(Entity::discard);
     }
 
     /** Um piso quadrado de {@code size} × {@code size} a partir de (0, y, 0). */

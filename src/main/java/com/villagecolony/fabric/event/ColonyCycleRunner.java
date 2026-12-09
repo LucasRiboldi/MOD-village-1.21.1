@@ -38,7 +38,6 @@ import com.villagecolony.fabric.integration.VillageForest;
 import com.villagecolony.fabric.integration.VillagerScanner;
 import com.villagecolony.fabric.work.IdleLog;
 import com.villagecolony.fabric.work.MinerWork;
-import com.villagecolony.fabric.work.MineSupply;
 import com.villagecolony.fabric.work.FarmerWork;
 import com.villagecolony.fabric.work.ShepherdWork;
 import com.villagecolony.fabric.work.SmelterWork;
@@ -286,13 +285,11 @@ final class ColonyCycleRunner {
         }
 
         CycleDemand.Result demand = CycleDemand.of(overworld, colony, phases);
-        ResourceType stone = demand.stone();
         WorkDemand work = demand.work();
 
-        int stoneRoom = work.constructionMaterials().isEmpty() ? MineSupply.room(
-                colony.id(), overworld.getTimeOfDay(),
-                survey.resources().total().amountOfGroup(stone.group()), minerStoneRoom)
-                : 0;
+        // Regra 421 (ADR-073): o mineiro nunca para; a meta de pedra pede o que cabe nos baús dele, com ou sem obra.
+        // A obra só dá prioridade ao material que pede (Regra 40).
+        int stoneRoom = minerStoneRoom;
         // E a placa da obra fica sabendo do estoque — 2026-09-15. O ciclo
         // acabou de ler os baús; a placa desenha uma vez por segundo e
         // reler ali multiplicaria por trinta o custo da fase `chests`.

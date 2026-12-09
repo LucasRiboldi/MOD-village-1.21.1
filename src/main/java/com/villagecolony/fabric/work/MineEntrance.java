@@ -60,13 +60,13 @@ public final class MineEntrance {
     static final int IN_LEVEL = 12;
 
     /**
-     * Até onde o nível de agora vai, na horizontal, a partir da entrada dele: o salão e,
-     * nos quatro cantos, o salão de cada ramal (Regra 119), com folga. A pedra e o
+     * Até onde o nível de agora vai, na horizontal, a partir da entrada dele: a escada reta da boca
+     * (Regra 426), o salão e o salão de cada ramal (Regra 119), com folga. A pedra e o
      * mineiro dentro disso estão no nível; uma régua curta deixava o fim do ramal "fora da
      * mina", e o mineiro na superfície ia direto à entrada enterrada embaixo dele
      * (playtest 0.3.31).
      */
-    static final int LEVEL_REACH = 2 * MineShaft.HALL_SIDE + 4;
+    static final int LEVEL_REACH = MineShaft.DESCENT + 2 * MineShaft.HALL_SIDE + 4;
 
     /** Quanto da escada de um rumo precisa estar aberto para ela contar como cavada. */
     static final double DUG_SHARE = 0.5;
@@ -132,7 +132,7 @@ public final class MineEntrance {
             Optional<MineShaft> stair = stageBetween(mine, above, below);
 
             if (stair.isPresent()) {
-                stair.get().waypoints().stream()
+                mine.graph().stairWaypoints(stair.get()).stream()
                         .map(MinecraftTypeAdapter::toBlockPos)
                         .forEach(route::add);
             } else {
@@ -141,7 +141,7 @@ public final class MineEntrance {
         }
 
         if (mine.graph().rampSource().isPresent()) {
-            now.waypoints().stream().map(MinecraftTypeAdapter::toBlockPos).forEach(route::add);
+            mine.graph().stairWaypoints(now).stream().map(MinecraftTypeAdapter::toBlockPos).forEach(route::add);
         }
         return route;
     }
@@ -359,9 +359,9 @@ public final class MineEntrance {
         List<BlockPos> route = route(world, colonyId, mine.get());
         BlockPos now = route.getLast();
 
-        if (route.size() < 2
-                || !insideTheLevel(target, now)
-                || insideTheLevel(miner, now)) {
+        boolean targetIn = insideTheLevel(target, now) || MineRounds.inNetwork(mine.get(), target, now);
+        boolean minerIn = insideTheLevel(miner, now) || MineRounds.inNetwork(mine.get(), miner, now);
+        if (route.size() < 2 || !targetIn || minerIn) {
             return Optional.empty();
         }
 

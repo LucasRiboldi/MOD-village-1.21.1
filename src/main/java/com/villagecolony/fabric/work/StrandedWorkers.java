@@ -257,7 +257,7 @@ public final class StrandedWorkers {
         }
 
         for (UUID workerId : List.copyOf(DROP_JOBS)) {
-            int released = WorkerJobs.dropAll(workerId);
+            int released = WorkerJobs.dropAll(workerId, "worker stranded");
 
             if (released > 0) {
                 VillageColonyMod.LOGGER.info("Stranded worker {} dropped its work — {} task(s) requeued",

@@ -9,6 +9,7 @@ import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.EditLedger;
 import com.villagecolony.fabric.integration.MineGate;
 import com.villagecolony.fabric.integration.MineMouths;
+import com.villagecolony.fabric.integration.PlayerGround;
 import com.villagecolony.fabric.integration.SiteSurroundings;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -22,10 +23,10 @@ import java.util.Map;
 
 /**
  * A escada da boca da mina fica aberta — Regra 356 (autor, 2026-11-25, jogo da 0.4.136: "o portal da mina se fechou
- * sozinho"). Depois que a mina desce abaixo do primeiro nível, o caracol da boca já foi cavado; o chão natural e a pedra
+ * sozinho"). Depois que a mina desce abaixo do primeiro nível, a escada da boca já foi cavado; o chão natural e a pedra
  * que aparecem nele — areia que caiu, aterro, o pátio refeito — são tirados pelo Zelador, de cima para baixo. Enquanto o
  * mineiro ainda cava o primeiro nível, a escada é dele. O chão natural por cima da boca sai desde o primeiro dia, sem
- * tocar no arco (Regra 359).
+ * tocar no arco (Regra 359). A coluna em que o jogador mexeu no chão fica como ele deixou (Regra 334).
  */
 final class MineStairClearing {
 
@@ -72,7 +73,7 @@ final class MineStairClearing {
         return cleared;
     }
 
-    /** Tira o que tapa o caracol desta boca, de cima para baixo; diz quantos blocos tirou, até {@code budget}. */
+    /** Tira o que tapa a escada desta boca, de cima para baixo; diz quantos blocos tirou, até {@code budget}. */
     static int clear(ServerWorld world, BlockPos mouth, Direction descent, int budget) {
         List<BlockPos> cells = MineMouths.stairCells(mouth, descent).stream()
                 .sorted((a, b) -> Integer.compare(b.getY(), a.getY()))
@@ -127,22 +128,23 @@ final class MineStairClearing {
         return cleared;
     }
 
-    /** Chão natural por cima da boca, que não é peça do arco nem obra de ninguém. */
+    /** Chão natural por cima da boca, que não é peça do arco, obra de ninguém nem chão do jogador (Regra 334). */
     private static boolean overSky(ServerWorld world, BlockPos mouth, Direction descent, BlockPos cell) {
         BlockState state = world.getBlockState(cell);
 
         return SiteSurroundings.isNaturalGround(state) && world.getBlockEntity(cell) == null
                 && !MineGate.isPart(mouth, descent, cell) && !BlockProtection.isColonyBuilt(cell)
-                && BlockProtection.mayBreak(world, cell, state);
+                && BlockProtection.mayBreak(world, cell, state) && !PlayerGround.isMarked(cell.getX(), cell.getZ());
     }
 
-    /** O que entrou na escada cavada: chão natural ou pedra, que não é peça do arco nem obra de ninguém. */
+    /** O que entrou na escada cavada: chão natural ou pedra, que não é peça do arco, obra de ninguém nem chão do jogador. */
     private static boolean refill(ServerWorld world, BlockPos mouth, Direction descent, BlockPos cell) {
         BlockState state = world.getBlockState(cell);
 
         return !state.isAir() && state.getFluidState().isEmpty()
                 && (SiteSurroundings.isNaturalGround(state) || state.isOf(Blocks.STONE))
                 && world.getBlockEntity(cell) == null && !MineGate.isPart(mouth, descent, cell)
-                && !BlockProtection.isColonyBuilt(cell) && BlockProtection.mayBreak(world, cell, state);
+                && !BlockProtection.isColonyBuilt(cell) && BlockProtection.mayBreak(world, cell, state)
+                && !PlayerGround.isMarked(cell.getX(), cell.getZ());
     }
 }

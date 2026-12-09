@@ -5,10 +5,12 @@ import com.villagecolony.core.type.Side;
 
 import java.util.List;
 
-/** Galerias horizontais que saem de um degrau marcado a cada 20 blocos (ADR-042). */
+/**
+ * Uma peça da rede da mina: galerias que saem de um mesmo ponto, longe da escada (ADR-042, Regras 423 e 425). A rede de
+ * cada parede de salão é a {@link MineSpine}.
+ */
 public record MineRound(ColonyPos feet, List<Gallery> galleries, boolean closed) {
-    public static final int INTERVAL = 20;
-    public static final int MAX_LENGTH = 18;
+    public static final int MAX_LENGTH = MineSpine.MAIN_LENGTH;
 
     public MineRound {
         galleries = List.copyOf(galleries);
@@ -107,15 +109,5 @@ public record MineRound(ColonyPos feet, List<Gallery> galleries, boolean closed)
 
     public MineRound finish() {
         return new MineRound(feet, galleries, true);
-    }
-
-    /** Primeiro índice após abrir o painel 3×3 no piso indicado. */
-    public static int afterStairPanel(MineShaft shaft, int floorY) {
-        int step = shaft.entry().y() - floorY;
-        if (shaft.isRamp() || step < 1 || step > MineShaft.DESCENT + MineShaft.ARM_STAIRS) {
-            return -1;
-        }
-        int stepBlocks = step * MineShaft.STAIR_STEP_BLOCKS;
-        return step <= MineShaft.DESCENT ? stepBlocks : stepBlocks + MineShaft.SEARCH_AREA_BLOCKS;
     }
 }

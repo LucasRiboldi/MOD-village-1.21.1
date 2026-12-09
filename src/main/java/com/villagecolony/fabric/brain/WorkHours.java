@@ -2,7 +2,7 @@ package com.villagecolony.fabric.brain;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.coordination.WorkClock;
-import com.villagecolony.core.worker.model.Worker;
+import com.villagecolony.core.type.ServerMemory;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.ai.brain.EntityLookTarget;
@@ -60,24 +60,62 @@ public final class WorkHours {
                 && !villager.getBrain().hasActivity(Activity.HIDE);
     }
 
-    /** Profissionais da colônia ficam fora das interações sociais durante o expediente (ADR-004). */
-    public static boolean canSocialize(LivingEntity entity) {
-        return !(entity instanceof VillagerEntity villager
-                && villager.getWorld() instanceof ServerWorld world
-                && isWorkTime(world, villager)
-                && VillageColonyMod.WORKERS.find(villager.getUuid()).flatMap(Worker::profession).isPresent());
+    /** Quem está procurando parceiro agora: o Vanilla testa quem procura antes dos parceiros, no mesmo tique. */
+    private static LivingEntity seeker;
+
+    static {
+        ServerMemory.register(WorkHours.class, () -> seeker = null);
     }
 
-    /** Reavalia também conversas que já estavam em curso quando o expediente começou. */
+    /**
+     * Se o aldeão pode conversar agora (Regra 429): o da colônia só na reunião da praça, das {@value WorkClock#WORK_END}
+     * às {@value WorkClock#DUSK}; o que não é do mod, sempre (ADR-004).
+     */
+    public static boolean canSocialize(LivingEntity entity) {
+        return !(entity instanceof VillagerEntity villager && villager.getWorld() instanceof ServerWorld world)
+                || mayMeet(isOfColony(villager), isOfColony(villager), world.getTimeOfDay());
+    }
+
+    /**
+     * A regra pura (Regra 429): os dois do mesmo povo — os dois da colônia ou os dois de fora — e, se forem da colônia,
+     * só na hora da reunião.
+     */
+    public static boolean mayMeet(boolean seekerOfColony, boolean partnerOfColony, long timeOfDay) {
+        return seekerOfColony == partnerOfColony && (!seekerOfColony || WorkClock.isGatheringTime(timeOfDay));
+    }
+
+    /** Se estes dois podem conversar agora (Regra 429). */
+    public static boolean mayPair(LivingEntity one, LivingEntity other) {
+        return canSocialize(one) && canSocialize(other) && !(one instanceof VillagerEntity a
+                && other instanceof VillagerEntity b && isOfColony(a) != isOfColony(b));
+    }
+
+    /** O critério de quem procura parceiro: guarda quem é, para o critério do parceiro comparar. */
+    public static boolean canSeek(LivingEntity entity) {
+        seeker = entity;
+        return canSocialize(entity);
+    }
+
+    /** O critério do parceiro: pode conversar agora e é do mesmo povo de quem procura. */
+    public static boolean canBeSought(LivingEntity partner) {
+        return seeker == null ? canSocialize(partner) : mayPair(seeker, partner);
+    }
+
+    /** Reavalia também conversas que já estavam em curso quando a hora ou o par deixou de valer. */
     public static boolean canTalkToCurrentTarget(VillagerEntity villager) {
         var target = villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.INTERACTION_TARGET);
-        if (target.orElse(null) instanceof VillagerEntity partner
-                && (!canSocialize(villager) || !canSocialize(partner))) {
+        if (target.orElse(null) instanceof VillagerEntity partner && villager.getWorld() instanceof ServerWorld world
+                && !mayMeet(isOfColony(villager), isOfColony(partner), world.getTimeOfDay())) {
             dropSocialWalk(villager, partner);
             dropSocialWalk(partner, villager);
             return false;
         }
         return true;
+    }
+
+    /** Se o aldeão é da colônia (registrado como trabalhador do mod). */
+    public static boolean isOfColony(VillagerEntity villager) {
+        return VillageColonyMod.WORKERS.find(villager.getUuid()).isPresent();
     }
 
     private static void dropSocialWalk(VillagerEntity villager, VillagerEntity partner) {

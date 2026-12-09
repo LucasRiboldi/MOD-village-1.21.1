@@ -152,7 +152,8 @@ public final class SitePreparation {
                         return treeRefusal(world, project, at, "no_natural_canopy");
                     }
                     List<BlockPos> blocks = new ArrayList<>(tree.blocks());
-                    blocks.addAll(canopy);
+                    // A folha protegida fica e não conta como ocupação do lote (Regra 431).
+                    canopy.stream().filter(leaf -> TreeShape.mayHarvest(world, leaf)).forEach(blocks::add);
                     trees.add(new SiteTree(tree, blocks));
                     planned.addAll(blocks);
                 }

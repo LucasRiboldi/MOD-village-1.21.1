@@ -105,7 +105,7 @@ public final class Mine {
         MineShaft heading = shaft;
 
         for (int index = 0; index < ARMS; index++) {
-            arms.add(new MineArm(heading, index < cuts.length ? cuts[index] : 0));
+            arms.add(new MineArm(graph, heading, index < cuts.length ? cuts[index] : 0));
 
             heading = heading.turned();
         }
@@ -118,7 +118,7 @@ public final class Mine {
 
     /** O acampamento e a escavação compartilham a identidade da construção. */
     public static Mine openCamp(UUID colonyId, Camp camp) {
-        return new Mine(colonyId, camp.buildingId(), camp, MineShaft.from(camp.mouth(), camp.descent()), new int[ARMS]);
+        return new Mine(colonyId, camp.buildingId(), camp, MineShaft.opening(camp.mouth(), camp.descent()), new int[ARMS]);
     }
 
     /** Mantém identidade e vínculo com a casa quando a escavação precisa mudar de frente. */
@@ -206,6 +206,7 @@ public final class Mine {
         for (MineArm arm : arms) {
             cells.addAll(arm.shaft().plannedCells());
         }
+        cells.addAll(graph.shiftedCells());
 
         return cells;
     }
@@ -432,7 +433,7 @@ public final class Mine {
         helicesTried++;
 
         turnsWithoutAPickaxe = 0;
-        restartArmsOn(stairPoints.next(shaft, helicesTried));
+        restartArmsOn(stairPoints.next(shaft, helicesTried, graph.stairTo(shaft.entry()).isPresent()));
     }
 
     /**

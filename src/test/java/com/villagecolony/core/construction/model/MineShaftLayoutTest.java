@@ -25,11 +25,16 @@ class MineShaftLayoutTest {
 
     @Test
     void everyStepIsOneBlockBelowTheLastAndBesideIt() {
-        for (Side descent : Side.values()) {
-            for (MineShaft arm : armsOf(MineShaft.from(new ColonyPos(0, 60, 0), descent))) {
+        for (MineShaft level : everyShape()) {
+            Side descent = level.descent();
+            for (MineShaft arm : armsOf(level)) {
                 List<ColonyPos> down = new ArrayList<>();
                 down.add(new ColonyPos(arm.entry().x(), arm.entry().y() + 1, arm.entry().z()));
                 down.addAll(stepFeet(arm, 0, STAIR));
+                if (level.straight()) {
+                    // A escada reta entra no salão pela pista do meio (Regra 426).
+                    down.add(arm.positionAt(STAIR - MineShaft.STAIR_STEP_BLOCKS + MineShaft.STAIR_HEADROOM));
+                }
                 down.add(arm.positionAt(STAIR));
                 assertWalkable(down, descent + "/" + arm.gallery() + " caracol do nível");
 
@@ -50,8 +55,9 @@ class MineShaftLayoutTest {
 
     @Test
     void noCellOfTheLevelIsTheFloorOfAStepOrOfAHall() {
-        for (Side descent : Side.values()) {
-            List<MineShaft> arms = armsOf(MineShaft.from(new ColonyPos(0, 60, 0), descent));
+        for (MineShaft level : everyShape()) {
+            Side descent = level.descent();
+            List<MineShaft> arms = armsOf(level);
             Set<ColonyPos> dug = new HashSet<>();
             Set<ColonyPos> floors = new HashSet<>();
 
@@ -69,7 +75,13 @@ class MineShaftLayoutTest {
 
     @Test
     void theNextLevelDoesNotBreakTheStairsAbove() {
-        MineShaft level = MineShaft.from(new ColonyPos(0, 60, 0), Side.EAST);
+        for (MineShaft first : everyShape()) {
+            theNextLevelsKeepTheStairsOf(first);
+        }
+    }
+
+    private static void theNextLevelsKeepTheStairsOf(MineShaft first) {
+        MineShaft level = first;
 
         for (int depth = 0; depth < 2; depth++) {
             MineShaft next = level.deepened();
@@ -100,8 +112,8 @@ class MineShaftLayoutTest {
      */
     @Test
     void theFloorUnderEveryTorchIsNeverDug() {
-        for (Side descent : Side.values()) {
-            MineShaft level = MineShaft.from(new ColonyPos(0, 60, 0), descent);
+        for (MineShaft level : everyShape()) {
+            Side descent = level.descent();
             Set<ColonyPos> dug = new HashSet<>();
 
             for (MineShaft arm : armsOf(level)) {
@@ -152,14 +164,15 @@ class MineShaftLayoutTest {
     /** O patamar fica na altura do último degrau do lance, encostado nele, com 3 de fundo (Regra 254). */
     @Test
     void everyLandingIsLevelWithTheLastStepAndBesideIt() {
-        for (Side descent : Side.values()) {
-            for (MineShaft arm : armsOf(MineShaft.from(new ColonyPos(0, 60, 0), descent))) {
+        for (MineShaft level : everyShape()) {
+            Side descent = level.descent();
+            for (MineShaft arm : armsOf(level)) {
                 List<ColonyPos> landing = landingFeet(arm);
                 Set<ColonyPos> steps = new HashSet<>(stepFeet(arm, 0, STAIR));
                 steps.addAll(stepFeet(arm, MineShaft.SHARED_BLOCKS, ARM_STAIR));
 
                 assertEquals(arm.landingBlocks() / MineShaft.HEADROOM, landing.size(), descent + ": pés do patamar");
-                assertEquals(arm.isArmZero() ? 6 : 3, arm.landingLights().size(), descent + ": uma tocha por patamar");
+                assertEquals(arm.levelLandings() ? 6 : 3, arm.landingLights().size(), descent + ": uma tocha por patamar");
 
                 for (ColonyPos feet : landing) {
                     assertTrue(reachesAStep(feet, landing, steps), descent + "/" + arm.gallery()
@@ -172,8 +185,8 @@ class MineShaftLayoutTest {
     /** A parede que segura a tocha do patamar nunca é cavada: nem por este nível, nem pelo seguinte (Regra 254). */
     @Test
     void theWallBehindEveryLandingTorchIsNeverDug() {
-        for (Side descent : Side.values()) {
-            MineShaft level = MineShaft.from(new ColonyPos(0, 60, 0), descent);
+        for (MineShaft level : everyShape()) {
+            Side descent = level.descent();
             Set<ColonyPos> dug = new HashSet<>();
 
             for (MineShaft arm : armsOf(level)) {
@@ -248,6 +261,16 @@ class MineShaftLayoutTest {
         }
 
         return false;
+    }
+
+    /** O nível em caracol e a boca em escada reta (Regra 426), nos quatro rumos. */
+    private static List<MineShaft> everyShape() {
+        List<MineShaft> levels = new ArrayList<>();
+        for (Side descent : Side.values()) {
+            levels.add(MineShaft.from(new ColonyPos(0, 60, 0), descent));
+            levels.add(MineShaft.opening(new ColonyPos(0, 60, 0), descent));
+        }
+        return levels;
     }
 
     private static List<MineShaft> armsOf(MineShaft shaft) {

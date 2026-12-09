@@ -8,6 +8,53 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Jogo da 0.4.184 (2026-12-08)
+
+Colônia 7e6bb4cf, taiga, sem notas. Relatório: `docs/testing/relatorios/jogo-20261208-1912.md`. A vila parou depois da
+1ª hora (9 obras em 2h45): toda busca de lote exige porta virada para rua a até 3 blocos, inclusive o mapa de zonas
+livres (882 `no_candidates` com 12.435 colunas livres). O rebanho ficou na meta (4/4/4/3, 53 saídas). Escolhas do autor:
+
+- [x] Grama do jogador sobre a escada da mina apagada 28 vezes: a limpeza da escada e do céu da boca respeita a Regra 334
+  (`MineStairPlayerGroundGameTest`, commit `f8858329`). Candidata.
+- [x] V1 (opção B) — lote livre abre a própria rua: sem lote de frente para rua, o mapa de zonas livres aceita o
+  retângulo livre cuja frente da porta chega a uma rua andando até 32 passos pelo chão; o ramal sai do grafo (Regra 420,
+  ADR-072, `FreeGroundFarTest`, `FreeZoneFarLotGameTest`). Candidata 0.4.185: conferir no jogo `VC_FREE_MAP ... reach=far`
+  e buscas `FREE_MAP_FAR` no `lot_report.py`, e se a vila volta a crescer depois da 1ª hora.
+- [x] V2 — taiga: tronco que sobrava no mundo (Regra 431, 0.4.192). No jogo da 0.4.184 um abeto em 627,71,-391 recusou
+  o mesmo lote 1.297 vezes (`VC_LOT_TREES ... protected_or_unverified_trunk`) até o autor derrubá-lo à mão: uma folha
+  da copa dentro de área protegida anulava a árvore inteira. Agora a folha protegida fica e o tronco sai inteiro
+  (`TreeProtectedLeafGameTest`). Conferir no jogo: nenhuma recusa repetida no mesmo `at=` e nenhum tronco solto.
+- [x] M1 (opção C) — o mineiro nunca para de minerar (Regras 421 e 422, ADR-073). Causa no jogo: a escada única do topo
+  esperou água em 640,47,-367 das 00:31 às 03:13 e a fila suspendeu a coleta de todos; e a meta de pedra tinha teto de
+  uma pilha por dia. Agora: desvio seco, vedação da nascente, ronda de espera, boca de 3 em toda galeria e sem teto
+  diário (`MineFluidGameTest`, `MineWaitingRoundGameTest`, `MineStairPointsTest`). Candidata 0.4.186: conferir
+  `VC_MINE_STAIR_SEAL`, nenhum `assigned 0 tasks` longo com coleta de pedra aberta e o trabalho do mineiro no
+  `time_ledger.py`. Fica de fora: carvão e ferro mantêm a meta antiga (piso 64 + obra); baú cheio ainda para a coleta.
+- [ ] 🟠 M2 (opção C ampliada, ADR-076) — rede da mina planejada, salva, revestida e protegida.
+  - [x] Parte 1a: rede por parede de salão, salva no mapa da mina, em todo salão de ramal (Regra 425, 0.4.189).
+  - [x] Parte 1b: a primeira descida é uma escada reta de 10 blocos; o desenho desce até o fundo do mapa (Regra 426, 0.4.190).
+  - [x] Parte 2: casca de pedras mescladas antes do miolo; bloco que cai vira o firme; minério da casca recolhido (Regra 427, 0.4.191).
+  - [x] Parte 3: guarda da rede inteira (bloco que surge vira corte, buraco tapado) (Regra 428, 0.4.192).
+- [x] M3 (opção C) — a escada da mina é contínua e nunca é destruída (Regra 423, ADR-074). Galerias só das paredes dos
+  salões, a 2 blocos da escada; patamar logo depois do lance; sem desvio de lado; conferência e conserto da escada a
+  cada 200 tiques (`MineStairKeeperGameTest`, `MineRoundGameTest`, `MineFluidGameTest`). Candidata 0.4.187: conferir
+  `VC_MINE_ROUND depth=hall`, `VC_MINE_STAIR_CHECK` e a escada inteira em jogo. Fica de fora: nos dois primeiros níveis,
+  com a escada esperando água da colônia no primeiro caracol, não há salão acima e o mineiro para.
+- [x] Regra da lava (opção 2 do autor, 08-12): na área de nascimento da vila, em nenhuma profundidade ou altura nasce
+  lava. Feito na 0.4.188 (Regra 424, ADR-075), só chunks novos; espera jogo num mundo novo.
+- [ ] 🟠 M4 — a cada 30 blocos de descida, na próxima zona que não seja escada, num canto qualquer, um quarto com porta e
+  cama para o mineiro dormir e voltar a ele, sem subir a escada toda todo dia.
+  Espera escolha do autor (09-12): a troca diária de camas (`BedChoice`) só oferece cama da vila alcançável a pé e com
+  baú livre ao lado, e o acampamento da segunda mina (`SecondMineCamp`) já é um caso à parte. Decidir como a cama do
+  quarto entra nessa conta antes de construir (ADR nova).
+- [ ] 🔵 Nota de 06-12 (neve): a água das estruturas do mod (curral grande, fazenda) nunca congela.
+
+## Teste em jogo da 0.4.184
+
+- [ ] Reabra o Minecraft com a 0.4.184 e entre no save da 0.4.183. Perto da mina, rode `/vc mina grafo ligar`. Acompanhe o trecho antes bloqueado pela água em `(-28,42,51)`. Confira se o mineiro mantém o piso, desce e volta com recursos.
+- [ ] Quando a vila atingir 26 construções concluídas, confira o segundo arco na divisa, o piso sólido na abertura e se o segundo mineiro usa a casa e a mina associadas.
+- [ ] Use `/vc salvar` perto do sino. Compare `VC_MINE_STAIR_BYPASS`, `VC_MINE_STAIR_BLOCKED` e os motivos de devolução com os de encalhe físico no playtest anterior.
+
 ## Pendências registradas no GitHub
 
 - [ ] [#139](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/139) — playtest da 0.4.183: mina, grafo e rebanho.
@@ -28,6 +75,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] Feche e reabra o Minecraft, entre no mesmo mundo e rode `/vc mina grafo ligar` perto do arco. Confira se o mineiro passa por baixo do arco e usa os degraus para descer e voltar depois das expansões.
 - [ ] Acompanhe dois pastores perto de um animal solto e de uma casa com cerca. Confira se apenas um recolhe o animal e se a amarração, quando necessária, usa um poste externo.
 - [ ] Gere o relatório com `/vc salvar` perto do sino. Verifique no log a versão, os motivos `no side` da mina e os eventos `VC_FLOCK_EVENT` para o animal observado.
+- [ ] Investigar o suprimento físico que faltou em 06/12 (Regra 51). Os 11 eventos somaram 178 unidades. Foram 116 toras de carvalho, 59 pedregulhos, uma bancada de ferraria, um alto-forno e uma mesa de cartografia. [Evidência](docs/testing/relatorios/jogo-20261206-122225-auditoria.md#p1-05--suprimento-excepcional).
 
 ## Teste em jogo da 0.4.182
 

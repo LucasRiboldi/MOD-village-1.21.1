@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.ColonyLifecycle;
 import com.villagecolony.core.colony.model.ColonyState;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineArm;
+import com.villagecolony.core.construction.model.MineGraph;
 import com.villagecolony.core.construction.model.MineRound;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
@@ -64,6 +65,31 @@ class MineSaveTest {
                 List.of(mine));
 
         return data;
+    }
+
+    @Test
+    void shiftedStairKeepsTheRouteAndItsFloorAcrossLevelsAndReload() {
+        UUID colonyId = UUID.randomUUID();
+        MineShaft shaft = MineShaft.from(MOUTH, Side.EAST);
+        Mine mine = Mine.open(colonyId, shaft);
+        int panel = MineShaft.STAIR_STEP_BLOCKS;
+        ColonyPos first = shaft.positionAt(panel);
+        MineGraph.StairShift shift = new MineGraph.StairShift(first, Side.NORTH, -1);
+        mine.graph().recordShift(shift);
+        for (int level = 0; level < 3; level++) {
+            mine.arms().forEach(MineArm::finish);
+            assertEquals(Mine.LevelAdvance.DEEPENED, mine.advanceIfEveryArmIsDone());
+        }
+
+        Mine back = roundTrip(savedWith(colonyAt(colonyId), mine)).mines().getFirst();
+        assertEquals(List.of(shift), List.copyOf(back.graph().stairShifts()));
+        for (int index = panel; index < 2 * panel; index++) {
+            ColonyPos original = shaft.positionAt(index);
+            ColonyPos shifted = new ColonyPos(original.x(), original.y(), original.z() + 1);
+            assertEquals(shifted, back.graph().positionAt(shaft, index));
+            assertTrue(back.graph().shiftedCells().contains(shifted));
+        }
+        assertTrue(back.graph().stairFloors().contains(new ColonyPos(first.x(), first.y() - 1, first.z() + 1)));
     }
 
     /** A boca, os dois lados e a fronteira — os quatro que o mundo não diz. */
@@ -147,7 +173,39 @@ class MineSaveTest {
 
         Mine back = roundTrip(savedWith(colonyAt(colonyId), mine)).mines().getFirst();
 
-        assertEquals(round, back.graph().roundAt(44).orElseThrow());
+        assertEquals(round, back.graph().roundAt(round.feet()).orElseThrow());
+    }
+
+    /** Regra 426: a boca em escada reta volta reta, como nível de agora e como escada guardada do nível de baixo. */
+    @Test
+    void theStraightMouthSurvivesTheRoundTrip() {
+        UUID colonyId = UUID.randomUUID();
+        MineShaft mouth = MineShaft.opening(new ColonyPos(10, 70, 10), Side.WEST);
+        Mine atTheMouth = Mine.open(colonyId, mouth);
+        Mine below = Mine.restore(colonyId, mouth.deepened(), 0);
+        below.graph().recordStage(mouth);
+
+        assertEquals(mouth, roundTrip(savedWith(colonyAt(colonyId), atTheMouth)).mines().getFirst().shaft());
+        Mine back = roundTrip(savedWith(colonyAt(colonyId), below)).mines().getFirst();
+        assertEquals(mouth, back.graph().stairTo(mouth.deepened().entry()).orElseThrow());
+        assertEquals(false, back.shaft().straight());
+    }
+
+    /** Regra 425: a rede inteira de uma parede, várias peças no mesmo piso, volta igual depois de salvar. */
+    @Test
+    void theWholeSpineOfAWallSurvivesTheRoundTrip() {
+        UUID colonyId = UUID.randomUUID();
+        Mine mine = Mine.open(colonyId, MineShaft.from(new ColonyPos(0, 60, 0), Side.NORTH));
+        List<MineRound> spine = com.villagecolony.core.construction.model.MineSpine.plan(
+                new ColonyPos(40, 30, 0), Side.EAST, (feet, gallery, row) -> true);
+        spine.forEach(mine.graph()::recordRound);
+
+        Mine back = roundTrip(savedWith(colonyAt(colonyId), mine)).mines().getFirst();
+
+        assertEquals(spine.size(), back.graph().rounds().size());
+        for (MineRound piece : spine) {
+            assertEquals(piece, back.graph().roundAt(piece.feet()).orElseThrow());
+        }
     }
 
     @Test

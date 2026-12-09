@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.villagecolony.fabric.integration.VillageGround;
+import com.villagecolony.fabric.integration.VillageLava;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.util.math.BlockBox;
@@ -27,6 +28,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 2026-10-29: "ampliar a área da vila"): só os chunks que a vila referencia chegam ao {@code shape}, e a faixa larga
  * em volta dela precisa ser moldada. O envoltório é só da {@code addStructureReferences}; a caixa da vila
  * ({@code StructureStart.getBoundingBox}) continua a do jogo para todo o resto.
+ *
+ * <p>No fim da decoração, a lava que caiu na área da vila vira pedra — {@link VillageLava} (Regra 424, ADR-075).
  */
 @Mixin(ChunkGenerator.class)
 public abstract class ChunkGeneratorMixin {
@@ -38,6 +41,14 @@ public abstract class ChunkGeneratorMixin {
     private void villagecolony$shapeTheVillageGround(StructureWorldAccess world, Chunk chunk,
                                                      StructureAccessor structures, CallbackInfo info) {
         VillageGround.shape(world, chunk, structures, (ChunkGenerator) (Object) this);
+    }
+
+    // Chamado pelo Mixin por injeção de bytecode, e o CallbackInfo é obrigatório na assinatura do @Inject.
+    @SuppressWarnings({"UnusedMethod", "UnusedVariable"})
+    @Inject(method = "generateFeatures", at = @At("TAIL"))
+    private void villagecolony$sealTheVillageLava(StructureWorldAccess world, Chunk chunk,
+                                                  StructureAccessor structures, CallbackInfo info) {
+        VillageLava.sealFeatures(world, chunk);
     }
 
     // Chamado pelo Mixin por injeção de bytecode.

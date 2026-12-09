@@ -5,6 +5,7 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Side;
 import com.villagecolony.fabric.integration.BuildSiteScanner.Footprint;
 import com.villagecolony.fabric.integration.BuildSiteScanner.Site;
+import com.villagecolony.gametest.Arena;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
@@ -32,6 +33,7 @@ public class StripLotGameTest implements FabricGameTest {
         ServerWorld world = context.getWorld();
 
         // Uma linha de caminho em x=0 (z 0..8), uma parede em x=5 (z 0..5) com passagem em z 6..8.
+        Arena.clear(context, new BlockPos(-3, Y - 3, -3), new BlockPos(33, Y + 10, 33));
         floor(context, 0, 10, 0, 8);
 
         for (int z = 0; z <= 8; z++) {
@@ -87,6 +89,7 @@ public class StripLotGameTest implements FabricGameTest {
         ServerWorld world = context.getWorld();
 
         // Vila em z 0..5 com a rua em z=5; faixa ao sul em z 6..21; duna em z=7, com volta em x 9..10.
+        Arena.clear(context, new BlockPos(-3, Y - 3, -3), new BlockPos(13, Y + 10, 24));
         floor(context, 0, 10, 0, 21);
 
         for (int x = 0; x <= 10; x++) {

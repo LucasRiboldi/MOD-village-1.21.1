@@ -255,9 +255,8 @@ public final class TreeHarvester {
             return Plan.nothing();
         }
 
-        if (canopy.stream().anyMatch(pos -> !TreeShape.mayHarvest(world, pos))) {
-            return Plan.nothing();
-        }
+        // A folha que encosta numa obra, numa peça da vila ou numa rua fica onde está, mas não segura o tronco
+        // (Regra 431): a copa só diz que é árvore, e a folha não é colhida.
 
         // <b>A árvore inteira, e não um pedaço dela</b> — decisão do autor,
         // 2026-09-12: <i>"o lenhador tem que cortar todo o tronco das

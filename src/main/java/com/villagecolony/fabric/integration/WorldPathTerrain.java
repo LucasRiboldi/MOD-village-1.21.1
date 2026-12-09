@@ -247,7 +247,7 @@ public final class WorldPathTerrain implements PathTerrain {
                         && !isStairColumn(x, z));
     }
 
-    /** Se a coluna é do caracol do primeiro nível de alguma boca desta colônia: ele fica fechado para o caminho. */
+    /** Se a coluna é da escada do primeiro nível de alguma boca desta colônia: ele fica fechado para o caminho. */
     private boolean isStairColumn(int x, int z) {
         for (java.util.Map.Entry<BlockPos, net.minecraft.util.math.Direction> mouth : MineMouths.of(colonyId).entrySet()) {
             for (BlockPos cell : MineMouths.stairCells(mouth.getKey(), mouth.getValue())) {

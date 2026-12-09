@@ -50,6 +50,15 @@ public final class FreeGround {
     private final int[] heights;
     private int @Nullable [] blockedSums;
 
+    /** A distância pelo chão até a rua de cada coluna (Regra 420), calculada uma vez por mapa selado; -1 sem caminho. */
+    private int @Nullable [] roadSteps;
+
+    /** A coluna de rua a que leva o caminho de cada coluna, junto de {@link #roadSteps}. */
+    private int @Nullable [] roadSource;
+
+    /** Até quantos passos {@link #roadSteps} foi medido. */
+    private int roadStepsCap = -1;
+
     public FreeGround(int minX, int minZ, int width, int depth) {
         if (width <= 0 || depth <= 0) {
             throw new IllegalArgumentException("empty free ground map: " + width + "x" + depth);
@@ -138,6 +147,9 @@ public final class FreeGround {
         }
 
         blockedSums = sums;
+        roadSteps = null;
+        roadSource = null;
+        roadStepsCap = -1;
     }
 
     /** Se todo o retângulo está no mapa e livre — em tempo constante. */
@@ -234,6 +246,12 @@ public final class FreeGround {
             return null;
         }
 
+        return withFloor(originX, originZ, sizeX, sizeZ, door, roadX, roadZ, setback, maxSpread, centerX, centerZ);
+    }
+
+    /** O candidato com o chão do lote, se o desnível dentro dele cabe em {@code maxSpread}. */
+    private @Nullable Candidate withFloor(int originX, int originZ, int sizeX, int sizeZ, Side door, int roadX, int roadZ,
+                                          int setback, int maxSpread, int centerX, int centerZ) {
         int low = Integer.MAX_VALUE;
         int high = Integer.MIN_VALUE;
         int[] floors = new int[sizeX * sizeZ];
@@ -257,6 +275,104 @@ public final class FreeGround {
         double score = LotScore.of(centerX, floor, centerZ, originX, floor, originZ, sizeX, sizeZ, setback);
 
         return new Candidate(originX, originZ, sizeX, sizeZ, door, roadX, roadZ, setback, floor, score);
+    }
+
+    /**
+     * Os lotes livres longe da rua — Regra 420 (ADR-072): o retângulo inteiro livre, o desnível até {@code maxSpread}, e a
+     * coluna diante do meio da porta chega a uma coluna de rua ou do grafo andando até {@code maxSteps} passos pelo chão
+     * onde se pode construir, com degrau de até 1 bloco. Na ordem da nota de {@link LotScore}.
+     */
+    public List<Candidate> farCandidates(int sizeX, int sizeZ, Side door, int maxSteps, int maxSpread,
+                                         int centerX, int centerZ, int limit, Predicate<Candidate> allowed) {
+        measureRoadSteps(maxSteps);
+        int[] steps = roadSteps;
+        int[] source = roadSource;
+        List<Candidate> found = new ArrayList<>();
+
+        if (steps == null || source == null) {
+            return found;
+        }
+
+        for (int originX = minX; originX + sizeX <= minX + width; originX++) {
+            for (int originZ = minZ; originZ + sizeZ <= minZ + depth; originZ++) {
+                if (!isFree(originX, originZ, sizeX, sizeZ)) {
+                    continue;
+                }
+
+                int frontX = (door.offsetX() > 0 ? originX + sizeX - 1 : door.offsetX() < 0 ? originX
+                        : originX + sizeX / 2) + door.offsetX();
+                int frontZ = (door.offsetZ() > 0 ? originZ + sizeZ - 1 : door.offsetZ() < 0 ? originZ
+                        : originZ + sizeZ / 2) + door.offsetZ();
+                int front = indexOf(frontX, frontZ);
+
+                if (front < 0 || steps[front] < 0 || steps[front] > maxSteps) {
+                    continue;
+                }
+
+                int road = source[front];
+                Candidate candidate = withFloor(originX, originZ, sizeX, sizeZ, door, minX + road / depth,
+                        minZ + road % depth, steps[front], maxSpread, centerX, centerZ);
+
+                if (candidate != null && allowed.test(candidate)) {
+                    found.add(candidate);
+                }
+            }
+        }
+
+        found.sort(Comparator.comparingDouble(Candidate::score));
+        return found.size() > limit ? List.copyOf(found.subList(0, limit)) : found;
+    }
+
+    /** A busca em largura a partir de toda coluna de rua e do grafo, pelo chão onde se pode construir (Regra 420). */
+    private void measureRoadSteps(int cap) {
+        if (roadSteps != null && roadStepsCap >= cap) {
+            return;
+        }
+
+        int[] steps = new int[width * depth];
+        int[] source = new int[width * depth];
+        int[] queue = new int[width * depth];
+        int head = 0;
+        int tail = 0;
+
+        Arrays.fill(steps, -1);
+        for (int index = 0; index < flags.length; index++) {
+            if ((flags[index] & (GRAPH | ROAD)) != 0) {
+                steps[index] = 0;
+                source[index] = index;
+                queue[tail++] = index;
+            }
+        }
+
+        while (head < tail) {
+            int at = queue[head++];
+
+            if (steps[at] >= cap) {
+                continue;
+            }
+
+            int dx = at / depth;
+            int dz = at % depth;
+            int[][] around = {{dx + 1, dz}, {dx - 1, dz}, {dx, dz + 1}, {dx, dz - 1}};
+
+            for (int[] next : around) {
+                if (next[0] < 0 || next[1] < 0 || next[0] >= width || next[1] >= depth) {
+                    continue;
+                }
+
+                int index = next[0] * depth + next[1];
+
+                if (steps[index] < 0 && isBuildable(flags[index]) && Math.abs(heights[index] - heights[at]) <= 1) {
+                    steps[index] = steps[at] + 1;
+                    source[index] = source[at];
+                    queue[tail++] = index;
+                }
+            }
+        }
+
+        roadSteps = steps;
+        roadSource = source;
+        roadStepsCap = cap;
     }
 
     /** Uma cópia não selada, com as mesmas colunas: as marcas de estrutura e do grafo se refazem nela. */

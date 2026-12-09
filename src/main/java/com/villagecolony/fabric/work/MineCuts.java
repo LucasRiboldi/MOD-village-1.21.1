@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineArm;
+import com.villagecolony.core.construction.model.MineGraph;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.construction.service.MineRecovery;
 import com.villagecolony.core.type.ColonyPos;
@@ -51,10 +52,13 @@ public final class MineCuts {
         BlockPos miner = body != null ? body.getBlockPos() : null;
 
         boolean verifiedExit = mine.graph().rampSource().isPresent();
-        int surfaceY = arm == mine.arm(0) && !arm.shaft().isRamp()
-                ? MineEntrance.surfaceOf(world, mine.colonyId(), mine).y() : 0;
         for (int look = 0; look < MineDigging.CUTS_PER_SEARCH; look++) {
-            Optional<BlockPos> round = MineRounds.next(world, mine, arm, surfaceY);
+            // Regra 423: a escada vem antes de tudo — o conserto e o patamar da dobra que o lance já passou.
+            Optional<BlockPos> stair = MineStairKeeper.next(world, mine, arm);
+            if (stair.isPresent()) {
+                return stair;
+            }
+            Optional<BlockPos> round = MineRounds.next(world, mine, arm);
             if (round.isPresent()) {
                 return round;
             }
@@ -99,7 +103,9 @@ public final class MineCuts {
 
             BlockState state = world.getBlockState(at);
 
-            if (MineRock.isOpenSpace(world, at, state)) {
+            boolean floodedStair = top && MineGraph.isStairCut(arm.shaft(), cursor)
+                    && !state.getFluidState().isEmpty();
+            if (!floodedStair && MineRock.isOpenSpace(world, at, state)) {
                 // Já aberto, ou água e lava. Nenhum dos dois se cava.
                 //
                 // <b>E a tocha da própria mina</b> — 2026-08-28. Uma
@@ -127,15 +133,26 @@ public final class MineCuts {
                 continue;
             }
 
-            if (MineFlooding.holdsBackFluid(world, at)) {
+            boolean sealedStair = false;
+            if (floodedStair || MineFlooding.holdsBackFluid(world, at)) {
                 // <b>Pedra que segura líquido fica</b> — pedido do autor,
                 // 2026-09-25: "não deixar o mineiro quebrar o bloco que tem
                 // líquido atrás". Conta para a curva como o bedrock: a
                 // galeria contorna a nascente em vez de abri-la.
-                if (top && arm.cut() <= MineShaft.CARVED + arm.shaft().landingBlocks()) {
+                if (top && (MineGraph.isStairCut(arm.shaft(), cursor)
+                        || arm.cut() <= MineShaft.CARVED + arm.shaft().landingBlocks())) {
+                    // Regras 421 e 423: a escada única não desvia de lado; veda a nascente e segue, só espera o que
+                    // não seca.
+                    sealedStair = MineStairSeal.dryUp(world, mine, at);
+                }
+                if (sealedStair) {
+                    state = world.getBlockState(at);
+                } else if (top && (MineGraph.isStairCut(arm.shaft(), cursor)
+                        || arm.cut() <= MineShaft.CARVED + arm.shaft().landingBlocks())) {
                     arm.holdPosition();
+                    MineStairBypass.waitAt(world, mine, arm.shaft(), cursor, at);
                     // Regra 405: o log diz qual líquido e onde.
-                    String fluid = MineFlooding.fluidBeside(world, at)
+                    String fluid = (floodedStair ? Optional.of(at) : MineFlooding.fluidBeside(world, at))
                             .map(source -> net.minecraft.registry.Registries.FLUID
                                     .getId(world.getFluidState(source).getFluid()).getPath() + " at " + source.toShortString())
                             .orElse("fluid");
@@ -147,10 +164,17 @@ public final class MineCuts {
                     }
                     return Optional.empty();
                 }
-                if (hitUndiggable(arm, workerId, "stone that holds back water or lava")) {
-                    break;
-                }
+                if (!sealedStair) {
+                    if (hitUndiggable(arm, workerId, "stone that holds back water or lava")) {
+                        break;
+                    }
 
+                    continue;
+                }
+            }
+
+            if (sealedStair && MineRock.isOpenSpace(world, at, state)) {
+                // A vedação tirou a água da própria escada: a célula já está aberta.
                 continue;
             }
 

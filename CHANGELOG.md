@@ -18,6 +18,76 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.192] — candidata local, 2026-12-09
+
+- Não sobra tronco (Regra 431, V2): a folha da copa que encosta numa obra, numa peça da vila ou numa rua fica onde
+  está, mas não impede mais que o tronco inteiro seja cortado. Na taiga um abeto assim recusava o mesmo lote sem fim.
+- `/vc grafos ligar|desligar` liga ou desliga de uma vez o sinalizador de lotes e zonas livres, o grafo da vila e o
+  grafo da mina (Regra 430). Os comandos de cada um continuam.
+- Aldeão da colônia conversa só na reunião da praça (Regra 429): das 10.000 às 11.000, e só com outro da colônia. Fora
+  disso não vai atrás de ninguém e fica no trabalho. Aldeão que não é do mod conversa como no Vanilla, mas só com outro
+  que também não é do mod.
+- A guarda cobre a rede inteira da mina (Regra 428, ADR-076, parte 3): a cada 200 tiques, além da escada, as galerias já
+  abertas são conferidas; o chão furado é tapado e o bloco que surgiu no caminho é o próximo corte do mineiro. Só conta
+  fileira que é túnel, com parede dos dois lados e teto: caverna e céu não são aterrados.
+
+## [0.4.191] — candidata local, 2026-12-09
+
+- A mina tem casca (Regra 427, ADR-076, parte 2). Antes de cada pedra da passagem sair, os vizinhos de fora viram parede
+  de pedras mescladas (acima de y=0 pedra, pedregulho e andesito; abaixo, ardósia, pedregulho de ardósia e tufo): água,
+  lava e caverna ficam do lado de fora, e o mineiro não larga mais a pedra que tinha água ao lado. Areia e cascalho da
+  parede viram arenito e pedregulho. O minério que a parede troca vai para o baú do mineiro. A superfície, os baús, as
+  tochas e o que a vila, a colônia ou o jogador puseram ficam como estão.
+
+## [0.4.190] — candidata local, 2026-12-09
+
+- A boca da mina desce por escada reta (Regra 426, ADR-076, parte 1b). Toda mina nova desce da boca por 10 degraus retos,
+  3 de largura, para longe da vila; o primeiro salão fica no fim da escada, e os níveis de baixo seguem em caracol até
+  o fundo. A forma fica salva. A escada que o Zelador mantém aberta na boca segue a forma da mina: as bocas antigas ficam
+  em caracol.
+- O nível cobre a rede: a pedra num corredor da rede, longe do salão, ainda é do nível, e o mineiro na superfície vai à
+  boca e desce por ela.
+
+## [0.4.189] — candidata local, 2026-12-09
+
+- A mina é uma rede planejada e salva (Regra 425, ADR-076, parte 1a). Do meio de cada parede de salão sai um corredor
+  3 x 3 de até 32 blocos, com duas galerias de até 16 blocos a cada 6 blocos dele, 3 blocos de rocha entre galerias.
+  Cada peça fica gravada no mapa da mina, salva com o mundo, e todo salão de ramal tem a sua rede. A rede para a 2 blocos
+  da escada e antes de toda célula planejada. Log: `VC_MINE_SPINE`.
+
+## [0.4.188] — candidata local, 2026-12-08
+
+- Lava não nasce na área da vila, em nenhuma altura (Regra 424, ADR-075). A área é a da geração da vila: as peças mais
+  64 blocos, a coluna inteira. A lava funda do aquífero e das cavernas vira ar (a caverna fica), o lago de lava não nasce,
+  e a lava que ainda cair na área na decoração (nascente, lago de fora, portal em ruínas) vira pedra. Só vale para chunks
+  novos: o mundo já gerado guarda a lava que tem. Log: `VC_LAVA`.
+
+## [0.4.187] — candidata local, 2026-12-08
+
+- A escada da mina é contínua e nunca é destruída (Regra 423, ADR-074). Nenhuma galeria sai de degrau: a ronda sai do
+  meio de uma parede de salão, para fora, e fica a 2 blocos da escada. O patamar de cada dobra abre logo depois do seu
+  lance, então a escada tem 3 de largura o tempo todo. A escada não desvia mais de lado diante da água: veda e segue
+  reta. A cada 200 tiques a escada cavada é conferida: degrau sem piso recebe o enchimento da mina, e a rocha que surgiu
+  no caminho vira o próximo corte. Log: `VC_MINE_STAIR_CHECK`, `VC_MINE_ROUND depth=hall`.
+
+## [0.4.186] — candidata local, 2026-12-08
+
+- O mineiro nunca para de minerar (Regra 421, ADR-073). Diante da pedra que segura líquido, a escada única do topo tenta o
+  desvio seco; sem desvio, veda a nascente com o enchimento da mina e corta a pedra. Só espera água da vila ou da colônia.
+  Enquanto espera, o mineiro cava uma ronda de espera e a fila segue oferecendo a coleta de pedra. A meta de pedra pede o
+  que cabe nos baús dos mineiros, com ou sem obra, sem o teto de uma pilha por dia. Log: `VC_MINE_STAIR_SEAL`,
+  `VC_MINE_STAIR_WAIT`, `VC_MINE_ROUND depth=wait`.
+- Todo caminho da mina tem 3 de largura desde a boca (Regra 422): a galeria nova só nasce onde as 3 pistas encostam numa
+  passagem da mina, e a escada que gira no subsolo fica na mesma entrada.
+
+## [0.4.185] — candidata local, 2026-12-08
+
+- O lote livre abre a própria rua (Regra 420, ADR-072). Sem lote de frente para rua, o mapa de zonas livres faz uma
+  segunda passada: aceita o retângulo livre cuja frente da porta chega a uma rua ou linha do grafo andando até 32 passos
+  por chão construível (degrau de até 1 bloco). O lote fica no nível do próprio chão, e o ramal do grafo leva a rua até a
+  porta. O log diz `VC_FREE_MAP ... reach=far steps=` e o diário dos lotes grava `FREE_MAP_FAR`.
+- A limpeza da escada e do céu da boca da mina não apaga mais o chão posto pelo jogador (emenda da Regra 334).
+
 ## [0.4.183] — alpha, 2026-12-06
 
 - O grafo da mina guarda as etapas, os degraus e seus apoios. A mina abre rondas a cada 20 blocos, com trechos retos e curvas. Em salões largos, a sondagem prioriza paredes seguras com minério. No fundo escavável, o grafo planeja uma rampa de saída em direção ao exterior da vila. Veja o percurso com `/vc mina grafo ligar`.

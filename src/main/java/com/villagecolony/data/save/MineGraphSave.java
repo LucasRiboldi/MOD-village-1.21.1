@@ -1,6 +1,7 @@
 package com.villagecolony.data.save;
 
 import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.construction.model.MineGraph.StairShift;
 import com.villagecolony.core.construction.model.MineRound;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
@@ -46,6 +47,16 @@ final class MineGraphSave {
         if (!stages.isEmpty()) {
             entry.put("stairStages", stages);
         }
+        NbtList shifts = new NbtList();
+        for (StairShift shift : mine.graph().stairShifts()) {
+            NbtCompound saved = position(shift.first());
+            saved.putString("lanes", shift.lanes().name());
+            saved.putInt("offset", shift.offset());
+            shifts.add(saved);
+        }
+        if (!shifts.isEmpty()) {
+            entry.put("stairShifts", shifts);
+        }
         mine.graph().rampSource().ifPresent(source -> entry.put("rampSource", writeStage(source)));
     }
 
@@ -71,6 +82,15 @@ final class MineGraphSave {
         for (int index = 0; index < stages.size(); index++) {
             readStage(stages.getCompound(index)).ifPresent(mine.graph()::recordStage);
         }
+        NbtList shifts = entry.getList("stairShifts", NbtElement.COMPOUND_TYPE);
+        for (int index = 0; index < shifts.size(); index++) {
+            NbtCompound saved = shifts.getCompound(index);
+            int offset = saved.getInt("offset");
+            if (offset != 0 && offset >= -2 && offset <= 2) {
+                MineSave.sideNamed(saved.getString("lanes"))
+                        .ifPresent(side -> mine.graph().recordShift(new StairShift(position(saved), side, offset)));
+            }
+        }
         if (mine.shaft().isRamp() && entry.contains("rampSource", NbtElement.COMPOUND_TYPE)) {
             readStage(entry.getCompound("rampSource")).ifPresent(mine.graph()::recordRampSource);
         }
@@ -81,13 +101,15 @@ final class MineGraphSave {
         saved.putString("descent", stage.descent().name());
         saved.putString("gallery", stage.gallery().name());
         saved.putBoolean("landings", stage.landings());
+        saved.putBoolean("straight", stage.straight());
         return saved;
     }
 
     private static Optional<MineShaft> readStage(NbtCompound saved) {
         return MineSave.sideNamed(saved.getString("descent")).map(descent -> {
             Side gallery = MineSave.sideNamed(saved.getString("gallery")).orElse(descent);
-            return new MineShaft(position(saved), descent, gallery, 0, saved.getBoolean("landings"));
+            return new MineShaft(position(saved), descent, gallery, 0, saved.getBoolean("landings"),
+                    saved.getBoolean("straight"));
         });
     }
 

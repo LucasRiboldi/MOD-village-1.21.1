@@ -41,6 +41,8 @@ import java.util.function.IntPredicate;
  */
 public final class MineArm {
 
+    private final MineGraph graph;
+
     /** A forma deste braço: o poço da mina, virado para o rumo dele. */
     private MineShaft shaft;
 
@@ -93,7 +95,8 @@ public final class MineArm {
      */
     private boolean done;
 
-    MineArm(MineShaft shaft, int cut) {
+    MineArm(MineGraph graph, MineShaft shaft, int cut) {
+        this.graph = graph;
         this.shaft = Objects.requireNonNull(shaft, "shaft");
         this.cut = cut;
     }
@@ -119,7 +122,11 @@ public final class MineArm {
      * aberta de graça é justamente este avanço.
      */
     public ColonyPos nextPosition() {
-        return shaft.positionAt(cut++);
+        return positionAt(cut++);
+    }
+
+    public ColonyPos positionAt(int index) {
+        return graph.positionAt(shaft, index);
     }
 
     /**
@@ -188,7 +195,7 @@ public final class MineArm {
      * gastou a posição, ela não pode ser perdida.
      */
     public boolean holdPositionAt(ColonyPos at) {
-        if (cut == 0 || !shaft.positionAt(cut - 1).equals(at)) {
+        if (cut == 0 || !positionAt(cut - 1).equals(at)) {
             return false;
         }
 

@@ -64,7 +64,7 @@ public final class IdleWatch {
 
         VillageColonyMod.WORKERS.find(workerId)
                 .ifPresent(worker -> tasks.forEach(task -> worker.rest(task.requiredCapability())));
-        int released = WorkerJobs.dropAll(workerId);
+        int released = WorkerJobs.dropAll(workerId, "worker waited without working");
 
         VillageColonyMod.LOGGER.info("Worker {} waited 5 minutes on {} without working — it lets go ({} task(s)"
                         + " requeued) and helps the village (Regra 128)", workerId.toString().substring(0, 8),

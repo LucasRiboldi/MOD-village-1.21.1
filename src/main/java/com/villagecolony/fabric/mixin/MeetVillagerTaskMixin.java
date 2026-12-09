@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import java.util.Optional;
 import java.util.function.Predicate;
 
-/** Aplica o mesmo expediente à escolha de um parceiro perto do sino (ADR-004). */
+/** Aplica a mesma hora e o mesmo povo à escolha de um parceiro perto do sino (Regra 429, ADR-004). */
 @Mixin(MeetVillagerTask.class)
 public abstract class MeetVillagerTaskMixin {
 
@@ -23,6 +23,6 @@ public abstract class MeetVillagerTaskMixin {
     private static Optional<LivingEntity> villagecolony$selectAvailableNeighbor(LivingTargetCache visible,
             Predicate<LivingEntity> partner, Operation<Optional<LivingEntity>> original,
             @Local(argsOnly = true) LivingEntity actor) {
-        return original.call(visible, partner.and(other -> WorkHours.canSocialize(actor) && WorkHours.canSocialize(other)));
+        return original.call(visible, partner.and(other -> WorkHours.mayPair(actor, other)));
     }
 }

@@ -59,6 +59,8 @@ public final class LotJournal {
         BIG_HOUSE,
         /** Os lotes livres do mapa de zonas livres, do centro para fora (Regra 415). */
         FREE_MAP,
+        /** Os lotes livres longe da rua, que abrem a própria rua pelo grafo (Regra 420). */
+        FREE_MAP_FAR,
         /** O lote comprido (roça, curral). */
         STRIP,
         /** Busca que não se apresentou. */
