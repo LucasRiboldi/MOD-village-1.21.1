@@ -74,6 +74,11 @@ final class RoadRoutesSave {
         return NeighborhoodRoutes.restore(links, tipEdges, tipDays);
     }
 
+    /** Se este grafo guardado já tem as ligações planejadas; o do grafo antigo não tem (ADR-065 §10). */
+    static boolean present(NbtCompound payload) {
+        return payload.contains(KEY, NbtElement.COMPOUND_TYPE);
+    }
+
     /** Grava as ligações neste grafo, no lugar das que havia. */
     static void put(NbtCompound payload, NeighborhoodRoutes routes) {
         NbtCompound out = new NbtCompound();

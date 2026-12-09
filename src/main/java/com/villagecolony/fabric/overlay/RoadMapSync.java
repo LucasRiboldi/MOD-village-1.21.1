@@ -43,6 +43,9 @@ public final class RoadMapSync {
 
     private static final int EVERY_TICKS = 40;
 
+    /** A cor da aresta do grafo planejado no overlay das ruas, em RGB (ADR-065). */
+    static final int PLANNED_EDGE = 0xA040FF;
+
     /** Até onde em volta do jogador o desenho vai. */
     static final int RANGE = 192;
 
@@ -130,8 +133,7 @@ public final class RoadMapSync {
             if (graph.isPresent()) {
                 Set<Long> fixed = RoadSettling.fixed(store.settled(colony.id()), today, graph);
 
-                addGraph(graph.get(), fixed, center, lines, markers, inGraph, budget,
-                        com.villagecolony.data.save.GraphModeSavedData.get(world.getServer()).mode().edgeColor());
+                addGraph(graph.get(), fixed, center, lines, markers, inGraph, budget, PLANNED_EDGE);
             } else {
                 RoadIndex.roadsOf(colony.id())
                         .ifPresent(roads -> addIndex(world, roads, center, markers, inGraph, budget));

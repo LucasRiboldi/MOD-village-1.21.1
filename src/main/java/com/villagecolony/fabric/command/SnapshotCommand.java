@@ -61,7 +61,7 @@ public final class SnapshotCommand {
     static final List<String> PLAYER_READS = List.of("vc log", "vc bioma", "vc blocos", "vc dados");
 
     /** Os de operador que só leem; rodam com permissão de leitura, nunca os que mudam algo. */
-    static final List<String> OPERATOR_READS = List.of("vc grafo modo", "vc mae estado");
+    static final List<String> OPERATOR_READS = List.of("vc mae estado");
 
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
