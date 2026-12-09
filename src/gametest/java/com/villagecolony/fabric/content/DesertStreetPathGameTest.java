@@ -92,4 +92,26 @@ public class DesertStreetPathGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /** O fundo do poço da praça, com a água do molde em cima, fica arenito: caminho debaixo d'água não é rua (Regra 438). */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "desert_street_path", tickLimit = 5)
+    public void theWellBottomUnderTheTemplateWaterStaysSandstone(TestContext context) {
+        StructureProcessor processor = StructureProcessorType.CODEC
+                .parse(JsonOps.INSTANCE, JsonParser.parseString("{\"processor_type\":\"" + PROCESSOR + "\"}"))
+                .getOrThrow(message -> new AssertionError("Regra 438: processador não registrado: " + message));
+        BlockPos bottom = context.getAbsolutePos(new BlockPos(1, 2, 1));
+        List<StructureBlockInfo> originals = List.of(
+                new StructureBlockInfo(new BlockPos(0, 0, 0), Blocks.SMOOTH_SANDSTONE.getDefaultState(), null),
+                new StructureBlockInfo(new BlockPos(0, 1, 0), Blocks.WATER.getDefaultState(), null));
+        List<StructureBlockInfo> placed = List.of(
+                new StructureBlockInfo(bottom, Blocks.SMOOTH_SANDSTONE.getDefaultState(), null),
+                new StructureBlockInfo(bottom.up(), Blocks.WATER.getDefaultState(), null));
+
+        List<StructureBlockInfo> out = processor.reprocess(context.getWorld(), bottom, bottom, originals, placed,
+                new StructurePlacementData());
+
+        context.assertTrue(out.get(0).state().isOf(Blocks.SMOOTH_SANDSTONE),
+                "Regra 438: o fundo do poço virou caminho de areia debaixo d'água");
+        context.complete();
+    }
 }

@@ -249,7 +249,7 @@ public final class RoadGraphRefresh {
     static void coverPath(ServerWorld world, BlockPos on, BlockState top) {
         BlockPos under = on.down();
         BlockState path = world.getBlockState(under);
-        boolean blocked = !top.getCollisionShape(world, on).isEmpty()
+        boolean blocked = !top.getCollisionShape(world, on).isEmpty() || !world.getFluidState(on).isEmpty() // água: Regra 441
                 || !world.getBlockState(on.up()).getCollisionShape(world, on.up()).isEmpty();
 
         if (VillageRoad.isPathBlock(path) && blocked) {

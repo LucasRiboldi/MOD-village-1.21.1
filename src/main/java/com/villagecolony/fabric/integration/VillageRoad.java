@@ -122,7 +122,8 @@ public final class VillageRoad {
         return pavingOn(world, at, ground, Blocks.DIRT_PATH);
     }
 
-    private static boolean isDesert(ServerWorld world, BlockPos at) {
+    /** Se o bioma do bloco é deserto. */
+    public static boolean isDesert(ServerWorld world, BlockPos at) {
         return world.getBiome(at).getKey().filter(DESERT::equals).isPresent();
     }
 

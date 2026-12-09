@@ -47,12 +47,21 @@ public final class DesertFloorPathProcessor extends StructureProcessor {
                                               List<StructureBlockInfo> originals, List<StructureBlockInfo> placed,
                                               StructurePlacementData data) {
         List<StructureBlockInfo> out = new ArrayList<>(placed.size());
+        // A água do próprio molde, como a do poço da praça: o piso debaixo dela não é rua.
+        java.util.Set<BlockPos> water = new java.util.HashSet<>();
+
+        for (StructureBlockInfo info : placed) {
+            if (info.state().getFluidState().isIn(FluidTags.WATER)) {
+                water.add(info.pos());
+            }
+        }
 
         for (int i = 0; i < placed.size(); i++) {
             StructureBlockInfo original = originals.get(i);
             StructureBlockInfo current = placed.get(i);
             boolean floor = original.pos().getY() == 0 && current.state().isOf(Blocks.SMOOTH_SANDSTONE)
-                    && !world.getFluidState(current.pos()).isIn(FluidTags.WATER);
+                    && !world.getFluidState(current.pos()).isIn(FluidTags.WATER)
+                    && !water.contains(current.pos().up()) && !world.getFluidState(current.pos().up()).isIn(FluidTags.WATER);
 
             out.add(floor ? new StructureBlockInfo(current.pos(), ModContent.SAND_PATH.getDefaultState(), null) : current);
         }

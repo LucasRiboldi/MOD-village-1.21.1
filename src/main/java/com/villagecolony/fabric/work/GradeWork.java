@@ -60,6 +60,12 @@ final class GradeWork {
     /** Colônia → a coluna em que o Zelador trabalha agora: {x, z, alvo, tiques andados} (Regra 391). */
     private static final Map<UUID, int[]> TARGETS = new HashMap<>();
 
+    /** Colônia → as colunas da linha do grafo que esperam o nivelamento para serem calçadas, primeiras da fila (Regra 441). */
+    private static final Map<UUID, java.util.Set<Long>> LINE = new HashMap<>();
+
+    /** Colônia → as colunas de que o Zelador desistiu nesta leitura do plano; a linha não espera por elas (Regra 441). */
+    private static final Map<UUID, java.util.Set<Long>> GAVE_UP = new HashMap<>();
+
     static {
         ServerMemory.register(GradeWork.class, GradeWork::clearAll);
     }
@@ -141,6 +147,8 @@ final class GradeWork {
             target[3] += GroundKeeper.EVERY;
 
             if (target[3] > GIVE_UP_AFTER) {
+                GAVE_UP.computeIfAbsent(colony.id(), ignored -> new java.util.HashSet<>()).add(column(target[0], target[1]));
+                lineDone(colony.id(), target[0], target[1]);
                 TARGETS.remove(colony.id());
                 com.villagecolony.fabric.brain.WorkTargets.clear(keeper.getUuid());
                 return 0;
@@ -153,6 +161,7 @@ final class GradeWork {
 
         TARGETS.remove(colony.id());
         com.villagecolony.fabric.brain.WorkTargets.clear(keeper.getUuid());
+        lineDone(colony.id(), target[0], target[1]);
 
         if (GroundSmoothing.column(world, target[0], target[1], at.getY(), target[2], "plano_alturas")) {
             state.doneToday++;
@@ -183,6 +192,64 @@ final class GradeWork {
         return world.isChunkLoaded(target[0] >> 4, target[1] >> 4) && topOf(world, target[0], target[1]) != target[2];
     }
 
+    /**
+     * A coluna fora do alvo que o nivelamento aceita: chão natural no topo e nenhuma recusa da Regra 156. A frente de porta
+     * marcada na parede e a coluna que ganhou um bloco depois da leitura ficam de fora antes de o Zelador andar (Regra 441).
+     */
+    private static boolean doable(ServerWorld world, int[] item) {
+        if (!pending(world, item)) {
+            return false;
+        }
+
+        int top = topOf(world, item[0], item[1]);
+
+        return com.villagecolony.fabric.integration.SiteSurroundings.isNaturalGround(world.getBlockState(new net.minecraft.util.math.BlockPos(item[0], top, item[1])))
+                && GroundSmoothing.refusal(world, item[0], item[1], top, item[2]) == null;
+    }
+
+    private static long column(int x, int z) {
+        return ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+    }
+
+    private static void lineDone(UUID colonyId, int x, int z) {
+        java.util.Set<Long> line = LINE.get(colonyId);
+
+        if (line != null) {
+            line.remove(column(x, z));
+        }
+    }
+
+    /**
+     * Se a coluna da linha do grafo espera o nivelamento antes da calçada — Regra 441 (opção C do autor, 09-12: "nivelar a
+     * areia ao longo da linha"): no deserto, a coluna de chão livre do plano fora da altura-alvo, que o Zelador pode nivelar
+     * e da qual ele não desistiu. A coluna que espera vai para a frente da fila do plano.
+     */
+    static boolean awaitsGrade(ServerWorld world, UUID colonyId, int x, int z) {
+        int top = topOf(world, x, z);
+
+        if (!com.villagecolony.fabric.integration.VillageRoad.isDesert(world, new net.minecraft.util.math.BlockPos(x, top, z))
+                || GAVE_UP.getOrDefault(colonyId, java.util.Set.of()).contains(column(x, z))) {
+            return false;
+        }
+
+        Optional<State> found = VillageColonyMod.COLONIES.find(colonyId).flatMap(colony -> stateOf(world, colony));
+
+        if (found.isEmpty() || found.get().survey.kind(x, z) != com.villagecolony.core.construction.model.GradePlan.Kind.FREE) {
+            return false;
+        }
+
+        GradeSurvey.Survey survey = found.get().survey;
+        int target = survey.targets()[x - survey.minX()][z - survey.minZ()];
+
+        if (!doable(world, new int[] {x, z, target, 0})) {
+            return false;
+        }
+
+        LINE.computeIfAbsent(colonyId, ignored -> new java.util.HashSet<>()).add(column(x, z));
+
+        return true;
+    }
+
     private static int topOf(ServerWorld world, int x, int z) {
         return world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
     }
@@ -190,7 +257,7 @@ final class GradeWork {
     /** A coluna mais perto de {@code from} entre as próximas {@value #LOOKAHEAD} da fila, tirada da fila; nula no fim dela. */
     private static int @org.jspecify.annotations.Nullable [] nearest(ServerWorld world, UUID colonyId, State state,
                                                                       net.minecraft.util.math.BlockPos from) {
-        while (state.next < state.queue.size() && !pending(world, state.queue.get(state.next))) {
+        while (state.next < state.queue.size() && !doable(world, state.queue.get(state.next))) {
             state.next++;
         }
 
@@ -204,13 +271,28 @@ final class GradeWork {
         long bestDistance = Long.MAX_VALUE;
         // Só entre as colunas da mesma prioridade da primeira da fila: a ordem do plano fica (ADR-063 §3).
         int rank = state.queue.get(state.next)[3];
+        java.util.Set<Long> line = LINE.getOrDefault(colonyId, java.util.Set.of());
 
-        for (int i = state.next; i < Math.min(state.queue.size(), state.next + LOOKAHEAD); i++) {
+        // Depois da frente de porta, a coluna da linha que espera a calçada, em toda a fila (Regra 441).
+        if (rank > 0 && !line.isEmpty()) {
+            for (int i = state.next; i < state.queue.size(); i++) {
+                int[] item = state.queue.get(i);
+                long dx = (long) item[0] - from.getX();
+                long dz = (long) item[1] - from.getZ();
+
+                if (line.contains(column(item[0], item[1])) && dx * dx + dz * dz < bestDistance && doable(world, item)) {
+                    best = i;
+                    bestDistance = dx * dx + dz * dz;
+                }
+            }
+        }
+
+        for (int i = state.next; bestDistance == Long.MAX_VALUE && i < Math.min(state.queue.size(), state.next + LOOKAHEAD); i++) {
             int[] item = state.queue.get(i);
             long dx = (long) item[0] - from.getX();
             long dz = (long) item[1] - from.getZ();
 
-            if (item[3] == rank && pending(world, item) && dx * dx + dz * dz < bestDistance) {
+            if (item[3] == rank && dx * dx + dz * dz < bestDistance && doable(world, item)) {
                 best = i;
                 bestDistance = dx * dx + dz * dz;
             }
@@ -235,6 +317,12 @@ final class GradeWork {
         return state == null || state.day != day ? 0 : state.doneToday;
     }
 
+    /** O plano desta colônia, lido agora se preciso, tem colunas de terreno para o Zelador (Regra 441). */
+    static boolean hasPending(ServerWorld world, UUID colonyId) {
+        return VillageColonyMod.COLONIES.find(colonyId).flatMap(colony -> stateOf(world, colony))
+                .filter(state -> state.next < state.queue.size()).isPresent();
+    }
+
     /** O plano já lido tem colunas de terreno para o Zelador (DEC-103a). */
     static boolean hasPending(UUID colonyId) {
         State state = STATES.get(colonyId);
@@ -252,11 +340,15 @@ final class GradeWork {
     static void forget(UUID colonyId) {
         STATES.remove(colonyId);
         TARGETS.remove(colonyId);
+        LINE.remove(colonyId);
+        GAVE_UP.remove(colonyId);
     }
 
     static void clearAll() {
         STATES.clear();
         TARGETS.clear();
+        LINE.clear();
+        GAVE_UP.clear();
     }
 
     private static int work(ServerWorld world, UUID colonyId, State state, int columns) {
@@ -306,6 +398,9 @@ final class GradeWork {
 
         State fresh = new State(survey.get().work(), survey.get(), world.getTime(), buildings, open,
                 GradeCrew.perDay(survey.get().pending()));
+
+        // A leitura nova dá outra chance à coluna desistida (Regra 441).
+        GAVE_UP.remove(colony.id());
 
         if (known != null) {
             fresh.day = known.day;

@@ -89,9 +89,15 @@ public final class GroundKeeper {
                 continue;
             }
 
-            if (day(world, colony, keeper) > 0) {
+            int done = day(world, colony, keeper);
+
+            if (done > 0) {
                 keeper.swingHand(Hand.MAIN_HAND);
                 WorkTime.groundWork(keeper.getUuid(), world.getTime());
+                KeeperShift.worked(colony.id());
+            } else if (GradeWork.targetOf(colony.id()).isEmpty() && !PathTrim.isWalking(colony.id())) {
+                // Nada a fazer no chão agora: a vez volta à calçada (Regra 441).
+                KeeperShift.nothingLeft(colony.id());
             }
         }
     }

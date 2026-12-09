@@ -69,6 +69,7 @@ public class RoadRulesGameTest implements FabricGameTest {
         BlockPos origin = context.getAbsolutePos(new BlockPos(1, 90, 1));
         BlockPos covered = origin.add(1, 0, 1);
         BlockPos open = origin.add(3, 0, 1);
+        BlockPos underWater = origin.add(5, 0, 1);
 
         platform(world, origin);
 
@@ -77,12 +78,17 @@ public class RoadRulesGameTest implements FabricGameTest {
             world.setBlockState(covered.up(), Blocks.STONE.getDefaultState(), 18);
             world.setBlockState(open, Blocks.DIRT_PATH.getDefaultState(), 18);
             world.setBlockState(open.up(), Blocks.SHORT_GRASS.getDefaultState(), 18);
+            world.setBlockState(underWater, com.villagecolony.fabric.content.ModContent.SAND_PATH.getDefaultState(), 18);
+            world.setBlockState(underWater.up(), Blocks.WATER.getDefaultState(), 18);
 
             RoadGraphRefresh.coverPath(world, covered.up(), world.getBlockState(covered.up()));
             RoadGraphRefresh.coverPath(world, open.up(), world.getBlockState(open.up()));
+            RoadGraphRefresh.coverPath(world, underWater.up(), world.getBlockState(underWater.up()));
 
             context.assertTrue(world.getBlockState(covered).isOf(Blocks.DIRT), "Regra 180: caminho coberto continuou caminho");
             context.assertTrue(world.getBlockState(open).isOf(Blocks.DIRT_PATH), "Regra 180: mato sem colisão tirou o caminho");
+            context.assertFalse(world.getBlockState(underWater).isOf(com.villagecolony.fabric.content.ModContent.SAND_PATH),
+                    "Regra 441: o caminho debaixo d'água continuou caminho e a limpeza volta a ele para sempre");
         } finally {
             clean(world, origin);
         }

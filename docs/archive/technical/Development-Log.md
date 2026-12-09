@@ -13108,3 +13108,17 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
   `PathTrimKeeperGameTest.theDesertPathLeavesAsSandstone` (vermelhos antes); 4 testes de unidade e
   `VillageFoundationGameTest` ajustados à regra nova; Sentinela fast PASS 20261209T213436Z (1403 GameTests).
 - **Bancada deserto 3 dias:** Zelador no primeiro lote; calçadas 41/134/60; nivelamento 81/0/0 com ~786 pendentes (aberto).
+
+## 2026-12-09 — O Zelador nivela entre as vezes de calçar (Regra 441, 0.4.198)
+
+- **Agente:** Claude Code, Opus 5.5. Opção C do autor no diagnóstico do nivelamento parado.
+- **Diagnóstico (log temporário, bancada do deserto):** o calçamento dava outra vez ao Zelador a cada 10 tiques e o plano
+  de alturas só age sem vez de calçar; 0 colunas do plano em 3 dias. Depois do revezamento, o Zelador oscilava entre a
+  limpeza de um caminho debaixo da água do poço da praça (posto pela geração, Regra 438) e a coluna do plano.
+- **Feito:** `KeeperShift` (janela de até 4 colunas depois de cada vez de calçar), `PathPaving` (adia a coluna da linha
+  do deserto fora da altura; não dá a vez ao Zelador com a janela aberta), `GradeWork` (`awaitsGrade`, linha primeiro,
+  `doable` antes de andar, desistidas), `GroundKeeper` (fecha a janela), `PathTrim` (desiste da coluna que não troca),
+  `RoadGraphRefresh.coverPath` (água em cima cobre), `DesertFloorPathProcessor` (piso com água em cima fica).
+- **Testes:** `KeeperShiftGameTest` (3), `DesertStreetPathGameTest.theWellBottomUnderTheTemplateWaterStaysSandstone`,
+  `RoadRulesGameTest.aCoveredPathIsGroundAgain` (caso da água); todos vermelhos antes.
+- **Bancada deserto 3 dias:** LEVELLED 91/19/19 por dia (antes 81/0/0), PAVED 24/40/41, ócio do Zelador 90 s (antes 1043 s).
