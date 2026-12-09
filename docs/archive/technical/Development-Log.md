@@ -13063,3 +13063,14 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
   com teste vermelho em `CityStreetsTest`. Testes do afinamento antigo saíram; os de regra viva foram adaptados ao grafo
   planejado (casa de teste `TestHouse`).
 - **Bancada:** `biome_sim.py` perdeu `--graph-mode`.
+
+## 2026-12-09 — O grafo nasce ao lado do sino (Regra 436, 0.4.194)
+
+- **Agente:** Claude Code, Opus 5.5. Achado da bancada da 0.4.193: planície e deserto com 0 linhas `VC_ROAD_GRAPH`;
+  o log novo `VC_ROAD_GRAPH_EMPTY` mostrou 20 entradas e `hubGround=empty` na planície, 13 na fila no deserto.
+- **Causas:** o centro é o sino, coluna sem chão e cercada pela peça do encontro; o braço que termina numa entrada
+  guardava a falha do corredor no mesmo par do ramal; e `RoadGraphBuilds.dirty` tratava toda leitura sem grafo como a
+  primeira, refazendo as mesmas 16 ligações.
+- **Correção:** `NeighborhoodRoads.hubOf` (coluna livre com chão mais perto, até 8 blocos); `CityStreets.armFailures`
+  deixa o ramal retraçar na mesma montagem; a primeira montagem é a primeira leitura desde que o mundo abriu.
+- **Testes:** `CityStreetsTest` (centro no sino, vermelho provado) e `EmptyGraphQueueGameTest` (21 na fila → 0).

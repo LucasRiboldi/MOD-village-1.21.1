@@ -53,6 +53,12 @@ final class CityStreets {
 
     private final Set<Long> queuedFronts = new HashSet<>();
 
+    /** As colunas das entradas: a falha do braço que acaba numa delas não vale pelo ramal dela (Regra 436). */
+    private final Set<Long> frontColumns = new HashSet<>();
+
+    /** As entradas em que um braço desta montagem acabou de falhar: o ramal delas traça de novo com a busca larga. */
+    private final Set<Long> armFailures = new HashSet<>();
+
     private int routed;
 
     private CityStreets(NeighborhoodRoutes routes, Map<Long, Integer> physical, PathTerrain terrain, Set<Long> dirty) {
@@ -69,6 +75,8 @@ final class CityStreets {
     static Grid build(ColonyPos hub, Collection<ColonyPos> fronts, Map<Long, Integer> physical, PathTerrain terrain,
                       NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow) {
         CityStreets city = new CityStreets(routes, physical, terrain, dirty);
+
+        fronts.forEach(front -> city.frontColumns.add(ColonyRoads.column(front.x(), front.z())));
 
         routes.queued = 0;
         city.network.put(ColonyRoads.column(hub.x(), hub.z()), hub.y());
@@ -221,7 +229,7 @@ final class CityStreets {
         considered.add(pair);
 
         RoadLink stored = routes.byPair.get(pair);
-        boolean stale = stored == null || (stored.state() == RoadEdgeState.FAILED ? nearAny(from, to)
+        boolean stale = stored == null || (stored.state() == RoadEdgeState.FAILED ? nearAny(from, to) || armFailures.contains(front)
                 : stored.columns().stream().anyMatch(at -> dirty.contains(RoadRegions.regionOf(at.x(), at.z()))));
         RoadLink link;
 
@@ -242,6 +250,11 @@ final class CityStreets {
 
             link = traced.map(path -> stored != null && path.equals(stored.columns()) ? stored.reused() : RoadLink.planned(path))
                     .orElseGet(() -> RoadLink.failed(why[0]));
+
+            // O braço só busca no corredor: a falha dele até uma entrada deixa o ramal dela tentar com a busca larga.
+            if (traced.isEmpty() && front == -1) {
+                java.util.stream.LongStream.of(a, b).filter(frontColumns::contains).forEach(armFailures::add);
+            }
         } else if (stored == null) {
             routes.queued++;
 

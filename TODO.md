@@ -11,10 +11,10 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 ## Escolhas do autor de 2026-12-09
 
 Respostas às 12 perguntas das correções sem escolha. Ordem de trabalho: L4 etapa 4 (feita na 0.4.193), ruas paralelas e
-pontas (0.4.194), Regra 432, Regra 433, bunker, e o resto.
+pontas (0.4.195), Regra 432, Regra 433, bunker, e o resto.
 
 - [ ] 🟠 Ruas paralelas a cada 24 blocos (quarteirões) e uma ponta por lado do quadrado da vila crescendo 1 bloco por dia,
-  sempre (opção B do grafo e pedido do mesmo dia; emenda da ADR-065, 0.4.194).
+  sempre (opção B do grafo e pedido do mesmo dia; emenda da ADR-065, 0.4.195).
 - [ ] 🟠 Regra 432: teto de 10 espaços de baú por item na colônia.
 - [ ] 🟠 Regra 433: armazém em corredor.
 - [ ] 🟠 Bunker M4-C (ADR-077): abriga os mineiros; itens que surgem sozinhos; folga de 1 dia em 7 com ícone.

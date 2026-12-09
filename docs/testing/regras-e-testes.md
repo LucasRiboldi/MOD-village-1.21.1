@@ -398,7 +398,7 @@ classe prova menos ainda.
 | 385 | Muda com espaço (autor 26-11, K4 🅱️ do jogo da 0.4.148: "rebentos não devem ser plantados… | cita | NurserySkyGameTest, TreeNurseryGameTest |
 | 386 | O caminho da mina à casa do mineiro (nota do jogo da 0.4.148, K5 🅱️: "o caminho do arco d… | cita | MineHomeWayGameTest, MineHomeWayTest, PlannedGraphEdgesTest |
 | 387 | A casa do lenhador na borda (autor 26-11, J4 🅱️ do jogo da 0.4.145 e K7 🅱️ do jogo da 0.4… | nenhum |  |
-| 388 | A ligação planejada tem estado e fica no save (ADR-065 §6 e §8, etapa 1, no modo vizinhan… | cita | PlannedGraphEdgesTest, PlannedGraphReopenGameTest, RoadEdgeStateTest |
+| 388 | A ligação planejada tem estado e fica no save (ADR-065 §6 e §8, etapa 1, no modo vizinhan… | cita | EmptyGraphQueueGameTest, PlannedGraphEdgesTest, PlannedGraphReopenGameTest |
 | 389 | A malha de cidade (ADR-065, emenda de 27-11, M1 🅲 do jogo da 0.4.151: "deixar todos em li… | cita | CityStreetsTest, NeighborhoodRoadsTest, PlannedGraphEdgesTest |
 | 390 | Só se calça o travado, e só sai o que a colônia pôs (ADR-065 etapa 2; jogo da 0.4.150: de… | cita | EntrancesAtTheDoorGameTest, LockedStepsTest, PathTrimKeeperGameTest |
 | 391 | O plano de alturas é a única régua, e o Zelador nivela ao lado da coluna (L3 🅱️ do jogo d… | cita | BuildingGapsGameTest, GradeWorkGameTest, GroundSmoothingGameTest |
@@ -442,4 +442,4 @@ classe prova menos ainda.
 | 429 | Conversa só na reunião, cada povo com o seu (autor 09-12: "impedir a interação de aldeões… | cita | WorkHoursGameTest, WorkHoursSocialTest |
 | 430 | Um comando liga todos os grafos (autor 09-12: "criar um único comando que liga a visibili… | cita | GraphsCommandGameTest |
 | 431 | A folha protegida não segura o tronco (autor, V2 do jogo da 0.4.184 na taiga: "troncos co… | cita | OpenSiteRingGameTest, TreeProtectedLeafGameTest |
-| 436 | Um grafo só (autor 09-12, L4 9🅰️ e opção B da etapa 4, ADR-065): o grafo de ruas é sempre… | cita | TestHouse |
+| 436 | Um grafo só (autor 09-12, L4 9🅰️ e opção B da etapa 4, ADR-065): o grafo de ruas é sempre… | cita | CityStreetsTest, TestHouse |

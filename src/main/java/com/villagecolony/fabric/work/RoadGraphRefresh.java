@@ -390,6 +390,11 @@ public final class RoadGraphRefresh {
             RoadShape.claimTips(world, colony, graph);
         });
 
+        if (result.graph().isEmpty()) { // Sem grafo, o motivo fica no log (ADR-065 etapa 4).
+            SnapshotHistory.info(id, "VC_ROAD_GRAPH_EMPTY colony={} fronts={} queued={} loose={}", id.toString().substring(0, 8),
+                    fronts.size(), RoadGraphBuilds.lastQueued(id), String.join(";", result.loose()));
+        }
+
         Set<ColonyPos> surplus = new java.util.LinkedHashSet<>(result.surplus());
 
         // Degrau e assoalho em frente à porta ficam como estão: a linha só passa (Regra 223).

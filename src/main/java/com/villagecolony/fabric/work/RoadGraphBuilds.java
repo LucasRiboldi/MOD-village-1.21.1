@@ -75,13 +75,14 @@ final class RoadGraphBuilds {
 
     /**
      * Os quadrados a refazer nesta montagem: mudados em duas releituras seguidas, ou marcados por bloco na anterior
-     * (Regra 319). Sem grafo anterior, todos.
+     * (Regra 319). Na primeira leitura da colônia desde que o mundo abriu, todos; sem grafo ainda, só a primeira, para a
+     * fila de ligações andar (Regra 388).
      */
     private static Set<Long> dirty(Input in) {
+        boolean first = !PRINTS.containsKey(in.colonyId());
         RoadRegions.Memory memory = PRINTS.computeIfAbsent(in.colonyId(), ignored -> new RoadRegions.Memory());
         Map<Long, Integer> prints = RoadRegions.fingerprints(in.cells(), in.planned(), in.fronts(), in.terrain());
-        Set<Long> dirty = RoadRegions.confirm(memory, prints, RoadRegionEvents.drain(in.colonyId()),
-                in.previous().isEmpty());
+        Set<Long> dirty = RoadRegions.confirm(memory, prints, RoadRegionEvents.drain(in.colonyId()), first);
 
         LAST_DIRTY.put(in.colonyId(), dirty.size());
 

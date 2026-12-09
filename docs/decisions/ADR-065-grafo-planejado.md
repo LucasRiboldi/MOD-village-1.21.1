@@ -147,7 +147,10 @@ longas, como as de uma cidade real. Em duas versões:
    leitura, tudo que a colônia calçou (§10), tirando essas colunas da sobra da Regra 390. Sai o afinamento (`RoadThinning`,
    `RoadChains`, `RoadRouting`, `RoadMask`, `RoadSquares`, `RoadTips`, `RoadLinks`, `FarmRingPaths` e a montagem de
    `RoadLines`) e os testes de forma dele.
-2. **Ruas paralelas e pontas (0.4.194):** a cada 24 blocos ao longo de cada rua principal nasce uma rua reta paralela,
+   Na bancada da 0.4.193, planície e deserto ainda saíam sem grafo: o centro é o sino (coluna sem chão), a falha do braço
+   valia pelo ramal da mesma entrada, e sem grafo toda releitura contava como a primeira, refazendo as mesmas 16 ligações
+   e deixando o resto na fila. As três foram corrigidas na 0.4.194 (Regra 436).
+2. **Ruas paralelas e pontas (0.4.195):** a cada 24 blocos ao longo de cada rua principal nasce uma rua reta paralela,
    formando quarteirões, e cada porta liga à rua mais perto. Pedido do autor no mesmo dia: cada lado do quadrado da vila
    tem uma ponta que cresce 1 bloco por dia para fora, sempre, dando continuidade à vila. Isso troca o §5 (ponta só por
    recusa de lote) e volta ao ritmo da ADR-052.

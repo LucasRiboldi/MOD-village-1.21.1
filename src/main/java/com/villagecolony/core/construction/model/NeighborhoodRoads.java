@@ -25,6 +25,9 @@ public final class NeighborhoodRoads {
     /** A folga da busca em volta dos dois pontos, na ligação avulsa. */
     static final int SEARCH_MARGIN = 16;
 
+    /** Até onde do centro se procura o chão livre em que a rua nasce. */
+    static final int HUB_REACH = 8;
+
     private NeighborhoodRoads() {
     }
 
@@ -45,9 +48,8 @@ public final class NeighborhoodRoads {
 
         cells.forEach(at -> physical.putIfAbsent(ColonyRoads.column(at.x(), at.z()), at.y()));
 
-        int hubY = terrain.groundY(center.x(), center.z(), center.y()).orElse(center.y());
-        CityStreets.Grid grid = CityStreets.build(new ColonyPos(center.x(), hubY, center.z()), fronts, physical, terrain,
-                routes, dirty, limit, today, grow);
+        ColonyPos hub = hubOf(center, physical, terrain);
+        CityStreets.Grid grid = CityStreets.build(hub, fronts, physical, terrain, routes, dirty, limit, today, grow);
         Map<Long, Integer> columns = grid.columns();
         Map<Long, Integer> toLay = new HashMap<>();
         Set<Long> doors = new HashSet<>();
@@ -73,8 +75,41 @@ public final class NeighborhoodRoads {
             return new RoadLines.Result(Optional.empty(), List.of(), 0, List.of(), List.copyOf(loose));
         }
 
-        return new RoadLines.Result(Optional.of(RoadLinesGraph.of(columns, toLay, center, doors)),
+        return new RoadLines.Result(Optional.of(RoadLinesGraph.of(columns, toLay, hub, doors)),
                 RoadLines.toPave(columns, toLay, physical), 0, List.of(), List.copyOf(loose));
+    }
+
+    /**
+     * Onde a rua nasce: o centro, se ele tem chão e está livre; senão a coluna livre com chão mais perto dele, até
+     * {@value #HUB_REACH} blocos (Regra 436: o centro é o sino, e a coluna do sino não tem chão).
+     */
+    static ColonyPos hubOf(ColonyPos center, Map<Long, Integer> physical, PathTerrain terrain) {
+        for (int reach = 0; reach <= HUB_REACH; reach++) {
+            ColonyPos best = null;
+
+            for (int dx = -reach; dx <= reach; dx++) {
+                for (int dz = -reach; dz <= reach; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != reach) {
+                        continue;
+                    }
+
+                    int x = center.x() + dx;
+                    int z = center.z() + dz;
+                    java.util.OptionalInt ground = StreetRouter.groundOf(physical, Map.of(), terrain, x, z, center.y());
+
+                    if (ground.isPresent() && (best == null
+                            || Math.abs(dx) + Math.abs(dz) < Math.abs(best.x() - center.x()) + Math.abs(best.z() - center.z()))) {
+                        best = new ColonyPos(x, ground.getAsInt(), z);
+                    }
+                }
+            }
+
+            if (best != null) {
+                return best;
+            }
+        }
+
+        return center;
     }
 
     /** O lado do eixo mais perto deste deslocamento do centro: 0 leste, 1 oeste, 2 sul, 3 norte; -1 no centro (Regra 389). */

@@ -245,4 +245,26 @@ class CityStreetsTest {
         assertTrue(columns.stream().noneMatch(at -> house.insideABuilding(at.x(), at.z())),
                 "Regra 265: a linha atravessou a construção: " + columns);
     }
+
+    @Test
+    @DisplayName("Regra 436: com o centro no sino, sem chão e cercado pela peça do encontro, a rua nasce ao lado dele")
+    void theHubMovesOffTheBell() {
+        PathTerrain square = new PathTerrain() {
+            @Override
+            public OptionalInt groundY(int x, int z, int nearY) {
+                return x == 0 && z == 0 ? OptionalInt.empty() : OptionalInt.of(Y);
+            }
+
+            @Override
+            public boolean blocked(int x, int z) {
+                return Math.abs(x) <= 2 && Math.abs(z) <= 2 && (x != 0 || z != 0);
+            }
+        };
+
+        RoadLines.Result result = NeighborhoodRoads.build(Set.of(), at(0, 0), Set.of(at(20, 0), at(0, -18)), square,
+                new NeighborhoodRoutes(), Set.of(), WIDE, 0, none());
+
+        assertTrue(result.graph().isPresent(), "Regra 436: a vila ficou sem grafo: " + result.loose());
+        assertTrue(result.loose().isEmpty(), "Regra 436: entrada solta: " + result.loose());
+    }
 }
