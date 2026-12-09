@@ -12956,3 +12956,24 @@ dos 3×3 chunks da área vira pedra ou ardósia). `VillageLavaGameTest`: 3 teste
 passou os 1.386 GameTests; `mixin_safety.py` sem falha. JAR 0.4.188 instalado com SHA-256
 `AF4BB701DC2934E605124E6A8DD6D10C8126A8FBE9AEA581F24752825BC06A20`, igual ao build e a `downloads/`. Falta o jogo num
 mundo novo.
+
+## 2026-12-09 — A mina é uma rede planejada e salva (Regra 425, 0.4.189, M2 parte 1a)
+
+M2 do jogo da 0.4.184: "caminhos da mina muito maiores e mais áreas mineradas". O registro de 06-12 tinha 5 rondas de uma
+galeria cada (3, 4, 5, 12, 12 blocos). O autor escolheu a opção C e a ampliou (casca de pedras mescladas, bloco que cai
+vira firme, minério da casca recolhido, guarda da rede, escada reta de 10 na primeira descida, desenho até o fundo):
+ADR-076, pesquisa em `docs/research/2026-12-09-rede-da-mina-revestida.md`. Esta entrega é a parte 1a.
+
+`MineSpine` (core) desenha a rede de uma parede: corredor de até 32 blocos e, a cada 6, duas galerias de até 16 além
+do corredor; cada fileira passa por um `RowCheck`. `MineRounds.spineAtWall` corta a rede na folga de 2 blocos da escada
+(Regra 423), em toda célula planejada deste nível e do seguinte e no piso delas. O `MineGraph` grava as rondas pelos pés
+(antes, pelo piso: uma por andar). A rede vale para o salão de cada ramal; a parede sem rede guarda uma peça vazia
+fechada. O planejador por minério (`MineGalleryPlanner`) ficou com o teto antigo de 18 em constante própria.
+
+Testes: `MineSpineTest` (5) e `MineSaveTest.theWholeSpineOfAWallSurvivesTheRoundTrip` (falharia com a chave por piso);
+`MineRoundGameTest.onlyTheOpenHallStartsARoundAwayFromTheStair` passou a pedir corredor de mais de 18, galerias e várias
+peças gravadas no mesmo piso. Sentinela `fast` `20261209T033435Z` passou os 1.386 GameTests. JAR 0.4.189 instalado,
+SHA-256 `CC1B19A6906EFDDCA77F0E39AF25E7E77BB3274EDD04999E2227A6EE25DC9116`, igual ao build e a `downloads/`.
+
+Para a parte 1b ficou mapeado: a escada reta cabe nos 108 índices da escada de hoje (10 degraus e 2 fileiras planas), mas
+`MineEntrance.stepOf` e `MineBranchStairs.between` refazem o passo entre níveis supondo o caracol.

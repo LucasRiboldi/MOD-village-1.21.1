@@ -18,6 +18,13 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.189] — candidata local, 2026-12-09
+
+- A mina é uma rede planejada e salva (Regra 425, ADR-076, parte 1a). Do meio de cada parede de salão sai um corredor
+  3 x 3 de até 32 blocos, com duas galerias de até 16 blocos a cada 6 blocos dele, 3 blocos de rocha entre galerias.
+  Cada peça fica gravada no mapa da mina, salva com o mundo, e todo salão de ramal tem a sua rede. A rede para a 2 blocos
+  da escada e antes de toda célula planejada. Log: `VC_MINE_SPINE`.
+
 ## [0.4.188] — candidata local, 2026-12-08
 
 - Lava não nasce na área da vila, em nenhuma altura (Regra 424, ADR-075). A área é a da geração da vila: as peças mais

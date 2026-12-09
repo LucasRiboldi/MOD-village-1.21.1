@@ -173,7 +173,24 @@ class MineSaveTest {
 
         Mine back = roundTrip(savedWith(colonyAt(colonyId), mine)).mines().getFirst();
 
-        assertEquals(round, back.graph().roundAt(44).orElseThrow());
+        assertEquals(round, back.graph().roundAt(round.feet()).orElseThrow());
+    }
+
+    /** Regra 425: a rede inteira de uma parede, várias peças no mesmo piso, volta igual depois de salvar. */
+    @Test
+    void theWholeSpineOfAWallSurvivesTheRoundTrip() {
+        UUID colonyId = UUID.randomUUID();
+        Mine mine = Mine.open(colonyId, MineShaft.from(new ColonyPos(0, 60, 0), Side.NORTH));
+        List<MineRound> spine = com.villagecolony.core.construction.model.MineSpine.plan(
+                new ColonyPos(40, 30, 0), Side.EAST, (feet, gallery, row) -> true);
+        spine.forEach(mine.graph()::recordRound);
+
+        Mine back = roundTrip(savedWith(colonyAt(colonyId), mine)).mines().getFirst();
+
+        assertEquals(spine.size(), back.graph().rounds().size());
+        for (MineRound piece : spine) {
+            assertEquals(piece, back.graph().roundAt(piece.feet()).orElseThrow());
+        }
     }
 
     @Test

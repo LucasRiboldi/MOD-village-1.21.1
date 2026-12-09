@@ -24,7 +24,7 @@ import static com.villagecolony.core.construction.model.MineShaft.landing;
 
 /** Traçado persistido das rondas e conexão da rampa com a descida (ADR-042). */
 public final class MineGraph {
-    private final Map<Integer, MineRound> rounds = new LinkedHashMap<>();
+    private final Map<ColonyPos, MineRound> rounds = new LinkedHashMap<>();
     private final Map<ColonyPos, MineShaft> stepsTo = new LinkedHashMap<>();
     private final Set<ColonyPos> stairFloors = new HashSet<>();
     private final Map<ColonyPos, StairShift> stairShifts = new LinkedHashMap<>();
@@ -143,12 +143,13 @@ public final class MineGraph {
         return Collections.unmodifiableCollection(rounds.values());
     }
 
-    public Optional<MineRound> roundAt(int floorY) {
-        return Optional.ofNullable(rounds.get(floorY));
+    /** A peça da rede que sai destes pés (Regra 425): várias por piso, uma por ponto. */
+    public Optional<MineRound> roundAt(ColonyPos feet) {
+        return Optional.ofNullable(rounds.get(feet));
     }
 
     public void recordRound(MineRound round) {
-        rounds.put(round.feet().y() - 1, round);
+        rounds.put(round.feet(), round);
     }
 
     public Optional<MineShaft> rampSource() {

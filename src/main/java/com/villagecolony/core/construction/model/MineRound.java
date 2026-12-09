@@ -5,9 +5,12 @@ import com.villagecolony.core.type.Side;
 
 import java.util.List;
 
-/** Galerias que saem do meio de uma parede de salão da mina, longe da escada (ADR-042, Regra 423). */
+/**
+ * Uma peça da rede da mina: galerias que saem de um mesmo ponto, longe da escada (ADR-042, Regras 423 e 425). A rede de
+ * cada parede de salão é a {@link MineSpine}.
+ */
 public record MineRound(ColonyPos feet, List<Gallery> galleries, boolean closed) {
-    public static final int MAX_LENGTH = 18;
+    public static final int MAX_LENGTH = MineSpine.MAIN_LENGTH;
 
     public MineRound {
         galleries = List.copyOf(galleries);

@@ -1,0 +1,67 @@
+package com.villagecolony.core.construction.model;
+
+import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.type.Side;
+import org.junit.jupiter.api.Test;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** A rede de cada parede de salão — Regra 425, ADR-076. */
+class MineSpineTest {
+
+    private static final ColonyPos WALL = new ColonyPos(4, 20, 0);
+
+    @Test
+    void aFreeWallGetsTheFullCorridorAndAPairOfGalleriesEverySixBlocks() {
+        List<MineRound> spine = MineSpine.plan(WALL, Side.EAST, (feet, gallery, row) -> true);
+
+        assertEquals(new MineRound.Gallery(Side.EAST, MineSpine.MAIN_LENGTH), spine.getFirst().galleries().getFirst());
+        assertEquals(1 + 5, spine.size(), "corredor e galerias nas fileiras 6, 12, 18, 24 e 30");
+        for (int piece = 1; piece < spine.size(); piece++) {
+            MineRound branches = spine.get(piece);
+            assertEquals(new ColonyPos(WALL.x() + piece * MineSpine.BRANCH_EVERY, WALL.y(), WALL.z()), branches.feet());
+            assertEquals(List.of(new MineRound.Gallery(Side.SOUTH, MineSpine.BRANCH_REACH + 1),
+                    new MineRound.Gallery(Side.NORTH, MineSpine.BRANCH_REACH + 1)), branches.galleries());
+        }
+    }
+
+    @Test
+    void galleriesLeaveThreeBlocksOfRockBetweenThem() {
+        List<MineRound> spine = MineSpine.plan(WALL, Side.EAST, (feet, gallery, row) -> true);
+        int z = WALL.z() + 5;
+
+        assertTrue(spine.stream().anyMatch(round -> round.contains(new ColonyPos(WALL.x() + 7, WALL.y(), z))));
+        assertTrue(spine.stream().anyMatch(round -> round.contains(new ColonyPos(WALL.x() + 11, WALL.y(), z))));
+        for (int x = WALL.x() + 8; x <= WALL.x() + 10; x++) {
+            ColonyPos rock = new ColonyPos(x, WALL.y(), z);
+            assertTrue(spine.stream().noneMatch(round -> round.contains(rock)), "rocha entre galerias em " + rock);
+        }
+    }
+
+    @Test
+    void theCorridorStopsWhereTheCheckRefusesAndTakesOnlyTheGalleriesItReaches() {
+        List<MineRound> spine = MineSpine.plan(WALL, Side.EAST,
+                (feet, gallery, row) -> gallery.direction() != Side.EAST || row <= 13);
+
+        assertEquals(13, spine.getFirst().galleries().getFirst().length());
+        assertEquals(List.of(WALL.x() + 6, WALL.x() + 12),
+                spine.stream().skip(1).map(round -> round.feet().x()).toList());
+    }
+
+    @Test
+    void aShortCorridorIsNoSpine() {
+        assertTrue(MineSpine.plan(WALL, Side.EAST,
+                (feet, gallery, row) -> row < MineSpine.MIN_MAIN).isEmpty());
+    }
+
+    @Test
+    void aGalleryThatCannotLeaveTheCorridorIsDropped() {
+        List<MineRound> spine = MineSpine.plan(WALL, Side.EAST,
+                (feet, gallery, row) -> gallery.direction() != Side.NORTH || row < 2);
+
+        assertTrue(spine.stream().skip(1).allMatch(round -> round.galleries().stream()
+                .noneMatch(gallery -> gallery.direction() == Side.NORTH)));
+    }
+}

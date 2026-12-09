@@ -191,18 +191,30 @@ public class MineRoundGameTest implements FabricGameTest {
             }
             mine.arm(0).reopenFrom(MineShaft.SHARED_BLOCKS);
             BlockPos next = MineRounds.next(world, mine, mine.arm(0)).orElseThrow();
-            MineRound round = mine.graph().roundAt(hall.y() - 1).orElseThrow();
-            context.assertTrue(round.contains(MinecraftTypeAdapter.toColonyPos(next))
-                            && Math.abs(round.feet().x() - hall.x()) + Math.abs(round.feet().z() - hall.z())
+            ColonyPos target = MinecraftTypeAdapter.toColonyPos(next);
+            MineRound round = mine.graph().rounds().stream().filter(piece -> piece.contains(target))
+                    .findFirst().orElseThrow();
+            context.assertTrue(Math.abs(round.feet().x() - hall.x()) + Math.abs(round.feet().z() - hall.z())
                             == MineShaft.HALL_SIDE / 2,
-                    "Regra 423: a ronda devia sair do meio de uma parede do salão: " + round);
+                    "Regras 423 e 425: o corredor devia sair do meio de uma parede do salão: " + round);
+            context.assertTrue(mine.graph().rounds().stream().filter(piece -> piece.feet().y() == hall.y()).count() > 1,
+                    "Regra 425: a rede da parede devia ficar gravada no mapa da mina, várias peças no mesmo piso");
             Set<ColonyPos> stair = MineStairZone.stairCells(mine);
+            int longest = 0;
+            int branches = 0;
             for (Side wall : Side.values()) {
-                MineRound planned = MineRounds.planAtWall(world, mine, hall, wall);
-                for (MineRound.Gallery gallery : planned.galleries()) {
-                    assertAwayFromTheStair(context, planned.feet(), gallery, stair);
+                java.util.List<MineRound> spine = MineRounds.spineAtWall(world, mine, hall, wall);
+                for (int piece = 0; piece < spine.size(); piece++) {
+                    MineRound planned = spine.get(piece);
+                    for (MineRound.Gallery gallery : planned.galleries()) {
+                        assertAwayFromTheStair(context, planned.feet(), gallery, stair);
+                        longest = piece == 0 ? Math.max(longest, gallery.length()) : longest;
+                        branches += piece > 0 ? 1 : 0;
+                    }
                 }
             }
+            context.assertTrue(longest > 18 && branches > 0,
+                    "Regra 425: o salão devia ter corredor de mais de 18 blocos e galerias: " + longest + "/" + branches);
         } finally {
             for (BlockPos cell : BlockPos.iterate(from, to)) {
                 world.setBlockState(cell, Blocks.AIR.getDefaultState());

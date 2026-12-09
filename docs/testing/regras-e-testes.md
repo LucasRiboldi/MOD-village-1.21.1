@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 321
+- **Cita a regra:** 322
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 4
 - **Fora de vigor:** 14
@@ -435,3 +435,4 @@ classe prova menos ainda.
 | 422 | Todo caminho da mina tem 3 de largura desde a boca (autor 08-12, ao escolher a opção C: "… | cita | MineRoundGameTest, MineStairPointsTest, MineWaitingRoundGameTest |
 | 423 | A escada da mina é contínua e nunca é destruída (autor 08-12, jogo da 0.4.184: "as escada… | cita | MineFluidGameTest, MineRoundGameTest, MineStairKeeperGameTest |
 | 424 | Lava não nasce na área da vila (autor 08-12, jogo da 0.4.184: "na area de nascimento da v… | cita | VillageLavaGameTest |
+| 425 | A mina é uma rede planejada e salva (autor 09-12, M2 do jogo da 0.4.184: "caminhos da min… | cita | MineRoundGameTest, MineSaveTest, MineSpineTest |

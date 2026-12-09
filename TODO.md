@@ -28,7 +28,11 @@ livres (882 `no_candidates` com 12.435 colunas livres). O rebanho ficou na meta 
   diário (`MineFluidGameTest`, `MineWaitingRoundGameTest`, `MineStairPointsTest`). Candidata 0.4.186: conferir
   `VC_MINE_STAIR_SEAL`, nenhum `assigned 0 tasks` longo com coleta de pedra aberta e o trabalho do mineiro no
   `time_ledger.py`. Fica de fora: carvão e ferro mantêm a meta antiga (piso 64 + obra); baú cheio ainda para a coleta.
-- [ ] 🟠 M2 — caminhos da mina muito maiores e mais áreas mineradas; rever o sistema de criação de caminhos da mina.
+- [ ] 🟠 M2 (opção C ampliada, ADR-076) — rede da mina planejada, salva, revestida e protegida.
+  - [x] Parte 1a: rede por parede de salão, salva no mapa da mina, em todo salão de ramal (Regra 425, 0.4.189).
+  - [ ] Parte 1b: a primeira descida é uma escada reta de 10 blocos; o desenho desce até o fundo do mapa.
+  - [ ] Parte 2: casca de pedras mescladas antes do miolo; bloco que cai vira o firme; minério da casca recolhido.
+  - [ ] Parte 3: guarda da rede inteira (bloco que surge vira corte, buraco tapado).
 - [x] M3 (opção C) — a escada da mina é contínua e nunca é destruída (Regra 423, ADR-074). Galerias só das paredes dos
   salões, a 2 blocos da escada; patamar logo depois do lance; sem desvio de lado; conferência e conserto da escada a
   cada 200 tiques (`MineStairKeeperGameTest`, `MineRoundGameTest`, `MineFluidGameTest`). Candidata 0.4.187: conferir

@@ -30,6 +30,8 @@ final class MineGalleryPlanner {
     private static final int SHORT = 6;
     private static final int STANDARD = 10;
     private static final int MIN_STRAIGHT = 3;
+    /** A galeria mais longa que a escolha por minério propõe. */
+    private static final int LONGEST = 18;
 
     private record Candidate(MineRound.Gallery gallery, int oreWeight) {
         int weight() {
@@ -124,7 +126,7 @@ final class MineGalleryPlanner {
         int limit = switch (shape) {
             case TURN_LEFT, TURN_RIGHT -> 12;
             case DOWN_LEFT -> 16;
-            case STRAIGHT, DOWN_RIGHT -> MineRound.MAX_LENGTH;
+            case STRAIGHT, DOWN_RIGHT -> LONGEST;
         };
         MineRound.Gallery trial = new MineRound.Gallery(side, limit, shape);
         if (!flushMouth(world, feet, trial, reservedCuts)) {
@@ -157,7 +159,7 @@ final class MineGalleryPlanner {
             return null;
         }
         if (shape == MineRound.Shape.STRAIGHT) {
-            int target = lastOre > STANDARD ? MineRound.MAX_LENGTH : length < STANDARD ? SHORT : STANDARD;
+            int target = lastOre > STANDARD ? LONGEST : length < STANDARD ? SHORT : STANDARD;
             length = Math.min(length, Math.max(target, lastOre + 1));
         }
         return new Candidate(new MineRound.Gallery(side, length, shape), weight);
