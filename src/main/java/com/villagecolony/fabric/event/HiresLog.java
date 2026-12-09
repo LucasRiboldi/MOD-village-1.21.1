@@ -32,7 +32,7 @@ final class HiresLog {
         hired.forEach((id, trade) -> {
             String was = world.getEntity(id) instanceof VillagerEntity villager
                     ? Registries.VILLAGER_PROFESSION.getId(villager.getVillagerData().getProfession()).getPath() : "?";
-            String reason = held < ProfessionAssigner.GROWTH_ORDER.size() ? "first_batch" : "vacancy";
+            String reason = held < ProfessionAssigner.FIRST_BATCH_ADULTS ? "first_batch" : "vacancy";
 
             VillageColonyMod.LOGGER.info(
                     "VC_HIRED version=1 colony={} worker={} trade={} was={} reason={} adults={} employable={} rule=401",

@@ -13096,3 +13096,15 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 - **Testes:** `DesertStreetPathGameTest` (2, vermelhos antes), `VillageSquareGroundGameTest.theDesertSandPathStreetIsGround`
   (vermelho antes); Sentinela fast PASS 20261209T205413Z.
 - **Bancada deserto 1 dia:** 30 nós/31 arestas, sem porta solta; `toPave` 158 → 98; mapa com rua e praça em caminho.
+
+## 2026-12-09 — O Zelador na primeira leva e o deserto todo em caminho de areia (Regras 439–440, 0.4.197)
+
+- **Agente:** Claude Code, Opus 5.5. Escolha C do autor, com "ele troca os blocos por onde passam o grafo por blocos de
+  caminho do deserto"; respostas: todo chão sob a linha; a coluna que sai volta como arenito firme.
+- **Feito:** `ProfessionAssigner` (vaga do Zelador com a primeira leva ocupada menos o pastor; com oito adultos o pastor
+  espera; `FIRST_BATCH_ADULTS = 9`), `VillageFoundation` (nascem nove), `HiresLog`; `VillageRoad.takesDesertPath`,
+  `WorldPathTerrain` e `PathPaving` (todo chão cheio do deserto se calça); `PathTrim` (areia → arenito).
+- **Testes:** `ProfessionAssignerTest.theEighthAdultBecomesTheOnlyGroundskeeper`, `DesertGraphGroundGameTest`,
+  `PathTrimKeeperGameTest.theDesertPathLeavesAsSandstone` (vermelhos antes); 4 testes de unidade e
+  `VillageFoundationGameTest` ajustados à regra nova; Sentinela fast PASS 20261209T213436Z (1403 GameTests).
+- **Bancada deserto 3 dias:** Zelador no primeiro lote; calçadas 41/134/60; nivelamento 81/0/0 com ~786 pendentes (aberto).

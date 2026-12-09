@@ -10,6 +10,8 @@ import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.EditLedger;
 import com.villagecolony.fabric.integration.VillageBiomes;
 import com.villagecolony.fabric.integration.VillageRoad;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.Block;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -245,7 +247,10 @@ final class PathTrim {
         if (target.covered()) {
             RoadGraphRefresh.coverPath(world, at.up(), world.getBlockState(at.up()));
         } else if (isDue(world, colony, at)) {
-            world.setBlockState(at, VillageBiomes.foundationGroundAt(world, at).getDefaultState());
+            // No deserto a coluna volta como arenito firme, e não areia solta (Regra 440).
+            Block ground = VillageBiomes.foundationGroundAt(world, at);
+
+            world.setBlockState(at, (ground == Blocks.SAND ? Blocks.SANDSTONE : ground).getDefaultState());
         }
 
         if (VillageRoad.isPathBlock(world.getBlockState(at))) {

@@ -61,6 +61,18 @@ public final class ProfessionAssigner {
             ProfessionType.SHEPHERD,
             ProfessionType.BUILDER);
 
+    /** Os adultos da primeira leva: um de cada ofício da {@link #GROWTH_ORDER} e o Zelador (Regra 439). */
+    public static final int FIRST_BATCH_ADULTS = 9;
+
+    /** O ofício da primeira leva que cede a vez ao Zelador quando a vila tem só oito adultos (Regra 439). */
+    static final ProfessionType YIELDS_TO_THE_KEEPER = ProfessionType.SHEPHERD;
+
+    /** Regra 439: toda função da primeira leva ocupada (ou desligada), menos a que cede a vez ao Zelador. */
+    static boolean firstBatchHasRoomForTheKeeper(Map<ProfessionType, Integer> counts, ProfessionPolicySet policies) {
+        return GROWTH_ORDER.stream().filter(type -> type != YIELDS_TO_THE_KEEPER)
+                .allMatch(type -> !policies.policyOf(type).enabled() || counts.getOrDefault(type, 0) > 0);
+    }
+
     /**
      * Piso da casa fundacional: uma função ativa de cada tipo alojado nela.
      *
@@ -244,6 +256,14 @@ public final class ProfessionAssigner {
                 continue;
             }
 
+            // Com oito adultos, o pastor espera o Zelador da primeira leva; com nove ou mais cabem os dois (Regra 439).
+            if (type == YIELDS_TO_THE_KEEPER && adultPopulation >= GROWTH_ORDER.size()
+                    && adultPopulation < FIRST_BATCH_ADULTS
+                    && policies.policyOf(ProfessionType.GROUNDSKEEPER).enabled()
+                    && counts.getOrDefault(ProfessionType.GROUNDSKEEPER, 0) == 0) {
+                continue;
+            }
+
             if (candidate != null && candidate.isShunning(type)) {
                 HiringLog.record(colonyId, type, HiringLog.Outcome.SHUNNED);
 
@@ -278,9 +298,11 @@ public final class ProfessionAssigner {
             return demanded;
         }
 
-        // A vaga de Zelador, para o adulto que passa das oito funções da primeira leva, antes da segunda leva e depois
-        // da falta de comida (Regra 330); a segunda abre quando o chão da vila não anda (ADR-063, Regra 357).
-        if (adultPopulation > GROWTH_ORDER.size() && policies.policyOf(ProfessionType.GROUNDSKEEPER).enabled()
+        // A vaga de Zelador é da primeira leva: abre quando as funções dela estão ocupadas, menos o pastor, que fica com o
+        // adulto seguinte (Regra 439); depois da falta de comida (Regra 330). A segunda abre quando o chão da vila não
+        // anda (ADR-063, Regra 357).
+        if (firstBatchHasRoomForTheKeeper(counts, policies)
+                && counts.values().stream().mapToInt(Integer::intValue).sum() < adultPopulation && policies.policyOf(ProfessionType.GROUNDSKEEPER).enabled()
                 && counts.getOrDefault(ProfessionType.GROUNDSKEEPER, 0)
                         < GradeCrew.keepers(colonyId)
                 && (candidate == null || !candidate.isShunning(ProfessionType.GROUNDSKEEPER))) {

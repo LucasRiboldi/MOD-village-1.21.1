@@ -281,7 +281,8 @@ public final class PathPaving {
         BlockPos support = floor.down();
         if ((floorY != ground && com.villagecolony.fabric.integration.PlayerGround.isMarked(x, z))
                 || !world.getBlockState(support).isSideSolidFullSquare(world, support, net.minecraft.util.math.Direction.UP)
-                || !BlockProtection.mayBuildOver(world, floor, world.getBlockState(floor))
+                || !(BlockProtection.mayBuildOver(world, floor, world.getBlockState(floor))
+                        || com.villagecolony.fabric.integration.VillageRoad.takesDesertPath(world, floor, world.getBlockState(floor)))
                 || (floorY < ground && !BlockProtection.mayDigOut(world, top, surface))
                 || (floorY > ground && !LotGround.isNothing(world.getBlockState(floor)))) {
             return false;

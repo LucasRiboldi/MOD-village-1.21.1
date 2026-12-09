@@ -126,6 +126,16 @@ public final class VillageRoad {
         return world.getBiome(at).getKey().filter(DESERT::equals).isPresent();
     }
 
+    /**
+     * Regra 440: no deserto, todo chão cheio sob a linha do grafo vira caminho de areia — areia, arenito, o arenito
+     * original da vila, terracota, terra, pedra. Ficam de fora a construção da colônia, o bloco do jogador e a água; a
+     * frente da porta é guardada por quem oferece o trecho (Regra 223).
+     */
+    public static boolean takesDesertPath(ServerWorld world, BlockPos at, BlockState state) {
+        return isDesert(world, at) && state.getFluidState().isEmpty() && state.isOpaqueFullCube(world, at)
+                && !BlockProtection.isColonyBuilt(at) && !BlockProtection.isPlayerPlaced(state);
+    }
+
     /** O bloco de caminho — o de terra do Vanilla ou o de areia do deserto. */
     public static boolean isPathBlock(BlockState state) {
         return state.isOf(Blocks.DIRT_PATH) || state.getBlock() instanceof SandPathBlock;

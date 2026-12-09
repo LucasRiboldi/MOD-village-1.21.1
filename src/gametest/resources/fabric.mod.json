@@ -105,6 +105,7 @@
       "com.villagecolony.fabric.work.EmptyGraphQueueGameTest",
       "com.villagecolony.fabric.work.VillageSquareGroundGameTest",
       "com.villagecolony.fabric.content.DesertStreetPathGameTest",
+      "com.villagecolony.fabric.work.DesertGraphGroundGameTest",
       "com.villagecolony.fabric.work.PathTrimKeeperGameTest",
       "com.villagecolony.fabric.integration.TradeHouseSignGameTest",
       "com.villagecolony.fabric.work.LumberjackHomeGameTest",

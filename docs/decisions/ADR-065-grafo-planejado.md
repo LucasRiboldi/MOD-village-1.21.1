@@ -156,7 +156,9 @@ longas, como as de uma cidade real. Em duas versões:
    que o calçador aceita entra no calçamento; a ligação que passa por ele conta como calçada.
    Na 0.4.196 (Regra 438) a vila do deserto passa a nascer com a rua e o piso da praça em caminho de areia, por um
    processador do mod nos pools Vanilla do deserto: o grafo e o calçamento usam a rua gerada como já calçada.
-2. **Ruas paralelas e pontas (0.4.197):** a cada 24 blocos ao longo de cada rua principal nasce uma rua reta paralela,
+   Na 0.4.197 (Regras 439 e 440) o Zelador entra na primeira leva, e no deserto todo chão sob a linha vira caminho de
+   areia; a coluna que sai da linha volta como arenito.
+2. **Ruas paralelas e pontas (0.4.198):** a cada 24 blocos ao longo de cada rua principal nasce uma rua reta paralela,
    formando quarteirões, e cada porta liga à rua mais perto. Pedido do autor no mesmo dia: cada lado do quadrado da vila
    tem uma ponta que cresce 1 bloco por dia para fora, sempre, dando continuidade à vila. Isso troca o §5 (ponta só por
    recusa de lote) e volta ao ritmo da ADR-052.

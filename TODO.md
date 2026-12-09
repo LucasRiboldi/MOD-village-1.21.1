@@ -8,13 +8,15 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] **Nivelamento do deserto parado** (bancada da 0.4.197, 09-12): o Zelador nivelou 81 colunas no dia 0 e 0 nos dias 1 e 2, calçando 235; `VC_GRADE pending` ficou em ~786. Ver se o calçamento sempre passa na frente do plano de alturas (Regras 357, 391, 440).
+
 ## Escolhas do autor de 2026-12-09
 
 Respostas às 12 perguntas das correções sem escolha. Ordem de trabalho: L4 etapa 4 (feita na 0.4.193), ruas paralelas e
-pontas (0.4.197), Regra 432, Regra 433, bunker, e o resto.
+pontas (0.4.198), Regra 432, Regra 433, bunker, e o resto.
 
 - [ ] 🟠 Ruas paralelas a cada 24 blocos (quarteirões) e uma ponta por lado do quadrado da vila crescendo 1 bloco por dia,
-  sempre (opção B do grafo e pedido do mesmo dia; emenda da ADR-065, 0.4.197).
+  sempre (opção B do grafo e pedido do mesmo dia; emenda da ADR-065, 0.4.198).
 - [ ] 🟠 Regra 432: teto de 10 espaços de baú por item na colônia.
 - [ ] 🟠 Regra 433: armazém em corredor.
 - [ ] 🟠 Bunker M4-C (ADR-077): abriga os mineiros; itens que surgem sozinhos; folga de 1 dia em 7 com ícone.

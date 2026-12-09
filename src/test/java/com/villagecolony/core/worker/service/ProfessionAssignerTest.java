@@ -63,8 +63,11 @@ class ProfessionAssignerTest {
 
         Set<ProfessionType> expected = EnumSet.copyOf(ProfessionAssigner.FOUNDATION_ORDER);
         // Depois da fundação (que tem o carpinteiro desde 2026-09-30), a
-        // primeira vaga de crescimento ainda vazia é o fazendeiro.
+        // primeira vaga de crescimento ainda vazia é o fazendeiro; com oito
+        // adultos o Zelador vem antes do pastor (Regra 439).
         expected.add(ProfessionType.FARMER);
+        expected.remove(ProfessionType.SHEPHERD);
+        expected.add(ProfessionType.GROUNDSKEEPER);
 
         assertEquals(expected, assigned);
     }
@@ -117,17 +120,30 @@ class ProfessionAssignerTest {
         assertTrue(ProfessionAssigner.vacancy(workers.ofColony(COLONY), 15).isEmpty());
     }
 
-    /** Regra 330: oito adultos não têm Zelador; o nono vira o Zelador, e sem atraso a vila não tem dois. */
+    /**
+     * Regra 439: o Zelador é da primeira leva — com oito adultos ele vem antes do pastor, que fica com o nono; sem atraso a
+     * vila não tem dois.
+     */
     @Test
-    void theNinthAdultBecomesTheOnlyGroundskeeper() {
+    void theEighthAdultBecomesTheOnlyGroundskeeper() {
         addWorkers(COLONY, 8);
         ProfessionAssigner.assignMissing(workers, COLONY, everyone(), 8);
 
+        assertEquals(1, workers.ofColony(COLONY).stream()
+                .filter(worker -> worker.profession().filter(ProfessionType.GROUNDSKEEPER::equals).isPresent()).count(),
+                "Regra 439: com oito adultos a vila não tem Zelador");
         assertTrue(workers.ofColony(COLONY).stream()
-                .noneMatch(worker -> worker.profession().filter(ProfessionType.GROUNDSKEEPER::equals).isPresent()),
-                "Regra 330: com oito adultos já há Zelador");
+                .noneMatch(worker -> worker.profession().filter(ProfessionType.SHEPHERD::equals).isPresent()),
+                "Regra 439: o pastor veio antes do Zelador");
 
-        addWorkers(COLONY, 7);
+        addWorkers(COLONY, 1);
+        ProfessionAssigner.assignMissing(workers, COLONY, everyone(), 9);
+
+        assertTrue(workers.ofColony(COLONY).stream()
+                .anyMatch(worker -> worker.profession().filter(ProfessionType.SHEPHERD::equals).isPresent()),
+                "Regra 439: o nono adulto não virou pastor");
+
+        addWorkers(COLONY, 6);
         ProfessionAssigner.assignMissing(workers, COLONY, everyone(), 15);
 
         assertEquals(1, workers.ofColony(COLONY).stream()

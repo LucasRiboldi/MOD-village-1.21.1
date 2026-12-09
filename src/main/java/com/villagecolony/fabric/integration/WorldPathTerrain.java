@@ -138,8 +138,10 @@ public final class WorldPathTerrain implements PathTerrain {
                     || VillageRoad.isNativeBiomeStreet(world, at, state);
 
             // O caminho de terra e o de areia já são rua (Regra 438: a rua do deserto nasce em caminho de areia).
-            if (!VillageRoad.isPathBlock(state) && !floor && RoadPaving.refusalOfTheGround(world, at, state).isPresent()) {
-                // Regra 437: o chão original da vila fora das construções é passagem, como a praça de arenito do sino.
+            if (!VillageRoad.isPathBlock(state) && !floor && RoadPaving.refusalOfTheGround(world, at, state).isPresent()
+                    && !(VillageRoad.takesDesertPath(world, at, state) && !insideABuilding(x, z))) {
+                // Regra 437: o chão original da vila fora das construções é passagem, como a praça de arenito do sino;
+                // no deserto todo chão cheio da linha se calça (Regra 440).
                 if (!isVillageFloor(x, z, at, state)) {
                     return OptionalInt.empty();
                 }
