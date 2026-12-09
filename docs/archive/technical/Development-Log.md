@@ -13044,4 +13044,3 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 - **M4 não implementado:** a troca diária de camas (`BedChoice`) só oferece cama da vila alcançável a pé e com baú
   livre, e tiraria o mineiro do quarto no subsolo. Exige decisão do autor (ADR nova).
 - **Verificação:** Sentinela `fast` antes do V2 `20261209T045922Z` PASS (1.392); final no commit do V2.
-

@@ -540,4 +540,3 @@ mesmo povo (os dois registrados como trabalhadores da colônia, ou os dois de fo
 (`WorkClock.isGatheringTime`, das 10.000 às 11.000). Na busca de `INTERACTION_TARGET` o Vanilla testa quem procura antes
 dos parceiros, no mesmo tique e na mesma linha (`FindEntityTask.create`, Yarn 1.21.1); `WorkHours.canSeek` guarda quem
 procura para `canBeSought` comparar o povo. Nenhum mixin novo.
-
