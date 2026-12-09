@@ -40,10 +40,17 @@ Pesquisa: `docs/research/2026-12-09-rede-da-mina-revestida.md`.
 6. **O nível alcança a rede.** O alcance do nível (`MineEntrance.LEVEL_REACH`) passa a cobrir a escada reta (30 blocos
    da boca até o salão mais longe, com folga de 4), e a pedra ou o mineiro dentro de uma peça gravada da rede, não acima
    da entrada do nível, estão no nível: da superfície o mineiro vai à boca e desce, em vez de cavar direto para a pedra.
-7. **Partes seguintes** (mesma decisão, em entregas separadas): a casca de pedras mescladas (acima de y=0 pedra,
-   pedregulho e andesito; abaixo, ardósia, pedregulho de ardósia e tufo; sorteio fixo por posição), o bloco que cai
-   trocado pelo firme (`MineFill.compacted`), o minério da casca recolhido para o mineiro e a guarda da rede inteira
-   (bloco que surge vira corte, buraco tapado).
+7. **A casca** (parte 2, Regra 427): quando o mineiro começa uma pedra que é passagem planejada de alguma mina
+   (escada, patamar, salão, rede), cada vizinho de face que não é passagem vira parede antes do corte
+   (`MineShell.wrap`, chamado em `MinerHands.mine` antes da recusa por líquido). A pedra da parede é sorteada fixo pela
+   posição: acima de y=0 pedra, pedregulho e andesito; abaixo, ardósia, pedregulho de ardósia e tufo. O bloco que cai
+   vira o parecido firme (`MineFill.compacted`); o que não tem parecido (areia suspeita, pó de concreto) fica. O minério
+   trocado sai como a picareta o tiraria e vai para o baú do mineiro. Ficam: a superfície e o que está acima dela (mapa
+   de alturas), o que a colônia, a vila ou o jogador puseram (`BlockProtection.mayBreak`), bloco com conteúdo, leito de
+   rocha, a casca da vila, o vão onde há alguém e o bloco que não é cheio nem vão (tocha, escada de mão, trilho). Só as
+   seis faces: líquido só passa por face.
+8. **Parte seguinte** (mesma decisão, entrega separada): a guarda da rede inteira (bloco que surge vira corte, buraco
+   tapado).
 
 ## Consequências
 
@@ -53,5 +60,8 @@ Pesquisa: `docs/research/2026-12-09-rede-da-mina-revestida.md`.
 - Corredores de salões diferentes podem se cruzar; o cruzamento é passagem.
 - Mina que já existia segue em caracol até recomeçar; se recomeçar na mesma boca (`MineRestart`), a escada nova é a reta, e
   as dobras do caracol antigo ficam como estão.
+- A casca muda o subsolo em volta da passagem: a pedra natural vizinha vira uma das três da mistura, e o minério
+  encostado na passagem sai junto. A escada e a rede antigas recebem a casca só quando uma pedra delas é cortada de novo.
+- O corte de degrau do `MineStepDown` (descida de emergência) não põe casca; fica para a guarda da parte 3.
 - O alcance maior do nível também vale para os níveis em caracol: o mineiro a até 34 blocos da entrada, abaixo dela,
   conta como dentro do nível.

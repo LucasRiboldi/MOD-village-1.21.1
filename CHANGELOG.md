@@ -18,6 +18,14 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.191] — candidata local, 2026-12-09
+
+- A mina tem casca (Regra 427, ADR-076, parte 2). Antes de cada pedra da passagem sair, os vizinhos de fora viram parede
+  de pedras mescladas (acima de y=0 pedra, pedregulho e andesito; abaixo, ardósia, pedregulho de ardósia e tufo): água,
+  lava e caverna ficam do lado de fora, e o mineiro não larga mais a pedra que tinha água ao lado. Areia e cascalho da
+  parede viram arenito e pedregulho. O minério que a parede troca vai para o baú do mineiro. A superfície, os baús, as
+  tochas e o que a vila, a colônia ou o jogador puseram ficam como estão.
+
 ## [0.4.190] — candidata local, 2026-12-09
 
 - A boca da mina desce por escada reta (Regra 426, ADR-076, parte 1b). Toda mina nova desce da boca por 10 degraus retos,

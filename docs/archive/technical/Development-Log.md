@@ -13002,3 +13002,19 @@ pontos (forma, rede no caminho, boca antiga). Sentinela: três rodadas com uma q
 nova KF-017, duas vezes na perna 2, isolado 3 de 3); o aviso dela passou a dizer o bloco no destino e sob o aldeão. A
 quarta rodada (`20261209T042106Z`) passou os 1.387. JAR 0.4.190 instalado, SHA-256
 `E65DCEB652D011A273922C158109F399A3CCB0A535C05E993B8ACF2B81838C67`, igual ao build e a `downloads/`.
+
+## 2026-12-09 — A mina tem casca (Regra 427, 0.4.191, M2 parte 2)
+
+Pedido do autor (M2, ADR-076): casca de pedras mescladas em volta da chapa 3 x 3, água que não entra, bloco que cai trocado
+pelo parecido firme e minério da casca recolhido. Nova `MineShell`: em `MinerHands.mine`, na primeira batida de uma pedra
+que é passagem planejada de alguma mina (`MineFlooding.isPassage`, agora público), cada vizinho de face que não é passagem
+vira parede antes da recusa por líquido e da trava de bloco solto. Pedra sorteada fixa pela posição (`MathHelper.hashCode`):
+acima de y=0 pedra, pedregulho e andesito; abaixo ardósia, pedregulho de ardósia e tufo. Bloco que cai vira
+`MineFill.compacted` (sem parecido, fica). Minério (`c:ores`) sai como a picareta o tiraria e vai por `MinerHaul.deposit`.
+Ficam: superfície e acima (mapa de alturas `MOTION_BLOCKING_NO_LEAVES` − 1), `BlockProtection.mayBreak`, bloco com
+conteúdo, leito de rocha, casca da vila, vão com alguém, bloco que não é cheio nem vão (tocha, escada de mão, trilho).
+
+Testes: `MineShellTest` (mistura e família por y), `MineShellGameTest` (água, minério, areia, caverna, baú e a própria
+passagem; e o mineiro com água ao lado segue na pedra). Vermelho provado duas vezes (parede que não troca; mineiro sem a
+chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado, SHA-256
+`7A5043C63CABFADD8687B3CCB2E5467CEA2E9ACD29CEBB5C4219D8F87BBA67DF`, igual ao build e a `downloads/`.

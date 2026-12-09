@@ -63,6 +63,19 @@ public final class MinerHands {
             return;
         }
 
+        // A casca vai antes do corte (Regra 427): o líquido de fora vira parede, e o minério dela vai para o baú.
+        if (job.progress == 0) {
+            List<ItemStack> ores = MineShell.wrap(world, job.target);
+
+            if (!ores.isEmpty()) {
+                MinerHaul.Haul haul = MinerHaul.deposit(world, job.task.colonyId(), storage, ores, job.target,
+                        MinecraftTypeAdapter.toItem(job.wanted).orElse(null));
+                job.collected += haul.stored();
+                job.toward += haul.wanted();
+                ActionJournal.action(villager.getUuid(), "MINED", "SHELL_ORE", haul.stored(), job.target, "rule 427");
+            }
+        }
+
         // <b>A água anda</b> — 2026-09-25. Toda porta de escolha já recusa a
         // pedra que segura líquido; esta é a trava para o que chegou depois
         // da escolha. A marca afasta a pedra das próximas passagens pelo

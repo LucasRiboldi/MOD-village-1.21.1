@@ -80,7 +80,7 @@ public final class MineFlooding {
     }
 
     /** Se esta posição é célula planejada de alguma mina: escada, salão ou ramal, aberta ou por abrir. */
-    static boolean isPassage(BlockPos at) {
+    public static boolean isPassage(BlockPos at) {
         ColonyPos cell = MinecraftTypeAdapter.toColonyPos(at);
 
         for (com.villagecolony.core.construction.model.Mine mine : VillageColonyMod.MINES.all()) {
