@@ -216,6 +216,22 @@ public final class WorldPathTerrain implements PathTerrain {
                 ignored -> readBlocked(x, z));
     }
 
+    /** A coluna está na caixa de uma construção, num pedaço carregado e sem recusa do calçador (Regra 223). */
+    @Override
+    public boolean insideABuilding(int x, int z) {
+        if (refused.contains(com.villagecolony.core.construction.model.ColonyRoads.column(x, z)) || !world.isChunkLoaded(x >> 4, z >> 4)) {
+            return false;
+        }
+
+        for (Building building : buildings) {
+            if (inside(x, z, building.min(), building.max())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * O motivo do bloqueio, para o log da entrada solta (Regra 367): Br recusada pelo calçador, Bu chunk fora da memória,
      * Bb construção, Bm folga da boca da mina, Bo obra aberta.

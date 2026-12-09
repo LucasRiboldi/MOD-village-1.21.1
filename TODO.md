@@ -8,6 +8,31 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+## Escolhas do autor de 2026-12-09
+
+Respostas às 12 perguntas das correções sem escolha. Ordem de trabalho: L4 etapa 4 (feita na 0.4.193), ruas paralelas e
+pontas (0.4.194), Regra 432, Regra 433, bunker, e o resto.
+
+- [ ] 🟠 Ruas paralelas a cada 24 blocos (quarteirões) e uma ponta por lado do quadrado da vila crescendo 1 bloco por dia,
+  sempre (opção B do grafo e pedido do mesmo dia; emenda da ADR-065, 0.4.194).
+- [ ] 🟠 Regra 432: teto de 10 espaços de baú por item na colônia.
+- [ ] 🟠 Regra 433: armazém em corredor.
+- [ ] 🟠 Bunker M4-C (ADR-077): abriga os mineiros; itens que surgem sozinhos; folga de 1 dia em 7 com ícone.
+- [ ] 1B: o mineiro preso só cava dentro da área da mina (Regras 312 × 364).
+- [ ] 2: só a água das plantações da vila não congela; diagnosticar por que a das outras estruturas do mod não congela.
+- [ ] 3B: a casa do mineiro fica com 1 cama; o bunker abriga os mineiros.
+- [ ] 4C: na fazenda grande, só a composteira no molde (sem poste).
+- [ ] 5: nomes brasileiros só na placa da casa (`HomeDisplays`, no lugar de "Morador xxxx").
+- [ ] 6: tirar a terra que nasce em cima do arco da mina e da casa do mineiro na criação deles.
+- [ ] 7C: baú do arco da mina no chão, ao lado do arco.
+- [ ] 8B: porta das casas Vanilla ligada ao grafo; o Zelador calça a frente.
+- [ ] 10B: o Zelador calça e nivela bloco a bloco.
+- [ ] 11B: pesquisa da montanha em pirâmide, depois do bunker.
+- [ ] 12B: fechar o item do portão do curral (Regra 417); o resto junta ao diagnóstico das fugas pela cerca do barranco.
+- [ ] `MineRoundGameTest` e `MinerGameTest` falham só na bateria inteira: diagnosticar.
+- [ ] Limpar as entradas que o grafo planejado não usa mais (`PlannedPaths`, `PathProposals`, `RoadShape.rings` e
+  `pendingGrowth`, campos sem uso de `RoadGraphBuilds.Input`).
+
 ## Jogo da 0.4.184 (2026-12-08)
 
 Colônia 7e6bb4cf, taiga, sem notas. Relatório: `docs/testing/relatorios/jogo-20261208-1912.md`. A vila parou depois da
@@ -30,7 +55,7 @@ livres (882 `no_candidates` com 12.435 colunas livres). O rebanho ficou na meta 
   diário (`MineFluidGameTest`, `MineWaitingRoundGameTest`, `MineStairPointsTest`). Candidata 0.4.186: conferir
   `VC_MINE_STAIR_SEAL`, nenhum `assigned 0 tasks` longo com coleta de pedra aberta e o trabalho do mineiro no
   `time_ledger.py`. Fica de fora: carvão e ferro mantêm a meta antiga (piso 64 + obra); baú cheio ainda para a coleta.
-- [ ] 🟠 M2 (opção C ampliada, ADR-076) — rede da mina planejada, salva, revestida e protegida.
+- [x] M2 (opção C ampliada, ADR-076) — rede da mina planejada, salva, revestida e protegida (0.4.189–0.4.192, PR #144).
   - [x] Parte 1a: rede por parede de salão, salva no mapa da mina, em todo salão de ramal (Regra 425, 0.4.189).
   - [x] Parte 1b: a primeira descida é uma escada reta de 10 blocos; o desenho desce até o fundo do mapa (Regra 426, 0.4.190).
   - [x] Parte 2: casca de pedras mescladas antes do miolo; bloco que cai vira o firme; minério da casca recolhido (Regra 427, 0.4.191).
@@ -164,7 +189,7 @@ Colônia 18cd007a, 6 notas. Relatório: `docs/testing/relatorios/jogo-20261126-2
 - [x] L1 🅲 (0.4.153, Regra 390; plano de alturas ainda de longe) — caminho vira grama sem registro (266 de 509 do mod, 86 de 174 do jogador): `PathTrim` e `GradeWork` registram no diário; caminho do jogador nunca sai; o Zelador anda e troca um bloco por vez; a limpeza espera dias de linha parada.
 - [x] L2 (0.4.153, Regra 390) — o Zelador só calça caminho travado em definitivo.
 - [x] L3 🅱️ (0.4.154, Regra 391) — nivelamento oscila (158 trocas num bloco): o plano de alturas é a única régua; `BuildingGaps` obedece a ele.
-- [ ] 🟠 L4 — grafo de 3 modos num só: pesquisa em `docs/research/2026-11-26-grafo-de-um-modo.md`; ADR-065 aceita (árvore que cresce, ponta por recusa de lote, aresta com estado); 5 etapas, a 1ª: estado por aresta e traçado no save.
+- [ ] 🟠 L4 — grafo de 3 modos num só (etapas 1–4 feitas; a 4 na 0.4.193, Regra 436; falta a 5, perfil longo): pesquisa em `docs/research/2026-11-26-grafo-de-um-modo.md`; ADR-065 aceita (árvore que cresce, ponta por recusa de lote, aresta com estado); 5 etapas, a 1ª: estado por aresta e traçado no save.
 
 ## Jogo da 0.4.148 na planície (2026-11-26)
 

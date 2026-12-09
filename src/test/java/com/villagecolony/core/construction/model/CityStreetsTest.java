@@ -165,4 +165,84 @@ class CityStreetsTest {
         assertTrue(result.loose().isEmpty(), "entrada solta: " + result.loose());
         assertFalse(hasTwoLinesSideBySide(columns), "Regra 389: o desvio correu ao lado da linha: " + columns);
     }
+
+    @Test
+    @DisplayName("Regra 223: a porta recuada dentro da caixa da casa sai pela frente até a rua")
+    void aDoorDeepInItsBoxLinksOutOfIt() {
+        PathTerrain house = new PathTerrain() {
+            @Override
+            public OptionalInt groundY(int x, int z, int nearY) {
+                return OptionalInt.of(Y);
+            }
+
+            @Override
+            public boolean blocked(int x, int z) {
+                return insideABuilding(x, z);
+            }
+
+            @Override
+            public boolean insideABuilding(int x, int z) {
+                return x >= -4 && x <= 4 && z >= 6 && z <= 14;
+            }
+        };
+
+        RoadLines.Result result = NeighborhoodRoads.build(Set.of(), at(0, 0), Set.of(at(0, 10)), house,
+                new NeighborhoodRoutes(), Set.of(), WIDE, 0, none());
+
+        assertTrue(result.loose().isEmpty(), "Regra 223: a porta ficou solta: " + result.loose());
+        assertTrue(columnsOf(result).contains(at(0, 6)), "Regra 223: a linha não saiu pela frente: " + columnsOf(result));
+        assertFalse(columnsOf(result).contains(at(5, 10)) || columnsOf(result).contains(at(-5, 10)),
+                "a linha deu a volta pela casa: " + columnsOf(result));
+    }
+
+    @Test
+    @DisplayName("Regras 177 e 264: o braço que encurta não termina na água")
+    void aShortenedArmNeverEndsOnWater() {
+        PathTerrain lake = new PathTerrain() {
+            @Override
+            public OptionalInt groundY(int x, int z, int nearY) {
+                return z >= 6 && z <= 8 ? OptionalInt.empty() : OptionalInt.of(Y);
+            }
+
+            @Override
+            public boolean blocked(int x, int z) {
+                return false;
+            }
+        };
+
+        RoadLines.Result result = NeighborhoodRoads.build(Set.of(), at(0, 0), Set.of(at(0, 22)), lake,
+                new NeighborhoodRoutes(), Set.of(), WIDE, 0, none());
+        Set<ColonyPos> columns = result.graph().map(RoadRegions::columnsOf).orElse(Set.of());
+
+        assertTrue(columns.stream().noneMatch(at -> at.z() >= 6 && at.z() <= 8), "a linha terminou na água: " + columns);
+    }
+
+    @Test
+    @DisplayName("Regra 265: a linha do grafo planejado não atravessa a construção do meio do caminho")
+    void theLineGoesAroundABuilding() {
+        PathTerrain house = new PathTerrain() {
+            @Override
+            public OptionalInt groundY(int x, int z, int nearY) {
+                return OptionalInt.of(Y);
+            }
+
+            @Override
+            public boolean blocked(int x, int z) {
+                return insideABuilding(x, z);
+            }
+
+            @Override
+            public boolean insideABuilding(int x, int z) {
+                return x >= 2 && x <= 4 && z >= 10 && z <= 14;
+            }
+        };
+
+        RoadLines.Result result = NeighborhoodRoads.build(Set.of(), at(0, 0), Set.of(at(6, 12)), house,
+                new NeighborhoodRoutes(), Set.of(), WIDE, 0, none());
+        Set<ColonyPos> columns = columnsOf(result);
+
+        assertTrue(result.loose().isEmpty(), "a entrada ficou solta: " + result.loose());
+        assertTrue(columns.stream().noneMatch(at -> house.insideABuilding(at.x(), at.z())),
+                "Regra 265: a linha atravessou a construção: " + columns);
+    }
 }

@@ -138,6 +138,12 @@ final class CityStreets {
 
         for (int reach = length; reach > 0; reach -= ARM_STEP) {
             ColonyPos end = endOf(hub, side, reach);
+
+            // A ponta encurtada só vale em chão que serve: nunca na água nem em coluna fechada (Regras 177 e 264).
+            if (StreetRouter.groundOf(physical, network, terrain, end.x(), end.z(), hub.y()).isEmpty()) {
+                continue;
+            }
+
             int across = CORRIDOR;
             StreetRouter.Box box = new StreetRouter.Box(Math.min(hub.x(), end.x()) - (SIDES[side][0] == 0 ? across : 0),
                     Math.min(hub.z(), end.z()) - (SIDES[side][1] == 0 ? across : 0),
@@ -226,7 +232,12 @@ final class CityStreets {
             Optional<List<ColonyPos>> traced = Optional.empty();
 
             for (int i = 0; i < boxes.size() && traced.isEmpty(); i++) {
-                traced = StreetRouter.route(from, to, physical, terrain, network, boxes.get(i), why);
+                traced = StreetRouter.route(from, to, physical, terrain, network, boxes.get(i), why, false);
+            }
+
+            // A saída pela caixa da construção só quando nenhuma busca achou o caminho que já existe (Regra 223).
+            for (int i = 0; i < boxes.size() && traced.isEmpty() && terrain.insideABuilding(from.x(), from.z()); i++) {
+                traced = StreetRouter.route(from, to, physical, terrain, network, boxes.get(i), why, true);
             }
 
             link = traced.map(path -> stored != null && path.equals(stored.columns()) ? stored.reused() : RoadLink.planned(path))

@@ -10,10 +10,10 @@ import java.util.OptionalInt;
 import java.util.Set;
 
 /**
- * As regiões do modo 2 do grafo — ADR-057, Regra 319: quadrados de {@value #SIZE} × {@value #SIZE} com impressão digital
- * do que vem de fora do grafo (caminho, planejado, entradas e chão). O quadrado só é refeito quando a impressão fica
- * diferente da última aceita em duas releituras seguidas, ou na releitura depois de um bloco marcado; o quadrado limpo sai
- * igual ao grafo anterior. Puro: o chão vem por {@link PathTerrain}.
+ * As regiões do grafo planejado — Regra 319: quadrados de {@value #SIZE} × {@value #SIZE} com impressão digital do que vem
+ * de fora do grafo (caminho, planejado, entradas e chão). O quadrado sujo, com impressão diferente da última aceita em duas
+ * releituras seguidas ou marcado por bloco mudado, refaz as ligações que o cruzam (Regra 320). Puro: o chão vem por
+ * {@link PathTerrain}.
  */
 public final class RoadRegions {
 
@@ -91,44 +91,6 @@ public final class RoadRegions {
         return rebuild;
     }
 
-    /**
-     * O grafo com o quadrado limpo igual ao anterior: as colunas da montagem nos quadrados refeitos e as do grafo anterior
-     * nos outros, remontadas num grafo só. Sem grafo anterior, a montagem fica como está.
-     */
-    public static RoadLines.Result settle(RoadLines.Result built, @org.jspecify.annotations.Nullable RoadGraph previous,
-                                          Set<Long> rebuilt, ColonyPos center, Set<ColonyPos> fronts, Set<ColonyPos> cells) {
-        if (previous == null || built.graph().isEmpty()) {
-            return built;
-        }
-
-        Map<Long, Integer> columns = new HashMap<>();
-
-        for (ColonyPos at : columnsOf(built.graph().get())) {
-            if (rebuilt.contains(regionOf(at.x(), at.z()))) {
-                columns.put(ColonyRoads.column(at.x(), at.z()), at.y());
-            }
-        }
-
-        for (ColonyPos at : columnsOf(previous)) {
-            if (!rebuilt.contains(regionOf(at.x(), at.z()))) {
-                columns.put(ColonyRoads.column(at.x(), at.z()), at.y());
-            }
-        }
-
-        Map<Long, Integer> toLay = new HashMap<>();
-        Set<Long> doors = new HashSet<>();
-        Map<Long, Integer> physical = new HashMap<>();
-
-        fronts.forEach(at -> {
-            toLay.putIfAbsent(ColonyRoads.column(at.x(), at.z()), at.y());
-            doors.add(ColonyRoads.column(at.x(), at.z()));
-        });
-        cells.forEach(at -> physical.putIfAbsent(ColonyRoads.column(at.x(), at.z()), at.y()));
-
-        return new RoadLines.Result(java.util.Optional.of(RoadLinesGraph.of(columns, toLay, center, doors)),
-                RoadLines.toPave(columns, toLay, physical), built.isolated(), built.surplus(), built.loose());
-    }
-
     private static void mix(Map<Long, Integer> prints, Collection<ColonyPos> cells, int kind, PathTerrain terrain) {
         for (ColonyPos at : cells) {
             OptionalInt ground = terrain.groundY(at.x(), at.z(), at.y());
@@ -153,16 +115,6 @@ public final class RoadRegions {
         return dirty;
     }
 
-    /** As colunas do grafo anterior que ficam fixas: as de nó e de aresta nos quadrados limpos. */
-    public static Set<ColonyPos> frozen(RoadGraph previous, Set<Long> dirty) {
-        Set<ColonyPos> frozen = new HashSet<>();
-
-        previous.nodes().forEach(node -> keep(node.position(), dirty, frozen));
-        previous.edges().forEach(edge -> edge.columns().forEach(at -> keep(at, dirty, frozen)));
-
-        return frozen;
-    }
-
     /** Todas as colunas do grafo, para a impressão digital. */
     public static Set<ColonyPos> columnsOf(RoadGraph graph) {
         Set<ColonyPos> columns = new HashSet<>();
@@ -173,9 +125,4 @@ public final class RoadRegions {
         return columns;
     }
 
-    private static void keep(ColonyPos at, Set<Long> dirty, Set<ColonyPos> frozen) {
-        if (!dirty.contains(regionOf(at.x(), at.z()))) {
-            frozen.add(at);
-        }
-    }
 }

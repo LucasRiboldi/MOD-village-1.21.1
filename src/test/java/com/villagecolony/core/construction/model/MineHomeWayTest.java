@@ -88,29 +88,6 @@ class MineHomeWayTest {
                 "o caminho subiu três blocos de uma vez");
     }
 
-    @Test
-    @DisplayName("Regra 386: a mina a 80 blocos da rua se liga à linha mais perto")
-    void theFarMineReachesTheLine() {
-        ColonyPos house = new ColonyPos(30, Y, 86);
-        ColonyPos mine = new ColonyPos(25, Y, 80);
-        Set<ColonyPos> planned = new HashSet<>(MineHomeWay.between(house, mine, FLAT));
-
-        RoadLines.Result alone = RoadLines.build(road(), planned, new ColonyPos(25, Y, 0), Set.of(house, mine), Set.of(),
-                FLAT, 1, 0, Set.of(), Set.of());
-
-        assertFalse(alone.loose().isEmpty(), "sem a Regra 386 a mina a 80 blocos já se ligava; o teste não mede nada");
-
-        RoadLines.Result result = RoadLines.build(road(), planned, new ColonyPos(25, Y, 0), Set.of(house, mine), Set.of(),
-                FLAT, 1, 0, Set.of(), Set.of(), Set.of(mine));
-
-        assertTrue(result.loose().isEmpty(), "Regra 386: a mina ficou solta: " + result.loose());
-
-        RoadGraph graph = result.graph().orElseThrow();
-
-        assertTrue(onTheLine(graph, house), "Regra 386: a porta da casa do mineiro ficou fora da linha");
-        assertTrue(onTheLine(graph, mine), "Regra 386: a entrada da mina ficou fora da linha");
-    }
-
     private static boolean onTheLine(RoadGraph graph, ColonyPos at) {
         return graph.nodes().stream().anyMatch(node -> node.position().x() == at.x() && node.position().z() == at.z())
                 || graph.edges().stream().anyMatch(edge -> edge.columns().stream()

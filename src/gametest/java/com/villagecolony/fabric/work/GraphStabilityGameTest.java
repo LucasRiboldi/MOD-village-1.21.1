@@ -77,40 +77,6 @@ public class GraphStabilityGameTest implements FabricGameTest {
         return line;
     }
 
-    /** A rua sai da caixa e segue 15 blocos: entra no grafo. Um caminho solto do lado de fora, não. */
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "graph_outside", tickLimit = 20)
-    public void aPathLeavingTheBoxStaysInTheGraphButALooseOneOutsideDoesNot(TestContext context) {
-        ServerWorld world = context.getWorld();
-        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 60, 1));
-
-        floor(world, origin);
-
-        ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(10, 1, 20));
-        Colony colony = fixture.colony();
-
-        try {
-            colony.measure(new VillageBounds(origin.getX(), origin.getY(), origin.getZ(), origin.getX() + 25,
-                    origin.getY() + 8, origin.getZ() + 40));
-            path(world, origin, 2, 40, 20);
-            path(world, origin, 45, 55, 50);
-
-            RoadGraphRefresh.scanNow(world, colony);
-
-            RoadGraph graph = ColonySavedData.get(world.getServer()).roadGraphs().graph(colony.id()).orElseThrow();
-            Set<ColonyPos> line = lineOf(graph);
-
-            context.assertTrue(line.contains(MinecraftTypeAdapter.toColonyPos(origin.add(38, 0, 20))),
-                    "Regra 224: a rua que sai da caixa foi cortada na borda: " + line.size());
-            context.assertFalse(line.contains(MinecraftTypeAdapter.toColonyPos(origin.add(50, 0, 50))),
-                    "Regra 224: entrou caminho solto de fora da caixa");
-        } finally {
-            fixture.cleanUp();
-            clean(world, origin);
-        }
-
-        context.complete();
-    }
-
     /**
      * A idade de cada coluna conta dez dias e sobrevive a um grafo novo, e recomeça quando o caminho some do mundo; a linha que
      * chega à ponta nunca trava (Regras 225 e 306).
@@ -124,6 +90,7 @@ public class GraphStabilityGameTest implements FabricGameTest {
 
         ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(2, 1, 20));
         Colony colony = fixture.colony();
+        Building house = TestHouse.north(world, colony.id(), origin.add(36, 1, 25), origin.add(44, 3, 32), origin.add(40, 1, 25));
 
         try {
             Set<ColonyPos> paths = path(world, origin, 2, 40, 20);
@@ -161,6 +128,7 @@ public class GraphStabilityGameTest implements FabricGameTest {
             context.assertTrue(since.getOrDefault(goneColumn, -1L) == RoadSettling.DAYS + 2,
                     "Regra 225: o trecho sem caminho continuou travado: " + since.get(goneColumn));
         } finally {
+            VillageColonyMod.BUILDINGS.remove(house.id());
             fixture.cleanUp();
             clean(world, origin);
         }
@@ -168,47 +136,4 @@ public class GraphStabilityGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** Regra 265: o trecho planejado que uma construção cobriu depois sai da linha; a linha não atravessa a parede. */
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "graph_planned_under_building", tickLimit = 20)
-    public void aPlannedStretchUnderABuildingLeavesTheLine(TestContext context) {
-        ServerWorld world = context.getWorld();
-        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 100, 1));
-
-        floor(world, origin);
-
-        ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(2, 1, 20));
-        Colony colony = fixture.colony();
-
-        try {
-            Set<ColonyPos> paths = path(world, origin, 2, 15, 20);
-
-            paths.addAll(path(world, origin, 26, 40, 20));
-
-            for (int x = 16; x <= 25; x++) {
-                PathProposals.add(colony.id(), origin.add(x, 0, 20));
-            }
-
-            RoadGraphRefresh.publish(world, colony, paths);
-
-            var store = ColonySavedData.get(world.getServer()).roadGraphs();
-            ColonyPos wall = MinecraftTypeAdapter.toColonyPos(origin.add(20, 0, 20));
-
-            context.assertTrue(lineOf(store.graph(colony.id()).orElseThrow()).contains(wall),
-                    "o trecho planejado não entrou na linha: o teste não mede nada");
-
-            VillageColonyMod.BUILDINGS.register(new Building(UUID.randomUUID(), colony.id(),
-                    ResourceId.vanilla("village/plains/houses/plains_fletcher_house_1"),
-                    MinecraftTypeAdapter.toColonyPos(origin.add(18, 0, 17)), MinecraftTypeAdapter.toColonyPos(origin.add(23, 5, 23)), true));
-            RoadGraphRefresh.publish(world, colony, paths);
-
-            context.assertFalse(lineOf(store.graph(colony.id()).orElseThrow()).contains(wall),
-                    "Regra 265: a linha planejada continuou dentro da construção");
-        } finally {
-            VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
-            fixture.cleanUp();
-            clean(world, origin);
-        }
-
-        context.complete();
-    }
 }

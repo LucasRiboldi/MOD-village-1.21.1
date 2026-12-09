@@ -129,3 +129,25 @@ e 5 da decisão e adianta a etapa 3 para antes da etapa 2.
 
 **Escolhas do executor, ajustáveis pelo jogo:** corredor de 2 blocos de cada lado do eixo; o braço cresce 16 blocos por
 volta sem lote; custos: coluna da rede ×0,1, coluna encostada +4, curva +2.
+
+## Emenda de 2026-12-09 — etapa 4 e a rua de cidade
+
+Bancada de 09-12 no modo `vizinhanca` (2 dias, taiga): 42 nós, 1 porta solta sem passagem; 77% do traçado em retas de 8
+blocos ou mais, 2 curvas por ligação. O desenho é de pente: ruas retas com ramais em ângulo reto, sem ruas paralelas nem
+quarteirões. Na planície e no deserto o grafo nem montou: a releitura desistia inteira quando uma rua conhecida estava num
+pedaço do mapa não carregado.
+
+Escolha do autor (L4 9🅰️, depois opção B): ficar com um grafo só, conferir que ele liga toda entrada e que desenha ruas
+longas, como as de uma cidade real. Em duas versões:
+
+1. **Etapa 4 (0.4.193, Regra 436):** o planejado é o único grafo; saem os modos `atual` e `regioes`, o comando e a trava de
+   dias como trava do grafo (ela segue só para os postes e o verde do mapa). A rua num pedaço não carregado fica de fora da
+   leitura, que segue. A porta com a frente dentro da caixa da construção, sem caminho que já saia dela, sai pela caixa; o
+   braço encurtado não termina na água (as duas falhas apareceram nos testes ao trocar de modo). O mundo do grafo antigo guarda, na primeira
+   leitura, tudo que a colônia calçou (§10), tirando essas colunas da sobra da Regra 390. Sai o afinamento (`RoadThinning`,
+   `RoadChains`, `RoadRouting`, `RoadMask`, `RoadSquares`, `RoadTips`, `RoadLinks`, `FarmRingPaths` e a montagem de
+   `RoadLines`) e os testes de forma dele.
+2. **Ruas paralelas e pontas (0.4.194):** a cada 24 blocos ao longo de cada rua principal nasce uma rua reta paralela,
+   formando quarteirões, e cada porta liga à rua mais perto. Pedido do autor no mesmo dia: cada lado do quadrado da vila
+   tem uma ponta que cresce 1 bloco por dia para fora, sempre, dando continuidade à vila. Isso troca o §5 (ponta só por
+   recusa de lote) e volta ao ritmo da ADR-052.

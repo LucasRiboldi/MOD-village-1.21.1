@@ -13044,3 +13044,22 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 - **M4 não implementado:** a troca diária de camas (`BedChoice`) só oferece cama da vila alcançável a pé e com baú
   livre, e tiraria o mineiro do quarto no subsolo. Exige decisão do autor (ADR nova).
 - **Verificação:** Sentinela `fast` antes do V2 `20261209T045922Z` PASS (1.392); final no commit do V2.
+
+## 2026-12-09 — Um grafo só (Regra 436, 0.4.193, L4 etapa 4)
+
+- **Agente:** Claude Code, Opus 5.5. Escolha do autor: 9🅰️ (L4 etapa 4 antes da Regra 432) e, depois da bancada do modo
+  `vizinhanca` na taiga (77% do traçado em retas de 8 ou mais, desenho de pente), opção B: um grafo só agora, ruas paralelas
+  e pontas na 0.4.194.
+- **Modo único:** `RoadGraphBuilds.build` é o antigo ramo `vizinhanca`; saem `RoadGraphMode`, `GraphModeSavedData`,
+  `GraphModeCommand`, `RoadThinning`, `RoadChains`, `RoadRouting`, `RoadMask`, `RoadSquares`, `RoadTips`, `RoadLinks`,
+  `FarmRingPaths`, a montagem de `RoadLines` e `RoadRegions.settle/frozen`, com os testes de forma deles.
+- **Congelamento:** `RoadGraphRefresh.publish` desistia da leitura inteira com uma rua conhecida em chunk não carregado; agora a
+  coluna fica de fora e a montagem segue. Na bancada, planície e deserto ficavam sem grafo por isso.
+- **Mundo antigo:** `RoadGraphStore.adoptPlannedGraph` dá ligações vazias ao payload sem `routes` e limpa o `laid` da colônia,
+  uma vez: o que ela calçou fica como caminho da vila (`SingleRoadGraphGameTest`, vermelho provado).
+- **Falhas que a troca expôs (bateria completa, 12 quedas):** a porta com a frente dentro da caixa da casa ficava `closed`
+  (era a porta solta da taiga): o traçador sai pela caixa, pelas colunas ligadas à partida, só quando o caminho existente
+  não serve (`PathTerrain.insideABuilding`). O braço encurtado aceitava a ponta na água: ponta sem chão é pulada. Os dois
+  com teste vermelho em `CityStreetsTest`. Testes do afinamento antigo saíram; os de regra viva foram adaptados ao grafo
+  planejado (casa de teste `TestHouse`).
+- **Bancada:** `biome_sim.py` perdeu `--graph-mode`.

@@ -477,6 +477,7 @@ regra que foi emendada. O corpo de cada regra vive em
 | 429 | **Conversa só na reunião, cada povo com o seu** (autor 09-12: "impedir a interação de aldeões durante o período do dia de trabalho, interagindo somente no momento de se encontrarem na praça, fora desse período nenhum aldeão aceita comandos de ir encontrar outro aldeão, ficam focados nos seus trabalhos apenas, ou os que não são do mod, agindo normais vanilla mas apenas entre os normais e não os do mod"): o aldeão registrado na colônia só busca, aceita ou mantém conversa (aproximação, sino, troca de itens) na reunião do fim do dia, das 10.000 às 11.000, e só com outro da colônia. O aldeão que não é do mod conversa a qualquer hora, como no Vanilla, mas só com outro que também não é do mod. Reprodução, comércio com o jogador e sobrevivência não mudam (ADR-004, emenda de 09-12). | `WorkHoursSocialTest`, `WorkHoursGameTest` |
 | 430 | **Um comando liga todos os grafos** (autor 09-12: "criar um único comando que liga a visibilidade de todos grafos que o mod permite ligar"): `/vc grafos ligar` e `/vc grafos desligar`, para qualquer jogador, ligam ou desligam juntos o sinalizador de lotes e zonas livres (Regra 408), o grafo da vila (`/vc mae mostrar`) e o grafo da mina (`/vc mina grafo`). Os comandos de cada um continuam valendo. | `GraphsCommandGameTest` |
 | 431 | **A folha protegida não segura o tronco** (autor, V2 do jogo da 0.4.184 na taiga: "troncos cortados deixam pedaços no mundo. Não pode sobrar tronco"): a árvore natural é colhida inteira mesmo quando uma folha da copa está em área protegida (obra da colônia, peça da vila, rua); essa folha fica onde está e não conta como ocupação do lote. O tronco protegido continua intocado (Regra 3). | `TreeProtectedLeafGameTest` |
+| 436 | **Um grafo só** (autor 09-12, L4 9🅰️ e opção B da etapa 4, ADR-065): o grafo de ruas é sempre o planejado, a malha de cidade da Regra 389 com as ligações guardadas da Regra 388. Saem os modos `atual` e `regioes` e o comando `/vc grafo modo`; o caminho do mundo deixa de virar linha por si (a leitura da Regra 224), e a trava de dias (Regras 225 e 306) não segura mais o grafo: só marca os postes e o verde do mapa. A releitura deixa de fora a rua conhecida num pedaço do mapa não carregado e segue montando. A porta cuja frente fica dentro da caixa da própria construção, sem caminho que já saia dela, liga saindo pela caixa, pelas colunas ligadas à frente (Regra 223); o braço encurtado nunca termina na água. O mundo que vem do grafo antigo, na primeira leitura, guarda tudo que a colônia calçou: essas colunas saem da sobra da Regra 390 e ficam como o caminho da vila gerada, uma vez só (`VC_ROAD_GRAPH_ADOPTED`). | `SingleRoadGraphGameTest`, `CityStreetsTest`, `EntrancesAtTheDoorGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -554,6 +555,7 @@ Regras que o autor declarou **temporárias** e vão sair.
 | 329 | Emenda de 04-12 (Regra 416) | A ronda começa pondo de volta a cerca que falta nos currais prontos da colônia |
 | 299 | Emenda de 04-12 (Regra 417) | A porteira abre com o pastor dentro e o animal na frente. Os moradores ficam no lugar até encerrar a entrega |
 | 309 | Emenda de 04-12 (Regra 418) | Sem prazo rumo ao curral, mas o animal que não sai do bloco salta a cada 10 puxadas e, depois de 3 saltos sem avançar, vai para o lado do pastor |
+| 320 | Emenda de 09-12 (Regra 436, ADR-065 etapa 4) | O modo `vizinhanca` deixa de ser modo: é o grafo de toda vila |
 **As emendas nasceram do mesmo defeito:** a conta e o construtor
 discordavam. A conta aceitava o substituto, a parede exigia o exato.
 Duas correções foram feitas em 08-22 (a conta deixou de aceitar) e em
@@ -569,7 +571,7 @@ sem número nesta tabela) foi **retirada em 2026-09-30** — ADR-028. A 25 foi
 **desfeita em 2026-10-06** — ADR-036 item 5. A 52 (uma roça por fazendeiro, 10-08) foi **substituída pela 67**
 em 2026-10-13. Continua dela a posse: cada fazendeiro sem roça recebe a roça
 sem dono mais perto do baú dele (`FarmOwners`, `VillageFarms`). A 387 (casa do lenhador pedida por árvore longe) foi
-**substituída pela 409** em 2026-12-03 — ADR-067: a casa nasce com a vila.
+**substituída pela 409** em 2026-12-03 — ADR-067: a casa nasce com a vila. A 318 (três modos do grafo) e a 319 (modo `regioes`) foram **retiradas em 2026-12-09** pela 436 — ADR-065 etapa 4.
 
 ---
 

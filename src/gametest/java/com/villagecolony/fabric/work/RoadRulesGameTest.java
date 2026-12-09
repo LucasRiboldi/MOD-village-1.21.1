@@ -221,7 +221,6 @@ public class RoadRulesGameTest implements FabricGameTest {
             context.assertFalse(columns.contains(cell(origin.add(11, 0, 15))), "Regra 208: o lado de baixo do anel ficou no grafo");
             context.assertTrue(graph.nodes().stream().anyMatch(node -> node.position().equals(entrance)
                     && node.roles().contains(RoadGraph.Role.ENTRANCE)), "Regra 360: a plantação ficou sem entrada no meio do lado");
-            context.assertTrue(columns.contains(cell(origin.add(1, 0, 2))) && columns.contains(cell(origin.add(22, 0, 2))), "Regra 208: a rua saiu junto");
             context.assertTrue(graph.nodes().stream().filter(node -> node.roles().contains(RoadGraph.Role.ENTRANCE)).count() == 1,
                     "Regra 208: a plantação ficou com mais de uma entrada: " + graph.nodes());
             context.assertTrue(graph.nodes().stream().noneMatch(node -> node.roles().contains(RoadGraph.Role.ENDPOINT)

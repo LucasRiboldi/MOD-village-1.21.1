@@ -56,19 +56,38 @@ final class StreetRouter {
 
     /**
      * A rua de {@code from} a {@code to} dentro de {@code box}, ou vazio, com o motivo em {@code why[0]}: {@code exhausted}
-     * no teto de colunas, {@code closed} sem passagem.
+     * no teto de colunas, {@code closed} sem passagem. Quem parte de dentro da caixa de uma construção e não acha saída
+     * pelo caminho que já existe sai dela pelas colunas da caixa ligadas à partida (Regra 223); fora dali, a caixa continua
+     * fechada.
      */
     static Optional<List<ColonyPos>> route(ColonyPos from, ColonyPos to, Map<Long, Integer> physical, PathTerrain terrain,
                                            Map<Long, Integer> network, Box box, String[] why) {
+        Optional<List<ColonyPos>> found = route(from, to, physical, terrain, network, box, why, false);
+
+        if (found.isEmpty() && terrain.insideABuilding(from.x(), from.z())) {
+            found = route(from, to, physical, terrain, network, box, why, true);
+        }
+
+        return found;
+    }
+
+    /** A mesma busca; com {@code leave}, a partida dentro da caixa de uma construção sai por ela (Regra 223). */
+    static Optional<List<ColonyPos>> route(ColonyPos from, ColonyPos to, Map<Long, Integer> physical,
+                                           PathTerrain terrain, Map<Long, Integer> network, Box box, String[] why,
+                                           boolean leave) {
         long goal = ColonyRoads.column(to.x(), to.z());
         long start = ColonyRoads.column(from.x(), from.z());
         Map<Long, Double> cost = new HashMap<>();
         Map<Long, Long> cameFrom = new HashMap<>();
         Map<Long, Integer> height = new HashMap<>();
         Map<Long, Integer> heading = new HashMap<>();
+        java.util.Set<Long> leaving = new java.util.HashSet<>();
         PriorityQueue<Open> open = new PriorityQueue<>(Comparator.comparingDouble(Open::estimate));
 
         cost.put(start, 0.0);
+        if (leave) {
+            leaving.add(start);
+        }
         height.put(start, from.y());
         open.add(new Open(estimate(from.x(), from.z(), to), start));
 
@@ -97,6 +116,11 @@ final class StreetRouter {
 
                 long next = ColonyRoads.column(nx, nz);
                 OptionalInt ground = next == goal ? OptionalInt.of(to.y()) : groundOf(physical, network, terrain, nx, nz, y);
+                boolean inTheBox = ground.isEmpty() && leaving.contains(here) && terrain.insideABuilding(nx, nz);
+
+                if (inTheBox) {
+                    ground = terrain.groundY(nx, nz, y);
+                }
 
                 if (ground.isEmpty() || Math.abs(ground.getAsInt() - y) > 1) {
                     continue;
@@ -111,6 +135,12 @@ final class StreetRouter {
                     cameFrom.put(next, here);
                     height.put(next, ground.getAsInt());
                     heading.put(next, s);
+
+                    if (inTheBox) {
+                        leaving.add(next);
+                    } else {
+                        leaving.remove(next);
+                    }
                     open.add(new Open(total + estimate(nx, nz, to), next));
                 }
             }

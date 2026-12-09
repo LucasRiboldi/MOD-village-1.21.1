@@ -37,7 +37,7 @@ public class RoadMapSyncGameTest implements FabricGameTest {
 
             RoadMapPayload map = RoadMapSync.mapAround(world, hub);
 
-            context.assertTrue(map.lines().stream().anyMatch(drawn -> drawn.color() == RoadMapSync.LINE), "Regra 176: a linha amarela não foi desenhada");
+            context.assertTrue(map.lines().stream().anyMatch(drawn -> drawn.color() == RoadMapSync.PLANNED_EDGE), "Regra 176: a linha do grafo não foi desenhada");
             context.assertTrue(map.lines().stream().noneMatch(drawn -> drawn.color() == RoadMapSync.FIXED), "Regra 234: verde sem trecho travado");
 
             // Três colunas do meio na linha há 10 dias, as outras há 9: a linha vai do centro à entrada (branca), e nenhum pedaço
@@ -55,11 +55,11 @@ public class RoadMapSyncGameTest implements FabricGameTest {
             RoadMapPayload held = RoadMapSync.mapAround(world, hub, today);
             long green = held.lines().stream().filter(drawn -> drawn.color() == RoadMapSync.FIXED)
                     .mapToLong(drawn -> drawn.points().size()).sum();
-            long yellow = held.lines().stream().filter(drawn -> drawn.color() == RoadMapSync.LINE)
+            long yellow = held.lines().stream().filter(drawn -> drawn.color() == RoadMapSync.PLANNED_EDGE)
                     .mapToLong(drawn -> drawn.points().size()).sum();
 
             context.assertTrue(green == 0, "Regra 306: um pedaço da linha até a entrada saiu verde: " + green);
-            context.assertTrue(yellow > 0, "Regra 234: a linha não saiu amarela: " + yellow);
+            context.assertTrue(yellow > 0, "Regra 234: a linha não saiu na cor do grafo: " + yellow);
             context.assertTrue(map.markers().stream().anyMatch(marker -> marker.color() == RoadMapSync.HUB), "Regra 176: o nó central não saiu vermelho");
             context.assertTrue(map.markers().stream().anyMatch(marker -> marker.color() == RoadMapSync.ENTRANCE), "Regra 176: a entrada não saiu branca");
             context.assertTrue(map.markers().stream().noneMatch(marker -> marker.color() == RoadMapSync.OTHER), "Regra 206: azul fora de ponta");

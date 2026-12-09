@@ -25,6 +25,14 @@ public interface PathTerrain {
     }
 
     /**
+     * A coluna está dentro da caixa de uma construção. A linha da entrada que nasce ali dentro sai da caixa por essas
+     * colunas, e só por elas (Regra 223); nenhuma outra linha as atravessa.
+     */
+    default boolean insideABuilding(int x, int z) {
+        return false;
+    }
+
+    /**
      * O caminho pode passar nesta coluna com o piso em {@code floorY}, tirando o que está acima: só árvore e chão
      * natural, e sem morro por cima — Regra 178.
      */

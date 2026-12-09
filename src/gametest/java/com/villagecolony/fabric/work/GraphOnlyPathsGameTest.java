@@ -283,6 +283,7 @@ public class GraphOnlyPathsGameTest implements FabricGameTest {
 
         ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(20, 1, 2));
         Colony colony = fixture.colony();
+        var house = TestHouse.north(world, colony.id(), origin.add(16, 1, 8), origin.add(24, 3, 15), origin.add(20, 1, 8));
 
         try {
             Set<ColonyPos> paths = new java.util.HashSet<>();
@@ -302,6 +303,7 @@ public class GraphOnlyPathsGameTest implements FabricGameTest {
 
             context.assertTrue(network.columns().contains(line), "Regra 216: a linha do grafo não virou rede");
         } finally {
+            VillageColonyMod.BUILDINGS.remove(house.id());
             com.villagecolony.fabric.integration.RoadNetwork.publish(colony.id(), colony.center(), List.of());
             fixture.cleanUp();
             clean(world, origin);
