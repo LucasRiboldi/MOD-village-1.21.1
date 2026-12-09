@@ -18,6 +18,13 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.188] — candidata local, 2026-12-08
+
+- Lava não nasce na área da vila, em nenhuma altura (Regra 424, ADR-075). A área é a da geração da vila: as peças mais
+  64 blocos, a coluna inteira. A lava funda do aquífero e das cavernas vira ar (a caverna fica), o lago de lava não nasce,
+  e a lava que ainda cair na área na decoração (nascente, lago de fora, portal em ruínas) vira pedra. Só vale para chunks
+  novos: o mundo já gerado guarda a lava que tem. Log: `VC_LAVA`.
+
 ## [0.4.187] — candidata local, 2026-12-08
 
 - A escada da mina é contínua e nunca é destruída (Regra 423, ADR-074). Nenhuma galeria sai de degrau: a ronda sai do

@@ -12941,3 +12941,18 @@ testes novos deixaram de forçar chunk, e esse teste passou a reforçar os seus 
 `20261209T015528Z` passou os 1.383 GameTests. O `restore` do foco chegou a apagar o registro do teste novo no
 `fabric.mod.json`; o `GameTestRegistryTest` pegou. JAR 0.4.187 instalado com SHA-256
 `40473AA0D520DDB4A2C25731DE5D4C0062FB4711DA163749E6810F64943B0AE2`, igual ao build e a `downloads/`. Falta o jogo.
+
+## 2026-12-08 — Lava não nasce na área da vila (Regra 424, 0.4.188)
+
+Pedido do autor no jogo da 0.4.184: "na area de nascimento da vila em nenhum profundidade ou altura nasce lava"; opção 2,
+na geração do mundo (ADR-075). Pesquisa no código do 1.21.1 (`docs/research/2026-12-08-lava-na-area-da-vila.md`): a lava
+nasce no aquífero (abaixo de y=-54 e bolsões fundos, passo NOISE), nas cavernas (CARVERS), nos lagos e nascentes e em
+estruturas (FEATURES, raio de 1 chunk). A área é a mesma do chão da vila (`VillageGround.REACH`, 64 blocos além das peças).
+
+`VillageLava` decide; três injeções delegam: fim de `NoiseChunkGenerator.carve` (lava vira ar), começo de
+`LakeFeature.generate` (lago de lava não nasce) e fim de `ChunkGenerator.generateFeatures` no mixin que já existia (lava
+dos 3×3 chunks da área vira pedra ou ardósia). `VillageLavaGameTest`: 3 testes; com a regra desligada (pela propriedade
+`vc.red`, porque o Error Prone recusa `false &&`), caem o do fundo e o do lago. Sentinela `fast` `20261209T024915Z`
+passou os 1.386 GameTests; `mixin_safety.py` sem falha. JAR 0.4.188 instalado com SHA-256
+`AF4BB701DC2934E605124E6A8DD6D10C8126A8FBE9AEA581F24752825BC06A20`, igual ao build e a `downloads/`. Falta o jogo num
+mundo novo.

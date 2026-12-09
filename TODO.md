@@ -34,8 +34,8 @@ livres (882 `no_candidates` com 12.435 colunas livres). O rebanho ficou na meta 
   cada 200 tiques (`MineStairKeeperGameTest`, `MineRoundGameTest`, `MineFluidGameTest`). Candidata 0.4.187: conferir
   `VC_MINE_ROUND depth=hall`, `VC_MINE_STAIR_CHECK` e a escada inteira em jogo. Fica de fora: nos dois primeiros níveis,
   com a escada esperando água da colônia no primeiro caracol, não há salão acima e o mineiro para.
-- [ ] 🔴 Regra da lava (opção 2 do autor, 08-12): na área de nascimento da vila, em nenhuma profundidade ou altura nasce
-  lava. Impedir na geração do mundo (mixin + ADR), só chunks novos.
+- [x] Regra da lava (opção 2 do autor, 08-12): na área de nascimento da vila, em nenhuma profundidade ou altura nasce
+  lava. Feito na 0.4.188 (Regra 424, ADR-075), só chunks novos; espera jogo num mundo novo.
 - [ ] 🟠 M4 — a cada 30 blocos de descida, na próxima zona que não seja escada, num canto qualquer, um quarto com porta e
   cama para o mineiro dormir e voltar a ele, sem subir a escada toda todo dia.
 - [ ] 🔵 Nota de 06-12 (neve): a água das estruturas do mod (curral grande, fazenda) nunca congela.
