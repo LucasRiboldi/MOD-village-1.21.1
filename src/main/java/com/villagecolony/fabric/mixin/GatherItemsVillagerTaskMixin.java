@@ -12,7 +12,7 @@ import net.minecraft.entity.passive.VillagerEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Reavalia o expediente sempre que o Vanilla verifica se a conversa pode continuar (ADR-004). */
+/** Reavalia a hora e o par sempre que o Vanilla verifica se a conversa pode continuar (Regra 429, ADR-004). */
 @Mixin(GatherItemsVillagerTask.class)
 public abstract class GatherItemsVillagerTaskMixin {
 

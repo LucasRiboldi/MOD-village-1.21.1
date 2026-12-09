@@ -185,6 +185,9 @@ public class WorkHoursGameTest implements FabricGameTest {
         ColonyFixture fixture = ColonyFixture.colonyAt(context, STAND);
         fixture.owning(worker.getUuid());
         VillageColonyMod.WORKERS.register(worker.getUuid(), fixture.colony().id()).assign(ProfessionType.SHEPHERD);
+        // Regra 429: só dois da colônia conversam entre si, e só na reunião.
+        fixture.owning(neighbor.getUuid());
+        VillageColonyMod.WORKERS.register(neighbor.getUuid(), fixture.colony().id());
         worker.getBrain().remember(MemoryModuleType.VISIBLE_MOBS, new LivingTargetCache(worker, List.of(neighbor)));
         neighbor.getBrain().remember(MemoryModuleType.VISIBLE_MOBS, new LivingTargetCache(neighbor, List.of(worker)));
         var meetingPoint = GlobalPos.create(world.getRegistryKey(), context.getAbsolutePos(STAND));
@@ -227,6 +230,62 @@ public class WorkHoursGameTest implements FabricGameTest {
             worker.discard();
         }
         context.complete();
+    }
+
+    /**
+     * Regra 429: o aldeão de fora conversa a qualquer hora, mas só com outro de fora; o da colônia nunca conversa com o
+     * de fora, nem na reunião, e depois da reunião também não conversa com o da colônia.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "work_hours_two_peoples")
+    public void colonyAndOutsideVillagersNeverMeetButOutsidersTalkAnyTime(TestContext context) {
+        ServerWorld world = context.getWorld();
+        VillagerEntity worker = adultAt(context);
+        VillagerEntity mate = context.spawnEntity(EntityType.VILLAGER, STAND.west(2));
+        VillagerEntity outsider = context.spawnEntity(EntityType.VILLAGER, STAND.east(2));
+        VillagerEntity other = context.spawnEntity(EntityType.VILLAGER, STAND.east(4));
+        ColonyFixture fixture = ColonyFixture.colonyAt(context, STAND);
+        fixture.owning(worker.getUuid());
+        fixture.owning(mate.getUuid());
+        VillageColonyMod.WORKERS.register(worker.getUuid(), fixture.colony().id()).assign(ProfessionType.SHEPHERD);
+        VillageColonyMod.WORKERS.register(mate.getUuid(), fixture.colony().id());
+        long previousHour = world.getTimeOfDay();
+        var find = FindEntityTask.create(EntityType.VILLAGER, 8, MemoryModuleType.INTERACTION_TARGET, 0.5f, 2);
+        try {
+            world.setTimeOfDay(WorkClock.WORK_END);
+            sees(worker, outsider);
+            context.assertFalse(find.tryStarting(world, worker, world.getTime()),
+                    "Regra 429: o da colônia buscou conversa com um de fora na reunião");
+            sees(outsider, worker);
+            context.assertFalse(find.tryStarting(world, outsider, world.getTime()),
+                    "Regra 429: o de fora buscou conversa com um da colônia");
+            outsider.getBrain().remember(MemoryModuleType.INTERACTION_TARGET, worker);
+            context.assertFalse(new GatherItemsVillagerTask().tryStarting(world, outsider, world.getTime()),
+                    "Regra 429: um alvo anterior deixou o de fora conversar com o da colônia");
+            outsider.getBrain().forget(MemoryModuleType.INTERACTION_TARGET);
+
+            world.setTimeOfDay(WorkClock.WORK_END - 1);
+            sees(outsider, other);
+            context.assertTrue(find.tryStarting(world, outsider, world.getTime()),
+                    "Regra 429: dois de fora deviam conversar a qualquer hora, como no Vanilla");
+
+            world.setTimeOfDay(WorkClock.DUSK);
+            sees(worker, mate);
+            context.assertFalse(find.tryStarting(world, worker, world.getTime()),
+                    "Regra 429: depois da reunião os da colônia não conversam");
+        } finally {
+            world.setTimeOfDay(previousHour);
+            fixture.cleanUp();
+            for (VillagerEntity villager : List.of(worker, mate, outsider, other)) {
+                villager.discard();
+            }
+        }
+        context.complete();
+    }
+
+    private static void sees(VillagerEntity villager, VillagerEntity only) {
+        villager.getBrain().forget(MemoryModuleType.WALK_TARGET);
+        villager.getBrain().forget(MemoryModuleType.INTERACTION_TARGET);
+        villager.getBrain().remember(MemoryModuleType.VISIBLE_MOBS, new LivingTargetCache(villager, List.of(only)));
     }
 
     private static void tryMeeting(ServerWorld world, VillagerEntity villager) {

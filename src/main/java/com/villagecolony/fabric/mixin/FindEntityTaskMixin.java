@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.function.Predicate;
 
-/** Acrescenta o expediente aos critérios de busca de um parceiro social (ADR-004). */
+/** Acrescenta a hora da reunião e o povo de cada um aos critérios de busca de um parceiro social (Regra 429, ADR-004). */
 @Mixin(FindEntityTask.class)
 public abstract class FindEntityTaskMixin {
 
@@ -27,7 +27,7 @@ public abstract class FindEntityTaskMixin {
             Predicate<LivingEntity> actor, Predicate<LivingEntity> partner, MemoryModuleType<?> memory,
             float speed, int distance, Operation<Task<LivingEntity>> original) {
         if (type == EntityType.VILLAGER && memory == MemoryModuleType.INTERACTION_TARGET) {
-            return original.call(type, range, actor.and(WorkHours::canSocialize), partner.and(WorkHours::canSocialize),
+            return original.call(type, range, actor.and(WorkHours::canSeek), partner.and(WorkHours::canBeSought),
                     memory, speed, distance);
         }
         return original.call(type, range, actor, partner, memory, speed, distance);

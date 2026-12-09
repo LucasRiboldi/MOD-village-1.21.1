@@ -20,6 +20,9 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 
 ## [0.4.192] — candidata local, 2026-12-09
 
+- Aldeão da colônia conversa só na reunião da praça (Regra 429): das 10.000 às 11.000, e só com outro da colônia. Fora
+  disso não vai atrás de ninguém e fica no trabalho. Aldeão que não é do mod conversa como no Vanilla, mas só com outro
+  que também não é do mod.
 - A guarda cobre a rede inteira da mina (Regra 428, ADR-076, parte 3): a cada 200 tiques, além da escada, as galerias já
   abertas são conferidas; o chão furado é tapado e o bloco que surgiu no caminho é o próximo corte do mineiro.
 

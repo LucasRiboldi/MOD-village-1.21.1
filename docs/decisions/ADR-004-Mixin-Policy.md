@@ -529,3 +529,15 @@ As tarefas e as atividades Vanilla permanecem registradas no Brain. O filtro inc
 participantes das tarefas sociais e respeita a reprodução, o comércio com jogadores e as
 atividades de sobrevivência. A navegação do pastor com guia usa o mixin de custo já existente
 em `LandPathNodeMaker` para excluir portas do trajeto durante a condução.
+
+## Emenda de 2026-12-09 — conversa só na reunião, cada povo com o seu (Regra 429)
+
+Pedido do autor (09-12): o aldeão da colônia conversa só no encontro da praça; fora dele não aceita ir encontrar outro
+aldeão e fica no trabalho; o aldeão que não é do mod age como no Vanilla, mas só com os que também não são do mod.
+
+As três injeções da emenda de 2026-11-24 continuam as mesmas e passam a perguntar a `WorkHours.mayMeet`: os dois do
+mesmo povo (os dois registrados como trabalhadores da colônia, ou os dois de fora) e, se forem da colônia, só na reunião
+(`WorkClock.isGatheringTime`, das 10.000 às 11.000). Na busca de `INTERACTION_TARGET` o Vanilla testa quem procura antes
+dos parceiros, no mesmo tique e na mesma linha (`FindEntityTask.create`, Yarn 1.21.1); `WorkHours.canSeek` guarda quem
+procura para `canBeSought` comparar o povo. Nenhum mixin novo.
+
