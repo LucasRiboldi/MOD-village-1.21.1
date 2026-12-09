@@ -52,10 +52,13 @@ public final class MineCuts {
         BlockPos miner = body != null ? body.getBlockPos() : null;
 
         boolean verifiedExit = mine.graph().rampSource().isPresent();
-        int surfaceY = arm == mine.arm(0) && !arm.shaft().isRamp()
-                ? MineEntrance.surfaceOf(world, mine.colonyId(), mine).y() : 0;
         for (int look = 0; look < MineDigging.CUTS_PER_SEARCH; look++) {
-            Optional<BlockPos> round = MineRounds.next(world, mine, arm, surfaceY);
+            // Regra 423: a escada vem antes de tudo — o conserto e o patamar da dobra que o lance já passou.
+            Optional<BlockPos> stair = MineStairKeeper.next(world, mine, arm);
+            if (stair.isPresent()) {
+                return stair;
+            }
+            Optional<BlockPos> round = MineRounds.next(world, mine, arm);
             if (round.isPresent()) {
                 return round;
             }
@@ -138,11 +141,8 @@ public final class MineCuts {
                 // galeria contorna a nascente em vez de abri-la.
                 if (top && (MineGraph.isStairCut(arm.shaft(), cursor)
                         || arm.cut() <= MineShaft.CARVED + arm.shaft().landingBlocks())) {
-                    if (MineStairBypass.plan(world, mine, arm.shaft(), cursor)) {
-                        arm.rewindTo(cursor - cursor % MineShaft.STAIR_STEP_BLOCKS);
-                        continue;
-                    }
-                    // Regra 421: sem desvio seco, a escada única veda a nascente e segue; só espera o que não seca.
+                    // Regras 421 e 423: a escada única não desvia de lado; veda a nascente e segue, só espera o que
+                    // não seca.
                     sealedStair = MineStairSeal.dryUp(world, mine, at);
                 }
                 if (sealedStair) {

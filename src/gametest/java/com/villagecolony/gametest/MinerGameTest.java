@@ -3046,6 +3046,10 @@ public class MinerGameTest implements FabricGameTest {
 
         VillageColonyMod.MINES.restore(Mine.restore(colony.id(), shaft, 0));
 
+        // Regra 423: o patamar da primeira dobra vem antes do degrau 4; aqui ele já está aberto, e o teste mede a descida.
+        for (int i = MineShaft.ARM_END; i < MineShaft.ARM_END + MineShaft.LANDING_BLOCKS; i++) {
+            world.setBlockState(MinecraftTypeAdapter.toBlockPos(shaft.positionAt(i)), Blocks.AIR.getDefaultState());
+        }
         BlockPos fourthStep = MinecraftTypeAdapter.toBlockPos(
                 shaft.positionAt(3 * MineShaft.STAIR_HEADROOM * MineShaft.STAIR_LANES));
         context.assertTrue(world.getBlockState(fourthStep).isOf(Blocks.STONE),
@@ -4585,6 +4589,12 @@ public class MinerGameTest implements FabricGameTest {
         Mine mine = VillageColonyMod.MINES.of(colony.id()).orElseThrow();
 
         for (int i = 0; i < 80; i++) {
+            world.setBlockState(
+                    MinecraftTypeAdapter.toBlockPos(mine.shaft().positionAt(i)),
+                    Blocks.AIR.getDefaultState());
+        }
+        // Regra 423: o patamar de cada dobra já passada abre logo depois do lance.
+        for (int i = MineShaft.ARM_END; i < MineShaft.ARM_END + MineShaft.HELIX_LANDING_BLOCKS; i++) {
             world.setBlockState(
                     MinecraftTypeAdapter.toBlockPos(mine.shaft().positionAt(i)),
                     Blocks.AIR.getDefaultState());

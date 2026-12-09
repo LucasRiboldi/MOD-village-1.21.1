@@ -29,8 +29,13 @@ livres (882 `no_candidates` com 12.435 colunas livres). O rebanho ficou na meta 
   `VC_MINE_STAIR_SEAL`, nenhum `assigned 0 tasks` longo com coleta de pedra aberta e o trabalho do mineiro no
   `time_ledger.py`. Fica de fora: carvão e ferro mantêm a meta antiga (piso 64 + obra); baú cheio ainda para a coleta.
 - [ ] 🟠 M2 — caminhos da mina muito maiores e mais áreas mineradas; rever o sistema de criação de caminhos da mina.
-- [ ] 🔴 M3 — a escadaria nunca é destruída; é contínua, com 3 blocos de largura do início ao fim; curvas e laterais só
-  começam 2 blocos depois do fim da escada.
+- [x] M3 (opção C) — a escada da mina é contínua e nunca é destruída (Regra 423, ADR-074). Galerias só das paredes dos
+  salões, a 2 blocos da escada; patamar logo depois do lance; sem desvio de lado; conferência e conserto da escada a
+  cada 200 tiques (`MineStairKeeperGameTest`, `MineRoundGameTest`, `MineFluidGameTest`). Candidata 0.4.187: conferir
+  `VC_MINE_ROUND depth=hall`, `VC_MINE_STAIR_CHECK` e a escada inteira em jogo. Fica de fora: nos dois primeiros níveis,
+  com a escada esperando água da colônia no primeiro caracol, não há salão acima e o mineiro para.
+- [ ] 🔴 Regra da lava (opção 2 do autor, 08-12): na área de nascimento da vila, em nenhuma profundidade ou altura nasce
+  lava. Impedir na geração do mundo (mixin + ADR), só chunks novos.
 - [ ] 🟠 M4 — a cada 30 blocos de descida, na próxima zona que não seja escada, num canto qualquer, um quarto com porta e
   cama para o mineiro dormir e voltar a ele, sem subir a escada toda todo dia.
 - [ ] 🔵 Nota de 06-12 (neve): a água das estruturas do mod (curral grande, fazenda) nunca congela.

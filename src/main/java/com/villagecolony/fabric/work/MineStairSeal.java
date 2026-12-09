@@ -15,8 +15,9 @@ import java.util.UUID;
 /**
  * A escada única do topo veda a nascente antes de esperar (Regra 421, ADR-073).
  *
- * <p>Sem desvio seco, o enchimento da mina (Regra 54) tapa o líquido encostado de fora da passagem, e o líquido dentro
- * da passagem sai ({@link MineFlooding#seal}). Água da vila e da colônia não se toca (Regra 3). Depois de
+ * <p>A escada não desvia de lado (Regra 423): o enchimento da mina (Regra 54) tapa o líquido encostado de fora da
+ * passagem, e o líquido dentro da passagem sai ({@link MineFlooding#seal}). Água da vila e da colônia não se toca
+ * (Regra 3). Depois de
  * {@value #TRIES} vedações na mesma pedra sem secá-la, a escada espera.
  */
 final class MineStairSeal {

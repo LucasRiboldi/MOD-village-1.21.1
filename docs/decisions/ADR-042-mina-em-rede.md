@@ -1,6 +1,7 @@
 # ADR-042 — Mina em rede: poço seguro, níveis em grafo e caminho só pelo que está pronto
 
-**Estado:** aceita pelo autor e aplicada na 0.3.35 (2026-10-12: "apliquem tudo").
+**Estado:** aceita pelo autor e aplicada na 0.3.35 (2026-10-12: "apliquem tudo"). Emendada pela ADR-073 e pela
+ADR-074 (2026-12-08): a escada não desvia de lado (D1), e as rondas saem das paredes dos salões, nunca de degrau.
 **Pesquisa:** [`docs/research/2026-10-12-mineiro-mina-em-rede.md`](../research/2026-10-12-mineiro-mina-em-rede.md).
 
 ## Contexto

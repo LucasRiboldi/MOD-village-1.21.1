@@ -452,7 +452,7 @@ public final class MinerWork {
         MineClaims.retainOnly(JOBS.keySet());
     }
 
-    /** Segura a coleta na espera do acesso (Regra 29); escada parada só segura sem ronda de espera (Regra 421). */
+    /** Segura a coleta na espera do acesso (Regra 29); escada parada só segura sem ronda de salão (Regras 421, 423). */
     public static boolean accessAllows(ServerWorld world, UUID workerId, Task task) {
         if (task.type() != TaskType.COLLECT_STONE || task.targetResource().group() == ResourceGroup.SAND) {
             return true;

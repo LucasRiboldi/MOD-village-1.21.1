@@ -12917,3 +12917,27 @@ rodada do Sentinela derrubou o `StripLotOpeningGameTest`: a rocha do teste novo 
 lotes rodam em paralelo; o teste foi para a altura 300 e apaga a rocha no fim. Sentinela `fast` `20261209T003702Z` passou
 os 1.380 GameTests. JAR 0.4.186 instalado com SHA-256
 `F64E08B251326E4C4300C3BB7730145DA44F1EF582942F6E437A6FE51CD7CB2E`, igual ao build e a `downloads/`. Falta o jogo.
+
+## 2026-12-08 — A escada da mina é contínua (Regra 423, 0.4.187)
+
+Pedido do autor no jogo da 0.4.184: a escada nunca é destruída, tem 3 de largura do início ao fim, e curvas e laterais
+só começam 2 blocos depois do fim dela. Opção C (ADR-074). Três coisas contrariavam o pedido: a ronda saía de um painel
+aberto da escada a cada 20 blocos (e a ronda de espera da Regra 421 também); o patamar das dobras (Regra 254) vinha no
+fim da ordem do ramal; e a escada do topo desviava um painel de lado diante da água.
+
+Agora a ronda sai do meio de uma parede de salão aberto do ramal zero (`MineRounds.next`/`planAtWall`), uma parede por
+vez, com folga de 2 blocos de toda célula de escada (`MineStairZone`). `MineStairKeeper` abre o patamar da dobra antes do
+lance seguinte e confere a escada cavada a cada 200 tiques: piso que falta recebe o enchimento da mina; rocha no caminho
+vira o próximo corte. O desvio de lado saiu (`MineStairBypass` ficou só com a espera); os desvios gravados continuam
+valendo pelo `MineGraph`. `MineRound.INTERVAL` e `afterStairPanel` saíram.
+
+Testes: `MineStairKeeperGameTest` (patamar e conserto) e `aGalleryStopsTwoBlocksShortOfTheStair` falharam com o guardião
+ou a folga desligados. O primeiro teste da folga, sobre a mina real, passava sem ela (as galerias de meio de parede já
+ficam longe da escada); ficou como conferência, e a prova passou a ser o teste do mecanismo. Os testes de desvio seco do
+`MineFluidGameTest` viraram "veda e segue reta"; testes antigos do `MinerGameTest` abrem agora o patamar junto com a
+escada. Três rodadas do Sentinela derrubaram `aVillagerWalksDownAndBackAfterThreeExpansions`, que nunca falhou focado: o
+fim de cada lote solta todos os chunks forçados, e a nova disposição das arenas deixou a descida dele num chunk solto. Os
+testes novos deixaram de forçar chunk, e esse teste passou a reforçar os seus a cada tique. Sentinela `fast`
+`20261209T015528Z` passou os 1.383 GameTests. O `restore` do foco chegou a apagar o registro do teste novo no
+`fabric.mod.json`; o `GameTestRegistryTest` pegou. JAR 0.4.187 instalado com SHA-256
+`40473AA0D520DDB4A2C25731DE5D4C0062FB4711DA163749E6810F64943B0AE2`, igual ao build e a `downloads/`. Falta o jogo.

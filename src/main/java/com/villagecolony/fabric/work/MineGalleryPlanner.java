@@ -17,6 +17,7 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -53,9 +54,15 @@ final class MineGalleryPlanner {
 
     static List<MineRound.Gallery> plan(ServerWorld world, ColonyPos feet, Set<ColonyPos> protectedFloors,
             Set<ColonyPos> reservedCuts, ToIntFunction<BlockState> ores, boolean wide, long seed) {
+        return plan(world, feet, protectedFloors, reservedCuts, ores, wide, seed, EnumSet.allOf(Side.class));
+    }
+
+    /** O mesmo plano, só nos rumos dados: a ronda do salão sai da parede para fora (Regra 423). */
+    static List<MineRound.Gallery> plan(ServerWorld world, ColonyPos feet, Set<ColonyPos> protectedFloors,
+            Set<ColonyPos> reservedCuts, ToIntFunction<BlockState> ores, boolean wide, long seed, Set<Side> sides) {
         List<Candidate> flat = new ArrayList<>();
         List<Candidate> down = new ArrayList<>();
-        for (Side side : Side.values()) {
+        for (Side side : sides) {
             for (MineRound.Shape shape : MineRound.Shape.values()) {
                 if (shape.descends() && !wide) {
                     continue;

@@ -28,7 +28,7 @@ import java.util.Objects;
  *
  * <p><b>O patamar</b> ({@code landings}, Regra 254, ADR-053): em cada dobra do caracol, as duas fileiras de rocha além
  * do último degrau do lance abrem na altura dele, um patamar de 3 x 3 com tocha na parede de fora. Nenhuma célula
- * muda de lugar: o patamar vem no fim da ordem do ramal, depois do salão dele. Só o nível aberto depois da regra o tem;
+ * muda de lugar: o patamar fica no fim da ordem, e o mineiro o abre logo após o lance (Regra 423). Só nível novo o tem;
  * o que já estava sendo cavado termina sem ele.
  */
 public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent, boolean landings) {

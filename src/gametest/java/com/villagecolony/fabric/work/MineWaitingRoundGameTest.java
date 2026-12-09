@@ -32,7 +32,7 @@ import java.util.UUID;
 public class MineWaitingRoundGameTest implements FabricGameTest {
 
     /** Rocha em volta do caracol, com folga para as galerias. */
-    private static final int ROCK = 12;
+    private static final int ROCK = 14;
 
     /** Altura própria: os lotes rodam em paralelo, e a rocha não pode cair na arena de outro teste. */
     private static final int HEIGHT = 300;
@@ -48,12 +48,16 @@ public class MineWaitingRoundGameTest implements FabricGameTest {
         VillageColonyMod.MINES.restore(Mine.restore(colony.id(), shaft, 0));
         Mine mine = VillageColonyMod.MINES.of(colony.id()).orElseThrow();
 
-        // O último painel do caracol: ali o desvio seco não vale (a transição para o salão tem estrutura própria).
-        int blocked = MineShaft.CARVED - MineShaft.STAIR_STEP_BLOCKS;
+        // Regra 423: a ronda sai do salão já aberto acima da escada que espera — aqui, no caracol do ramal zero.
+        int blocked = MineShaft.SHARED_BLOCKS + 2 * MineShaft.STAIR_STEP_BLOCKS;
         for (int index = 0; index < blocked; index++) {
             world.setBlockState(MinecraftTypeAdapter.toBlockPos(shaft.positionAt(index)), Blocks.AIR.getDefaultState());
         }
+        for (int index = MineShaft.ARM_END; index < MineShaft.ARM_END + MineShaft.HELIX_LANDING_BLOCKS; index++) {
+            world.setBlockState(MinecraftTypeAdapter.toBlockPos(shaft.positionAt(index)), Blocks.AIR.getDefaultState());
+        }
         mine.arm(0).rewindTo(blocked);
+        ColonyPos hall = MineStairZone.hallCenter(shaft, MineShaft.CARVED, MineShaft.SHARED_BLOCKS);
         BlockPos stone = MinecraftTypeAdapter.toBlockPos(shaft.positionAt(blocked));
         BlockPos spring = stone.down();
         world.setBlockState(spring, Blocks.WATER.getDefaultState());
@@ -65,18 +69,19 @@ public class MineWaitingRoundGameTest implements FabricGameTest {
         BlockPos center = MinecraftTypeAdapter.toBlockPos(colony.center());
 
         try {
-            for (int tries = 0; tries <= MineStairSeal.TRIES; tries++) {
-                MineDigging.nextTarget(world, miner, colony.id(), center);
-            }
-            context.assertTrue(MineStairBypass.waitingIndex(mine).isPresent(),
+            // A ronda do salão vem antes da escada (ADR-042 D2); a espera é posta direto, como o corte a deixaria.
+            MineStairBypass.waitAt(world, mine, shaft, blocked, stone);
+            context.assertTrue(MineStairBypass.waits(world, mine),
                     "o cenário devia deixar a escada esperando a água da colônia");
 
             Optional<BlockPos> target = MineDigging.nextTarget(world, miner, colony.id(), center);
             context.assertTrue(target.isPresent() && !target.get().equals(stone),
                     "Regra 421: com a escada esperando, o mineiro devia receber a ronda de espera: " + target);
             ColonyPos cell = MinecraftTypeAdapter.toColonyPos(target.get());
-            context.assertTrue(mine.graph().rounds().stream().anyMatch(round -> round.contains(cell)),
-                    "Regra 421: o alvo " + target.get().toShortString() + " devia ser de uma ronda de espera");
+            context.assertTrue(mine.graph().rounds().stream().anyMatch(round -> round.contains(cell)
+                            && Math.abs(round.feet().x() - hall.x()) + Math.abs(round.feet().z() - hall.z())
+                            == MineShaft.HALL_SIDE / 2),
+                    "Regra 423: o alvo " + target.get().toShortString() + " devia ser de uma ronda da parede do salão");
             Task task = Task.create(colony.id(), TaskType.COLLECT_STONE, TaskPriority.PRODUCTION,
                     ResourceType.COBBLESTONE, 1);
             context.assertTrue(MinerWork.accessAllows(world, UUID.randomUUID(), task),

@@ -1,7 +1,8 @@
 # ADR-073 — O mineiro nunca para de minerar
 
 **Estado:** aceita pelo autor em 2026-12-08 (opção C do M1). Regras 421 e 422. Emenda as Regras 54, 119 e 348 e a
-ADR-042. Candidata até o próximo jogo.
+ADR-042. Candidata até o próximo jogo. Emendada pela ADR-074 (M3): a escada não desvia de lado, e a ronda de espera é
+a ronda dos salões já abertos.
 
 ## Contexto
 

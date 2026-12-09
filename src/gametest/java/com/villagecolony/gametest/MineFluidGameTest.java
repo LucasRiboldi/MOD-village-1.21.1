@@ -16,12 +16,6 @@ import com.villagecolony.fabric.work.MinerWork;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.ai.brain.MemoryModuleType;
-import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -78,17 +72,18 @@ public class MineFluidGameTest implements FabricGameTest {
         return colony;
     }
 
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_fluid", tickLimit = 400)
-    public void aDryShiftKeepsTheSealAndAdvancesTheStair(TestContext context) {
-        checkDryShift(context, Blocks.WATER, 2);
+    /** Regra 423: diante da água, a escada única não desvia de lado; veda a nascente e segue reta. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_fluid", tickLimit = 20)
+    public void theStairSealsWaterInPlaceInsteadOfShifting(TestContext context) {
+        checkStraightStair(context, Blocks.WATER, 2);
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_fluid", tickLimit = 20)
-    public void aDryShiftAlsoWorksAroundLava(TestContext context) {
-        checkDryShift(context, Blocks.LAVA, 1);
+    public void theStairSealsLavaInPlaceInsteadOfShifting(TestContext context) {
+        checkStraightStair(context, Blocks.LAVA, 1);
     }
 
-    private static void checkDryShift(TestContext context, Block fluid, int blockedLane) {
+    private static void checkStraightStair(TestContext context, Block fluid, int blockedLane) {
         BlockPos start = ENTRY.up(10);
         solidRock(context, start.getY() + 3);
         Colony colony = colony(context);
@@ -101,99 +96,45 @@ public class MineFluidGameTest implements FabricGameTest {
             world.setBlockState(MinecraftTypeAdapter.toBlockPos(shaft.positionAt(index)),
                     Blocks.AIR.getDefaultState());
         }
+        for (int index = MineShaft.ARM_END; index < MineShaft.ARM_END + MineShaft.HELIX_LANDING_BLOCKS; index++) {
+            world.setBlockState(MinecraftTypeAdapter.toBlockPos(shaft.positionAt(index)),
+                    Blocks.AIR.getDefaultState());
+        }
         mine.arm(0).rewindTo(blockedPanel);
-        BlockPos seal = MinecraftTypeAdapter.toBlockPos(shaft.positionAt(blockedPanel + blockedLane * MineShaft.STAIR_HEADROOM));
+        BlockPos seal = MinecraftTypeAdapter.toBlockPos(
+                shaft.positionAt(blockedPanel + blockedLane * MineShaft.STAIR_HEADROOM));
         world.setBlockState(seal.down(), fluid.getDefaultState());
         UUID miner = UUID.randomUUID();
-        UUID secondMiner = UUID.randomUUID();
         BlockPos entry = context.getAbsolutePos(start);
         BlockPos nextPanel = MinecraftTypeAdapter.toBlockPos(shaft.positionAt(blockedPanel + panel));
         boolean reachedNextPanel = false;
-        for (int attempts = 0; attempts <= 2 * panel; attempts++) {
-            Optional<BlockPos> target = MineDigging.nextTarget(world, miner, colony.id(), entry);
-            context.assertTrue(target.isPresent(), "a descida parou apesar de haver desvio seco");
-            BlockPos at = target.orElseThrow();
-            context.assertFalse(at.equals(seal), "a frente recebeu a pedra que segura o líquido");
-            context.assertTrue(MineDigging.nextTarget(world, secondMiner, colony.id(), entry)
-                            .filter(at::equals).isEmpty(),
-                    "dois mineiros receberam a mesma frente da escada");
-            if (at.equals(nextPanel)) {
-                reachedNextPanel = true;
-                break;
+        try {
+            for (int attempts = 0; attempts <= 3 * panel; attempts++) {
+                Optional<BlockPos> target = MineDigging.nextTarget(world, miner, colony.id(), entry);
+                context.assertTrue(target.isPresent(), "Regra 423: a descida parou diante do líquido");
+                BlockPos at = target.orElseThrow();
+                if (at.equals(nextPanel)) {
+                    reachedNextPanel = true;
+                    break;
+                }
+                world.setBlockState(at, Blocks.AIR.getDefaultState());
             }
-            world.setBlockState(at, Blocks.AIR.getDefaultState());
+            context.assertTrue(reachedNextPanel, "Regra 423: a escada não seguiu reta até o painel seguinte");
+            context.assertTrue(mine.graph().stairShifts().isEmpty(), "Regra 423: a escada desviou de lado");
+            context.assertTrue(world.getFluidState(seal.down()).isEmpty(), "Regra 421: a nascente não foi vedada");
+            for (int lane = 0; lane < MineShaft.STAIR_LANES; lane++) {
+                BlockPos feet = MinecraftTypeAdapter.toBlockPos(
+                        shaft.positionAt(blockedPanel + lane * MineShaft.STAIR_HEADROOM));
+                for (int height = 0; height < MineShaft.STAIR_HEADROOM; height++) {
+                    context.assertTrue(world.isAir(feet.up(height)), "falta passagem em " + feet.up(height));
+                }
+                context.assertTrue(world.getBlockState(feet.down()).isSolidBlock(world, feet.down()),
+                        "faltou piso no degrau " + feet);
+            }
+        } finally {
+            MinerWork.forget(miner);
         }
-        context.assertTrue(reachedNextPanel, "o desvio não voltou ao traçado original");
-        context.assertTrue(mine.graph().stairShifts().size() == 1, "a escada não registrou o desvio");
-        for (int lane = 0; lane < MineShaft.STAIR_LANES; lane++) {
-            BlockPos feet = MinecraftTypeAdapter.toBlockPos(
-                    mine.graph().positionAt(shaft, blockedPanel + lane * MineShaft.STAIR_HEADROOM));
-            for (int height = 0; height < MineShaft.STAIR_HEADROOM; height++) {
-                context.assertTrue(world.isAir(feet.up(height)), "falta espaço de passagem em " + feet.up(height));
-            }
-            context.assertTrue(world.getBlockState(feet.down()).isOf(Blocks.STONE), "faltou piso no desvio");
-        }
-        context.assertTrue(world.getBlockState(seal).isOf(Blocks.STONE), "a vedação foi removida");
-        context.assertTrue(world.getBlockState(seal.down()).isOf(fluid), "a nascente foi alterada");
-        if (fluid == Blocks.WATER) {
-            for (int index = blockedPanel + panel; index < blockedPanel + 2 * panel; index++) {
-                world.setBlockState(MinecraftTypeAdapter.toBlockPos(shaft.positionAt(index)),
-                        Blocks.AIR.getDefaultState());
-            }
-            BlockPos above = MinecraftTypeAdapter.toBlockPos(shaft.positionAt(blockedPanel - panel));
-            walkTheBypass(context, mine, above, nextPanel);
-        } else {
-            context.complete();
-        }
-    }
-
-    private static void walkTheBypass(TestContext context, Mine mine, BlockPos above, BlockPos below) {
-        VillagerEntity worker = EntityType.VILLAGER.create(context.getWorld());
-        worker.refreshPositionAndAngles(above.getX() + 0.5, above.getY(), above.getZ() + 0.5, 0, 0);
-        context.getWorld().spawnEntity(worker);
-        context.assertTrue(context.getWorld().getBlockState(above.down()).isOf(Blocks.STONE)
-                        && context.getWorld().getBlockState(below.down()).isOf(Blocks.STONE),
-                "piso faltando nas extremidades do trajeto " + above + " / " + below);
-        boolean[] returning = {false};
-        boolean[] walkedOnTheShift = {false};
-        context.runAtEveryTick(() -> {
-            worker.getBrain().forget(MemoryModuleType.WALK_TARGET);
-            if (!worker.isOnGround()) {
-                return;
-            }
-            BlockPos here = worker.getBlockPos();
-            walkedOnTheShift[0] |= mine.graph().shiftedCells().contains(MinecraftTypeAdapter.toColonyPos(here));
-            if (here.equals(below) && !returning[0]) {
-                context.assertTrue(walkedOnTheShift[0], "o aldeao nao usou o desvio na descida");
-                worker.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.COBBLESTONE, 4));
-                returning[0] = true;
-                walkedOnTheShift[0] = false;
-                worker.getNavigation().stop();
-            }
-            if (returning[0] && here.equals(above)) {
-                context.assertTrue(walkedOnTheShift[0], "o aldeao nao voltou pelo desvio");
-                context.assertTrue(worker.getMainHandStack().isOf(Items.COBBLESTONE)
-                        && worker.getMainHandStack().getCount() == 4, "a carga da volta foi perdida");
-                worker.discard();
-                context.complete();
-                return;
-            }
-            if (worker.getNavigation().isIdle()) {
-                var path = worker.getNavigation().findPathTo(returning[0] ? above : below, 0);
-                context.assertTrue(path != null && path.reachesTarget(), "sem caminho pelo desvio em " + here + " entre " + above + " e " + below);
-                worker.getNavigation().startMovingAlong(path, 1);
-            }
-        });
-        context.runAtTick(390, () -> {
-            BlockPos here = worker.getBlockPos();
-            worker.discard();
-            var nav = worker.getNavigation();
-            var path = nav.getCurrentPath();
-            context.assertTrue(false, "travessia: volta=" + returning[0] + ", pos=" + worker.getPos()
-                    + ", bloco=" + here + ", chao=" + worker.isOnGround() + ", inicio=" + above + ", fim=" + below
-                    + ", caminho=" + (path == null ? "nenhum" : path.getCurrentNodeIndex() + "/" + path.getLength())
-                    + ", velocidade=" + worker.getVelocity());
-        });
+        context.complete();
     }
 
     /**

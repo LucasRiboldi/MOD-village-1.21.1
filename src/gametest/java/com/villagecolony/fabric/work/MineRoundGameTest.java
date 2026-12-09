@@ -106,6 +106,8 @@ public class MineRoundGameTest implements FabricGameTest {
         BlockPos[] last = {null};
         int[] stuck = {0};
         context.runAtEveryTick(() -> {
+            // O fim de cada lote solta todos os chunks forçados do mundo; a descida de 72 blocos precisa dos seus.
+            Arena.forceChunks(context, relative.add(-24, 0, -24), relative.add(24, 0, 24), true);
             if (done[0] || !miner.isOnGround()) {
                 return;
             }
@@ -153,40 +155,102 @@ public class MineRoundGameTest implements FabricGameTest {
         });
     }
 
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_round_panel", tickLimit = 20)
-    public void anOpenStairPanelStartsTheRoundBeforeTheNextDescent(TestContext context) {
-        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 3, 1));
-        ColonyPos entry = MinecraftTypeAdapter.toColonyPos(origin.up(20));
+    /**
+     * Regra 423: a escada não dá ronda; o salão aberto dá, saindo do meio de uma parede, e nenhuma célula de galeria
+     * chega a 2 blocos da escada.
+     */
+    private static final int RULE_423_CLEARANCE = 2;
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_round_hall", tickLimit = 40)
+    public void onlyTheOpenHallStartsARoundAwayFromTheStair(TestContext context) {
+        var world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 340, 1));
+        ColonyPos entry = MinecraftTypeAdapter.toColonyPos(origin);
         MineShaft shaft = MineShaft.from(entry, Side.NORTH);
         Mine mine = Mine.open(UUID.randomUUID(), shaft);
-        int floorY = entry.y() - 20;
-        int after = MineRound.afterStairPanel(shaft, floorY);
-        BlockPos feet = MinecraftTypeAdapter.toBlockPos(shaft.positionAt(after - MineShaft.STAIR_STEP_BLOCKS));
-        BlockPos from = feet.add(-15, -1, -15);
-        BlockPos to = feet.add(15, 3, 15);
+        ColonyPos hall = MineStairZone.hallCenter(shaft, MineShaft.CARVED, MineShaft.SHARED_BLOCKS);
+        BlockPos middle = MinecraftTypeAdapter.toBlockPos(hall);
+        BlockPos from = middle.add(-16, -4, -16);
+        BlockPos to = new BlockPos(middle.getX() + 16, origin.getY() + 3, middle.getZ() + 16);
 
         try {
             for (BlockPos cell : BlockPos.iterate(from, to)) {
-                context.getWorld().setBlockState(cell, Blocks.STONE.getDefaultState());
+                world.setBlockState(cell, Blocks.STONE.getDefaultState());
             }
-            for (int index = after - MineShaft.STAIR_STEP_BLOCKS; index < after; index++) {
-                context.getWorld().setBlockState(MinecraftTypeAdapter.toBlockPos(shaft.positionAt(index)),
+            for (int index = 0; index < MineShaft.CARVED; index++) {
+                world.setBlockState(MinecraftTypeAdapter.toBlockPos(shaft.positionAt(index)),
                         Blocks.AIR.getDefaultState());
             }
+            mine.arm(0).reopenFrom(MineShaft.CARVED);
+            context.assertTrue(MineRounds.next(world, mine, mine.arm(0)).isEmpty() && mine.graph().rounds().isEmpty(),
+                    "Regra 423: a escada cavada sem salão não dá ronda");
 
-            mine.arm(0).reopenFrom(after - 1);
-            context.assertTrue(MineRounds.next(context.getWorld(), mine, mine.arm(0), entry.y()).isEmpty()
-                            && mine.graph().roundAt(floorY).isEmpty(),
-                    "O cursor ainda não chegou ao fim do painel de 20 blocos.");
-
-            mine.arm(0).reopenFrom(after);
-            BlockPos next = MineRounds.next(context.getWorld(), mine, mine.arm(0), entry.y()).orElseThrow();
-            MineRound round = mine.graph().roundAt(floorY).orElseThrow();
-            context.assertTrue(round.contains(MinecraftTypeAdapter.toColonyPos(next)) && mine.arm(0).cut() == after,
-                    "A ronda deve devolver um alvo lateral antes de avançar para outro degrau.");
+            for (int index = MineShaft.CARVED; index < MineShaft.SHARED_BLOCKS; index++) {
+                world.setBlockState(MinecraftTypeAdapter.toBlockPos(shaft.positionAt(index)),
+                        Blocks.AIR.getDefaultState());
+            }
+            mine.arm(0).reopenFrom(MineShaft.SHARED_BLOCKS);
+            BlockPos next = MineRounds.next(world, mine, mine.arm(0)).orElseThrow();
+            MineRound round = mine.graph().roundAt(hall.y() - 1).orElseThrow();
+            context.assertTrue(round.contains(MinecraftTypeAdapter.toColonyPos(next))
+                            && Math.abs(round.feet().x() - hall.x()) + Math.abs(round.feet().z() - hall.z())
+                            == MineShaft.HALL_SIDE / 2,
+                    "Regra 423: a ronda devia sair do meio de uma parede do salão: " + round);
+            Set<ColonyPos> stair = MineStairZone.stairCells(mine);
+            for (Side wall : Side.values()) {
+                MineRound planned = MineRounds.planAtWall(world, mine, hall, wall);
+                for (MineRound.Gallery gallery : planned.galleries()) {
+                    assertAwayFromTheStair(context, planned.feet(), gallery, stair);
+                }
+            }
         } finally {
             for (BlockPos cell : BlockPos.iterate(from, to)) {
-                context.getWorld().setBlockState(cell, Blocks.AIR.getDefaultState());
+                world.setBlockState(cell, Blocks.AIR.getDefaultState());
+            }
+        }
+        context.complete();
+    }
+
+    private static void assertAwayFromTheStair(TestContext context, ColonyPos feet, MineRound.Gallery gallery,
+            Set<ColonyPos> stair) {
+        for (int row = 1; row <= gallery.length(); row++) {
+            for (int lane = -1; lane <= 1; lane++) {
+                for (int height = 0; height < MineShaft.HEADROOM; height++) {
+                    ColonyPos cell = gallery.cell(feet, row, lane, height);
+                    context.assertTrue(stair.stream().noneMatch(step -> step.y() == cell.y()
+                                    && Math.abs(step.x() - cell.x()) <= RULE_423_CLEARANCE
+                                    && Math.abs(step.z() - cell.z()) <= RULE_423_CLEARANCE),
+                            "Regra 423: a galeria " + gallery + " encosta na escada em " + cell);
+                }
+            }
+        }
+    }
+
+    /** Regra 423: a galeria para 2 blocos antes da escada que cruza o rumo dela. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_round_clearance", tickLimit = 20)
+    public void aGalleryStopsTwoBlocksShortOfTheStair(TestContext context) {
+        var world = context.getWorld();
+        BlockPos feet = context.getAbsolutePos(new BlockPos(2, 2, 4));
+        ColonyPos start = MinecraftTypeAdapter.toColonyPos(feet);
+        for (BlockPos cell : BlockPos.iterate(feet.add(1, -1, -2), feet.add(19, 3, 2))) {
+            world.setBlockState(cell, Blocks.STONE.getDefaultState());
+        }
+        Set<ColonyPos> stair = new HashSet<>();
+        for (int lane = -1; lane <= 1; lane++) {
+            for (int height = 0; height < MineShaft.STAIR_HEADROOM; height++) {
+                stair.add(new ColonyPos(start.x() + 6, start.y() + height, start.z() + lane));
+            }
+        }
+        try {
+            List<MineRound.Gallery> galleries = MineGalleryPlanner.plan(world, start, MineStairZone.around(stair),
+                    Set.of(), state -> 1, false, 0, EnumSet.of(Side.EAST));
+            context.assertTrue(!galleries.isEmpty(), "o rumo leste devia dar uma galeria curta");
+            for (MineRound.Gallery gallery : galleries) {
+                assertAwayFromTheStair(context, start, gallery, stair);
+            }
+        } finally {
+            for (BlockPos cell : BlockPos.iterate(feet.add(1, -1, -2), feet.add(19, 3, 2))) {
+                world.setBlockState(cell, Blocks.AIR.getDefaultState());
             }
         }
         context.complete();
