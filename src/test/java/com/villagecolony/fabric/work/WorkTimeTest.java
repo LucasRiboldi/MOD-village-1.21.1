@@ -1,16 +1,55 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.fabric.brain.WorkTargets.Purpose;
+import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * O tempo dos aldeões — Regra 50, 2026-10-02.
  */
 class WorkTimeTest {
+
+    @Test
+    void classifiesDocumentedSignalsInsteadOfGuessingFromMovement() {
+        assertEquals(WorkTime.MeasuredState.WORK,
+                WorkTime.classifyMeasured(false, true, null, true, true, false));
+        assertEquals(WorkTime.MeasuredState.WORK,
+                WorkTime.classifyMeasured(false, false, Purpose.PRODUCTIVE, false, false, false));
+        assertEquals(WorkTime.MeasuredState.PROFESSIONAL_TRAVEL,
+                WorkTime.classifyMeasured(false, false, Purpose.WORKPLACE, false, false, false));
+        assertEquals(WorkTime.MeasuredState.LOGISTICS_TRAVEL,
+                WorkTime.classifyMeasured(false, false, Purpose.RESTOCK, false, false, false));
+        assertEquals(WorkTime.MeasuredState.PRODUCTIVE_BLOCKED,
+                WorkTime.classifyMeasured(false, false, null, true, false, false));
+        assertEquals(WorkTime.MeasuredState.IDLE,
+                WorkTime.classifyMeasured(false, false, null, false, false, false));
+        assertEquals(WorkTime.MeasuredState.NAVIGATION_FAILURE,
+                WorkTime.classifyMeasured(true, true, Purpose.RESTOCK, true, true, true));
+        assertEquals(WorkTime.MeasuredState.BEHAVIOR_FAILURE,
+                WorkTime.classifyMeasured(false, false, Purpose.WORKPLACE, false, true, false));
+        assertEquals(WorkTime.MeasuredState.NO_DEMAND,
+                WorkTime.classifyMeasured(false, false, null, false, false, true));
+    }
+
+    @Test
+    void detectsRepeatedBacktrackingButClearsOnProgressOrAChangedDestination() {
+        WorkTime.RepeatedRoute route = new WorkTime.RepeatedRoute();
+        BlockPos target = new BlockPos(120, 0, 0);
+        for (int second = 0; second < 5; second++) {
+            assertFalse(route.sample(target, new BlockPos(second % 2, 0, 0), 20L * second));
+        }
+        assertTrue(route.sample(target, new BlockPos(1, 0, 0), 100));
+        assertFalse(route.sample(target, new BlockPos(2, 0, 0), 120));
+        assertFalse(route.sample(target.north(), new BlockPos(1, 0, 0), 140));
+        assertFalse(route.sample(null, BlockPos.ORIGIN, 160));
+    }
 
     @Test
     void strandedComesBeforeEverything() {

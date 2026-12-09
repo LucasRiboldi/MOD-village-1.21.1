@@ -6,6 +6,14 @@
 
 Na sessão da 0.4.183, a descida encontrou água em `(-28,42,51)`. Houve 599 retiradas de tarefa, 594 devoluções e uma conclusão. Em três eventos, o aldeão estava fisicamente encalhado. A 0.4.184 procura um desvio lateral seco para a escada 3 × 3, guarda o trajeto no grafo e protege os apoios. Sem rota segura, a frente aguarda e a fila para de oferecer coleta naquela mina. As devoluções identificam espera, falta de progresso ou encalhe físico. A vila do autor terminou a sessão com 22 construções concluídas, abaixo das 26 exigidas para o segundo arco. O GameTest do segundo arco confirmou o piso, a moradia e a mina associada. O teste de três expansões passou a controlar os destinos do aldeão sem a rotina autônoma competir com a caminhada. O Sentinela fast `20261206T165311Z` passou nos unitários, nas propriedades e nos 1.374 GameTests.
 
+## 04-12-2026 — F1a, medição do expediente (#121)
+
+`WorkTime` emite segundos por estado em `VC_TIME v2`. Uma passada do Zelador entra em uma amostra e o destino marcado só conta como deslocamento quando há movimento. Os relatórios de tempo e de jogo aplicam a DEC-103/103a e mantêm a leitura dos logs v1. A Regra 51 considera o tempo com demanda. O Sentinela compara métricas de expediente apenas com uma base da mesma versão.
+
+O GameTest do pastor reproduziu a falta do estado sem demanda em `VC_TIME v1`. O deslocamento para abastecimento foi exercitado com um destino de teste. Nenhuma rota de abastecimento a pé foi identificada nos fluxos atuais. A detecção de repetição cobre a alternância entre dois blocos com o mesmo destino. A linha de base da vila ainda depende do playtest do autor.
+
+O Sentinela `20261204T184802Z` passou em unitários, propriedades e 1.347 GameTests obrigatórios. Os 230 testes Python passaram. Os dois relatórios de linha de comando foram conferidos com um log misto v1/v2.
+
 ## 06-12-2026 — Acesso aos degraus e coleta dos pastores
 
 No jogo da 0.4.182, a primeira ronda terminou e houve 88 falhas `no side`. Na entrada em `(200,70,803)`, o arenito era o apoio da passagem. O mineiro procurava caminho na altura do piso registrado no grafo. A 0.4.183 usa o espaço livre acima dele e preserva a leitura de rotas antigas. O jogo também registrou 85 eventos `LEASHED` alternados no mesmo porco e amarrações na cerca de uma varanda. Agora o pastor respeita a reserva do animal e escolhe um poste isolado, com chão firme e a céu aberto. Três regressões falharam na 0.4.182 e passaram na 0.4.183. O teste de rota confirmou os apoios e a ida e volta após três expansões, com descida de 72 blocos. O Sentinela fast `20261206T072216Z` passou com 1.372 GameTests. JAR instalado no TLauncher com SHA-256 `087644FB…FF37`. Aguardando teste no save do autor.

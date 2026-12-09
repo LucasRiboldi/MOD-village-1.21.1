@@ -1,5 +1,13 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.task.model.Task;
+import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskType;
+import com.villagecolony.core.type.ResourceType;
+import com.villagecolony.core.worker.model.ProfessionType;
+import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -53,11 +61,81 @@ public class WorkTimeSwingGameTest implements FabricGameTest {
 
             context.assertTrue(window.containsKey("SHEPHERD"), "o pastor ficou fora da conta: " + window + " " + shepherd);
             context.assertFalse(window.containsKey("NONE"), "Regra 270: o sem ofício entrou na conta do expediente: " + window);
+
+            String line = WorkTime.currentLine(fixture.colony().id(), world.getTime()).orElseThrow();
+            context.assertTrue(line.startsWith("VC_TIME version=2 ") && line.contains("SHEPHERD[s=1 ")
+                    && line.contains("no_demand=1") && !line.contains("NONE["), "amostra sem demanda: " + line);
         } finally {
             world.setTimeOfDay(before);
             fixture.cleanUp();
         }
 
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "work_time_measurement", tickLimit = 20)
+    public void reportsWorkTravelAndInputBlockInOneWindow(TestContext context) {
+        var world = context.getWorld();
+        var fixture = ColonyFixture.colonyAt(context, new BlockPos(1, 1, 1));
+        long before = world.getTimeOfDay();
+        var colonyId = fixture.colony().id();
+        var worker = fixture.equippedWorker(context, ProfessionType.SMELTER, new BlockPos(3, 1, 3));
+        var id = worker.villagerId();
+        var villager = (VillagerEntity) world.getEntity(id);
+        Task task = VillageColonyMod.TASKS.create(colonyId, TaskType.SMELT_MATERIAL,
+                TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.GLASS, 1);
+        try {
+            world.setTimeOfDay(2_000);
+            WorkTime.sample(world);
+            task.reserveFor(id);
+            task.start();
+            WorkTargets.set(id, villager.getBlockPos().east(10));
+            WorkTime.sample(world); // Um destino com o aldeão parado não conta como caminhada.
+            villager.setPosition(villager.getX() + 1, villager.getY(), villager.getZ());
+            WorkTime.sample(world);
+            WorkTargets.set(id, villager.getBlockPos().west(10), 1, WorkTargets.Purpose.RESTOCK);
+            villager.setPosition(villager.getX() - 1, villager.getY(), villager.getZ());
+            WorkTime.sample(world);
+            WorkTargets.clear(id);
+            villager.swingHand(Hand.MAIN_HAND);
+            WorkTime.sample(world);
+            SmelterFallback.missed(task.id());
+            WorkTime.sample(world);
+
+            String line = WorkTime.currentLine(colonyId, world.getTime()).orElseThrow();
+            context.assertTrue(line.contains("SMELTER[s=6 work=1 professional_travel=1 logistics_travel=1 "
+                    + "productive_blocked=1 idle=2 navigation_failure=0 behavior_failure=0 no_demand=0]"), line);
+        } finally {
+            WorkTargets.clear(id);
+            SmelterFallback.found(task.id());
+            VillageColonyMod.TASKS.remove(task.id());
+            world.setTimeOfDay(before);
+            fixture.cleanUp();
+        }
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "work_time_ground", tickLimit = 20)
+    public void countsGroundWorkInOneSample(TestContext context) {
+        var world = context.getWorld();
+        var fixture = ColonyFixture.colonyAt(context, new BlockPos(1, 1, 1));
+        long before = world.getTimeOfDay();
+        var colonyId = fixture.colony().id();
+        var worker = fixture.equippedWorker(context, ProfessionType.GROUNDSKEEPER, new BlockPos(3, 1, 3));
+        try {
+            world.setTimeOfDay(2_000);
+            WorkTime.groundWork(worker.villagerId(), world.getTime());
+            WorkTime.sample(world);
+            WorkTime.sample(world);
+
+            var window = WorkTime.lastWindowOf(colonyId).get("GROUNDSKEEPER");
+            context.assertTrue(window.get(WorkTime.State.WORK) == 2, "Regra 246: " + window);
+            String line = WorkTime.currentLine(colonyId, world.getTime()).orElseThrow();
+            context.assertTrue(line.contains("GROUNDSKEEPER[s=2 work=1 ") && line.contains("no_demand=1]"), line);
+        } finally {
+            world.setTimeOfDay(before);
+            fixture.cleanUp();
+        }
         context.complete();
     }
 }

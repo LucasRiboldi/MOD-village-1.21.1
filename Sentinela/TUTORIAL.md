@@ -106,11 +106,12 @@ O GameTest prova o mecanismo; o perfil `longo` mede o efeito, sem playtest manua
   `run/biome-sim/reports/<alvo>/`.
 - **`sim-gate`:** `scripts/sim_gate.py plains desert taiga` tira os números de cada alvo e grava `metrics.json`.
   Depois compara com `docs/testing/sim-baseline.json`, na mesma semente e no mesmo número de dias.
+  Para comparar o expediente, a rodada e a base precisam usar a mesma versão de `VC_TIME`.
 
 | Número | Melhor | Folga |
 | --- | --- | --- |
 | `trabalho` (média de trabalho no expediente) | maior | 3 pontos |
-| `travado` (bloqueado + encalhado) | menor | 3 pontos |
+| `travado` (falhas de navegação e comportamento na v2, bloqueio e encalhe na v1) | menor | 3 pontos |
 | `sem_tarefa` e `espera` | só informam | — |
 | `obras_dia` | maior | 0,25 |
 | `grafo_dia` (mudanças do grafo por dia) | menor | 2 |

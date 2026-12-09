@@ -1,5 +1,16 @@
 # Handoff — Village Colony
 
+## Sessão 2026-12-06 — plano C do Zelador
+
+- Plano salvo em `docs/superpowers/plans/2026-12-06-zelador-grafo-reto.md`.
+- Escopo: blocos isolados, oscilações de 1 a 3 colunas, proteção de escadas,
+  estruturas e água, além de métricas por área.
+- Nenhum código da correção foi alterado nesta sessão.
+- Próximo agente deve ler o plano, criar testes falhos no núcleo e integrar
+  `GradePlan`, `GradeWork` e `GroundSmoothing` com GameTests e `VC_GRADE`.
+- Mudanças antigas do worktree foram preservadas e não entram neste commit.
+- Pendências abertas no GitHub: [#139 playtest 0.4.183](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/139), [#140 plano do Zelador](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/140) e [#141 Release pós-merge](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/141).
+
 Ponto de retomada para Codex ou Claude Code. Confira a branch, o estado do Git e os PRs abertos antes de trabalhar. O handoff da Fase 3 do MAE está no histórico do Git.
 
 ## Retomada — 0.4.184 e auditoria pós-playtest (2026-12-06)

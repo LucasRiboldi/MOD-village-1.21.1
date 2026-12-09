@@ -202,7 +202,7 @@ public final class SurfaceGatheringWork {
                 SurfaceHits.unreachable(job.task.colonyId(), job.target, world.getTime()); // Regra 144
                 finish(job, workerId, "unable to reach " + job.target.toShortString());
             } else {
-                WorkTargets.set(workerId, job.target, 1);
+                WorkTargets.set(workerId, job.target, 1, WorkTargets.Purpose.PRODUCTIVE);
             }
             return false;
         }
@@ -326,7 +326,7 @@ public final class SurfaceGatheringWork {
         job.progress = 0;
         job.required = 0;
         job.still = 0;
-        WorkTargets.set(workerId, job.target, 1);
+        WorkTargets.set(workerId, job.target, 1, WorkTargets.Purpose.PRODUCTIVE);
         return true;
     }
 
