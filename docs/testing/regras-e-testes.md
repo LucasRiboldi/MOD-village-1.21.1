@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 326
+- **Cita a regra:** 327
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 4
 - **Fora de vigor:** 14
@@ -440,3 +440,4 @@ classe prova menos ainda.
 | 427 | A mina tem casca (autor 09-12, M2: "são adicionados/substituídos automaticamente ao redor… | cita | MineShellGameTest, MineShellTest |
 | 428 | A guarda cobre a rede da mina (autor 09-12, M2: "todo caminho fica salvo de conhecimento… | cita | MineNetworkKeeperGameTest |
 | 429 | Conversa só na reunião, cada povo com o seu (autor 09-12: "impedir a interação de aldeões… | cita | WorkHoursGameTest, WorkHoursSocialTest |
+| 430 | Um comando liga todos os grafos (autor 09-12: "criar um único comando que liga a visibili… | cita | GraphsCommandGameTest |

@@ -57,18 +57,31 @@ public final class MineGraphCommand {
         ServerTickEvents.END_SERVER_TICK.register(MineGraphCommand::tick);
     }
 
+    /** Liga ou desliga o grafo da mina deste jogador (também pelo {@code /vc grafos}, Regra 430). */
+    public static void view(UUID player, boolean on) {
+        if (on) {
+            VIEWERS.add(player);
+        } else {
+            VIEWERS.remove(player);
+        }
+    }
+
+    /** Se o grafo da mina está ligado para este jogador. */
+    public static boolean isViewing(UUID player) {
+        return VIEWERS.contains(player);
+    }
+
     private static int toggle(ServerCommandSource source, boolean on) {
         ServerPlayerEntity player = source.getPlayer();
         if (player == null) {
             source.sendError(Text.literal("Use este comando dentro do jogo."));
             return 0;
         }
+        view(player.getUuid(), on);
         if (!on) {
-            VIEWERS.remove(player.getUuid());
             player.sendMessage(Text.literal("Grafo da mina desligado."), false);
             return 1;
         }
-        VIEWERS.add(player.getUuid());
         player.sendMessage(Text.literal("Grafo da mina ligado. Ciano = planejado, verde = aberto, "
                 + "laranja = alvo do mineiro, vermelho = bloqueado."), false);
         if (closest(player).isEmpty()) {

@@ -20,6 +20,8 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 
 ## [0.4.192] — candidata local, 2026-12-09
 
+- `/vc grafos ligar|desligar` liga ou desliga de uma vez o sinalizador de lotes e zonas livres, o grafo da vila e o
+  grafo da mina (Regra 430). Os comandos de cada um continuam.
 - Aldeão da colônia conversa só na reunião da praça (Regra 429): das 10.000 às 11.000, e só com outro da colônia. Fora
   disso não vai atrás de ninguém e fica no trabalho. Aldeão que não é do mod conversa como no Vanilla, mas só com outro
   que também não é do mod.

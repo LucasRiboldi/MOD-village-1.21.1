@@ -190,6 +190,7 @@
       "com.villagecolony.fabric.command.VillageLogCommandGameTest",
       "com.villagecolony.fabric.command.SnapshotCommandGameTest",
       "com.villagecolony.fabric.command.MineGraphCommandGameTest",
+      "com.villagecolony.fabric.command.GraphsCommandGameTest",
       "com.villagecolony.fabric.command.BiomeCheckCommandGameTest",
       "com.villagecolony.fabric.event.AbandonedColonyGameTest",
       "com.villagecolony.gametest.MasonStockGameTest",
