@@ -67,6 +67,9 @@ public final class WorldPathTerrain implements PathTerrain {
     private final java.util.Map<Long, OptionalInt> grounds = new java.util.HashMap<>();
     private final java.util.Map<Long, Boolean> blockedColumns = new java.util.HashMap<>();
 
+    /** As colunas de chão original da vila que o calçador recusa: a linha passa, sem calçar (Regra 437). */
+    private final java.util.Set<Long> walkOnly = new java.util.HashSet<>();
+
     /** As colunas da frente de porta e de portão: chão em qualquer material sólido (Regra 291). */
     private final java.util.Set<Long> anyFloor = new java.util.HashSet<>();
 
@@ -135,7 +138,12 @@ public final class WorldPathTerrain implements PathTerrain {
                     || VillageRoad.isNativeBiomeStreet(world, at, state);
 
             if (!state.isOf(Blocks.DIRT_PATH) && !floor && RoadPaving.refusalOfTheGround(world, at, state).isPresent()) {
-                return OptionalInt.empty();
+                // Regra 437: o chão original da vila fora das construções é passagem, como a praça de arenito do sino.
+                if (!isVillageFloor(x, z, at, state)) {
+                    return OptionalInt.empty();
+                }
+
+                walkOnly.add(com.villagecolony.core.construction.model.ColonyRoads.column(x, z));
             }
 
             return builtAbove(at) ? OptionalInt.empty() : OptionalInt.of(y);
@@ -204,6 +212,17 @@ public final class WorldPathTerrain implements PathTerrain {
         BlockState above = world.getBlockState(floor.up(CUT_HEIGHT + 1));
 
         return !SiteSurroundings.isNaturalGround(above);
+    }
+
+    @Override
+    public boolean takesPaving(int x, int z) {
+        return !walkOnly.contains(com.villagecolony.core.construction.model.ColonyRoads.column(x, z));
+    }
+
+    /** Bloco cheio da vila gerada, fora da caixa das construções e não posto pela colônia (Regra 437). */
+    private boolean isVillageFloor(int x, int z, BlockPos at, BlockState state) {
+        return state.isOpaqueFullCube(world, at) && BlockProtection.isVillageOriginal(world, at)
+                && !BlockProtection.isColonyBuilt(at) && !insideABuilding(x, z);
     }
 
     @Override

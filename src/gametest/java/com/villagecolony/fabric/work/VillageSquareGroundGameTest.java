@@ -1,0 +1,76 @@
+package com.villagecolony.fabric.work;
+
+import com.villagecolony.fabric.integration.BlockProtection;
+import com.villagecolony.fabric.integration.WorldPathTerrain;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.structure.PoolStructurePiece;
+import net.minecraft.structure.StructureLiquidSettings;
+import net.minecraft.structure.StructurePiecesList;
+import net.minecraft.structure.StructureStart;
+import net.minecraft.structure.pool.StructurePool;
+import net.minecraft.structure.pool.StructurePoolElement;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.BlockRotation;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.gen.structure.StructureKeys;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.UUID;
+
+/**
+ * O chão original da vila é passagem da linha, mesmo quando o calçador o recusa (Regra 437): a praça de arenito liso do
+ * sino no deserto tem chão para o grafo e fica fora do calçamento.
+ */
+public class VillageSquareGroundGameTest implements FabricGameTest {
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_square_ground", tickLimit = 5)
+    public void theDesertSquareIsWalkedButNotPaved(TestContext context) {
+        var world = context.getWorld();
+        BlockPos square = context.getAbsolutePos(new BlockPos(3, 2, 3));
+        var chunk = world.getChunk(square);
+        var village = world.getRegistryManager().get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_DESERT);
+        var element = StructurePoolElement.ofSingle("minecraft:village/desert/town_centers/desert_meeting_point_1")
+                .apply(StructurePool.Projection.RIGID);
+        var piece = new PoolStructurePiece(world.getStructureTemplateManager(), element, square, 1,
+                BlockRotation.NONE, BlockBox.create(square.add(-1, -1, -1), square.add(1, 2, 1)),
+                StructureLiquidSettings.APPLY_WATERLOGGING);
+        var start = new StructureStart(village, chunk.getPos(), 0, new StructurePiecesList(List.of(piece)));
+
+        var previousStarts = new HashMap<>(chunk.getStructureStarts());
+        var previousReferences = new HashMap<>(chunk.getStructureReferences());
+        previousReferences.computeIfPresent(village, (key, references) -> new LongOpenHashSet(references));
+        chunk.setStructureStart(village, start);
+        chunk.addStructureReference(village, chunk.getPos().toLong());
+        world.setBlockState(square.down(), Blocks.SANDSTONE.getDefaultState());
+        world.setBlockState(square, Blocks.SMOOTH_SANDSTONE.getDefaultState());
+
+        try {
+            context.assertTrue(BlockProtection.isVillageOriginal(world, square), "a fixture não registrou a praça da vila");
+            context.assertFalse(BlockProtection.isVillageStreet(world, square), "a praça não é peça de rua: o teste não mede nada");
+
+            WorldPathTerrain terrain = new WorldPathTerrain(world, UUID.randomUUID());
+            OptionalInt ground = terrain.groundY(square.getX(), square.getZ(), square.getY());
+
+            context.assertTrue(ground.orElse(Integer.MIN_VALUE) == square.getY(),
+                    "Regra 437: a praça de arenito da vila não é passagem da linha: " + ground);
+            context.assertFalse(terrain.takesPaving(square.getX(), square.getZ()),
+                    "Regra 437: a praça original da vila não é calçada");
+        } finally {
+            chunk.setStructureStarts(previousStarts);
+            chunk.setStructureReferences(previousReferences);
+
+            for (BlockPos at : BlockPos.iterate(0, 1, 0, 7, 7, 7)) {
+                context.setBlockState(at.toImmutable(), Blocks.AIR);
+            }
+        }
+
+        context.complete();
+    }
+}

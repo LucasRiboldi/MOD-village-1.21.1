@@ -32,6 +32,11 @@ public interface PathTerrain {
         return false;
     }
 
+    /** O calçador calça esta coluna; o chão original da vila que ele recusa é só passagem da linha (Regra 437). */
+    default boolean takesPaving(int x, int z) {
+        return true;
+    }
+
     /**
      * O caminho pode passar nesta coluna com o piso em {@code floorY}, tirando o que está acima: só árvore e chão
      * natural, e sem morro por cima — Regra 178.

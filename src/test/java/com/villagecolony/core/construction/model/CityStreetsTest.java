@@ -267,4 +267,33 @@ class CityStreetsTest {
         assertTrue(result.graph().isPresent(), "Regra 436: a vila ficou sem grafo: " + result.loose());
         assertTrue(result.loose().isEmpty(), "Regra 436: entrada solta: " + result.loose());
     }
+
+    @Test
+    void theVillageSquareIsWalkedButNotPaved() {
+        PathTerrain square = new PathTerrain() {
+            @Override
+            public OptionalInt groundY(int x, int z, int nearY) {
+                return OptionalInt.of(Y);
+            }
+
+            @Override
+            public boolean blocked(int x, int z) {
+                return false;
+            }
+
+            @Override
+            public boolean takesPaving(int x, int z) {
+                return Math.abs(x) > 3 || Math.abs(z) > 3;
+            }
+        };
+
+        RoadLines.Result result = NeighborhoodRoads.build(Set.of(), at(0, 0), Set.of(at(20, 0)), square,
+                new NeighborhoodRoutes(), Set.of(), WIDE, 0, none());
+
+        assertTrue(result.graph().isPresent(), "Regra 437: a vila ficou sem grafo: " + result.loose());
+        assertTrue(columnsOf(result).contains(at(2, 0)), "Regra 437: a linha não atravessou a praça");
+        assertTrue(result.toPave().stream().noneMatch(step -> Math.abs(step.x()) <= 3 && Math.abs(step.z()) <= 3),
+                "Regra 437: a praça original entrou no calçamento");
+        assertFalse(result.toPave().isEmpty(), "o resto da linha devia ser calçado: o teste não mede nada");
+    }
 }

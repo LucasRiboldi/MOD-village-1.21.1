@@ -76,7 +76,7 @@ public final class NeighborhoodRoads {
         }
 
         return new RoadLines.Result(Optional.of(RoadLinesGraph.of(columns, toLay, hub, doors)),
-                RoadLines.toPave(columns, toLay, physical), 0, List.of(), List.copyOf(loose));
+                RoadLines.toPave(columns, toLay, physical, terrain), 0, List.of(), List.copyOf(loose));
     }
 
     /**

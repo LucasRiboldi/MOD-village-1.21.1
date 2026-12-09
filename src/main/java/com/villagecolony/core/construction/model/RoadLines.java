@@ -100,11 +100,13 @@ public final class RoadLines {
 
     /** O que falta calçar: a faixa fechada e as colunas do grafo, numa ordem de andar coluna a coluna. */
     static List<PathStep> toPave(Map<Long, Integer> columns, Map<Long, Integer> mask,
-                                         Map<Long, Integer> physical) {
+                                         Map<Long, Integer> physical, PathTerrain terrain) {
         Map<Long, Integer> missing = new HashMap<>(mask);
 
         missing.putAll(columns);
         missing.keySet().removeAll(physical.keySet());
+        // O chão original da vila que o calçador recusa é só passagem (Regra 437).
+        missing.keySet().removeIf(column -> !terrain.takesPaving(ColonyRoads.xOf(column), ColonyRoads.zOf(column)));
 
         List<PathStep> ordered = new ArrayList<>();
         List<Long> left = new ArrayList<>(missing.keySet());

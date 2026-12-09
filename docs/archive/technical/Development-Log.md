@@ -13074,3 +13074,14 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 - **Correção:** `NeighborhoodRoads.hubOf` (coluna livre com chão mais perto, até 8 blocos); `CityStreets.armFailures`
   deixa o ramal retraçar na mesma montagem; a primeira montagem é a primeira leitura desde que o mundo abriu.
 - **Testes:** `CityStreetsTest` (centro no sino, vermelho provado) e `EmptyGraphQueueGameTest` (21 na fila → 0).
+
+## 2026-12-09 — Andar não é calçar (Regra 437, 0.4.195)
+
+- **Agente:** Claude Code, Opus 5.5. Sonda temporária na bancada do deserto: o centro caiu na única coluna com chão da
+  praça do sino; os vizinhos, de arenito liso, davam `not natural ground (smooth_sandstone)` e o centro ficava ilhado.
+- **Correção (escolha C do autor):** `PathTerrain.takesPaving`; `WorldPathTerrain` aceita como passagem o bloco cheio da
+  vila gerada fora das construções e não posto pela colônia; `RoadLines.toPave` tira essas colunas; `CityStreets` conta
+  a ligação como calçada quando o resto é caminho.
+- **Testes:** `VillageSquareGroundGameTest` (vermelho provado), `CityStreetsTest.theVillageSquareIsWalkedButNotPaved`
+  (mutação provada); Sentinela fast PASS 20261209T195604Z.
+- **Bancada 1 dia:** planície 39/38, deserto 30/31, taiga 31/31 (nós/arestas), `loose` vazio nos três.

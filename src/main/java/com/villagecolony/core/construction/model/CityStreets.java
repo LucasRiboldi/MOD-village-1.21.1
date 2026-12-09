@@ -99,8 +99,9 @@ final class CityStreets {
 
         // A falha fica guardada enquanto o par for tentado: só um bloco mudado perto a traça de novo (Regra 388).
         routes.byPair.keySet().retainAll(city.considered);
-        routes.byPair.replaceAll((pair, link) -> link.paved(
-                link.columns().stream().allMatch(at -> physical.containsKey(ColonyRoads.column(at.x(), at.z())))));
+        // A coluna que é só passagem conta como calçada (Regra 437).
+        routes.byPair.replaceAll((pair, link) -> link.paved(link.columns().stream().allMatch(at ->
+                physical.containsKey(ColonyRoads.column(at.x(), at.z())) || !terrain.takesPaving(at.x(), at.z()))));
 
         return new Grid(city.network, city.queuedFronts);
     }
