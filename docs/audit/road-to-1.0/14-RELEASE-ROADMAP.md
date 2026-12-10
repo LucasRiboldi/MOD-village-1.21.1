@@ -1,7 +1,7 @@
 # 14 — Escopo da 1.0 e roadmap
 
 **Fases 15 e 16 da Operação Road to 1.0.** Data: 2026-12-02. **Revisado em 12-02 depois das 11 decisões do autor**
-([20 § Escolhas do autor](20-DECISION-REGISTER.md)). Continua sendo **proposta**: falta a aprovação do autor (DEC-006).
+([20 § Escolhas do autor](20-DECISION-REGISTER.md)). **Aprovado pelo autor em 12-10 (DEC-006).**
 O roadmap **preserva** o cronograma F0–F5 de 13-11 (`docs/audit/2026-11-13-avaliacao-qualidade.md` §5) e só o reordena
 com o que a auditoria mediu e com o que as decisões pedem. O versionamento real não muda até o autor aprovar.
 

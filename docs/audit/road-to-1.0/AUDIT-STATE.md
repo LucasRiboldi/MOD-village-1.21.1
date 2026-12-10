@@ -16,7 +16,7 @@
 | Falsos positivos | 5 no 08 (2 da revisão independente: VC-CONFLICT-0011, VC-BUG-0016), mais 3 explicados e 19 da fase 6 |
 | Testes executados | Sentinela `full` `20261202T021923Z`: tudo PASS (1.308 GameTests, auditoria, PIT 85% no limite); KF-012 isolado 0/20; 77% das baterias inteiras históricas limpas |
 | Bloqueadores da 1.0 | 7 S2 (VC-BUG-0009, 0018, 0019; VC-CONFLICT-0012, 0018; VC-FEATURE-0007; VC-PERF-0004) e os critérios vermelhos do 15 |
-| Decisões do autor | DEC-101 a DEC-111 tomadas em 12-02, mais DEC-103a e DEC-104a ([20](20-DECISION-REGISTER.md) § Escolhas do autor). Pendentes: DEC-004 (skills) e DEC-006 (roadmap, que precisa absorver DEC-103, 108 e 109) |
+| Decisões do autor | DEC-101 a DEC-111 tomadas em 12-02, mais DEC-103a e DEC-104a ([20](20-DECISION-REGISTER.md) § Escolhas do autor). DEC-006 (roadmap) aprovada em 12-10. Pendente: DEC-004 (skills) |
 
 Os três indicadores pedidos são independentes: progresso da **auditoria** = 100% (com as limitações do 21 §21), progresso das **correções** 0%
 (a auditoria não corrige nada) e **prontidão para lançamento** = 3 de 35 critérios do 15 verdes (revisado em 12-02).
