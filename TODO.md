@@ -9,6 +9,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
 - [ ] **`StripLotOpeningGameTest` instável na suíte cheia** (09-12): "a faixa pendente não abriu obra" em 2 de 6 rodadas do Sentinela fast (0.4.197 e 0.4.198); isolado passa 3/3. Investigar a interferência entre lotes.
+- [ ] **Blocos que surgiram no jogo da 0.4.199** (09-12, planície, `docs/testing/relatorios/jogo-20261209-2116-auditoria.md`): `oak_log` ×91 em 8 entregas com o lenhador esperando, `stonecutter` ×1, `blast_furnace` ×1, `clay_ball` ×4. Buscar o fluxo de fabricação.
+- [ ] **Blocos que surgiram no deserto da 0.4.199** (09-12, `docs/testing/relatorios/jogo-20261209-2212-deserto-auditoria.md`): `white_wool` ×48, `torch` ×6, `smoker`, `smithing_table`, `blast_furnace`, `stonecutter` ×1 cada; mais 212 `grass_block` postos pela obra no deserto (A8). Buscar o fluxo de fabricação.
 - [ ] **`ShepherdLooseFlockGameTest` instável na suíte cheia** (09-12): "o pastor não alimentou as soltas" em 1 rodada do Sentinela fast da 0.4.199; isolado passa 3/3.
 - [ ] **Calçada mais lenta com o revezamento** (bancada da 0.4.198, 09-12): o Zelador nivela 19 colunas por dia (era 0) e calça 40 (eram ~78); o plano do deserto tem ~830 colunas pendentes para um Zelador. Medir no jogo se a vila precisa do segundo Zelador (`GradeCrew`, Regra 441).
 
