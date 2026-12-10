@@ -1,12 +1,13 @@
-# STATE — 2026-12-09
+# STATE — 2026-12-10
 
 > Arquivo de estado vivo. **Sobrescreve, não acumula; teto de 150 linhas.** Consulte o [STATE de 13-11, candidatas 0.3.58–0.4.74](docs/archive/technical/Historico-2026-11.md) e os históricos de [outubro](docs/archive/technical/Historico-2026-10.md) e [setembro](docs/archive/technical/Historico-2026-09.md).
 >
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
-- **Candidata 0.4.223 (branch `feat/escolhas-1210`, sem push).** M4 etapa 2 (Regra 435, ADR-077): o bunker mais fundo é o que vale (camas levadas); folga de um dia em sete por mineiro, com "☀ de folga" sobre a cabeça. Pendente de jogo: `VC_MINE_BUNKER_MOVE`, `VC_MINER_DAY_OFF`, o mineiro de folga na reunião e dormindo na superfície.
-- **Candidata 0.4.222 (branch `feat/escolhas-1210`, sem push).** M4 etapa 1 (Regra 434, ADR-077): bunker da mina a cada três níveis; o mineiro dorme nele. Pendente de jogo: `VC_MINE_BUNKER` e `VC_MINE_BUNKER_BED`, a porta no salão do terceiro nível e o mineiro dormindo lá. Etapa 2 (Regra 435: acompanhar a frente e a folga) pendente.
+- **Branch `feat/escolhas-1210` (0.4.216–0.4.223) enviada ao GitHub em 10-12, sem PR nem merge.** JAR 0.4.223 instalado no TLauncher (SHA-256 `7367E401128901A5492E4222C0E393A619EBB80B1CB5EF8223583BAC6AF24ADB`, três cópias iguais). Bateria 1431/1431; Sentinela `fast` `20261210T203844Z` PASS. Nada jogado.
+- **Candidata 0.4.223 (branch `feat/escolhas-1210`).** M4 etapa 2 (Regra 435, ADR-077): o bunker mais fundo é o que vale (camas levadas); folga de um dia em sete por mineiro, com "☀ de folga" sobre a cabeça. Pendente de jogo: `VC_MINE_BUNKER_MOVE`, `VC_MINER_DAY_OFF`, o mineiro de folga na reunião e dormindo na superfície.
+- **Candidata 0.4.222 (branch `feat/escolhas-1210`, sem push).** M4 etapa 1 (Regra 434, ADR-077): bunker da mina a cada três níveis; o mineiro dorme nele. Pendente de jogo: `VC_MINE_BUNKER` e `VC_MINE_BUNKER_BED`, a porta no salão do terceiro nível e o mineiro dormindo lá. Etapa 2 feita na 0.4.223.
 - **Candidata 0.4.221 (branch `feat/escolhas-1210`, sem push).** Regra 464: nenhum aldeão da colônia namora no expediente. Pendente de jogo: filhotes só nascem fora do expediente.
 - **Candidata 0.4.220 (branch `feat/escolhas-1210`, sem push).** N23 🅲 (Regra 463): o nome do aldeão tem uma cor por estado e uma linha com o motivo; `/vc legenda`. Pendente de jogo: conferir as cores e a linha.
 - **Candidata 0.4.219 (branch `feat/escolhas-1210`, sem push).** H5 🅲 (Regra 462): tocha, defumador, mesa de ferraria, bancada e baú são do carpinteiro; cortador de pedra, alto-forno e fornalha, do fundidor, que os adianta sem tarefa até a reserva. Pendente de jogo: `VC_SUPPLY` dessas peças deve cair.

@@ -1,5 +1,21 @@
 # Handoff — Village Colony
 
+## Sessão 2026-12-10 — escolhas de 10-12 (0.4.216–0.4.223)
+
+- Agente: Claude Code, Opus 5.5, esforço alto. Branch `feat/escolhas-1210`, criada sobre a série do jogo da 0.4.209
+  (`feat/jogo-0209-taiga-deserto`, 0.4.210–0.4.215) e enviada ao GitHub em 10-12. **Sem PR e sem merge na `main`.**
+- Feito, uma versão por escolha do autor: E3 (Regra 459, 0.4.216), J3 (460, 0.4.217), A8b (461, 0.4.218),
+  H5 (462, 0.4.219), N23 (463, 0.4.220), sem namoro no expediente (464, 0.4.221), bunker da mina M4-C etapa 1
+  (434, 0.4.222) e etapa 2 (435, 0.4.223). Decisão do bunker: `docs/decisions/ADR-077-bunker-da-mina.md`.
+- Verificação: bateria inteira 1431/1431 na 0.4.223; Sentinela `fast` `20261210T203844Z` PASS; mutações de cada regra
+  nova deixam o teste vermelho. JAR 0.4.223 instalado (`7367E401…`). Instáveis registrados: KF-018 e KF-019 em
+  `docs/behavioral-tests/known-failures.md`.
+- **Próximo passo:** o autor joga a 0.4.223. Ao receber o relato, use a skill `vc-log-driven-fix`; o roteiro do que
+  conferir está no README (Pendências para o próximo teste) e no topo do `STATE.md`. Sem teste automático: a subida da
+  mina no dia de folga e a escolha da cama da superfície (`MinerDayOff`).
+- Depois do jogo, abrir PR da `feat/escolhas-1210` para a `main` (só com pedido do autor). Arquivos locais fora do git
+  e que não devem entrar: `.mcp.json`, `.claude/skills/vc-log-driven-fix/SKILL.md`, `.serena/`, `reports/`.
+
 ## Sessão 2026-12-06 — plano C do Zelador
 
 - Plano salvo em `docs/superpowers/plans/2026-12-06-zelador-grafo-reto.md`.

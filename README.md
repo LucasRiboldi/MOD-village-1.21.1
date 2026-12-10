@@ -78,9 +78,16 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
+- 🎮 **Jogar a candidata 0.4.223** (branch `feat/escolhas-1210`, 0.4.216 a 0.4.223, Regras 434, 435 e 459 a 464). Conferir:
+  o bunker da mina a cada três níveis com o mineiro dormindo nele (`VC_MINE_BUNKER`, `VC_MINE_BUNKER_BED`); as camas
+  descendo para o bunker mais fundo (`VC_MINE_BUNKER_MOVE`); o mineiro de folga um dia em sete, com "☀ de folga" sobre a
+  cabeça, na reunião e dormindo na superfície (`VC_MINER_DAY_OFF`); as cores e o motivo no nome dos aldeões
+  (`/vc legenda`); filhotes só fora do expediente; o pastor colhendo o trigo do curral grande (`VC_PEN_FEED`).
 - 🎮 [Testar a candidata 0.4.183 no jogo](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/139).
 - 🧹 [Implementar o plano de nivelamento do Zelador](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/140).
 - 📦 [Acompanhar a publicação da release após o merge](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/141).
+
+**Candidata 0.4.223 (sem publicação).** A mina ganha um bunker a cada três níveis, com porta escondida e camas; o mineiro dorme nele e as camas descem com a frente (Regras 434 e 435, ADR-077). Cada mineiro folga um dia em sete, sobe e vai à reunião. O nome de cada aldeão mostra o estado em cores e o motivo embaixo (`/vc legenda`, Regra 463). Ninguém da colônia namora no expediente (Regra 464). Tocha, defumador, mesa de ferraria, bancada e baú são do carpinteiro; cortador de pedra, alto-forno e fornalha, do fundidor (Regra 462). O pastor colhe e replanta o trigo do curral grande e alimenta os animais abaixo da meta (Regra 461). No morro, o lote corta até 8 e aterra até 4 (Regra 459); a porta de quintal murado tem o caminho calçado desde o vão do muro (Regra 460).
 
 **Versão 0.4.183 alpha.** O grafo guarda os degraus da mina e abre uma ronda lateral a cada 20 blocos de descida. Use `/vc mina grafo ligar` para ver o traçado. Na entrada, o mineiro usa a passagem acima do piso. Cada animal em coleta fica reservado para um pastor, que usa um poste externo quando precisa amarrá-lo.
 
@@ -1058,6 +1065,7 @@ comandos ativados).
 | `/vc bioma` | Mostra o boletim do bioma (estilo, camas, aldeões, lotes e recusas, peças que surgiram, ofícios acima da Regra 51) e o mesmo retrato completo do `/vc log` |
 | `/vc bioma nota <texto>` | Anota uma observação sua, com posição e bioma, no log (`VC_BIOME_NOTE`) e no arquivo de análise do mundo. É a melhor forma de contar o que você viu: cada nota vira um achado na próxima análise |
 | `/vc dados` | Grava agora o retrato completo da vila no arquivo de análise e diz onde ficou |
+| `/vc legenda` | Mostra no chat a cor de cada estado no nome dos aldeões: trabalhando, caminhando, esperando, bloqueado, à toa, encalhado, dormindo, fora do expediente e de folga (Regras 435 e 463) |
 | `/vc grafos ligar` e `/vc grafos desligar` | Na candidata 0.4.192, liga ou desliga de uma vez todos os desenhos de grafo do mod para o jogador: o sinalizador de lotes e zonas livres, o grafo da vila e o grafo da mina mais próxima (Regra 430). |
 | `/vc mina grafo ligar` e `/vc mina grafo desligar` | Na candidata 0.4.181, exibe ou oculta o grafo da mina mais próxima. Ciano indica o traçado planejado, verde indica passagem aberta, laranja indica o alvo do mineiro e vermelho indica bloqueio. A barra acima da hotbar mostra os dados da mina |
 | `/vc blocos` | Mostra a tabela de blocos da vila (Regra 342): classe (cru, fabricado, vila, especial), reserva, estoque nos baús e quanto a obra pôs, esperou e viu surgir hoje. Os mais movimentados vêm primeiro, e em vermelho o que está abaixo da reserva |
