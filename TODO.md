@@ -388,8 +388,10 @@ Escolhas do autor: G1 🅲, G2 🅲, G3 🅱️, G4 🅲, G5 🅲; ordem G2 → 
   Regra 51 ou DEC-103 etapa 6.
 - [ ] Registrar a DEC-006 no `20-DECISION-REGISTER.md` e levar a branch `docs/road-to-1.0` à `main` por PR.
 - [x] ADR-024 (índice físico do armazém): já retirada em 13-11, código fora; nada a decidir (10-12).
-- [ ] 🟡 Decisão do autor: o `CLAUDE.md` importa `.fabric/AGENTS.md`, que a ferramenta Fabric cria localmente (pasta no
-  `.gitignore`) e não existe em nenhum checkout; manter, reinstalar a ferramenta ou tirar o import (P)
+- [x] `.fabric` 🅰️ (autor, 10-12): `fabric install` rodado; o `CLAUDE.md` importa `.fabric/AGENTS.md`, que existe
+  nesta máquina (pasta local, fora do git). O `.mcp.json` com o caminho do servidor fica só local.
+- [ ] 🟡 Ferramenta Fabric sem loja de escrita: `fabric store switch-write` pede uma loja compartilhada (remoto git)
+  montada antes (`fabric install --url=<remoto>`); falta o autor indicar o remoto.
 
 ## Varredura de falhas 12-11
 
