@@ -13202,3 +13202,7 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 ## 2026-12-10 — 0.4.210: o grafo não encolhe (Regra 453)
 
 - G1 C+B. Estudo do sistema do grafo (`docs/research/2026-12-10-estudo-do-grafo.md`) e ADR-078. `CityStreets.keptLinkOf`: sem vez no A*, a entrada usa o ramal guardado. `RoadGraphHold`: o grafo que solta entrada ligada que espera a vez não é gravado. Testes `DoorLinkStaysTest` (11 entradas soltas antes) e `RoadGraphHoldTest`. Ruas, lotes e currais: 163/163 GameTests.
+
+## 2026-12-10 — 0.4.211: só a ponta de crescimento é fim de braço (Regra 454)
+
+- G6 C. `CityStreets.arm` tenta a busca larga antes de encurtar e marca a ponta que chegou ao comprimento; `NeighborhoodRoads.withoutLooseEnds` tira a linha solta que não é entrada nem ponta. `ArmEndsAtTheTipTest` (vermelho sem o contorno e sem a poda); `PlannedGraphEdgesTest` emendado para a Regra 454. Ruas, lotes e currais 163/163.

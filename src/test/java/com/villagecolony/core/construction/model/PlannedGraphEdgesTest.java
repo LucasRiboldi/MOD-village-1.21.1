@@ -244,21 +244,22 @@ class PlannedGraphEdgesTest {
     }
 
     @Test
-    @DisplayName("Regra 389: o braço que não passa encurta de 8 em 8, e guarda o comprimento pedido")
+    @DisplayName("Regras 389 e 454: o braço que não passa nem contornando encurta, guarda o comprimento pedido e fica só até a última entrada")
     void theBlockedArmShrinksByEight() {
         Set<Long> water = new HashSet<>();
 
-        for (int z = -3; z <= 3; z++) {
+        for (int z = -40; z <= 40; z++) {
             water.add(ColonyRoads.column(15, z));
         }
 
         NeighborhoodRoutes routes = NeighborhoodRoutes.restore(Map.of(), Map.of(0, at(20, 0)), Map.of());
-        Set<ColonyPos> columns = build(routes, Set.of(), terrain(water, Map.of()), new int[] {-99, -99, 99, 99},
+        Set<ColonyPos> columns = build(routes, Set.of(at(10, 3)), terrain(water, Map.of()), new int[] {-99, -99, 99, 99},
                 new boolean[4], 0);
 
-        assertTrue(columns.contains(at(12, 0)), "o braço não encurtou para 12: " + columns);
-        assertFalse(columns.contains(at(13, 0)), "o braço passou de 12: " + columns);
-        assertEquals(at(20, 0), routes.tipEdges().get(0), "o braço esqueceu o comprimento pedido");
+        assertTrue(columns.contains(at(10, 0)), "o braço não chegou à entrada: " + columns);
+        assertFalse(columns.contains(at(11, 0)), "Regra 454: ficou fim de braço solto depois da entrada: " + columns);
+        // Com entrada, a ponta anda o passo do dia (Regra 442).
+        assertEquals(at(21, 0), routes.tipEdges().get(0), "o braço esqueceu o comprimento pedido");
     }
 
     @Test

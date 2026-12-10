@@ -38,7 +38,8 @@ do autor, uma versão por grupo:
 - [ ] 🟠 G4 C: toda árvore natural dentro da vila vira tarefa do lenhador, do centro para fora; tronco sem copa ao lado
   do lote (limpeza tira a folha da vizinha) entra junto.
 - [ ] 🟠 G5 B: a busca de lote olha primeiro a distância do sino, depois a rua (deserto: curral a 96, plantação a 114).
-- [ ] 🟠 G6 C: só a ponta de crescimento pode ser fim de braço; nenhum fim solto no meio da vila.
+- [x] 🟠 G6 C (0.4.211, Regra 454): o braço contorna antes de encurtar; a linha que acaba solta sai do grafo até o
+  primeiro cruzamento.
 
 Escolhas do autor de 2026-12-10 sobre `docs/research/2026-12-10-pendencias-sem-escolha.md` (uma versão por item):
 
