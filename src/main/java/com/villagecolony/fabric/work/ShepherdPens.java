@@ -325,6 +325,8 @@ final class ShepherdPens {
             com.villagecolony.fabric.integration.PenFloors.update(colony.id(),
                     PENS.get(colony.id()).stream().map(Pen::reach).toList());
             PenLog.write(world, colony, PENS.getOrDefault(colony.id(), List.of()), openGates);
+            // O capim baixo do pasto volta a cada releitura (Regra 450).
+            PENS.get(colony.id()).forEach(pen -> com.villagecolony.fabric.integration.PenGrass.tend(world, pen.reach()));
         }
 
         return PENS.getOrDefault(colony.id(), List.of());

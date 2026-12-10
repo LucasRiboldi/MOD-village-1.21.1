@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.207 (mesma branch, sem push).** Escolha 1A de 10-12 (Regra 450): o curral mantém o piso de grama e ganha capim baixo (um a cada quatro lugares), que volta depois que a ovelha come. Conferir no deserto: a lã volta e o capim aparece.
 - **Candidata 0.4.206 (mesma branch, sem push).** Escolha 3B de 10-12 (Regra 449): `VC_LUMBER_DEMAND` diz por que o lenhador parado não pega o pedido de madeira disponível. No jogo da 0.4.199 o diário mostra 14 desistências, cada uma com 4 ciclos de descanso; o próximo jogo confirma o motivo. A tora de outra espécie já servia na parede (72 de bétula assentadas).
 - **Candidata 0.4.205 (mesma branch, sem push).** Escolha 4B de 10-12 (Regra 448): a rede da mina ganha tocha de parede de 6 em 6 blocos nos corredores e galerias, e `VC_MINE_SHAPE` mostra a largura real (fileiras abertas em 3 x 3) e as tochas de cada peça. A largura 3 da escada e dos corredores já existia (Regras 425 e 426).
 - **Candidata 0.4.204 (mesma branch, sem push).** A8 do jogo da 0.4.199 (Regra 447): no deserto o aterro em volta da obra fica de areia, sem a grama copiada do topo antigo. A grama dos currais (212 blocos do molde) espera decisão do autor.
