@@ -13180,3 +13180,8 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 
 - CI da PR #146 (relatório baixado do artefato): "O aldeao parou na perna 19 de 37", em pé na quina do degrau com ar embaixo. O teste desistia em 65 tiques; a navegação Vanilla só se recupera depois de 100.
 - O teste remove bicho de outro lote do vão cavado a cada tique e refaz o caminho a cada 20 tiques parado; limite de 200. Local: 6/6 cinco vezes. Só falhava na bateria cheia do CI; a prova é o CI.
+
+## 2026-12-10 — 0.4.206: VC_LUMBER_DEMAND (Regra 449)
+
+- Escolha 3B. Diagnóstico do jogo da 0.4.199: as toras que surgiram pararam como STALLED (pedido aberto, sem progresso); o lenhador ficou "IDLE DEMAND_WAITING_FOR_WORKER" alternando com "BLOCKED HELP" 44 vezes; 14 tarefas soltas (8 sem sair do lugar em 300 tiques, 6 sem chegar perto da árvore), cada uma com descanso de 4 ciclos. Hipótese do guarda de laço (Regra 191) derrubada: o lenhador não passa por ele. A troca de espécie de tora já existia (72 `birch_log` assentados).
+- `LumberjackReport.reportDemand`/`whyNotTaken`; teste `LumberjackDetoursGameTest.anIdleLumberjackSaysWhyItLeavesTheWoodRequest`. Grupo do lenhador 79/79, unidade verde.

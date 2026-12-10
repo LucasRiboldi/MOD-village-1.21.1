@@ -32,7 +32,7 @@ Escolhas do autor de 2026-12-10 sobre `docs/research/2026-12-10-pendencias-sem-e
 - [ ] 1A: o curral mantém a grama e ganha tufos de capim baixo para a ovelha comer (0.4.208).
 - [ ] 2C: curral com portão virado para a rua e calçado; o pastor só pega o animal com caminho até o portão; o animal
   parado 30 s perto do curral salta para dentro (0.4.210).
-- [ ] 3C+B: qualquer tora serve na obra, linha `VC_LUMBER_DEMAND` (0.4.207) e bosque da vila plantado pelo lenhador (0.4.211).
+- [ ] 3C+B: linha `VC_LUMBER_DEMAND` feita (0.4.206, Regra 449); a tora de outra espécie já servia na parede. Falta o bosque da vila plantado pelo lenhador (3C).
 - [x] 4B (0.4.205, Regra 448): tochas a cada 6 blocos nos corredores e galerias da rede da mina e linha `VC_MINE_SHAPE` (0.4.205).
 - [ ] 5A: só a madeira, pelo item 3.
 - [ ] 6C: segundo Zelador quando a vila passa de 20 construções, de quem está sem ofício (0.4.209).

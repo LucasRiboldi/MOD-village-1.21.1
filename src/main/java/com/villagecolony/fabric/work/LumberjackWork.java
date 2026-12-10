@@ -251,6 +251,7 @@ public final class LumberjackWork {
         OutskirtsPlanting.plantForIdleLumberjacks(world, colony);
 
         LumberjackReport.report(world, colony);
+        LumberjackReport.reportDemand(world, colony);
 
         return open;
     }

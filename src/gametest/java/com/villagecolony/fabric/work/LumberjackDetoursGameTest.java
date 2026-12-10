@@ -81,4 +81,36 @@ public class LumberjackDetoursGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /** Regra 449: o lenhador parado com pedido de madeira disponível tem o motivo dito, na ordem da reserva. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumber_demand_reason")
+    public void anIdleLumberjackSaysWhyItLeavesTheWoodRequest(TestContext context) {
+        var world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        UUID villager = UUID.randomUUID();
+        com.villagecolony.core.type.ColonyPos chest = com.villagecolony.fabric.adapter.MinecraftTypeAdapter
+                .toColonyPos(context.getAbsolutePos(new BlockPos(2, 2, 2)));
+        var worker = VillageColonyMod.WORKERS.register(villager, colonyId);
+        worker.assign(com.villagecolony.core.worker.model.ProfessionType.LUMBERJACK);
+        Task task = VillageColonyMod.TASKS.create(colonyId, TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION,
+                ResourceType.OAK_LOG, 4);
+
+        try {
+            context.assertTrue(LumberjackReport.whyNotTaken(world, worker, task).equals("NO_CHEST"),
+                    "sem baú: " + LumberjackReport.whyNotTaken(world, worker, task));
+            VillageColonyMod.STORAGES.register(com.villagecolony.core.storage.model.WorkerStorage.of(villager, chest));
+            context.assertTrue(LumberjackReport.whyNotTaken(world, worker, task).equals("NOT_LOADED"),
+                    "fora do mundo: " + LumberjackReport.whyNotTaken(world, worker, task));
+            worker.rest(com.villagecolony.core.type.Capability.COLLECT_WOOD);
+            context.assertTrue(LumberjackReport.whyNotTaken(world, worker, task).equals("RESTING"),
+                    "descansando: " + LumberjackReport.whyNotTaken(world, worker, task));
+        } finally {
+            task.cancel();
+            VillageColonyMod.TASKS.remove(task.id());
+            VillageColonyMod.STORAGES.remove(villager);
+            VillageColonyMod.WORKERS.remove(villager);
+        }
+
+        context.complete();
+    }
 }
