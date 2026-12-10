@@ -13210,3 +13210,7 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 ## 2026-12-10 — 0.4.212: o mineiro na beira da escada aberta desce por ela (Regra 455)
 
 - G2 B. `MineStepDown.begin` assenta o pé sobre o vão (até 2 blocos); `plan` tenta primeiro o degrau aberto que desce (`openStepDown`) em todos os lados. GameTest `aMinerAtTheEdgeOfTheOpenStairsGoesDownThem` com a boca do deserto (vermelho sem cada uma das duas partes). Mina: 182/182 GameTests.
+
+## 2026-12-10 — 0.4.213: a distância do sino decide antes da rua (Regra 456)
+
+- G5 B. `FreeZoneSearch.find` junta as duas passadas e ordena por `nearestFirst` (faixa de 16 blocos, rua, nota); confere até 32 lotes no mundo e grava no diário a passada de cada um. `FreeZoneOrderTest` (vermelho com a rua antes da distância). Lote, construção, curral e plantação: 189/190 antes do ajuste do diário, depois `FreeZoneFarLotGameTest` e `FreeZoneMapGameTest` 4/4.

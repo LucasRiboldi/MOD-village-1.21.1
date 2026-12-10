@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.213 (mesma branch, sem push).** G5 do jogo da 0.4.209 (Regra 456): a busca de lote olha primeiro a distância do sino, depois a rua. Conferir no jogo: curral, plantação e casa nascendo perto do sino quando há chão livre.
 - **Candidata 0.4.212 (mesma branch, sem push).** G2 do jogo da 0.4.209 (Regra 455): o mineiro na beira da escada aberta desce por ela, em vez de voltar ao nível da boca e travar. Conferir no jogo: nenhum "no side lets it dig" na boca da mina e mineiro com trabalho acima de 0%.
 - **Candidata 0.4.211 (mesma branch, sem push).** G6 do jogo da 0.4.209 (Regra 454): o braço contorna lago e obra antes de encurtar, e nenhum fim de linha fica solto no meio da vila; só a entrada e a ponta na borda são fim. Conferir no jogo: nenhum nó azul dentro da vila.
 - **Candidata 0.4.210 (branch `feat/jogo-0209-taiga-deserto`, sem push).** G1 do jogo da 0.4.209 (Regra 453, ADR-078, estudo `docs/research/2026-12-10-estudo-do-grafo.md`): o grafo não encolhe. A entrada sem vez para o ramal novo fica com o guardado, e a montagem que solta entrada ligada não é gravada (`VC_ROAD_GRAPH_HELD`). Conferir no jogo: o `VC_ROAD_GRAPH` sem quedas de 43 para 11 arestas.
