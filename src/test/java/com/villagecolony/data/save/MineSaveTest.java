@@ -193,6 +193,19 @@ class MineSaveTest {
 
     /** Regra 425: a rede inteira de uma parede, várias peças no mesmo piso, volta igual depois de salvar. */
     @Test
+    void theBunkerSurvivesTheRoundTrip() {
+        UUID colonyId = UUID.randomUUID();
+        Mine mine = Mine.open(colonyId, MineShaft.from(new ColonyPos(0, 60, 0), Side.NORTH));
+        com.villagecolony.core.construction.model.MineBunker bunker =
+                new com.villagecolony.core.construction.model.MineBunker(new ColonyPos(4, 24, -8), Side.WEST);
+        mine.graph().recordBunker(bunker);
+
+        Mine back = roundTrip(savedWith(colonyAt(colonyId), mine)).mines().getFirst();
+
+        assertEquals(List.of(bunker), List.copyOf(back.graph().bunkers()));
+    }
+
+    @Test
     void theWholeSpineOfAWallSurvivesTheRoundTrip() {
         UUID colonyId = UUID.randomUUID();
         Mine mine = Mine.open(colonyId, MineShaft.from(new ColonyPos(0, 60, 0), Side.NORTH));

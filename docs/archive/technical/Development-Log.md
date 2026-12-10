@@ -13246,3 +13246,7 @@ N23 🅲: `ShownState` guarda o estado da amostra do `WorkTime` (ou SLEEP/OFF) e
 ## 2026-12-10 — 0.4.221: sem namoro no expediente (Regra 464)
 
 Pedido do autor de 10-12. `FindEntityTaskMixin` ganha um `@WrapMethod` na criação da busca de par (`FindEntityTask.create` com `BREED_TARGET`, chamada por `VillagerTaskListProvider.createIdleTasks`): o critério de quem procura e de quem é procurado passa por `WorkHours.mayCourt`. `WorkTime.sample` chama `WorkHours.endCourtship` a cada segundo de expediente, e o `VillagerBreedTask` em curso para sem a memória do par. Mutação sem o filtro no mixin deixa o `CourtshipGameTest` vermelho.
+
+## 2026-12-10 — 0.4.222: o bunker da mina (Regra 434)
+
+M4, etapa 1 (ADR-077). `MineBunker` (core) desenha a sala atrás da parede do salão; `MineBunkers` a abre no salão principal de cada terceiro nível (`MineRounds.next`, antes da rede), escolhe a primeira parede livre com a folga da rede (`MineRounds.fits`) e guarda uma peça vazia no lugar da espinha. A rede de depois passa a um bloco do bunker. O vínculo roda no começo do `NightHome.pass`: mineiro abaixo da boca ganha a cama livre do bunker mais perto (`VillageFoundation.giveHome`). `BedChoice` e `HomeMove` deixam a cama de bunker de fora. Salvo em `MineGraphSave` (`bunkers`). Mutação (cama ocupada contada como livre) deixa o `MineBunkerGameTest` vermelho.

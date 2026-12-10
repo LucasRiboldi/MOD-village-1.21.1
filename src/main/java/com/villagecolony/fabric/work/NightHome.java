@@ -70,6 +70,8 @@ final class NightHome {
 
     /** Uma passagem por todos os trabalhadores das colônias que trabalham. */
     static void pass(ServerWorld world) {
+        MineBunkers.pass(world); // o mineiro dentro da mina dorme no bunker (Regra 434, ADR-077)
+
         if (!WorkClock.isRestTime(world.getTimeOfDay())) {
             STILL.clear();
 

@@ -1,0 +1,49 @@
+# ADR-077 — O bunker da mina e as camas fora da vila
+
+**Estado:** aceita pelo autor em 2026-12-09 (M4, opção C) e 2026-12-10 (quarto escondido, cama vinculada fora das
+regras da vila). Regras 434 e 435. Feita em duas etapas; cada uma é candidata até o jogo.
+
+## Contexto
+
+No jogo de 09-12 o autor anotou "não achei bunker", e o mineiro gastava o dia subindo e descendo a escada inteira para
+dormir na casa da superfície. O autor escolheu (09-12, M4 opção C) uma sala na parede de um salão, a cada três níveis,
+que acompanha a frente, com uma cama por mineiro, cujos itens aparecem sozinhos (sem cadeia de fabricação), e a folga de
+um dia em sete. Em 10-12 acrescentou: o quarto é um bunker escondido, aberto a partir da parede de uma zona aberta da
+mina; o mineiro dentro da mina se vincula à cama livre mais perto dele; essa cama não entra nas regras das camas da vila
+(`BedChoice`), é só a salvaguarda do mineiro contra monstros e para dormir à noite.
+
+## Decisão
+
+1. **Onde (Regra 434).** No salão principal (do ramal zero) de cada terceiro nível — o terceiro, o sexto, o nono… (36
+   blocos de descida entre um e outro, mais que os 30 pedidos) —, numa das quatro paredes, no lugar da espinha da rede
+   (`MineSpine`, ADR-076). A parede é a primeira, na ordem de `Side.values()`, ainda sem peça gravada e onde a sala cabe
+   com a mesma folga da rede (longe da escada, fora das células planejadas deste nível e do seguinte). A parede do bunker
+   guarda uma peça vazia no mapa da mina, para a rede não ser planejada ali. Sem parede livre, o nível fica sem bunker.
+2. **A sala.** Atrás da parede: uma porta de madeira no meio, à altura do salão, e uma sala de 3 de largura, 6 de fundo e
+   3 de altura, com tocha na parede do fundo e lugar para quatro camas (`Mine.ARMS`), duas de cada lado, com a
+   cabeceira para o fundo. Os dois lados da porta e o alto dela continuam rocha: de dentro do salão se vê só a porta.
+   Cada vizinho da sala que não é sólido (água, lava, caverna) vira parede de pedra (`MineShell.wallFor`).
+3. **Itens que aparecem.** A sala é aberta e mobiliada de uma vez, como o arco da boca (`MineFurnishing`): a rocha
+   some, e a porta, a tocha, as camas e as paredes aparecem sem sair de baú nem de cadeia de fabricação. Nasce com uma
+   cama; cada mineiro que chega sem cama livre ganha mais uma, até quatro.
+4. **A cama vinculada.** A cada 600 tiques, o mineiro da colônia que está dentro da mina (seis blocos ou mais abaixo da
+   boca) e cuja cama não é de bunker se vincula à cama livre do bunker mais perto dele, do jeito do Vanilla (memória
+   `HOME` e bilhete do ponto de interesse, `VillageFoundation.giveHome`). A cama da superfície fica livre. O baú dele não
+   muda: o minério continua indo ao baú de antes (`MinerHaul`). À noite ele dorme no bunker; sem caminho, o
+   `NightHome` o leva para lá.
+5. **Fora das regras da vila.** A cama de bunker não é oferecida pela escolha de camas da vila (`BedChoice`, Regra 74)
+   nem pela mudança de casa (`HomeMove`), e quem dorme nela não é reavaliado por elas. A contagem de camas da vila
+   (`BoxBeds`) já não a vê: ela fica abaixo da faixa de camas da caixa.
+6. **Segunda etapa (Regra 435).** O bunker acompanha a frente: com um bunker mais fundo pronto, as camas do de cima são
+   levadas e os mineiros se vinculam ao novo. A folga de um dia em sete, escalonada por mineiro, com símbolo sobre a
+   cabeça: no dia de folga ele sobe, não trabalha, vai à reunião e dorme na superfície; nos outros seis não vai à
+   reunião (exceção na Regra 429).
+
+## Consequências
+
+- O mineiro deixa de subir a escada toda para dormir. O minério já ia direto ao baú (`MinerHaul.deposit`).
+- A cama da superfície do mineiro fica livre, e um bebê pode nascer para ela (escolha 3B de 09-12: a casa do mineiro
+  fica com uma cama; o bunker abriga os mineiros).
+- A rocha da sala some sem virar item: o bunker é obra de graça, como o arco.
+- Uma cama de bunker livre (mineiro que morreu) pode ser tomada pelo Vanilla por um aldeão que a alcance; fica sabido.
+- Salvo no mapa da mina (`MineGraphSave`, chave `bunkers`); mina salva antes fica sem bunker nos níveis já passados.

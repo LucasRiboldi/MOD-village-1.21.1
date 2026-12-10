@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineArm;
+import com.villagecolony.core.construction.model.MineBunker;
 import com.villagecolony.core.construction.model.MineRound;
 import com.villagecolony.core.construction.model.MineSpine;
 import com.villagecolony.core.construction.model.MineShaft;
@@ -63,6 +64,9 @@ final class MineRounds {
             ColonyPos center = MineStairZone.hallCenter(shaft, hall[0], hall[1]);
             if (!walkable(world, MinecraftTypeAdapter.toBlockPos(center))) {
                 continue;
+            }
+            if (armZero && hall[0] == MineShaft.CARVED) {
+                MineBunkers.atMainHall(world, mine, center); // o bunker antes da rede (Regra 434)
             }
             Optional<BlockPos> target = hallNetwork(world, mine, center);
             if (target.isPresent()) {
@@ -126,7 +130,7 @@ final class MineRounds {
         return mine.graph().rounds().stream().anyMatch(round -> round.contains(cell));
     }
 
-    private static ColonyPos atWall(ColonyPos center, Side side) {
+    static ColonyPos atWall(ColonyPos center, Side side) {
         int half = MineShaft.HALL_SIDE / 2;
         return new ColonyPos(center.x() + side.offsetX() * half, center.y(), center.z() + side.offsetZ() * half);
     }
@@ -165,6 +169,34 @@ final class MineRounds {
      * célula planejada deste nível e do seguinte, e do piso que segura uma delas.
      */
     static List<MineRound> spineAtWall(ServerWorld world, Mine mine, ColonyPos center, Side side) {
+        return MineSpine.plan(atWall(center, side), side, freeRows(mine));
+    }
+
+    /**
+     * Se uma sala reta de {@code rows} fileiras cabe atrás desta parede com a folga da rede (Regra 434): longe da
+     * escada, fora das células planejadas deste nível e do seguinte e do piso que as segura.
+     */
+    static boolean fits(Mine mine, ColonyPos center, Side side, int rows) {
+        MineSpine.RowCheck free = freeRows(mine);
+        MineRound.Gallery room = new MineRound.Gallery(side, rows);
+        ColonyPos wall = atWall(center, side);
+        for (int row = 1; row <= rows; row++) {
+            if (!free.allows(wall, room, row)) {
+                return false;
+            }
+            for (int lane = -2; lane <= 2; lane++) {
+                for (int height = -1; height <= MineShaft.HEADROOM; height++) {
+                    ColonyPos cell = room.cell(wall, row, lane, height);
+                    if (mine.graph().rounds().stream().anyMatch(round -> round.contains(cell))) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private static MineSpine.RowCheck freeRows(Mine mine) {
         Set<ColonyPos> reservedCuts = new HashSet<>(mine.plannedCells());
         MineShaft next = mine.shaft().deepened();
         for (int index = 0; index < Mine.ARMS; index++) {
@@ -173,8 +205,19 @@ final class MineRounds {
         }
         Set<ColonyPos> keepOut = protectedFloors(mine, reservedCuts);
         keepOut.addAll(MineStairZone.around(mine));
-        return MineSpine.plan(atWall(center, side), side,
-                (feet, gallery, row) -> rowIsFree(feet, gallery, row, keepOut, reservedCuts));
+        // A rede passa a um bloco do bunker, nunca encostada (Regra 434): a casca dela não fecha a sala.
+        for (MineBunker bunker : mine.graph().bunkers()) {
+            for (ColonyPos cell : bunker.room()) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dy = -1; dy <= 1; dy++) {
+                        for (int dz = -1; dz <= 1; dz++) {
+                            keepOut.add(new ColonyPos(cell.x() + dx, cell.y() + dy, cell.z() + dz));
+                        }
+                    }
+                }
+            }
+        }
+        return (feet, gallery, row) -> rowIsFree(feet, gallery, row, keepOut, reservedCuts);
     }
 
     private static boolean rowIsFree(ColonyPos feet, MineRound.Gallery gallery, int row, Set<ColonyPos> keepOut,
