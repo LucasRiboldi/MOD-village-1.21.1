@@ -13175,3 +13175,8 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 
 - Escolha 4B do autor sobre `docs/research/2026-12-10-pendencias-sem-escolha.md`. `MineRound.lights()` põe a tocha de parede de 6 em 6 fileiras a partir da terceira; `MineLighting.lightNetwork` acende uma por passada; `MineRounds.logShape` grava `VC_MINE_SHAPE`.
 - Testes: `MineSpineTest.everyNetworkTorchHangsInsideOnRockThatStays` e `MineLandingGameTest.theNetworkCorridorGetsWallTorchesEverySixBlocks` (vermelho com a primeira tocha na fileira 6). Mina 179/179, unidade verde.
+
+## 2026-12-10 — 7B: MineRoundGameTest estável
+
+- CI da PR #146 (relatório baixado do artefato): "O aldeao parou na perna 19 de 37", em pé na quina do degrau com ar embaixo. O teste desistia em 65 tiques; a navegação Vanilla só se recupera depois de 100.
+- O teste remove bicho de outro lote do vão cavado a cada tique e refaz o caminho a cada 20 tiques parado; limite de 200. Local: 6/6 cinco vezes. Só falhava na bateria cheia do CI; a prova é o CI.
