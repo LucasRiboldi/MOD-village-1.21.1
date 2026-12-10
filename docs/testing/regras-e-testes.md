@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 338
+- **Cita a regra:** 343
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 6
 - **Fora de vigor:** 14
@@ -454,3 +454,8 @@ classe prova menos ainda.
 | 445 | O mineiro que chega depois desce pela escada já aberta (autor 09-12, A1 do jogo da 0.4.19… | cita | MineStepDownGameTest |
 | 446 | Longe da obra, o construtor vai primeiro à zona dela (autor 09-12, A9 do jogo da 0.4.199… | cita | UnreachablePiecesGameTest |
 | 447 | No deserto o aterro em volta da obra não ganha grama (autor 09-12, nota do jogo da 0.4.19… | cita | SiteSurroundingsGameTest |
+| 448 | Tochas na rede da mina (autor 10-12, escolha 4B sobre a nota do jogo da 0.4.199 em -55,60… | cita | MineLandingGameTest, MineSpineTest |
+| 449 | O lenhador parado diz por que não pega o pedido de madeira (autor 10-12, escolha 3B sobre… | cita | LumberjackDetoursGameTest |
+| 450 | Capim baixo no pasto do curral (autor 10-12, escolha 1A sobre o A8b do jogo da 0.4.199: "… | cita | PenGrassGameTest |
+| 451 | Vila grande, dois Zeladores (autor 10-12, escolha 6C sobre a calçada mais lenta com o rev… | cita | GradeCrewTest |
+| 452 | Curral ligado à rua e salto do animal parado (autor 10-12, escolha 2C sobre o A4 do jogo… | cita | PenJumpGameTest, PenStreetTest |
