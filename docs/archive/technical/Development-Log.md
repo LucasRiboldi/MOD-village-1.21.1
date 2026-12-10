@@ -13146,3 +13146,10 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 - Claude Opus 5.5 (alto). A3 do jogo da 0.4.199: a ponta do braço ficava na entrada mais distante do lado, às vezes a 2 blocos do sino (deserto, -154,560).
 - `CityStreets.build` recebe `edge` (área da vila, Regra 413, por `RoadGraphRefresh.villageEdge`); o braço pede ao menos a distância até a borda. `roomTo` serve à borda e ao limite.
 - Verificação: `CityStreetsTest.theTipOfEverySideStandsAtTheEdgeOfTheVillage` (vermelho com o alcance anulado); unidade do grafo verde; 14 classes de GameTest do grafo, 65/65.
+
+## 2026-12-10 — O mineiro que chega depois desce pela escada aberta (Regra 445, 0.4.202)
+
+- Claude Opus 5.5 (alto). A1 do jogo da 0.4.199: 6dd485b6 (deserto) andava até a boca, a descida cavada começava e parava no primeiro degrau com "no side lets it dig the next step down from -72, 68, 563", 18 vezes; o mesmo na planície.
+- Causa provável: `MineStepDown.buildAt` exigia o desenho (Regra 348) até das células de ar; a escada aberta pelo primeiro tinha ar fora do desenho. Agora o degrau que desce e está todo aberto (`openStep`) dispensa o desenho.
+- Primeira tentativa (todo ar dispensa o desenho) derrubou `theMinerDigsTheStairsDownFromTheMouth`: o degrau no nível da boca, em ar livre, passou a valer. Restrita ao degrau que desce.
+- Verificação: `aLaterMinerFollowsTheOpenStairs` vermelho antes; 8 classes de GameTest da mina, 104/104.

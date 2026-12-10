@@ -21,7 +21,7 @@ Escolha do autor: opção C e todos os achados, uma versão por achado, a mesma 
 
 - [x] 🔴 A2/A5: rua lisa e linha nivelada antes da calçada em todo bioma (Regra 443, candidata 0.4.200).
 - [x] 🔴 A3: uma ponta azul por lado, só no extremo da vila (Regra 444, candidata 0.4.201).
-- [ ] 🔴 A1: os mineiros extras descem pela escada aberta (0.4.202).
+- [x] 🔴 A1: os mineiros extras descem pela escada aberta (Regra 445, candidata 0.4.202; causa provável, conferir no jogo).
 - [ ] 🟠 A9: construtor do deserto sem lugar para ficar de pé, 404 vezes (0.4.203).
 - [ ] 🟠 A8: grama posta no deserto pela obra e pelo preparo do entorno (0.4.204).
 - [ ] 🟡 Mina: tochas, descida e corredores 3×3, bunker (depois dos achados).

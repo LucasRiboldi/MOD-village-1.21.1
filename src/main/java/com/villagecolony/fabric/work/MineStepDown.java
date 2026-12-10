@@ -284,13 +284,15 @@ final class MineStepDown {
         Direction across = toward.rotateYCounterclockwise();
         List<BlockPos> cells = new ArrayList<>(LANES * HEADROOM);
         List<BlockPos> floors = new ArrayList<>(LANES);
+        // Regra 445: o degrau que desce e já está todo aberto é a escada de outro mineiro; descer por ela não corta nada.
+        boolean open = restricted && next.getY() < feet.getY() && openStep(world, next, across);
 
         for (int height = HEADROOM - 1; height >= 0; height--) {
             for (int lane = 0; lane < LANES; lane++) {
                 BlockPos cell = next.offset(across, lane).up(height);
 
                 // Regra 348: com a rocha travada, cada célula do degrau é do desenho, até a de ar — senão a escada desvia.
-                if (!mayOpen(world, cell) || (restricted && !mayCut.test(cell))) {
+                if (!mayOpen(world, cell) || (restricted && !open && !mayCut.test(cell))) {
                     return Optional.empty();
                 }
 
@@ -310,6 +312,18 @@ final class MineStepDown {
         }
 
         return Optional.of(new Step(toward, next, cells, floors));
+    }
+
+    private static boolean openStep(ServerWorld world, BlockPos next, Direction across) {
+        for (int height = 0; height < HEADROOM; height++) {
+            for (int lane = 0; lane < LANES; lane++) {
+                if (!world.getBlockState(next.offset(across, lane).up(height)).isAir()) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     private static boolean mayOpen(ServerWorld world, BlockPos cell) {
