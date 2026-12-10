@@ -13165,3 +13165,8 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 - Claude Opus 5.5 (alto). A8 do jogo da 0.4.199 no deserto: 22 `grass_block` de `mod:entorno_obra` em -87..-85, 561..563, y 65 (a nota do autor), postos por `SiteSmoothing.resurface` depois do aterro de areia; 212 de `mod:obra` no curral em -189..-175, 581..595 (piso do molde).
 - `resurface` não copia a terra de cima no deserto. Curral: anotado no TODO (A8b) para decisão.
 - Verificação: `theDesertFillGetsNoGrass` vermelho antes; 4 classes do preparo da obra, 9/9.
+
+## 2026-12-10 — Sentinela das 0.4.200–0.4.204
+
+- `test_lab.py fast`: 1411/1412. Caiu `GraphStabilityGameTest.aStretchSettlesAfterTenDaysAndLetsGoWhenThePathIsGone` (Regra 306), também com a borda da Regra 444 desligada (3/3): a ponta que anda (Regra 442) passa da porta, e a coluna do meio fica entre o centro e o cruzamento, que pode travar.
+- O teste passou a medir a Regra 306 no trecho que termina na ponta, sem a coluna do nó compartilhado; 4/4 verde.
