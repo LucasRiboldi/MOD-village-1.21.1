@@ -9,8 +9,35 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
 - [ ] **`StripLotOpeningGameTest` instável na suíte cheia** (09-12): "a faixa pendente não abriu obra" em 2 de 6 rodadas do Sentinela fast (0.4.197 e 0.4.198); isolado passa 3/3. Investigar a interferência entre lotes.
+- [ ] **Blocos que surgiram no jogo da 0.4.199** (09-12, planície, `docs/testing/relatorios/jogo-20261209-2116-auditoria.md`): `oak_log` ×91 em 8 entregas com o lenhador esperando, `stonecutter` ×1, `blast_furnace` ×1, `clay_ball` ×4. Buscar o fluxo de fabricação.
+- [ ] **Blocos que surgiram no deserto da 0.4.199** (09-12, `docs/testing/relatorios/jogo-20261209-2212-deserto-auditoria.md`): `white_wool` ×48, `torch` ×6, `smoker`, `smithing_table`, `blast_furnace`, `stonecutter` ×1 cada; mais 212 `grass_block` postos pela obra no deserto (A8). Buscar o fluxo de fabricação.
 - [ ] **`ShepherdLooseFlockGameTest` instável na suíte cheia** (09-12): "o pastor não alimentou as soltas" em 1 rodada do Sentinela fast da 0.4.199; isolado passa 3/3.
 - [ ] **Calçada mais lenta com o revezamento** (bancada da 0.4.198, 09-12): o Zelador nivela 19 colunas por dia (era 0) e calça 40 (eram ~78); o plano do deserto tem ~830 colunas pendentes para um Zelador. Medir no jogo se a vila precisa do segundo Zelador (`GradeCrew`, Regra 441).
+
+## Jogo da 0.4.199 na planície e no deserto (2026-12-09)
+
+Escolha do autor: opção C e todos os achados, uma versão por achado, a mesma solução nos dois biomas. Auditorias em
+`docs/testing/relatorios/jogo-20261209-2116-auditoria.md` e `jogo-20261209-2212-deserto-auditoria.md`.
+
+- [x] 🔴 A2/A5: rua lisa e linha nivelada antes da calçada em todo bioma (Regra 443, candidata 0.4.200).
+- [x] 🔴 A3: uma ponta azul por lado, só no extremo da vila (Regra 444, candidata 0.4.201).
+- [x] 🔴 A1: os mineiros extras descem pela escada aberta (Regra 445, candidata 0.4.202; causa provável, conferir no jogo).
+- [x] 🟠 A9: construtor do deserto sem lugar para ficar de pé, 404 vezes (Regra 446, candidata 0.4.203; causa suspeita).
+- [x] 🟠 A8: grama do preparo do entorno no deserto (Regra 447, candidata 0.4.204).
+- [ ] 🟡 A8b: os 212 `grass_block` dos currais no deserto vêm do piso do molde (`animal_pen`, `large_animal_pen`, `medium_animal_pen_*`); trocar por areia tira o capim da ovelha. Decisão do autor.
+- [ ] 🟡 Mina: tochas, descida e corredores 3×3, bunker (depois dos achados).
+
+Escolhas do autor de 2026-12-10 sobre `docs/research/2026-12-10-pendencias-sem-escolha.md` (uma versão por item):
+
+- [x] 1A (0.4.207, Regra 450): o curral mantém a grama e ganha tufos de capim baixo para a ovelha comer.
+- [x] 2C (0.4.209, Regra 452): o pastor só pega o animal com caminho até o portão (longe: rua do grafo na frente dele);
+  o animal parado 30 s perto do curral salta para dentro. Virar o portão para a rua não foi feito: os moldes não giram
+  (decisão de arquitetura); a rua já vai até o portão (Regra 178).
+- [x] 3C+B: linha `VC_LUMBER_DEMAND` feita (0.4.206, Regra 449); a tora de outra espécie já servia na parede. O bosque (3C) já existe: 12 árvores na casa do lenhador (Regras 409–410), bosque perto da vila com a muda da madeira do bioma, que é a dos moldes, e 1 em 10 de outra espécie (Regras 154, 271, 354), replantio do que corta. Nada novo; o próximo jogo diz, pela `VC_LUMBER_DEMAND`, por que o lenhador parou.
+- [x] 4B (0.4.205, Regra 448): tochas a cada 6 blocos nos corredores e galerias da rede da mina e linha `VC_MINE_SHAPE` (0.4.205).
+- [ ] 5A: só a madeira, pelo item 3.
+- [x] 6C (0.4.208, Regra 451): segundo Zelador quando a vila passa de 20 construções, de quem está sem ofício.
+- [x] 7B: `MineRoundGameTest` com arena fechada e caminho refeito a cada 20 tiques parado (falha da PR #146: parado na quina do degrau, perna 19 de 37). Conferir no CI.
 
 ## Escolhas do autor de 2026-12-09
 

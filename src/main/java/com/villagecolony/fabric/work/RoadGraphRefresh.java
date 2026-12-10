@@ -372,7 +372,7 @@ public final class RoadGraphRefresh {
 
         RoadLines.Result result = RoadGraphBuilds.build(new RoadGraphBuilds.Input(id, cells, planned, colony.center(),
                 fronts, RoadShape.farmRings(world, colony, terrain), terrain, LINKS_PER_READ, turn, fixed, retired,
-                store.graph(id), growthLimit(colony), today, reading.far(), store));
+                store.graph(id), growthLimit(colony), today, reading.far(), store, RoadGraphBuilds.villageEdge(colony)));
         Set<ColonyPos> read = cells;
 
         result.graph().ifPresent(graph -> {

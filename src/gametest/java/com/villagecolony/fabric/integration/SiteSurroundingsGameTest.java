@@ -129,6 +129,65 @@ public class SiteSurroundingsGameTest implements FabricGameTest {
     }
 
     /** Uma coluna de pedra com grama em {@code top} e ar em cima. */
+    /** Regra 447: no deserto, o buraco ao lado da obra aterrado não ganha grama no topo novo, mesmo com grama no fundo. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "site_surroundings_desert", tickLimit = 20)
+    public void theDesertFillGetsNoGrass(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(BlockPos.ORIGIN).add(4_500_000, 60, 4_500_000);
+        int roadY = origin.getY();
+        BlockPos pit = origin.add(3, 0, 0);
+
+        chunks(world, origin, true);
+
+        try {
+            world.getServer().getCommandManager().executeWithPrefix(world.getServer().getCommandSource().withSilent(),
+                    "fillbiome " + (origin.getX() - HALF) + " " + (roadY - 9) + " " + (origin.getZ() - HALF) + " "
+                            + (origin.getX() + HALF + 1) + " " + (roadY + 9) + " " + (origin.getZ() + HALF + 1)
+                            + " minecraft:desert");
+
+            for (int dx = -HALF; dx <= HALF + 1; dx++) {
+                for (int dz = -HALF; dz <= HALF + 1; dz++) {
+                    column(world, origin.add(dx, 0, dz), roadY);
+                }
+            }
+
+            // Um buraco de 2 com grama no fundo, colado na obra.
+            for (BlockPos at : BlockPos.iterate(pit.add(0, 0, -1), pit.add(1, 0, 1))) {
+                column(world, at, roadY - 2);
+            }
+
+            Blueprint house = Blueprint.of(ResourceId.vanilla("surroundings_house"), List.of(
+                    new BlueprintBlock(new ColonyPos(0, 0, 0), ResourceId.vanilla("cobblestone")),
+                    new BlueprintBlock(new ColonyPos(1, 0, 1), ResourceId.vanilla("cobblestone")))).withStreetLayer(0);
+            ConstructionProject project = ConstructionProject.plan(UUID.randomUUID(), house,
+                    new ColonyPos(origin.getX(), origin.getY(), origin.getZ()));
+
+            SiteSurroundings.level(world, project);
+
+            int top = topOf(world, pit, roadY);
+
+            context.assertTrue(top > roadY - 2, "o buraco ao lado da obra não foi aterrado: o teste não mede nada");
+            context.assertFalse(world.getBlockState(pit.withY(top)).isOf(Blocks.GRASS_BLOCK),
+                    "Regra 447: o aterro do deserto ganhou grama no topo, em " + pit.withY(top).toShortString());
+        } finally {
+            for (BlockPos at : BlockPos.iterate(origin.add(-HALF, -9, -HALF), origin.add(HALF + 1, 9, HALF + 1))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS);
+            }
+
+            chunks(world, origin, false);
+        }
+
+        context.complete();
+    }
+
+    private static void chunks(ServerWorld world, BlockPos origin, boolean forced) {
+        for (int x = (origin.getX() - HALF) >> 4; x <= (origin.getX() + HALF + 1) >> 4; x++) {
+            for (int z = (origin.getZ() - HALF) >> 4; z <= (origin.getZ() + HALF + 1) >> 4; z++) {
+                world.setChunkForced(x, z, forced);
+            }
+        }
+    }
+
     private static void column(ServerWorld world, BlockPos at, int top) {
         world.getChunk(at);
         for (int y = at.getY() - 8; y <= at.getY() + 8; y++) {

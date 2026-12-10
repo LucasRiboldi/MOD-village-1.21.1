@@ -12,7 +12,8 @@ import java.util.UUID;
 /**
  * Quanto o Zelador nivela e quantos Zeladores a vila tem — ADR-063 §3 (autor, 2026-11-25, decisão 1 🅲): o orçamento do
  * dia cresce com as colunas que o plano de alturas ainda tem a mexer, e a vila abre uma segunda vaga de Zelador quando
- * esse atraso não cai em {@value #STALL_DAYS} dias. Emenda o item 2 da ADR-059 (uma vaga por vila).
+ * esse atraso não cai em {@value #STALL_DAYS} dias. Emenda o item 2 da ADR-059 (uma vaga por vila). A vila com mais de
+ * {@value #LARGE_VILLAGE} construções prontas tem as duas vagas sempre (Regra 451).
  */
 public final class GradeCrew {
 
@@ -31,8 +32,12 @@ public final class GradeCrew {
     /** O máximo de Zeladores numa vila. */
     public static final int MAX_KEEPERS = 2;
 
+    /** Mais construções prontas que isto fazem a vila grande: dois Zeladores (Regra 451). */
+    public static final int LARGE_VILLAGE = 20;
+
     private static final Map<UUID, List<Integer>> HISTORY = new HashMap<>();
     private static final Map<UUID, Integer> SLOTS = new HashMap<>();
+    private static final Map<UUID, Integer> BUILT = new HashMap<>();
 
     static {
         ServerMemory.register(GradeCrew.class, GradeCrew::clearAll);
@@ -76,13 +81,25 @@ public final class GradeCrew {
         return slots;
     }
 
-    /** Quantas vagas de Zelador a colônia tem; sem colônia ou sem medida, uma (Regra 330). */
+    /** Quantas construções prontas a colônia tem agora, medido antes de cada contratação (Regra 451). */
+    public static synchronized void measure(UUID colonyId, int finishedBuildings) {
+        BUILT.put(colonyId, finishedBuildings);
+    }
+
+    /**
+     * Quantas vagas de Zelador a colônia tem: duas na vila grande (Regra 451) ou com o atraso parado (Regra 357); sem
+     * colônia ou sem medida, uma (Regra 330).
+     */
     public static synchronized int keepers(@Nullable UUID colonyId) {
-        return colonyId == null ? 1 : SLOTS.getOrDefault(colonyId, 1);
+        if (colonyId == null) {
+            return 1;
+        }
+        return BUILT.getOrDefault(colonyId, 0) > LARGE_VILLAGE ? MAX_KEEPERS : SLOTS.getOrDefault(colonyId, 1);
     }
 
     static synchronized void clearAll() {
         HISTORY.clear();
         SLOTS.clear();
+        BUILT.clear();
     }
 }

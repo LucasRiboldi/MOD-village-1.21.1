@@ -113,5 +113,6 @@ final class MineFurnishing {
         for (MineArm arm : mine.arms()) {
             MineLighting.light(world, mine, arm);
         }
+        MineLighting.lightNetwork(world, mine);
     }
 }

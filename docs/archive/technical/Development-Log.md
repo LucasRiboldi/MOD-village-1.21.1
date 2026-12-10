@@ -13133,3 +13133,68 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 - **Testes:** `CityStreetsTest` (3 novos, vermelhos antes); `PlannedGraphEdgesTest`, `StreetCostsTest` e
   `RoadRulesGameTest.anOldFarmRingLeavesTheGraphAndTheGround` ajustados à regra nova (a ponta do braço no eixo do centro).
 - **Bancada planície 3 dias:** nós 29 → 46, `loose` vazio, `queued=0`, `toPave` 261.
+
+## 2026-12-09 — A rua lisa e a linha nivelada em todo bioma (Regra 443, 0.4.200)
+
+- Claude Opus 5.5 (alto). Escolha C do autor no jogo da 0.4.199: A2 (degrau de 1 bloco na rua, `GradeSurvey` ancorava o caminho na altura natural) e A5 (Zelador rendia metade na planície).
+- `LineProfile` (core, puro): trecho plano de até 6 colunas acima ou abaixo das duas vizinhas desce/sobe um bloco por passada; subida e morro longo ficam; coluna presa não muda.
+- `GradeSurvey.lineProfiles`: cada ligação do grafo dentro da caixa tem alvo no perfil liso; a âncora fica presa. `GroundSmoothing.column(..., line)` move a coluna da linha com o caminho em cima. `GradeWork.awaitsGrade` sem a trava do deserto.
+- Verificação: `LineProfileTest` (6); `KeeperShiftGameTest` 5/5, com `thePlainsLineIsLevelledBeforeItIsPaved` e `aPathBumpOnTheLineComesDown` vermelhos no código antigo; vizinhos do plano (GradeSurvey, GradeWork, GroundSmoothing, StreetKept, TerrainQueue, OpenSiteRing) 18/18.
+
+## 2026-12-09 — A ponta de cada lado no extremo da vila (Regra 444, 0.4.201)
+
+- Claude Opus 5.5 (alto). A3 do jogo da 0.4.199: a ponta do braço ficava na entrada mais distante do lado, às vezes a 2 blocos do sino (deserto, -154,560).
+- `CityStreets.build` recebe `edge` (área da vila, Regra 413, por `RoadGraphRefresh.villageEdge`); o braço pede ao menos a distância até a borda. `roomTo` serve à borda e ao limite.
+- Verificação: `CityStreetsTest.theTipOfEverySideStandsAtTheEdgeOfTheVillage` (vermelho com o alcance anulado); unidade do grafo verde; 14 classes de GameTest do grafo, 65/65.
+
+## 2026-12-10 — O mineiro que chega depois desce pela escada aberta (Regra 445, 0.4.202)
+
+- Claude Opus 5.5 (alto). A1 do jogo da 0.4.199: 6dd485b6 (deserto) andava até a boca, a descida cavada começava e parava no primeiro degrau com "no side lets it dig the next step down from -72, 68, 563", 18 vezes; o mesmo na planície.
+- Causa provável: `MineStepDown.buildAt` exigia o desenho (Regra 348) até das células de ar; a escada aberta pelo primeiro tinha ar fora do desenho. Agora o degrau que desce e está todo aberto (`openStep`) dispensa o desenho.
+- Primeira tentativa (todo ar dispensa o desenho) derrubou `theMinerDigsTheStairsDownFromTheMouth`: o degrau no nível da boca, em ar livre, passou a valer. Restrita ao degrau que desce.
+- Verificação: `aLaterMinerFollowsTheOpenStairs` vermelho antes; 8 classes de GameTest da mina, 104/104.
+
+## 2026-12-10 — Longe da obra, o construtor vai à zona (Regra 446, 0.4.203)
+
+- Claude Opus 5.5 (alto). A9 do jogo da 0.4.199 no deserto: 402 das 404 recusas "no place to stand" num surto de ~1 min (t≈57600), com a obra nova aberta e o construtor 619070c5 longe; depois, dentro da zona, ele pôs 109 peças.
+- `BuilderApproach.footOrZone`: o pé da peça ou, sem ele, `towardTheZone` (lugar de pé na borda da zona mais perto, fora dos recusados). `BuilderWork` usa a soma; a caminhada e os guardas são os mesmos.
+- Verificação: `farFromTheSiteTheBuilderHeadsForTheZone` vermelho sem o recurso; 23 classes de GameTest do construtor, 245/245.
+
+## 2026-12-10 — Sem grama no aterro do deserto (Regra 447, 0.4.204)
+
+- Claude Opus 5.5 (alto). A8 do jogo da 0.4.199 no deserto: 22 `grass_block` de `mod:entorno_obra` em -87..-85, 561..563, y 65 (a nota do autor), postos por `SiteSmoothing.resurface` depois do aterro de areia; 212 de `mod:obra` no curral em -189..-175, 581..595 (piso do molde).
+- `resurface` não copia a terra de cima no deserto. Curral: anotado no TODO (A8b) para decisão.
+- Verificação: `theDesertFillGetsNoGrass` vermelho antes; 4 classes do preparo da obra, 9/9.
+
+## 2026-12-10 — Sentinela das 0.4.200–0.4.204
+
+- `test_lab.py fast`: 1411/1412. Caiu `GraphStabilityGameTest.aStretchSettlesAfterTenDaysAndLetsGoWhenThePathIsGone` (Regra 306), também com a borda da Regra 444 desligada (3/3): a ponta que anda (Regra 442) passa da porta, e a coluna do meio fica entre o centro e o cruzamento, que pode travar.
+- O teste passou a medir a Regra 306 no trecho que termina na ponta, sem a coluna do nó compartilhado; 4/4 verde.
+
+## 2026-12-10 — 0.4.205: tochas na rede da mina (Regra 448)
+
+- Escolha 4B do autor sobre `docs/research/2026-12-10-pendencias-sem-escolha.md`. `MineRound.lights()` põe a tocha de parede de 6 em 6 fileiras a partir da terceira; `MineLighting.lightNetwork` acende uma por passada; `MineRounds.logShape` grava `VC_MINE_SHAPE`.
+- Testes: `MineSpineTest.everyNetworkTorchHangsInsideOnRockThatStays` e `MineLandingGameTest.theNetworkCorridorGetsWallTorchesEverySixBlocks` (vermelho com a primeira tocha na fileira 6). Mina 179/179, unidade verde.
+
+## 2026-12-10 — 7B: MineRoundGameTest estável
+
+- CI da PR #146 (relatório baixado do artefato): "O aldeao parou na perna 19 de 37", em pé na quina do degrau com ar embaixo. O teste desistia em 65 tiques; a navegação Vanilla só se recupera depois de 100.
+- O teste remove bicho de outro lote do vão cavado a cada tique e refaz o caminho a cada 20 tiques parado; limite de 200. Local: 6/6 cinco vezes. Só falhava na bateria cheia do CI; a prova é o CI.
+
+## 2026-12-10 — 0.4.206: VC_LUMBER_DEMAND (Regra 449)
+
+- Escolha 3B. Diagnóstico do jogo da 0.4.199: as toras que surgiram pararam como STALLED (pedido aberto, sem progresso); o lenhador ficou "IDLE DEMAND_WAITING_FOR_WORKER" alternando com "BLOCKED HELP" 44 vezes; 14 tarefas soltas (8 sem sair do lugar em 300 tiques, 6 sem chegar perto da árvore), cada uma com descanso de 4 ciclos. Hipótese do guarda de laço (Regra 191) derrubada: o lenhador não passa por ele. A troca de espécie de tora já existia (72 `birch_log` assentados).
+- `LumberjackReport.reportDemand`/`whyNotTaken`; teste `LumberjackDetoursGameTest.anIdleLumberjackSaysWhyItLeavesTheWoodRequest`. Grupo do lenhador 79/79, unidade verde.
+
+## 2026-12-10 — 0.4.207: capim baixo nos currais (Regra 450)
+
+- Escolha 1A (com capim baixo, porque a ovelha não come a grama alta). `PenGrass.tend` na releitura de `ShepherdPens.pensOf`. Teste `PenGrassGameTest` (grade, areia sem capim, capim comido volta); pastor e currais 96/96, unidade verde.
+
+## 2026-12-10 — 0.4.208: dois Zeladores na vila grande (Regra 451)
+
+- Escolha 6C. `GradeCrew.measure` antes de `ProfessionAssigner.assignMissing` (`VillagerRegistration`); `keepers` devolve 2 com mais de 20 construções prontas. Teste `GradeCrewTest.aLargeVillageHasTwoKeepers` (vermelho com `>=`). Zelador e contratação 53/53, unidade verde.
+
+## 2026-12-10 — 0.4.209: curral ligado à rua e salto do animal parado (Regra 452)
+
+- Escolha 2C. `ShepherdPens.canReach` além do alcance da navegação pergunta `PenStreet.linked` (linha do grafo a até 2 da frente do portão). `PenJump.jumped` no passo de condução de `ShepherdHerding`. Testes `PenStreetTest` e `PenJumpGameTest` (vermelho sem a espera). Pastor e currais 107/107, unidade verde.
+- Não feito: virar o portão para a rua — os moldes não têm rotação; seria decisão de arquitetura.

@@ -24,6 +24,58 @@ import java.util.UUID;
  */
 public class UnreachablePiecesGameTest implements FabricGameTest {
 
+    /**
+     * Regra 446: longe da obra, com todo lugar de pé perto da peça já recusado pela navegação, o construtor vai à borda da
+     * zona da obra, e a peça não fica de lado.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "unreachable_zone", tickLimit = 20)
+    public void farFromTheSiteTheBuilderHeadsForTheZone(TestContext context) {
+        net.minecraft.server.world.ServerWorld world = context.getWorld();
+        BlockPos floor = context.getAbsolutePos(new BlockPos(0, 1, 0));
+        ColonyPos origin = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(2, 2, 2)));
+        List<BlueprintBlock> blocks = new java.util.ArrayList<>();
+
+        for (int x = 0; x < 9; x++) {
+            blocks.add(new BlueprintBlock(new ColonyPos(x, 0, 0), ResourceId.vanilla("oak_planks")));
+        }
+
+        ConstructionProject project = ConstructionProject.plan(UUID.randomUUID(),
+                Blueprint.of(ResourceId.parse("minecraft:village/plains/houses/plains_small_house_1"), blocks), origin);
+        BlockPos target = MinecraftTypeAdapter.toBlockPos(origin);
+        java.util.Set<BlockPos> refused = new java.util.HashSet<>();
+
+        for (BlockPos at : BlockPos.iterate(floor, floor.add(30, 0, 12))) {
+            world.setBlockState(at, Blocks.STONE.getDefaultState());
+        }
+
+        // Todo lugar de pé no alcance da peça, em qualquer altura que a busca olha.
+        for (BlockPos at : BlockPos.iterate(target.add(-5, -4, -5), target.add(5, 4, 5))) {
+            refused.add(at.toImmutable());
+        }
+
+        net.minecraft.entity.passive.VillagerEntity builder = context.spawnEntity(net.minecraft.entity.EntityType.VILLAGER,
+                new BlockPos(26, 2, 2));
+
+        try {
+            builder.setAiDisabled(true);
+            context.assertTrue(BuilderApproach.footOf(world, project, target, builder.getBlockPos(), refused).isEmpty(),
+                    "o cenário não recusou os lugares perto da peça: o teste não mede nada");
+
+            java.util.Optional<BlockPos> foot = BuilderApproach.footOrZone(world, project, target, builder, refused);
+
+            context.assertTrue(foot.isPresent() && BuilderApproach.isInsideZone(project, net.minecraft.util.math.Vec3d.ofBottomCenter(foot.get())),
+                    "Regra 446: o construtor longe pôs a peça de lado em vez de ir à zona da obra: " + foot);
+        } finally {
+            builder.discard();
+
+            for (BlockPos at : BlockPos.iterate(floor, floor.add(30, 0, 12))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState());
+            }
+        }
+
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "unreachable_pieces", tickLimit = 20)
     public void theLastPieceSurgesAfterTheTries(TestContext context) {
         ConstructionProject project = windowAt(context);

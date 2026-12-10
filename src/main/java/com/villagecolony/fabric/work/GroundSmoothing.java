@@ -299,7 +299,7 @@ final class GroundSmoothing {
 
     /**
      * Corta ou aterra a coluna de chão natural de {@code top} até {@code target}, com o bloco de cima que ela já tinha e o
-     * aterro do bioma (Regra 363); a coluna de rua ou caminho fica como está (Regra 364).
+     * aterro do bioma (Regra 363); a coluna de rua ou caminho fica como está (Regra 364), fora da linha do grafo (Regra 443).
      */
     static boolean column(ServerWorld world, int x, int z, int top, int target) {
         return column(world, x, z, top, target, "nivelamento");
@@ -307,6 +307,14 @@ final class GroundSmoothing {
 
     /** O mesmo, com o nome de quem nivela no diário dos blocos: {@code plano_alturas}, {@code vao_casas} (Regras 345 e 391). */
     static boolean column(ServerWorld world, int x, int z, int top, int target, String system) {
+        return column(world, x, z, top, target, system, false);
+    }
+
+    /**
+     * O mesmo; com {@code line}, a coluna da linha do grafo, que sobe ou desce também com o caminho ou a rua no topo, para
+     * o perfil liso da rua (Regra 443).
+     */
+    static boolean column(ServerWorld world, int x, int z, int top, int target, String system, boolean line) {
         if (top == target || !safeColumn(world, x, z, top, target)) {
             return false;
         }
@@ -314,8 +322,9 @@ final class GroundSmoothing {
         BlockPos.Mutable at = new BlockPos.Mutable(x, top, z);
         BlockState surface = world.getBlockState(at);
 
-        // Só o chão natural sobe ou desce: a rua e o caminho ficam no bloco e na altura deles (Regra 364).
-        if (!SiteSurroundings.isNaturalGround(surface)) {
+        // Só o chão natural sobe ou desce: a rua e o caminho ficam no bloco e na altura deles (Regra 364), fora da linha
+        // do grafo, que fica lisa (Regra 443).
+        if (!movable(surface, line)) {
             return false;
         }
 
@@ -345,6 +354,12 @@ final class GroundSmoothing {
         com.villagecolony.fabric.integration.EditLedger.mod(world, at.setY(target).toImmutable(), surface, system); // Regra 345
 
         return true;
+    }
+
+    /** O topo que o nivelamento move: chão natural, e na linha do grafo também caminho e rua (Regras 364 e 443). */
+    static boolean movable(BlockState surface, boolean line) {
+        return SiteSurroundings.isNaturalGround(surface) || (line && (VillageRoad.isPathBlock(surface)
+                || com.villagecolony.fabric.integration.StreetSurface.isStreetMaterial(surface)));
     }
 
     /** Regra 156: verifica toda a coluna antes de escrever; não corta estrutura nem cria piso sem apoio. */

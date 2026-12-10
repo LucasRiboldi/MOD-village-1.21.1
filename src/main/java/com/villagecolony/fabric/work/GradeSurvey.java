@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.GradePlan;
+import com.villagecolony.core.construction.model.LineProfile;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.MineMouths;
 import com.villagecolony.fabric.integration.PlayerGround;
@@ -35,6 +36,9 @@ import java.util.UUID;
  *   <li><b>caminho:</b> o bloco de caminho e o material de rua no topo da coluna.</li>
  * </ul>
  *
+ * A coluna da linha do grafo, de chão livre ou de caminho, tem por alvo o perfil liso da rua ({@link LineProfile},
+ * Regra 443): o calombo e o buraco curtos ao longo dela somem, em todo bioma.
+ *
  * A linha diária {@code VC_GRADE} sai no fim do expediente, junto da {@code VC_TERRAIN} ({@link TerrainReport}).
  */
 public final class GradeSurvey {
@@ -61,18 +65,20 @@ public final class GradeSurvey {
         private final int[][] anchors;
         private final int[][] natural;
         private final boolean[][] fronts;
+        private final boolean[][] line;
         private final GradePlan.Result result;
         private final int doors;
         private final long millis;
 
         Survey(int minX, int minZ, GradePlan.Kind[][] kinds, int[][] anchors, int[][] natural, boolean[][] fronts,
-               GradePlan.Result result, int doors, long millis) {
+               boolean[][] line, GradePlan.Result result, int doors, long millis) {
             this.minX = minX;
             this.minZ = minZ;
             this.kinds = kinds;
             this.anchors = anchors;
             this.natural = natural;
             this.fronts = fronts;
+            this.line = line;
             this.result = result;
             this.doors = doors;
             this.millis = millis;
@@ -80,7 +86,8 @@ public final class GradeSurvey {
 
         /**
          * As colunas fora do alvo, na ordem do Zelador (ADR-063 §3): frente de porta, caminho, faixa das estruturas,
-         * calombo e buraco pequenos, o resto. Cada item é {x, z, alvo, ordem}.
+         * calombo e buraco pequenos, o resto; a linha do grafo vem com o caminho. Cada item é {x, z, alvo, ordem, linha},
+         * com linha 1 na coluna da linha do grafo (Regra 443).
          */
         public List<int[]> work() {
             int[][] target = result.target();
@@ -89,7 +96,7 @@ public final class GradeSurvey {
             for (int x = 0; x < kinds.length; x++) {
                 for (int z = 0; z < kinds[0].length; z++) {
                     if (kinds[x][z] != GradePlan.Kind.OUT && target[x][z] != natural[x][z]) {
-                        work.add(new int[] {minX + x, minZ + z, target[x][z], rank(x, z)});
+                        work.add(new int[] {minX + x, minZ + z, target[x][z], rank(x, z), line[x][z] ? 1 : 0});
                     }
                 }
             }
@@ -102,6 +109,10 @@ public final class GradeSurvey {
         private int rank(int x, int z) {
             if (fronts[x][z]) {
                 return 0;
+            }
+
+            if (line[x][z]) {
+                return 1;
             }
 
             return switch (kinds[x][z]) {
@@ -126,6 +137,11 @@ public final class GradeSurvey {
 
         public GradePlan.Kind kind(int x, int z) {
             return inside(x, z) ? kinds[x - minX][z - minZ] : GradePlan.Kind.OUT;
+        }
+
+        /** Se a coluna é da linha do grafo, com o alvo no perfil liso da rua (Regra 443). */
+        public boolean onLine(int x, int z) {
+            return inside(x, z) && line[x - minX][z - minZ];
         }
 
         public int anchor(int x, int z) {
@@ -228,15 +244,25 @@ public final class GradeSurvey {
         GradeHoles.fill(kinds, anchors, natural, minX, minZ,
                 structures.stream().map(Structure::box).toList());
 
+        boolean[][] line = new boolean[width][depth];
+        int[][] lineTarget = new int[width][depth];
+
+        lineProfiles(world, colony, minX, minZ, kinds, anchors, natural, line, lineTarget);
+
         GradePlan plan = new GradePlan(width, depth);
 
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < depth; z++) {
                 plan.ground(x, z, natural[x][z]);
 
+                if (line[x][z]) {
+                    plan.anchor(x, z, lineTarget[x][z]);
+                    continue;
+                }
+
                 switch (kinds[x][z]) {
                     case ANCHOR -> plan.anchor(x, z, anchors[x][z]);
-                    // O caminho fica na altura em que está: o Zelador só mexe no chão natural (Regra 364).
+                    // O caminho fora da linha do grafo fica na altura em que está (Regra 364); o da linha já foi para o perfil liso (Regra 443).
                     case PATH -> plan.anchor(x, z, natural[x][z]);
                     case OUT -> plan.out(x, z);
                     default -> { }
@@ -244,8 +270,68 @@ public final class GradeSurvey {
             }
         }
 
-        return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, plan.plan(), doors,
+        return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, line, plan.plan(), doors,
                 (System.nanoTime() - began) / 1_000_000));
+    }
+
+    /**
+     * O perfil liso de cada ligação do grafo dentro da caixa (Regra 443). A coluna fora do plano parte a linha em trechos;
+     * a âncora e a coluna já posta por outra ligação ficam presas na altura delas.
+     */
+    private static void lineProfiles(ServerWorld world, Colony colony, int minX, int minZ, GradePlan.Kind[][] kinds,
+                                     int[][] anchors, int[][] natural, boolean[][] line, int[][] target) {
+        Optional<com.villagecolony.core.construction.model.RoadGraph> graph =
+                com.villagecolony.data.save.ColonySavedData.get(world.getServer()).roadGraphs().graph(colony.id());
+
+        if (graph.isEmpty()) {
+            return;
+        }
+
+        for (com.villagecolony.core.construction.model.RoadGraph.Edge edge : graph.get().edges()) {
+            List<int[]> run = new ArrayList<>();
+
+            for (com.villagecolony.core.type.ColonyPos at : edge.columns()) {
+                int dx = at.x() - minX;
+                int dz = at.z() - minZ;
+
+                if (dx < 0 || dz < 0 || dx >= kinds.length || dz >= kinds[0].length || kinds[dx][dz] == GradePlan.Kind.OUT) {
+                    profile(run, kinds, anchors, natural, line, target);
+                    run = new ArrayList<>();
+                    continue;
+                }
+
+                run.add(new int[] {dx, dz});
+            }
+
+            profile(run, kinds, anchors, natural, line, target);
+        }
+    }
+
+    private static void profile(List<int[]> run, GradePlan.Kind[][] kinds, int[][] anchors, int[][] natural,
+                                boolean[][] line, int[][] target) {
+        int[] heights = new int[run.size()];
+        boolean[] fixed = new boolean[run.size()];
+
+        for (int i = 0; i < run.size(); i++) {
+            int x = run.get(i)[0];
+            int z = run.get(i)[1];
+            boolean anchor = kinds[x][z] == GradePlan.Kind.ANCHOR;
+
+            fixed[i] = anchor || line[x][z];
+            heights[i] = anchor ? anchors[x][z] : line[x][z] ? target[x][z] : natural[x][z];
+        }
+
+        int[] smooth = LineProfile.smooth(heights, fixed);
+
+        for (int i = 0; i < run.size(); i++) {
+            int x = run.get(i)[0];
+            int z = run.get(i)[1];
+
+            if (kinds[x][z] != GradePlan.Kind.ANCHOR) {
+                line[x][z] = true;
+                target[x][z] = smooth[i];
+            }
+        }
     }
 
     /** Uma estrutura do plano: a caixa, se é da colônia e se é o curral grande. */

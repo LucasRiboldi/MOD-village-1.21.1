@@ -46,7 +46,7 @@ final class RoadGraphBuilds {
     record Input(UUID colonyId, Set<ColonyPos> cells, Set<ColonyPos> planned, ColonyPos center, Set<ColonyPos> fronts,
                  Set<ColonyPos> farmRings, PathTerrain terrain, int maxLinks, int turn, Set<ColonyPos> fixed,
                  Set<ColonyPos> retired, Optional<RoadGraph> previous, java.util.List<Integer> limit, long today,
-                 Set<ColonyPos> far, com.villagecolony.data.save.RoadGraphStore store) {
+                 Set<ColonyPos> far, com.villagecolony.data.save.RoadGraphStore store, java.util.List<Integer> edge) {
     }
 
     /**
@@ -60,12 +60,19 @@ final class RoadGraphBuilds {
                 ignored -> in.store().routes(in.colonyId()));
         RoadLines.Result result = com.villagecolony.core.construction.model.NeighborhoodRoads.build(in.cells(), in.center(),
                 in.fronts(), in.terrain(), routes, dirty, in.limit().stream().mapToInt(Integer::intValue).toArray(), in.today(),
-                com.villagecolony.fabric.integration.StreetGrowth.take(in.colonyId()));
+                com.villagecolony.fabric.integration.StreetGrowth.take(in.colonyId()),
+                in.edge().isEmpty() ? null : in.edge().stream().mapToInt(Integer::intValue).toArray());
 
         in.store().keepRoutes(in.colonyId(), routes);
         LAST_QUEUED.put(in.colonyId(), routes.queued());
 
         return result;
+    }
+
+    /** A área da vila (Regra 413), onde fica a ponta de cada lado (Regra 444); vazia sem área medida. */
+    static java.util.List<Integer> villageEdge(com.villagecolony.core.colony.model.Colony colony) {
+        return colony.bounds().map(box -> java.util.List.of(box.minX(), box.minZ(), box.maxX(), box.maxZ()))
+                .orElse(java.util.List.of());
     }
 
     /** Quantas ligações esperaram a vez na última montagem; a fila não é porta solta (Regra 388). */

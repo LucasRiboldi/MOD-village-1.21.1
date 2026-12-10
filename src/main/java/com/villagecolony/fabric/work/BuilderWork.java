@@ -298,8 +298,7 @@ public final class BuilderWork {
                 && !BuilderApproach.isInsideZone(project, villager.getPos())) {
             // <b>De onde ele está, e não do piso</b> — 2026-09-16. Ver
             // footOf: mandar ao piso quem já subiu na obra é mandá-lo a uma queda intransponível.
-            Optional<BlockPos> foot = BuilderApproach.footOf(
-                    world, project, target, villager.getBlockPos(), job.unreachable.spots());
+            Optional<BlockPos> foot = BuilderApproach.footOrZone(world, project, target, villager, job.unreachable.spots());
 
             // Todo lugar de pé no alcance já foi recusado pela navegação: a
             // peça vai para o fim da fila agora, e não em duzentos tiques.

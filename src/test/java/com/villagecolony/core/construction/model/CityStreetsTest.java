@@ -144,6 +144,21 @@ class CityStreetsTest {
     }
 
     @Test
+    @DisplayName("Regra 444: a ponta de cada lado fica na borda da área da vila, e não no fim curto perto do centro")
+    void theTipOfEverySideStandsAtTheEdgeOfTheVillage() {
+        int[] edge = {-30, -25, 40, 35};
+        RoadGraph graph = NeighborhoodRoads.build(Set.of(), at(0, 0), Set.of(at(20, 0)), FLAT, new NeighborhoodRoutes(),
+                Set.of(), WIDE, 0, none(), edge).graph().orElseThrow();
+        Set<ColonyPos> tips = new java.util.HashSet<>();
+
+        graph.nodes().stream().filter(node -> node.roles().contains(RoadGraph.Role.ENDPOINT))
+                .forEach(node -> tips.add(at(node.position().x(), node.position().z())));
+
+        assertEquals(Set.of(at(41, 0), at(-31, 0), at(0, 36), at(0, -26)), tips,
+                "Regra 444: as pontas azuis não estão uma por lado, na borda da vila mais o passo do dia");
+    }
+
+    @Test
     @DisplayName("Regra 442: a casa longe da rua principal ganha a rua paralela a 24 blocos, e não um ramal comprido")
     void aFarHouseGetsTheParallelStreet() {
         Set<ColonyPos> columns = columnsOf(build(Set.of(at(40, 26)), new NeighborhoodRoutes(), none(), 0));

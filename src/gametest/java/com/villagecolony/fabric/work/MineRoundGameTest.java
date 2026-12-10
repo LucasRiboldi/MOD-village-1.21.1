@@ -105,9 +105,16 @@ public class MineRoundGameTest implements FabricGameTest {
         };
         BlockPos[] last = {null};
         int[] stuck = {0};
+        // Só o vão cavado: a arena de outro teste fica de fora.
+        net.minecraft.util.math.Box shaftBox = cut.stream().map(net.minecraft.util.math.Box::new)
+                .reduce(new net.minecraft.util.math.Box(top), net.minecraft.util.math.Box::union).expand(1);
         context.runAtEveryTick(() -> {
             // O fim de cada lote solta todos os chunks forçados do mundo; a descida de 72 blocos precisa dos seus.
             Arena.forceChunks(context, relative.add(-24, 0, -24), relative.add(24, 0, 24), true);
+            // Arena fechada: os lotes rodam juntos num mundo só, e o bicho de outro lote que cai no poço empurra o
+            // mineiro para a quina do degrau.
+            world.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, shaftBox, entity -> entity != miner)
+                    .forEach(net.minecraft.entity.Entity::discard);
             if (done[0] || !miner.isOnGround()) {
                 return;
             }
@@ -135,7 +142,12 @@ public class MineRoundGameTest implements FabricGameTest {
                 }
                 return;
             }
-            if (stuck[0]++ >= 65) {
+            if (stuck[0] > 0 && stuck[0] % 20 == 0) {
+                // Parado na quina do degrau: refaz o caminho dali, como a navegação Vanilla faria depois de 100 tiques.
+                miner.getNavigation().stop();
+                last[0] = null;
+            }
+            if (stuck[0]++ >= 200) {
                 // O bloco no destino e sob o aldeão separa a arena vizinha (KF-017) do aldeão preso na beira do degrau.
                 context.assertTrue(false, "O aldeao parou na perna " + visited[0] + " de " + down.size() + " em "
                         + miner.getBlockPos() + " indo a " + destination + " (destino: "

@@ -102,11 +102,36 @@ public class GraphStabilityGameTest implements FabricGameTest {
 
             long middle = ColonyRoads.column(origin.getX() + 20, origin.getZ() + 20);
 
-            // A rua reta vai do centro à ponta (nó azul): a idade conta, mas a aresta nunca trava (Regra 306).
+            // A idade conta em toda a linha; o trecho que termina na ponta (nó azul) nunca trava (Regra 306). A ponta anda
+            // e passa da porta (Regras 442 e 444), então o trecho da ponta é o que sai do último cruzamento.
             context.assertTrue(store.settled(colony.id()).getOrDefault(middle, -1L) == 0L,
                     "Regra 225: a idade do trecho não foi guardada: " + store.settled(colony.id()).size());
-            context.assertFalse(RoadSettling.fixed(store.settled(colony.id()), RoadSettling.DAYS, store.graph(colony.id()))
-                    .contains(middle), "Regra 306: a linha até a ponta travou");
+
+            var graph = store.graph(colony.id()).orElseThrow();
+            Set<ColonyPos> tips = new java.util.HashSet<>();
+
+            graph.nodes().stream().filter(node -> node.roles().contains(com.villagecolony.core.construction.model.RoadGraph.Role.ENDPOINT))
+                    .forEach(node -> tips.add(node.position()));
+
+            var fixedNow = RoadSettling.fixed(store.settled(colony.id()), RoadSettling.DAYS, store.graph(colony.id()));
+            int tipColumns = 0;
+
+            for (var edge : graph.edges()) {
+                if (tips.contains(edge.from()) || tips.contains(edge.to())) {
+                    for (ColonyPos at : edge.columns()) {
+                        // O cruzamento ou o centro na outra ponta é de outros trechos também.
+                        if (!tips.contains(at) && (at.equals(edge.from()) || at.equals(edge.to()))) {
+                            continue;
+                        }
+
+                        tipColumns++;
+                        context.assertFalse(fixedNow.contains(ColonyRoads.column(at.x(), at.z())),
+                                "Regra 306: a linha até a ponta travou em " + at);
+                    }
+                }
+            }
+
+            context.assertTrue(tipColumns > 0, "o grafo ficou sem trecho até a ponta: o teste não mede nada");
 
             paths.addAll(path(world, origin, 20, 20, 21));
             paths.addAll(path(world, origin, 20, 20, 22));

@@ -27,6 +27,22 @@ class MineSpineTest {
         }
     }
 
+    /** Regra 448: a tocha fica dentro da galeria, presa em rocha que nenhuma peça da espinha cava. */
+    @Test
+    void everyNetworkTorchHangsInsideOnRockThatStays() {
+        List<MineRound> spine = MineSpine.plan(WALL, Side.EAST, (feet, gallery, row) -> true);
+        List<MineShaft.WallLight> lights = spine.stream().flatMap(round -> round.lights().stream()).toList();
+
+        assertEquals(5 + 10 * 3, lights.size(), "corredor de 32 com 5 tochas e dez galerias de 17 com 3 cada");
+        for (MineShaft.WallLight light : lights) {
+            ColonyPos behind = new ColonyPos(light.at().x() + light.wall().offsetX(), light.at().y(),
+                    light.at().z() + light.wall().offsetZ());
+
+            assertTrue(spine.stream().anyMatch(round -> round.contains(light.at())), "tocha fora da galeria: " + light);
+            assertTrue(spine.stream().noneMatch(round -> round.contains(behind)), "tocha presa em vão: " + light);
+        }
+    }
+
     @Test
     void galleriesLeaveThreeBlocksOfRockBetweenThem() {
         List<MineRound> spine = MineSpine.plan(WALL, Side.EAST, (feet, gallery, row) -> true);

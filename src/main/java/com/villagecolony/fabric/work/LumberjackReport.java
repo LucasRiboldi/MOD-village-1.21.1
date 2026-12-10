@@ -8,10 +8,17 @@ import com.villagecolony.core.coordination.IdleReason;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.core.coordination.WorkAssignment;
 import com.villagecolony.core.task.model.Task;
+import com.villagecolony.core.task.model.TaskState;
 import com.villagecolony.core.task.model.TaskType;
+import com.villagecolony.core.coordination.TaskLoopGuard;
+import com.villagecolony.core.type.Capability;
+import com.villagecolony.core.type.ServerMemory;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -30,7 +37,67 @@ import java.util.UUID;
  */
 public final class LumberjackReport {
 
+    /** O último motivo dito de cada lenhador parado, para a linha sair só quando ele muda. */
+    private static final Map<UUID, String> LAST_DEMAND = new HashMap<>();
+
+    static {
+        ServerMemory.register(LumberjackReport.class, LAST_DEMAND::clear);
+    }
+
     private LumberjackReport() {
+    }
+
+    /**
+     * Por que o lenhador sem tarefa não pega o pedido de madeira disponível (Regra 449): uma linha
+     * {@code VC_LUMBER_DEMAND} por lenhador, quando o motivo muda.
+     */
+    static void reportDemand(ServerWorld world, Colony colony) {
+        Optional<Task> waiting = VillageColonyMod.TASKS.ofColony(colony.id()).stream()
+                .filter(task -> LumberjackWork.isWoodTask(task) && task.isOpen()
+                        && task.state() == TaskState.AVAILABLE)
+                .findFirst();
+
+        if (waiting.isEmpty()) {
+            return;
+        }
+
+        for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
+            if (worker.profession().filter(ProfessionType.LUMBERJACK::equals).isEmpty()
+                    || !VillageColonyMod.TASKS.assignedTo(worker.villagerId()).isEmpty()) {
+                continue;
+            }
+
+            String why = whyNotTaken(world, worker, waiting.get());
+
+            if (!why.equals(LAST_DEMAND.put(worker.villagerId(), why))) {
+                VillageColonyMod.LOGGER.info("VC_LUMBER_DEMAND colony={} worker={} target={} reason={} rule=449",
+                        shortId(colony.id()), shortId(worker.villagerId()), waiting.get().targetResource(), why);
+            }
+        }
+    }
+
+    /**
+     * O primeiro motivo que segura o lenhador, na ordem da reserva ({@code WorkEligibility}, {@code WorkAssignment}):
+     * encalhado, descansando de uma desistência, sem baú próprio, pedido em espera do guarda de laço, fora do
+     * expediente, fora de chunk carregado. Sem nenhum deles, a reserva chega no próximo ciclo.
+     */
+    static String whyNotTaken(ServerWorld world, Worker worker, Task task) {
+        if (worker.isStranded()) {
+            return "STRANDED";
+        }
+        if (worker.isResting(Capability.COLLECT_WOOD)) {
+            return "RESTING";
+        }
+        if (task.type().needsOwnStorage() && VillageColonyMod.STORAGES.of(worker.villagerId()).isEmpty()) {
+            return "NO_CHEST";
+        }
+        if (TaskLoopGuard.isHeld(task)) {
+            return "HELD";
+        }
+        if (!(world.getEntity(worker.villagerId()) instanceof VillagerEntity villager)) {
+            return "NOT_LOADED";
+        }
+        return WorkHours.isWorkTime(world, villager) ? "NEXT_CYCLE" : "OFF_HOURS";
     }
 
     /**

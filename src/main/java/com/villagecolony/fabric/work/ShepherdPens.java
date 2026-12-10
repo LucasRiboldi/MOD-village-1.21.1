@@ -161,9 +161,10 @@ final class ShepherdPens {
     }
 
     static boolean canReach(net.minecraft.entity.passive.VillagerEntity shepherd, Access access) {
-        // Além do alcance da navegação não há o que comprovar: ele vai por pernas (WalkLegs), e o prazo da coleta responde.
+        // Além do alcance da navegação, a prova é a rua do grafo na frente do portão (Regra 452); ele vai por pernas (WalkLegs).
         if (!shepherd.getBlockPos().isWithinDistance(access.outside(), WalkLegs.LEG)) {
-            return true;
+            return PenStreet.linked((net.minecraft.server.world.ServerWorld) shepherd.getWorld(), shepherd.getUuid(),
+                    access.outside());
         }
 
         var path = shepherd.getNavigation().findPathTo(access.outside(), 0);
@@ -325,6 +326,8 @@ final class ShepherdPens {
             com.villagecolony.fabric.integration.PenFloors.update(colony.id(),
                     PENS.get(colony.id()).stream().map(Pen::reach).toList());
             PenLog.write(world, colony, PENS.getOrDefault(colony.id(), List.of()), openGates);
+            // O capim baixo do pasto volta a cada releitura (Regra 450).
+            PENS.get(colony.id()).forEach(pen -> com.villagecolony.fabric.integration.PenGrass.tend(world, pen.reach()));
         }
 
         return PENS.getOrDefault(colony.id(), List.of());

@@ -219,6 +219,39 @@ public class MineStepDownGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * Regra 445: o mineiro que chega depois desce pela escada que o primeiro já abriu, mesmo onde o ar fica fora do desenho
+     * da Regra 348; a rocha fora do desenho continua travada.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_step_open", tickLimit = 40)
+    public void aLaterMinerFollowsTheOpenStairs(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos low = context.getAbsolutePos(new BlockPos(0, GROUND + 40 - DEPTH, 0));
+        BlockPos feet = context.getAbsolutePos(new BlockPos(SIDE / 2, GROUND + 30, SIDE / 2));
+        BlockPos aim = feet.add(20, -20, 0);
+
+        hill(world, low);
+
+        try {
+            context.assertTrue(MineStepDown.start(world, feet, aim, Direction.EAST, cell -> false).isEmpty(),
+                    "Regra 348: a descida travada abriu rocha fora do desenho");
+
+            // A escada aberta pelo primeiro mineiro: 3 pistas e 3 de altura em cada degrau, a leste.
+            for (int k = 0; k <= 4; k++) {
+                for (BlockPos at : BlockPos.iterate(feet.add(k, -k, -2), feet.add(k, -k + 2, 0))) {
+                    world.setBlockState(at.toImmutable(), Blocks.AIR.getDefaultState(), 18);
+                }
+            }
+
+            context.assertTrue(MineStepDown.start(world, feet, aim, Direction.EAST, cell -> false).isPresent(),
+                    "Regra 445: o mineiro não desce pela escada já aberta");
+        } finally {
+            clear(world, low);
+        }
+
+        context.complete();
+    }
+
     private static void forceChunks(ServerWorld world, BlockPos low, boolean force) {
         for (int x = low.getX() >> 4; x <= (low.getX() + SIDE) >> 4; x++) {
             for (int z = low.getZ() >> 4; z <= (low.getZ() + SIDE) >> 4; z++) {

@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.integration;
 
 import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.construction.model.MineRound;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.Side;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
@@ -80,6 +81,57 @@ public class MineLandingGameTest implements FabricGameTest {
             for (BlockPos spot : List.of(sixth, twelfth, outside, ringSpot, sixth.east(), twelfth.west(),
                     outside.east(), ringSpot.down())) {
                 world.setBlockState(spot, Blocks.AIR.getDefaultState());
+            }
+            ColonyTorches.clearAll();
+        }
+
+        context.complete();
+    }
+
+    /** Regra 448: o corredor aberto da rede da mina ganha tocha de parede de seis em seis blocos. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_network_torches", tickLimit = 20)
+    public void theNetworkCorridorGetsWallTorchesEverySixBlocks(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos entry = context.getAbsolutePos(BlockPos.ORIGIN).add(4_350_000, 45, 4_350_000);
+        BlockPos feet = entry.add(0, -8, 20);
+        Mine mine = Mine.restore(UUID.randomUUID(), MineShaft.from(MinecraftTypeAdapter.toColonyPos(entry), Side.EAST), 0);
+        MineRound round = new MineRound(MinecraftTypeAdapter.toColonyPos(feet),
+                List.of(new MineRound.Gallery(Side.EAST, 10)), false);
+        mine.graph().recordRound(round);
+        BlockPos.Mutable cell = new BlockPos.Mutable();
+
+        try {
+            for (int dx = 0; dx <= 11; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    for (int dy = -1; dy <= 3; dy++) {
+                        cell.set(feet.getX() + dx, feet.getY() + dy, feet.getZ() + dz);
+                        world.getChunk(cell);
+                        boolean inside = dx >= 1 && dx <= 10 && Math.abs(dz) <= 1 && dy >= 0 && dy <= 2;
+                        world.setBlockState(cell, inside ? Blocks.AIR.getDefaultState() : Blocks.STONE.getDefaultState());
+                    }
+                }
+            }
+
+            BlockPos third = MinecraftTypeAdapter.toBlockPos(round.galleries().getFirst().cell(round.feet(), 3, 1, 1));
+            BlockPos ninth = MinecraftTypeAdapter.toBlockPos(round.galleries().getFirst().cell(round.feet(), 9, 1, 1));
+
+            context.assertTrue(MineLighting.lightNetwork(world, mine).filter(third::equals).isPresent(),
+                    "falta tocha na terceira fileira do corredor");
+            context.assertTrue(MineLighting.lightNetwork(world, mine).filter(ninth::equals).isPresent(),
+                    "falta tocha na nona fileira do corredor");
+            context.assertTrue(MineLighting.lightNetwork(world, mine).isEmpty(), "tocha a mais no corredor");
+            for (BlockPos spot : List.of(third, ninth)) {
+                context.assertTrue(world.getBlockState(spot).isOf(ModContent.COLONY_WALL_TORCH),
+                        "esperava tocha de parede da colônia em " + spot);
+            }
+        } finally {
+            for (int dx = 0; dx <= 11; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    for (int dy = -1; dy <= 3; dy++) {
+                        world.setBlockState(cell.set(feet.getX() + dx, feet.getY() + dy, feet.getZ() + dz),
+                                Blocks.AIR.getDefaultState());
+                    }
+                }
             }
             ColonyTorches.clearAll();
         }
