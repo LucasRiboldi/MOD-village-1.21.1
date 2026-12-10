@@ -1,6 +1,5 @@
 package com.villagecolony.fabric.overlay;
 
-import com.villagecolony.core.construction.model.RoadGraphMode;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -16,9 +15,9 @@ class RoadMapRunsTest {
         List<RoadMapPayload.Line> lines = new ArrayList<>();
 
         RoadMapSync.addRuns(List.of(1L, 2L, 3L, 4L), List.of(false, false, true, true), lines,
-                RoadGraphMode.VIZINHANCA.edgeColor());
+                RoadMapSync.PLANNED_EDGE);
 
-        assertEquals(List.of(RoadGraphMode.VIZINHANCA.edgeColor(), RoadMapSync.FIXED),
+        assertEquals(List.of(RoadMapSync.PLANNED_EDGE, RoadMapSync.FIXED),
                 lines.stream().map(RoadMapPayload.Line::color).toList());
     }
 

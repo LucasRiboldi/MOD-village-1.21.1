@@ -32,10 +32,12 @@ class ProfessionGrowthTest {
 
         assertEquals(8, assign(8));
         java.util.List<ProfessionType> assigned = assignedInOrder();
-        int foundationSize = ProfessionAssigner.FOUNDATION_ORDER.size();
-        assertEquals(ProfessionAssigner.FOUNDATION_ORDER,
-                assigned.subList(0, foundationSize));
-        assertEquals(ProfessionType.FARMER, assigned.get(foundationSize));
+        // Com oito adultos o pastor espera: o oitavo é o Zelador da primeira leva (Regra 439).
+        java.util.List<ProfessionType> foundation = ProfessionAssigner.FOUNDATION_ORDER.stream()
+                .filter(type -> type != ProfessionType.SHEPHERD).toList();
+        assertEquals(foundation, assigned.subList(0, foundation.size()));
+        assertEquals(ProfessionType.FARMER, assigned.get(foundation.size()));
+        assertEquals(ProfessionType.GROUNDSKEEPER, assigned.get(foundation.size() + 1));
     }
 
     /**

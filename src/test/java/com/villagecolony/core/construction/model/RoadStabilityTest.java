@@ -32,7 +32,7 @@ class RoadStabilityTest {
             cells.add(new ColonyPos(x, 64, 0));
         }
 
-        return RoadLines.build(cells, Set.of(), new ColonyPos(0, 64, 0), Set.of(), Set.of(), FLAT, 0, 0).graph().orElseThrow();
+        return RoadGraph.from(cells, new ColonyPos(0, 64, 0), Set.of());
     }
 
     @Test

@@ -161,6 +161,19 @@ public final class PathPaving {
         PathStep step = plan.steps.get(plan.next);
         BlockPos floor = new BlockPos(step.x(), step.floorY(), step.z());
 
+        // No deserto a coluna da linha fora da altura do plano espera o nivelamento; a releitura a oferece de novo (Regra 441).
+        if (GradeWork.awaitsGrade(world, colonyId, step.x(), step.z())) {
+            plan.next++;
+            turn.walked = 0;
+
+            if (plan.done()) {
+                KeeperShift.pavingTurnEnded(world, colonyId);
+                endTurn(colonyId);
+            }
+
+            return;
+        }
+
         if (!paver.getBlockPos().isWithinDistance(floor, REACH + 1)) {
             // Regra 280: árvore no caminho não tira a coluna do traçado — ele a derruba de onde estiver e segue.
             clearTreeOver(world, step, com.villagecolony.fabric.integration.ColonyChests.nearestFirst(world, colonyId,
@@ -209,6 +222,8 @@ public final class PathPaving {
                         colonyId.toString().substring(0, 8), plan.steps.size());
             }
 
+            // Entre uma vez e outra de calçar, o chão (Regra 441).
+            KeeperShift.pavingTurnEnded(world, colonyId);
             endTurn(colonyId);
         }
     }
@@ -281,7 +296,8 @@ public final class PathPaving {
         BlockPos support = floor.down();
         if ((floorY != ground && com.villagecolony.fabric.integration.PlayerGround.isMarked(x, z))
                 || !world.getBlockState(support).isSideSolidFullSquare(world, support, net.minecraft.util.math.Direction.UP)
-                || !BlockProtection.mayBuildOver(world, floor, world.getBlockState(floor))
+                || !(BlockProtection.mayBuildOver(world, floor, world.getBlockState(floor))
+                        || com.villagecolony.fabric.integration.VillageRoad.takesDesertPath(world, floor, world.getBlockState(floor)))
                 || (floorY < ground && !BlockProtection.mayDigOut(world, top, surface))
                 || (floorY > ground && !LotGround.isNothing(world.getBlockState(floor)))) {
             return false;
@@ -332,7 +348,8 @@ public final class PathPaving {
             Optional<ProfessionType> profession = PAVERS.get(index);
 
             for (Worker worker : VillageColonyMod.WORKERS.ofColony(colonyId)) {
-                if (!worker.profession().equals(profession)) {
+                if (!worker.profession().equals(profession)
+                        || (GroundKeeper.isKeeper(worker) && KeeperShift.isGroundTurn(colonyId))) {
                     continue;
                 }
 

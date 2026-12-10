@@ -98,6 +98,66 @@ public class PathTrimKeeperGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 440: no deserto, a coluna de caminho de areia que sai da linha vira arenito firme, e não areia solta. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "path_trim_keeper", tickLimit = 20)
+    public void theDesertPathLeavesAsSandstone(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 100, 1)).add(2_850_000, 0, 2_850_100);
+
+        chunks(world, origin, true);
+
+        for (BlockPos at : BlockPos.iterate(origin, origin.add(SIZE, 0, SIZE))) {
+            world.setBlockState(at, Blocks.SAND.getDefaultState(), 18);
+            world.setBlockState(at.down(), Blocks.SANDSTONE.getDefaultState(), 18);
+        }
+
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(12, 1, 12));
+        Colony colony = fixture.colony();
+        BlockPos colonyPath = origin.add(20, 0, 20);
+        Worker worker = fixture.emptyHandedWorker(context, ProfessionType.GROUNDSKEEPER, new BlockPos(1, 2, 1));
+        int wait = PathTrim.waitDays;
+
+        try {
+            biome(world, colonyPath, "minecraft:desert");
+            world.setBlockState(colonyPath, com.villagecolony.fabric.content.ModContent.SAND_PATH.getDefaultState(), 18);
+            ColonySavedData.get(world.getServer()).roadGraphs().markLaid(colony.id(), colonyPath.getX(), colonyPath.getZ());
+            PathTrim.waitDays = 0;
+            PathTrim.offer(colony.id(), List.of(MinecraftTypeAdapter.toColonyPos(colonyPath)));
+
+            VillagerEntity keeper = (VillagerEntity) world.getEntity(worker.villagerId());
+
+            if (keeper == null) {
+                throw new AssertionError("o Zelador do teste não existe");
+            }
+
+            keeper.setAiDisabled(true);
+            keeper.refreshPositionAndAngles(colonyPath.add(-1, 1, 0), 0, 0);
+
+            context.assertTrue(PathTrim.work(world, colony, keeper) == 1, "Regra 390: o Zelador ao lado não trocou a coluna");
+            context.assertTrue(world.getBlockState(colonyPath).isOf(Blocks.SANDSTONE),
+                    "Regra 440: a coluna do deserto que saiu da linha virou " + world.getBlockState(colonyPath));
+        } finally {
+            PathTrim.waitDays = wait;
+            WorkTargets.clear(worker.villagerId());
+            fixture.cleanUp();
+            biome(world, colonyPath, "minecraft:plains");
+
+            for (BlockPos at : BlockPos.iterate(origin.down(), origin.add(SIZE, 2, SIZE))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), 18);
+            }
+
+            chunks(world, origin, false);
+        }
+
+        context.complete();
+    }
+
+    private static void biome(ServerWorld world, BlockPos at, String biome) {
+        world.getServer().getCommandManager().executeWithPrefix(world.getServer().getCommandSource().withSilent(),
+                "fillbiome " + (at.getX() - 2) + " " + (at.getY() - 2) + " " + (at.getZ() - 2) + " "
+                        + (at.getX() + 2) + " " + (at.getY() + 2) + " " + (at.getZ() + 2) + " " + biome);
+    }
+
     private static void chunks(ServerWorld world, BlockPos origin, boolean forced) {
         for (int x = origin.getX() >> 4; x <= (origin.getX() + SIZE) >> 4; x++) {
             for (int z = origin.getZ() >> 4; z <= (origin.getZ() + SIZE) >> 4; z++) {

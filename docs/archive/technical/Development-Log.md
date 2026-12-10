@@ -13044,3 +13044,92 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 - **M4 não implementado:** a troca diária de camas (`BedChoice`) só oferece cama da vila alcançável a pé e com baú
   livre, e tiraria o mineiro do quarto no subsolo. Exige decisão do autor (ADR nova).
 - **Verificação:** Sentinela `fast` antes do V2 `20261209T045922Z` PASS (1.392); final no commit do V2.
+
+## 2026-12-09 — Um grafo só (Regra 436, 0.4.193, L4 etapa 4)
+
+- **Agente:** Claude Code, Opus 5.5. Escolha do autor: 9🅰️ (L4 etapa 4 antes da Regra 432) e, depois da bancada do modo
+  `vizinhanca` na taiga (77% do traçado em retas de 8 ou mais, desenho de pente), opção B: um grafo só agora, ruas paralelas
+  e pontas na 0.4.194.
+- **Modo único:** `RoadGraphBuilds.build` é o antigo ramo `vizinhanca`; saem `RoadGraphMode`, `GraphModeSavedData`,
+  `GraphModeCommand`, `RoadThinning`, `RoadChains`, `RoadRouting`, `RoadMask`, `RoadSquares`, `RoadTips`, `RoadLinks`,
+  `FarmRingPaths`, a montagem de `RoadLines` e `RoadRegions.settle/frozen`, com os testes de forma deles.
+- **Congelamento:** `RoadGraphRefresh.publish` desistia da leitura inteira com uma rua conhecida em chunk não carregado; agora a
+  coluna fica de fora e a montagem segue. Na bancada, planície e deserto ficavam sem grafo por isso.
+- **Mundo antigo:** `RoadGraphStore.adoptPlannedGraph` dá ligações vazias ao payload sem `routes` e limpa o `laid` da colônia,
+  uma vez: o que ela calçou fica como caminho da vila (`SingleRoadGraphGameTest`, vermelho provado).
+- **Falhas que a troca expôs (bateria completa, 12 quedas):** a porta com a frente dentro da caixa da casa ficava `closed`
+  (era a porta solta da taiga): o traçador sai pela caixa, pelas colunas ligadas à partida, só quando o caminho existente
+  não serve (`PathTerrain.insideABuilding`). O braço encurtado aceitava a ponta na água: ponta sem chão é pulada. Os dois
+  com teste vermelho em `CityStreetsTest`. Testes do afinamento antigo saíram; os de regra viva foram adaptados ao grafo
+  planejado (casa de teste `TestHouse`).
+- **Bancada:** `biome_sim.py` perdeu `--graph-mode`.
+
+## 2026-12-09 — O grafo nasce ao lado do sino (Regra 436, 0.4.194)
+
+- **Agente:** Claude Code, Opus 5.5. Achado da bancada da 0.4.193: planície e deserto com 0 linhas `VC_ROAD_GRAPH`;
+  o log novo `VC_ROAD_GRAPH_EMPTY` mostrou 20 entradas e `hubGround=empty` na planície, 13 na fila no deserto.
+- **Causas:** o centro é o sino, coluna sem chão e cercada pela peça do encontro; o braço que termina numa entrada
+  guardava a falha do corredor no mesmo par do ramal; e `RoadGraphBuilds.dirty` tratava toda leitura sem grafo como a
+  primeira, refazendo as mesmas 16 ligações.
+- **Correção:** `NeighborhoodRoads.hubOf` (coluna livre com chão mais perto, até 8 blocos); `CityStreets.armFailures`
+  deixa o ramal retraçar na mesma montagem; a primeira montagem é a primeira leitura desde que o mundo abriu.
+- **Testes:** `CityStreetsTest` (centro no sino, vermelho provado) e `EmptyGraphQueueGameTest` (21 na fila → 0).
+
+## 2026-12-09 — Andar não é calçar (Regra 437, 0.4.195)
+
+- **Agente:** Claude Code, Opus 5.5. Sonda temporária na bancada do deserto: o centro caiu na única coluna com chão da
+  praça do sino; os vizinhos, de arenito liso, davam `not natural ground (smooth_sandstone)` e o centro ficava ilhado.
+- **Correção (escolha C do autor):** `PathTerrain.takesPaving`; `WorldPathTerrain` aceita como passagem o bloco cheio da
+  vila gerada fora das construções e não posto pela colônia; `RoadLines.toPave` tira essas colunas; `CityStreets` conta
+  a ligação como calçada quando o resto é caminho.
+- **Testes:** `VillageSquareGroundGameTest` (vermelho provado), `CityStreetsTest.theVillageSquareIsWalkedButNotPaved`
+  (mutação provada); Sentinela fast PASS 20261209T195604Z.
+- **Bancada 1 dia:** planície 39/38, deserto 30/31, taiga 31/31 (nós/arestas), `loose` vazio nos três.
+
+## 2026-12-09 — A rua do deserto nasce em caminho de areia (Regra 438, 0.4.196)
+
+- **Agente:** Claude Code, Opus 5.5. Pesquisa em `docs/research/2026-12-09-deserto-caminho-de-areia-na-geracao.md`;
+  autor escolheu a opção B (ruas e praça na geração).
+- **Feito:** `DesertFloorPathProcessor` (registro em `Registries.STRUCTURE_PROCESSOR`, troca no `reprocess`, depois da
+  projeção) e os pools `village/desert/{streets,zombie/streets,town_centers}` copiados do Vanilla 1.21.1 com o processador
+  em cada peça; o traçado aceita o caminho de areia da peça da vila como chão (`WorldPathTerrain`).
+- **Testes:** `DesertStreetPathGameTest` (2, vermelhos antes), `VillageSquareGroundGameTest.theDesertSandPathStreetIsGround`
+  (vermelho antes); Sentinela fast PASS 20261209T205413Z.
+- **Bancada deserto 1 dia:** 30 nós/31 arestas, sem porta solta; `toPave` 158 → 98; mapa com rua e praça em caminho.
+
+## 2026-12-09 — O Zelador na primeira leva e o deserto todo em caminho de areia (Regras 439–440, 0.4.197)
+
+- **Agente:** Claude Code, Opus 5.5. Escolha C do autor, com "ele troca os blocos por onde passam o grafo por blocos de
+  caminho do deserto"; respostas: todo chão sob a linha; a coluna que sai volta como arenito firme.
+- **Feito:** `ProfessionAssigner` (vaga do Zelador com a primeira leva ocupada menos o pastor; com oito adultos o pastor
+  espera; `FIRST_BATCH_ADULTS = 9`), `VillageFoundation` (nascem nove), `HiresLog`; `VillageRoad.takesDesertPath`,
+  `WorldPathTerrain` e `PathPaving` (todo chão cheio do deserto se calça); `PathTrim` (areia → arenito).
+- **Testes:** `ProfessionAssignerTest.theEighthAdultBecomesTheOnlyGroundskeeper`, `DesertGraphGroundGameTest`,
+  `PathTrimKeeperGameTest.theDesertPathLeavesAsSandstone` (vermelhos antes); 4 testes de unidade e
+  `VillageFoundationGameTest` ajustados à regra nova; Sentinela fast PASS 20261209T213436Z (1403 GameTests).
+- **Bancada deserto 3 dias:** Zelador no primeiro lote; calçadas 41/134/60; nivelamento 81/0/0 com ~786 pendentes (aberto).
+
+## 2026-12-09 — O Zelador nivela entre as vezes de calçar (Regra 441, 0.4.198)
+
+- **Agente:** Claude Code, Opus 5.5. Opção C do autor no diagnóstico do nivelamento parado.
+- **Diagnóstico (log temporário, bancada do deserto):** o calçamento dava outra vez ao Zelador a cada 10 tiques e o plano
+  de alturas só age sem vez de calçar; 0 colunas do plano em 3 dias. Depois do revezamento, o Zelador oscilava entre a
+  limpeza de um caminho debaixo da água do poço da praça (posto pela geração, Regra 438) e a coluna do plano.
+- **Feito:** `KeeperShift` (janela de até 4 colunas depois de cada vez de calçar), `PathPaving` (adia a coluna da linha
+  do deserto fora da altura; não dá a vez ao Zelador com a janela aberta), `GradeWork` (`awaitsGrade`, linha primeiro,
+  `doable` antes de andar, desistidas), `GroundKeeper` (fecha a janela), `PathTrim` (desiste da coluna que não troca),
+  `RoadGraphRefresh.coverPath` (água em cima cobre), `DesertFloorPathProcessor` (piso com água em cima fica).
+- **Testes:** `KeeperShiftGameTest` (3), `DesertStreetPathGameTest.theWellBottomUnderTheTemplateWaterStaysSandstone`,
+  `RoadRulesGameTest.aCoveredPathIsGroundAgain` (caso da água); todos vermelhos antes.
+- **Bancada deserto 3 dias:** LEVELLED 91/19/19 por dia (antes 81/0/0), PAVED 24/40/41, ócio do Zelador 90 s (antes 1043 s).
+
+## 2026-12-09 — Ruas paralelas e a ponta de cada lado (Regra 442, 0.4.199)
+
+- **Agente:** Claude Code, Opus 5.5. Pedido do autor ("Sim, implementar"), item da ADR-065 emenda de 09-12.
+- **Feito:** `CityStreets.parallelsFor` (a entrada a mais de 12 blocos de toda rua faz nascer a paralela na linha de 24 em
+  24 mais perto; o braço que a cruza vai até ela), `CityStreets.parallel` (traçado do cruzamento até a ponta do trecho),
+  `arm` com passo de 1 bloco por dia somado ao impulso de 16 da volta sem lote, até o limite (cortado nele, não recusado).
+  Sem entrada, a ponta não anda.
+- **Testes:** `CityStreetsTest` (3 novos, vermelhos antes); `PlannedGraphEdgesTest`, `StreetCostsTest` e
+  `RoadRulesGameTest.anOldFarmRingLeavesTheGraphAndTheGround` ajustados à regra nova (a ponta do braço no eixo do centro).
+- **Bancada planície 3 dias:** nós 29 → 46, `loose` vazio, `queued=0`, `toPave` 261.

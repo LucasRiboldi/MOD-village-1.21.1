@@ -105,7 +105,7 @@ public final class VillageFoundation {
         long adultsBefore = byId.values().stream().filter(VillagerScanner::canWork).count();
         int toSpawn = houseJustPlaced
                 ? (int) Math.min(bedsIn(world, foundationHouse.get()),
-                        Math.max(0, com.villagecolony.core.worker.service.ProfessionAssigner.GROWTH_ORDER.size() - adultsBefore))
+                        Math.max(0, com.villagecolony.core.worker.service.ProfessionAssigner.FIRST_BATCH_ADULTS - adultsBefore))
                 : 0;
 
         int bedsPlaced = 0;
@@ -153,8 +153,8 @@ public final class VillageFoundation {
         if (houseJustPlaced && firstFoot != null) {
             long adults = byId.values().stream().filter(VillagerScanner::canWork).count();
 
-            // Os oito ofícios da primeira leva; o Zelador vem de quem passa deles (Regra 330).
-            for (long missing = com.villagecolony.core.worker.service.ProfessionAssigner.GROWTH_ORDER.size() - adults;
+            // Os oito ofícios da primeira leva e o Zelador (Regra 439).
+            for (long missing = com.villagecolony.core.worker.service.ProfessionAssigner.FIRST_BATCH_ADULTS - adults;
                     missing > 0; missing--) {
                 VillagerEntity villager = EntityType.VILLAGER.create(world);
 

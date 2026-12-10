@@ -67,6 +67,9 @@ public final class WorldPathTerrain implements PathTerrain {
     private final java.util.Map<Long, OptionalInt> grounds = new java.util.HashMap<>();
     private final java.util.Map<Long, Boolean> blockedColumns = new java.util.HashMap<>();
 
+    /** As colunas de chão original da vila que o calçador recusa: a linha passa, sem calçar (Regra 437). */
+    private final java.util.Set<Long> walkOnly = new java.util.HashSet<>();
+
     /** As colunas da frente de porta e de portão: chão em qualquer material sólido (Regra 291). */
     private final java.util.Set<Long> anyFloor = new java.util.HashSet<>();
 
@@ -134,8 +137,16 @@ public final class WorldPathTerrain implements PathTerrain {
                     || VillageRoad.isStreetPlank(world, at, state) || MineYard.isYard(at, state)
                     || VillageRoad.isNativeBiomeStreet(world, at, state);
 
-            if (!state.isOf(Blocks.DIRT_PATH) && !floor && RoadPaving.refusalOfTheGround(world, at, state).isPresent()) {
-                return OptionalInt.empty();
+            // O caminho de terra e o de areia já são rua (Regra 438: a rua do deserto nasce em caminho de areia).
+            if (!VillageRoad.isPathBlock(state) && !floor && RoadPaving.refusalOfTheGround(world, at, state).isPresent()
+                    && !(VillageRoad.takesDesertPath(world, at, state) && !insideABuilding(x, z))) {
+                // Regra 437: o chão original da vila fora das construções é passagem, como a praça de arenito do sino;
+                // no deserto todo chão cheio da linha se calça (Regra 440).
+                if (!isVillageFloor(x, z, at, state)) {
+                    return OptionalInt.empty();
+                }
+
+                walkOnly.add(com.villagecolony.core.construction.model.ColonyRoads.column(x, z));
             }
 
             return builtAbove(at) ? OptionalInt.empty() : OptionalInt.of(y);
@@ -207,6 +218,17 @@ public final class WorldPathTerrain implements PathTerrain {
     }
 
     @Override
+    public boolean takesPaving(int x, int z) {
+        return !walkOnly.contains(com.villagecolony.core.construction.model.ColonyRoads.column(x, z));
+    }
+
+    /** Bloco cheio da vila gerada, fora da caixa das construções e não posto pela colônia (Regra 437). */
+    private boolean isVillageFloor(int x, int z, BlockPos at, BlockState state) {
+        return state.isOpaqueFullCube(world, at) && BlockProtection.isVillageOriginal(world, at)
+                && !BlockProtection.isColonyBuilt(at) && !insideABuilding(x, z);
+    }
+
+    @Override
     public boolean blocked(int x, int z) {
         if (refused.contains(com.villagecolony.core.construction.model.ColonyRoads.column(x, z))) {
             return true;
@@ -214,6 +236,22 @@ public final class WorldPathTerrain implements PathTerrain {
 
         return blockedColumns.computeIfAbsent(com.villagecolony.core.construction.model.ColonyRoads.column(x, z),
                 ignored -> readBlocked(x, z));
+    }
+
+    /** A coluna está na caixa de uma construção, num pedaço carregado e sem recusa do calçador (Regra 223). */
+    @Override
+    public boolean insideABuilding(int x, int z) {
+        if (refused.contains(com.villagecolony.core.construction.model.ColonyRoads.column(x, z)) || !world.isChunkLoaded(x >> 4, z >> 4)) {
+            return false;
+        }
+
+        for (Building building : buildings) {
+            if (inside(x, z, building.min(), building.max())) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

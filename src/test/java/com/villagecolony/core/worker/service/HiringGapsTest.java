@@ -19,12 +19,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class HiringGapsTest {
 
     @Test
-    void eightAbleAdultsGetEveryTradeOfTheFirstBatch() {
+    void nineAbleAdultsGetEveryTradeOfTheFirstBatch() {
         WorkerService workers = new WorkerService();
         UUID colony = UUID.randomUUID();
         Set<UUID> able = new HashSet<>();
 
-        for (int i = 0; i < ProfessionAssigner.GROWTH_ORDER.size(); i++) {
+        // Oito ofícios e o Zelador da primeira leva (Regra 439).
+        for (int i = 0; i <= ProfessionAssigner.GROWTH_ORDER.size(); i++) {
             UUID id = UUID.randomUUID();
             workers.register(id, colony);
             able.add(id);

@@ -17,8 +17,8 @@ atividade de outra").
 
 1. **Profissão própria, o Zelador** (`GROUNDSKEEPER`). Não tem bancada nem tarefa da fila (capacidade
    `MAINTAIN_GROUND`) e trabalha de mão vazia.
-2. **Uma vaga por vila.** O Zelador é o adulto que passa das oito funções da primeira leva: o nono adulto, depois da
-   falta de comida e antes da segunda leva. A fundação continua fazendo nascer só os oito ofícios (Regras 259 e 298).
+2. **Uma vaga por vila.** O Zelador é da primeira leva: o oitavo adulto, antes do pastor, que fica com o nono (emenda de
+   2026-12-09, Regra 439); depois da falta de comida e antes da segunda leva. A fundação continua fazendo nascer só os oito ofícios (Regras 259 e 298).
 3. **Só o Zelador cuida do chão.** Pedreiro, carpinteiro, fundidor, construtor e o adulto sem ofício deixam de calçar,
    nivelar e tirar neve. O pedreiro e o carpinteiro seguem mantendo as construções (Regra 221), o pastor alimenta o
    rebanho e o adulto sem ofício carrega.
@@ -39,7 +39,7 @@ atividade de outra").
 ## Consequências
 
 - O chão tem dono, e o efeito é medido no jogo pela `VC_KEEPER` (era `VC_GROUND`, nome que já era da geração do solo; trocado em 20-11).
-- Vila com até oito adultos não tem Zelador, e ninguém cuida do chão até nascer o nono adulto.
+- Vila com até sete adultos não tem Zelador. Com oito, o pastor espera o nono adulto (Regra 439).
 - Uma versão anterior do mod lê o `GROUNDSKEEPER` do save como profissão desconhecida e recontrata o aldeão. A ordem de
   contratação salva no mundo ganha o Zelador no fim.
 - O aterro continua surgindo do chão do bioma (Regra 90). O solo físico, com corte para o baú, foi a opção C e não foi

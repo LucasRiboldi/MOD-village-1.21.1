@@ -141,9 +141,9 @@ public class VillageFoundationGameTest implements FabricGameTest {
     }
 
     /**
-     * Regra 298: a fundação conta os adultos da vila primeiro e só faz nascer o que falta para os 8 ofícios — com 3 na
-     * vila, nascem 5, cada um numa cama da BigHouseMOD com o bilhete tomado; a cama que sobra pode ir a um titular da
-     * vila.
+     * Regra 298: a fundação conta os adultos da vila primeiro e só faz nascer o que falta para os 8 ofícios e o Zelador
+     * (Regra 439) — com 3 na vila, nascem 6, cada um numa cama da BigHouseMOD com o bilhete tomado; a cama que sobra pode
+     * ir a um titular da vila.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE,
             batchId = "aaa_village_foundation", tickLimit = 120)
@@ -167,8 +167,8 @@ public class VillageFoundationGameTest implements FabricGameTest {
 
             context.assertTrue(beds.size() == 7,
                     "a BigHouseMOD deveria ter 7 camas, tem " + beds.size());
-            context.assertTrue(VillageColonyMod.WORKERS.ofColony(colony.id()).size() == 8,
-                    "os 3 adultos da vila e os nascidos deviam somar 8, somam "
+            context.assertTrue(VillageColonyMod.WORKERS.ofColony(colony.id()).size() == 9,
+                    "os 3 adultos da vila e os nascidos deviam somar 9 (Regra 439), somam "
                             + VillageColonyMod.WORKERS.ofColony(colony.id()).size());
             int residents = residents(world, house).size();
 
@@ -217,7 +217,7 @@ public class VillageFoundationGameTest implements FabricGameTest {
         }
     }
 
-    /** A vila nova nasce com um aldeão de cada profissão: o que falta para os 8 nasce adulto (Regra 259). */
+    /** A vila nova nasce com um aldeão de cada profissão e o Zelador: o que falta para os 9 nasce adulto (Regras 259 e 439). */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE,
             batchId = "aaa_village_foundation", tickLimit = 120)
     public void aNewVillageGetsOneVillagerOfEveryProfession(TestContext context) {
@@ -238,12 +238,15 @@ public class VillageFoundationGameTest implements FabricGameTest {
             VillageColonyMod.WORKERS.ofColony(colony.id())
                     .forEach(worker -> worker.profession().ifPresent(trades::add));
 
-            // Os oito ofícios da primeira leva; o Zelador vem do adulto que passa deles (Regra 330).
+            // Os oito ofícios da primeira leva e o Zelador (Regra 439).
             for (com.villagecolony.core.worker.model.ProfessionType type
                     : com.villagecolony.core.worker.service.ProfessionAssigner.GROWTH_ORDER) {
                 context.assertTrue(trades.contains(type), "a vila nova nasceu sem " + type + ": " + trades
                         + " em " + VillageColonyMod.WORKERS.ofColony(colony.id()).size() + " aldeões");
             }
+
+            context.assertTrue(trades.contains(com.villagecolony.core.worker.model.ProfessionType.GROUNDSKEEPER),
+                    "Regra 439: a vila nova nasceu sem Zelador: " + trades);
         } finally {
             cleanUp(world, colony, anchor);
         }

@@ -10,6 +10,8 @@ import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.EditLedger;
 import com.villagecolony.fabric.integration.VillageBiomes;
 import com.villagecolony.fabric.integration.VillageRoad;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.Block;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -150,10 +152,16 @@ final class PathTrim {
         return done;
     }
 
+    /** Se o Zelador anda até uma coluna desta colônia para devolver ao solo. */
+    static boolean isWalking(UUID colonyId) {
+        return TARGET.containsKey(colonyId);
+    }
+
     /**
      * Uma passada do Zelador (Regra 390): anda até a próxima coluna e, ao lado dela, troca um bloco. Devolve 1 com a troca,
      * -1 enquanto anda e 0 sem nada a fazer ou enquanto ele calça.
      */
+
     static int work(ServerWorld world, Colony colony, VillagerEntity keeper) {
         if (PathPaving.isPaving(keeper.getUuid())) {
             return 0;
@@ -189,7 +197,14 @@ final class PathTrim {
         TARGET.remove(colony.id());
         WorkTargets.clear(keeper.getUuid());
 
-        return apply(world, colony, target) ? 1 : 0;
+        if (apply(world, colony, target)) {
+            return 1;
+        }
+
+        // A coluna que ele não troca ao lado dela não o chama de novo, nem como coberta (Regra 441).
+        GAVE_UP.computeIfAbsent(colony.id(), ignored -> new HashSet<>()).add(target.at());
+
+        return 0;
     }
 
     /** A próxima coluna a trocar: o coberto primeiro, depois a sobra que a colônia calçou e já esperou os dias. */
@@ -201,7 +216,8 @@ final class PathTrim {
 
             covered.remove();
 
-            if (world.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) && VillageRoad.isPathBlock(world.getBlockState(at))) {
+            if (world.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) && VillageRoad.isPathBlock(world.getBlockState(at))
+                    && !GAVE_UP.getOrDefault(colony.id(), Set.of()).contains(at)) {
                 return Optional.of(new Target(at, true, 0));
             }
         }
@@ -245,7 +261,10 @@ final class PathTrim {
         if (target.covered()) {
             RoadGraphRefresh.coverPath(world, at.up(), world.getBlockState(at.up()));
         } else if (isDue(world, colony, at)) {
-            world.setBlockState(at, VillageBiomes.foundationGroundAt(world, at).getDefaultState());
+            // No deserto a coluna volta como arenito firme, e não areia solta (Regra 440).
+            Block ground = VillageBiomes.foundationGroundAt(world, at);
+
+            world.setBlockState(at, (ground == Blocks.SAND ? Blocks.SANDSTONE : ground).getDefaultState());
         }
 
         if (VillageRoad.isPathBlock(world.getBlockState(at))) {

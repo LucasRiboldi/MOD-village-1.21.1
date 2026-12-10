@@ -122,8 +122,19 @@ public final class VillageRoad {
         return pavingOn(world, at, ground, Blocks.DIRT_PATH);
     }
 
-    private static boolean isDesert(ServerWorld world, BlockPos at) {
+    /** Se o bioma do bloco é deserto. */
+    public static boolean isDesert(ServerWorld world, BlockPos at) {
         return world.getBiome(at).getKey().filter(DESERT::equals).isPresent();
+    }
+
+    /**
+     * Regra 440: no deserto, todo chão cheio sob a linha do grafo vira caminho de areia — areia, arenito, o arenito
+     * original da vila, terracota, terra, pedra. Ficam de fora a construção da colônia, o bloco do jogador e a água; a
+     * frente da porta é guardada por quem oferece o trecho (Regra 223).
+     */
+    public static boolean takesDesertPath(ServerWorld world, BlockPos at, BlockState state) {
+        return isDesert(world, at) && state.getFluidState().isEmpty() && state.isOpaqueFullCube(world, at)
+                && !BlockProtection.isColonyBuilt(at) && !BlockProtection.isPlayerPlaced(state);
     }
 
     /** O bloco de caminho — o de terra do Vanilla ou o de areia do deserto. */

@@ -92,6 +92,17 @@ public class EntrancesAtTheDoorGameTest implements FabricGameTest {
             world.setBlockState(at.up(), lower.with(DoorBlock.HALF, DoubleBlockHalf.UPPER), 18);
         }
 
+        /** Uma releitura, sem exigir o grafo: sem entrada lida ainda, o grafo planejado não nasce (ADR-065). */
+        void read() {
+            RoadGraphRefresh.publish(world, colony, paths);
+        }
+
+        /** Uma releitura e o grafo dela, se houver: sem nada ligado, o grafo planejado não nasce. */
+        java.util.Optional<RoadGraph> readGraph() {
+            read();
+            return ColonySavedData.get(world.getServer()).roadGraphs().graph(colony.id());
+        }
+
         RoadGraph publish() {
             RoadGraphRefresh.publish(world, colony, paths);
 
@@ -243,12 +254,11 @@ public class EntrancesAtTheDoorGameTest implements FabricGameTest {
             ColonyPos passage = arena.cell(crossing);
             PathStep refused = new PathStep(passage.x(), passage.y(), passage.z(), Side.NORTH, 0, 0);
             RoadRegionEvents.refused(id, refused);
-            RoadGraph wet = arena.publish();
+            java.util.Optional<RoadGraph> wet = arena.readGraph();
             Set<ColonyPos> mineFronts = MineGates.fronts(arena.world, arena.colony, new WorldPathTerrain(arena.world, id));
             context.assertTrue(mineFronts.size() == 1, "O arco precisa ter uma entrada no cenário");
             ColonyPos gate = mineFronts.iterator().next();
-            context.assertTrue(isEntrance(wet, door) && isEntrance(wet, gate), "Água não deve apagar os nós de entrada");
-            context.assertFalse(onALine(wet, passage), "O grafo não pode atravessar a água");
+            context.assertFalse(wet.isPresent() && onALine(wet.get(), passage), "O grafo não pode atravessar a água");
 
             arena.world.setBlockState(crossing.up(8), Blocks.STONE_BRICKS.getDefaultState(), 18);
             context.assertTrue(RoadRegionEvents.refusedColumns(id).contains(ColonyRoads.column(passage.x(), passage.z())),
@@ -258,11 +268,12 @@ public class EntrancesAtTheDoorGameTest implements FabricGameTest {
             arena.world.setBlockState(support, Blocks.GRASS_BLOCK.getDefaultState(), 18);
             try {
                 context.assertTrue(RoadRegionEvents.refusedColumns(id).isEmpty(), "O apoio alterado deve liberar nova busca");
-                context.assertFalse(onALine(arena.publish(), passage), "Reler o terreno não libera a água");
+                context.assertFalse(arena.readGraph().map(graph -> onALine(graph, passage)).orElse(false),
+                        "Reler o terreno não libera a água");
                 RoadRegionEvents.refused(id, refused);
                 arena.world.setBlockState(crossing, Blocks.GRASS_BLOCK.getDefaultState(), 18);
                 for (int read = 0; read < 3; read++) {
-                    arena.publish();
+                    arena.read();
                 }
                 RoadGraph dry = arena.publish();
                 context.assertTrue(onALine(dry, passage), "A recusa antiga ainda bloqueia a única passagem seca");
@@ -296,31 +307,18 @@ public class EntrancesAtTheDoorGameTest implements FabricGameTest {
         });
     }
 
-    /** O poste não tem entrada: o ramal dele sai inteiro, mesmo além dos 3 blocos da Regra 186, e o rosa do encontro também. */
+    /** O poste não tem entrada (Regra 223): o grafo planejado não liga nada a ele. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "door_entrance_lamp", tickLimit = 20)
-    public void aLampHasNoEntranceAndItsSpurLeavesTheGround(TestContext context) {
+    public void aLampHasNoEntrance(TestContext context) {
         run(context, 80, arena -> {
             arena.path(2, 38, 2, 2);
             arena.path(20, 20, 3, 13);
             arena.building("village/plains/plains_lamp_1", arena.origin.add(19, 1, 14), arena.origin.add(21, 5, 16));
 
-            RoadGraph graph = arena.publish();
+            WorldPathTerrain terrain = new WorldPathTerrain(arena.world, arena.colony.id());
+            Set<ColonyPos> fronts = StructureFronts.read(arena.world, arena.colony, terrain, arena.paths).fronts();
 
-            context.assertFalse(isEntrance(graph, arena.cell(20, 13)), "Regra 223: o poste ganhou branco: " + graph.nodes());
-            context.assertFalse(onALine(graph, arena.cell(20, 8)), "Regra 223: o ramal do poste continua na rede: " + graph.edges());
-            context.assertFalse(graph.nodes().stream().anyMatch(node -> node.position().equals(arena.cell(20, 2))
-                    && node.roles().contains(RoadGraph.Role.JUNCTION)), "Regra 223: o rosa do ramal ficou: " + graph.nodes());
-
-            for (int pass = 0; pass < 2; pass++) {
-                trim(arena.world, arena.colony);
-            }
-
-            for (int z = 3; z <= 13; z++) {
-                context.assertFalse(arena.world.getBlockState(arena.origin.add(20, 0, z)).isOf(Blocks.DIRT_PATH),
-                        "Regra 223: o ramal ficou no chão em z=" + z);
-            }
-
-            context.assertTrue(arena.world.getBlockState(arena.origin.add(20, 0, 2)).isOf(Blocks.DIRT_PATH), "Regra 223: a rua saiu junto");
+            context.assertTrue(fronts.isEmpty(), "Regra 223: o poste ganhou entrada: " + fronts);
         });
     }
 
@@ -368,11 +366,11 @@ public class EntrancesAtTheDoorGameTest implements FabricGameTest {
             arena.path(2, 38, 4, 4);
             arena.building("village/plains/test_farm", arena.origin.add(18, 1, 6), arena.origin.add(24, 2, 12));
 
-            RoadGraph graph = arena.publish();
-
             for (int read = 0; read < RoadShape.CORNER_AFTER_READS + 2; read++) {
-                graph = arena.publish();
+                arena.read();
             }
+
+            RoadGraph graph = arena.publish();
 
             context.assertFalse(isEntrance(graph, arena.cell(17, 5)), "Regra 223: a quina ao lado da rua virou entrada: " + graph.nodes());
         });
@@ -385,11 +383,11 @@ public class EntrancesAtTheDoorGameTest implements FabricGameTest {
             arena.path(2, 38, 2, 2);
             arena.building("village/plains/test_farm", arena.origin.add(18, 1, 20), arena.origin.add(24, 2, 26));
 
-            RoadGraph graph = arena.publish();
-
             for (int read = 0; read < RoadShape.CORNER_AFTER_READS + 3; read++) {
-                graph = arena.publish();
+                arena.read();
             }
+
+            RoadGraph graph = arena.publish();
 
             context.assertTrue(isEntrance(graph, arena.cell(21, 19)),
                     "Regra 360: a plantação longe da rua perdeu a entrada no meio do lado: " + graph.nodes());

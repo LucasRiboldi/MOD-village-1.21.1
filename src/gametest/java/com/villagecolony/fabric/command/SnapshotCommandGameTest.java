@@ -91,7 +91,7 @@ public class SnapshotCommandGameTest implements FabricGameTest {
                 String text = Files.readString(file, StandardCharsets.UTF_8);
 
                 for (String part : List.of("== /vc log", "== /vc bioma", "== /vc blocos", "== /vc dados",
-                        "== /vc grafo modo", "VC_BLOCKS version=1", "VC_KEEP version=1", "VC_FLOW version=1",
+                        "== /vc mae estado", "VC_BLOCKS version=1", "VC_KEEP version=1", "VC_FLOW version=1",
                         "VC_VILLAGER_DAY version=1")) {
                     context.assertTrue(text.contains(part), "Regra 346: o arquivo não tem " + part + " (" + saved + ")");
                 }

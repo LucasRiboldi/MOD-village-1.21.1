@@ -50,6 +50,9 @@ public final class RoadGraphStore {
         if (old != null) {
             RoadGraphSave.putSettled(encoded, RoadGraphSave.settled(old));
             RoadRoutesSave.carry(old, encoded);
+        } else {
+            // O grafo que nasce agora já é o planejado: não há grafo antigo a adotar (ADR-065 §10).
+            RoadRoutesSave.put(encoded, new com.villagecolony.core.construction.model.NeighborhoodRoutes());
         }
 
         payloads.put(colonyId, encoded);
@@ -99,6 +102,28 @@ public final class RoadGraphStore {
         RoadRoutesSave.put(copy, routes);
         payloads.put(colonyId, copy);
         changed.run();
+    }
+
+    /**
+     * O mundo que vem do grafo antigo, com grafo guardado e sem ligações planejadas, passa ao grafo planejado uma vez só
+     * (ADR-065 §10, etapa 4): as colunas que a colônia calçou deixam de ser sobra que a limpeza devolve ao solo (Regra 390)
+     * e ficam como o caminho da vila gerada. Devolve quantas ficaram, ou -1 quando não havia o que trocar.
+     */
+    public int adoptPlannedGraph(UUID colonyId) {
+        NbtCompound payload = payloads.get(colonyId);
+
+        if (payload == null || !RoadGraphSave.supported(payload) || RoadRoutesSave.present(payload)) {
+            return -1;
+        }
+
+        NbtCompound copy = payload.copy();
+        java.util.Set<Long> columns = laid.remove(colonyId);
+
+        RoadRoutesSave.put(copy, new com.villagecolony.core.construction.model.NeighborhoodRoutes());
+        payloads.put(colonyId, copy);
+        changed.run();
+
+        return columns == null ? 0 : columns.size();
     }
 
     /** A colônia calçou esta coluna (Regra 390). */

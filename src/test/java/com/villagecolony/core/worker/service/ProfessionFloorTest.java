@@ -137,7 +137,8 @@ class ProfessionFloorTest {
     void noJobIsDoubledWhileAnotherIsEmpty() {
         int professions = ProfessionAssigner.PRODUCER_ORDER.size();
 
-        addWorkers(professions + 1);
+        // Mais o Zelador da primeira leva, que vem antes do pastor (Regra 439).
+        addWorkers(professions + 2);
 
         ProfessionAssigner.assignMissing(workers, COLONY, everyone());
 

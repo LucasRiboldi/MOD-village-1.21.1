@@ -110,17 +110,6 @@ public final class RoadGraphRefresh {
                 .orElse(List.of(0, 0, -1, -1));
     }
 
-    /** O modo do grafo mudou (ADR-057): o plano em memória sai, e toda colônia relê já. */
-    public static void modeChanged() {
-        PLANNED.clear();
-        TURNS.clear();
-        CHANGES.clear();
-        NEXT.clear();
-        SCANS.clear();
-        RoadGraphBuilds.clearAll();
-        RoadRegionEvents.clearAll();
-    }
-
     /** Pede a releitura na próxima passada. */
     public static void requestNow(UUID colonyId) {
         NEXT.put(colonyId, Long.MIN_VALUE);
@@ -260,7 +249,7 @@ public final class RoadGraphRefresh {
     static void coverPath(ServerWorld world, BlockPos on, BlockState top) {
         BlockPos under = on.down();
         BlockState path = world.getBlockState(under);
-        boolean blocked = !top.getCollisionShape(world, on).isEmpty()
+        boolean blocked = !top.getCollisionShape(world, on).isEmpty() || !world.getFluidState(on).isEmpty() // água: Regra 441
                 || !world.getBlockState(on.up()).getCollisionShape(world, on.up()).isEmpty();
 
         if (VillageRoad.isPathBlock(path) && blocked) {
@@ -312,8 +301,10 @@ public final class RoadGraphRefresh {
                 int x = ColonyRoads.xOf(column);
                 int z = ColonyRoads.zOf(column);
 
+                // Rua conhecida num pedaço do mapa não carregado fica de fora desta leitura, e a montagem segue: o grafo
+                // é planejado, não relido do mundo (ADR-065 etapa 4), e a sobra só sai do que foi lido.
                 if (!world.isChunkLoaded(x >> 4, z >> 4)) {
-                    return true;
+                    continue;
                 }
 
                 RoadGraphMigration.firstFloor(world, x, z).ifPresent(at -> every.add(MinecraftTypeAdapter.toColonyPos(at)));
@@ -372,10 +363,14 @@ public final class RoadGraphRefresh {
                     retired);
         }
 
-        // ADR-057: o modo ligado monta o grafo; os três entregam o mesmo resultado.
-        com.villagecolony.core.construction.model.RoadGraphMode mode =
-                com.villagecolony.data.save.GraphModeSavedData.get(world.getServer()).mode();
-        RoadLines.Result result = RoadGraphBuilds.build(mode, new RoadGraphBuilds.Input(id, cells, planned, colony.center(),
+        // O mundo do grafo antigo entra no grafo planejado uma vez: o que a colônia calçou fica (ADR-065 §10, etapa 4).
+        int kept = store.adoptPlannedGraph(id);
+
+        if (kept >= 0) {
+            SnapshotHistory.info(id, "VC_ROAD_GRAPH_ADOPTED colony={} keptPaved={}", id.toString().substring(0, 8), kept);
+        }
+
+        RoadLines.Result result = RoadGraphBuilds.build(new RoadGraphBuilds.Input(id, cells, planned, colony.center(),
                 fronts, RoadShape.farmRings(world, colony, terrain), terrain, LINKS_PER_READ, turn, fixed, retired,
                 store.graph(id), growthLimit(colony), today, reading.far(), store));
         Set<ColonyPos> read = cells;
@@ -388,12 +383,17 @@ public final class RoadGraphRefresh {
 
             long offLine = read.stream().filter(at -> !line.contains(ColonyRoads.column(at.x(), at.z()))).count();
 
-            update(colony, store, graph, result, offLine, capped, fixed.size(), today, mode);
+            update(colony, store, graph, result, offLine, capped, fixed.size(), today);
             store.settle(id, RoadSettling.track(since, line, today));
             publishNetwork(colony, graph);
             RoadShape.growTips(world, colony, graph, terrain);
             RoadShape.claimTips(world, colony, graph);
         });
+
+        if (result.graph().isEmpty()) { // Sem grafo, o motivo fica no log (ADR-065 etapa 4).
+            SnapshotHistory.info(id, "VC_ROAD_GRAPH_EMPTY colony={} fronts={} queued={} loose={}", id.toString().substring(0, 8),
+                    fronts.size(), RoadGraphBuilds.lastQueued(id), String.join(";", result.loose()));
+        }
 
         Set<ColonyPos> surplus = new java.util.LinkedHashSet<>(result.surplus());
 
@@ -424,18 +424,17 @@ public final class RoadGraphRefresh {
     }
 
     private static void update(Colony colony, com.villagecolony.data.save.RoadGraphStore store, RoadGraph graph,
-                               RoadLines.Result result, long offLine, int capped, int fixed, long today,
-                               com.villagecolony.core.construction.model.RoadGraphMode mode) {
+                               RoadLines.Result result, long offLine, int capped, int fixed, long today) {
         GroundKeeper.graphRead(colony.id(), result.toPave().size(), offLine); // VC_KEEPER, Regra 330
         try {
             if (!store.graph(colony.id()).equals(Optional.of(graph))) {
                 store.update(colony.id(), graph);
                 // refused: as colunas que o calçador recusou (Regra 295); changes: as mudanças de hoje (Regra 317); queued: a fila (388).
-                SnapshotHistory.info(colony.id(), "VC_ROAD_GRAPH colony={} nodes={} edges={} toPave={} isolated={} offLine={} capped={} fixed={} refused={} changes={} loose={} queued={} mode={} dirty={}",
+                SnapshotHistory.info(colony.id(), "VC_ROAD_GRAPH colony={} nodes={} edges={} toPave={} isolated={} offLine={} capped={} fixed={} refused={} changes={} loose={} queued={} dirty={}",
                         colony.id().toString().substring(0, 8), graph.nodes().size(), graph.edges().size(),
                         result.toPave().size(), result.isolated(), offLine, capped, fixed,
                         RoadRegionEvents.refusedColumns(colony.id()).size(), changedOn(colony.id(), today),
-                        String.join(";", result.loose()), RoadGraphBuilds.lastQueued(colony.id()), mode.id(),
+                        String.join(";", result.loose()), RoadGraphBuilds.lastQueued(colony.id()),
                         RoadGraphBuilds.lastDirty(colony.id()));
             }
         } catch (IllegalArgumentException refused) {

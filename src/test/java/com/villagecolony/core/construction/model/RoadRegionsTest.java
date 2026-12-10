@@ -91,83 +91,6 @@ class RoadRegionsTest {
     }
 
     @Test
-    void theCleanSquaresKeepTheirLinesThroughTheBuild() {
-        Set<ColonyPos> street = street();
-        RoadGraph before = RoadLines.build(street, Set.of(), at(0, 8), Set.of(), Set.of(), FLAT, 0, 0).graph().orElseThrow();
-        Set<Long> dirty = Set.of(RoadRegions.regionOf(35, 8));
-        Set<ColonyPos> frozen = RoadRegions.frozen(before, dirty);
-
-        assertFalse(frozen.isEmpty());
-        assertTrue(frozen.stream().noneMatch(column -> dirty.contains(RoadRegions.regionOf(column.x(), column.z()))),
-                "coluna de quadrado sujo ficou fixa: " + frozen);
-
-        Set<ColonyPos> bumped = new HashSet<>(street);
-
-        bumped.add(at(35, 9));
-        bumped.add(at(35, 10));
-
-        RoadGraph after = RoadLines.build(bumped, Set.of(), at(0, 8), Set.of(), Set.of(), FLAT, 0, 0, frozen)
-                .graph().orElseThrow();
-
-        assertTrue(RoadRegions.columnsOf(after).containsAll(frozen),
-                "uma linha de quadrado limpo saiu do grafo depois de mudar só o quadrado sujo");
-    }
-
-    @Test
-    void theSquareThatWasCleanComesOutExactlyAsTheGraphBefore() {
-        Set<ColonyPos> street = street();
-
-        for (int z = 0; z <= 16; z++) {
-            street.add(at(5, z));
-        }
-
-        RoadLines.Result first = RoadLines.build(street, Set.of(), at(0, 8), Set.of(), Set.of(), FLAT, 0, 0);
-        RoadGraph before = first.graph().orElseThrow();
-        Set<Long> dirty = Set.of(RoadRegions.regionOf(35, 8));
-        Set<ColonyPos> bumped = new HashSet<>(street);
-
-        bumped.add(at(35, 9));
-        bumped.add(at(35, 10));
-        bumped.add(at(6, 9));
-
-        RoadLines.Result built = RoadLines.build(bumped, Set.of(), at(0, 8), Set.of(), Set.of(), FLAT, 0, 0,
-                RoadRegions.frozen(before, dirty));
-        RoadLines.Result settled = RoadRegions.settle(built, before, dirty, at(0, 8), Set.of(), bumped);
-
-        assertEquals(clean(RoadRegions.columnsOf(before), dirty), clean(RoadRegions.columnsOf(settled.graph().orElseThrow()), dirty),
-                "Regra 319: um quadrado limpo saiu diferente do grafo anterior");
-    }
-
-    @Test
-    void withoutAGraphBeforeTheBuildIsKept() {
-        RoadLines.Result built = RoadLines.build(street(), Set.of(), at(0, 8), Set.of(), Set.of(), FLAT, 0, 0);
-
-        assertSame(built, RoadRegions.settle(built, null, Set.of(), at(0, 8), Set.of(), street()));
-    }
-
-    @Test
-    void theRebuiltSquareKeepsTheReconnectedEntranceAndItsPaving() {
-        ColonyPos hub = at(14, 8);
-        ColonyPos edge = at(15, 8);
-        ColonyPos reopened = at(16, 8);
-        ColonyPos entrance = at(17, 8);
-        Set<ColonyPos> street = Set.of(hub, edge, reopened, entrance);
-        Set<ColonyPos> fronts = Set.of(entrance);
-        RoadGraph previous = RoadGraph.from(Set.of(hub, edge), hub, Set.of());
-        RoadLines.Result built = RoadLines.build(street, Set.of(), hub, fronts, Set.of(), FLAT, 0, 0);
-        Set<Long> rebuilt = Set.of(RoadRegions.regionOf(reopened.x(), reopened.z()));
-
-        RoadLines.Result settled = RoadRegions.settle(built, previous, rebuilt, hub, fronts, street);
-        RoadGraph graph = settled.graph().orElseThrow();
-
-        assertTrue(graph.nodes().stream().anyMatch(node ->
-                node.position().equals(entrance) && node.roles().contains(RoadGraph.Role.ENTRANCE)));
-        assertTrue(graph.edges().stream().anyMatch(line ->
-                line.roadClass() == RoadGraph.RoadClass.PRIMARY && line.columns().contains(entrance)));
-        assertTrue(settled.toPave().isEmpty(), "O trecho já calçado não deve voltar ao plano");
-    }
-
-    @Test
     void aSquareIsRebuiltOnlyWhenItStaysChangedForTwoReads() {
         RoadRegions.Memory memory = new RoadRegions.Memory();
         long square = RoadRegions.regionOf(35, 8);
@@ -306,29 +229,6 @@ class RoadRegionsTest {
                 RoadRegions.dirty(bare, RoadRegions.fingerprints(street(), Set.of(at(3, 3)), Set.of(), FLAT), Set.of()));
         assertEquals(Set.of(RoadRegions.regionOf(3, 3)),
                 RoadRegions.dirty(bare, RoadRegions.fingerprints(street(), Set.of(), Set.of(at(3, 3)), FLAT), Set.of()));
-    }
-
-    @Test
-    void aLoneNodeIsAColumnOfTheGraphAndStaysFrozenInACleanSquare() {
-        List<ColonyPos> line = new java.util.ArrayList<>();
-
-        for (int x = 0; x <= 40; x++) {
-            line.add(at(x, 8));
-        }
-
-        ColonyPos lone = at(100, 200);
-        RoadGraph graph = new RoadGraph(
-                List.of(new RoadGraph.Node(at(0, 8), Set.of(RoadGraph.Role.HUB)),
-                        new RoadGraph.Node(at(40, 8), Set.of(RoadGraph.Role.ENDPOINT)),
-                        new RoadGraph.Node(lone, Set.of(RoadGraph.Role.ENTRANCE))),
-                List.of(new RoadGraph.Edge(at(0, 8), at(40, 8), line, RoadGraph.RoadClass.PRIMARY)));
-        Set<Long> dirty = Set.of(RoadRegions.regionOf(20, 8));
-        Set<ColonyPos> expected = new HashSet<>(clean(new HashSet<>(line), dirty));
-
-        expected.add(lone);
-
-        assertTrue(RoadRegions.columnsOf(graph).contains(lone), "o nó sem aresta ficou fora das colunas do grafo");
-        assertEquals(expected, RoadRegions.frozen(graph, dirty));
     }
 
     private static Set<ColonyPos> clean(Set<ColonyPos> columns, Set<Long> dirty) {

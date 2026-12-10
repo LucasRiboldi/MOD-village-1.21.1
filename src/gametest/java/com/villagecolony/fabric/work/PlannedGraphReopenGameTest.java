@@ -4,10 +4,8 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.NeighborhoodRoutes;
 import com.villagecolony.core.construction.model.RoadEdgeState;
 import com.villagecolony.core.construction.model.RoadGraph;
-import com.villagecolony.core.construction.model.RoadGraphMode;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.data.save.ColonySavedData;
-import com.villagecolony.data.save.GraphModeSavedData;
 import com.villagecolony.data.save.RoadGraphStore;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.gametest.ColonyFixture;
@@ -35,8 +33,6 @@ public class PlannedGraphReopenGameTest implements FabricGameTest {
         ServerWorld world = context.getWorld();
         // Longe da bateria: a plataforma de 40 não pode invadir a arena vizinha.
         BlockPos origin = context.getAbsolutePos(new BlockPos(1, 96, 1)).add(2_800_000, 0, 2_800_000);
-        GraphModeSavedData modes = GraphModeSavedData.get(world.getServer());
-        RoadGraphMode before = modes.mode();
 
         chunks(world, origin, true);
 
@@ -49,8 +45,6 @@ public class PlannedGraphReopenGameTest implements FabricGameTest {
         RoadGraphStore store = ColonySavedData.get(world.getServer()).roadGraphs();
 
         try {
-            modes.set(RoadGraphMode.VIZINHANCA);
-
             // Uma boca de mina ao sul do centro: a entrada que a malha liga pelo braço sul (Regra 389).
             Set<ColonyPos> paths = new HashSet<>();
             BlockPos mouth = origin.add(20, 1, 34);
@@ -81,7 +75,6 @@ public class PlannedGraphReopenGameTest implements FabricGameTest {
             context.assertTrue(graph.equals(store.graph(colony.id())), "Regra 388: reabrir o mundo mudou o grafo");
         } finally {
             com.villagecolony.VillageColonyMod.MINES.removeOfColony(colony.id());
-            modes.set(before);
             RoadGraphBuilds.clearAll();
             fixture.cleanUp();
 

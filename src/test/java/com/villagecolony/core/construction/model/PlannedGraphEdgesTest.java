@@ -211,15 +211,16 @@ class PlannedGraphEdgesTest {
     }
 
     @Test
-    @DisplayName("Regra 389: o braço vai até a entrada e nem um bloco além; o outro lado fica sem braço")
+    @DisplayName("Regras 389 e 442: o braço vai até a entrada mais o passo do dia; o outro lado só tem o passo do dia")
     void theArmEndsAtTheEntrance() {
         Set<ColonyPos> columns = build(new NeighborhoodRoutes(), Set.of(at(20, 0)), FLAT, new int[] {-99, -99, 99, 99},
                 new boolean[4], 0);
 
-        assertTrue(columns.contains(at(20, 0)));
-        assertFalse(columns.contains(at(21, 0)));
-        assertFalse(columns.contains(at(-1, 0)));
-        assertFalse(columns.contains(at(0, 1)));
+        assertTrue(columns.contains(at(21, 0)));
+        assertFalse(columns.contains(at(22, 0)));
+        assertTrue(columns.contains(at(-1, 0)));
+        assertFalse(columns.contains(at(-2, 0)));
+        assertFalse(columns.contains(at(0, 2)));
     }
 
     @Test
@@ -231,11 +232,11 @@ class PlannedGraphEdgesTest {
         assertTrue(build(new NeighborhoodRoutes(), Set.of(at(20, 0)), FLAT, new int[] {-99, -99, 36, 99}, east, 0)
                 .contains(at(36, 0)), "o braço leste não chegou ao limite exato");
         assertFalse(build(new NeighborhoodRoutes(), Set.of(at(20, 0)), FLAT, new int[] {-99, -99, 35, 99}, east, 0)
-                .contains(at(21, 0)), "o braço leste passou do limite");
+                .contains(at(36, 0)), "o braço leste passou do limite");
         assertTrue(build(new NeighborhoodRoutes(), Set.of(at(-20, 0)), FLAT, new int[] {-36, -99, 99, 99}, west, 0)
                 .contains(at(-36, 0)), "o braço oeste não chegou ao limite exato");
         assertFalse(build(new NeighborhoodRoutes(), Set.of(at(-20, 0)), FLAT, new int[] {-35, -99, 99, 99}, west, 0)
-                .contains(at(-21, 0)), "o braço oeste passou do limite");
+                .contains(at(-36, 0)), "o braço oeste passou do limite");
         assertTrue(build(new NeighborhoodRoutes(), Set.of(at(0, 20)), FLAT, new int[] {-99, -99, 99, 36},
                 new boolean[] {false, false, true, false}, 0).contains(at(0, 36)), "o braço sul não cresceu");
         assertTrue(build(new NeighborhoodRoutes(), Set.of(at(0, -20)), FLAT, new int[] {-99, -36, 99, 99},
@@ -261,14 +262,15 @@ class PlannedGraphEdgesTest {
     }
 
     @Test
-    @DisplayName("Regra 389: a entrada longe de toda reta liga ao ponto mais perto da rede")
+    @DisplayName("Regra 442: a entrada longe de toda reta ganha a rua paralela mais perto dela")
     void aFarEntranceLinksToTheNearestPoint() {
         RoadLines.Result result = NeighborhoodRoads.build(Set.of(), at(0, 0), Set.of(at(100, 100)), FLAT, new NeighborhoodRoutes(),
                 Set.of(), new int[] {-200, -200, 200, 200}, 0);
         Set<ColonyPos> columns = RoadRegions.columnsOf(result.graph().orElseThrow());
 
         assertTrue(result.loose().isEmpty(), "a entrada ficou solta: " + result.loose());
-        assertTrue(columns.contains(at(100, 50)), "a entrada não desceu reto até a ponta do braço: " + columns);
+        assertTrue(columns.containsAll(Set.of(at(0, 96), at(50, 96), at(100, 96), at(100, 98))),
+                "Regra 442: a entrada não desceu à paralela z=96: " + columns);
     }
 
     @Test

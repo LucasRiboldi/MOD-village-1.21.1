@@ -126,10 +126,8 @@ depois de uma rodada aceita, rode `python scripts/sim_gate.py plains desert taig
 `docs/testing/sim-baseline.json`. A rodada leva cerca de 15 a 30 minutos por alvo. Feche o Minecraft antes, e não edite
 `src` enquanto ela roda.
 
-**Modos do grafo (ADR-057).** `python scripts/biome_sim.py plains desert taiga --days 3 --graph-mode regioes` liga o
-modo pelo RCON (`/vc grafo modo`) e grava em `run/biome-sim/reports/<alvo>@<modo>/`. Depois,
-`python scripts/sim_gate.py plains@regioes desert@regioes taiga@regioes` compara com a base do alvo, que é a do modo
-`atual`.
+**Grafo de um modo só (Regra 436).** Desde a 0.4.193 o grafo de ruas é sempre o planejado: `biome_sim.py` não tem
+mais `--graph-mode`, e o relatório fica em `run/biome-sim/reports/<alvo>/`.
 
 ## Analisar execuções já concluídas
 
