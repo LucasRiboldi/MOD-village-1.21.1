@@ -300,7 +300,7 @@ Colônia 33439c4e, 17 notas. Confirmou a 0.4.143: a obra nova alisou o chão em 
 - [x] H5 — o pastor preso na casa grande: casa grande refeita (Regra 369) e baú que não tira o acesso à cama (Regra 370) na 0.4.145.
 - [ ] 🟠 H5 etapas 2 e 3 (0.4.155: cópias da casa do mineiro e quadro, Regra 392; falta modelo próprio por ofício e mudança garantida) — casas `majest_<ofício>` com cama, baú, decoração e placa, e a mudança do titular (desenho de 2026-11-26).
 - [ ] 🟡 Revisão da 0.4.145: Regra 370 com a cama em outro andar; `ChestPlacer.repairSlot` sem a Regra 370; centro da vila 1 bloco abaixo.
-- [ ] 🟠 H5 🅲 (autor, 10-12) — manutenção do fundidor (sem manutenção ativa, 78% parado) e do carpinteiro (a da Regra 221 é proibida com obra aberta, 59% parado). Sem tarefa, os dois produzem
+- [x] 🟠 H5 🅲 feita na 0.4.219 (Regra 462): peças de ofício viram recurso do carpinteiro e do fundidor, adiantadas até a reserva. (autor, 10-12) — manutenção do fundidor (sem manutenção ativa, 78% parado) e do carpinteiro (a da Regra 221 é proibida com obra aberta, 59% parado). Sem tarefa, os dois produzem
   para o estoque os itens que hoje surgem sozinhos (cortador de pedra, defumador, tocha e outros, lista dos blocos
   surgidos), até o teto da Regra 432; o item passa a ter origem física (DEC-102).
 

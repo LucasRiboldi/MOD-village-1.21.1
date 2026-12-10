@@ -67,6 +67,37 @@ public class BiomePiecesGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 462: as peças de ofício da planta entram na fila de quem as faz — tocha e defumador no carpinteiro;
+     * fornalha, alto-forno e cortador de pedra no fundidor —, com o teto da reserva da Regra 340.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "work_hours", tickLimit = 20)
+    public void tradeStationsEnterTheCarpenterAndSmelterLanes(TestContext context) {
+        List<BlueprintBlock> blocks = new ArrayList<>();
+        add(blocks, "torch", 4);
+        add(blocks, "oak_stairs", 2);
+        add(blocks, "smoker", 1);
+        add(blocks, "furnace", 2);
+        add(blocks, "stonecutter", 1);
+        add(blocks, "blast_furnace", 1);
+
+        Map<String, List<ResourceType>> lanes =
+                BiomePieces.lanesFrom(List.of(Blueprint.of(ResourceId.vanilla("test_trade_house"), blocks)));
+        List<ResourceType> carpenter = lanes.getOrDefault("carpenter", List.of());
+        List<ResourceType> smelter = lanes.getOrDefault("smelter", List.of());
+
+        context.assertTrue(carpenter.containsAll(List.of(ResourceType.TORCH, ResourceType.SMOKER))
+                        && !carpenter.contains(ResourceType.STONECUTTER),
+                "Regra 462: a fila do carpinteiro devia ter tocha e defumador: " + carpenter);
+        context.assertTrue(smelter.containsAll(List.of(ResourceType.FURNACE, ResourceType.STONECUTTER,
+                        ResourceType.BLAST_FURNACE)),
+                "Regra 462: a fila do fundidor devia ter fornalha, cortador de pedra e alto-forno: " + smelter);
+        context.assertTrue(com.villagecolony.core.coordination.StockCeiling.base(ResourceType.STONECUTTER) == 1
+                        && com.villagecolony.core.coordination.StockCeiling.base(ResourceType.TORCH) == 12,
+                "Regra 462: o teto da peça de ofício não é a reserva da Regra 340");
+        context.complete();
+    }
+
     private static void add(List<BlueprintBlock> blocks, String block, int count) {
         for (int i = 0; i < count; i++) {
             blocks.add(new BlueprintBlock(new ColonyPos(blocks.size(), 0, 0), ResourceId.vanilla(block), false, Optional.empty()));

@@ -392,7 +392,7 @@ public final class BiomeConstructionSupply {
             case SOIL_GATHERED -> !isDesert(biome);
             case SHEARED -> !isDesert(biome);
             case FARMED -> true;
-            case CRAFTED_WOOD, CRAFTED_STONE, SMELTED -> false;
+            case CRAFTED_WOOD, CRAFTED_STONE, SMELTED, CRAFTED_METAL -> false;
         };
     }
 

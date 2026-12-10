@@ -7,8 +7,9 @@ import java.util.List;
 
 /**
  * Quem fabrica cada peça, pelo material — regra do autor, 2026-10-11: madeira é do
- * carpinteiro; pedra, barro, terracota e fornalha, do pedreiro; metal, vidro,
- * lampião, gelo e neve, do fundidor; lã colorida, tapete, cama, estandarte e
+ * carpinteiro; pedra, barro e terracota, do pedreiro; metal, vidro,
+ * lampião, gelo e neve, do fundidor; as peças de ofício pela Regra 462 (fornalha,
+ * alto-forno e cortador de pedra do fundidor; defumador do carpinteiro); lã colorida, tapete, cama, estandarte e
  * corante, do pastor; papel, livro, farinha de osso e feno, do fazendeiro.
  *
  * <p>Antes o carpinteiro era o ofício-padrão de tudo que a bancada faz e ficava
@@ -32,6 +33,9 @@ public final class CraftFamily {
             "iron", "gold", "copper", "lantern", "chain", "cauldron", "anvil", "hopper", "bucket", "glass",
             "coal_block", "ice", "snow");
 
+    /** As peças de ofício da bancada do fundidor (Regra 462). */
+    static final List<String> SMELTER_BENCH = List.of("stonecutter", "blast_furnace", "furnace");
+
     static final List<String> TEXTILE_ENDINGS = List.of("_wool", "_carpet", "_bed", "_banner", "_dye");
 
     static final List<String> FARM = List.of(
@@ -44,6 +48,15 @@ public final class CraftFamily {
     public static TaskType of(String path) {
         if (path.contains("redstone")) {
             // A tocha de redstone tem "stone" no nome e não é alvenaria.
+            return TaskType.CRAFT_WOOD_MATERIAL;
+        }
+
+        if (SMELTER_BENCH.contains(path)) {
+            return TaskType.CRAFT_METAL_MATERIAL;
+        }
+
+        if (path.equals("smoker")) {
+            // Fornalha e quatro toras: a peça de ofício do carpinteiro (Regra 462).
             return TaskType.CRAFT_WOOD_MATERIAL;
         }
 

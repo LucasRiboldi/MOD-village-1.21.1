@@ -430,6 +430,7 @@ public final class ColonyCycle {
             case CRAFTED_WOOD -> TaskType.CRAFT_WOOD_MATERIAL;
             case CRAFTED_STONE -> TaskType.CRAFT_STONE_MATERIAL;
             case SMELTED -> TaskType.SMELT_MATERIAL;
+            case CRAFTED_METAL -> TaskType.CRAFT_METAL_MATERIAL;
         };
     }
 }

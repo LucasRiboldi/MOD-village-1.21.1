@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.219 (branch `feat/escolhas-1210`, sem push).** H5 🅲 (Regra 462): tocha, defumador, mesa de ferraria, bancada e baú são do carpinteiro; cortador de pedra, alto-forno e fornalha, do fundidor, que os adianta sem tarefa até a reserva. Pendente de jogo: `VC_SUPPLY` dessas peças deve cair.
 - **Candidata 0.4.218 (branch `feat/escolhas-1210`, sem push).** A8b 🅲 (Regra 461): na ronda do dia, o pastor colhe e replanta o trigo do curral grande e alimenta filhotes e um par abaixo da meta, primeiro com o trigo de dentro. Pendente de jogo: `VC_PEN_FEED`.
 - **Candidata 0.4.217 (branch `feat/escolhas-1210`, sem push).** J3 🅲 (Regra 460): a porta de quintal murado tem a entrada no vão do muro mais perto, e o caminho do vão até a porta é calçado.
 - **Candidata 0.4.216 (branch `feat/escolhas-1210`, sem push).** E3 🅱️ (Regra 459): no morro o lote corta até 8 e aterra até 4, e vale com 2 lados acessíveis ligados por fora. Pendente de jogo em montanha.

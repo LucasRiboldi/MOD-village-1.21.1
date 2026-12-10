@@ -338,7 +338,28 @@ public enum ResourceType {
 
     STRIPPED_CHERRY_LOG(ResourceCategory.PROCESSED, ResourceGroup.STRIPPED, Production.CRAFTED_WOOD),
 
-    STRIPPED_MANGROVE_LOG(ResourceCategory.PROCESSED, ResourceGroup.STRIPPED, Production.CRAFTED_WOOD);
+    STRIPPED_MANGROVE_LOG(ResourceCategory.PROCESSED, ResourceGroup.STRIPPED, Production.CRAFTED_WOOD),
+
+    /**
+     * As peças de ofício que a obra pede e que surgiam sem origem (Regra 462): a tocha, o defumador, a mesa de
+     * ferraria, a bancada e o baú saem da bancada do carpinteiro.
+     */
+    TORCH(ResourceCategory.PROCESSED, ResourceGroup.NONE, Production.CRAFTED_WOOD),
+
+    SMOKER(ResourceCategory.PROCESSED, ResourceGroup.NONE, Production.CRAFTED_WOOD),
+
+    SMITHING_TABLE(ResourceCategory.PROCESSED, ResourceGroup.NONE, Production.CRAFTED_WOOD),
+
+    CRAFTING_TABLE(ResourceCategory.PROCESSED, ResourceGroup.NONE, Production.CRAFTED_WOOD),
+
+    CHEST(ResourceCategory.PROCESSED, ResourceGroup.NONE, Production.CRAFTED_WOOD),
+
+    /** O cortador de pedra, o alto-forno e a fornalha saem da bancada do fundidor (Regra 462). */
+    STONECUTTER(ResourceCategory.PROCESSED, ResourceGroup.NONE, Production.CRAFTED_METAL),
+
+    BLAST_FURNACE(ResourceCategory.PROCESSED, ResourceGroup.NONE, Production.CRAFTED_METAL),
+
+    FURNACE(ResourceCategory.PROCESSED, ResourceGroup.NONE, Production.CRAFTED_METAL);
 
     private final ResourceCategory category;
     private final ResourceGroup group;

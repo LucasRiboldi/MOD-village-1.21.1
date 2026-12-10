@@ -13234,3 +13234,7 @@ J3 🅲 do autor (10-12). `DoorFronts.throughYard`: da frente da porta sem saíd
 ## 2026-12-10 — 0.4.218: comida do curral grande na ronda do dia (Regra 461)
 
 A8b 🅲: `PenFeeding` chamado por `ShepherdRound.visit` no curral grande. Colhe o trigo maduro e replanta, semeia a terra vazia, faz o filhote crescer (`growUp` como o jogador) e põe um par abaixo da meta para procriar; comida do curral antes da do baú; sobra para o baú. `PenFeedingGameTest` (2 casos) vermelho com a colheita zerada (curral=0, baú=3).
+
+## 2026-12-10 — 0.4.219: peças de ofício do carpinteiro e do fundidor (Regra 462)
+
+H5 🅲: oito tipos novos em `ResourceType` (TORCH, SMOKER, SMITHING_TABLE, CRAFTING_TABLE, CHEST pelo carpinteiro; STONECUTTER, BLAST_FURNACE, FURNACE pela produção nova `CRAFTED_METAL`, bancada do fundidor). `CraftFamily` manda fornalha, alto-forno e cortador ao fundidor e o defumador ao carpinteiro; a fila `smelter` do adiantamento aceita `CRAFTED_METAL`; `produceForGoal` também. Causa medida no log: as peças surgiam por falta de ferro ou carvão na hora do pedido (`no route delivered it`). Testes: fila (mutação sem `CRAFTED_METAL` deixa a fila vazia) e receita do cortador.
