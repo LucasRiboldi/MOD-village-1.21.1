@@ -155,4 +155,56 @@ public class TreeNearestGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /**
+     * Regra 457 (G4 C do jogo da 0.4.209, nota T3: "o lenhador deve tirar primeiro as árvores de dentro da vila"): a
+     * árvore natural dentro da vila vem antes do bosque da casa do lenhador, mesmo com ele ao lado do bosque.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "tree_inside_first", tickLimit = 20)
+    public void aTreeInsideTheVillageComesBeforeHisGrove(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos centre = context.getAbsolutePos(new BlockPos(1, 54, 1));
+        BlockPos inner = centre.east(10);
+        BlockPos grove = centre.east(48);
+        com.villagecolony.core.colony.model.Colony colony = com.villagecolony.core.colony.model.Colony.create(
+                UUID.randomUUID(), com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toColonyPos(centre));
+        VillageBounds box = new VillageBounds(
+                centre.getX() - 60, centre.getY() - 5, centre.getZ() - 60,
+                centre.getX() + 60, centre.getY() + 5, centre.getZ() + 60);
+        com.villagecolony.core.construction.model.Building house = new com.villagecolony.core.construction.model.Building(
+                UUID.randomUUID(), colony.id(),
+                new com.villagecolony.core.type.ResourceId("villagecolony", "colony/plains/majest_lumberjack"),
+                com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toColonyPos(centre.east(42).north(3)),
+                com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toColonyPos(centre.east(46).north(1).up(4)));
+        VillagerEntity lumberjack = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 2, 2));
+        Task task = Task.create(colony.id(), TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION, ResourceType.OAK_LOG, 8);
+
+        lumberjack.setAiDisabled(true);
+        lumberjack.refreshPositionAndAngles(grove.getX() + 1.5, grove.getY(), grove.getZ() + 0.5, 0, 0);
+
+        try {
+            com.villagecolony.VillageColonyMod.COLONIES.register(colony);
+            com.villagecolony.VillageColonyMod.BUILDINGS.register(house);
+            world.setBlockState(inner, Blocks.OAK_LOG.getDefaultState());
+            world.setBlockState(grove, Blocks.OAK_LOG.getDefaultState());
+            VillageTrees.rememberTree(colony.id(), inner);
+            VillageTrees.rememberTree(colony.id(), grove);
+            ResourceSearches.Plan search = new ResourceSearches.Plan(centre, 64, pos -> true);
+            java.util.function.Predicate<BlockPos> ours = log -> log.equals(inner) || log.equals(grove);
+
+            Optional<BlockPos> chosen = WantedTree.find(world, new LumberjackWork.Job(task, centre), lumberjack, search,
+                    Optional.of(box), ours, log -> true);
+
+            context.assertTrue(chosen.map(inner::equals).orElse(false),
+                    "Regra 457: o lenhador foi ao bosque dele antes da árvore de dentro da vila: " + chosen);
+        } finally {
+            com.villagecolony.VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
+            com.villagecolony.VillageColonyMod.COLONIES.remove(colony.id());
+            world.setBlockState(inner, Blocks.AIR.getDefaultState());
+            world.setBlockState(grove, Blocks.AIR.getDefaultState());
+            lumberjack.discard();
+        }
+
+        context.complete();
+    }
 }

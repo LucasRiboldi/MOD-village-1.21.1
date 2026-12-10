@@ -13214,3 +13214,7 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 ## 2026-12-10 — 0.4.213: a distância do sino decide antes da rua (Regra 456)
 
 - G5 B. `FreeZoneSearch.find` junta as duas passadas e ordena por `nearestFirst` (faixa de 16 blocos, rua, nota); confere até 32 lotes no mundo e grava no diário a passada de cada um. `FreeZoneOrderTest` (vermelho com a rua antes da distância). Lote, construção, curral e plantação: 189/190 antes do ajuste do diário, depois `FreeZoneFarLotGameTest` e `FreeZoneMapGameTest` 4/4.
+
+## 2026-12-10 — 0.4.214: as árvores de dentro da vila saem primeiro e inteiras (Regra 457)
+
+- G4 C. `WantedTree.find` procura primeiro `insideVillage` (fora do bosque do lenhador); `SitePreparation.neighborTreeOf` leva a árvore dona da folha no lote. GameTests `NeighborTreeLeavesGameTest` e `aTreeInsideTheVillageComesBeforeHisGrove`, os dois vermelhos antes. Árvores, lenhador e lotes 94/94 (uma queda do `LumberjackGameTest` no primeiro lote não se repetiu sozinha nem no segundo lote).

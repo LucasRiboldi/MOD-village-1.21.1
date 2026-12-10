@@ -35,8 +35,8 @@ do autor, uma versão por grupo:
   uma aresta no deserto e o braço refeito a cada dia (estudo §6).
 - [x] 🔴 G2 B (0.4.212, Regra 455): o pé sobre o vão conta do chão, e o primeiro degrau segue a escada aberta que desce.
 - [ ] 🔴 G3 B: linha por coluna escolhida pelo Zelador (distância, motivo do ócio) e correção da causa (trabalho 3%).
-- [ ] 🟠 G4 C: toda árvore natural dentro da vila vira tarefa do lenhador, do centro para fora; tronco sem copa ao lado
-  do lote (limpeza tira a folha da vizinha) entra junto.
+- [x] 🟠 G4 C (0.4.214, Regra 457): árvore de dentro da vila antes do bosque do lenhador; a folha vizinha no lote leva a
+  árvore inteira. T2 (árvores pela metade) segue sem evidência: nota parado ao lado de uma delas fecha a dúvida.
 - [x] 🟠 G5 B (0.4.213, Regra 456): lotes de frente para a rua e longe dela numa ordem só, por faixa de 16 blocos do sino.
 - [x] 🟠 G6 C (0.4.211, Regra 454): o braço contorna antes de encurtar; a linha que acaba solta sai do grafo até o
   primeiro cruzamento.
