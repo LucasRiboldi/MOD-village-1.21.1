@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.210 (branch `feat/jogo-0209-taiga-deserto`, sem push).** G1 do jogo da 0.4.209 (Regra 453, ADR-078, estudo `docs/research/2026-12-10-estudo-do-grafo.md`): o grafo não encolhe. A entrada sem vez para o ramal novo fica com o guardado, e a montagem que solta entrada ligada não é gravada (`VC_ROAD_GRAPH_HELD`). Conferir no jogo: o `VC_ROAD_GRAPH` sem quedas de 43 para 11 arestas.
 - **Candidata 0.4.209 (mesma branch, sem push).** Escolha 2C de 10-12 (Regra 452): portão de curral longe só serve com a rua do grafo na frente dele; o animal na corda parado 30 s perto do curral salta para dentro (`VC_PEN_JUMP`). Os moldes não giram, então o portão não é virado: a rua vai até ele (Regra 178).
 - **Candidata 0.4.208 (mesma branch, sem push).** Escolha 6C de 10-12 (Regra 451): a vila com mais de 20 construções prontas tem dois Zeladores, vindos de quem está sem ofício.
 - **Candidata 0.4.207 (mesma branch, sem push).** Escolha 1A de 10-12 (Regra 450): o curral mantém o piso de grama e ganha capim baixo (um a cada quatro lugares), que volta depois que a ovelha come. Conferir no deserto: a lã volta e o capim aparece.

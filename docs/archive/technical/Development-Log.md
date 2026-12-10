@@ -13198,3 +13198,7 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 
 - Escolha 2C. `ShepherdPens.canReach` além do alcance da navegação pergunta `PenStreet.linked` (linha do grafo a até 2 da frente do portão). `PenJump.jumped` no passo de condução de `ShepherdHerding`. Testes `PenStreetTest` e `PenJumpGameTest` (vermelho sem a espera). Pastor e currais 107/107, unidade verde.
 - Não feito: virar o portão para a rua — os moldes não têm rotação; seria decisão de arquitetura.
+
+## 2026-12-10 — 0.4.210: o grafo não encolhe (Regra 453)
+
+- G1 C+B. Estudo do sistema do grafo (`docs/research/2026-12-10-estudo-do-grafo.md`) e ADR-078. `CityStreets.keptLinkOf`: sem vez no A*, a entrada usa o ramal guardado. `RoadGraphHold`: o grafo que solta entrada ligada que espera a vez não é gravado. Testes `DoorLinkStaysTest` (11 entradas soltas antes) e `RoadGraphHoldTest`. Ruas, lotes e currais: 163/163 GameTests.

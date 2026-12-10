@@ -30,8 +30,9 @@ Escolha do autor: opção C e todos os achados, uma versão por achado, a mesma 
 Jogo da 0.4.209 na taiga e no deserto (10-12), relatório `docs/testing/relatorios/jogo-20261210-0909.md`. Escolhas
 do autor, uma versão por grupo:
 
-- [ ] 🔴 G1 C+B: estudo profundo do sistema do grafo; ligação só some quando a porta ou a construção some (ADR nova);
-  grafo novo montado à parte e trocado só pronto. O grafo cai de 43 para 11 arestas a cada dia (`queued` alto).
+- [x] 🔴 G1 C+B (0.4.210, Regra 453, ADR-078): estudo em `docs/research/2026-12-10-estudo-do-grafo.md`; a entrada fica
+  com o ramal guardado sem vez para o novo, e o grafo só troca inteiro (`VC_ROAD_GRAPH_HELD`). Aberto: o pisca-pisca de
+  uma aresta no deserto e o braço refeito a cada dia (estudo §6).
 - [ ] 🔴 G2 B: reproduzir em teste a boca da mina do deserto ("no side lets it dig the next step down", 15×) e corrigir.
 - [ ] 🔴 G3 B: linha por coluna escolhida pelo Zelador (distância, motivo do ócio) e correção da causa (trabalho 3%).
 - [ ] 🟠 G4 C: toda árvore natural dentro da vila vira tarefa do lenhador, do centro para fora; tronco sem copa ao lado
