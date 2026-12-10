@@ -34,7 +34,8 @@ do autor, uma versão por grupo:
   com o ramal guardado sem vez para o novo, e o grafo só troca inteiro (`VC_ROAD_GRAPH_HELD`). Aberto: o pisca-pisca de
   uma aresta no deserto e o braço refeito a cada dia (estudo §6).
 - [x] 🔴 G2 B (0.4.212, Regra 455): o pé sobre o vão conta do chão, e o primeiro degrau segue a escada aberta que desce.
-- [ ] 🔴 G3 B: linha por coluna escolhida pelo Zelador (distância, motivo do ócio) e correção da causa (trabalho 3%).
+- [x] 🔴 G3 B (0.4.215, Regra 458): coluna por Zelador, trabalho ao chegar, `VC_KEEPER_PICK` e `VC_KEEPER_IDLE`. O aparo
+  (`PathTrim`) ainda guarda um alvo por colônia: medir pelas linhas novas antes de mexer.
 - [x] 🟠 G4 C (0.4.214, Regra 457): árvore de dentro da vila antes do bosque do lenhador; a folha vizinha no lote leva a
   árvore inteira. T2 (árvores pela metade) segue sem evidência: nota parado ao lado de uma delas fecha a dúvida.
 - [x] 🟠 G5 B (0.4.213, Regra 456): lotes de frente para a rua e longe dela numa ordem só, por faixa de 16 blocos do sino.

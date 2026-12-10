@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.215 (mesma branch, sem push).** G3 do jogo da 0.4.209 (Regra 458): cada Zelador com a coluna dele, trabalho assim que chega, e as linhas `VC_KEEPER_PICK`/`VC_KEEPER_IDLE`. Conferir no jogo: o `time_ledger` do Zelador com mais trabalho e menos deslocamento, e as distâncias do `VC_KEEPER_PICK`.
 - **Candidata 0.4.214 (mesma branch, sem push).** G4 do jogo da 0.4.209 (Regra 457): o lenhador tira primeiro as árvores de dentro da vila, e a limpeza do lote derruba a árvore vizinha inteira. Conferir no jogo: nenhum tronco sem copa ao lado de obra nova e menos árvores dentro da vila a cada dia.
 - **Candidata 0.4.213 (mesma branch, sem push).** G5 do jogo da 0.4.209 (Regra 456): a busca de lote olha primeiro a distância do sino, depois a rua. Conferir no jogo: curral, plantação e casa nascendo perto do sino quando há chão livre.
 - **Candidata 0.4.212 (mesma branch, sem push).** G2 do jogo da 0.4.209 (Regra 455): o mineiro na beira da escada aberta desce por ela, em vez de voltar ao nível da boca e travar. Conferir no jogo: nenhum "no side lets it dig" na boca da mina e mineiro com trabalho acima de 0%.

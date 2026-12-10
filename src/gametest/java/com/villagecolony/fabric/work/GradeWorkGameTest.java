@@ -174,6 +174,75 @@ public class GradeWorkGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * Regra 458 (G3 B do jogo da 0.4.209: 2 Zeladores, 67% do tempo andando): cada Zelador tem a coluna dele e não anda
+     * atrás da coluna do outro; o que chegou ao lado da dele trabalha sem esperar a passada.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_work_two_keepers", tickLimit = 60)
+    public void twoKeepersEachWalkToTheirOwnColumn(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        BlockPos base = context.getAbsolutePos(BlockPos.ORIGIN).add(2_950_400, 20, 2_950_400);
+
+        force(world, base, true);
+
+        for (int x = 0; x < SIDE; x++) {
+            for (int z = 0; z < SIDE; z++) {
+                world.setBlockState(base.add(x, 0, z), Blocks.STONE.getDefaultState());
+                world.setBlockState(base.add(x, 1, z), Blocks.GRASS_BLOCK.getDefaultState());
+                for (int y = 2; y <= 4 && (x < 4 || x >= 20); y++) {
+                    world.setBlockState(base.add(x, y, z), y == 4 ? Blocks.GRASS_BLOCK.getDefaultState()
+                            : Blocks.DIRT.getDefaultState());
+                }
+            }
+        }
+
+        BlockPos min = base.add(0, 0, 0);
+        BlockPos max = base.add(SIDE - 1, 4, SIDE - 1);
+        Colony colony = Colony.create(colonyId, MinecraftTypeAdapter.toColonyPos(base.add(12, 1, 12)));
+        colony.restoreBounds(new VillageBounds(min.getX(), min.getY(), min.getZ(), max.getX(), max.getY(), max.getZ()));
+        net.minecraft.entity.passive.VillagerEntity west = net.minecraft.entity.EntityType.VILLAGER.create(world);
+        net.minecraft.entity.passive.VillagerEntity east = net.minecraft.entity.EntityType.VILLAGER.create(world);
+
+        if (west == null || east == null) {
+            throw new AssertionError("os Zeladores do teste não nasceram");
+        }
+
+        for (net.minecraft.entity.passive.VillagerEntity keeper : java.util.List.of(west, east)) {
+            keeper.setAiDisabled(true);
+            keeper.setNoGravity(true);
+            world.spawnEntity(keeper);
+        }
+        west.refreshPositionAndAngles(base.add(-10, 30, 12), 0, 0);
+        east.refreshPositionAndAngles(base.add(SIDE + 10, 30, 12), 0, 0);
+
+        context.waitAndRun(2, () -> {
+            try {
+                context.assertTrue(GradeWork.walk(world, colony, west) == -1, "o Zelador do oeste não foi andar");
+                context.assertTrue(GradeWork.walk(world, colony, east) == -1, "o Zelador do leste não foi andar");
+
+                int[] mineWest = GradeWork.targetOf(colonyId, west.getUuid()).orElseThrow();
+                int[] mineEast = GradeWork.targetOf(colonyId, east.getUuid()).orElseThrow();
+
+                context.assertTrue(mineWest[0] != mineEast[0] || mineWest[1] != mineEast[1],
+                        "Regra 458: os dois Zeladores andam atrás da mesma coluna " + java.util.Arrays.toString(mineWest));
+                context.assertTrue(!GradeWork.arrived(world, colonyId, east), "o Zelador longe contou como chegado");
+
+                east.refreshPositionAndAngles(mineEast[0] + 1, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
+                        mineEast[0] + 1, mineEast[1]), mineEast[1], 0, 0);
+                context.assertTrue(GradeWork.arrived(world, colonyId, east),
+                        "Regra 458: o Zelador ao lado da coluna dele não contou como chegado");
+            } finally {
+                west.discard();
+                east.discard();
+                GradeWork.forget(colonyId);
+                force(world, base, false);
+            }
+
+            context.complete();
+        });
+    }
+
     /** A altura do topo de cada coluna do chão do teste. */
     private static int[] tops(ServerWorld world, BlockPos base) {
         int[] tops = new int[SIDE * SIDE];

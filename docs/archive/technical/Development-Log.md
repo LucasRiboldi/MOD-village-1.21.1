@@ -13218,3 +13218,7 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 ## 2026-12-10 — 0.4.214: as árvores de dentro da vila saem primeiro e inteiras (Regra 457)
 
 - G4 C. `WantedTree.find` procura primeiro `insideVillage` (fora do bosque do lenhador); `SitePreparation.neighborTreeOf` leva a árvore dona da folha no lote. GameTests `NeighborTreeLeavesGameTest` e `aTreeInsideTheVillageComesBeforeHisGrove`, os dois vermelhos antes. Árvores, lenhador e lotes 94/94 (uma queda do `LumberjackGameTest` no primeiro lote não se repetiu sozinha nem no segundo lote).
+
+## 2026-12-10 — 0.4.215: cada Zelador com a coluna dele, e sem esperar a passada (Regra 458)
+
+- G3 B. `GradeWork` guarda o alvo por Zelador e diz se ele chegou (`arrived`); `GroundKeeper` roda a cada 20 tiques para quem chegou; `KeeperLog` escreve `VC_KEEPER_PICK` e `VC_KEEPER_IDLE`. GameTest `twoKeepersEachWalkToTheirOwnColumn` (vermelho com o alvo da colônia). Zelador e chão 90/90.
