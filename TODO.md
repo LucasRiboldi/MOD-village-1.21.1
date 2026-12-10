@@ -453,7 +453,7 @@ Nenhum crítico. A VF-004 (jogar a 0.4.68) foi feita.
   Decisões arquiteturais pendentes exigem deliberação.
 - [ ] 🟠 N10: confirmar na 0.4.126 que a casa nova olha para o centro quando a rua é acessível no mesmo lote. Conferir um lote bloqueado e recarregar uma obra em andamento (P).
 - [ ] 🟠 N14: confirmar na 0.4.126 o baú na primeira varredura elegível com espaço disponível. Registrar separadamente a atribuição da cama, a criação do baú e a orientação da placa em casas novas e existentes (P).
-- [ ] N23 🅲 (autor, 10-12): uma cor por estado do `time_ledger` (trabalho, caminhada, espera, bloqueio, à toa,
+- [x] N23 🅲 feita na 0.4.220 (Regra 463: cor por estado, motivo embaixo do nome, `/vc legenda`). (autor, 10-12): uma cor por estado do `time_ledger` (trabalho, caminhada, espera, bloqueio, à toa,
   encalhe, sono, fora do expediente), legenda em `/vc`, e uma linha curta com o motivo embaixo do nome
   ("esperando tábua").
 - [ ] 🟠 Jogo da 0.4.114: conferir se a candidata 0.4.115 impede o retorno ao mesmo telhado após o resgate;

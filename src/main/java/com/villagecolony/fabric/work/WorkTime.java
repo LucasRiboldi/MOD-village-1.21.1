@@ -168,6 +168,7 @@ public final class WorkTime {
                 STUCK_SINCE.remove(id);
 
                 if (world.getEntity(id) instanceof VillagerEntity off && off.isAlive()) {
+                    ShownState.record(id, off.isSleeping() ? "SLEEP" : "OFF", ""); // Regra 463
                     VillagerTimeline.sample(id, off.isSleeping() ? "SLEEP" : "OFF", now, off.getBlockPos(), "",
                             off.getNavigation().isFollowingPath() ? off.getNavigation().getTargetPos() : null);
                     VillagerDay.sample(off, false);
@@ -191,6 +192,7 @@ public final class WorkTime {
                     WaitReasons.timelineReason(worker, state),
                     villager.getNavigation().isFollowingPath() ? villager.getNavigation().getTargetPos() : null);
             BADGES.put(id, badgeFor(id, state, now));
+            ShownState.record(id, state.name(), ShownState.reasonFor(worker, state)); // Regra 463
             IdleWatch.sample(world, id, state);
             TaskProgressWatch.sample(world, id, state);
 

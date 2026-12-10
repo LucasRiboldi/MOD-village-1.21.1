@@ -13238,3 +13238,7 @@ A8b 🅲: `PenFeeding` chamado por `ShepherdRound.visit` no curral grande. Colhe
 ## 2026-12-10 — 0.4.219: peças de ofício do carpinteiro e do fundidor (Regra 462)
 
 H5 🅲: oito tipos novos em `ResourceType` (TORCH, SMOKER, SMITHING_TABLE, CRAFTING_TABLE, CHEST pelo carpinteiro; STONECUTTER, BLAST_FURNACE, FURNACE pela produção nova `CRAFTED_METAL`, bancada do fundidor). `CraftFamily` manda fornalha, alto-forno e cortador ao fundidor e o defumador ao carpinteiro; a fila `smelter` do adiantamento aceita `CRAFTED_METAL`; `produceForGoal` também. Causa medida no log: as peças surgiam por falta de ferro ou carvão na hora do pedido (`no route delivered it`). Testes: fila (mutação sem `CRAFTED_METAL` deixa a fila vazia) e receita do cortador.
+
+## 2026-12-10 — 0.4.220: cor por estado e motivo embaixo do nome (Regra 463)
+
+N23 🅲: `ShownState` guarda o estado da amostra do `WorkTime` (ou SLEEP/OFF) e o motivo em código (`wait:<item>`, `blocked_for:<item>`, `help`, `idle`, `stranded`); o retrato da sobreposição leva estado e motivo no lugar do selo; o cliente pinta pelo `StateColors` e traduz o motivo (`overlay.reason.*` em pt_br, pt_pt e en_us). `/vc legenda`. O selo (`WorkTime.Badge`) continua para `/vc dados` e o painel da bancada. Teste: retrato ida e volta (mutação sem o motivo deixa vermelho) e cores distintas.

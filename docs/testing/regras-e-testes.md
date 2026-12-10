@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 353
+- **Cita a regra:** 354
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 6
 - **Fora de vigor:** 14
@@ -469,3 +469,4 @@ classe prova menos ainda.
 | 460 | O quintal murado entra pelo vão (autor 10-12, J3 do jogo da 0.4.145, escolha 🅲: a porta d… | cita | DoorFrontsGameTest |
 | 461 | A comida do curral grande (autor 10-12, A8b, escolha 🅲 e "ele replanta o trigo"; emenda a… | cita | PenFeedingGameTest |
 | 462 | As peças de ofício têm quem as faça (autor 10-12, H5, escolha 🅲; emenda a Regra 26): toch… | cita | BiomePiecesGameTest, CraftFamilyTest, ProfessionReviewGameTest |
+| 463 | O nome do aldeão diz o estado e o motivo (autor 10-12, N23, escolha 🅲): o nome sobre a ca… | cita | ShownStateTest, StateOverlayGameTest |

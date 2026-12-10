@@ -10,7 +10,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class ClientOverlayState {
 
     private static volatile Map<UUID, String> professions = Map.of();
-    private static volatile Map<UUID, String> badges = Map.of();
+    private static volatile Map<UUID, String> states = Map.of();
+    private static volatile Map<UUID, String> reasons = Map.of();
     private static volatile Map<UUID, OverlaySnapshotPayload.ConstructionEntry> constructions = Map.of();
 
     private ClientOverlayState() {
@@ -20,9 +21,14 @@ public final class ClientOverlayState {
         Map<UUID, String> next = new ConcurrentHashMap<>();
         payload.workers().forEach(worker -> next.put(worker.id(), worker.profession()));
         professions = Map.copyOf(next);
-        Map<UUID, String> nextBadges = new ConcurrentHashMap<>();
-        payload.workers().forEach(worker -> nextBadges.put(worker.id(), worker.badge()));
-        badges = Map.copyOf(nextBadges);
+        Map<UUID, String> nextStates = new ConcurrentHashMap<>();
+        Map<UUID, String> nextReasons = new ConcurrentHashMap<>();
+        payload.workers().forEach(worker -> {
+            nextStates.put(worker.id(), worker.state());
+            nextReasons.put(worker.id(), worker.reason());
+        });
+        states = Map.copyOf(nextStates);
+        reasons = Map.copyOf(nextReasons);
         Map<UUID, OverlaySnapshotPayload.ConstructionEntry> nextConstructions = new ConcurrentHashMap<>();
         payload.constructions().forEach(construction -> nextConstructions.put(construction.id(), construction));
         constructions = Map.copyOf(nextConstructions);
@@ -32,9 +38,14 @@ public final class ClientOverlayState {
         return professions.get(id);
     }
 
-    /** O estado do aldeão na última amostra do servidor ({@code WorkTime.Badge}), ou vazio. */
-    public static String badgeOf(UUID id) {
-        return badges.getOrDefault(id, "");
+    /** O estado do aldeão na última amostra do servidor ({@code ShownState}, Regra 463), ou vazio. */
+    public static String stateOf(UUID id) {
+        return states.getOrDefault(id, "");
+    }
+
+    /** O motivo curto do estado, em código ({@code wait:minecraft:oak_planks}), ou vazio. */
+    public static String reasonOf(UUID id) {
+        return reasons.getOrDefault(id, "");
     }
 
     /**
@@ -53,7 +64,8 @@ public final class ClientOverlayState {
 
     public static void clear() {
         professions = Map.of();
-        badges = Map.of();
+        states = Map.of();
+        reasons = Map.of();
         constructions = Map.of();
     }
 }
