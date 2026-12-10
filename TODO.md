@@ -20,7 +20,7 @@ Escolha do autor: opção C e todos os achados, uma versão por achado, a mesma 
 `docs/testing/relatorios/jogo-20261209-2116-auditoria.md` e `jogo-20261209-2212-deserto-auditoria.md`.
 
 - [x] 🔴 A2/A5: rua lisa e linha nivelada antes da calçada em todo bioma (Regra 443, candidata 0.4.200).
-- [ ] 🔴 A3: uma ponta azul por lado, só no extremo da vila (0.4.201).
+- [x] 🔴 A3: uma ponta azul por lado, só no extremo da vila (Regra 444, candidata 0.4.201).
 - [ ] 🔴 A1: os mineiros extras descem pela escada aberta (0.4.202).
 - [ ] 🟠 A9: construtor do deserto sem lugar para ficar de pé, 404 vezes (0.4.203).
 - [ ] 🟠 A8: grama posta no deserto pela obra e pelo preparo do entorno (0.4.204).

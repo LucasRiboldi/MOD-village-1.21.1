@@ -45,12 +45,22 @@ public final class NeighborhoodRoads {
      */
     public static RoadLines.Result build(Set<ColonyPos> cells, ColonyPos center, Set<ColonyPos> fronts, PathTerrain terrain,
                                          NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow) {
+        return build(cells, center, fronts, terrain, routes, dirty, limit, today, grow, null);
+    }
+
+    /**
+     * O mesmo; com {@code edge} ({minX, minZ, maxX, maxZ} da área da vila, Regra 413), o braço de cada lado vai ao menos
+     * até a borda dela, e a ponta azul fica no extremo da vila (Regra 444).
+     */
+    public static RoadLines.Result build(Set<ColonyPos> cells, ColonyPos center, Set<ColonyPos> fronts, PathTerrain terrain,
+                                         NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow,
+                                         int @org.jspecify.annotations.Nullable [] edge) {
         Map<Long, Integer> physical = new HashMap<>();
 
         cells.forEach(at -> physical.putIfAbsent(ColonyRoads.column(at.x(), at.z()), at.y()));
 
         ColonyPos hub = hubOf(center, physical, terrain);
-        CityStreets.Grid grid = CityStreets.build(hub, fronts, physical, terrain, routes, dirty, limit, today, grow);
+        CityStreets.Grid grid = CityStreets.build(hub, fronts, physical, terrain, routes, dirty, limit, today, grow, edge);
         Map<Long, Integer> columns = grid.columns();
         Map<Long, Integer> toLay = new HashMap<>();
         Set<Long> doors = new HashSet<>();

@@ -50,7 +50,7 @@ public class EmptyGraphQueueGameTest implements FabricGameTest {
         for (int read = 0; read < 6; read++) {
             var result = RoadGraphBuilds.build(new RoadGraphBuilds.Input(id, Set.of(), Set.of(), new ColonyPos(0, Y, 0), fronts,
                     Set.of(), ENCLOSED, 0, read, Set.of(), Set.of(), Optional.empty(), List.of(-500, -500, 500, 500), 0,
-                    Set.of(), store));
+                    Set.of(), store, List.of()));
 
             context.assertTrue(result.graph().isEmpty(), "o centro cercado não devia ter grafo: o teste não mede nada");
             queued = RoadGraphBuilds.lastQueued(id);

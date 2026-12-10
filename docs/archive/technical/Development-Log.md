@@ -13140,3 +13140,9 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 - `LineProfile` (core, puro): trecho plano de até 6 colunas acima ou abaixo das duas vizinhas desce/sobe um bloco por passada; subida e morro longo ficam; coluna presa não muda.
 - `GradeSurvey.lineProfiles`: cada ligação do grafo dentro da caixa tem alvo no perfil liso; a âncora fica presa. `GroundSmoothing.column(..., line)` move a coluna da linha com o caminho em cima. `GradeWork.awaitsGrade` sem a trava do deserto.
 - Verificação: `LineProfileTest` (6); `KeeperShiftGameTest` 5/5, com `thePlainsLineIsLevelledBeforeItIsPaved` e `aPathBumpOnTheLineComesDown` vermelhos no código antigo; vizinhos do plano (GradeSurvey, GradeWork, GroundSmoothing, StreetKept, TerrainQueue, OpenSiteRing) 18/18.
+
+## 2026-12-09 — A ponta de cada lado no extremo da vila (Regra 444, 0.4.201)
+
+- Claude Opus 5.5 (alto). A3 do jogo da 0.4.199: a ponta do braço ficava na entrada mais distante do lado, às vezes a 2 blocos do sino (deserto, -154,560).
+- `CityStreets.build` recebe `edge` (área da vila, Regra 413, por `RoadGraphRefresh.villageEdge`); o braço pede ao menos a distância até a borda. `roomTo` serve à borda e ao limite.
+- Verificação: `CityStreetsTest.theTipOfEverySideStandsAtTheEdgeOfTheVillage` (vermelho com o alcance anulado); unidade do grafo verde; 14 classes de GameTest do grafo, 65/65.

@@ -84,7 +84,8 @@ final class CityStreets {
     }
 
     static Grid build(ColonyPos hub, Collection<ColonyPos> fronts, Map<Long, Integer> physical, PathTerrain terrain,
-                      NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow) {
+                      NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow,
+                      int @org.jspecify.annotations.Nullable [] edge) {
         CityStreets city = new CityStreets(routes, physical, terrain, dirty);
 
         fronts.forEach(front -> city.frontColumns.add(ColonyRoads.column(front.x(), front.z())));
@@ -96,7 +97,10 @@ final class CityStreets {
         Map<List<Integer>, int[]> parallels = parallelsFor(hub, fronts, need);
 
         for (int side = 0; side < SIDES.length; side++) {
-            city.arm(hub, side, need[side], limit, fronts.isEmpty() ? Long.MIN_VALUE : today, grow[side]);
+            // A ponta de cada lado fica no extremo da vila, não no fim curto perto do centro (Regra 444).
+            int reach = edge == null || fronts.isEmpty() ? 0 : roomTo(edge, hub, side);
+
+            city.arm(hub, side, Math.max(need[side], reach), limit, fronts.isEmpty() ? Long.MIN_VALUE : today, grow[side]);
         }
 
         parallels.forEach((line, span) -> city.parallel(hub, line.get(0), line.get(1), span));
@@ -241,12 +245,7 @@ final class CityStreets {
         int length = Math.max(need, stored == null ? 0 : along(side, stored.x() - hub.x(), stored.z() - hub.z()));
 
         if (today > routes.lastDay.getOrDefault(side, Long.MIN_VALUE)) {
-            int room = switch (side) {
-                case 0 -> limit[2] - hub.x();
-                case 1 -> hub.x() - limit[0];
-                case 2 -> limit[3] - hub.z();
-                default -> hub.z() - limit[1];
-            };
+            int room = roomTo(limit, hub, side);
 
             length = Math.max(length, Math.min(length + DAILY + (grows ? GROWTH : 0), room));
             routes.lastDay.put(side, today);
@@ -276,6 +275,16 @@ final class CityStreets {
                 return;
             }
         }
+    }
+
+    /** Do centro até a borda da caixa {minX, minZ, maxX, maxZ} deste lado. */
+    private static int roomTo(int[] box, ColonyPos hub, int side) {
+        return switch (side) {
+            case 0 -> box[2] - hub.x();
+            case 1 -> hub.x() - box[0];
+            case 2 -> box[3] - hub.z();
+            default -> hub.z() - box[1];
+        };
     }
 
     private ColonyPos endOf(ColonyPos hub, int side, int length) {
