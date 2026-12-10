@@ -205,11 +205,15 @@ final class SiteSmoothing {
         return changed;
     }
 
-    /** O topo novo ganha o bloco de cima de antes (grama, areia), se ele for terra e o topo novo for chão natural. */
+    /**
+     * O topo novo ganha o bloco de cima de antes (grama), se ele for terra e o topo novo for chão natural; no deserto o
+     * aterro fica de areia, sem grama (Regra 447).
+     */
     private static void resurface(ServerWorld world, BlockPos at, BlockState surface) {
         BlockState now = world.getBlockState(at);
 
         if (surface.isIn(BlockTags.DIRT) && !now.isOf(surface.getBlock()) && SiteSurroundings.isNaturalGround(now)
+                && !VillageRoad.isDesert(world, at)
                 && BlockProtection.mayDigOut(world, at, now)) {
             writeGround(world, at, surface);
         }

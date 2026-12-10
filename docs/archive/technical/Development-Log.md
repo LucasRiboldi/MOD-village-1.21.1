@@ -13159,3 +13159,9 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 - Claude Opus 5.5 (alto). A9 do jogo da 0.4.199 no deserto: 402 das 404 recusas "no place to stand" num surto de ~1 min (t≈57600), com a obra nova aberta e o construtor 619070c5 longe; depois, dentro da zona, ele pôs 109 peças.
 - `BuilderApproach.footOrZone`: o pé da peça ou, sem ele, `towardTheZone` (lugar de pé na borda da zona mais perto, fora dos recusados). `BuilderWork` usa a soma; a caminhada e os guardas são os mesmos.
 - Verificação: `farFromTheSiteTheBuilderHeadsForTheZone` vermelho sem o recurso; 23 classes de GameTest do construtor, 245/245.
+
+## 2026-12-10 — Sem grama no aterro do deserto (Regra 447, 0.4.204)
+
+- Claude Opus 5.5 (alto). A8 do jogo da 0.4.199 no deserto: 22 `grass_block` de `mod:entorno_obra` em -87..-85, 561..563, y 65 (a nota do autor), postos por `SiteSmoothing.resurface` depois do aterro de areia; 212 de `mod:obra` no curral em -189..-175, 581..595 (piso do molde).
+- `resurface` não copia a terra de cima no deserto. Curral: anotado no TODO (A8b) para decisão.
+- Verificação: `theDesertFillGetsNoGrass` vermelho antes; 4 classes do preparo da obra, 9/9.

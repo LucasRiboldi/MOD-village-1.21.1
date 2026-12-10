@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.204 (mesma branch, sem push).** A8 do jogo da 0.4.199 (Regra 447): no deserto o aterro em volta da obra fica de areia, sem a grama copiada do topo antigo. A grama dos currais (212 blocos do molde) espera decisão do autor.
 - **Candidata 0.4.203 (mesma branch, sem push).** A9 do jogo da 0.4.199 (Regra 446, causa suspeita): fora da zona da obra, sem lugar de pé aceito perto da peça, o construtor vai à borda da zona em vez de pôr de lado peça atrás de peça. Conferir no deserto: menos "no place to stand".
 - **Candidata 0.4.202 (mesma branch, sem push).** A1 do jogo da 0.4.199 (Regra 445, causa provável): na descida travada da Regra 348, o degrau que desce e já está todo aberto dispensa o desenho, e o mineiro que chega depois desce pela escada do primeiro. Conferir no jogo: mais de um mineiro fechando tarefa e menos "no side lets it dig".
 - **Candidata 0.4.201 (mesma branch, sem push).** A3 do jogo da 0.4.199 (Regra 444): o braço de cada lado vai até a borda da área da vila, e a ponta azul fica no extremo, não no fim curto perto do sino; depois anda 1 bloco por dia.

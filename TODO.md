@@ -23,7 +23,8 @@ Escolha do autor: opção C e todos os achados, uma versão por achado, a mesma 
 - [x] 🔴 A3: uma ponta azul por lado, só no extremo da vila (Regra 444, candidata 0.4.201).
 - [x] 🔴 A1: os mineiros extras descem pela escada aberta (Regra 445, candidata 0.4.202; causa provável, conferir no jogo).
 - [x] 🟠 A9: construtor do deserto sem lugar para ficar de pé, 404 vezes (Regra 446, candidata 0.4.203; causa suspeita).
-- [ ] 🟠 A8: grama posta no deserto pela obra e pelo preparo do entorno (0.4.204).
+- [x] 🟠 A8: grama do preparo do entorno no deserto (Regra 447, candidata 0.4.204).
+- [ ] 🟡 A8b: os 212 `grass_block` dos currais no deserto vêm do piso do molde (`animal_pen`, `large_animal_pen`, `medium_animal_pen_*`); trocar por areia tira o capim da ovelha. Decisão do autor.
 - [ ] 🟡 Mina: tochas, descida e corredores 3×3, bunker (depois dos achados).
 
 ## Escolhas do autor de 2026-12-09
