@@ -160,7 +160,11 @@ longas, como as de uma cidade real. Em duas versões:
    areia; a coluna que sai da linha volta como arenito.
    Na 0.4.198 (Regra 441) o Zelador nivela entre as vezes de calçar, e no deserto a linha fora da altura é nivelada antes
    da calçada.
-2. **Ruas paralelas e pontas (0.4.199):** a cada 24 blocos ao longo de cada rua principal nasce uma rua reta paralela,
-   formando quarteirões, e cada porta liga à rua mais perto. Pedido do autor no mesmo dia: cada lado do quadrado da vila
-   tem uma ponta que cresce 1 bloco por dia para fora, sempre, dando continuidade à vila. Isso troca o §5 (ponta só por
-   recusa de lote) e volta ao ritmo da ADR-052.
+2. **Ruas paralelas e pontas (0.4.199, Regra 442):** a cada 24 blocos ao longo de cada rua principal nasce uma rua reta
+   paralela, formando quarteirões, e cada porta liga à rua mais perto. Pedido do autor no mesmo dia: cada lado do quadrado
+   da vila tem uma ponta que cresce 1 bloco por dia para fora, sempre, dando continuidade à vila. Isso troca o §5 (ponta só
+   por recusa de lote) e volta ao ritmo da ADR-052.
+   **Escolhas do executor, ajustáveis pelo jogo:** a paralela nasce sob demanda, quando uma entrada fica a mais de 12
+   blocos (meio quarteirão) de toda rua, e só vai do braço que a cruza até a entrada mais distante que fica com ela; a
+   malha inteira de 24 em 24 dobraria o calçamento de um Zelador só. A ponta é a do braço: anda 1 bloco por dia com
+   entrada na colônia, e o impulso de 16 da volta sem lote (emenda de 27-11) continua somado a ela.

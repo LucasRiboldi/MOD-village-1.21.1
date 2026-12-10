@@ -229,9 +229,11 @@ public class RoadRulesGameTest implements FabricGameTest {
                     && node.roles().contains(RoadGraph.Role.ENTRANCE)), "Regra 360: a plantação ficou sem entrada no meio do lado");
             context.assertTrue(graph.nodes().stream().filter(node -> node.roles().contains(RoadGraph.Role.ENTRANCE)).count() == 1,
                     "Regra 208: a plantação ficou com mais de uma entrada: " + graph.nodes());
+            // A ponta de braço anda no eixo do centro (Regra 442); a do anel sobraria fora dele.
             context.assertTrue(graph.nodes().stream().noneMatch(node -> node.roles().contains(RoadGraph.Role.ENDPOINT)
                     && !node.roles().contains(RoadGraph.Role.HUB) && !node.roles().contains(RoadGraph.Role.ENTRANCE)
-                    && node.position().z() != origin.getZ() + 2), "Regra 206: sobrou ponta azul fora da rua: " + graph.nodes());
+                    && node.position().z() != origin.getZ() + 2 && node.position().x() != origin.getX() + 11),
+                    "Regra 206: sobrou ponta azul fora da rua: " + graph.nodes());
 
             for (int pass = 0; pass < 4; pass++) {
                 trim(world, colony);

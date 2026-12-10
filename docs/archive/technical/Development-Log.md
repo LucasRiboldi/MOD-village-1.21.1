@@ -13122,3 +13122,14 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 - **Testes:** `KeeperShiftGameTest` (3), `DesertStreetPathGameTest.theWellBottomUnderTheTemplateWaterStaysSandstone`,
   `RoadRulesGameTest.aCoveredPathIsGroundAgain` (caso da água); todos vermelhos antes.
 - **Bancada deserto 3 dias:** LEVELLED 91/19/19 por dia (antes 81/0/0), PAVED 24/40/41, ócio do Zelador 90 s (antes 1043 s).
+
+## 2026-12-09 — Ruas paralelas e a ponta de cada lado (Regra 442, 0.4.199)
+
+- **Agente:** Claude Code, Opus 5.5. Pedido do autor ("Sim, implementar"), item da ADR-065 emenda de 09-12.
+- **Feito:** `CityStreets.parallelsFor` (a entrada a mais de 12 blocos de toda rua faz nascer a paralela na linha de 24 em
+  24 mais perto; o braço que a cruza vai até ela), `CityStreets.parallel` (traçado do cruzamento até a ponta do trecho),
+  `arm` com passo de 1 bloco por dia somado ao impulso de 16 da volta sem lote, até o limite (cortado nele, não recusado).
+  Sem entrada, a ponta não anda.
+- **Testes:** `CityStreetsTest` (3 novos, vermelhos antes); `PlannedGraphEdgesTest`, `StreetCostsTest` e
+  `RoadRulesGameTest.anOldFarmRingLeavesTheGraphAndTheGround` ajustados à regra nova (a ponta do braço no eixo do centro).
+- **Bancada planície 3 dias:** nós 29 → 46, `loose` vazio, `queued=0`, `toPave` 261.

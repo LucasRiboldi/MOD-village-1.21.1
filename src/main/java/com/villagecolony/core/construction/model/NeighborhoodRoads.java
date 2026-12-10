@@ -38,9 +38,10 @@ public final class NeighborhoodRoads {
     }
 
     /**
-     * O grafo do modo 3. {@code grow} diz, por lado (leste, oeste, sul, norte), se a busca de lote fechou a volta sem lote
-     * daquele lado: o braço cresce, até {@code limit} ({minX, minZ, maxX, maxZ}). A entrada que ficou na fila não é porta
-     * solta; a que falhou sai em {@code loose} com o motivo.
+     * O grafo planejado. A ponta de cada braço anda um bloco por dia (Regra 442); {@code grow} diz, por lado (leste, oeste,
+     * sul, norte), se a busca de lote fechou a volta sem lote daquele lado, e o braço cresce mais (Regra 389), sempre até
+     * {@code limit} ({minX, minZ, maxX, maxZ}). A entrada que ficou na fila não é porta solta; a que falhou sai em
+     * {@code loose} com o motivo.
      */
     public static RoadLines.Result build(Set<ColonyPos> cells, ColonyPos center, Set<ColonyPos> fronts, PathTerrain terrain,
                                          NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow) {

@@ -13,11 +13,13 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * A malha de cidade do grafo planejado — Regra 389 (ADR-065, emenda de 27-11, M1 🅲). Quatro braços retos saem do centro
- * nos eixos leste, oeste, sul e norte, até a entrada mais distante daquele lado, e crescem {@value #GROWTH} blocos por dia
- * quando a busca de lote fecha a volta sem lote daquele lado. Cada entrada, da mais perto do centro para a mais longe, liga
- * em reta à linha mais perto na mesma coluna ou linha dela; sem reta, ao ponto mais perto da rede. Cada ligação tem traçado
- * e estado ({@link RoadLink}, Regra 388). Puro.
+ * A malha de cidade do grafo planejado — Regras 389 e 442 (ADR-065, emendas de 27-11 e 09-12). Quatro braços retos saem
+ * do centro nos eixos leste, oeste, sul e norte, até a entrada mais distante daquele lado; a ponta de cada um anda
+ * {@value #DAILY} bloco por dia, sempre, e mais {@value #GROWTH} quando a busca de lote fecha a volta sem lote daquele lado.
+ * A entrada a mais de {@value #SPUR_REACH} blocos de toda rua faz nascer a rua paralela na linha múltipla de {@value #BLOCK}
+ * mais perto dela, do braço que a cruza até a entrada: os quarteirões. Cada entrada, da mais perto do centro para a mais
+ * longe, liga em reta à linha mais perto na mesma coluna ou linha dela; sem reta, ao ponto mais perto da rede. Cada ligação
+ * tem traçado e estado ({@link RoadLink}, Regra 388). Puro.
  */
 final class CityStreets {
 
@@ -26,6 +28,15 @@ final class CityStreets {
 
     /** Quanto o braço cresce numa volta sem lote. */
     static final int GROWTH = 16;
+
+    /** Quanto a ponta de cada braço anda por dia, sempre (Regra 442). */
+    static final int DAILY = 1;
+
+    /** A largura do quarteirão: as ruas paralelas ficam nas linhas múltiplas dela, contadas do centro (Regra 442). */
+    static final int BLOCK = 24;
+
+    /** O ramal mais longo antes de nascer a rua paralela: meio quarteirão (Regra 442). */
+    static final int SPUR_REACH = BLOCK / 2;
 
     /** O ramal reto mais longo que se procura. */
     static final int MAX_SPUR = 64;
@@ -82,18 +93,13 @@ final class CityStreets {
         city.network.put(ColonyRoads.column(hub.x(), hub.z()), hub.y());
 
         int[] need = new int[SIDES.length];
-
-        for (ColonyPos front : fronts) {
-            int side = sideOf(front.x() - hub.x(), front.z() - hub.z());
-
-            if (side >= 0) {
-                need[side] = Math.max(need[side], along(side, front.x() - hub.x(), front.z() - hub.z()));
-            }
-        }
+        Map<List<Integer>, int[]> parallels = parallelsFor(hub, fronts, need);
 
         for (int side = 0; side < SIDES.length; side++) {
-            city.arm(hub, side, need[side], limit, today, grow[side]);
+            city.arm(hub, side, need[side], limit, fronts.isEmpty() ? Long.MIN_VALUE : today, grow[side]);
         }
+
+        parallels.forEach((line, span) -> city.parallel(hub, line.get(0), line.get(1), span));
 
         nearestFirst(hub, fronts).forEach(city::spur);
 
@@ -119,24 +125,131 @@ final class CityStreets {
         return dz > 0 ? 2 : 3;
     }
 
+    /**
+     * As ruas paralelas que nascem e o comprimento que cada braço precisa ter. Cada entrada, da mais perto do centro para a
+     * mais longe, fica com a linha mais perto: um braço, ou uma paralela já nascida. A mais de {@value #SPUR_REACH} blocos
+     * de todas, nasce a paralela na linha múltipla de {@value #BLOCK} mais perto dela, e o braço que a cruza vai até ela.
+     *
+     * @return por linha ({eixo, deslocamento}: eixo 0 corre ao longo da x, eixo 1 ao longo da z), o trecho {de, até}
+     *         ao longo dela, contado do braço que a cruza
+     */
+    static Map<List<Integer>, int[]> parallelsFor(ColonyPos hub, Collection<ColonyPos> fronts, int[] need) {
+        Map<List<Integer>, int[]> parallels = new java.util.TreeMap<>(Comparator.comparing((List<Integer> line) -> line.get(0))
+                .thenComparing(line -> line.get(1)));
+
+        for (ColonyPos front : nearestFirst(hub, fronts)) {
+            int dx = front.x() - hub.x();
+            int dz = front.z() - hub.z();
+
+            if (dx == 0 && dz == 0) {
+                continue;
+            }
+
+            List<Integer> best = null;
+            int gap = Math.min(Math.abs(dx), Math.abs(dz));
+
+            for (List<Integer> line : parallels.keySet()) {
+                int off = Math.abs((line.get(0) == 0 ? dz : dx) - line.get(1));
+
+                if (off < gap) {
+                    gap = off;
+                    best = line;
+                }
+            }
+
+            if (best == null && gap > SPUR_REACH) {
+                best = nearestGridLine(dx, dz);
+            }
+
+            if (best == null) {
+                int side = sideOf(dx, dz);
+
+                need[side] = Math.max(need[side], along(side, dx, dz));
+                continue;
+            }
+
+            int offset = best.get(1);
+            int[] span = parallels.computeIfAbsent(best, ignored -> new int[2]);
+            int at = best.get(0) == 0 ? dx : dz;
+
+            span[0] = Math.min(span[0], at);
+            span[1] = Math.max(span[1], at);
+
+            int cross = best.get(0) == 0 ? (offset > 0 ? 2 : 3) : (offset > 0 ? 0 : 1);
+
+            need[cross] = Math.max(need[cross], Math.abs(offset));
+        }
+
+        return parallels;
+    }
+
+    /** A linha múltipla de {@value #BLOCK} mais perto, fora dos braços; no empate, a que corre ao longo da x. */
+    private static List<Integer> nearestGridLine(int dx, int dz) {
+        int alongX = Math.round((float) dz / BLOCK) * BLOCK;
+        int alongZ = Math.round((float) dx / BLOCK) * BLOCK;
+        int offX = alongX == 0 ? Integer.MAX_VALUE : Math.abs(dz - alongX);
+        int offZ = alongZ == 0 ? Integer.MAX_VALUE : Math.abs(dx - alongZ);
+
+        return offX <= offZ ? List.of(0, alongX) : List.of(1, alongZ);
+    }
+
+    /** A rua paralela, do braço que a cruza até cada ponta do trecho; não nasce se o braço não chegou até ela. */
+    private void parallel(ColonyPos hub, int axis, int offset, int[] span) {
+        ColonyPos cross = pointAt(hub, axis == 0 ? 0 : offset, axis == 0 ? offset : 0);
+
+        if (!network.containsKey(ColonyRoads.column(cross.x(), cross.z()))) {
+            return;
+        }
+
+        for (int end : new int[] {span[0], span[1]}) {
+            if (end == 0) {
+                continue;
+            }
+
+            ColonyPos tip = pointAt(hub, axis == 0 ? end : offset, axis == 0 ? offset : end);
+
+            if (StreetRouter.groundOf(physical, network, terrain, tip.x(), tip.z(), hub.y()).isEmpty()) {
+                continue;
+            }
+
+            StreetRouter.Box box = StreetRouter.Box.around(cross, tip, 0);
+            StreetRouter.Box corridor = new StreetRouter.Box(box.minX() - (axis == 1 ? CORRIDOR : 0),
+                    box.minZ() - (axis == 0 ? CORRIDOR : 0), box.maxX() + (axis == 1 ? CORRIDOR : 0),
+                    box.maxZ() + (axis == 0 ? CORRIDOR : 0));
+
+            link(cross, tip, List.of(corridor), -1);
+        }
+    }
+
+    private ColonyPos pointAt(ColonyPos hub, int dx, int dz) {
+        int x = hub.x() + dx;
+        int z = hub.z() + dz;
+
+        return new ColonyPos(x, terrain.groundY(x, z, hub.y()).orElse(hub.y()), z);
+    }
+
     private static int along(int side, int dx, int dz) {
         return Math.abs(SIDES[side][0] != 0 ? dx : dz);
     }
 
-    /** O braço deste lado, do comprimento pedido ou do guardado, mais o crescimento; o que não passa encurta. */
+    /**
+     * O braço deste lado, do comprimento pedido ou do guardado, mais o passo do dia, até o limite da vila; o que não passa
+     * encurta. Sem entrada nenhuma, {@code today} chega como {@link Long#MIN_VALUE} e a ponta não anda.
+     */
     private void arm(ColonyPos hub, int side, int need, int[] limit, long today, boolean grows) {
         ColonyPos stored = routes.lastEdge.get(side);
         int length = Math.max(need, stored == null ? 0 : along(side, stored.x() - hub.x(), stored.z() - hub.z()));
 
-        if (grows && today > routes.lastDay.getOrDefault(side, Long.MIN_VALUE)) {
-            int grown = length + GROWTH;
-            int x = hub.x() + SIDES[side][0] * grown;
-            int z = hub.z() + SIDES[side][1] * grown;
+        if (today > routes.lastDay.getOrDefault(side, Long.MIN_VALUE)) {
+            int room = switch (side) {
+                case 0 -> limit[2] - hub.x();
+                case 1 -> hub.x() - limit[0];
+                case 2 -> limit[3] - hub.z();
+                default -> hub.z() - limit[1];
+            };
 
-            if (x >= limit[0] && z >= limit[1] && x <= limit[2] && z <= limit[3]) {
-                length = grown;
-                routes.lastDay.put(side, today);
-            }
+            length = Math.max(length, Math.min(length + DAILY + (grows ? GROWTH : 0), room));
+            routes.lastDay.put(side, today);
         }
 
         if (length <= 0) {

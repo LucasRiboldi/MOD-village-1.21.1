@@ -115,24 +115,25 @@ class StreetCostsTest {
     }
 
     @Test
-    @DisplayName("Regra 389: com o centro fora da origem, o braço vai até a entrada, cresce 16 e lembra o comprimento")
+    @DisplayName("Regras 389 e 442: com o centro fora da origem, o braço vai até a entrada, anda 1 por dia, 17 no dia sem lote")
     void theArmAwayFromTheOrigin() {
         int[] wide = {0, 0, 300, 300};
         NeighborhoodRoutes routes = new NeighborhoodRoutes();
         Set<ColonyPos> first = build(routes, Set.of(at(120, 100)), wide, new boolean[4]);
 
-        assertTrue(first.contains(at(120, 100)));
-        assertFalse(first.contains(at(121, 100)));
-        assertEquals(at(120, 100), routes.tipEdges().get(0));
+        assertTrue(first.contains(at(121, 100)));
+        assertFalse(first.contains(at(122, 100)));
+        assertEquals(at(121, 100), routes.tipEdges().get(0));
 
-        Set<ColonyPos> grown = build(routes, Set.of(at(120, 100)), wide, new boolean[] {true, false, false, false});
+        Set<ColonyPos> grown = RoadRegions.columnsOf(NeighborhoodRoads.build(Set.of(), HUB, Set.of(at(120, 100)), FLAT, routes,
+                Set.of(), wide, 1, new boolean[] {true, false, false, false}).graph().orElseThrow());
 
-        assertTrue(grown.contains(at(136, 100)), "o braço não cresceu 16 a partir da ponta guardada: " + grown);
-        assertFalse(grown.contains(at(137, 100)));
+        assertTrue(grown.contains(at(138, 100)), "o braço não cresceu 17 a partir da ponta guardada: " + grown);
+        assertFalse(grown.contains(at(139, 100)));
 
         Set<ColonyPos> kept = build(routes, Set.of(at(100, 110)), wide, new boolean[4]);
 
-        assertTrue(kept.contains(at(136, 100)), "o braço guardado sumiu");
+        assertTrue(kept.contains(at(138, 100)), "o braço guardado sumiu");
         assertTrue(build(new NeighborhoodRoutes(), Set.of(at(100, 80)), wide, new boolean[] {false, false, false, true})
                 .contains(at(100, 64)), "o braço norte não cresceu 16");
     }

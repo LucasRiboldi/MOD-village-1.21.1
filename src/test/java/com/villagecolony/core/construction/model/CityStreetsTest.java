@@ -100,27 +100,73 @@ class CityStreetsTest {
         RoadLines.Result result = build(fronts, new NeighborhoodRoutes(), none(), 0);
 
         assertTrue(result.loose().isEmpty(), "entrada solta: " + result.loose());
-        assertTrue(result.graph().orElseThrow().edges().size() <= fronts.size() + 4,
+        // Um trecho por entrada, um por braço, um depois da entrada na ponta de cada braço (Regra 442) e dois da paralela.
+        assertTrue(result.graph().orElseThrow().edges().size() <= fronts.size() + 4 + 4 + 2,
                 "Regra 389: linhas demais: " + result.graph().orElseThrow().edges().size());
     }
 
     @Test
-    @DisplayName("Regra 389: o braço cresce 16 blocos na volta sem lote, uma vez por dia")
+    @DisplayName("Regras 389 e 442: o braço cresce 16 blocos a mais no dia da volta sem lote, uma vez por dia")
     void theArmGrowsWhenNoLotWasFound() {
         NeighborhoodRoutes routes = new NeighborhoodRoutes();
         boolean[] east = {true, false, false, false};
 
-        build(Set.of(at(20, 0)), routes, none(), 0);
-        assertFalse(columnsOf(build(Set.of(at(20, 0)), routes, none(), 0)).contains(at(21, 0)),
-                "o braço cresceu sem volta sem lote");
+        Set<ColonyPos> first = columnsOf(build(Set.of(at(20, 0)), routes, none(), 0));
 
-        assertTrue(columnsOf(build(Set.of(at(20, 0)), routes, east, 0)).contains(at(36, 0)),
-                "Regra 389: o braço leste não cresceu 16 blocos com a volta sem lote");
-        assertFalse(columnsOf(build(Set.of(at(20, 0)), routes, east, 0)).contains(at(37, 0)),
+        assertTrue(first.contains(at(21, 0)) && !first.contains(at(22, 0)), "Regra 442: o passo do dia não é 1: " + first);
+
+        Set<ColonyPos> next = columnsOf(build(Set.of(at(20, 0)), routes, east, 1));
+
+        assertTrue(next.contains(at(38, 0)), "Regra 389: o braço leste não cresceu 16 blocos com a volta sem lote");
+        assertFalse(next.contains(at(39, 0)), "Regra 389: o braço cresceu demais");
+        assertEquals(at(38, 0), routes.tipEdges().get(0), "a ponta guardada do braço leste não é a de 38");
+        assertFalse(columnsOf(build(Set.of(at(20, 0)), routes, east, 1)).contains(at(39, 0)),
                 "Regra 389: o braço cresceu duas vezes no mesmo dia");
-        assertEquals(at(36, 0), routes.tipEdges().get(0), "a ponta guardada do braço leste não é a de 36");
-        assertTrue(columnsOf(build(Set.of(at(20, 0)), routes, east, 1)).contains(at(52, 0)),
-                "Regra 389: o braço não cresceu no dia seguinte");
+    }
+
+    @Test
+    @DisplayName("Regra 442: a ponta de cada lado da vila anda um bloco por dia, sempre, uma vez por dia")
+    void theTipOfEverySideGrowsOneBlockADay() {
+        NeighborhoodRoutes routes = new NeighborhoodRoutes();
+
+        Set<ColonyPos> first = columnsOf(build(Set.of(at(20, 0)), routes, none(), 0));
+
+        assertTrue(first.containsAll(Set.of(at(21, 0), at(-1, 0), at(0, 1), at(0, -1))),
+                "Regra 442: um lado ficou sem ponta no primeiro dia: " + first);
+
+        assertFalse(columnsOf(build(Set.of(at(20, 0)), routes, none(), 0)).contains(at(22, 0)),
+                "Regra 442: a ponta andou duas vezes no mesmo dia");
+
+        Set<ColonyPos> next = columnsOf(build(Set.of(at(20, 0)), routes, none(), 1));
+
+        assertTrue(next.containsAll(Set.of(at(22, 0), at(-2, 0), at(0, 2), at(0, -2))),
+                "Regra 442: a ponta não andou no dia seguinte: " + next);
+    }
+
+    @Test
+    @DisplayName("Regra 442: a casa longe da rua principal ganha a rua paralela a 24 blocos, e não um ramal comprido")
+    void aFarHouseGetsTheParallelStreet() {
+        Set<ColonyPos> columns = columnsOf(build(Set.of(at(40, 26)), new NeighborhoodRoutes(), none(), 0));
+
+        for (int x = 0; x <= 40; x++) {
+            assertTrue(columns.contains(at(x, 24)), "Regra 442: a rua paralela z=24 falta em x=" + x + ": " + columns);
+        }
+
+        for (int z = 0; z <= 24; z++) {
+            assertTrue(columns.contains(at(0, z)), "Regra 442: a rua principal não chega ao cruzamento, em z=" + z);
+        }
+
+        assertTrue(columns.containsAll(Set.of(at(40, 25), at(40, 26))), "o ramal da casa não cai na rua paralela");
+        assertFalse(columns.contains(at(40, 10)), "Regra 442: o ramal comprido até a rua principal continua: " + columns);
+    }
+
+    @Test
+    @DisplayName("Regra 442: a porta liga à rua mais perto, a paralela, e não à principal")
+    void theDoorLinksToTheNearestStreet() {
+        Set<ColonyPos> columns = columnsOf(build(Set.of(at(5, 23), at(40, 26)), new NeighborhoodRoutes(), none(), 0));
+
+        assertTrue(columns.containsAll(Set.of(at(0, 24), at(5, 24))), "Regra 442: a rua paralela não chegou à porta: " + columns);
+        assertFalse(columns.contains(at(3, 23)), "Regra 442: a porta ligou à rua principal, mais longe: " + columns);
     }
 
     @Test
@@ -129,7 +175,8 @@ class CityStreetsTest {
         Set<ColonyPos> columns = columnsOf(NeighborhoodRoads.build(Set.of(), at(0, 0), Set.of(at(20, 0)), FLAT,
                 new NeighborhoodRoutes(), Set.of(), new int[] {-500, -500, 30, 500}, 0, new boolean[] {true, false, false, false}));
 
-        assertFalse(columns.contains(at(21, 0)), "Regra 389: o braço passou do limite");
+        assertTrue(columns.contains(at(30, 0)), "Regra 389: o braço parou antes do limite: " + columns);
+        assertFalse(columns.contains(at(31, 0)), "Regra 389: o braço passou do limite");
     }
 
     @Test

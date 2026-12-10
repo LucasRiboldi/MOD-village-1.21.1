@@ -9,6 +9,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
 - [ ] **`StripLotOpeningGameTest` instável na suíte cheia** (09-12): "a faixa pendente não abriu obra" em 2 de 6 rodadas do Sentinela fast (0.4.197 e 0.4.198); isolado passa 3/3. Investigar a interferência entre lotes.
+- [ ] **`ShepherdLooseFlockGameTest` instável na suíte cheia** (09-12): "o pastor não alimentou as soltas" em 1 rodada do Sentinela fast da 0.4.199; isolado passa 3/3.
 - [ ] **Calçada mais lenta com o revezamento** (bancada da 0.4.198, 09-12): o Zelador nivela 19 colunas por dia (era 0) e calça 40 (eram ~78); o plano do deserto tem ~830 colunas pendentes para um Zelador. Medir no jogo se a vila precisa do segundo Zelador (`GradeCrew`, Regra 441).
 
 ## Escolhas do autor de 2026-12-09
@@ -16,8 +17,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 Respostas às 12 perguntas das correções sem escolha. Ordem de trabalho: L4 etapa 4 (feita na 0.4.193), ruas paralelas e
 pontas (0.4.199), Regra 432, Regra 433, bunker, e o resto.
 
-- [ ] 🟠 Ruas paralelas a cada 24 blocos (quarteirões) e uma ponta por lado do quadrado da vila crescendo 1 bloco por dia,
-  sempre (opção B do grafo e pedido do mesmo dia; emenda da ADR-065, 0.4.199).
+- [x] 🟠 Ruas paralelas a cada 24 blocos (quarteirões) e uma ponta por lado do quadrado da vila crescendo 1 bloco por dia,
+  sempre (Regra 442, candidata 0.4.199; conferir no jogo).
 - [ ] 🟠 Regra 432: teto de 10 espaços de baú por item na colônia.
 - [ ] 🟠 Regra 433: armazém em corredor.
 - [ ] 🟠 Bunker M4-C (ADR-077): abriga os mineiros; itens que surgem sozinhos; folga de 1 dia em 7 com ícone.
