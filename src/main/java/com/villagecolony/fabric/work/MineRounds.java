@@ -9,6 +9,7 @@ import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Side;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.content.ModContent;
 import com.villagecolony.fabric.integration.MineFlooding;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.world.ServerWorld;
@@ -83,6 +84,7 @@ final class MineRounds {
                 }
                 VillageColonyMod.LOGGER.info("VC_MINE_ROUND_END mine={} depth=hall at={} status={}", mine.id(),
                         round.feet(), complete(world, round) ? "complete" : "blocked");
+                logShape(world, mine, round);
                 mine.graph().recordRound(round.finish());
             }
         }
@@ -222,6 +224,29 @@ final class MineRounds {
             }
         }
         return !round.galleries().isEmpty();
+    }
+
+    /**
+     * A forma real da peça ao fechar (Regra 448): quantas fileiras ela planeja, quantas estão abertas em 3 x 3 e
+     * quantas tochas de parede ela tem.
+     */
+    private static void logShape(ServerWorld world, Mine mine, MineRound round) {
+        int rows = 0;
+        int open = 0;
+
+        for (MineRound.Gallery gallery : round.galleries()) {
+            for (int row = 1; row <= gallery.length(); row++) {
+                rows++;
+                if (rowIsOpen(world, round.feet(), gallery, row)) {
+                    open++;
+                }
+            }
+        }
+
+        long torches = round.lights().stream().filter(light -> world.getBlockState(
+                MinecraftTypeAdapter.toBlockPos(light.at())).isOf(ModContent.COLONY_WALL_TORCH)).count();
+        VillageColonyMod.LOGGER.info("VC_MINE_SHAPE mine={} at={} galleries={} rows={} open3x3={} torches={}/{} rule=448",
+                mine.id(), round.feet(), round.galleries().size(), rows, open, torches, round.lights().size());
     }
 
     private static Optional<BlockPos> nextInRound(ServerWorld world, Mine mine, MineRound round) {

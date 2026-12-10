@@ -75,6 +75,29 @@ public final class MineLighting {
         return Optional.empty();
     }
 
+    /**
+     * A tocha de parede da rede da mina (Regra 448): uma por passada, só onde a galeria já está aberta e a rocha de
+     * fora segura a tocha. Idempotente, como {@link #light}.
+     *
+     * @return onde a tocha foi posta, ou vazio quando não havia o que fazer
+     */
+    public static Optional<BlockPos> lightNetwork(ServerWorld world, Mine mine) {
+        for (com.villagecolony.core.construction.model.MineRound round : mine.graph().rounds()) {
+            for (MineShaft.WallLight light : round.lights()) {
+                BlockPos at = MinecraftTypeAdapter.toBlockPos(light.at());
+
+                if (placeWallTorch(world, at, MinecraftTypeAdapter.toDirection(light.wall()))) {
+                    VillageColonyMod.LOGGER.info("Mine {} lit the network wall at {}", mine.colonyId(),
+                            at.toShortString());
+
+                    return Optional.of(at);
+                }
+            }
+        }
+
+        return Optional.empty();
+    }
+
     /** Posições da escada e dos patamares. O trabalho lateral também usa a lista para proteger os apoios. */
     public static List<MineShaft.WallLight> wallLights(MineShaft shaft) {
         List<MineShaft.WallLight> lights = new ArrayList<>(shaft.landingLights());

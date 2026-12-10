@@ -13170,3 +13170,8 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 
 - `test_lab.py fast`: 1411/1412. Caiu `GraphStabilityGameTest.aStretchSettlesAfterTenDaysAndLetsGoWhenThePathIsGone` (Regra 306), também com a borda da Regra 444 desligada (3/3): a ponta que anda (Regra 442) passa da porta, e a coluna do meio fica entre o centro e o cruzamento, que pode travar.
 - O teste passou a medir a Regra 306 no trecho que termina na ponta, sem a coluna do nó compartilhado; 4/4 verde.
+
+## 2026-12-10 — 0.4.205: tochas na rede da mina (Regra 448)
+
+- Escolha 4B do autor sobre `docs/research/2026-12-10-pendencias-sem-escolha.md`. `MineRound.lights()` põe a tocha de parede de 6 em 6 fileiras a partir da terceira; `MineLighting.lightNetwork` acende uma por passada; `MineRounds.logShape` grava `VC_MINE_SHAPE`.
+- Testes: `MineSpineTest.everyNetworkTorchHangsInsideOnRockThatStays` e `MineLandingGameTest.theNetworkCorridorGetsWallTorchesEverySixBlocks` (vermelho com a primeira tocha na fileira 6). Mina 179/179, unidade verde.

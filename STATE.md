@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.205 (mesma branch, sem push).** Escolha 4B de 10-12 (Regra 448): a rede da mina ganha tocha de parede de 6 em 6 blocos nos corredores e galerias, e `VC_MINE_SHAPE` mostra a largura real (fileiras abertas em 3 x 3) e as tochas de cada peça. A largura 3 da escada e dos corredores já existia (Regras 425 e 426).
 - **Candidata 0.4.204 (mesma branch, sem push).** A8 do jogo da 0.4.199 (Regra 447): no deserto o aterro em volta da obra fica de areia, sem a grama copiada do topo antigo. A grama dos currais (212 blocos do molde) espera decisão do autor.
 - **Candidata 0.4.203 (mesma branch, sem push).** A9 do jogo da 0.4.199 (Regra 446, causa suspeita): fora da zona da obra, sem lugar de pé aceito perto da peça, o construtor vai à borda da zona em vez de pôr de lado peça atrás de peça. Conferir no deserto: menos "no place to stand".
 - **Candidata 0.4.202 (mesma branch, sem push).** A1 do jogo da 0.4.199 (Regra 445, causa provável): na descida travada da Regra 348, o degrau que desce e já está todo aberto dispensa o desenho, e o mineiro que chega depois desce pela escada do primeiro. Conferir no jogo: mais de um mineiro fechando tarefa e menos "no side lets it dig".

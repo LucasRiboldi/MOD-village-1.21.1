@@ -3,6 +3,7 @@ package com.villagecolony.core.construction.model;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Side;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -11,6 +12,9 @@ import java.util.List;
  */
 public record MineRound(ColonyPos feet, List<Gallery> galleries, boolean closed) {
     public static final int MAX_LENGTH = MineSpine.MAIN_LENGTH;
+
+    /** A primeira tocha da galeria fica na metade do espaçamento: longe da boca, onde a galeria vizinha abre. */
+    static final int FIRST_LIGHT = MineShaft.LIGHT_SPACING / 2;
 
     public MineRound {
         galleries = List.copyOf(galleries);
@@ -105,6 +109,27 @@ public record MineRound(ColonyPos feet, List<Gallery> galleries, boolean closed)
     public boolean supports(ColonyPos cell) {
         return !contains(cell) && galleries.stream().anyMatch(gallery -> gallery.includes(feet, cell, -1, -1)
                 || gallery.includes(feet, cell, MineShaft.HEADROOM, MineShaft.HEADROOM));
+    }
+
+    /**
+     * As tochas de parede da peça (Regra 448): em cada galeria, de {@link MineShaft#LIGHT_SPACING} em
+     * {@link MineShaft#LIGHT_SPACING} fileiras a partir de {@value #FIRST_LIGHT}, na pista da direita, à altura da
+     * cabeça, presas na rocha de fora da galeria. As fileiras 3, 9, 15... ficam entre as bocas das galerias da espinha,
+     * que abrem de 6 em 6 ({@link MineSpine#BRANCH_EVERY}).
+     */
+    public List<MineShaft.WallLight> lights() {
+        List<MineShaft.WallLight> lights = new ArrayList<>();
+
+        for (Gallery gallery : galleries) {
+            for (int row = FIRST_LIGHT; row <= gallery.length(); row += MineShaft.LIGHT_SPACING) {
+                ColonyPos at = gallery.cell(feet, row, 1, 1);
+                ColonyPos wall = gallery.cell(feet, row, 2, 1);
+
+                lights.add(new MineShaft.WallLight(at, Side.awayFrom(at, wall, gallery.direction())));
+            }
+        }
+
+        return List.copyOf(lights);
     }
 
     public MineRound finish() {

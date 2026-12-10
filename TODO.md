@@ -27,6 +27,17 @@ Escolha do autor: opção C e todos os achados, uma versão por achado, a mesma 
 - [ ] 🟡 A8b: os 212 `grass_block` dos currais no deserto vêm do piso do molde (`animal_pen`, `large_animal_pen`, `medium_animal_pen_*`); trocar por areia tira o capim da ovelha. Decisão do autor.
 - [ ] 🟡 Mina: tochas, descida e corredores 3×3, bunker (depois dos achados).
 
+Escolhas do autor de 2026-12-10 sobre `docs/research/2026-12-10-pendencias-sem-escolha.md` (uma versão por item):
+
+- [ ] 1A: o curral mantém a grama e ganha tufos de capim baixo para a ovelha comer (0.4.208).
+- [ ] 2C: curral com portão virado para a rua e calçado; o pastor só pega o animal com caminho até o portão; o animal
+  parado 30 s perto do curral salta para dentro (0.4.210).
+- [ ] 3C+B: qualquer tora serve na obra, linha `VC_LUMBER_DEMAND` (0.4.207) e bosque da vila plantado pelo lenhador (0.4.211).
+- [x] 4B (0.4.205, Regra 448): tochas a cada 6 blocos nos corredores e galerias da rede da mina e linha `VC_MINE_SHAPE` (0.4.205).
+- [ ] 5A: só a madeira, pelo item 3.
+- [ ] 6C: segundo Zelador quando a vila passa de 20 construções, de quem está sem ofício (0.4.209).
+- [ ] 7B: isolar `MineRoundGameTest` (0.4.206).
+
 ## Escolhas do autor de 2026-12-09
 
 Respostas às 12 perguntas das correções sem escolha. Ordem de trabalho: L4 etapa 4 (feita na 0.4.193), ruas paralelas e
