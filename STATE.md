@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.223 (branch `feat/escolhas-1210`, sem push).** M4 etapa 2 (Regra 435, ADR-077): o bunker mais fundo é o que vale (camas levadas); folga de um dia em sete por mineiro, com "☀ de folga" sobre a cabeça. Pendente de jogo: `VC_MINE_BUNKER_MOVE`, `VC_MINER_DAY_OFF`, o mineiro de folga na reunião e dormindo na superfície.
 - **Candidata 0.4.222 (branch `feat/escolhas-1210`, sem push).** M4 etapa 1 (Regra 434, ADR-077): bunker da mina a cada três níveis; o mineiro dorme nele. Pendente de jogo: `VC_MINE_BUNKER` e `VC_MINE_BUNKER_BED`, a porta no salão do terceiro nível e o mineiro dormindo lá. Etapa 2 (Regra 435: acompanhar a frente e a folga) pendente.
 - **Candidata 0.4.221 (branch `feat/escolhas-1210`, sem push).** Regra 464: nenhum aldeão da colônia namora no expediente. Pendente de jogo: filhotes só nascem fora do expediente.
 - **Candidata 0.4.220 (branch `feat/escolhas-1210`, sem push).** N23 🅲 (Regra 463): o nome do aldeão tem uma cor por estado e uma linha com o motivo; `/vc legenda`. Pendente de jogo: conferir as cores e a linha.

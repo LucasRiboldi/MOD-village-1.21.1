@@ -34,10 +34,14 @@ mina; o mineiro dentro da mina se vincula à cama livre mais perto dele; essa ca
 5. **Fora das regras da vila.** A cama de bunker não é oferecida pela escolha de camas da vila (`BedChoice`, Regra 74)
    nem pela mudança de casa (`HomeMove`), e quem dorme nela não é reavaliado por elas. A contagem de camas da vila
    (`BoxBeds`) já não a vê: ela fica abaixo da faixa de camas da caixa.
-6. **Segunda etapa (Regra 435).** O bunker acompanha a frente: com um bunker mais fundo pronto, as camas do de cima são
-   levadas e os mineiros se vinculam ao novo. A folga de um dia em sete, escalonada por mineiro, com símbolo sobre a
-   cabeça: no dia de folga ele sobe, não trabalha, vai à reunião e dorme na superfície; nos outros seis não vai à
-   reunião (exceção na Regra 429).
+6. **A frente (Regra 435).** Vale o bunker mais fundo: quando um novo abre, as camas dos de cima saem e o mesmo
+   número aparece nele (ao menos uma); quem dormia nelas esquece a cama e se vincula ao novo na passagem seguinte.
+7. **A folga (Regra 435).** Um dia em sete, escalonado pela posição do mineiro entre os da colônia (ordem do id):
+   `(dia + posição) mod 7 = 6`, nunca dois no mesmo dia enquanto forem até sete (`DayOff`). No dia de folga ele não
+   tem expediente (`WorkHours.isWorkTime`; a amostra do tempo o conta fora do expediente), troca a cama do bunker por
+   uma cama livre da superfície (sem nenhuma, fica com a do bunker), sobe pelo caminho longo da volta para casa, vai à
+   reunião e dorme lá em cima; o nome mostra "☀ de folga" em ciano (`/vc legenda`). Nos outros seis dias o mineiro
+   não é chamado à reunião (emenda da Regra 195). De manhã ele desce e volta à cama do bunker.
 
 ## Consequências
 

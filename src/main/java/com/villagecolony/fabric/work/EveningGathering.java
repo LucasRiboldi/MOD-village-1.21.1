@@ -4,6 +4,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.VillageFocus;
@@ -76,7 +77,8 @@ public final class EveningGathering {
         int there = 0;
 
         for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
-            if (!(world.getEntity(worker.villagerId()) instanceof VillagerEntity villager) || !mayGather(villager, worker)) {
+            if (!(world.getEntity(worker.villagerId()) instanceof VillagerEntity villager)
+                    || !mayGather(world, villager, worker)) {
                 continue;
             }
 
@@ -99,8 +101,10 @@ public final class EveningGathering {
         report(world, colony, called, there);
     }
 
-    private static boolean mayGather(VillagerEntity villager, Worker worker) {
-        return villager.isAlive() && !villager.isBaby() && !villager.isSleeping()
+    /** O mineiro só vai à reunião no dia de folga (Regra 435, emenda da Regra 195). */
+    private static boolean mayGather(ServerWorld world, VillagerEntity villager, Worker worker) {
+        boolean miner = worker.profession().filter(ProfessionType.MINER::equals).isPresent();
+        return (!miner || com.villagecolony.fabric.brain.WorkHours.isDayOff(world, villager)) && villager.isAlive() && !villager.isBaby() && !villager.isSleeping()
                 && !StrandedWorkers.isStranded(worker.villagerId())
                 && !villager.getBrain().hasActivity(Activity.PANIC) && !villager.getBrain().hasActivity(Activity.HIDE);
     }

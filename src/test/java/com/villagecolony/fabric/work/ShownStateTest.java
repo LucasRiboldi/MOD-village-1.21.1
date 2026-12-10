@@ -25,7 +25,7 @@ class ShownStateTest {
         StateColors.LEGEND.forEach(entry -> colors.add(entry.color()));
 
         assertEquals(StateColors.LEGEND.size(), colors.size(), "duas cores iguais na legenda");
-        assertEquals(8, StateColors.LEGEND.size());
+        assertEquals(9, StateColors.LEGEND.size());
     }
 
     @Test

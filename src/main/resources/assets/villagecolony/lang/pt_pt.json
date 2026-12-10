@@ -97,5 +97,6 @@
   "overlay.reason.help": "à espera, sem pedido",
   "overlay.reason.idle": "parado, sem tarefa",
   "overlay.reason.stranded": "encalhado",
-  "overlay.reason.blocked_for": "bloqueado a ir buscar %s"
+  "overlay.reason.blocked_for": "bloqueado a ir buscar %s",
+  "overlay.reason.day_off": "☀ de folga"
 }

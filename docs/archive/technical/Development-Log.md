@@ -13250,3 +13250,7 @@ Pedido do autor de 10-12. `FindEntityTaskMixin` ganha um `@WrapMethod` na criaç
 ## 2026-12-10 — 0.4.222: o bunker da mina (Regra 434)
 
 M4, etapa 1 (ADR-077). `MineBunker` (core) desenha a sala atrás da parede do salão; `MineBunkers` a abre no salão principal de cada terceiro nível (`MineRounds.next`, antes da rede), escolhe a primeira parede livre com a folga da rede (`MineRounds.fits`) e guarda uma peça vazia no lugar da espinha. A rede de depois passa a um bloco do bunker. O vínculo roda no começo do `NightHome.pass`: mineiro abaixo da boca ganha a cama livre do bunker mais perto (`VillageFoundation.giveHome`). `BedChoice` e `HomeMove` deixam a cama de bunker de fora. Salvo em `MineGraphSave` (`bunkers`). Mutação (cama ocupada contada como livre) deixa o `MineBunkerGameTest` vermelho.
+
+## 2026-12-10 — 0.4.223: o bunker acompanha a frente e a folga do mineiro (Regra 435)
+
+M4, etapa 2 (ADR-077). `MineBunkers.active` é o bunker mais fundo; ao abrir um novo, `carryBeds` tira as camas dos de cima, põe o mesmo número no novo e faz quem dormia nelas esquecer a cama. `DayOff` (core) dá a folga escalonada; `WorkHours.isDayOff` acha a posição do mineiro na colônia (cache por dia) e `isWorkTime` a exclui. `MinerDayOff.goUp` troca a cama do bunker por uma livre da superfície e manda subir pelo caminho longo; `EveningGathering` só chama o mineiro de folga (emenda da Regra 195); `WorkTime` mostra `DAY_OFF` (ciano, "☀ de folga"). Mutações: expediente sem a folga e bunker que vale sendo o de cima deixam o `MineBunkerGameTest` vermelho.

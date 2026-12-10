@@ -1,8 +1,11 @@
 package com.villagecolony.fabric.brain;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.coordination.DayOff;
 import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.core.worker.model.ProfessionType;
+import com.villagecolony.core.worker.model.Worker;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.ai.brain.EntityLookTarget;
@@ -10,6 +13,12 @@ import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Quando a colônia pode mandar no aldeão.
@@ -50,7 +59,40 @@ public final class WorkHours {
      * trabalho espera.
      */
     public static boolean isWorkTime(ServerWorld world, VillagerEntity villager) {
-        return isCalm(villager) && WorkClock.isWorkTime(world.getTimeOfDay());
+        return isCalm(villager) && WorkClock.isWorkTime(world.getTimeOfDay()) && !isDayOff(world, villager);
+    }
+
+    /** A posição de cada mineiro na colônia, pela ordem do id, refeita a cada dia (Regra 435). */
+    private static final Map<UUID, Integer> MINER_INDEX = new HashMap<>();
+
+    private static long minerIndexDay = Long.MIN_VALUE;
+
+    /**
+     * Se este aldeão é mineiro da colônia e está de folga hoje (Regra 435, ADR-077): um dia em sete, escalonado pela
+     * posição dele entre os mineiros da colônia ({@link DayOff}).
+     */
+    public static boolean isDayOff(ServerWorld world, VillagerEntity villager) {
+        long day = Math.floorDiv(world.getTimeOfDay(), WorkClock.DAY);
+        if (day != minerIndexDay) {
+            MINER_INDEX.clear();
+            minerIndexDay = day;
+        }
+        Integer index = MINER_INDEX.get(villager.getUuid());
+        if (index == null) {
+            Optional<Worker> worker = VillageColonyMod.WORKERS.find(villager.getUuid())
+                    .filter(found -> found.profession().filter(ProfessionType.MINER::equals).isPresent());
+            if (worker.isEmpty()) {
+                return false;
+            }
+            List<UUID> miners = VillageColonyMod.WORKERS.ofColony(worker.get().colonyId()).stream()
+                    .filter(other -> other.profession().filter(ProfessionType.MINER::equals).isPresent())
+                    .map(Worker::villagerId).sorted().toList();
+            for (int i = 0; i < miners.size(); i++) {
+                MINER_INDEX.put(miners.get(i), i);
+            }
+            index = MINER_INDEX.getOrDefault(villager.getUuid(), 0);
+        }
+        return DayOff.isDayOff(world.getTimeOfDay(), index);
     }
 
     /** Adulto, sem pânico e sem esconderijo: a colônia pode mandar nele, seja qual for a hora. */
@@ -64,7 +106,11 @@ public final class WorkHours {
     private static LivingEntity seeker;
 
     static {
-        ServerMemory.register(WorkHours.class, () -> seeker = null);
+        ServerMemory.register(WorkHours.class, () -> {
+            seeker = null;
+            MINER_INDEX.clear();
+            minerIndexDay = Long.MIN_VALUE;
+        });
     }
 
     /**

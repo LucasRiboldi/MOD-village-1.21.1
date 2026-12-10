@@ -65,7 +65,7 @@ pontas (0.4.199), Regra 432, Regra 433, bunker, e o resto.
   sempre (Regra 442, candidata 0.4.199; conferir no jogo).
 - [ ] 🟠 Regra 432: teto de 10 espaços de baú por item na colônia.
 - [ ] 🟠 Regra 433: armazém em corredor.
-- [ ] 🟠 Bunker M4-C (ADR-077): etapa 1 feita na 0.4.222 (Regra 434: sala, porta, camas, vínculo). Falta a etapa 2 (Regra 435): acompanhar a frente e folga de 1 dia em 7 com ícone.
+- [x] 🟠 Bunker M4-C (ADR-077): etapa 1 na 0.4.222 (Regra 434), etapa 2 na 0.4.223 (Regra 435: frente e folga com ícone). Conferir no jogo.
 - [ ] 1B: o mineiro preso só cava dentro da área da mina (Regras 312 × 364).
 - [ ] 2: só a água das plantações da vila não congela; diagnosticar por que a das outras estruturas do mod não congela.
 - [ ] 3B: a casa do mineiro fica com 1 cama; o bunker abriga os mineiros.

@@ -102,4 +102,95 @@ public class MineBunkerGameTest implements FabricGameTest {
     private static Optional<BlockPos> home(VillagerEntity villager) {
         return villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME).map(GlobalPos::pos);
     }
+
+    /** Regra 435: com um bunker mais fundo, as camas do de cima vão para ele, e o mineiro se vincula ao novo. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_bunker_front", tickLimit = 20)
+    public void theBedsFollowTheFrontToTheDeeperBunker(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos base = context.getAbsolutePos(new BlockPos(0, 1, 0));
+        UUID colonyId = UUID.randomUUID();
+        List<Entity> spawned = new ArrayList<>();
+        MineBunker upper = new MineBunker(MinecraftTypeAdapter.toColonyPos(base.add(3, 5, 0)), Side.SOUTH);
+        MineBunker deeper = new MineBunker(MinecraftTypeAdapter.toColonyPos(base.add(3, 1, 0)), Side.SOUTH);
+
+        for (BlockPos at : BlockPos.iterate(base, base.add(6, 8, MineBunker.ROWS + 1))) {
+            world.setBlockState(at, Blocks.STONE.getDefaultState());
+        }
+
+        Mine mine = VillageColonyMod.MINES.open(colonyId, MineShaft.from(
+                MinecraftTypeAdapter.toColonyPos(base.add(3, 8, 0)), Side.SOUTH));
+        try {
+            MineBunkers.open(world, upper);
+            MineBunkers.placeBed(world, upper, 0);
+            MineBunkers.placeBed(world, upper, 1);
+            mine.graph().recordBunker(upper);
+            VillagerEntity first = miner(world, upper, spawned);
+            context.assertTrue(MineBunkers.bind(world, mine, first), "o mineiro não ganhou a cama de cima");
+            VillageColonyMod.WORKERS.register(first.getUuid(), colonyId);
+
+            MineBunkers.open(world, deeper);
+            MineBunkers.placeBed(world, deeper, 0);
+            int carried = MineBunkers.carryBeds(world, mine, deeper);
+            mine.graph().recordBunker(deeper);
+
+            context.assertTrue(carried == 2, "Regra 435: as camas levadas foram " + carried);
+            context.assertTrue(world.getBlockState(MinecraftTypeAdapter.toBlockPos(upper.bedFoot(0))).isAir(),
+                    "Regra 435: a cama ficou no bunker de cima");
+            context.assertTrue(home(first).isEmpty(), "Regra 435: o mineiro ficou com a cama que saiu");
+            context.assertTrue(MineBunkers.active(mine).filter(deeper::equals).isPresent(),
+                    "Regra 435: o bunker que vale não é o mais fundo");
+            context.assertTrue(MineBunkers.bind(world, mine, first)
+                            && home(first).filter(MinecraftTypeAdapter.toBlockPos(deeper.bedHead(0))::equals).isPresent(),
+                    "Regra 435: o mineiro não foi para o bunker novo " + home(first));
+        } finally {
+            VillageColonyMod.MINES.removeOfColony(colonyId);
+            spawned.forEach(entity -> VillageColonyMod.WORKERS.remove(entity.getUuid()));
+            spawned.forEach(Entity::discard);
+            for (BlockPos at : BlockPos.iterate(base, base.add(6, 8, MineBunker.ROWS + 1))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), net.minecraft.block.Block.FORCE_STATE
+                        | net.minecraft.block.Block.NOTIFY_LISTENERS);
+            }
+        }
+
+        context.complete();
+    }
+
+    /** Regra 435: um dia em sete o mineiro folga, escalonado; no resto da semana ele trabalha. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_bunker_day_off", tickLimit = 20)
+    public void eachMinerHasOneDayOffAWeekAndTheOthersWork(TestContext context) {
+        ServerWorld world = context.getWorld();
+        long before = world.getTimeOfDay();
+        UUID colonyId = UUID.randomUUID();
+        List<Entity> spawned = new ArrayList<>();
+        MineBunker spot = new MineBunker(MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(1, 2, 1))),
+                Side.SOUTH);
+        VillagerEntity first = miner(world, spot, spawned);
+        VillagerEntity second = miner(world, spot, spawned);
+        for (Entity miner : spawned) {
+            VillageColonyMod.WORKERS.register(miner.getUuid(), colonyId)
+                    .assign(com.villagecolony.core.worker.model.ProfessionType.MINER);
+        }
+        try {
+            long week = (before / 24_000 / 7 + 1) * 7 * 24_000L;
+            int[] off = new int[2];
+            for (int day = 0; day < 7; day++) {
+                world.setTimeOfDay(week + day * 24_000L + 2_000);
+                boolean firstOff = com.villagecolony.fabric.brain.WorkHours.isDayOff(world, first);
+                boolean secondOff = com.villagecolony.fabric.brain.WorkHours.isDayOff(world, second);
+                context.assertFalse(firstOff && secondOff, "Regra 435: os dois mineiros folgaram no mesmo dia");
+                context.assertTrue(firstOff != com.villagecolony.fabric.brain.WorkHours.isWorkTime(world, first)
+                        || first.isBaby(), "Regra 435: o mineiro de folga contou como expediente");
+                off[0] += firstOff ? 1 : 0;
+                off[1] += secondOff ? 1 : 0;
+            }
+            context.assertTrue(off[0] == 1 && off[1] == 1,
+                    "Regra 435: folgas na semana " + off[0] + " e " + off[1]);
+        } finally {
+            world.setTimeOfDay(before);
+            spawned.forEach(entity -> VillageColonyMod.WORKERS.remove(entity.getUuid()));
+            spawned.forEach(Entity::discard);
+        }
+
+        context.complete();
+    }
 }

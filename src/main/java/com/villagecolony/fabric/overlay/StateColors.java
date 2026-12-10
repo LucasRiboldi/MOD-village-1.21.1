@@ -21,7 +21,8 @@ public final class StateColors {
             new Entry("IDLE", 0xFFFFFFFF, "à toa"),
             new Entry("STRANDED", 0xFFFF4040, "encalhado"),
             new Entry("SLEEP", 0xFFAA77FF, "dormindo"),
-            new Entry("OFF", 0xFFA0A0A0, "fora do expediente"));
+            new Entry("OFF", 0xFFA0A0A0, "fora do expediente"),
+            new Entry("DAY_OFF", 0xFF55FFFF, "de folga"));
 
     /** A cor da linha do motivo, embaixo do nome. */
     public static final int REASON = 0xFFD0D0D0;

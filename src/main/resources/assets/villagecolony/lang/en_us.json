@@ -97,5 +97,6 @@
   "overlay.reason.help": "waiting, no request",
   "overlay.reason.idle": "idle, no task",
   "overlay.reason.stranded": "stranded",
-  "overlay.reason.blocked_for": "blocked fetching %s"
+  "overlay.reason.blocked_for": "blocked fetching %s",
+  "overlay.reason.day_off": "☀ day off"
 }
