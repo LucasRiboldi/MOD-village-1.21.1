@@ -13133,3 +13133,10 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 - **Testes:** `CityStreetsTest` (3 novos, vermelhos antes); `PlannedGraphEdgesTest`, `StreetCostsTest` e
   `RoadRulesGameTest.anOldFarmRingLeavesTheGraphAndTheGround` ajustados à regra nova (a ponta do braço no eixo do centro).
 - **Bancada planície 3 dias:** nós 29 → 46, `loose` vazio, `queued=0`, `toPave` 261.
+
+## 2026-12-09 — A rua lisa e a linha nivelada em todo bioma (Regra 443, 0.4.200)
+
+- Claude Opus 5.5 (alto). Escolha C do autor no jogo da 0.4.199: A2 (degrau de 1 bloco na rua, `GradeSurvey` ancorava o caminho na altura natural) e A5 (Zelador rendia metade na planície).
+- `LineProfile` (core, puro): trecho plano de até 6 colunas acima ou abaixo das duas vizinhas desce/sobe um bloco por passada; subida e morro longo ficam; coluna presa não muda.
+- `GradeSurvey.lineProfiles`: cada ligação do grafo dentro da caixa tem alvo no perfil liso; a âncora fica presa. `GroundSmoothing.column(..., line)` move a coluna da linha com o caminho em cima. `GradeWork.awaitsGrade` sem a trava do deserto.
+- Verificação: `LineProfileTest` (6); `KeeperShiftGameTest` 5/5, com `thePlainsLineIsLevelledBeforeItIsPaved` e `aPathBumpOnTheLineComesDown` vermelhos no código antigo; vizinhos do plano (GradeSurvey, GradeWork, GroundSmoothing, StreetKept, TerrainQueue, OpenSiteRing) 18/18.

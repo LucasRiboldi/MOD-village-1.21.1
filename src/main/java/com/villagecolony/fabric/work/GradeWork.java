@@ -163,7 +163,7 @@ final class GradeWork {
         com.villagecolony.fabric.brain.WorkTargets.clear(keeper.getUuid());
         lineDone(colony.id(), target[0], target[1]);
 
-        if (GroundSmoothing.column(world, target[0], target[1], at.getY(), target[2], "plano_alturas")) {
+        if (GroundSmoothing.column(world, target[0], target[1], at.getY(), target[2], "plano_alturas", onLine(target))) {
             state.doneToday++;
             return 1;
         }
@@ -203,8 +203,13 @@ final class GradeWork {
 
         int top = topOf(world, item[0], item[1]);
 
-        return com.villagecolony.fabric.integration.SiteSurroundings.isNaturalGround(world.getBlockState(new net.minecraft.util.math.BlockPos(item[0], top, item[1])))
+        return GroundSmoothing.movable(world.getBlockState(new net.minecraft.util.math.BlockPos(item[0], top, item[1])), onLine(item))
                 && GroundSmoothing.refusal(world, item[0], item[1], top, item[2]) == null;
+    }
+
+    /** Se o item da fila é coluna da linha do grafo, que fica lisa com o caminho em cima (Regra 443). */
+    private static boolean onLine(int[] item) {
+        return item.length > 4 && item[4] == 1;
     }
 
     private static long column(int x, int z) {
@@ -220,15 +225,12 @@ final class GradeWork {
     }
 
     /**
-     * Se a coluna da linha do grafo espera o nivelamento antes da calçada — Regra 441 (opção C do autor, 09-12: "nivelar a
-     * areia ao longo da linha"): no deserto, a coluna de chão livre do plano fora da altura-alvo, que o Zelador pode nivelar
-     * e da qual ele não desistiu. A coluna que espera vai para a frente da fila do plano.
+     * Se a coluna da linha do grafo espera o nivelamento antes da calçada — Regras 441 e 443 (escolha C do autor no jogo
+     * da 0.4.199: o que funcionou no deserto vale em todo bioma): a coluna de chão livre do plano fora da altura-alvo, que
+     * o Zelador pode nivelar e da qual ele não desistiu. A coluna que espera vai para a frente da fila do plano.
      */
     static boolean awaitsGrade(ServerWorld world, UUID colonyId, int x, int z) {
-        int top = topOf(world, x, z);
-
-        if (!com.villagecolony.fabric.integration.VillageRoad.isDesert(world, new net.minecraft.util.math.BlockPos(x, top, z))
-                || GAVE_UP.getOrDefault(colonyId, java.util.Set.of()).contains(column(x, z))) {
+        if (GAVE_UP.getOrDefault(colonyId, java.util.Set.of()).contains(column(x, z))) {
             return false;
         }
 
@@ -241,7 +243,7 @@ final class GradeWork {
         GradeSurvey.Survey survey = found.get().survey;
         int target = survey.targets()[x - survey.minX()][z - survey.minZ()];
 
-        if (!doable(world, new int[] {x, z, target, 0})) {
+        if (!doable(world, new int[] {x, z, target, 0, survey.onLine(x, z) ? 1 : 0})) {
             return false;
         }
 
@@ -302,7 +304,7 @@ final class GradeWork {
 
         int[] item = state.queue.get(state.next++);
 
-        return new int[] {item[0], item[1], item[2], 0};
+        return new int[] {item[0], item[1], item[2], 0, onLine(item) ? 1 : 0};
     }
 
     /** Leva até {@code columns} colunas ao alvo, sem orçamento: a passada do Zelador e a bateria. */
@@ -365,7 +367,7 @@ final class GradeWork {
 
             int top = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
 
-            if (top != item[2] && GroundSmoothing.column(world, x, z, top, item[2], "plano_alturas")) {
+            if (top != item[2] && GroundSmoothing.column(world, x, z, top, item[2], "plano_alturas", onLine(item))) {
                 done++;
             }
         }

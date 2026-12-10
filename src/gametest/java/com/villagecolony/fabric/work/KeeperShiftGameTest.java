@@ -5,7 +5,6 @@ import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.PathStep;
 import com.villagecolony.core.type.Side;
 import com.villagecolony.core.worker.model.ProfessionType;
-import com.villagecolony.fabric.content.ModContent;
 import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
@@ -23,8 +22,9 @@ import java.util.Optional;
 
 /**
  * O dia do Zelador entre a calçada e o plano de alturas — Regra 441: depois de cada vez de calçar ele nivela algumas
- * colunas; no deserto a coluna da linha fora da altura do plano espera o nivelamento e vem primeiro na fila; e a coluna
- * que o nivelamento recusaria não é escolhida.
+ * colunas; em todo bioma (Regra 443) a coluna da linha fora da altura do plano espera o nivelamento e vem primeiro na
+ * fila, e o calombo de caminho na linha do grafo desce ao perfil liso; e a coluna que o nivelamento recusaria não é
+ * escolhida.
  */
 public class KeeperShiftGameTest implements FabricGameTest {
 
@@ -80,15 +80,74 @@ public class KeeperShiftGameTest implements FabricGameTest {
     /** No deserto a coluna da linha acima do plano não é calçada torta: ela espera, e é a primeira que o Zelador nivela. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "keeper_shift_desert_line", tickLimit = 20)
     public void theDesertLineIsLevelledBeforeItIsPaved(TestContext context) {
+        lineIsLevelledBeforeItIsPaved(context, Blocks.SAND, "minecraft:desert");
+        context.complete();
+    }
+
+    /** Regra 443: na planície também a coluna da linha acima do plano espera o nivelamento, como no deserto. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "keeper_shift_plains_line", tickLimit = 20)
+    public void thePlainsLineIsLevelledBeforeItIsPaved(TestContext context) {
+        lineIsLevelledBeforeItIsPaved(context, Blocks.GRASS_BLOCK, "minecraft:plains");
+        context.complete();
+    }
+
+    /** Regra 443: o calombo de caminho de 1 bloco na linha do grafo desce ao nível da rua; antes ficava na altura natural. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "keeper_shift_path_bump", tickLimit = 20)
+    public void aPathBumpOnTheLineComesDown(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 120, 1));
+        ColonyFixture fixture = village(world, origin, Blocks.GRASS_BLOCK);
+        Colony colony = fixture.colony();
+        var store = com.villagecolony.data.save.ColonySavedData.get(world.getServer()).roadGraphs();
+        BlockPos bump = origin.add(5, 1, 2);
+        BlockPos besideTheLine = origin.add(5, 1, 9);
+
+        try {
+            List<com.villagecolony.core.type.ColonyPos> columns = new ArrayList<>();
+
+            for (int x = 1; x <= 10; x++) {
+                world.setBlockState(origin.add(x, 0, 2), Blocks.DIRT_PATH.getDefaultState(), Block.NOTIFY_LISTENERS);
+                columns.add(new com.villagecolony.core.type.ColonyPos(origin.getX() + x, origin.getY(), origin.getZ() + 2));
+            }
+
+            world.setBlockState(bump.down(), Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
+            world.setBlockState(bump, Blocks.DIRT_PATH.getDefaultState(), Block.NOTIFY_LISTENERS);
+            // Fora da linha, o caminho solto do jogador fica na altura dele (Regra 364).
+            world.setBlockState(besideTheLine.down(), Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
+            world.setBlockState(besideTheLine, Blocks.DIRT_PATH.getDefaultState(), Block.NOTIFY_LISTENERS);
+            store.update(colony.id(), new com.villagecolony.core.construction.model.RoadGraph(List.of(
+                    new com.villagecolony.core.construction.model.RoadGraph.Node(columns.get(0),
+                            java.util.Set.of(com.villagecolony.core.construction.model.RoadGraph.Role.ENDPOINT)),
+                    new com.villagecolony.core.construction.model.RoadGraph.Node(columns.get(9),
+                            java.util.Set.of(com.villagecolony.core.construction.model.RoadGraph.Role.ENDPOINT))),
+                    List.of(new com.villagecolony.core.construction.model.RoadGraph.Edge(columns.get(0), columns.get(9), columns,
+                            com.villagecolony.core.construction.model.RoadGraph.RoadClass.PRIMARY))));
+
+            GradeWork.apply(world, colony, 1_000);
+
+            context.assertTrue(top(world, bump.getX(), bump.getZ()) == origin.getY(),
+                    "Regra 443: o calombo de caminho na linha ficou em " + top(world, bump.getX(), bump.getZ()));
+            context.assertTrue(world.getBlockState(bump.down()).isOf(Blocks.DIRT_PATH), "a coluna nivelada perdeu o caminho");
+            context.assertTrue(top(world, besideTheLine.getX(), besideTheLine.getZ()) == origin.getY() + 1,
+                    "Regra 364: o caminho fora da linha foi mexido");
+        } finally {
+            store.update(colony.id(), new com.villagecolony.core.construction.model.RoadGraph(List.of(), List.of()));
+            cleanUp(world, origin, fixture);
+        }
+
+        context.complete();
+    }
+
+    private static void lineIsLevelledBeforeItIsPaved(TestContext context, Block ground, String biome) {
         ServerWorld world = context.getWorld();
         BlockPos origin = context.getAbsolutePos(new BlockPos(1, 120, 1));
 
         chunks(world, origin, true);
         world.getServer().getCommandManager().executeWithPrefix(world.getServer().getCommandSource().withSilent(),
                 "fillbiome " + origin.getX() + " " + (origin.getY() - 2) + " " + origin.getZ() + " " + (origin.getX() + SIZE)
-                        + " " + (origin.getY() + 6) + " " + (origin.getZ() + SIZE) + " minecraft:desert");
+                        + " " + (origin.getY() + 6) + " " + (origin.getZ() + SIZE) + " " + biome);
 
-        ColonyFixture fixture = village(world, origin, Blocks.SAND);
+        ColonyFixture fixture = village(world, origin, ground);
         Colony colony = fixture.colony();
         long before = world.getTimeOfDay();
         BlockPos lineBump = origin.add(4, 1, 2);
@@ -96,8 +155,8 @@ public class KeeperShiftGameTest implements FabricGameTest {
 
         try {
             world.setTimeOfDay(2_000);
-            world.setBlockState(lineBump, Blocks.SAND.getDefaultState(), Block.NOTIFY_LISTENERS);
-            world.setBlockState(nearBump, Blocks.SAND.getDefaultState(), Block.NOTIFY_LISTENERS);
+            world.setBlockState(lineBump, ground.getDefaultState(), Block.NOTIFY_LISTENERS);
+            world.setBlockState(nearBump, ground.getDefaultState(), Block.NOTIFY_LISTENERS);
 
             List<PathStep> steps = new ArrayList<>();
 
@@ -115,9 +174,9 @@ public class KeeperShiftGameTest implements FabricGameTest {
                 PathPaving.pass(world, colony);
             }
 
-            context.assertFalse(world.getBlockState(lineBump).isOf(ModContent.SAND_PATH),
-                    "Regra 441: a coluna da linha foi calçada acima da altura do plano");
-            context.assertTrue(world.getBlockState(origin.add(2, 0, 2)).isOf(ModContent.SAND_PATH),
+            context.assertFalse(com.villagecolony.fabric.integration.VillageRoad.isPathBlock(world.getBlockState(lineBump)),
+                    "Regra 443: a coluna da linha foi calçada acima da altura do plano em " + biome);
+            context.assertTrue(com.villagecolony.fabric.integration.VillageRoad.isPathBlock(world.getBlockState(origin.add(2, 0, 2))),
                     "a coluna plana da linha não foi calçada");
 
             keeper.refreshPositionAndAngles(nearBump.getX() + 0.5, origin.getY() + 1, nearBump.getZ() + 1.5, 0, 0);
@@ -125,7 +184,7 @@ public class KeeperShiftGameTest implements FabricGameTest {
             Optional<int[]> target = GradeWork.targetOf(colony.id());
 
             context.assertTrue(target.isPresent() && target.get()[0] == lineBump.getX() && target.get()[1] == lineBump.getZ(),
-                    "Regra 441: o Zelador não foi primeiro à coluna da linha: "
+                    "Regra 443: o Zelador não foi primeiro à coluna da linha em " + biome + ": "
                             + target.map(at -> at[0] + "," + at[1]).orElse("nenhuma"));
         } finally {
             world.setTimeOfDay(before);
@@ -133,7 +192,6 @@ public class KeeperShiftGameTest implements FabricGameTest {
             chunks(world, origin, false);
         }
 
-        context.complete();
     }
 
     /** A coluna que o nivelamento recusaria (aqui, com um baú em cima) não tira o Zelador da coluna que ele pode nivelar. */

@@ -14,6 +14,18 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] **`ShepherdLooseFlockGameTest` instável na suíte cheia** (09-12): "o pastor não alimentou as soltas" em 1 rodada do Sentinela fast da 0.4.199; isolado passa 3/3.
 - [ ] **Calçada mais lenta com o revezamento** (bancada da 0.4.198, 09-12): o Zelador nivela 19 colunas por dia (era 0) e calça 40 (eram ~78); o plano do deserto tem ~830 colunas pendentes para um Zelador. Medir no jogo se a vila precisa do segundo Zelador (`GradeCrew`, Regra 441).
 
+## Jogo da 0.4.199 na planície e no deserto (2026-12-09)
+
+Escolha do autor: opção C e todos os achados, uma versão por achado, a mesma solução nos dois biomas. Auditorias em
+`docs/testing/relatorios/jogo-20261209-2116-auditoria.md` e `jogo-20261209-2212-deserto-auditoria.md`.
+
+- [x] 🔴 A2/A5: rua lisa e linha nivelada antes da calçada em todo bioma (Regra 443, candidata 0.4.200).
+- [ ] 🔴 A3: uma ponta azul por lado, só no extremo da vila (0.4.201).
+- [ ] 🔴 A1: os mineiros extras descem pela escada aberta (0.4.202).
+- [ ] 🟠 A9: construtor do deserto sem lugar para ficar de pé, 404 vezes (0.4.203).
+- [ ] 🟠 A8: grama posta no deserto pela obra e pelo preparo do entorno (0.4.204).
+- [ ] 🟡 Mina: tochas, descida e corredores 3×3, bunker (depois dos achados).
+
 ## Escolhas do autor de 2026-12-09
 
 Respostas às 12 perguntas das correções sem escolha. Ordem de trabalho: L4 etapa 4 (feita na 0.4.193), ruas paralelas e
