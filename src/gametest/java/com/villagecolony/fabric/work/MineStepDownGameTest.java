@@ -252,6 +252,46 @@ public class MineStepDownGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 455 (G2 do jogo da 0.4.209 no deserto): o mineiro parado na beira da escada já aberta, com o pé sobre o vão,
+     * desce por ela; o primeiro degrau não volta ao nível da boca nem corta rocha ao lado.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_step_edge", tickLimit = 40)
+    public void aMinerAtTheEdgeOfTheOpenStairsGoesDownThem(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos low = context.getAbsolutePos(new BlockPos(0, GROUND + 40 - DEPTH, 0));
+        BlockPos mouth = context.getAbsolutePos(new BlockPos(SIDE / 2, GROUND + 30, SIDE / 2));
+
+        hill(world, low);
+
+        try {
+            // A boca, 3 pistas a oeste dela, e 4 degraus abertos para o sul, como no deserto (-1330, 64, 141).
+            for (BlockPos at : BlockPos.iterate(mouth.add(-2, 0, 0), mouth.add(0, 2, 0))) {
+                world.setBlockState(at.toImmutable(), Blocks.AIR.getDefaultState(), 18);
+            }
+            for (int k = 1; k <= 4; k++) {
+                for (BlockPos at : BlockPos.iterate(mouth.add(-2, -k, k), mouth.add(0, -k + 2, k))) {
+                    world.setBlockState(at.toImmutable(), Blocks.AIR.getDefaultState(), 18);
+                }
+            }
+
+            // O pé sobre o vão do primeiro degrau; a pedra longe a oeste e abaixo; o desenho é o nível da boca e as 3 pistas.
+            BlockPos feet = mouth.add(-2, 0, 1);
+            BlockPos aim = mouth.add(-20, -21, 7);
+            Optional<MineStepDown> descent = MineStepDown.start(world, feet, aim, Direction.WEST,
+                    cell -> cell.getY() >= mouth.getY()
+                            || (cell.getX() >= mouth.getX() - 2 && cell.getX() <= mouth.getX() && cell.getZ() > mouth.getZ()));
+
+            context.assertTrue(descent.isPresent(), "Regra 455: nenhum degrau na beira da escada aberta");
+            context.assertTrue(mouth.add(-2, -2, 2).equals(descent.get().firstStep()),
+                    "Regra 455: o primeiro degrau não é o da escada aberta: " + descent.get().firstStep().toShortString());
+        } finally {
+            clear(world, low);
+        }
+
+        context.complete();
+    }
+
     private static void forceChunks(ServerWorld world, BlockPos low, boolean force) {
         for (int x = low.getX() >> 4; x <= (low.getX() + SIDE) >> 4; x++) {
             for (int z = low.getZ() >> 4; z <= (low.getZ() + SIDE) >> 4; z++) {

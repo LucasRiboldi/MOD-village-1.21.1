@@ -13206,3 +13206,7 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 ## 2026-12-10 — 0.4.211: só a ponta de crescimento é fim de braço (Regra 454)
 
 - G6 C. `CityStreets.arm` tenta a busca larga antes de encurtar e marca a ponta que chegou ao comprimento; `NeighborhoodRoads.withoutLooseEnds` tira a linha solta que não é entrada nem ponta. `ArmEndsAtTheTipTest` (vermelho sem o contorno e sem a poda); `PlannedGraphEdgesTest` emendado para a Regra 454. Ruas, lotes e currais 163/163.
+
+## 2026-12-10 — 0.4.212: o mineiro na beira da escada aberta desce por ela (Regra 455)
+
+- G2 B. `MineStepDown.begin` assenta o pé sobre o vão (até 2 blocos); `plan` tenta primeiro o degrau aberto que desce (`openStepDown`) em todos os lados. GameTest `aMinerAtTheEdgeOfTheOpenStairsGoesDownThem` com a boca do deserto (vermelho sem cada uma das duas partes). Mina: 182/182 GameTests.

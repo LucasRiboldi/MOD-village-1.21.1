@@ -50,6 +50,9 @@ final class MineStepDown {
     /** A até esta distância na horizontal da pedra, ele desce em caracol em vez de ir na direção dela. */
     static final int ALIGNED = 2;
 
+    /** Até quantos blocos de vão sob o pé contam como a queda até o chão (Regra 455). */
+    private static final int SETTLE = 2;
+
     /** Tiques para pisar no degrau aberto. */
     static final int STEP_TICKS = 100;
 
@@ -123,6 +126,11 @@ final class MineStepDown {
     }
 
     private Optional<MineStepDown> begin(ServerWorld world) {
+        // Regra 455: o pé que está sobre o vão (na beira da escada aberta) conta do chão onde ele vai pousar.
+        for (int fall = 0; fall < SETTLE && world.getBlockState(feet.down()).isAir(); fall++) {
+            feet = feet.down();
+        }
+
         if (arrived()) {
             return Optional.empty();
         }
@@ -241,6 +249,17 @@ final class MineStepDown {
                         ? List.of(side.rotateYClockwise(), side)
                         : List.of(side, side.rotateYClockwise());
 
+        // Regra 455: antes de cortar rocha, o primeiro degrau segue a escada já aberta que desce, de qualquer lado.
+        if (restricted && steps == 0) {
+            for (Direction trying : sides) {
+                Optional<Step> open = openStepDown(world, trying);
+
+                if (open.isPresent()) {
+                    return open.get();
+                }
+            }
+        }
+
         for (Direction trying : sides) {
             Optional<Step> candidate = build(world, trying);
 
@@ -276,6 +295,20 @@ final class MineStepDown {
             }
         }
 
+        return Optional.empty();
+    }
+
+    private Optional<Step> openStepDown(ServerWorld world, Direction toward) {
+        Direction across = toward.rotateYCounterclockwise();
+
+        for (int lane = 0; lane < LANES; lane++) {
+            BlockPos next = feet.offset(toward).down().offset(across, -lane);
+
+            Optional<Step> found = openStep(world, next, across) ? buildAt(world, toward, next) : Optional.empty();
+            if (found.isPresent()) {
+                return found;
+            }
+        }
         return Optional.empty();
     }
 
@@ -435,6 +468,11 @@ final class MineStepDown {
         why = reason;
 
         return Status.FAILED;
+    }
+
+    /** O degrau planejado agora, para os testes. */
+    BlockPos firstStep() {
+        return step == null ? feet : step.next();
     }
 
     String why() {

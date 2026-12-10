@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.212 (mesma branch, sem push).** G2 do jogo da 0.4.209 (Regra 455): o mineiro na beira da escada aberta desce por ela, em vez de voltar ao nível da boca e travar. Conferir no jogo: nenhum "no side lets it dig" na boca da mina e mineiro com trabalho acima de 0%.
 - **Candidata 0.4.211 (mesma branch, sem push).** G6 do jogo da 0.4.209 (Regra 454): o braço contorna lago e obra antes de encurtar, e nenhum fim de linha fica solto no meio da vila; só a entrada e a ponta na borda são fim. Conferir no jogo: nenhum nó azul dentro da vila.
 - **Candidata 0.4.210 (branch `feat/jogo-0209-taiga-deserto`, sem push).** G1 do jogo da 0.4.209 (Regra 453, ADR-078, estudo `docs/research/2026-12-10-estudo-do-grafo.md`): o grafo não encolhe. A entrada sem vez para o ramal novo fica com o guardado, e a montagem que solta entrada ligada não é gravada (`VC_ROAD_GRAPH_HELD`). Conferir no jogo: o `VC_ROAD_GRAPH` sem quedas de 43 para 11 arestas.
 - **Candidata 0.4.209 (mesma branch, sem push).** Escolha 2C de 10-12 (Regra 452): portão de curral longe só serve com a rua do grafo na frente dele; o animal na corda parado 30 s perto do curral salta para dentro (`VC_PEN_JUMP`). Os moldes não giram, então o portão não é virado: a rua vai até ele (Regra 178).

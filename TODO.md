@@ -33,7 +33,7 @@ do autor, uma versão por grupo:
 - [x] 🔴 G1 C+B (0.4.210, Regra 453, ADR-078): estudo em `docs/research/2026-12-10-estudo-do-grafo.md`; a entrada fica
   com o ramal guardado sem vez para o novo, e o grafo só troca inteiro (`VC_ROAD_GRAPH_HELD`). Aberto: o pisca-pisca de
   uma aresta no deserto e o braço refeito a cada dia (estudo §6).
-- [ ] 🔴 G2 B: reproduzir em teste a boca da mina do deserto ("no side lets it dig the next step down", 15×) e corrigir.
+- [x] 🔴 G2 B (0.4.212, Regra 455): o pé sobre o vão conta do chão, e o primeiro degrau segue a escada aberta que desce.
 - [ ] 🔴 G3 B: linha por coluna escolhida pelo Zelador (distância, motivo do ócio) e correção da causa (trabalho 3%).
 - [ ] 🟠 G4 C: toda árvore natural dentro da vila vira tarefa do lenhador, do centro para fora; tronco sem copa ao lado
   do lote (limpeza tira a folha da vizinha) entra junto.
