@@ -35,7 +35,7 @@ Escolhas do autor de 2026-12-10 sobre `docs/research/2026-12-10-pendencias-sem-e
 - [ ] 3C+B: linha `VC_LUMBER_DEMAND` feita (0.4.206, Regra 449); a tora de outra espécie já servia na parede. Falta o bosque da vila plantado pelo lenhador (3C).
 - [x] 4B (0.4.205, Regra 448): tochas a cada 6 blocos nos corredores e galerias da rede da mina e linha `VC_MINE_SHAPE` (0.4.205).
 - [ ] 5A: só a madeira, pelo item 3.
-- [ ] 6C: segundo Zelador quando a vila passa de 20 construções, de quem está sem ofício (0.4.209).
+- [x] 6C (0.4.208, Regra 451): segundo Zelador quando a vila passa de 20 construções, de quem está sem ofício.
 - [x] 7B: `MineRoundGameTest` com arena fechada e caminho refeito a cada 20 tiques parado (falha da PR #146: parado na quina do degrau, perna 19 de 37). Conferir no CI.
 
 ## Escolhas do autor de 2026-12-09

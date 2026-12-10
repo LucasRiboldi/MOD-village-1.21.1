@@ -46,4 +46,16 @@ class GradeCrewTest {
         assertEquals(1, GradeCrew.keepers(colony), "com o chão pronto, a segunda vaga ficou");
         assertEquals(1, GradeCrew.keepers(null));
     }
+
+    /** Regra 451: com mais de 20 construções prontas, a vila tem dois Zeladores, mesmo com o chão em dia. */
+    @Test
+    void aLargeVillageHasTwoKeepers() {
+        UUID colony = UUID.randomUUID();
+
+        GradeCrew.measure(colony, GradeCrew.LARGE_VILLAGE);
+        assertEquals(1, GradeCrew.keepers(colony), "20 construções ainda não é vila grande");
+        GradeCrew.measure(colony, GradeCrew.LARGE_VILLAGE + 1);
+        GradeCrew.endOfDay(colony, 0);
+        assertEquals(2, GradeCrew.keepers(colony), "a vila grande ficou com um Zelador");
+    }
 }

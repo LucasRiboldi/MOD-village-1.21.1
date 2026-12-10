@@ -13189,3 +13189,7 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 ## 2026-12-10 — 0.4.207: capim baixo nos currais (Regra 450)
 
 - Escolha 1A (com capim baixo, porque a ovelha não come a grama alta). `PenGrass.tend` na releitura de `ShepherdPens.pensOf`. Teste `PenGrassGameTest` (grade, areia sem capim, capim comido volta); pastor e currais 96/96, unidade verde.
+
+## 2026-12-10 — 0.4.208: dois Zeladores na vila grande (Regra 451)
+
+- Escolha 6C. `GradeCrew.measure` antes de `ProfessionAssigner.assignMissing` (`VillagerRegistration`); `keepers` devolve 2 com mais de 20 construções prontas. Teste `GradeCrewTest.aLargeVillageHasTwoKeepers` (vermelho com `>=`). Zelador e contratação 53/53, unidade verde.

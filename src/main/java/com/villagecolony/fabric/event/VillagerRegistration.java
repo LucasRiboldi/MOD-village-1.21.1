@@ -164,6 +164,10 @@ final class VillagerRegistration {
         // passava a sessão pegando a tarefa e devolvendo à fila.
         java.util.Map<java.util.UUID, java.util.Optional<com.villagecolony.core.worker.model.ProfessionType>> before =
                 com.villagecolony.core.worker.service.HiringGaps.snapshot(VillageColonyMod.WORKERS.ofColony(colony.id()));
+        // A vila grande tem dois Zeladores (Regra 451): a conta das construções prontas vem antes da vaga.
+        com.villagecolony.core.worker.service.GradeCrew.measure(colony.id(), (int) VillageColonyMod.BUILDINGS
+                .ofColony(colony.id()).stream().filter(com.villagecolony.core.construction.model.Building::finished)
+                .count());
         int assigned = ProfessionAssigner.assignMissing(
                 VillageColonyMod.WORKERS,
                 colony.id(),
