@@ -13242,3 +13242,7 @@ H5 🅲: oito tipos novos em `ResourceType` (TORCH, SMOKER, SMITHING_TABLE, CRAF
 ## 2026-12-10 — 0.4.220: cor por estado e motivo embaixo do nome (Regra 463)
 
 N23 🅲: `ShownState` guarda o estado da amostra do `WorkTime` (ou SLEEP/OFF) e o motivo em código (`wait:<item>`, `blocked_for:<item>`, `help`, `idle`, `stranded`); o retrato da sobreposição leva estado e motivo no lugar do selo; o cliente pinta pelo `StateColors` e traduz o motivo (`overlay.reason.*` em pt_br, pt_pt e en_us). `/vc legenda`. O selo (`WorkTime.Badge`) continua para `/vc dados` e o painel da bancada. Teste: retrato ida e volta (mutação sem o motivo deixa vermelho) e cores distintas.
+
+## 2026-12-10 — 0.4.221: sem namoro no expediente (Regra 464)
+
+Pedido do autor de 10-12. `FindEntityTaskMixin` ganha um `@WrapMethod` na criação da busca de par (`FindEntityTask.create` com `BREED_TARGET`, chamada por `VillagerTaskListProvider.createIdleTasks`): o critério de quem procura e de quem é procurado passa por `WorkHours.mayCourt`. `WorkTime.sample` chama `WorkHours.endCourtship` a cada segundo de expediente, e o `VillagerBreedTask` em curso para sem a memória do par. Mutação sem o filtro no mixin deixa o `CourtshipGameTest` vermelho.

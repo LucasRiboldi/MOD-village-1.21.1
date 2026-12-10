@@ -193,6 +193,7 @@ public final class WorkTime {
                     villager.getNavigation().isFollowingPath() ? villager.getNavigation().getTargetPos() : null);
             BADGES.put(id, badgeFor(id, state, now));
             ShownState.record(id, state.name(), ShownState.reasonFor(worker, state)); // Regra 463
+            com.villagecolony.fabric.brain.WorkHours.endCourtship(villager); // sem namoro no expediente (Regra 464)
             IdleWatch.sample(world, id, state);
             TaskProgressWatch.sample(world, id, state);
 

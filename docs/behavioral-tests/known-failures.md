@@ -5,6 +5,18 @@ número de execuções e evidência; nenhuma sai daqui sem correção verificada
 
 ---
 
+## KF-019 — `LampPostGameTest.theBuilderRaisesThePostWithTheColonyTorchOnTop` caiu uma vez na bateria inteira
+
+**ABERTO.** 10-12, branch `feat/escolhas-1210` (0.4.221, 1.428 GameTests): caiu 1 vez em 3 baterias no mesmo código,
+com "Regra 261: as duas cercas não subiram"; isolado, passou 2 em 2. O commit só mexia no namoro do aldeão. Não
+diagnosticado.
+
+## KF-018 — `PublicChestPlacementGameTest.aVillageWithoutAPublicChestGetsOneInAHouse` caiu uma vez na bateria inteira
+
+**ABERTO.** 10-12, branch `feat/escolhas-1210` (0.4.221): caiu 1 vez em 3 baterias, com "a vila sem baú público não
+ganhou um"; isolado, passou. Nessa rodada o `CourtshipGameTest` ainda punha o relógio às 13000 (corrigido para não sair
+do expediente), mas o teste devolvia a hora na mesma passada. Não diagnosticado.
+
 ## KF-017 — `MineRoundGameTest.aVillagerWalksDownAndBackAfterThreeExpansions` caiu uma vez na bateria inteira
 
 **ABERTO.** 09-12, branch `fix/vila-parada-e-grama`, Sentinela `fast` `20261209T040835Z` (1.387 GameTests): "parou na

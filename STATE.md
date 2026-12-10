@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.221 (branch `feat/escolhas-1210`, sem push).** Regra 464: nenhum aldeão da colônia namora no expediente. Pendente de jogo: filhotes só nascem fora do expediente.
 - **Candidata 0.4.220 (branch `feat/escolhas-1210`, sem push).** N23 🅲 (Regra 463): o nome do aldeão tem uma cor por estado e uma linha com o motivo; `/vc legenda`. Pendente de jogo: conferir as cores e a linha.
 - **Candidata 0.4.219 (branch `feat/escolhas-1210`, sem push).** H5 🅲 (Regra 462): tocha, defumador, mesa de ferraria, bancada e baú são do carpinteiro; cortador de pedra, alto-forno e fornalha, do fundidor, que os adianta sem tarefa até a reserva. Pendente de jogo: `VC_SUPPLY` dessas peças deve cair.
 - **Candidata 0.4.218 (branch `feat/escolhas-1210`, sem push).** A8b 🅲 (Regra 461): na ronda do dia, o pastor colhe e replanta o trigo do curral grande e alimenta filhotes e um par abaixo da meta, primeiro com o trigo de dentro. Pendente de jogo: `VC_PEN_FEED`.

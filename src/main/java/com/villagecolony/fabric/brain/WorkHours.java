@@ -113,6 +113,43 @@ public final class WorkHours {
         return true;
     }
 
+    /**
+     * Se o aldeão pode namorar agora (Regra 464): o da colônia não procura par nem é procurado no expediente
+     * ({@link WorkClock#isWorkTime}); o que não é do mod, sempre (ADR-004).
+     */
+    public static boolean mayCourt(LivingEntity entity) {
+        return !(entity instanceof VillagerEntity villager && villager.getWorld() instanceof ServerWorld world)
+                || mayCourt(isOfColony(villager), world.getTimeOfDay());
+    }
+
+    /** A regra pura (Regra 464): o de fora sempre; o da colônia só fora do expediente. */
+    public static boolean mayCourt(boolean ofColony, long timeOfDay) {
+        return !ofColony || !WorkClock.isWorkTime(timeOfDay);
+    }
+
+    /**
+     * O namoro em curso acaba no expediente (Regra 464): os dois esquecem o par e param de andar um para o outro.
+     *
+     * @return se havia par
+     */
+    public static boolean endCourtship(VillagerEntity villager) {
+        var partner = villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.BREED_TARGET);
+
+        if (partner.isEmpty()) {
+            return false;
+        }
+
+        villager.getBrain().forget(MemoryModuleType.BREED_TARGET);
+
+        if (partner.get() instanceof VillagerEntity other) {
+            other.getBrain().forget(MemoryModuleType.BREED_TARGET);
+            dropSocialWalk(villager, other);
+            dropSocialWalk(other, villager);
+        }
+
+        return true;
+    }
+
     /** Se o aldeão é da colônia (registrado como trabalhador do mod). */
     public static boolean isOfColony(VillagerEntity villager) {
         return VillageColonyMod.WORKERS.find(villager.getUuid()).isPresent();
