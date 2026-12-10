@@ -33,7 +33,7 @@ Escolhas do autor de 2026-12-10 sobre `docs/research/2026-12-10-pendencias-sem-e
 - [x] 2C (0.4.209, Regra 452): o pastor só pega o animal com caminho até o portão (longe: rua do grafo na frente dele);
   o animal parado 30 s perto do curral salta para dentro. Virar o portão para a rua não foi feito: os moldes não giram
   (decisão de arquitetura); a rua já vai até o portão (Regra 178).
-- [ ] 3C+B: linha `VC_LUMBER_DEMAND` feita (0.4.206, Regra 449); a tora de outra espécie já servia na parede. Falta o bosque da vila plantado pelo lenhador (3C).
+- [x] 3C+B: linha `VC_LUMBER_DEMAND` feita (0.4.206, Regra 449); a tora de outra espécie já servia na parede. O bosque (3C) já existe: 12 árvores na casa do lenhador (Regras 409–410), bosque perto da vila com a muda da madeira do bioma, que é a dos moldes, e 1 em 10 de outra espécie (Regras 154, 271, 354), replantio do que corta. Nada novo; o próximo jogo diz, pela `VC_LUMBER_DEMAND`, por que o lenhador parou.
 - [x] 4B (0.4.205, Regra 448): tochas a cada 6 blocos nos corredores e galerias da rede da mina e linha `VC_MINE_SHAPE` (0.4.205).
 - [ ] 5A: só a madeira, pelo item 3.
 - [x] 6C (0.4.208, Regra 451): segundo Zelador quando a vila passa de 20 construções, de quem está sem ofício.
