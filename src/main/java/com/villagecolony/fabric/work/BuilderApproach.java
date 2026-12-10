@@ -124,6 +124,39 @@ public final class BuilderApproach {
     }
 
     /**
+     * O pé da peça ou, sem ele, a borda da zona — Regra 446: longe da obra, sem lugar de pé que a navegação aceite perto
+     * da peça, o construtor vai primeiro à zona, de onde põe tudo (ADR-037 B1), em vez de pôr de lado peça atrás de peça.
+     */
+    static Optional<BlockPos> footOrZone(ServerWorld world, ConstructionProject project, BlockPos target,
+                                         net.minecraft.entity.Entity worker, Set<BlockPos> refused) {
+        return footOf(world, project, target, worker.getBlockPos(), refused)
+                .or(() -> towardTheZone(world, project, worker.getPos(), refused));
+    }
+
+    /** O lugar de pé na borda da zona mais perto de {@code worker}, fora dos recusados; vazio dentro da zona (Regra 446). */
+    static Optional<BlockPos> towardTheZone(ServerWorld world, ConstructionProject project, Vec3d worker,
+                                            Set<BlockPos> refused) {
+        if (isInsideZone(project, worker)) {
+            return Optional.empty();
+        }
+
+        int minX = project.origin().x() - ZONE_MARGIN + 1;
+        int minZ = project.origin().z() - ZONE_MARGIN + 1;
+        int maxX = project.origin().x() + project.blueprint().size().x() - 1 + ZONE_MARGIN - 1;
+        int maxZ = project.origin().z() + project.blueprint().size().z() - 1 + ZONE_MARGIN - 1;
+        int x = Math.clamp((long) Math.floor(worker.x), minX, maxX);
+        int z = Math.clamp((long) Math.floor(worker.z), minZ, maxZ);
+
+        if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+            return Optional.empty();
+        }
+
+        BlockPos top = new BlockPos(x, world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+
+        return standingSpotNear(world, top).filter(spot -> !refused.contains(spot));
+    }
+
+    /**
      * Se o construtor alcança este bloco — a Regra 14.
      *
      * <p>Só a distância no plano. A vertical não entra: da fundação ao

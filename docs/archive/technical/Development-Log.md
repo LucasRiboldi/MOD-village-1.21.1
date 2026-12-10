@@ -13153,3 +13153,9 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 - Causa provável: `MineStepDown.buildAt` exigia o desenho (Regra 348) até das células de ar; a escada aberta pelo primeiro tinha ar fora do desenho. Agora o degrau que desce e está todo aberto (`openStep`) dispensa o desenho.
 - Primeira tentativa (todo ar dispensa o desenho) derrubou `theMinerDigsTheStairsDownFromTheMouth`: o degrau no nível da boca, em ar livre, passou a valer. Restrita ao degrau que desce.
 - Verificação: `aLaterMinerFollowsTheOpenStairs` vermelho antes; 8 classes de GameTest da mina, 104/104.
+
+## 2026-12-10 — Longe da obra, o construtor vai à zona (Regra 446, 0.4.203)
+
+- Claude Opus 5.5 (alto). A9 do jogo da 0.4.199 no deserto: 402 das 404 recusas "no place to stand" num surto de ~1 min (t≈57600), com a obra nova aberta e o construtor 619070c5 longe; depois, dentro da zona, ele pôs 109 peças.
+- `BuilderApproach.footOrZone`: o pé da peça ou, sem ele, `towardTheZone` (lugar de pé na borda da zona mais perto, fora dos recusados). `BuilderWork` usa a soma; a caminhada e os guardas são os mesmos.
+- Verificação: `farFromTheSiteTheBuilderHeadsForTheZone` vermelho sem o recurso; 23 classes de GameTest do construtor, 245/245.

@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.203 (mesma branch, sem push).** A9 do jogo da 0.4.199 (Regra 446, causa suspeita): fora da zona da obra, sem lugar de pé aceito perto da peça, o construtor vai à borda da zona em vez de pôr de lado peça atrás de peça. Conferir no deserto: menos "no place to stand".
 - **Candidata 0.4.202 (mesma branch, sem push).** A1 do jogo da 0.4.199 (Regra 445, causa provável): na descida travada da Regra 348, o degrau que desce e já está todo aberto dispensa o desenho, e o mineiro que chega depois desce pela escada do primeiro. Conferir no jogo: mais de um mineiro fechando tarefa e menos "no side lets it dig".
 - **Candidata 0.4.201 (mesma branch, sem push).** A3 do jogo da 0.4.199 (Regra 444): o braço de cada lado vai até a borda da área da vila, e a ponta azul fica no extremo, não no fim curto perto do sino; depois anda 1 bloco por dia.
 - **Candidata 0.4.200 (branch `feat/jogo-0199-dois-biomas`, sem push).** A2/A5 do jogo da 0.4.199 (Regra 443, escolha C): a rua do grafo fica lisa no plano de alturas — calombo e buraco curtos somem, a subida longa fica — e a linha fora da altura espera o nivelamento antes da calçada em todo bioma, como já valia no deserto. GameTests novos: planície e calombo de caminho (vermelhos no código antigo). PR #145 (0.4.193–0.4.199) na `main` em `257447c9`.
