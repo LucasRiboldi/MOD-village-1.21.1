@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 343
+- **Cita a regra:** 349
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 6
 - **Fora de vigor:** 14
@@ -189,7 +189,7 @@ classe prova menos ainda.
 | 176 | Sinalizador dos caminhos (autor 11-04): /vc mae mostrar ligar\ | cita | RoadMapSyncGameTest |
 | 177 | Grafo como mapa de trilhos (autor 11-05): uma linha contínua por corredor, no bloco centr… | cita | CityStreetsTest, EntrancesAtTheDoorGameTest |
 | 178 | Acesso livre (autor 11-05): o primeiro bloco fora de toda porta e portão é caminho; portã… | cita | BuildingGapsGameTest, EntrancesAtTheDoorGameTest, TreeClearingGameTest |
-| 179 | Zona da obra limpa até o céu (autor 11-05): tudo que é natural e desprotegido na pegada,… | classe | FoundationPreparationGameTest, TreeAndLeafGameTest, TreeClearingGameTest |
+| 179 | Zona da obra limpa até o céu (autor 11-05): tudo que é natural e desprotegido na pegada,… | classe | FoundationPreparationGameTest, NeighborTreeLeavesGameTest, TreeAndLeafGameTest |
 | 180 | Caminho coberto não é caminho (autor 11-05; emendada pela Regra 231): bloco de caminho se… | cita | RoadRulesGameTest |
 | 181 | Pulo confere o teto (jogo 11-05): o caminho do aldeão da colônia só sobe onde o corpo cab… | cita | VillagerRulesGameTest |
 | 182 | A mina cresce por dentro (autor 11-05): fim de escada abre ramal a partir dos salões que… | cita | WaterMineAccessGameTest |
@@ -459,3 +459,9 @@ classe prova menos ainda.
 | 450 | Capim baixo no pasto do curral (autor 10-12, escolha 1A sobre o A8b do jogo da 0.4.199: "… | cita | PenGrassGameTest |
 | 451 | Vila grande, dois Zeladores (autor 10-12, escolha 6C sobre a calçada mais lenta com o rev… | cita | GradeCrewTest |
 | 452 | Curral ligado à rua e salto do animal parado (autor 10-12, escolha 2C sobre o A4 do jogo… | cita | PenJumpGameTest, PenStreetTest |
+| 453 | O grafo não encolhe (autor 10-12, nota D1 do jogo da 0.4.209 no deserto: "grafos já conec… | cita | DoorLinkStaysTest, RoadGraphHoldTest |
+| 454 | Só a ponta de crescimento é fim de braço (autor 10-12, nota T5 do jogo da 0.4.209 na taig… | cita | ArmEndsAtTheTipTest, PlannedGraphEdgesTest |
+| 455 | O mineiro na beira da escada aberta desce por ela (G2 B do jogo da 0.4.209 no deserto: mi… | cita | MineStepDownGameTest |
+| 456 | A distância do sino decide antes da rua (autor 10-12, nota D2 do jogo da 0.4.209 no deser… | cita | FreeZoneOrderTest |
+| 457 | As árvores de dentro da vila saem primeiro e inteiras (autor 10-12, notas T2–T4 do jogo d… | cita | NeighborTreeLeavesGameTest, TreeNearestGameTest |
+| 458 | Cada Zelador com a coluna dele, e sem esperar a passada (autor 10-12, notas T1 e T6 do jo… | cita | GradeWorkGameTest |
