@@ -13230,3 +13230,7 @@ E3 🅱️ do autor (10-12). `LotTerraform.MAX_CUT` 5→8 e `MAX_FILL` 2→4; `L
 ## 2026-12-10 — 0.4.217: entrada do quintal murado pelo vão (Regra 460)
 
 J3 🅲 do autor (10-12). `DoorFronts.throughYard`: da frente da porta sem saída reta, anda pelo chão do quintal (degrau ≤ 1, passagem de 2, sem cerca, muro ou portão) até a primeira coluna fora da caixa; a entrada é essa coluna e o caminho vai em `Entrance.way`. `StructureFronts.doors` calça o caminho sempre que ele tem mais de uma coluna. `DoorFrontsGameTest.aYardWithAGapHasItsEntranceWhereItOpens` emendado, vermelho com o `DoorFronts` anterior.
+
+## 2026-12-10 — 0.4.218: comida do curral grande na ronda do dia (Regra 461)
+
+A8b 🅲: `PenFeeding` chamado por `ShepherdRound.visit` no curral grande. Colhe o trigo maduro e replanta, semeia a terra vazia, faz o filhote crescer (`growUp` como o jogador) e põe um par abaixo da meta para procriar; comida do curral antes da do baú; sobra para o baú. `PenFeedingGameTest` (2 casos) vermelho com a colheita zerada (curral=0, baú=3).

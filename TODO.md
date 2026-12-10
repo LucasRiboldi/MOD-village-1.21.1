@@ -24,7 +24,7 @@ Escolha do autor: opção C e todos os achados, uma versão por achado, a mesma 
 - [x] 🔴 A1: os mineiros extras descem pela escada aberta (Regra 445, candidata 0.4.202; causa provável, conferir no jogo).
 - [x] 🟠 A9: construtor do deserto sem lugar para ficar de pé, 404 vezes (Regra 446, candidata 0.4.203; causa suspeita).
 - [x] 🟠 A8: grama do preparo do entorno no deserto (Regra 447, candidata 0.4.204).
-- [ ] 🟡 A8b — decisão final do autor (10-12): todo curral grande é igual em todo bioma, com chão de grama, água,
+- [x] 🟡 A8b — feita na 0.4.218 (Regra 461, escolha 🅲: o pastor colhe, replanta e alimenta na ronda). Decisão final do autor (10-12): todo curral grande é igual em todo bioma, com chão de grama, água,
   plantação de trigo e capim que nasce todo dia, para todo animal ter comida dentro do curral; e uma vez por dia o
   pastor alimenta os animais com o que há nos baús da vila. A grama do curral no deserto fica.
 - [ ] 🟡 Mina: tochas, descida e corredores 3×3, bunker (depois dos achados).

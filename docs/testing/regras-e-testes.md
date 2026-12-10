@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 351
+- **Cita a regra:** 352
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 6
 - **Fora de vigor:** 14
@@ -390,7 +390,7 @@ classe prova menos ainda.
 | 377 | O degrau de fuga some em um dia (autor 26-11, notas do jogo da 0.4.145, escolha J4 🅱️: "i… | cita | TemporaryStepsGameTest |
 | 378 | O lenhador leva o galho solto e a copa (autor 26-11, notas do jogo da 0.4.145, escolha J5… | cita | LumberjackGameTest, TreeLeftoversGameTest |
 | 379 | A água do curral grande fora da reta dos portões (autor 26-11, nota do jogo da 0.4.145, J… | cita | test_large_animal_pen |
-| 380 | A vila nasce com animais: na fundação da casa grande nasce a oeste dela um casal adulto d… | cita | FlockHarvestTest, FoundationAnimalsGameTest |
+| 380 | A vila nasce com animais: na fundação da casa grande nasce a oeste dela um casal adulto d… | cita | FlockHarvestTest, FoundationAnimalsGameTest, PenFeedingGameTest |
 | 381 | Areia e cacto aparecem sob pedido (autor 26-11, K1 do jogo da 0.4.148: "areia e cacto dev… | cita | ClayOnRequestGameTest |
 | 382 | A casa do fazendeiro perto da plantação grande (autor 26-11, K2 do jogo da 0.4.148: "adic… | cita | FarmerHomeTest |
 | 383 | O ofício não troca, e a troca é dita (autor 26-11, K3 🅲 do jogo da 0.4.148: "nenhum aldeã… | cita | BuilderMaterialsGameTest, ProfessionLockTest, ProfessionShunTest |
@@ -467,3 +467,4 @@ classe prova menos ainda.
 | 458 | Cada Zelador com a coluna dele, e sem esperar a passada (autor 10-12, notas T1 e T6 do jo… | cita | GradeWorkGameTest |
 | 459 | O lote no morro vale com dois lados acessíveis (autor 10-12, E3 do jogo da 0.4.139, escol… | cita | BuildSiteGameTest, DuneCutGameTest, HillLotGameTest |
 | 460 | O quintal murado entra pelo vão (autor 10-12, J3 do jogo da 0.4.145, escolha 🅲: a porta d… | cita | DoorFrontsGameTest |
+| 461 | A comida do curral grande (autor 10-12, A8b, escolha 🅲 e "ele replanta o trigo"; emenda a… | cita | PenFeedingGameTest |

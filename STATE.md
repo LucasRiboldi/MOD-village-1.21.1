@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.218 (branch `feat/escolhas-1210`, sem push).** A8b 🅲 (Regra 461): na ronda do dia, o pastor colhe e replanta o trigo do curral grande e alimenta filhotes e um par abaixo da meta, primeiro com o trigo de dentro. Pendente de jogo: `VC_PEN_FEED`.
 - **Candidata 0.4.217 (branch `feat/escolhas-1210`, sem push).** J3 🅲 (Regra 460): a porta de quintal murado tem a entrada no vão do muro mais perto, e o caminho do vão até a porta é calçado.
 - **Candidata 0.4.216 (branch `feat/escolhas-1210`, sem push).** E3 🅱️ (Regra 459): no morro o lote corta até 8 e aterra até 4, e vale com 2 lados acessíveis ligados por fora. Pendente de jogo em montanha.
 - **Candidata 0.4.215 (mesma branch, sem push).** G3 do jogo da 0.4.209 (Regra 458): cada Zelador com a coluna dele, trabalho assim que chega, e as linhas `VC_KEEPER_PICK`/`VC_KEEPER_IDLE`. Conferir no jogo: o `time_ledger` do Zelador com mais trabalho e menos deslocamento, e as distâncias do `VC_KEEPER_PICK`.
