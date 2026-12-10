@@ -27,6 +27,18 @@ Escolha do autor: opção C e todos os achados, uma versão por achado, a mesma 
 - [ ] 🟡 A8b: os 212 `grass_block` dos currais no deserto vêm do piso do molde (`animal_pen`, `large_animal_pen`, `medium_animal_pen_*`); trocar por areia tira o capim da ovelha. Decisão do autor.
 - [ ] 🟡 Mina: tochas, descida e corredores 3×3, bunker (depois dos achados).
 
+Jogo da 0.4.209 na taiga e no deserto (10-12), relatório `docs/testing/relatorios/jogo-20261210-0909.md`. Escolhas
+do autor, uma versão por grupo:
+
+- [ ] 🔴 G1 C+B: estudo profundo do sistema do grafo; ligação só some quando a porta ou a construção some (ADR nova);
+  grafo novo montado à parte e trocado só pronto. O grafo cai de 43 para 11 arestas a cada dia (`queued` alto).
+- [ ] 🔴 G2 B: reproduzir em teste a boca da mina do deserto ("no side lets it dig the next step down", 15×) e corrigir.
+- [ ] 🔴 G3 B: linha por coluna escolhida pelo Zelador (distância, motivo do ócio) e correção da causa (trabalho 3%).
+- [ ] 🟠 G4 C: toda árvore natural dentro da vila vira tarefa do lenhador, do centro para fora; tronco sem copa ao lado
+  do lote (limpeza tira a folha da vizinha) entra junto.
+- [ ] 🟠 G5 B: a busca de lote olha primeiro a distância do sino, depois a rua (deserto: curral a 96, plantação a 114).
+- [ ] 🟠 G6 C: só a ponta de crescimento pode ser fim de braço; nenhum fim solto no meio da vila.
+
 Escolhas do autor de 2026-12-10 sobre `docs/research/2026-12-10-pendencias-sem-escolha.md` (uma versão por item):
 
 - [x] 1A (0.4.207, Regra 450): o curral mantém a grama e ganha tufos de capim baixo para a ovelha comer.
