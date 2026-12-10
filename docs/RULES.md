@@ -576,6 +576,10 @@ Regras que o autor declarou **temporárias** e vão sair.
 | 299 | Emenda de 04-12 (Regra 417) | A porteira abre com o pastor dentro e o animal na frente. Os moradores ficam no lugar até encerrar a entrega |
 | 309 | Emenda de 04-12 (Regra 418) | Sem prazo rumo ao curral, mas o animal que não sai do bloco salta a cada 10 puxadas e, depois de 3 saltos sem avançar, vai para o lado do pastor |
 | 320 | Emenda de 09-12 (Regra 436, ADR-065 etapa 4) | O modo `vizinhanca` deixa de ser modo: é o grafo de toda vila |
+| 415 | Emenda de 10-12 (Regra 456) | O lote de frente para a rua e o longe dela entram numa ordem só: a faixa de 16 blocos do sino decide antes da rua |
+| 389 | Emenda de 10-12 (Regra 454) | O braço que não passa contorna antes de encurtar; fim de linha só a entrada e a ponta na borda |
+| 388 | Emenda de 10-12 (Regra 453) | A entrada na fila do traçado fica com o ramal guardado, e o grafo que solta entrada ligada não troca o guardado |
+| 445 | Emenda de 10-12 (Regra 455) | O primeiro degrau segue a escada aberta que desce antes de cortar rocha, contando do chão sob o pé |
 **As emendas nasceram do mesmo defeito:** a conta e o construtor
 discordavam. A conta aceitava o substituto, a parede exigia o exato.
 Duas correções foram feitas em 08-22 (a conta deixou de aceitar) e em
