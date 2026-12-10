@@ -461,6 +461,7 @@ final class ShepherdHerding {
             return false;
         }
 
+        if (herd.pen != null && PenJump.jumped(world, shepherdId, herd.pen, animal)) return false; // Regra 452
         if (herd.pen != null && HerdHop.pull(world, shepherd, animal, goal)) { // preso na corda: salta (Regra 418)
             return true;
         } else if (ShepherdLead.isTooFar(shepherd, animal)) {

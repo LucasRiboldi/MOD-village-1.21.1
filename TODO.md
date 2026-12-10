@@ -30,8 +30,9 @@ Escolha do autor: opção C e todos os achados, uma versão por achado, a mesma 
 Escolhas do autor de 2026-12-10 sobre `docs/research/2026-12-10-pendencias-sem-escolha.md` (uma versão por item):
 
 - [x] 1A (0.4.207, Regra 450): o curral mantém a grama e ganha tufos de capim baixo para a ovelha comer.
-- [ ] 2C: curral com portão virado para a rua e calçado; o pastor só pega o animal com caminho até o portão; o animal
-  parado 30 s perto do curral salta para dentro (0.4.210).
+- [x] 2C (0.4.209, Regra 452): o pastor só pega o animal com caminho até o portão (longe: rua do grafo na frente dele);
+  o animal parado 30 s perto do curral salta para dentro. Virar o portão para a rua não foi feito: os moldes não giram
+  (decisão de arquitetura); a rua já vai até o portão (Regra 178).
 - [ ] 3C+B: linha `VC_LUMBER_DEMAND` feita (0.4.206, Regra 449); a tora de outra espécie já servia na parede. Falta o bosque da vila plantado pelo lenhador (3C).
 - [x] 4B (0.4.205, Regra 448): tochas a cada 6 blocos nos corredores e galerias da rede da mina e linha `VC_MINE_SHAPE` (0.4.205).
 - [ ] 5A: só a madeira, pelo item 3.

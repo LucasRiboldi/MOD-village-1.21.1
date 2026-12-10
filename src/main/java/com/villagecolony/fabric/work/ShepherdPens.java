@@ -161,9 +161,10 @@ final class ShepherdPens {
     }
 
     static boolean canReach(net.minecraft.entity.passive.VillagerEntity shepherd, Access access) {
-        // Além do alcance da navegação não há o que comprovar: ele vai por pernas (WalkLegs), e o prazo da coleta responde.
+        // Além do alcance da navegação, a prova é a rua do grafo na frente do portão (Regra 452); ele vai por pernas (WalkLegs).
         if (!shepherd.getBlockPos().isWithinDistance(access.outside(), WalkLegs.LEG)) {
-            return true;
+            return PenStreet.linked((net.minecraft.server.world.ServerWorld) shepherd.getWorld(), shepherd.getUuid(),
+                    access.outside());
         }
 
         var path = shepherd.getNavigation().findPathTo(access.outside(), 0);

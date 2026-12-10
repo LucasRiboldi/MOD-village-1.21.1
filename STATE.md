@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.209 (mesma branch, sem push).** Escolha 2C de 10-12 (Regra 452): portão de curral longe só serve com a rua do grafo na frente dele; o animal na corda parado 30 s perto do curral salta para dentro (`VC_PEN_JUMP`). Os moldes não giram, então o portão não é virado: a rua vai até ele (Regra 178).
 - **Candidata 0.4.208 (mesma branch, sem push).** Escolha 6C de 10-12 (Regra 451): a vila com mais de 20 construções prontas tem dois Zeladores, vindos de quem está sem ofício.
 - **Candidata 0.4.207 (mesma branch, sem push).** Escolha 1A de 10-12 (Regra 450): o curral mantém o piso de grama e ganha capim baixo (um a cada quatro lugares), que volta depois que a ovelha come. Conferir no deserto: a lã volta e o capim aparece.
 - **Candidata 0.4.206 (mesma branch, sem push).** Escolha 3B de 10-12 (Regra 449): `VC_LUMBER_DEMAND` diz por que o lenhador parado não pega o pedido de madeira disponível. No jogo da 0.4.199 o diário mostra 14 desistências, cada uma com 4 ciclos de descanso; o próximo jogo confirma o motivo. A tora de outra espécie já servia na parede (72 de bétula assentadas).

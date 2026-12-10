@@ -13193,3 +13193,8 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 ## 2026-12-10 — 0.4.208: dois Zeladores na vila grande (Regra 451)
 
 - Escolha 6C. `GradeCrew.measure` antes de `ProfessionAssigner.assignMissing` (`VillagerRegistration`); `keepers` devolve 2 com mais de 20 construções prontas. Teste `GradeCrewTest.aLargeVillageHasTwoKeepers` (vermelho com `>=`). Zelador e contratação 53/53, unidade verde.
+
+## 2026-12-10 — 0.4.209: curral ligado à rua e salto do animal parado (Regra 452)
+
+- Escolha 2C. `ShepherdPens.canReach` além do alcance da navegação pergunta `PenStreet.linked` (linha do grafo a até 2 da frente do portão). `PenJump.jumped` no passo de condução de `ShepherdHerding`. Testes `PenStreetTest` e `PenJumpGameTest` (vermelho sem a espera). Pastor e currais 107/107, unidade verde.
+- Não feito: virar o portão para a rua — os moldes não têm rotação; seria decisão de arquitetura.
