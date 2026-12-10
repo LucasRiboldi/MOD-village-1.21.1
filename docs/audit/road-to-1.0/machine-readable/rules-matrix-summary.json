@@ -1,0 +1,16 @@
+{
+ "classified": 392,
+ "by_class": {
+  "validada": 302,
+  "substituida": 26,
+  "sem-validacao": 20,
+  "parcial": 17,
+  "obsoleta": 9,
+  "contraditoria": 8,
+  "sem-evidencia": 8,
+  "duplicada": 1,
+  "ambigua": 1
+ },
+ "validated_with_reservation": 34,
+ "problems": []
+}

@@ -1,0 +1,1818 @@
+{
+ "commit": "5c807933",
+ "biomes": [
+  "plains",
+  "desert",
+  "savanna",
+  "snowy",
+  "taiga"
+ ],
+ "direct": [
+  {
+   "item": "minecraft:oak_log",
+   "profession": "LUMBERJACK",
+   "biomes": [
+    "plains",
+    "desert"
+   ],
+   "kind": "gather",
+   "code": "fabric/integration/BiomeConstructionSupply.java:399-411; fabric/integration/VillageBiomes.java:71-88",
+   "confidence": "FATO",
+   "note": "desert only with WorldEvidence.woodNearby (grove/nursery tree in reach); BiomeConstructionSupply.java:411",
+   "biomes_physical": [
+    "savanna"
+   ],
+   "physical_code": "fabric/integration/VillageBiomes.java:96-103 (forest species)"
+  },
+  {
+   "item": "minecraft:spruce_log",
+   "profession": "LUMBERJACK",
+   "biomes": [
+    "snowy",
+    "taiga"
+   ],
+   "kind": "gather",
+   "code": "fabric/integration/BiomeConstructionSupply.java:399-411; fabric/integration/VillageBiomes.java:71-88",
+   "confidence": "FATO"
+  },
+  {
+   "item": "minecraft:acacia_log",
+   "profession": "LUMBERJACK",
+   "biomes": [
+    "savanna"
+   ],
+   "kind": "gather",
+   "code": "fabric/integration/BiomeConstructionSupply.java:399-411; fabric/integration/VillageBiomes.java:71-88",
+   "confidence": "FATO",
+   "biomes_physical": [
+    "desert"
+   ],
+   "physical_code": "fabric/integration/VillageBiomes.java:103"
+  },
+  {
+   "item": "minecraft:birch_log",
+   "profession": "LUMBERJACK",
+   "biomes": [],
+   "kind": "gather",
+   "code": "fabric/work/TreeChoice.java:157-161; fabric/integration/VillageBiomes.java:96-103",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "plains",
+    "taiga",
+    "snowy"
+   ],
+   "note": "not a route-source by directSourceInBiome (species != village wood); lumberjack fells it if a birch tree stands in reach (founding grove plants birch in plains/taiga/snowy)"
+  },
+  {
+   "item": "minecraft:cobblestone",
+   "profession": "MINER",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "mine",
+   "code": "fabric/integration/BiomeConstructionSupply.java:414-428; core/construction/model/VillagePalette.java:82-84",
+   "confidence": "FATO",
+   "biomes_physical": [
+    "desert"
+   ],
+   "physical_code": "fabric/work/MinerHands.java:114-115 (drops of whatever the pick opens)"
+  },
+  {
+   "item": "minecraft:sandstone",
+   "profession": "MINER",
+   "biomes": [
+    "desert"
+   ],
+   "kind": "mine",
+   "code": "fabric/integration/BiomeConstructionSupply.java:414-428; core/construction/model/VillagePalette.java:93-95",
+   "confidence": "FATO",
+   "biomes_physical": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ]
+  },
+  {
+   "item": "minecraft:coal",
+   "profession": "MINER",
+   "biomes": [
+    "*"
+   ],
+   "kind": "mine",
+   "code": "fabric/integration/BiomeConstructionSupply.java:414-428",
+   "confidence": "FATO"
+  },
+  {
+   "item": "minecraft:charcoal",
+   "profession": "MINER",
+   "biomes": [
+    "*"
+   ],
+   "kind": "mine",
+   "code": "fabric/adapter/MinecraftTypeAdapter.java:130 (charcoal maps to ResourceType.COAL, so it is a direct source)",
+   "confidence": "FATO",
+   "note": "charcoal counts as coal; real source is smelting a log"
+  },
+  {
+   "item": "minecraft:raw_iron",
+   "profession": "MINER",
+   "biomes": [
+    "*"
+   ],
+   "kind": "mine",
+   "code": "fabric/integration/BiomeConstructionSupply.java:414-428",
+   "confidence": "FATO"
+  },
+  {
+   "item": "minecraft:calcite",
+   "profession": "MINER",
+   "biomes": [
+    "*"
+   ],
+   "kind": "mine",
+   "code": "fabric/integration/BiomeConstructionSupply.java:414-428",
+   "confidence": "FATO"
+  },
+  {
+   "item": "minecraft:raw_copper",
+   "profession": "MINER",
+   "biomes": [],
+   "kind": "mine",
+   "code": "fabric/work/MinerHands.java:114-116; fabric/work/MineRock.java:102-107",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla drop of any pickaxe/shovel-mineable full cube the mine opens; not a ResourceType so not a route-source; depth/Y dependent"
+  },
+  {
+   "item": "minecraft:raw_gold",
+   "profession": "MINER",
+   "biomes": [],
+   "kind": "mine",
+   "code": "fabric/work/MinerHands.java:114-116; fabric/work/MineRock.java:102-107",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla drop of any pickaxe/shovel-mineable full cube the mine opens; not a ResourceType so not a route-source; depth/Y dependent"
+  },
+  {
+   "item": "minecraft:redstone",
+   "profession": "MINER",
+   "biomes": [],
+   "kind": "mine",
+   "code": "fabric/work/MinerHands.java:114-116; fabric/work/MineRock.java:102-107",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla drop of any pickaxe/shovel-mineable full cube the mine opens; not a ResourceType so not a route-source; depth/Y dependent"
+  },
+  {
+   "item": "minecraft:lapis_lazuli",
+   "profession": "MINER",
+   "biomes": [],
+   "kind": "mine",
+   "code": "fabric/work/MinerHands.java:114-116; fabric/work/MineRock.java:102-107",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla drop of any pickaxe/shovel-mineable full cube the mine opens; not a ResourceType so not a route-source; depth/Y dependent"
+  },
+  {
+   "item": "minecraft:diamond",
+   "profession": "MINER",
+   "biomes": [],
+   "kind": "mine",
+   "code": "fabric/work/MinerHands.java:114-116; fabric/work/MineRock.java:102-107",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla drop of any pickaxe/shovel-mineable full cube the mine opens; not a ResourceType so not a route-source; depth/Y dependent"
+  },
+  {
+   "item": "minecraft:emerald",
+   "profession": "MINER",
+   "biomes": [],
+   "kind": "mine",
+   "code": "fabric/work/MinerHands.java:114-116; fabric/work/MineRock.java:102-107",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla drop of any pickaxe/shovel-mineable full cube the mine opens; not a ResourceType so not a route-source; depth/Y dependent"
+  },
+  {
+   "item": "minecraft:gravel",
+   "profession": "MINER",
+   "biomes": [],
+   "kind": "mine",
+   "code": "fabric/work/MinerHands.java:114-116; fabric/work/MineRock.java:102-107",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla drop of any pickaxe/shovel-mineable full cube the mine opens; not a ResourceType so not a route-source; depth/Y dependent"
+  },
+  {
+   "item": "minecraft:flint",
+   "profession": "MINER",
+   "biomes": [],
+   "kind": "mine",
+   "code": "fabric/work/MinerHands.java:114-116; fabric/work/MineRock.java:102-107",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla drop of any pickaxe/shovel-mineable full cube the mine opens; not a ResourceType so not a route-source; depth/Y dependent"
+  },
+  {
+   "item": "minecraft:dirt",
+   "profession": "MINER",
+   "biomes": [],
+   "kind": "mine",
+   "code": "fabric/work/MinerHands.java:114-116; fabric/work/MineRock.java:102-107",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla drop of any pickaxe/shovel-mineable full cube the mine opens; not a ResourceType so not a route-source; depth/Y dependent"
+  },
+  {
+   "item": "minecraft:andesite",
+   "profession": "MINER",
+   "biomes": [],
+   "kind": "mine",
+   "code": "fabric/work/MinerHands.java:114-116; fabric/work/MineRock.java:102-107",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla drop of any pickaxe/shovel-mineable full cube the mine opens; not a ResourceType so not a route-source; depth/Y dependent"
+  },
+  {
+   "item": "minecraft:diorite",
+   "profession": "MINER",
+   "biomes": [],
+   "kind": "mine",
+   "code": "fabric/work/MinerHands.java:114-116; fabric/work/MineRock.java:102-107",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla drop of any pickaxe/shovel-mineable full cube the mine opens; not a ResourceType so not a route-source; depth/Y dependent"
+  },
+  {
+   "item": "minecraft:granite",
+   "profession": "MINER",
+   "biomes": [],
+   "kind": "mine",
+   "code": "fabric/work/MinerHands.java:114-116; fabric/work/MineRock.java:102-107",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla drop of any pickaxe/shovel-mineable full cube the mine opens; not a ResourceType so not a route-source; depth/Y dependent"
+  },
+  {
+   "item": "minecraft:tuff",
+   "profession": "MINER",
+   "biomes": [],
+   "kind": "mine",
+   "code": "fabric/work/MinerHands.java:114-116; fabric/work/MineRock.java:102-107",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla drop of any pickaxe/shovel-mineable full cube the mine opens; not a ResourceType so not a route-source; depth/Y dependent"
+  },
+  {
+   "item": "minecraft:cobbled_deepslate",
+   "profession": "MINER",
+   "biomes": [],
+   "kind": "mine",
+   "code": "fabric/work/MinerHands.java:114-116; fabric/work/MineRock.java:102-107",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla drop of any pickaxe/shovel-mineable full cube the mine opens; not a ResourceType so not a route-source; depth/Y dependent"
+  },
+  {
+   "item": "minecraft:sand",
+   "profession": "SMELTER",
+   "biomes": [
+    "desert"
+   ],
+   "kind": "surface",
+   "code": "fabric/integration/BiomeConstructionSupply.java:431-439; fabric/integration/BiomeConstructionSupply.java:383-391",
+   "confidence": "FATO",
+   "evidence": {
+    "others": "WorldEvidence.sandNearWater (SandNearWater.RADIUS=48, fabric/integration/SandNearWater.java:35)"
+   },
+   "note": "other biomes only with sand-by-water evidence; mason Crusher also makes sand from cobblestone (mod_recipes)"
+  },
+  {
+   "item": "minecraft:red_sand",
+   "profession": "SMELTER",
+   "biomes": [
+    "desert"
+   ],
+   "kind": "surface",
+   "code": "fabric/adapter/MinecraftTypeAdapter.java:64 (red_sand maps to ResourceType.SAND); fabric/integration/BiomeConstructionSupply.java:431-439; fabric/integration/BiomeConstructionSupply.java:383-391",
+   "confidence": "FATO",
+   "evidence": {
+    "others": "sandNearWater"
+   }
+  },
+  {
+   "item": "minecraft:cactus",
+   "profession": "SMELTER",
+   "biomes": [
+    "desert"
+   ],
+   "kind": "surface",
+   "code": "fabric/integration/BiomeConstructionSupply.java:431-439; fabric/integration/BiomeConstructionSupply.java:383-391",
+   "confidence": "FATO"
+  },
+  {
+   "item": "minecraft:clay_ball",
+   "profession": "SMELTER",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "surface",
+   "code": "fabric/integration/BiomeConstructionSupply.java:431-439; fabric/integration/BiomeConstructionSupply.java:383-391",
+   "confidence": "FATO",
+   "evidence": {
+    "desert": "WorldEvidence.clayNearby (ClayNearby.around)"
+   }
+  },
+  {
+   "item": "minecraft:clay",
+   "profession": "SMELTER",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "surface",
+   "code": "fabric/integration/BiomeConstructionSupply.java:431-439; fabric/integration/BiomeConstructionSupply.java:383-391",
+   "confidence": "FATO",
+   "evidence": {
+    "desert": "WorldEvidence.clayNearby"
+   }
+  },
+  {
+   "item": "minecraft:grass_block",
+   "profession": "SMELTER",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "surface",
+   "code": "fabric/integration/BiomeConstructionSupply.java:431-439; fabric/integration/BiomeConstructionSupply.java:383-391",
+   "confidence": "FATO"
+  },
+  {
+   "item": "minecraft:ice",
+   "profession": "SMELTER",
+   "biomes": [
+    "snowy"
+   ],
+   "kind": "surface",
+   "code": "fabric/integration/BiomeConstructionSupply.java:431-439; fabric/integration/BiomeConstructionSupply.java:383-391",
+   "confidence": "FATO",
+   "note": "style 'snowy' = snowy_plains/snowy_taiga; silk-touch pick, fabric/integration/PlantPatch.java:111-120"
+  },
+  {
+   "item": "minecraft:snowball",
+   "profession": "SMELTER",
+   "biomes": [
+    "snowy"
+   ],
+   "kind": "surface",
+   "code": "fabric/integration/BiomeConstructionSupply.java:431-439; fabric/integration/BiomeConstructionSupply.java:383-391",
+   "confidence": "FATO",
+   "note": "from snow/snow_block, shovel; PlantPatch.java:58-59,123"
+  },
+  {
+   "item": "minecraft:wheat",
+   "profession": "FARMER",
+   "biomes": [
+    "*"
+   ],
+   "kind": "farm",
+   "code": "fabric/integration/BiomeConstructionSupply.java:394 (FARMED -> true); fabric/integration/CropPatch.java:88-89",
+   "confidence": "FATO"
+  },
+  {
+   "item": "minecraft:carrot",
+   "profession": "FARMER",
+   "biomes": [
+    "*"
+   ],
+   "kind": "farm",
+   "code": "fabric/integration/BiomeConstructionSupply.java:394 (FARMED -> true); fabric/integration/CropPatch.java:88-89",
+   "confidence": "FATO"
+  },
+  {
+   "item": "minecraft:potato",
+   "profession": "FARMER",
+   "biomes": [
+    "*"
+   ],
+   "kind": "farm",
+   "code": "fabric/integration/BiomeConstructionSupply.java:394 (FARMED -> true); fabric/integration/CropPatch.java:88-89",
+   "confidence": "FATO"
+  },
+  {
+   "item": "minecraft:beetroot",
+   "profession": "FARMER",
+   "biomes": [
+    "*"
+   ],
+   "kind": "farm",
+   "code": "fabric/integration/BiomeConstructionSupply.java:394 (FARMED -> true); fabric/integration/CropPatch.java:88-89",
+   "confidence": "FATO"
+  },
+  {
+   "item": "minecraft:wheat_seeds",
+   "profession": "FARMER",
+   "biomes": [],
+   "kind": "farm",
+   "code": "fabric/integration/BiomeConstructionSupply.java:394 (FARMED -> true); fabric/integration/CropPatch.java:88-89",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla crop drop; not a ResourceType; seeds also appear via SEED_FOR_THE_FARM"
+  },
+  {
+   "item": "minecraft:beetroot_seeds",
+   "profession": "FARMER",
+   "biomes": [],
+   "kind": "farm",
+   "code": "fabric/integration/BiomeConstructionSupply.java:394 (FARMED -> true); fabric/integration/CropPatch.java:88-89",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla crop drop; not a ResourceType; seeds also appear via SEED_FOR_THE_FARM"
+  },
+  {
+   "item": "minecraft:poisonous_potato",
+   "profession": "FARMER",
+   "biomes": [],
+   "kind": "farm",
+   "code": "fabric/integration/BiomeConstructionSupply.java:394 (FARMED -> true); fabric/integration/CropPatch.java:88-89",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "*"
+   ],
+   "note": "vanilla crop drop; not a ResourceType; seeds also appear via SEED_FOR_THE_FARM"
+  },
+  {
+   "item": "minecraft:dirt",
+   "profession": "FARMER",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "gather",
+   "code": "fabric/integration/BiomeConstructionSupply.java:392 (SOIL_GATHERED -> !desert); fabric/integration/PlantPatch.java:49-59",
+   "confidence": "FATO",
+   "note": "rule is biome-only; plant must exist in reach (PlantPatch) - physical presence INFERENCIA"
+  },
+  {
+   "item": "minecraft:poppy",
+   "profession": "FARMER",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "gather",
+   "code": "fabric/integration/BiomeConstructionSupply.java:392 (SOIL_GATHERED -> !desert); fabric/integration/PlantPatch.java:49-59",
+   "confidence": "FATO",
+   "note": "rule is biome-only; plant must exist in reach (PlantPatch) - physical presence INFERENCIA"
+  },
+  {
+   "item": "minecraft:dandelion",
+   "profession": "FARMER",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "gather",
+   "code": "fabric/integration/BiomeConstructionSupply.java:392 (SOIL_GATHERED -> !desert); fabric/integration/PlantPatch.java:49-59",
+   "confidence": "FATO",
+   "note": "rule is biome-only; plant must exist in reach (PlantPatch) - physical presence INFERENCIA"
+  },
+  {
+   "item": "minecraft:cornflower",
+   "profession": "FARMER",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "gather",
+   "code": "fabric/integration/BiomeConstructionSupply.java:392 (SOIL_GATHERED -> !desert); fabric/integration/PlantPatch.java:49-59",
+   "confidence": "FATO",
+   "note": "rule is biome-only; plant must exist in reach (PlantPatch) - physical presence INFERENCIA"
+  },
+  {
+   "item": "minecraft:red_tulip",
+   "profession": "FARMER",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "gather",
+   "code": "fabric/integration/BiomeConstructionSupply.java:392 (SOIL_GATHERED -> !desert); fabric/integration/PlantPatch.java:49-59",
+   "confidence": "FATO",
+   "note": "rule is biome-only; plant must exist in reach (PlantPatch) - physical presence INFERENCIA"
+  },
+  {
+   "item": "minecraft:oxeye_daisy",
+   "profession": "FARMER",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "gather",
+   "code": "fabric/integration/BiomeConstructionSupply.java:392 (SOIL_GATHERED -> !desert); fabric/integration/PlantPatch.java:49-59",
+   "confidence": "FATO",
+   "note": "rule is biome-only; plant must exist in reach (PlantPatch) - physical presence INFERENCIA"
+  },
+  {
+   "item": "minecraft:short_grass",
+   "profession": "FARMER",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "gather",
+   "code": "fabric/integration/BiomeConstructionSupply.java:392 (SOIL_GATHERED -> !desert); fabric/integration/PlantPatch.java:49-59",
+   "confidence": "FATO",
+   "note": "rule is biome-only; plant must exist in reach (PlantPatch) - physical presence INFERENCIA"
+  },
+  {
+   "item": "minecraft:fern",
+   "profession": "FARMER",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "gather",
+   "code": "fabric/integration/BiomeConstructionSupply.java:392 (SOIL_GATHERED -> !desert); fabric/integration/PlantPatch.java:49-59",
+   "confidence": "FATO",
+   "note": "rule is biome-only; plant must exist in reach (PlantPatch) - physical presence INFERENCIA"
+  },
+  {
+   "item": "minecraft:bamboo",
+   "profession": "FARMER",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "gather",
+   "code": "fabric/integration/BiomeConstructionSupply.java:392 (SOIL_GATHERED -> !desert); fabric/integration/PlantPatch.java:49-59",
+   "confidence": "FATO",
+   "note": "rule is biome-only; plant must exist in reach (PlantPatch) - physical presence INFERENCIA"
+  },
+  {
+   "item": "minecraft:sugar_cane",
+   "profession": "FARMER",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "gather",
+   "code": "fabric/integration/BiomeConstructionSupply.java:392 (SOIL_GATHERED -> !desert); fabric/integration/PlantPatch.java:49-59",
+   "confidence": "FATO",
+   "note": "rule is biome-only; plant must exist in reach (PlantPatch) - physical presence INFERENCIA"
+  },
+  {
+   "item": "minecraft:white_wool",
+   "profession": "SHEPHERD",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "animal",
+   "code": "fabric/integration/BiomeConstructionSupply.java:393 (SHEARED -> !desert); fabric/work/ShepherdWork.java:392",
+   "confidence": "FATO"
+  },
+  {
+   "item": "minecraft:black_wool",
+   "profession": "SHEPHERD",
+   "biomes": [],
+   "kind": "animal",
+   "code": "fabric/work/ShepherdWork.java:392 (woolOf by sheep colour)",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "note": "only if a sheep of that natural colour is in the flock; other colours come from white_wool + dye recipe (ShepherdWoolGoods.java:35, vanilla recipe)"
+  },
+  {
+   "item": "minecraft:gray_wool",
+   "profession": "SHEPHERD",
+   "biomes": [],
+   "kind": "animal",
+   "code": "fabric/work/ShepherdWork.java:392",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ]
+  },
+  {
+   "item": "minecraft:light_gray_wool",
+   "profession": "SHEPHERD",
+   "biomes": [],
+   "kind": "animal",
+   "code": "fabric/work/ShepherdWork.java:392",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ]
+  },
+  {
+   "item": "minecraft:brown_wool",
+   "profession": "SHEPHERD",
+   "biomes": [],
+   "kind": "animal",
+   "code": "fabric/work/ShepherdWork.java:392",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ]
+  },
+  {
+   "item": "minecraft:pink_wool",
+   "profession": "SHEPHERD",
+   "biomes": [],
+   "kind": "animal",
+   "code": "fabric/work/ShepherdWork.java:392",
+   "confidence": "INFERENCIA",
+   "biomes_physical": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ]
+  },
+  {
+   "item": "minecraft:beef",
+   "profession": "SHEPHERD",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "animal",
+   "code": "fabric/work/FlockHarvest.java:41-47 (needs >=6 adults, Regra 380); fabric/integration/DropIngredients.java:26-35",
+   "confidence": "FATO",
+   "note": "slaughter drop; also AUTOMATIC_DROP in every biome (kind drop)"
+  },
+  {
+   "item": "minecraft:porkchop",
+   "profession": "SHEPHERD",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "animal",
+   "code": "fabric/work/FlockHarvest.java:41-47 (needs >=6 adults, Regra 380); fabric/integration/DropIngredients.java:26-35",
+   "confidence": "FATO",
+   "note": "slaughter drop; also AUTOMATIC_DROP in every biome (kind drop)"
+  },
+  {
+   "item": "minecraft:mutton",
+   "profession": "SHEPHERD",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "animal",
+   "code": "fabric/work/FlockHarvest.java:41-47 (needs >=6 adults, Regra 380); fabric/integration/DropIngredients.java:26-35",
+   "confidence": "FATO",
+   "note": "slaughter drop; also AUTOMATIC_DROP in every biome (kind drop)"
+  },
+  {
+   "item": "minecraft:chicken",
+   "profession": "SHEPHERD",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "animal",
+   "code": "fabric/work/FlockHarvest.java:41-47 (needs >=6 adults, Regra 380); fabric/integration/DropIngredients.java:26-35",
+   "confidence": "FATO",
+   "note": "slaughter drop; also AUTOMATIC_DROP in every biome (kind drop)"
+  },
+  {
+   "item": "minecraft:rabbit",
+   "profession": "SHEPHERD",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "animal",
+   "code": "fabric/work/FlockHarvest.java:41-47 (needs >=6 adults, Regra 380); fabric/integration/DropIngredients.java:26-35",
+   "confidence": "FATO",
+   "note": "slaughter drop; also AUTOMATIC_DROP in every biome (kind drop)"
+  },
+  {
+   "item": "minecraft:leather",
+   "profession": "SHEPHERD",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "animal",
+   "code": "fabric/work/FlockHarvest.java:41-47 (needs >=6 adults, Regra 380); fabric/integration/DropIngredients.java:26-35",
+   "confidence": "FATO",
+   "note": "slaughter drop; also AUTOMATIC_DROP in every biome (kind drop)"
+  },
+  {
+   "item": "minecraft:feather",
+   "profession": "SHEPHERD",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "animal",
+   "code": "fabric/work/FlockHarvest.java:41-47 (needs >=6 adults, Regra 380); fabric/integration/DropIngredients.java:26-35",
+   "confidence": "FATO",
+   "note": "slaughter drop; also AUTOMATIC_DROP in every biome (kind drop)"
+  },
+  {
+   "item": "minecraft:rabbit_hide",
+   "profession": "SHEPHERD",
+   "biomes": [
+    "plains",
+    "savanna",
+    "snowy",
+    "taiga"
+   ],
+   "kind": "animal",
+   "code": "fabric/work/FlockHarvest.java:41-47 (needs >=6 adults, Regra 380); fabric/integration/DropIngredients.java:26-35",
+   "confidence": "FATO",
+   "note": "slaughter drop; also AUTOMATIC_DROP in every biome (kind drop)"
+  },
+  {
+   "item": "minecraft:string",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:bone",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:bone_meal",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:gunpowder",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:spider_eye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:slime_ball",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:ender_pearl",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:rotten_flesh",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:ink_sac",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:glow_ink_sac",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:egg",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:rabbit_foot",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:blaze_rod",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:ghast_tear",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:phantom_membrane",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:prismarine_shard",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:prismarine_crystals",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:shulker_shell",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:armadillo_scute",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:honeycomb",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:magma_cream",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:breeze_rod",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:cod",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:salmon",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373",
+   "confidence": "FATO",
+   "note": "appears in chest when a recipe needs it (ColonySupply.appear); route counts as available in every biome"
+  },
+  {
+   "item": "minecraft:white_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:orange_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:magenta_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:light_blue_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:yellow_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:lime_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:pink_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:gray_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:light_gray_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:cyan_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:purple_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:blue_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:brown_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:green_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:red_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  },
+  {
+   "item": "minecraft:black_dye",
+   "profession": "NONE",
+   "biomes": [
+    "*"
+   ],
+   "kind": "drop",
+   "code": "fabric/integration/DropIngredients.java:26-35,41-43; fabric/integration/BiomeConstructionSupply.java:371-373 (item instanceof DyeItem)",
+   "confidence": "FATO",
+   "note": "any DyeItem; vanilla dye recipes from flowers are irrelevant to the route"
+  }
+ ],
+ "crafting": {
+  "CARPENTER": {
+   "rule": "Task family by RESULT NAME (CraftFamily.of): anything that is not redstone/bookshelf/lectern override and matches no other family substring is CARPENTER. Executed through CraftingLookup.billFor = first vanilla CRAFTING recipe whose ingredients resolve; stonecutting only if cheaper. Logs to planks via resultOfOne (1 log -> planks). Needs crafting table within BENCH_RADIUS or mod bench.",
+   "allow_types": [
+    "crafting_shaped",
+    "crafting_shapeless"
+   ],
+   "allow_result_patterns": [
+    "*"
+   ],
+   "deny_result_patterns": [
+    "*stone*",
+    "*cobble*",
+    "*brick*",
+    "*granite*",
+    "*diorite*",
+    "*andesite*",
+    "*deepslate*",
+    "*tuff*",
+    "*quartz*",
+    "*terracotta*",
+    "*basalt*",
+    "*calcite*",
+    "*furnace*",
+    "*smoker*",
+    "*clay*",
+    "*flower_pot*",
+    "*iron*",
+    "*gold*",
+    "*copper*",
+    "*lantern*",
+    "*chain*",
+    "*cauldron*",
+    "*anvil*",
+    "*hopper*",
+    "*bucket*",
+    "*glass*",
+    "*coal_block*",
+    "*ice*",
+    "*snow*",
+    "*paper*",
+    "*book*",
+    "*bone_meal*",
+    "*bone_block*",
+    "*hay_block*",
+    "*bread*",
+    "*cake*",
+    "*pumpkin_pie*",
+    "*jack_o_lantern*",
+    "leather",
+    "*_wool",
+    "*_carpet",
+    "*_bed",
+    "*_banner",
+    "*_dye"
+   ],
+   "allow_overrides": [
+    "*redstone*",
+    "*bookshelf*",
+    "lectern"
+   ],
+   "code": "core/coordination/CraftFamily.java:44-72 (lists :27-37); fabric/integration/CraftingLookup.java:186-220; fabric/work/CraftingSteps.java:364-431",
+   "confidence": "FATO",
+   "note": "deny patterns are the other families' substrings; first match order is redstone/bookshelf/lectern -> wood, textile, farm, metal, masonry, else wood. A name matching a deny pattern goes to another family, but still can be made by SOME ofício."
+  },
+  "MASON": {
+   "rule": "Family MASONRY by result-name substring (stone cobble brick granite diorite andesite deepslate tuff quartz terracotta basalt calcite furnace smoker clay flower_pot), after textile/farm/metal tests. Any vanilla crafting recipe OR stonecutting recipe (cutFor) via CraftingLookup.billFor; needs MASON POI (stonecutter) or mod bench. Also mod Crusher (cobblestone->gravel->sand 2:1) and ValueGoods polish recipes.",
+   "allow_types": [
+    "crafting_shaped",
+    "crafting_shapeless",
+    "stonecutting"
+   ],
+   "allow_result_patterns": [
+    "*stone*",
+    "*cobble*",
+    "*brick*",
+    "*granite*",
+    "*diorite*",
+    "*andesite*",
+    "*deepslate*",
+    "*tuff*",
+    "*quartz*",
+    "*terracotta*",
+    "*basalt*",
+    "*calcite*",
+    "*furnace*",
+    "*smoker*",
+    "*clay*",
+    "*flower_pot*"
+   ],
+   "deny_result_patterns": [
+    "*redstone*",
+    "*bookshelf*",
+    "*iron*",
+    "*gold*",
+    "*copper*",
+    "*lantern*",
+    "*chain*",
+    "*cauldron*",
+    "*anvil*",
+    "*hopper*",
+    "*bucket*",
+    "*glass*",
+    "*coal_block*",
+    "*ice*",
+    "*snow*",
+    "*paper*",
+    "*book*",
+    "*bone_meal*",
+    "*bone_block*",
+    "*hay_block*",
+    "*bread*",
+    "*cake*",
+    "*pumpkin_pie*",
+    "*jack_o_lantern*",
+    "leather",
+    "*_wool",
+    "*_carpet",
+    "*_bed",
+    "*_banner",
+    "*_dye"
+   ],
+   "code": "core/coordination/CraftFamily.java:27-29,44-72; fabric/integration/CraftingLookup.java:326-355; fabric/work/CraftStation.java:155-159; fabric/work/Crusher.java:117-145",
+   "confidence": "FATO"
+  },
+  "SMELTER": {
+   "rule": "Smelting: instant swap in chests via CraftingLookup.smelted (RecipeType.SMELTING only; no blasting/smoking/campfire), no furnace entity and no fuel. Task-driven only for ResourceType SMELTED items (glass, iron_ingot, stone, smooth_stone, smooth_sandstone, terracotta, brick); opportunistic for any BlockItem result (SmelterAdvance) and ValueGoods (ingots, cooked meat). Route planner (SupplyRoutes) accepts ANY smelting recipe.",
+   "allow_types": [
+    "smelting"
+   ],
+   "allow_result_patterns": [
+    "*"
+   ],
+   "deny_result_patterns": [],
+   "needs_fuel": false,
+   "also_crafts": {
+    "allow_types": [
+     "crafting_shaped",
+     "crafting_shapeless"
+    ],
+    "allow_result_patterns": [
+     "*iron*",
+     "*gold*",
+     "*copper*",
+     "*lantern*",
+     "*chain*",
+     "*cauldron*",
+     "*anvil*",
+     "*hopper*",
+     "*bucket*",
+     "*glass*",
+     "*coal_block*",
+     "*ice*",
+     "*snow*"
+    ],
+    "code": "core/coordination/CraftFamily.java:31-33"
+   },
+   "code": "fabric/work/SmelterWork.java:435-470; fabric/integration/CraftingLookup.java:65-79,99-119; fabric/work/SmelterAdvance.java:73-90; fabric/integration/SupplyRoutes.java:70-76",
+   "confidence": "FATO"
+  },
+  "SHEPHERD": {
+   "rule": "Family TEXTILE: result path == leather or ends _wool/_carpet/_bed/_banner/_dye. Any vanilla crafting recipe; plus ShepherdWoolGoods (2 wool -> 3 carpet, white wool + dye -> coloured wool).",
+   "allow_types": [
+    "crafting_shaped",
+    "crafting_shapeless"
+   ],
+   "allow_result_patterns": [
+    "leather",
+    "*_wool",
+    "*_carpet",
+    "*_bed",
+    "*_banner",
+    "*_dye"
+   ],
+   "deny_result_patterns": [],
+   "code": "core/coordination/CraftFamily.java:35,55-57; fabric/work/ShepherdWoolGoods.java:35-70",
+   "confidence": "FATO"
+  },
+  "FARMER": {
+   "rule": "Family FARM: result contains paper, book, bone_meal, bone_block, hay_block, bread, cake, pumpkin_pie, jack_o_lantern (checked before metal/masonry). Bakery: 3 wheat -> 1 bread (reserve 8 wheat). ValueGoods: 24 wheat_seeds -> 1 bone_meal.",
+   "allow_types": [
+    "crafting_shaped",
+    "crafting_shapeless"
+   ],
+   "allow_result_patterns": [
+    "*paper*",
+    "*book*",
+    "*bone_meal*",
+    "*bone_block*",
+    "*hay_block*",
+    "*bread*",
+    "*cake*",
+    "*pumpkin_pie*",
+    "*jack_o_lantern*"
+   ],
+   "deny_result_patterns": [
+    "*bookshelf*"
+   ],
+   "code": "core/coordination/CraftFamily.java:37-38,59-61; fabric/work/FarmerBakery.java:29-32; fabric/work/ValueGoods.java:58-80",
+   "confidence": "FATO"
+  }
+ },
+ "strip_log": {
+  "allowed": true,
+  "profession": "CARPENTER",
+  "code": "fabric/work/CraftingSteps.java:233-322; fabric/integration/SupplyRoutes.java:45-55",
+  "note": "strip is an inventory swap log->stripped_log, no axe, no durability; route planner treats stripped_X as log X (STRIPPING)"
+ },
+ "appear": [
+  {
+   "item_pattern": "*",
+   "mechanism": "BiomeConstructionSupply.stockForConstruction",
+   "condition": "any piece the open build asks, after 2 dispatch cycles (DISPATCHES_BEFORE_STOCKING) with no delivery, route or not; deposited whole remaining quantity in builder chest",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/integration/BiomeConstructionSupply.java:202-227,330-357; fabric/work/ConstructionSupplyDispatches.java:172-184",
+   "adr": "ADR-040 (despacho fisico); Regra 51; ADR-036 item 6"
+  },
+  {
+   "item_pattern": "*",
+   "mechanism": "BiomeConstructionSupply.stockIfUnobtainable",
+   "condition": "piece with no route in biome goes straight to builder chest",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/integration/BiomeConstructionSupply.java:87-95",
+   "adr": "ADR-040"
+  },
+  {
+   "item_pattern": "*",
+   "mechanism": "BiomeConstructionSupply.stockFor (stockForCraftsman)",
+   "condition": "ingredient with no route in biome appears (count asked by recipe) in craftsman's chest after ATTEMPTS_BEFORE_STOCKING=4; natural items included (since 2026-10-03)",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/integration/BiomeConstructionSupply.java:103,242-303; fabric/work/BuilderMaterials.java:301-312",
+   "adr": "ADR-040 s4; Regra 40/51"
+  },
+  {
+   "item_pattern": "*",
+   "mechanism": "BiomeConstructionSupply.stockAfterEmptySearches",
+   "condition": "material a profession searched 4 times without finding (or KnownAbsent) appears in the user's chest (what the village holds in other chests is moved first)",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/integration/BiomeConstructionSupply.java:257-261; fabric/work/LocateFallback.java:84; fabric/work/SmelterGathers.java:95-98,124-141",
+   "adr": "ADR-036 item 6; Regra 51"
+  },
+  {
+   "item_pattern": "minecraft:hay_block|lantern|soul_lantern|chain|hopper|rail|flower_pot|terracotta|<16 colours>_terracotta",
+   "mechanism": "BuilderMaterials.STOCKED_AFTER_MISSES",
+   "condition": "stocked after the missed dispatches even when a paper route exists",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/BuilderMaterials.java:70-80,261-324",
+   "adr": "ADR-040 s4"
+  },
+  {
+   "item_pattern": "<DropIngredients set>|*_dye",
+   "mechanism": "ColonySupply.appear (AUTOMATIC_DROP)",
+   "condition": "ingredient missing for a recipe the village crafts appears at once in first chest with room; no wait",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/integration/ColonySupply.java:233-262,276-290; fabric/integration/DropIngredients.java:26-43",
+   "adr": "ADR-028 revoked; Regra 41; decision 2026-09-30"
+  },
+  {
+   "item_pattern": "minecraft:clay|clay_ball",
+   "mechanism": "ClayOnRequest",
+   "condition": "smelter asks for clay raw for a build and no chest has it and stored clay+balls < 64; 16 per request (Regra 301, 308)",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/ClayOnRequest.java:28-36,49-82",
+   "adr": "Regra 301/308; sem ADR"
+  },
+  {
+   "item_pattern": "minecraft:sand|cactus",
+   "mechanism": "ClayOnRequest (SURFACE_ON_REQUEST)",
+   "condition": "same, for build requests only, when no chest has the item; 16 per request, no stored ceiling check for these (stored=0)",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/ClayOnRequest.java:36,64-82",
+   "adr": "Regra 381; sem ADR"
+  },
+  {
+   "item_pattern": "minecraft:*terracotta|hay_block|clay|ice|packed_ice|blue_ice|snow_block|snow",
+   "mechanism": "AppearingPieces",
+   "condition": "builder placed piece found in no chest: block set in world directly (terracotta all colours incl glazed)",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/AppearingPieces.java:23-31; fabric/work/BuilderPlacement.java:215-232",
+   "adr": "Regra 88 / APPEARING_PIECE; sem ADR"
+  },
+  {
+   "item_pattern": "<blueprint blocks with no stock>",
+   "mechanism": "BuilderPlacement shaped ground",
+   "condition": "farmland, crop, water, path shaped in place; never stocked",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/AppearingPieces.java:39-46; fabric/work/BuilderPlacement.java:136",
+   "adr": "Regra 69 / SHAPED_GROUND"
+  },
+  {
+   "item_pattern": "*",
+   "mechanism": "BuildClosing.finishBySurging",
+   "condition": "build stalled at end (only deferred pieces / no piece placed through patience window): every remaining piece set in world, logged END_OF_BUILD",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/BuildClosing.java:58-102",
+   "adr": "Regra 148"
+  },
+  {
+   "item_pattern": "*",
+   "mechanism": "UnreachablePieces.surge / StuckPieces",
+   "condition": "piece deferred 3 times (UNREACHABLE) or stuck 4 tries: set in place",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/UnreachablePieces.java:37,54-88; fabric/work/StuckPieces.java:47",
+   "adr": "Regra 86, 113"
+  },
+  {
+   "item_pattern": "minecraft:cobblestone|stone|raw ores x2|ingot tools",
+   "mechanism": "BenchYield",
+   "condition": "with bench present: mason +1 cobblestone per 4 cobble/stone mined; miner doubles iron/copper/coal/gold/lapis/redstone drops, +1 gem, 1/100 tool; shepherd doubles meat/leather on slaughter",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/BenchYield.java:54-89,91-119",
+   "adr": "Regra 132"
+  },
+  {
+   "item_pattern": "*",
+   "mechanism": "ModBenchBonus.grantExtra",
+   "condition": "owner uses mod bench: crafted/smelted output doubled (factor 2)",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/ModBenchBonus.java:15-35; fabric/work/CraftingSteps.java:148,209",
+   "adr": "decision 2026-10-13; sem ADR"
+  },
+  {
+   "item_pattern": "minecraft:dirt|sandstone|red_sandstone",
+   "mechanism": "PathSupport (BiomeSoil.fillUnder)",
+   "condition": "dirt (sandstone under sand) fills gap under road columns up to 6 blocks; world placement, not stock",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/PathSupport.java:90-103; fabric/integration/BiomeSoil.java:24",
+   "adr": "Regra 363; sem ADR"
+  },
+  {
+   "item_pattern": "minecraft:ice",
+   "mechanism": "WaterRescue.iceUnderTheJump",
+   "condition": "worker stuck in water: up to 6 ice blocks placed in world",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/WaterRescue.java:111-124",
+   "adr": "sem ADR"
+  },
+  {
+   "item_pattern": "<task.targetResource item>",
+   "mechanism": "TaskProgressWatch (WAITED_TOO_LONG)",
+   "condition": "non-build, non-CONSTRUCTION_MATERIAL task abandoned 2 times: requested amount appears in the abandoner's chest",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/TaskProgressWatch.java:66,95-113",
+   "adr": "Regra 128"
+  },
+  {
+   "item_pattern": "minecraft:wheat_seeds|carrot|potato|beetroot_seeds",
+   "mechanism": "LargeFarmSeeds (SEED_FOR_THE_FARM)",
+   "condition": "farm owner with empty plot and no seed anywhere in village",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/LargeFarmSeeds.java:55,98",
+   "adr": "Regra 289"
+  },
+  {
+   "item_pattern": "minecraft:bone_meal",
+   "mechanism": "BoneMealRound / VillageGrove surge",
+   "condition": "16 per surge for farm (composter not full, village <=16) and for the grove",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/BoneMealRound.java:58,275; fabric/work/VillageGrove.java:214",
+   "adr": "Regra 310, 354"
+  },
+  {
+   "item_pattern": "<sapling of grove species>",
+   "mechanism": "VillageGrove (GROVE_SAPLING)",
+   "condition": "sapling planted on rooted soil; in desert from reserve wood species",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/VillageGrove.java:182",
+   "adr": "Regra 271"
+  },
+  {
+   "item_pattern": "minecraft:*_dye",
+   "mechanism": "ShepherdDyes.appear (FLOWER_DYE)",
+   "condition": "colour with no flower in biome or not gathered in time",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/ShepherdDyes.java:210-215",
+   "adr": "Regra 272"
+  },
+  {
+   "item_pattern": "minecraft:wheat|carrot|wheat_seeds",
+   "mechanism": "ShepherdFlock ANIMAL_FEED",
+   "condition": "breeding ration when chests lack farmer food",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/ShepherdFlock.java:70-72,343-352",
+   "adr": "Regra 117"
+  },
+  {
+   "item_pattern": "<sheep, chicken, cow, pig (+rabbit in some biomes)>",
+   "mechanism": "VillageFarmAnimals (FOUNDING_ANIMALS)",
+   "condition": "two of each, once, at founding",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/integration/VillageFarmAnimals.java:37,56,81",
+   "adr": "Regra 102"
+  },
+  {
+   "item_pattern": "minecraft:grass_block",
+   "mechanism": "PostGrass (GRASS_FOR_THE_SHEEP)",
+   "condition": "grass block at sheep post/pen",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/PostGrass.java:108",
+   "adr": "Regra 103"
+  },
+  {
+   "item_pattern": "<biome ground: grass_block|dirt|sand|snow_block>",
+   "mechanism": "FOUNDATION_GROUND (LotTerraform, SiteSurroundings, UnderPieceFill, BuilderPlacement)",
+   "condition": "lot fill/foundation by biome ground, world placement",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/integration/LotTerraform.java:159; fabric/integration/UnderPieceFill.java:73; fabric/work/BuilderPlacement.java:163; fabric/integration/VillageBiomes.java:191-195",
+   "adr": "Regra 90, ADR-045"
+  },
+  {
+   "item_pattern": "minecraft:chest",
+   "mechanism": "ChestSpawner (CHEST_FOR_A_WORKER)",
+   "condition": "chest by the bed of a worker without one",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/integration/ChestSpawner.java:104",
+   "adr": "Regra 96"
+  },
+  {
+   "item_pattern": "minecraft:bone_meal",
+   "mechanism": "BenchPassives compost",
+   "condition": "farmer bench: spare seeds/saplings/leaves in chests become bone meal",
+   "biomes": [
+    "*"
+   ],
+   "code": "fabric/work/BenchPassives.java:179-207",
+   "adr": "Regra 132"
+  }
+ ],
+ "mod_recipes": [
+  {
+   "profession": "MASON",
+   "in": "cobblestone x2",
+   "out": "gravel x1",
+   "condition": "spare cobblestone (not reserved by open build); sand wanted/ahead",
+   "code": "fabric/work/Crusher.java:33,139-145"
+  },
+  {
+   "profession": "MASON",
+   "in": "gravel x2",
+   "out": "sand x1",
+   "condition": "same; sand missing or open build will spend it (Regra 311), Crusher.covers",
+   "code": "fabric/work/Crusher.java:33,136-141"
+  },
+  {
+   "profession": "FARMER",
+   "in": "wheat_seeds x24",
+   "out": "bone_meal x1",
+   "condition": "above KEEP_RAW 16",
+   "code": "fabric/work/ValueGoods.java:79-80"
+  },
+  {
+   "profession": "CARPENTER",
+   "in": "<log>",
+   "out": "stripped_<log>",
+   "condition": "no axe, any log in a chest; not a game recipe",
+   "code": "fabric/work/CraftingSteps.java:233-322"
+  },
+  {
+   "profession": "SHEPHERD",
+   "in": "colour wool x2",
+   "out": "colour carpet x3",
+   "condition": "wool above KEEP 16",
+   "code": "fabric/work/ShepherdWoolGoods.java:35-55"
+  },
+  {
+   "profession": "SMELTER|MASON|SMELTER",
+   "in": "see ValueGoods.RECIPES (ingots, cooked meat, stone, glass pane 6->16, stone_bricks, cut_sandstone, polished stones)",
+   "out": "",
+   "condition": "only when open build needs product (ConstructionDemand)",
+   "code": "fabric/work/ValueGoods.java:58-80,120-150"
+  }
+ ],
+ "max_route_depth": 5,
+ "notes": [
+  "Repo HEAD while extracting was c9d7dc99 (branch docs/road-to-1.0); 'commit' field kept as requested (5c807933); the sources read are the working tree.",
+  "SupplyRoutes.DEPTH=5 (fabric/integration/SupplyRoutes.java:16) is the planner depth; execution via ColonySupply.RECIPE_DEPTH=2 (ColonySupply.java:49) - a route of depth 3..5 exists on paper but craft() only auto-makes missing ingredients 2 levels.",
+  "directSourceInBiome only recognizes items that map to a ResourceType (MinecraftTypeAdapter.toResourceType, by exact name or the listed exceptions) or DropIngredients. Every other item is reached only by crafting/smelting/stonecutting recursion.",
+  "Wood: the planner treats ONLY the biome's village species as a direct log (plains oak, taiga/snowy spruce, savanna acacia, desert oak only with a tree in reach). The lumberjack physically fells ANY TreeSpecies tree in reach (TreeChoice.java:157-161), prefers the species the build asks; other species exist only if world/grove has them (birch in grove for plains/taiga/snowy, acacia+oak in desert/savanna). Lumberjack harvests logs only (no leaves, saplings, sticks, apples; TreeHarvester.java:270-299). biomes_physical = INFERENCIA from the grove table.",
+  "The planner is biome-only with WorldEvidence.NONE in audits; at runtime evidence (sandNearWater, woodNearby, clayNearby) opens sand outside desert, wood in desert, clay in desert.",
+  "SHEARED and SOIL_GATHERED are closed in desert by rule (BiomeConstructionSupply.java:392-393): no white_wool/dirt/flowers in desert route-wise.",
+  "Recolor recipes (X_colour -> Y_colour of same base) are skipped by billFor (RecolorRecipes.java:53-73); wool and dye bases are exempt, so dyeing white wool is allowed.",
+  "CraftFamily decides WHICH profession owns a result by substring of the result name; the JSON patterns are globs of those substrings. Carpenter deny list = other families; the real rule is ordered (redstone/bookshelf/lectern->wood, textile, farm, metal, masonry, default wood).",
+  "billFor picks the first CRAFTING recipe whose ingredients resolve with the availability predicate (first available option per slot), compared against stonecutting by cost per piece; alternatives not explored beyond that.",
+  "ANY item that fails to be delivered for 2 cycles appears for the builder (ADR-040), so in play nothing blocks a build forever; the simulator should report 'route exists' vs 'needs appear' separately.",
+  "Smelting: no fuel anywhere in mod code (grep fuel/combust empty outside BenchForge); SmelterWork swaps items in chests. Charcoal route = smelt a log via SMELTING recipe.",
+  "Surface gathering (sand, clay, cactus, ice, grass) belongs to SMELTER capability COLLECT_SURFACE_RESOURCE; soil/plants (dirt, flowers) to FARMER (COLLECT_SOIL); ProfessionRegistry.java:44-49. SandGathering is the sand sweep.",
+  "Mine output is whatever vanilla drops for the blocks dug (MinerHands.java:114); ore availability depends on Y reached; only coal, raw_iron, calcite and the palette stone are route-sources.",
+  "Not expressible: quantities/throughput, reserves (KEEP_RAW, StockReserve, BuildReserve), stonecutter-vs-crafting cost choice, tool/bench presence, tree/animal physical presence.",
+  "Unread/skipped: TreeHarvester loot beyond logs, VillageFarmAnimals biome rabbit rule, GroundPickup (eggs/drops picked from ground), ShepherdFlock breeding rates."
+ ]
+}

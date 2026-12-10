@@ -1,0 +1,2 @@
+# Regenerável: python -I scripts/audit/inventory.py docs/audit/road-to-1.0/machine-readable
+classes.json

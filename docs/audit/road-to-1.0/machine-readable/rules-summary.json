@@ -1,0 +1,14 @@
+{
+ "rules": 391,
+ "max_id": 392,
+ "missing_ids": [
+  387
+ ],
+ "by_first_section": {
+  "Regras ativas": 391
+ },
+ "no_prod_citation": 91,
+ "no_test_citation": 92,
+ "neither": 70,
+ "in_more_than_one_section": 15
+}
