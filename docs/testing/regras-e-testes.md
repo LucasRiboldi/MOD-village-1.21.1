@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 350
+- **Cita a regra:** 351
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 6
 - **Fora de vigor:** 14
@@ -466,3 +466,4 @@ classe prova menos ainda.
 | 457 | As árvores de dentro da vila saem primeiro e inteiras (autor 10-12, notas T2–T4 do jogo d… | cita | NeighborTreeLeavesGameTest, TreeNearestGameTest |
 | 458 | Cada Zelador com a coluna dele, e sem esperar a passada (autor 10-12, notas T1 e T6 do jo… | cita | GradeWorkGameTest |
 | 459 | O lote no morro vale com dois lados acessíveis (autor 10-12, E3 do jogo da 0.4.139, escol… | cita | BuildSiteGameTest, DuneCutGameTest, HillLotGameTest |
+| 460 | O quintal murado entra pelo vão (autor 10-12, J3 do jogo da 0.4.145, escolha 🅲: a porta d… | cita | DoorFrontsGameTest |

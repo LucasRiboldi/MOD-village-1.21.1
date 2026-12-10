@@ -279,7 +279,7 @@ Colônia 07e212d1, 15 dias, 33 notas. A casa grande nova não teve queixa. Relat
 
 - [x] J1 🅱️ — fundidor preso a 150 blocos: coleira de 48 da cama, Regra 372 na 0.4.146.
 - [x] J3 🅲 — mina e casa do mineiro fora do grafo, nó do cartógrafo: Regra 371 e emenda da 335 na 0.4.146.
-- [ ] 🟠 J3 🅲 (autor, 10-12) — a porta do açougue dá para o quintal murado e continua solta (Regra 360). Regra geral
+- [x] 🟠 J3 🅲 (autor, 10-12), feito na 0.4.217 (Regra 460), candidata — a porta do açougue dá para o quintal murado e continua solta (Regra 360). Regra geral
   para estrutura Vanilla com quintal: o grafo entra pelo vão do muro mais perto da porta, e o Zelador calça o quintal do
   vão até a porta.
 - [x] J2 🅲 — obras paradas, curral e plantação primeiro, plantação a cada 10, motivo diário: Regras 373 a 375 na 0.4.147.

@@ -13226,3 +13226,7 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 ## 2026-12-10 — 0.4.216: lote no morro com dois lados acessíveis (Regra 459)
 
 E3 🅱️ do autor (10-12). `LotTerraform.MAX_CUT` 5→8 e `MAX_FILL` 2→4; `LotAccess.reachableSides` prevê a altura de cada coluna da faixa de 2 em volta do lote depois do corredor da Regra 131 e conta os lados acessíveis ligados (degrau ≤ 1, até 16 passos). `LotLevel.flatGroundAt` recusa o lote aplainado com menos de 2. `HillLotGameTest` (2 casos) vermelho sem a regra; testes de `BuildSiteGameTest`, `DuneCutGameTest` e `LotTerraformGameTest` que usavam 6 como "acima do corte" passaram a usar 9, e as pegadas isoladas ganharam chão em volta.
+
+## 2026-12-10 — 0.4.217: entrada do quintal murado pelo vão (Regra 460)
+
+J3 🅲 do autor (10-12). `DoorFronts.throughYard`: da frente da porta sem saída reta, anda pelo chão do quintal (degrau ≤ 1, passagem de 2, sem cerca, muro ou portão) até a primeira coluna fora da caixa; a entrada é essa coluna e o caminho vai em `Entrance.way`. `StructureFronts.doors` calça o caminho sempre que ele tem mais de uma coluna. `DoorFrontsGameTest.aYardWithAGapHasItsEntranceWhereItOpens` emendado, vermelho com o `DoorFronts` anterior.
