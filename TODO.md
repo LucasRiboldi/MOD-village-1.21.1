@@ -323,7 +323,7 @@ colônia 5bbe35c7). Spark F6a96gp9tG e tvlhbPHSc9. Escolhas do autor: E1 🅰️
 - [x] E2 🅲 — boca da mina no oco da caverna (406,127,326, topo em ~149): Regra 359 na 0.4.140. Conferir `VC_MINE_MOUTH`
   com `reached=true` e o arco visível.
 - [x] E4 🅱️ — notas "nó na frente da porta" (563,67,56) e "fazenda no meio do lado" (595,70,69): Regra 360 na 0.4.140.
-- [ ] 🟠 E3 — mundo 1: nenhum lote coube no morro (544 portas, 0 lotes, sem caminho de até 32); construtor 100% parado e
+- [x] 🟠 E3 — feito na 0.4.216 (Regra 459), candidata; conferir num jogo em montanha. Mundo 1: nenhum lote coube no morro (544 portas, 0 lotes, sem caminho de até 32); construtor 100% parado e
   a casa do mineiro sem lote. Pesquisa em `docs/research/2026-11-25-lote-no-morro.md`. Escolha 🅱️ (autor, 10-12):
   o lote vale com 2 lados ou mais acessíveis por degrau de 1, sendo um o da entrada, com aterro até 4 e corte até 8,
   só com o chão do bioma (pesquisa, "Como a regra fica").

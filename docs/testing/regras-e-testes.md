@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 349
+- **Cita a regra:** 350
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 6
 - **Fora de vigor:** 14
@@ -100,7 +100,7 @@ classe prova menos ainda.
 | 87 | Peça equivalente: sem a exata e sem tag do jogo, vale a equivalente da tabela | classe | EquivalentPiecesTest |
 | 88 | Terracota, feno, argila, gelo e neve aparecem quando a obra pede (a Regra 352 retira a te… | classe | BuilderGameTest, DesertFixesGameTest, GardenPiecesGameTest |
 | 89 | Degrau na frente da porta do lote que fica um bloco acima da rua | classe | FoundationPreparationGameTest |
-| 90 | Terraplanagem do lote: no legado, corta até 5 e aterra até 2 blocos do chão do bioma, com… | classe | BuildSiteGameTest, DuneCutGameTest, LotEdgeGameTest |
+| 90 | Terraplanagem do lote: no legado, corta até 8 e aterra até 4 blocos (Regra 459) do chão d… | classe | BuildSiteGameTest, DuneCutGameTest, LotEdgeGameTest |
 | 91 | Casa fundadora: primeiro o lote plano exato, depois o aplainável; a vegetação do lote sai | classe | BigHouseLevelGameTest, BiomeCoverageGameTest, BiomeSiteGameTest |
 | 92 | Deserto: a areia da planta vira arenito (emenda à Regra 27), e o chão da vila de areia nã… | classe | DesertGroundGameTest, DesertSandTest |
 | 93 | Obra abandonada tem retomada limitada antes de a vila aceitar obra nova | classe | FarmPlanGameTest, FoundationRepairGameTest |
@@ -465,3 +465,4 @@ classe prova menos ainda.
 | 456 | A distância do sino decide antes da rua (autor 10-12, nota D2 do jogo da 0.4.209 no deser… | cita | FreeZoneOrderTest |
 | 457 | As árvores de dentro da vila saem primeiro e inteiras (autor 10-12, notas T2–T4 do jogo d… | cita | NeighborTreeLeavesGameTest, TreeNearestGameTest |
 | 458 | Cada Zelador com a coluna dele, e sem esperar a passada (autor 10-12, notas T1 e T6 do jo… | cita | GradeWorkGameTest |
+| 459 | O lote no morro vale com dois lados acessíveis (autor 10-12, E3 do jogo da 0.4.139, escol… | cita | BuildSiteGameTest, DuneCutGameTest, HillLotGameTest |

@@ -13222,3 +13222,7 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 ## 2026-12-10 — 0.4.215: cada Zelador com a coluna dele, e sem esperar a passada (Regra 458)
 
 - G3 B. `GradeWork` guarda o alvo por Zelador e diz se ele chegou (`arrived`); `GroundKeeper` roda a cada 20 tiques para quem chegou; `KeeperLog` escreve `VC_KEEPER_PICK` e `VC_KEEPER_IDLE`. GameTest `twoKeepersEachWalkToTheirOwnColumn` (vermelho com o alvo da colônia). Zelador e chão 90/90.
+
+## 2026-12-10 — 0.4.216: lote no morro com dois lados acessíveis (Regra 459)
+
+E3 🅱️ do autor (10-12). `LotTerraform.MAX_CUT` 5→8 e `MAX_FILL` 2→4; `LotAccess.reachableSides` prevê a altura de cada coluna da faixa de 2 em volta do lote depois do corredor da Regra 131 e conta os lados acessíveis ligados (degrau ≤ 1, até 16 passos). `LotLevel.flatGroundAt` recusa o lote aplainado com menos de 2. `HillLotGameTest` (2 casos) vermelho sem a regra; testes de `BuildSiteGameTest`, `DuneCutGameTest` e `LotTerraformGameTest` que usavam 6 como "acima do corte" passaram a usar 9, e as pegadas isoladas ganharam chão em volta.

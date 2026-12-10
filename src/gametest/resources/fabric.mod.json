@@ -355,6 +355,7 @@
       "com.villagecolony.fabric.integration.LotTerraformGameTest",
       "com.villagecolony.fabric.integration.OwnRoutesGameTest",
       "com.villagecolony.fabric.integration.DuneCutGameTest",
+      "com.villagecolony.fabric.integration.HillLotGameTest",
       "com.villagecolony.fabric.integration.VillageFarmAnimalsGameTest",
       "com.villagecolony.fabric.work.SurfaceIngredientNeedsGameTest",
       "com.villagecolony.fabric.integration.ColonyChestSurveyGameTest",
