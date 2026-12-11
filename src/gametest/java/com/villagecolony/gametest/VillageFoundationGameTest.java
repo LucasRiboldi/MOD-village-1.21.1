@@ -66,78 +66,87 @@ public class VillageFoundationGameTest implements FabricGameTest {
         VillageColonyMod.COLONIES.register(colony);
         prepareFoundationTerrain(context.getWorld(), anchor);
 
-        try {
-            VillageDetectionHandler.runFoundationNow(context.getWorld(), colony);
-
-            Building house = VillageColonyMod.BUILDINGS.ofColony(colony.id()).stream()
-                    .filter(building -> building.blueprint().equals(
-                            StructureBlueprintReader.BIG_HOUSE_MOD))
-                    .findFirst()
-                    .orElseThrow(() -> new AssertionError("BigHouseMOD nao foi registrada"));
-
-            List<Worker> crew = VillageColonyMod.WORKERS.ofColony(colony.id());
-            context.assertTrue(
-                    crew.size() >= ProfessionAssigner.FOUNDATION_ORDER.size(),
-                    "a fundacao registrou " + crew.size() + " trabalhadores");
-
-            Set<ColonyPos> assignedChests = new HashSet<>();
-            for (ProfessionType role : ProfessionAssigner.FOUNDATION_ORDER) {
-                Worker worker = workerWith(crew, role);
-                VillagerEntity villager = villagerOf(context.getWorld(), worker.villagerId());
-
-                context.assertTrue(
-                        villager != null && villager.isAlive(),
-                        role + " nao tem aldeao vivo");
-                context.assertTrue(
-                        hasBedHome(context.getWorld(), villager),
-                        role + " nao recebeu cama vinculada");
-                context.assertTrue(
-                        VillageColonyMod.STORAGES.hasStorage(worker.villagerId()),
-                        role + " nao recebeu bau proprio");
-
-                assertStorageInsideHouse(context, house, worker.villagerId());
-                ColonyPos chest = VillageColonyMod.STORAGES.of(worker.villagerId())
-                        .orElseThrow(() -> new AssertionError("bau ausente"))
-                        .chestPosition();
-                context.assertTrue(
-                        assignedChests.add(chest),
-                        role + " compartilhou o bau " + chest);
+        // O mineiro e o lenhador vão para a casa do ofício (Regra 472), que pode ficar num pedaço não carregado.
+        ColonyVillagers.afterHolding(context, anchor, () -> {
+            try {
+                VillageDetectionHandler.runFoundationNow(context.getWorld(), colony);
+                checkFoundation(context, colony);
+            } finally {
+                cleanUpFoundation(context, colony);
             }
+            context.complete();
+        });
+    }
+
+    private static void checkFoundation(TestContext context, Colony colony) {
+        Building house = VillageColonyMod.BUILDINGS.ofColony(colony.id()).stream()
+                .filter(building -> building.blueprint().equals(
+                        StructureBlueprintReader.BIG_HOUSE_MOD))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("BigHouseMOD nao foi registrada"));
+
+        List<Worker> crew = VillageColonyMod.WORKERS.ofColony(colony.id());
+        context.assertTrue(
+                crew.size() >= ProfessionAssigner.FOUNDATION_ORDER.size(),
+                "a fundacao registrou " + crew.size() + " trabalhadores");
+
+        Set<ColonyPos> assignedChests = new HashSet<>();
+        for (ProfessionType role : ProfessionAssigner.FOUNDATION_ORDER) {
+            Worker worker = workerWith(crew, role);
+            VillagerEntity villager = ColonyVillagers.find(context.getWorld(), worker.villagerId());
 
             context.assertTrue(
-                    assignedChests.size() == ProfessionAssigner.FOUNDATION_ORDER.size(),
-                    "a BigHouseMOD nao reservou sete baus distintos");
-
+                    villager != null && villager.isAlive(),
+                    role + " nao tem aldeao vivo");
             context.assertTrue(
-                    countBlocks(context, house, Blocks.WHITE_BED) == 14,
-                    "BigHouseMOD deveria conter 7 camas completas");
+                    hasBedHome(context.getWorld(), villager),
+                    role + " nao recebeu cama vinculada");
             context.assertTrue(
-                    countBlocks(context, house, Blocks.CHEST) == 7,
-                    "BigHouseMOD deveria conter 7 baus");
+                    VillageColonyMod.STORAGES.hasStorage(worker.villagerId()),
+                    role + " nao recebeu bau proprio");
+
+            assertStorageInsideHouse(context, house, worker.villagerId());
+            ColonyPos chest = VillageColonyMod.STORAGES.of(worker.villagerId())
+                    .orElseThrow(() -> new AssertionError("bau ausente"))
+                    .chestPosition();
             context.assertTrue(
-                    countBlocks(context, house, Blocks.JIGSAW) == 0
-                            && countBlocks(context, house, Blocks.STRUCTURE_BLOCK) == 0
-                            && countBlocks(context, house, Blocks.STRUCTURE_VOID) == 0,
-                    "BigHouseMOD nao pode colocar blocos de geracao no mundo");
-        } finally {
-            List<UUID> workerIds = VillageColonyMod.WORKERS.ofColony(colony.id())
-                    .stream()
-                    .map(Worker::villagerId)
-                    .toList();
-
-            for (UUID workerId : workerIds) {
-                VillagerEntity worker = villagerOf(context.getWorld(), workerId);
-                if (worker != null) {
-                    worker.discard();
-                }
-            }
-
-            ColonyFixture fixture = ColonyFixture.create().owning(colony);
-            workerIds.forEach(fixture::owning);
-            fixture.cleanUp();
+                    assignedChests.add(chest),
+                    role + " compartilhou o bau " + chest);
         }
 
-        context.complete();
+        context.assertTrue(
+                assignedChests.size() == ProfessionAssigner.FOUNDATION_ORDER.size(),
+                "a BigHouseMOD nao reservou sete baus distintos");
+
+        context.assertTrue(
+                countBlocks(context, house, Blocks.WHITE_BED) == 14,
+                "BigHouseMOD deveria conter 7 camas completas");
+        context.assertTrue(
+                countBlocks(context, house, Blocks.CHEST) == 7,
+                "BigHouseMOD deveria conter 7 baus");
+        context.assertTrue(
+                countBlocks(context, house, Blocks.JIGSAW) == 0
+                        && countBlocks(context, house, Blocks.STRUCTURE_BLOCK) == 0
+                        && countBlocks(context, house, Blocks.STRUCTURE_VOID) == 0,
+                "BigHouseMOD nao pode colocar blocos de geracao no mundo");
+    }
+
+    private static void cleanUpFoundation(TestContext context, Colony colony) {
+        List<UUID> workerIds = VillageColonyMod.WORKERS.ofColony(colony.id())
+                .stream()
+                .map(Worker::villagerId)
+                .toList();
+
+        for (UUID workerId : workerIds) {
+            VillagerEntity worker = ColonyVillagers.find(context.getWorld(), workerId);
+            if (worker != null) {
+                worker.discard();
+            }
+        }
+
+        ColonyFixture fixture = ColonyFixture.create().owning(colony);
+        workerIds.forEach(fixture::owning);
+        fixture.cleanUp();
     }
 
     /**
@@ -296,46 +305,47 @@ public class VillageFoundationGameTest implements FabricGameTest {
         VillageColonyMod.COLONIES.register(colony);
         prepareFoundationTerrain(world, anchor);
 
-        try {
-            VillageDetectionHandler.runFoundationNow(world, colony);
+        ColonyVillagers.afterHolding(context, anchor, () -> {
+            try {
+                VillageDetectionHandler.runFoundationNow(world, colony);
 
-            Building house = houseOf(colony);
-            List<VillagerEntity> before = residentsOfColony(world, colony, house);
+                Building house = houseOf(colony);
+                List<VillagerEntity> before = ColonyVillagers.residents(world, colony.id(), house);
 
-            // Os 7 moram nas casas da colônia: o mineiro, na casa dele (Regra 472).
-            context.assertTrue(before.size() == 7,
-                    "a fundacao deveria criar 7 moradores, criou " + before.size());
+                // Os 7 moram nas casas da colônia: o mineiro, na casa dele (Regra 472).
+                context.assertTrue(before.size() == 7,
+                        "a fundacao deveria criar 7 moradores, criou " + before.size());
 
-            VillagerEntity victim = before.get(0);
-            BlockPos victimBed = victim.getBrain()
-                    .getOptionalRegisteredMemory(MemoryModuleType.HOME)
-                    .orElseThrow()
-                    .pos();
+                VillagerEntity victim = before.get(0);
+                BlockPos victimBed = victim.getBrain()
+                        .getOptionalRegisteredMemory(MemoryModuleType.HOME)
+                        .orElseThrow()
+                        .pos();
 
-            java.util.Set<UUID> alive = new java.util.HashSet<>();
+                java.util.Set<UUID> alive = new java.util.HashSet<>();
 
-            allVillagers(world, house).forEach(villager -> alive.add(villager.getUuid()));
-            victim.kill();
-            VillageDetectionHandler.runFoundationNow(world, colony);
+                allVillagers(world, house).forEach(villager -> alive.add(villager.getUuid()));
+                victim.kill();
+                VillageDetectionHandler.runFoundationNow(world, colony);
 
-            // Ninguém nasce no lugar do morto. A cama dele fica livre, ou vai para um aldeão que já morava na vila sem
-            // cama (o fazendeiro, na casa grande da Regra 369, que tem baú ao lado de cada cama).
-            List<VillagerEntity> after = allVillagers(world, house);
+                // Ninguém nasce no lugar do morto. A cama dele fica livre, ou vai para um aldeão que já morava na vila sem
+                // cama (o fazendeiro, na casa grande da Regra 369, que tem baú ao lado de cada cama).
+                List<VillagerEntity> after = allVillagers(world, house);
 
-            context.assertTrue(after.size() == alive.size() - 1
-                            && after.stream().allMatch(villager -> alive.contains(villager.getUuid())),
-                    "a segunda passagem repos o morto: " + after.size() + " vivos, eram " + alive.size());
-            context.assertTrue(
-                    world.getPointOfInterestStorage().getFreeTickets(victimBed) == 1
-                            || after.stream().anyMatch(villager -> villager.getBrain()
-                                    .getOptionalRegisteredMemory(MemoryModuleType.HOME)
-                                    .filter(home -> home.pos().equals(victimBed)).isPresent()),
-                    "a cama do morto nao ficou livre nem com um morador da vila");
-        } finally {
-            cleanUp(world, colony, anchor);
-        }
-
-        context.complete();
+                context.assertTrue(after.size() == alive.size() - 1
+                                && after.stream().allMatch(villager -> alive.contains(villager.getUuid())),
+                        "a segunda passagem repos o morto: " + after.size() + " vivos, eram " + alive.size());
+                context.assertTrue(
+                        world.getPointOfInterestStorage().getFreeTickets(victimBed) == 1
+                                || after.stream().anyMatch(villager -> villager.getBrain()
+                                        .getOptionalRegisteredMemory(MemoryModuleType.HOME)
+                                        .filter(home -> home.pos().equals(victimBed)).isPresent()),
+                        "a cama do morto nao ficou livre nem com um morador da vila");
+            } finally {
+                cleanUp(world, colony, anchor);
+            }
+            context.complete();
+        });
     }
 
     private static Building houseOf(Colony colony) {
@@ -373,21 +383,6 @@ public class VillageFoundationGameTest implements FabricGameTest {
         return world.getEntitiesByClass(VillagerEntity.class, new net.minecraft.util.math.Box(
                 MinecraftTypeAdapter.toBlockPos(house.min()).toCenterPos(),
                 MinecraftTypeAdapter.toBlockPos(house.max()).toCenterPos()).expand(40.0), VillagerEntity::isAlive);
-    }
-
-    /** Aldeões vivos cuja cama fica numa construção da colônia: a casa grande ou a casa do mineiro (Regra 472). */
-    private static List<VillagerEntity> residentsOfColony(ServerWorld world, Colony colony, Building house) {
-        List<Building> homes = VillageColonyMod.BUILDINGS.ofColony(colony.id());
-        net.minecraft.util.math.Box area = new net.minecraft.util.math.Box(
-                MinecraftTypeAdapter.toBlockPos(house.min()).toCenterPos(),
-                MinecraftTypeAdapter.toBlockPos(house.max()).toCenterPos()).expand(80.0);
-
-        return world.getEntitiesByClass(VillagerEntity.class, area, VillagerEntity::isAlive).stream()
-                .filter(villager -> villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME)
-                        .map(home -> homes.stream().anyMatch(
-                                building -> building.contains(MinecraftTypeAdapter.toColonyPos(home.pos()))))
-                        .orElse(false))
-                .toList();
     }
 
     /** Aldeões vivos cuja cama fica dentro da casa. */
@@ -436,10 +431,6 @@ public class VillageFoundationGameTest implements FabricGameTest {
                 .filter(worker -> worker.profession().filter(role::equals).isPresent())
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("funcao ausente: " + role));
-    }
-
-    private static VillagerEntity villagerOf(ServerWorld world, UUID id) {
-        return (VillagerEntity) world.getEntity(id);
     }
 
     private static boolean hasBedHome(ServerWorld world, VillagerEntity villager) {

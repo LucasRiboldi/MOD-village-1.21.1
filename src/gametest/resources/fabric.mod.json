@@ -288,6 +288,7 @@
       "com.villagecolony.gametest.MineLeaseGameTest",
       "com.villagecolony.gametest.MinerApproachGameTest",
       "com.villagecolony.gametest.VillageFoundationGameTest",
+      "com.villagecolony.gametest.ColonyVillagersGameTest",
       "com.villagecolony.gametest.BigHouseModBlueprintGameTest",
       "com.villagecolony.fabric.integration.BellCenterGameTest",
       "com.villagecolony.gametest.ArenaClearGameTest",
