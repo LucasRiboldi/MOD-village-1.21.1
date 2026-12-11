@@ -1,5 +1,13 @@
 # Handoff — Village Colony
 
+## Sessão 2026-12-11 — mina circular, ADR-079 (0.4.224)
+
+- **Agente:** Claude Code, Opus 5.5, esforço alto. **Branch:** `feat/mina-circular` (da `main` com o PR #148; merge `846e1808`), sem push.
+- **Feito:** triagem do jogo da 0.4.223 em três biomas (`docs/testing/relatorios/jogo-20261211-0002.md`); ADR-079 aceita (escadaria circular, mina planejada e preenchida); etapa 1 (`MineStair`, `MinePlan`, `MineMix` no core) e etapa 2 (0.4.224: `MineShaft.Form`, `MineCircle`, `MineCover`; Regras 465 e 468).
+- **Verificado:** unidade 2020/2020, GameTests 1433/1433, testes de documentação 231 OK, Sentinela `fast` na 0.4.224.
+- **Pendente:** jogo do autor na 0.4.224; etapa 3 (preenchimento com `MineMix`, luz fora da mina, Regras 466 e 467); etapa 4 (minas antigas replanejadas, bunker a cada 2 níveis). As Regras 453–464 já estão no `docs/RULES.md` da `main`.
+- **Cuidado:** a escada reta da Regra 426 é `MineShaft.straightOpening` (só save antigo); `MineShaft.opening` é a circular. Uma `stash` `etapa2-mina-circular` ficou como cópia de segurança.
+
 ## Sessão 2026-12-10 — escolhas de 10-12 (0.4.216–0.4.223)
 
 - Agente: Claude Code, Opus 5.5, esforço alto. Branch `feat/escolhas-1210`, criada sobre a série do jogo da 0.4.209

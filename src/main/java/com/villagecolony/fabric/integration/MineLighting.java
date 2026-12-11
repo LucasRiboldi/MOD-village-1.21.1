@@ -3,6 +3,7 @@ package com.villagecolony.fabric.integration;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineArm;
+import com.villagecolony.core.construction.model.MineCircle;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Side;
@@ -104,6 +105,12 @@ public final class MineLighting {
 
         if (shaft.isRamp()) {
             addStairLights(shaft, 0, shaft.ascent(), lights);
+            return lights;
+        }
+        if (shaft.isCircle()) {
+            if (shaft.isArmZero()) {
+                lights.addAll(MineCircle.stairLights(shaft));
+            }
             return lights;
         }
         if (shaft.isArmZero()) {

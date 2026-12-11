@@ -20,7 +20,7 @@ class MineOpeningLevelTest {
     @Test
     void theStraightMouthIsFoundAsTheStairToTheNextLevel() {
         for (Side descent : Side.values()) {
-            MineShaft opening = MineShaft.opening(MOUTH, descent);
+            MineShaft opening = MineShaft.straightOpening(MOUTH, descent);
 
             assertEquals(Optional.of(opening), MineBranchStairs.between(MOUTH, opening.deepened().entry()),
                     descent + ": a escada entre a boca e o nível de baixo devia ser a reta");
@@ -34,7 +34,7 @@ class MineOpeningLevelTest {
     void everyCellOfTheMouthLevelIsInsideTheLevel() {
         int farthest = 0;
         for (Side descent : Side.values()) {
-            for (MineShaft level : new MineShaft[] {MineShaft.opening(MOUTH, descent), MineShaft.from(MOUTH, descent)}) {
+            for (MineShaft level : new MineShaft[] {MineShaft.straightOpening(MOUTH, descent), MineShaft.from(MOUTH, descent)}) {
                 BlockPos entry = MinecraftTypeAdapter.toBlockPos(level.entry());
                 MineShaft arm = level;
                 for (int index = 0; index < Mine.ARMS; index++) {

@@ -110,7 +110,8 @@ public record MinePlan(ColonyPos center, int mouthFeet, List<Level> levels) {
         return cells;
     }
 
-    private static boolean covered(ColonyPos mouth, int feet, Surface surface) {
+    /** Se os salões do patamar com os pés em {@code feet}, em volta de {@code mouth}, têm a cobertura (Regra 465). */
+    public static boolean covered(ColonyPos mouth, int feet, Surface surface) {
         int needed = feet + MineShaft.HEADROOM + COVER - 1;
         for (Side side : Side.values()) {
             for (int[] column : hallColumns(side)) {
@@ -123,6 +124,10 @@ public record MinePlan(ColonyPos center, int mouthFeet, List<Level> levels) {
     }
 
     /** As colunas da passagem e do salão do lado {@code side}, como deslocamentos {@code {dx, dz}} do centro. */
+    public static List<int[]> columnsOf(Side side) {
+        return hallColumns(side);
+    }
+
     static List<int[]> hallColumns(Side side) {
         List<int[]> columns = new ArrayList<>();
         int half = MineShaft.HALL_SIDE / 2;

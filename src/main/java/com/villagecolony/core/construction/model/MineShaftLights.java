@@ -52,6 +52,10 @@ final class MineShaftLights {
             return List.of();
         }
 
+        if (shaft.isCircle()) {
+            return shaft.form() == MineShaft.Form.CIRCLE ? MineCircle.lightSpots(shaft) : List.of();
+        }
+
         int off = Math.min(MineShaft.LIGHT_SPACING / 2, MineShaft.HALF - 1);
         Side descent = shaft.descent();
         Side gallery = shaft.gallery();

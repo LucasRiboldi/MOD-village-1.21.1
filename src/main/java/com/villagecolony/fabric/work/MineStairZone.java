@@ -18,20 +18,26 @@ final class MineStairZone {
     /** Blocos de rocha, para cada lado, entre a escada e qualquer galeria (Regra 423). */
     static final int CLEARANCE = 2;
 
-    private static final int[][] HALLS = {
-            {MineShaft.CARVED, MineShaft.SHARED_BLOCKS},
-            {MineShaft.SHARED_BLOCKS + MineShaft.ARM_STAIRS * MineShaft.STAIR_STEP_BLOCKS, MineShaft.ARM_END}};
-
     private MineStairZone() {
     }
 
-    /** Os intervalos de índice {início, fim} dos dois salões de um ramal: o do caracol do nível e o do ramal. */
-    static int[][] halls() {
-        return HALLS.clone();
+    /**
+     * Os intervalos de índice {início, fim} dos salões de um ramal: no caracol, o do nível e o do ramal; na escadaria
+     * circular, só o do ramal, e nenhum no nível sem salões (Regra 468).
+     */
+    static int[][] halls(MineShaft shaft) {
+        if (shaft.isCircle()) {
+            return shaft.armEnd() > shaft.shared() ? new int[][] {{shaft.shared(), shaft.armEnd()}} : new int[0][];
+        }
+        return new int[][] {{shaft.carved(), shaft.shared()}, {shaft.armStairEnd(), shaft.armEnd()}};
     }
 
-    /** O centro do salão no nível dos pés. */
+    /** O centro do salão no nível dos pés; na escadaria circular, o meio do salão, sem a passagem (Regra 468). */
     static ColonyPos hallCenter(MineShaft shaft, int start, int end) {
+        if (shaft.isCircle() && start == shaft.shared()) {
+            ColonyPos floor = shaft.hallFloor();
+            return new ColonyPos(floor.x(), floor.y() + 1, floor.z());
+        }
         int minX = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE;
         int minZ = Integer.MAX_VALUE;
@@ -53,9 +59,9 @@ final class MineStairZone {
         if (shaft.isRamp()) {
             return true;
         }
-        return index < MineShaft.CARVED
-                || (index >= MineShaft.SHARED_BLOCKS && index < HALLS[1][0])
-                || index >= MineShaft.ARM_END;
+        return index < shaft.carved()
+                || (index >= shaft.shared() && index < shaft.armStairEnd())
+                || index >= shaft.armEnd();
     }
 
     /** As células de escada dos quatro ramais deste nível e do seguinte. */

@@ -13,6 +13,7 @@ import net.minecraft.util.math.Direction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -81,33 +82,37 @@ public final class MineMouths {
     }
 
     /**
-     * As células da escada do primeiro nível, da boca para baixo: o buraco que fica aberto (Regra 356). A boca de mina
-     * aberta em escada reta (Regra 426) dá a escada reta; a de antes, e a boca sem mina conhecida, o caracol.
+     * As células da escada do primeiro nível, da boca para baixo: o buraco que fica aberto (Regra 356). A mina conhecida
+     * que nasceu nesta boca dá o desenho dela: a escadaria circular (Regra 468), a escada reta (Regra 426) ou o caracol;
+     * a boca sem mina conhecida dá a escadaria circular.
      */
     public static List<BlockPos> stairCells(BlockPos mouth, Direction descent) {
         ColonyPos at = MinecraftTypeAdapter.toColonyPos(mouth);
         Side side = MinecraftTypeAdapter.toSide(descent);
-        MineShaft shaft = opensStraight(at) ? MineShaft.opening(at, side) : MineShaft.from(at, side);
-        List<BlockPos> cells = new ArrayList<>(MineShaft.CARVED);
+        MineShaft shaft = firstLevelAt(at).orElse(MineShaft.opening(at, side));
+        List<BlockPos> cells = new ArrayList<>(shaft.carved());
 
-        for (int index = 0; index < MineShaft.CARVED; index++) {
+        for (int index = 0; index < shaft.carved(); index++) {
             cells.add(MinecraftTypeAdapter.toBlockPos(shaft.positionAt(index)));
         }
 
         return cells;
     }
 
-    /** Se alguma mina conhecida nasceu nesta boca em escada reta: no primeiro nível ainda, ou com a escada guardada. */
-    static boolean opensStraight(ColonyPos mouth) {
+    /** O primeiro nível da mina conhecida que nasceu nesta boca: no primeiro nível ainda, ou com a escada guardada. */
+    static Optional<MineShaft> firstLevelAt(ColonyPos mouth) {
         for (Mine mine : VillageColonyMod.MINES.all()) {
-            if ((mine.shaft().straight() && mine.shaft().entry().equals(mouth))
-                    || mine.graph().previousStages().stream()
-                            .anyMatch(stage -> stage.straight() && stage.entry().equals(mouth))) {
-                return true;
+            if (mine.shaft().entry().equals(mouth)) {
+                return Optional.of(mine.shaft());
+            }
+            Optional<MineShaft> stored = mine.graph().previousStages().stream()
+                    .filter(stage -> stage.entry().equals(mouth)).findFirst();
+            if (stored.isPresent()) {
+                return stored;
             }
         }
 
-        return false;
+        return Optional.empty();
     }
 
     private static boolean near(int x, int z, int mouthX, int mouthZ) {

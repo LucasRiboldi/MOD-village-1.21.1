@@ -62,7 +62,7 @@ final class MineStairKeeper {
     static Optional<BlockPos> dueLanding(ServerWorld world, Mine mine, MineArm arm) {
         MineShaft shaft = arm.shaft();
         int cut = arm.cut();
-        if (shaft.landingBlocks() == 0 || cut >= MineShaft.ARM_END) {
+        if (shaft.landingBlocks() == 0 || cut >= shaft.armEnd()) {
             return Optional.empty();
         }
         int flight = MineShaft.HELIX_SIDE * MineShaft.STAIR_STEP_BLOCKS;

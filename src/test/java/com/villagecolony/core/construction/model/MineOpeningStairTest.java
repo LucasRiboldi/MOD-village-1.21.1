@@ -19,7 +19,7 @@ class MineOpeningStairTest {
     @Test
     void theFirstDescentIsTenStraightStepsAwayFromTheVillage() {
         for (Side descent : Side.values()) {
-            MineShaft opening = MineShaft.opening(MOUTH, descent);
+            MineShaft opening = MineShaft.straightOpening(MOUTH, descent);
             Side sideways = descent.clockwise().opposite();
 
             for (int row = 1; row <= MineShaft.DESCENT; row++) {
@@ -41,7 +41,7 @@ class MineOpeningStairTest {
     @Test
     void theHallOpensAtTheEndOfTheStairFromItsMiddleLane() {
         for (Side descent : Side.values()) {
-            MineShaft opening = MineShaft.opening(MOUTH, descent);
+            MineShaft opening = MineShaft.straightOpening(MOUTH, descent);
             ColonyPos last = opening.positionAt(MineShaft.CARVED - MineShaft.STAIR_STEP_BLOCKS + MineShaft.STAIR_HEADROOM);
             ColonyPos first = opening.positionAt(MineShaft.CARVED);
 
@@ -53,7 +53,7 @@ class MineOpeningStairTest {
 
     @Test
     void onlyTheMouthIsStraightAndItKeepsItsShapeWhenTurnedOrRerouted() {
-        MineShaft opening = MineShaft.opening(MOUTH, Side.NORTH);
+        MineShaft opening = MineShaft.straightOpening(MOUTH, Side.NORTH);
 
         assertTrue(opening.turned().straight());
         assertTrue(opening.rerouted().straight());
@@ -72,7 +72,7 @@ class MineOpeningStairTest {
             }
         }
         for (Side descent : Side.values()) {
-            ColonyPos step = MineShaft.opening(new ColonyPos(0, 0, 0), descent).deepened().entry();
+            ColonyPos step = MineShaft.straightOpening(new ColonyPos(0, 0, 0), descent).deepened().entry();
             assertFalse(spirals.contains(step), descent + ": o passo da boca reta é igual ao de um caracol: " + step);
             assertNotEquals(0, step.y());
         }
