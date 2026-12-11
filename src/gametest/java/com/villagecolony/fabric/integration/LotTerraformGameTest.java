@@ -84,6 +84,14 @@ public class LotTerraformGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lot_terraform")
     public void aLotTwoAboveTheRoadIsAcceptedWithTheBaseOnTheStreet(TestContext context) {
         BlockPos origin = footprint(context, new int[][] {{2, 2, 2}, {2, 2, 2}, {2, 2, 2}}, Blocks.GRASS_BLOCK);
+        // A rua em volta, na altura da base: os lados acessíveis da Regra 459.
+        for (int dx = -2; dx < SIDE + 2; dx++) {
+            for (int dz = -2; dz < SIDE + 2; dz++) {
+                if (dx < 0 || dx >= SIDE || dz < 0 || dz >= SIDE) {
+                    context.getWorld().setBlockState(origin.add(dx, 0, dz), Blocks.GRASS_BLOCK.getDefaultState());
+                }
+            }
+        }
 
         try {
             Optional<Integer> floor = LotLevel.flatGroundAt(context.getWorld(), UUID.randomUUID(),
@@ -93,6 +101,9 @@ public class LotTerraformGameTest implements FabricGameTest {
                     "o lote dois acima da rua devia ser aceito com o piso logo acima da rua: " + floor);
         } finally {
             clear(context, origin);
+            for (BlockPos pos : BlockPos.iterate(origin.add(-2, 0, -2), origin.add(SIDE + 1, 0, SIDE + 1))) {
+                context.getWorld().setBlockState(pos, Blocks.AIR.getDefaultState());
+            }
         }
 
         context.complete();

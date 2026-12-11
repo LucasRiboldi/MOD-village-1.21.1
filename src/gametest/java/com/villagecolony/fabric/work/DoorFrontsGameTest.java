@@ -214,8 +214,8 @@ public class DoorFrontsGameTest implements FabricGameTest {
     }
 
     /**
-     * A oficina do armeiro: a porta dá num quintal murado com um vão; a entrada fica na frente da porta, e o caminho chega
-     * nela pelo vão (Regra 360).
+     * A oficina do armeiro: a porta dá num quintal murado com um vão; a entrada fica no vão mais perto da porta, e o
+     * caminho do vão até a porta é o que se calça (Regra 460).
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "door_fronts_yard_gap", tickLimit = 20)
     public void aYardWithAGapHasItsEntranceWhereItOpens(TestContext context) {
@@ -236,8 +236,12 @@ public class DoorFrontsGameTest implements FabricGameTest {
             BlockPos box = origin.add(0, 1, 1);
             List<BlockPos> fronts = DoorFronts.of(world, box, max);
 
-            context.assertTrue(fronts.equals(List.of(origin.add(3, 0, 2))), "Regra 360: a entrada não ficou na frente da porta: " + fronts);
-           
+            context.assertTrue(fronts.equals(List.of(origin.add(4, 0, 0))), "Regra 460: a entrada não ficou no vão do muro: " + fronts);
+
+            List<BlockPos> way = DoorFronts.entrances(world, box, max).getFirst().way();
+            context.assertTrue(way.size() == 4 && way.getFirst().equals(origin.add(3, 0, 2))
+                            && way.getLast().equals(origin.add(4, 0, 0)),
+                    "Regra 460: o caminho a calçar não vai da frente da porta ao vão: " + way);
         } finally {
             clean(world, origin);
         }

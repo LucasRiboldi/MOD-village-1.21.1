@@ -72,6 +72,10 @@ public final class NeighborhoodRoads {
             doors.add(column);
         });
 
+        Set<Long> keep = new HashSet<>(doors);
+        keep.addAll(grid.tips());
+        withoutLooseEnds(columns, keep, ColonyRoads.column(hub.x(), hub.z()));
+
         List<String> loose = new ArrayList<>();
 
         for (ColonyPos front : fronts) {
@@ -88,6 +92,45 @@ public final class NeighborhoodRoads {
 
         return new RoadLines.Result(Optional.of(RoadLinesGraph.of(columns, toLay, hub, doors)),
                 RoadLines.toPave(columns, toLay, physical, terrain), 0, List.of(), List.copyOf(loose));
+    }
+
+    /**
+     * Regra 454 (G6 C): só a entrada e a ponta do braço que chegou à borda são fim de linha; o resto da linha que acaba
+     * solto sai, da ponta até o primeiro cruzamento. O centro só sai quando é um toco de um bloco ao lado de um cruzamento.
+     */
+    static void withoutLooseEnds(Map<Long, Integer> columns, Set<Long> keep, long hub) {
+        java.util.ArrayDeque<Long> leaves = new java.util.ArrayDeque<>(columns.keySet());
+
+        while (!leaves.isEmpty()) {
+            long column = leaves.poll();
+            int x = ColonyRoads.xOf(column);
+            int z = ColonyRoads.zOf(column);
+
+            if (!columns.containsKey(column) || keep.contains(column) || RoadLines.cardinalDegree(columns, x, z) > 1) {
+                continue;
+            }
+            if (column == hub && !nextToACrossing(columns, x, z)) {
+                continue;
+            }
+            columns.remove(column);
+            for (int[] side : CityStreets.SIDES) {
+                long next = ColonyRoads.column(x + side[0], z + side[1]);
+
+                if (columns.containsKey(next)) {
+                    leaves.add(next);
+                }
+            }
+        }
+    }
+
+    private static boolean nextToACrossing(Map<Long, Integer> columns, int x, int z) {
+        for (int[] side : CityStreets.SIDES) {
+            if (columns.containsKey(ColonyRoads.column(x + side[0], z + side[1]))
+                    && RoadLines.cardinalDegree(columns, x + side[0], z + side[1]) >= 3) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

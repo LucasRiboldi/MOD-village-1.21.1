@@ -70,5 +70,7 @@ public enum Production {
     CRAFTED_STONE,
 
     /** Da fornalha do fundidor, por receita do jogo. */
-    SMELTED
+    SMELTED,
+    /** Da bancada do fundidor, por receita do jogo: cortador de pedra, alto-forno e fornalha (Regra 462). */
+    CRAFTED_METAL
 }

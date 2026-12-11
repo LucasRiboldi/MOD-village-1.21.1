@@ -1,0 +1,95 @@
+package com.villagecolony.fabric.integration;
+
+import com.villagecolony.core.type.ColonyPos;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
+
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.IntBinaryOperator;
+
+/**
+ * Regra 459: no morro, o lote corta até 8 e aterra até 4, e vale com 2 lados acessíveis ligados por fora. Fora da
+ * arena, porque o teto de barreira dela fica a 8 do chão.
+ */
+public class HillLotGameTest implements FabricGameTest {
+
+    private static final int SIDE = 3;
+    private static final int AROUND = 3;
+
+    /** A encosta de 7 ao lado da rua: o lote é cortado e a rampa abre os outros lados. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hill_lot")
+    public void aLotSevenAboveTheStreetWithTwoOpenSidesIsAccepted(TestContext context) {
+        BlockPos origin = terrain(context, 0, (dx, dz) -> dx < 0 ? 0 : 7);
+
+        try {
+            Optional<Integer> floor = LotLevel.flatGroundAt(context.getWorld(), UUID.randomUUID(), origin.getX(),
+                    origin.getZ(), origin.getY(), origin.getY(), new ColonyPos(SIDE, 3, SIDE));
+
+            context.assertTrue(floor.isPresent() && floor.get() == origin.getY() + 1,
+                    "Regra 459: o lote 7 acima da rua, com a rampa abrindo os lados, devia ser aceito: " + floor);
+        } finally {
+            clear(context, origin);
+        }
+
+        context.complete();
+    }
+
+    /** O pedestal sobre o barranco: só o lado da rua chega a ele, e o lote é recusado. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hill_lot")
+    public void aPedestalReachedOnlyFromTheStreetIsRefused(TestContext context) {
+        BlockPos origin = terrain(context, 60,
+                (dx, dz) -> dx < 0 ? 0 : dx < SIDE && dz >= 0 && dz < SIDE ? -2 : -4);
+
+        try {
+            Optional<Integer> floor = LotLevel.flatGroundAt(context.getWorld(), UUID.randomUUID(), origin.getX(),
+                    origin.getZ(), origin.getY(), origin.getY(), new ColonyPos(SIDE, 3, SIDE));
+
+            context.assertTrue(floor.isEmpty(),
+                    "Regra 459: o pedestal com só o lado da rua acessível foi aceito: " + floor);
+            context.assertTrue(LotAccess.reachableSides(context.getWorld(), origin.getX(), origin.getZ(), SIDE, SIDE,
+                    origin.getY()) == 1, "controle: o lado da rua devia ser o único acessível");
+        } finally {
+            clear(context, origin);
+        }
+
+        context.complete();
+    }
+
+    /** Areia com o topo da coluna (dx, dz) em {@code rua + height(dx, dz)}, longe da arena. */
+    private static BlockPos terrain(TestContext context, int offset, IntBinaryOperator height) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 4, 1)).add(1_000_000, 0, 3_100_000 + offset);
+
+        for (int dx = -AROUND; dx < SIDE + AROUND; dx += 4) {
+            for (int dz = -AROUND; dz < SIDE + AROUND; dz += 4) {
+                world.getChunk(origin.add(dx, 0, dz));
+            }
+        }
+        world.getChunk(origin.add(SIDE + AROUND, 0, SIDE + AROUND));
+
+        for (int dx = -AROUND; dx < SIDE + AROUND; dx++) {
+            for (int dz = -AROUND; dz < SIDE + AROUND; dz++) {
+                int top = height.applyAsInt(dx, dz);
+                for (int dy = -8; dy <= 12; dy++) {
+                    Block block = dy > top ? Blocks.AIR : dy < top - 1 ? Blocks.STONE : Blocks.SAND;
+                    world.setBlockState(origin.add(dx, dy, dz), block.getDefaultState());
+                }
+            }
+        }
+
+        return origin;
+    }
+
+    private static void clear(TestContext context, BlockPos origin) {
+        for (BlockPos pos : BlockPos.iterate(origin.add(-AROUND, -8, -AROUND),
+                origin.add(SIDE + AROUND - 1, 12, SIDE + AROUND - 1))) {
+            context.getWorld().setBlockState(pos, Blocks.AIR.getDefaultState());
+        }
+    }
+}

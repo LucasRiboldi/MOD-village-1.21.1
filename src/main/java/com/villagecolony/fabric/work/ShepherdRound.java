@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.fabric.integration.ColonyChests;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.entity.Entity;
@@ -30,7 +31,7 @@ import java.util.stream.Collectors;
  * de cada curral da vila, conta o rebanho de dentro e fecha a porteira que ficou aberta sem ninguém passando. Antes,
  * põe de volta a cerca que falta nos currais prontos da colônia ({@link PenRepair}, Regra 416). O curral
  * que ele não alcança em {@link #PATIENCE} tiques fica de fora da ronda. No fim, uma linha {@code VC_ROUND} diz o que
- * ele contou.
+ * ele contou. No curral grande, ele colhe, replanta e dá a comida do dia ({@link PenFeeding}, Regra 461).
  */
 final class ShepherdRound {
 
@@ -164,6 +165,11 @@ final class ShepherdRound {
             if (closeIfLeftOpen(world, access.gate())) {
                 round.closed++;
             }
+        }
+
+        if (pen.large()) { // a comida do dia do curral grande (Regra 461)
+            PenFeeding.feed(world, round.colony.id(), pen,
+                    ColonyChests.nearestFirst(world, round.colony.id(), round.colony.center()));
         }
     }
 

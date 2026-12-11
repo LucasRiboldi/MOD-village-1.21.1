@@ -30,6 +30,7 @@ public final class MineGraph {
     private final Map<ColonyPos, StairShift> stairShifts = new LinkedHashMap<>();
     private final Set<ColonyPos> shiftedCells = new HashSet<>();
     private @Nullable MineShaft rampSource;
+    private final Map<ColonyPos, MineBunker> bunkers = new LinkedHashMap<>();
 
     /** Deslocamento lateral de um painel 3 × 3, sem mudar a altura do degrau (ADR-042 D1/D9). */
     public record StairShift(ColonyPos first, Side lanes, int offset) {
@@ -162,5 +163,14 @@ public final class MineGraph {
         if (!source.isRamp()) {
             rampSource = source;
         }
+    }
+
+    /** Os bunkers abertos (Regra 434, ADR-077), do mais alto ao mais fundo. */
+    public Collection<MineBunker> bunkers() {
+        return Collections.unmodifiableCollection(bunkers.values());
+    }
+
+    public void recordBunker(MineBunker bunker) {
+        bunkers.put(bunker.wall(), bunker);
     }
 }

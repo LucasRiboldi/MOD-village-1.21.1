@@ -176,8 +176,8 @@ public class BuildSiteGameTest implements FabricGameTest {
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "build_site_refusal_order")
     public void theCheapRefusalAnswersBeforeTheExpensiveOne(TestContext context) {
-        // Rua alta o bastante para o degrau caber três abaixo dela, na arena.
-        BlockPos center = new BlockPos(3, 4, 3);
+        // Rua alta o bastante para o degrau caber cinco abaixo dela, na arena.
+        BlockPos center = new BlockPos(3, 6, 3);
         UUID colony = UUID.randomUUID();
 
         LotRefusals.clearAll();
@@ -197,15 +197,14 @@ public class BuildSiteGameTest implements FabricGameTest {
                     continue;
                 }
 
-                // Três abaixo: um deixou de ser recusa em 2026-09-15 (tolerância),
-                // e dois em 2026-10-20 (o lote é aplainado até a rua). Abaixo, e
-                // não acima: três acima já sai da janela vertical (NO_GROUND), e
+                // Cinco abaixo, um além do aterro (LotTerraform.MAX_FILL = 4, Regra 459). Abaixo, e
+                // não acima: acima do corte já sai da janela vertical (NO_GROUND), e
                 // a régua da rua não chegaria a responder.
-                for (int dy = 0; dy >= -2; dy--) {
+                for (int dy = 0; dy >= -4; dy--) {
                     context.setBlockState(center.add(dx, dy, dz), Blocks.AIR.getDefaultState());
                 }
 
-                context.setBlockState(center.add(dx, -3, dz), Blocks.DIRT_PATH.getDefaultState());
+                context.setBlockState(center.add(dx, -5, dz), Blocks.DIRT_PATH.getDefaultState());
             }
         }
 
@@ -481,8 +480,8 @@ public class BuildSiteGameTest implements FabricGameTest {
                     continue;
                 }
 
-                // Um acima do corte da terraplanagem (LotTerraform.MAX_CUT = 5).
-                for (int dy = 1; dy <= 6; dy++) {
+                // Um acima do corte da terraplanagem (LotTerraform.MAX_CUT = 8, Regra 459).
+                for (int dy = 1; dy <= 9; dy++) {
                     context.setBlockState(
                             center.add(dx, dy, dz), Blocks.GRASS_BLOCK.getDefaultState());
                 }
@@ -499,7 +498,7 @@ public class BuildSiteGameTest implements FabricGameTest {
 
             context.assertTrue(
                     site.isEmpty(),
-                    "seis blocos de desnível viraram lote, e o corte vai só até cinco");
+                    "nove blocos de desnível viraram lote, e o corte vai só até oito");
         } finally {
             BuildSiteScanner.clearAll();
             LotRefusals.clearAll();
@@ -1340,8 +1339,8 @@ public class BuildSiteGameTest implements FabricGameTest {
                     continue;
                 }
 
-                // Um acima do corte da terraplanagem (LotTerraform.MAX_CUT = 5).
-                for (int dy = 1; dy <= 6; dy++) {
+                // Um acima do corte da terraplanagem (LotTerraform.MAX_CUT = 8, Regra 459).
+                for (int dy = 1; dy <= 9; dy++) {
                     context.setBlockState(
                             center.add(dx, dy, dz), Blocks.GRASS_BLOCK.getDefaultState());
                 }
@@ -1355,7 +1354,7 @@ public class BuildSiteGameTest implements FabricGameTest {
                 RADIUS,
                 SMALL_HOUSE);
 
-        context.assertTrue(site.isEmpty(), "aceitou lote com desnível de seis blocos");
+        context.assertTrue(site.isEmpty(), "aceitou lote com desnível de nove blocos");
 
         context.complete();
     }
@@ -1574,16 +1573,15 @@ public class BuildSiteGameTest implements FabricGameTest {
         // Tudo em volta da rua sobe DOIS degraus. O lote continua plano
         // entre si, e deixa de estar no nível de quem anda na rua.
         //
-        // Um degrau é tolerância (2026-09-15) e até cinco são cortados até a rua
-        // (terraplanagem do lote, LotTerraform.MAX_CUT, 2026-10-20). Seis é a varanda
-        // sem escada que a regra descreve, e é o que ela ainda recusa.
+        // Um degrau é tolerância e até oito são cortados até a rua (LotTerraform.MAX_CUT,
+        // Regra 459). Nove é a varanda sem escada que a regra descreve, e é o que ela ainda recusa.
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
                 if (dx == 0 && dz == 0) {
                     continue;
                 }
 
-                for (int dy = 1; dy <= 6; dy++) {
+                for (int dy = 1; dy <= 9; dy++) {
                     context.setBlockState(
                             center.add(dx, dy, dz), Blocks.GRASS_BLOCK.getDefaultState());
                 }
@@ -1876,8 +1874,8 @@ public class BuildSiteGameTest implements FabricGameTest {
                     continue;
                 }
 
-                // Um acima do corte da terraplanagem (LotTerraform.MAX_CUT = 5).
-                for (int dy = 1; dy <= 6; dy++) {
+                // Um acima do corte da terraplanagem (LotTerraform.MAX_CUT = 8, Regra 459).
+                for (int dy = 1; dy <= 9; dy++) {
                     context.setBlockState(
                             center.add(dx, dy, dz), Blocks.GRASS_BLOCK.getDefaultState());
                 }
@@ -2340,12 +2338,9 @@ public class BuildSiteGameTest implements FabricGameTest {
             context.setBlockState(center, Blocks.DIRT_PATH.getDefaultState());
             reserveRoad(context, colony, center);
 
-            // E um degrau de SEIS blocos encostado na rua, que é o bastante
-            // para o flatGroundAt reprovar.
-            //
-            // Era um até 2026-09-15 (o autor mandou tolerar um bloco — ver
-            // oneBlockOffTheRoadLevelIsStillALot) e dois até 2026-10-20, quando a
-            // terraplanagem passou a cortar até cinco (LotTerraform.MAX_CUT). O que
+            // E um degrau de NOVE blocos encostado na rua, que é o bastante
+            // para o flatGroundAt reprovar: a terraplanagem corta até oito
+            // (LotTerraform.MAX_CUT, Regra 459). O que
             // este caso afirma é que a recusa é CONTADA pelo motivo certo, e para
             // isso ele precisa de um desnível que ainda seja recusa.
             // Em volta da rua inteira, para todo candidato encostado nela passar pelo degrau.
@@ -2355,7 +2350,7 @@ public class BuildSiteGameTest implements FabricGameTest {
                         continue;
                     }
 
-                    for (int dy = 0; dy <= 6; dy++) {
+                    for (int dy = 0; dy <= 9; dy++) {
                         context.setBlockState(center.add(dx, dy, dz), Blocks.GRASS_BLOCK.getDefaultState());
                     }
                 }

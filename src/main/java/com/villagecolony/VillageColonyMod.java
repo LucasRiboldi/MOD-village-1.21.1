@@ -248,6 +248,7 @@ public class VillageColonyMod implements ModInitializer {
         com.villagecolony.fabric.command.LotCommand.register();
         com.villagecolony.fabric.work.MineGraphCommand.register();
         com.villagecolony.fabric.command.GraphsCommand.register();
+        com.villagecolony.fabric.command.LegendCommand.register(); // Regra 463
         com.villagecolony.fabric.command.SnapshotCommand.register();
         com.villagecolony.fabric.command.BiomeCheck.register();
         com.villagecolony.fabric.command.MaeCommand.register();

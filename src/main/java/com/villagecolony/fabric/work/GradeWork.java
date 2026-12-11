@@ -57,8 +57,8 @@ final class GradeWork {
     /** Quanto o Zelador anda até uma coluna antes de desistir dela, em tiques. */
     static final int GIVE_UP_AFTER = 1_200;
 
-    /** Colônia → a coluna em que o Zelador trabalha agora: {x, z, alvo, tiques andados} (Regra 391). */
-    private static final Map<UUID, int[]> TARGETS = new HashMap<>();
+    /** Colônia → Zelador → a coluna em que ele trabalha agora: {x, z, alvo, tiques andados} (Regras 391 e 458). */
+    private static final Map<UUID, Map<UUID, int[]>> TARGETS = new HashMap<>();
 
     /** Colônia → as colunas da linha do grafo que esperam o nivelamento para serem calçadas, primeiras da fila (Regra 441). */
     private static final Map<UUID, java.util.Set<Long>> LINE = new HashMap<>();
@@ -127,17 +127,20 @@ final class GradeWork {
             return 0;
         }
 
-        int[] target = TARGETS.get(colony.id());
+        // Cada Zelador tem a coluna dele: dois não andam atrás da mesma (Regra 458).
+        Map<UUID, int[]> mine = TARGETS.computeIfAbsent(colony.id(), ignored -> new HashMap<>());
+        int[] target = mine.get(keeper.getUuid());
 
         if (target == null || !pending(world, target)) {
             target = nearest(world, colony.id(), state, keeper.getBlockPos());
 
             if (target == null) {
-                TARGETS.remove(colony.id());
+                mine.remove(keeper.getUuid());
                 return 0;
             }
 
-            TARGETS.put(colony.id(), target);
+            mine.put(keeper.getUuid(), target);
+            KeeperLog.picked(colony.id(), keeper, "grade", target[0], target[1], state.queue.size() - state.next);
         }
 
         net.minecraft.util.math.BlockPos at = new net.minecraft.util.math.BlockPos(target[0], topOf(world, target[0], target[1]),
@@ -149,7 +152,7 @@ final class GradeWork {
             if (target[3] > GIVE_UP_AFTER) {
                 GAVE_UP.computeIfAbsent(colony.id(), ignored -> new java.util.HashSet<>()).add(column(target[0], target[1]));
                 lineDone(colony.id(), target[0], target[1]);
-                TARGETS.remove(colony.id());
+                mine.remove(keeper.getUuid());
                 com.villagecolony.fabric.brain.WorkTargets.clear(keeper.getUuid());
                 return 0;
             }
@@ -159,7 +162,7 @@ final class GradeWork {
             return -1;
         }
 
-        TARGETS.remove(colony.id());
+        mine.remove(keeper.getUuid());
         com.villagecolony.fabric.brain.WorkTargets.clear(keeper.getUuid());
         lineDone(colony.id(), target[0], target[1]);
 
@@ -171,9 +174,29 @@ final class GradeWork {
         return 0;
     }
 
-    /** A coluna em que o Zelador trabalha agora nesta colônia, para o teste e o log. */
+    /** Uma coluna em que um Zelador trabalha agora nesta colônia, para o teste e o log. */
     static Optional<int[]> targetOf(UUID colonyId) {
-        return Optional.ofNullable(TARGETS.get(colonyId)).map(int[]::clone);
+        return TARGETS.getOrDefault(colonyId, Map.of()).values().stream().findFirst().map(int[]::clone);
+    }
+
+    /** A coluna em que este Zelador trabalha agora (Regra 458). */
+    static Optional<int[]> targetOf(UUID colonyId, UUID keeperId) {
+        return Optional.ofNullable(TARGETS.getOrDefault(colonyId, Map.of()).get(keeperId)).map(int[]::clone);
+    }
+
+    /** Se este Zelador já está ao lado da coluna dele: a passada não espera os 10 s (Regra 458). */
+    static boolean arrived(ServerWorld world, UUID colonyId, net.minecraft.entity.passive.VillagerEntity keeper) {
+        return targetOf(colonyId, keeper.getUuid())
+                .map(target -> beside(keeper.getBlockPos(), new net.minecraft.util.math.BlockPos(target[0],
+                        topOf(world, target[0], target[1]), target[1])))
+                .orElse(false);
+    }
+
+    /** Por que o nivelamento não deu coluna agora: sem plano, orçamento do dia gasto ou fila sem coluna (Regra 458). */
+    static String idleReason(ServerWorld world, Colony colony) {
+        return stateOf(world, colony)
+                .map(state -> state.doneToday >= state.budget ? "grade_budget_spent" : "grade_no_column")
+                .orElse("grade_no_plan");
     }
 
     /**

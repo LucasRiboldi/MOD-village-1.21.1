@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 343
+- **Cita a regra:** 357
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 6
 - **Fora de vigor:** 14
@@ -100,7 +100,7 @@ classe prova menos ainda.
 | 87 | Peça equivalente: sem a exata e sem tag do jogo, vale a equivalente da tabela | classe | EquivalentPiecesTest |
 | 88 | Terracota, feno, argila, gelo e neve aparecem quando a obra pede (a Regra 352 retira a te… | classe | BuilderGameTest, DesertFixesGameTest, GardenPiecesGameTest |
 | 89 | Degrau na frente da porta do lote que fica um bloco acima da rua | classe | FoundationPreparationGameTest |
-| 90 | Terraplanagem do lote: no legado, corta até 5 e aterra até 2 blocos do chão do bioma, com… | classe | BuildSiteGameTest, DuneCutGameTest, LotEdgeGameTest |
+| 90 | Terraplanagem do lote: no legado, corta até 8 e aterra até 4 blocos (Regra 459) do chão d… | classe | BuildSiteGameTest, DuneCutGameTest, LotEdgeGameTest |
 | 91 | Casa fundadora: primeiro o lote plano exato, depois o aplainável; a vegetação do lote sai | classe | BigHouseLevelGameTest, BiomeCoverageGameTest, BiomeSiteGameTest |
 | 92 | Deserto: a areia da planta vira arenito (emenda à Regra 27), e o chão da vila de areia nã… | classe | DesertGroundGameTest, DesertSandTest |
 | 93 | Obra abandonada tem retomada limitada antes de a vila aceitar obra nova | classe | FarmPlanGameTest, FoundationRepairGameTest |
@@ -189,7 +189,7 @@ classe prova menos ainda.
 | 176 | Sinalizador dos caminhos (autor 11-04): /vc mae mostrar ligar\ | cita | RoadMapSyncGameTest |
 | 177 | Grafo como mapa de trilhos (autor 11-05): uma linha contínua por corredor, no bloco centr… | cita | CityStreetsTest, EntrancesAtTheDoorGameTest |
 | 178 | Acesso livre (autor 11-05): o primeiro bloco fora de toda porta e portão é caminho; portã… | cita | BuildingGapsGameTest, EntrancesAtTheDoorGameTest, TreeClearingGameTest |
-| 179 | Zona da obra limpa até o céu (autor 11-05): tudo que é natural e desprotegido na pegada,… | classe | FoundationPreparationGameTest, TreeAndLeafGameTest, TreeClearingGameTest |
+| 179 | Zona da obra limpa até o céu (autor 11-05): tudo que é natural e desprotegido na pegada,… | classe | FoundationPreparationGameTest, NeighborTreeLeavesGameTest, TreeAndLeafGameTest |
 | 180 | Caminho coberto não é caminho (autor 11-05; emendada pela Regra 231): bloco de caminho se… | cita | RoadRulesGameTest |
 | 181 | Pulo confere o teto (jogo 11-05): o caminho do aldeão da colônia só sobe onde o corpo cab… | cita | VillagerRulesGameTest |
 | 182 | A mina cresce por dentro (autor 11-05): fim de escada abre ramal a partir dos salões que… | cita | WaterMineAccessGameTest |
@@ -350,7 +350,7 @@ classe prova menos ainda.
 | 337 | Nada solto em cima da peça da vila (autor 20-11, jogo da 0.4.93 em montanha: pedra, terra… | cita | ClearAbovePieceGameTest |
 | 338 | A BigHouseMOD nasce na altura das casas (autor 20-11, jogo da 0.4.93 em montanha, escolha… | cita | BigHouseLevelGameTest, FoundationLotSearchTest |
 | 339 | O ofício não segura pedido impossível (autor 20-11, jogo da 0.4.93 em planície, opções O1… | cita | CraftBarrierTest, SmelterReleaseGameTest, WaitReasonsTest |
-| 340 | A reserva por classe de bloco (autor 20-11, fase 2 do plano de ofícios e reservas, ADR-06… | cita | AdvanceStockTest, BlockReserveTest, ColonyGoalsTest |
+| 340 | A reserva por classe de bloco (autor 20-11, fase 2 do plano de ofícios e reservas, ADR-06… | cita | AdvanceStockTest, BiomePiecesGameTest, BlockReserveTest |
 | 341 | O contratado perde o ofício Vanilla na hora (autor 20-11: viu um trabalhador do mod ganha… | cita | VanillaTradeAfterHireGameTest |
 | 342 | O registro de blocos (autor 20-11, fase 3 do plano de ofícios e reservas, ADR-062): por c… | cita | BlockLedgerGameTest, BlockLedgerTest, test_stock_report |
 | 343 | A medida das travas de cru (autor 20-11, fase 4 do plano de ofícios e reservas, ADR-062):… | cita | KeepLedgerTest, test_stock_report |
@@ -390,7 +390,7 @@ classe prova menos ainda.
 | 377 | O degrau de fuga some em um dia (autor 26-11, notas do jogo da 0.4.145, escolha J4 🅱️: "i… | cita | TemporaryStepsGameTest |
 | 378 | O lenhador leva o galho solto e a copa (autor 26-11, notas do jogo da 0.4.145, escolha J5… | cita | LumberjackGameTest, TreeLeftoversGameTest |
 | 379 | A água do curral grande fora da reta dos portões (autor 26-11, nota do jogo da 0.4.145, J… | cita | test_large_animal_pen |
-| 380 | A vila nasce com animais: na fundação da casa grande nasce a oeste dela um casal adulto d… | cita | FlockHarvestTest, FoundationAnimalsGameTest |
+| 380 | A vila nasce com animais: na fundação da casa grande nasce a oeste dela um casal adulto d… | cita | FlockHarvestTest, FoundationAnimalsGameTest, PenFeedingGameTest |
 | 381 | Areia e cacto aparecem sob pedido (autor 26-11, K1 do jogo da 0.4.148: "areia e cacto dev… | cita | ClayOnRequestGameTest |
 | 382 | A casa do fazendeiro perto da plantação grande (autor 26-11, K2 do jogo da 0.4.148: "adic… | cita | FarmerHomeTest |
 | 383 | O ofício não troca, e a troca é dita (autor 26-11, K3 🅲 do jogo da 0.4.148: "nenhum aldeã… | cita | BuilderMaterialsGameTest, ProfessionLockTest, ProfessionShunTest |
@@ -442,6 +442,8 @@ classe prova menos ainda.
 | 429 | Conversa só na reunião, cada povo com o seu (autor 09-12: "impedir a interação de aldeões… | cita | WorkHoursGameTest, WorkHoursSocialTest |
 | 430 | Um comando liga todos os grafos (autor 09-12: "criar um único comando que liga a visibili… | cita | GraphsCommandGameTest |
 | 431 | A folha protegida não segura o tronco (autor, V2 do jogo da 0.4.184 na taiga: "troncos co… | cita | OpenSiteRingGameTest, TreeProtectedLeafGameTest |
+| 434 | O bunker da mina (autor 09-12, M4 opção C, e 10-12, ADR-077): no salão principal de cada… | cita | MineBunkerGameTest, MineBunkerTest |
+| 435 | O bunker acompanha a frente e o mineiro folga (autor 09-12, M4 opção C, ADR-077): vale o… | cita | DayOffTest, MineBunkerGameTest |
 | 436 | Um grafo só (autor 09-12, L4 9🅰️ e opção B da etapa 4, ADR-065): o grafo de ruas é sempre… | cita | CityStreetsTest, TestHouse |
 | 437 | Andar não é calçar (autor 09-12, opção C do deserto sem grafo, ADR-065): o terreno do tra… | cita | CityStreetsTest, DesertGraphGroundGameTest, VillageSquareGroundGameTest |
 | 438 | A rua do deserto nasce em caminho de areia (autor 09-12, opção B da pesquisa docs/researc… | cita | DesertStreetPathGameTest, VillageSquareGroundGameTest |
@@ -459,3 +461,15 @@ classe prova menos ainda.
 | 450 | Capim baixo no pasto do curral (autor 10-12, escolha 1A sobre o A8b do jogo da 0.4.199: "… | cita | PenGrassGameTest |
 | 451 | Vila grande, dois Zeladores (autor 10-12, escolha 6C sobre a calçada mais lenta com o rev… | cita | GradeCrewTest |
 | 452 | Curral ligado à rua e salto do animal parado (autor 10-12, escolha 2C sobre o A4 do jogo… | cita | PenJumpGameTest, PenStreetTest |
+| 453 | O grafo não encolhe (autor 10-12, nota D1 do jogo da 0.4.209 no deserto: "grafos já conec… | cita | DoorLinkStaysTest, RoadGraphHoldTest |
+| 454 | Só a ponta de crescimento é fim de braço (autor 10-12, nota T5 do jogo da 0.4.209 na taig… | cita | ArmEndsAtTheTipTest, PlannedGraphEdgesTest |
+| 455 | O mineiro na beira da escada aberta desce por ela (G2 B do jogo da 0.4.209 no deserto: mi… | cita | MineStepDownGameTest |
+| 456 | A distância do sino decide antes da rua (autor 10-12, nota D2 do jogo da 0.4.209 no deser… | cita | FreeZoneOrderTest |
+| 457 | As árvores de dentro da vila saem primeiro e inteiras (autor 10-12, notas T2–T4 do jogo d… | cita | NeighborTreeLeavesGameTest, TreeNearestGameTest |
+| 458 | Cada Zelador com a coluna dele, e sem esperar a passada (autor 10-12, notas T1 e T6 do jo… | cita | GradeWorkGameTest |
+| 459 | O lote no morro vale com dois lados acessíveis (autor 10-12, E3 do jogo da 0.4.139, escol… | cita | BuildSiteGameTest, DuneCutGameTest, HillLotGameTest |
+| 460 | O quintal murado entra pelo vão (autor 10-12, J3 do jogo da 0.4.145, escolha 🅲: a porta d… | cita | DoorFrontsGameTest |
+| 461 | A comida do curral grande (autor 10-12, A8b, escolha 🅲 e "ele replanta o trigo"; emenda a… | cita | PenFeedingGameTest |
+| 462 | As peças de ofício têm quem as faça (autor 10-12, H5, escolha 🅲; emenda a Regra 26): toch… | cita | BiomePiecesGameTest, CraftFamilyTest, ProfessionReviewGameTest |
+| 463 | O nome do aldeão diz o estado e o motivo (autor 10-12, N23, escolha 🅲): o nome sobre a ca… | cita | ShownStateTest, StateOverlayGameTest |
+| 464 | Sem namoro no expediente (autor 10-12: "nenhum aldeão namora em horário de serviço, nenhu… | cita | CourtshipGameTest |

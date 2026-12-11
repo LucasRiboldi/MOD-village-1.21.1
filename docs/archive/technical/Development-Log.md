@@ -13198,3 +13198,59 @@ chamada). Sentinela fast `20261209T044223Z` PASS (1.389). JAR 0.4.191 instalado,
 
 - Escolha 2C. `ShepherdPens.canReach` além do alcance da navegação pergunta `PenStreet.linked` (linha do grafo a até 2 da frente do portão). `PenJump.jumped` no passo de condução de `ShepherdHerding`. Testes `PenStreetTest` e `PenJumpGameTest` (vermelho sem a espera). Pastor e currais 107/107, unidade verde.
 - Não feito: virar o portão para a rua — os moldes não têm rotação; seria decisão de arquitetura.
+
+## 2026-12-10 — 0.4.210: o grafo não encolhe (Regra 453)
+
+- G1 C+B. Estudo do sistema do grafo (`docs/research/2026-12-10-estudo-do-grafo.md`) e ADR-078. `CityStreets.keptLinkOf`: sem vez no A*, a entrada usa o ramal guardado. `RoadGraphHold`: o grafo que solta entrada ligada que espera a vez não é gravado. Testes `DoorLinkStaysTest` (11 entradas soltas antes) e `RoadGraphHoldTest`. Ruas, lotes e currais: 163/163 GameTests.
+
+## 2026-12-10 — 0.4.211: só a ponta de crescimento é fim de braço (Regra 454)
+
+- G6 C. `CityStreets.arm` tenta a busca larga antes de encurtar e marca a ponta que chegou ao comprimento; `NeighborhoodRoads.withoutLooseEnds` tira a linha solta que não é entrada nem ponta. `ArmEndsAtTheTipTest` (vermelho sem o contorno e sem a poda); `PlannedGraphEdgesTest` emendado para a Regra 454. Ruas, lotes e currais 163/163.
+
+## 2026-12-10 — 0.4.212: o mineiro na beira da escada aberta desce por ela (Regra 455)
+
+- G2 B. `MineStepDown.begin` assenta o pé sobre o vão (até 2 blocos); `plan` tenta primeiro o degrau aberto que desce (`openStepDown`) em todos os lados. GameTest `aMinerAtTheEdgeOfTheOpenStairsGoesDownThem` com a boca do deserto (vermelho sem cada uma das duas partes). Mina: 182/182 GameTests.
+
+## 2026-12-10 — 0.4.213: a distância do sino decide antes da rua (Regra 456)
+
+- G5 B. `FreeZoneSearch.find` junta as duas passadas e ordena por `nearestFirst` (faixa de 16 blocos, rua, nota); confere até 32 lotes no mundo e grava no diário a passada de cada um. `FreeZoneOrderTest` (vermelho com a rua antes da distância). Lote, construção, curral e plantação: 189/190 antes do ajuste do diário, depois `FreeZoneFarLotGameTest` e `FreeZoneMapGameTest` 4/4.
+
+## 2026-12-10 — 0.4.214: as árvores de dentro da vila saem primeiro e inteiras (Regra 457)
+
+- G4 C. `WantedTree.find` procura primeiro `insideVillage` (fora do bosque do lenhador); `SitePreparation.neighborTreeOf` leva a árvore dona da folha no lote. GameTests `NeighborTreeLeavesGameTest` e `aTreeInsideTheVillageComesBeforeHisGrove`, os dois vermelhos antes. Árvores, lenhador e lotes 94/94 (uma queda do `LumberjackGameTest` no primeiro lote não se repetiu sozinha nem no segundo lote).
+
+## 2026-12-10 — 0.4.215: cada Zelador com a coluna dele, e sem esperar a passada (Regra 458)
+
+- G3 B. `GradeWork` guarda o alvo por Zelador e diz se ele chegou (`arrived`); `GroundKeeper` roda a cada 20 tiques para quem chegou; `KeeperLog` escreve `VC_KEEPER_PICK` e `VC_KEEPER_IDLE`. GameTest `twoKeepersEachWalkToTheirOwnColumn` (vermelho com o alvo da colônia). Zelador e chão 90/90.
+
+## 2026-12-10 — 0.4.216: lote no morro com dois lados acessíveis (Regra 459)
+
+E3 🅱️ do autor (10-12). `LotTerraform.MAX_CUT` 5→8 e `MAX_FILL` 2→4; `LotAccess.reachableSides` prevê a altura de cada coluna da faixa de 2 em volta do lote depois do corredor da Regra 131 e conta os lados acessíveis ligados (degrau ≤ 1, até 16 passos). `LotLevel.flatGroundAt` recusa o lote aplainado com menos de 2. `HillLotGameTest` (2 casos) vermelho sem a regra; testes de `BuildSiteGameTest`, `DuneCutGameTest` e `LotTerraformGameTest` que usavam 6 como "acima do corte" passaram a usar 9, e as pegadas isoladas ganharam chão em volta.
+
+## 2026-12-10 — 0.4.217: entrada do quintal murado pelo vão (Regra 460)
+
+J3 🅲 do autor (10-12). `DoorFronts.throughYard`: da frente da porta sem saída reta, anda pelo chão do quintal (degrau ≤ 1, passagem de 2, sem cerca, muro ou portão) até a primeira coluna fora da caixa; a entrada é essa coluna e o caminho vai em `Entrance.way`. `StructureFronts.doors` calça o caminho sempre que ele tem mais de uma coluna. `DoorFrontsGameTest.aYardWithAGapHasItsEntranceWhereItOpens` emendado, vermelho com o `DoorFronts` anterior.
+
+## 2026-12-10 — 0.4.218: comida do curral grande na ronda do dia (Regra 461)
+
+A8b 🅲: `PenFeeding` chamado por `ShepherdRound.visit` no curral grande. Colhe o trigo maduro e replanta, semeia a terra vazia, faz o filhote crescer (`growUp` como o jogador) e põe um par abaixo da meta para procriar; comida do curral antes da do baú; sobra para o baú. `PenFeedingGameTest` (2 casos) vermelho com a colheita zerada (curral=0, baú=3).
+
+## 2026-12-10 — 0.4.219: peças de ofício do carpinteiro e do fundidor (Regra 462)
+
+H5 🅲: oito tipos novos em `ResourceType` (TORCH, SMOKER, SMITHING_TABLE, CRAFTING_TABLE, CHEST pelo carpinteiro; STONECUTTER, BLAST_FURNACE, FURNACE pela produção nova `CRAFTED_METAL`, bancada do fundidor). `CraftFamily` manda fornalha, alto-forno e cortador ao fundidor e o defumador ao carpinteiro; a fila `smelter` do adiantamento aceita `CRAFTED_METAL`; `produceForGoal` também. Causa medida no log: as peças surgiam por falta de ferro ou carvão na hora do pedido (`no route delivered it`). Testes: fila (mutação sem `CRAFTED_METAL` deixa a fila vazia) e receita do cortador.
+
+## 2026-12-10 — 0.4.220: cor por estado e motivo embaixo do nome (Regra 463)
+
+N23 🅲: `ShownState` guarda o estado da amostra do `WorkTime` (ou SLEEP/OFF) e o motivo em código (`wait:<item>`, `blocked_for:<item>`, `help`, `idle`, `stranded`); o retrato da sobreposição leva estado e motivo no lugar do selo; o cliente pinta pelo `StateColors` e traduz o motivo (`overlay.reason.*` em pt_br, pt_pt e en_us). `/vc legenda`. O selo (`WorkTime.Badge`) continua para `/vc dados` e o painel da bancada. Teste: retrato ida e volta (mutação sem o motivo deixa vermelho) e cores distintas.
+
+## 2026-12-10 — 0.4.221: sem namoro no expediente (Regra 464)
+
+Pedido do autor de 10-12. `FindEntityTaskMixin` ganha um `@WrapMethod` na criação da busca de par (`FindEntityTask.create` com `BREED_TARGET`, chamada por `VillagerTaskListProvider.createIdleTasks`): o critério de quem procura e de quem é procurado passa por `WorkHours.mayCourt`. `WorkTime.sample` chama `WorkHours.endCourtship` a cada segundo de expediente, e o `VillagerBreedTask` em curso para sem a memória do par. Mutação sem o filtro no mixin deixa o `CourtshipGameTest` vermelho.
+
+## 2026-12-10 — 0.4.222: o bunker da mina (Regra 434)
+
+M4, etapa 1 (ADR-077). `MineBunker` (core) desenha a sala atrás da parede do salão; `MineBunkers` a abre no salão principal de cada terceiro nível (`MineRounds.next`, antes da rede), escolhe a primeira parede livre com a folga da rede (`MineRounds.fits`) e guarda uma peça vazia no lugar da espinha. A rede de depois passa a um bloco do bunker. O vínculo roda no começo do `NightHome.pass`: mineiro abaixo da boca ganha a cama livre do bunker mais perto (`VillageFoundation.giveHome`). `BedChoice` e `HomeMove` deixam a cama de bunker de fora. Salvo em `MineGraphSave` (`bunkers`). Mutação (cama ocupada contada como livre) deixa o `MineBunkerGameTest` vermelho.
+
+## 2026-12-10 — 0.4.223: o bunker acompanha a frente e a folga do mineiro (Regra 435)
+
+M4, etapa 2 (ADR-077). `MineBunkers.active` é o bunker mais fundo; ao abrir um novo, `carryBeds` tira as camas dos de cima, põe o mesmo número no novo e faz quem dormia nelas esquecer a cama. `DayOff` (core) dá a folga escalonada; `WorkHours.isDayOff` acha a posição do mineiro na colônia (cache por dia) e `isWorkTime` a exclui. `MinerDayOff.goUp` troca a cama do bunker por uma livre da superfície e manda subir pelo caminho longo; `EveningGathering` só chama o mineiro de folga (emenda da Regra 195); `WorkTime` mostra `DAY_OFF` (ciano, "☀ de folga"). Mutações: expediente sem a folga e bunker que vale sendo o de cima deixam o `MineBunkerGameTest` vermelho.

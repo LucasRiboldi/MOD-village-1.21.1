@@ -1,10 +1,25 @@
-# STATE — 2026-12-09
+# STATE — 2026-12-10
 
 > Arquivo de estado vivo. **Sobrescreve, não acumula; teto de 150 linhas.** Consulte o [STATE de 13-11, candidatas 0.3.58–0.4.74](docs/archive/technical/Historico-2026-11.md) e os históricos de [outubro](docs/archive/technical/Historico-2026-10.md) e [setembro](docs/archive/technical/Historico-2026-09.md).
 >
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Branch `feat/escolhas-1210` (0.4.216–0.4.223) enviada ao GitHub em 10-12, sem PR nem merge.** JAR 0.4.223 instalado no TLauncher (SHA-256 `7367E401128901A5492E4222C0E393A619EBB80B1CB5EF8223583BAC6AF24ADB`, três cópias iguais). Bateria 1431/1431; Sentinela `fast` `20261210T203844Z` PASS. Nada jogado.
+- **Candidata 0.4.223 (branch `feat/escolhas-1210`).** M4 etapa 2 (Regra 435, ADR-077): o bunker mais fundo é o que vale (camas levadas); folga de um dia em sete por mineiro, com "☀ de folga" sobre a cabeça. Pendente de jogo: `VC_MINE_BUNKER_MOVE`, `VC_MINER_DAY_OFF`, o mineiro de folga na reunião e dormindo na superfície.
+- **Candidata 0.4.222 (branch `feat/escolhas-1210`, sem push).** M4 etapa 1 (Regra 434, ADR-077): bunker da mina a cada três níveis; o mineiro dorme nele. Pendente de jogo: `VC_MINE_BUNKER` e `VC_MINE_BUNKER_BED`, a porta no salão do terceiro nível e o mineiro dormindo lá. Etapa 2 feita na 0.4.223.
+- **Candidata 0.4.221 (branch `feat/escolhas-1210`, sem push).** Regra 464: nenhum aldeão da colônia namora no expediente. Pendente de jogo: filhotes só nascem fora do expediente.
+- **Candidata 0.4.220 (branch `feat/escolhas-1210`, sem push).** N23 🅲 (Regra 463): o nome do aldeão tem uma cor por estado e uma linha com o motivo; `/vc legenda`. Pendente de jogo: conferir as cores e a linha.
+- **Candidata 0.4.219 (branch `feat/escolhas-1210`, sem push).** H5 🅲 (Regra 462): tocha, defumador, mesa de ferraria, bancada e baú são do carpinteiro; cortador de pedra, alto-forno e fornalha, do fundidor, que os adianta sem tarefa até a reserva. Pendente de jogo: `VC_SUPPLY` dessas peças deve cair.
+- **Candidata 0.4.218 (branch `feat/escolhas-1210`, sem push).** A8b 🅲 (Regra 461): na ronda do dia, o pastor colhe e replanta o trigo do curral grande e alimenta filhotes e um par abaixo da meta, primeiro com o trigo de dentro. Pendente de jogo: `VC_PEN_FEED`.
+- **Candidata 0.4.217 (branch `feat/escolhas-1210`, sem push).** J3 🅲 (Regra 460): a porta de quintal murado tem a entrada no vão do muro mais perto, e o caminho do vão até a porta é calçado.
+- **Candidata 0.4.216 (branch `feat/escolhas-1210`, sem push).** E3 🅱️ (Regra 459): no morro o lote corta até 8 e aterra até 4, e vale com 2 lados acessíveis ligados por fora. Pendente de jogo em montanha.
+- **Candidata 0.4.215 (mesma branch, sem push).** G3 do jogo da 0.4.209 (Regra 458): cada Zelador com a coluna dele, trabalho assim que chega, e as linhas `VC_KEEPER_PICK`/`VC_KEEPER_IDLE`. Conferir no jogo: o `time_ledger` do Zelador com mais trabalho e menos deslocamento, e as distâncias do `VC_KEEPER_PICK`.
+- **Candidata 0.4.214 (mesma branch, sem push).** G4 do jogo da 0.4.209 (Regra 457): o lenhador tira primeiro as árvores de dentro da vila, e a limpeza do lote derruba a árvore vizinha inteira. Conferir no jogo: nenhum tronco sem copa ao lado de obra nova e menos árvores dentro da vila a cada dia.
+- **Candidata 0.4.213 (mesma branch, sem push).** G5 do jogo da 0.4.209 (Regra 456): a busca de lote olha primeiro a distância do sino, depois a rua. Conferir no jogo: curral, plantação e casa nascendo perto do sino quando há chão livre.
+- **Candidata 0.4.212 (mesma branch, sem push).** G2 do jogo da 0.4.209 (Regra 455): o mineiro na beira da escada aberta desce por ela, em vez de voltar ao nível da boca e travar. Conferir no jogo: nenhum "no side lets it dig" na boca da mina e mineiro com trabalho acima de 0%.
+- **Candidata 0.4.211 (mesma branch, sem push).** G6 do jogo da 0.4.209 (Regra 454): o braço contorna lago e obra antes de encurtar, e nenhum fim de linha fica solto no meio da vila; só a entrada e a ponta na borda são fim. Conferir no jogo: nenhum nó azul dentro da vila.
+- **Candidata 0.4.210 (branch `feat/jogo-0209-taiga-deserto`, sem push).** G1 do jogo da 0.4.209 (Regra 453, ADR-078, estudo `docs/research/2026-12-10-estudo-do-grafo.md`): o grafo não encolhe. A entrada sem vez para o ramal novo fica com o guardado, e a montagem que solta entrada ligada não é gravada (`VC_ROAD_GRAPH_HELD`). Conferir no jogo: o `VC_ROAD_GRAPH` sem quedas de 43 para 11 arestas.
 - **Candidata 0.4.209 (mesma branch, sem push).** Escolha 2C de 10-12 (Regra 452): portão de curral longe só serve com a rua do grafo na frente dele; o animal na corda parado 30 s perto do curral salta para dentro (`VC_PEN_JUMP`). Os moldes não giram, então o portão não é virado: a rua vai até ele (Regra 178).
 - **Candidata 0.4.208 (mesma branch, sem push).** Escolha 6C de 10-12 (Regra 451): a vila com mais de 20 construções prontas tem dois Zeladores, vindos de quem está sem ofício.
 - **Candidata 0.4.207 (mesma branch, sem push).** Escolha 1A de 10-12 (Regra 450): o curral mantém o piso de grama e ganha capim baixo (um a cada quatro lugares), que volta depois que a ovelha come. Conferir no deserto: a lã volta e o capim aparece.

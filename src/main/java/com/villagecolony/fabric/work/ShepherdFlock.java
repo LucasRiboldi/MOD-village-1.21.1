@@ -379,7 +379,7 @@ public final class ShepherdFlock {
     }
 
     /** Toda comida do jogo que esta espécie aceita, guardada na primeira pergunta. */
-    private static List<Item> foodOf(EntityType<?> species, AnimalEntity sample) {
+    static List<Item> foodOf(EntityType<?> species, AnimalEntity sample) {
         return FOOD.computeIfAbsent(species, type -> Registries.ITEM.stream()
                 .filter(item -> item != Items.AIR && sample.isBreedingItem(new ItemStack(item)))
                 .toList());

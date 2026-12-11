@@ -1,6 +1,7 @@
 package com.villagecolony.data.save;
 
 import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.construction.model.MineBunker;
 import com.villagecolony.core.construction.model.MineGraph.StairShift;
 import com.villagecolony.core.construction.model.MineRound;
 import com.villagecolony.core.construction.model.MineShaft;
@@ -58,6 +59,15 @@ final class MineGraphSave {
             entry.put("stairShifts", shifts);
         }
         mine.graph().rampSource().ifPresent(source -> entry.put("rampSource", writeStage(source)));
+        NbtList bunkers = new NbtList();
+        for (MineBunker bunker : mine.graph().bunkers()) {
+            NbtCompound saved = position(bunker.wall());
+            saved.putString("side", bunker.side().name());
+            bunkers.add(saved);
+        }
+        if (!bunkers.isEmpty()) {
+            entry.put("bunkers", bunkers);
+        }
     }
 
     static void read(NbtCompound entry, Mine mine) {
@@ -90,6 +100,12 @@ final class MineGraphSave {
                 MineSave.sideNamed(saved.getString("lanes"))
                         .ifPresent(side -> mine.graph().recordShift(new StairShift(position(saved), side, offset)));
             }
+        }
+        NbtList bunkers = entry.getList("bunkers", NbtElement.COMPOUND_TYPE);
+        for (int index = 0; index < bunkers.size(); index++) {
+            NbtCompound saved = bunkers.getCompound(index);
+            MineSave.sideNamed(saved.getString("side"))
+                    .ifPresent(side -> mine.graph().recordBunker(new MineBunker(position(saved), side)));
         }
         if (mine.shaft().isRamp() && entry.contains("rampSource", NbtElement.COMPOUND_TYPE)) {
             readStage(entry.getCompound("rampSource")).ifPresent(mine.graph()::recordRampSource);

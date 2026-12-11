@@ -20,6 +20,7 @@ import java.util.UUID;
 public class DuneCutGameTest implements FabricGameTest {
 
     private static final int SIDE = 3;
+    private static final int BORDER = 2;
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "dune_cut")
     public void aDuneUpToTheCutIsAcceptedAndLevelledToTheStreet(TestContext context) {
@@ -140,11 +141,25 @@ public class DuneCutGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** Pegada de areia com o topo da coluna (dx, dz) em {@code rua + heights[dx][dz]}, longe da arena. */
+    /**
+     * Pegada de areia com o topo da coluna (dx, dz) em {@code rua + heights[dx][dz]}, longe da arena, e areia na
+     * altura da rua em volta, para o lote ter os lados acessíveis da Regra 459.
+     */
     private static BlockPos footprint(TestContext context, int offset, int[][] heights) {
         ServerWorld world = context.getWorld();
         BlockPos origin = context.getAbsolutePos(new BlockPos(1, 4, 1)).add(1_000_000, 0, 1_700_000 + offset);
         world.getChunk(origin);
+        world.getChunk(origin.add(-BORDER, 0, -BORDER));
+        world.getChunk(origin.add(SIDE + BORDER, 0, SIDE + BORDER));
+
+        for (int dx = -BORDER; dx < SIDE + BORDER; dx++) {
+            for (int dz = -BORDER; dz < SIDE + BORDER; dz++) {
+                for (int dy = -3; dy <= LotTerraform.MAX_CUT + 3; dy++) {
+                    world.setBlockState(origin.add(dx, dy, dz),
+                            (dy < -1 ? Blocks.STONE : dy <= 0 ? Blocks.SAND : Blocks.AIR).getDefaultState());
+                }
+            }
+        }
 
         for (int dx = 0; dx < SIDE; dx++) {
             for (int dz = 0; dz < SIDE; dz++) {
@@ -170,7 +185,8 @@ public class DuneCutGameTest implements FabricGameTest {
     }
 
     private static void clear(TestContext context, BlockPos origin) {
-        for (BlockPos pos : BlockPos.iterate(origin.add(0, -3, 0), origin.add(SIDE - 1, LotTerraform.MAX_CUT + 3, SIDE - 1))) {
+        for (BlockPos pos : BlockPos.iterate(origin.add(-BORDER, -3, -BORDER),
+                origin.add(SIDE + BORDER - 1, LotTerraform.MAX_CUT + 3, SIDE + BORDER - 1))) {
             context.getWorld().setBlockState(pos, Blocks.AIR.getDefaultState());
         }
     }

@@ -24,8 +24,25 @@ Escolha do autor: opção C e todos os achados, uma versão por achado, a mesma 
 - [x] 🔴 A1: os mineiros extras descem pela escada aberta (Regra 445, candidata 0.4.202; causa provável, conferir no jogo).
 - [x] 🟠 A9: construtor do deserto sem lugar para ficar de pé, 404 vezes (Regra 446, candidata 0.4.203; causa suspeita).
 - [x] 🟠 A8: grama do preparo do entorno no deserto (Regra 447, candidata 0.4.204).
-- [ ] 🟡 A8b: os 212 `grass_block` dos currais no deserto vêm do piso do molde (`animal_pen`, `large_animal_pen`, `medium_animal_pen_*`); trocar por areia tira o capim da ovelha. Decisão do autor.
+- [x] 🟡 A8b — feita na 0.4.218 (Regra 461, escolha 🅲: o pastor colhe, replanta e alimenta na ronda). Decisão final do autor (10-12): todo curral grande é igual em todo bioma, com chão de grama, água,
+  plantação de trigo e capim que nasce todo dia, para todo animal ter comida dentro do curral; e uma vez por dia o
+  pastor alimenta os animais com o que há nos baús da vila. A grama do curral no deserto fica.
 - [ ] 🟡 Mina: tochas, descida e corredores 3×3, bunker (depois dos achados).
+
+Jogo da 0.4.209 na taiga e no deserto (10-12), relatório `docs/testing/relatorios/jogo-20261210-0909.md`. Escolhas
+do autor, uma versão por grupo:
+
+- [x] 🔴 G1 C+B (0.4.210, Regra 453, ADR-078): estudo em `docs/research/2026-12-10-estudo-do-grafo.md`; a entrada fica
+  com o ramal guardado sem vez para o novo, e o grafo só troca inteiro (`VC_ROAD_GRAPH_HELD`). Aberto: o pisca-pisca de
+  uma aresta no deserto e o braço refeito a cada dia (estudo §6).
+- [x] 🔴 G2 B (0.4.212, Regra 455): o pé sobre o vão conta do chão, e o primeiro degrau segue a escada aberta que desce.
+- [x] 🔴 G3 B (0.4.215, Regra 458): coluna por Zelador, trabalho ao chegar, `VC_KEEPER_PICK` e `VC_KEEPER_IDLE`. O aparo
+  (`PathTrim`) ainda guarda um alvo por colônia: medir pelas linhas novas antes de mexer.
+- [x] 🟠 G4 C (0.4.214, Regra 457): árvore de dentro da vila antes do bosque do lenhador; a folha vizinha no lote leva a
+  árvore inteira. T2 (árvores pela metade) segue sem evidência: nota parado ao lado de uma delas fecha a dúvida.
+- [x] 🟠 G5 B (0.4.213, Regra 456): lotes de frente para a rua e longe dela numa ordem só, por faixa de 16 blocos do sino.
+- [x] 🟠 G6 C (0.4.211, Regra 454): o braço contorna antes de encurtar; a linha que acaba solta sai do grafo até o
+  primeiro cruzamento.
 
 Escolhas do autor de 2026-12-10 sobre `docs/research/2026-12-10-pendencias-sem-escolha.md` (uma versão por item):
 
@@ -48,7 +65,7 @@ pontas (0.4.199), Regra 432, Regra 433, bunker, e o resto.
   sempre (Regra 442, candidata 0.4.199; conferir no jogo).
 - [ ] 🟠 Regra 432: teto de 10 espaços de baú por item na colônia.
 - [ ] 🟠 Regra 433: armazém em corredor.
-- [ ] 🟠 Bunker M4-C (ADR-077): abriga os mineiros; itens que surgem sozinhos; folga de 1 dia em 7 com ícone.
+- [x] 🟠 Bunker M4-C (ADR-077): etapa 1 na 0.4.222 (Regra 434), etapa 2 na 0.4.223 (Regra 435: frente e folga com ícone). Conferir no jogo.
 - [ ] 1B: o mineiro preso só cava dentro da área da mina (Regras 312 × 364).
 - [ ] 2: só a água das plantações da vila não congela; diagnosticar por que a das outras estruturas do mod não congela.
 - [ ] 3B: a casa do mineiro fica com 1 cama; o bunker abriga os mineiros.
@@ -100,9 +117,10 @@ livres (882 `no_candidates` com 12.435 colunas livres). O rebanho ficou na meta 
   lava. Feito na 0.4.188 (Regra 424, ADR-075), só chunks novos; espera jogo num mundo novo.
 - [ ] 🟠 M4 — a cada 30 blocos de descida, na próxima zona que não seja escada, num canto qualquer, um quarto com porta e
   cama para o mineiro dormir e voltar a ele, sem subir a escada toda todo dia.
-  Espera escolha do autor (09-12): a troca diária de camas (`BedChoice`) só oferece cama da vila alcançável a pé e com
-  baú livre ao lado, e o acampamento da segunda mina (`SecondMineCamp`) já é um caso à parte. Decidir como a cama do
-  quarto entra nessa conta antes de construir (ADR nova).
+  Decisão do autor (10-12): o quarto é um bunker escondido, aberto a partir da parede de uma das zonas abertas da
+  mina. O mineiro dentro da mina se vincula à cama livre mais perto dele; essa cama não entra nas regras das camas da
+  vila (`BedChoice`): é só a salvaguarda do mineiro, contra monstros e para dormir à noite. Junta com o bunker M4-C
+  (ADR-077); a ADR nova registra a separação das camas.
 - [ ] 🔵 Nota de 06-12 (neve): a água das estruturas do mod (curral grande, fazenda) nunca congela.
 
 ## Teste em jogo da 0.4.184
@@ -261,7 +279,9 @@ Colônia 07e212d1, 15 dias, 33 notas. A casa grande nova não teve queixa. Relat
 
 - [x] J1 🅱️ — fundidor preso a 150 blocos: coleira de 48 da cama, Regra 372 na 0.4.146.
 - [x] J3 🅲 — mina e casa do mineiro fora do grafo, nó do cartógrafo: Regra 371 e emenda da 335 na 0.4.146.
-- [ ] 🟠 J3 — a porta do açougue dá para o quintal murado e continua solta (Regra 360); espera escolha.
+- [x] 🟠 J3 🅲 (autor, 10-12), feito na 0.4.217 (Regra 460), candidata — a porta do açougue dá para o quintal murado e continua solta (Regra 360). Regra geral
+  para estrutura Vanilla com quintal: o grafo entra pelo vão do muro mais perto da porta, e o Zelador calça o quintal do
+  vão até a porta.
 - [x] J2 🅲 — obras paradas, curral e plantação primeiro, plantação a cada 10, motivo diário: Regras 373 a 375 na 0.4.147.
 - [x] J7 — o construtor se muda para perto da obra (cama livre ou troca com adulto sem profissão): Regra 376 na 0.4.147.
 - [ ] 🟠 J7 — falta pôr cama e baú numa casa sem cama quando não há cama livre nem adulto sem profissão perto da obra.
@@ -280,7 +300,9 @@ Colônia 33439c4e, 17 notas. Confirmou a 0.4.143: a obra nova alisou o chão em 
 - [x] H5 — o pastor preso na casa grande: casa grande refeita (Regra 369) e baú que não tira o acesso à cama (Regra 370) na 0.4.145.
 - [ ] 🟠 H5 etapas 2 e 3 (0.4.155: cópias da casa do mineiro e quadro, Regra 392; falta modelo próprio por ofício e mudança garantida) — casas `majest_<ofício>` com cama, baú, decoração e placa, e a mudança do titular (desenho de 2026-11-26).
 - [ ] 🟡 Revisão da 0.4.145: Regra 370 com a cama em outro andar; `ChestPlacer.repairSlot` sem a Regra 370; centro da vila 1 bloco abaixo.
-- [ ] 🟠 H5 — manutenção do fundidor (sem manutenção ativa, 78% parado) e do carpinteiro (a da Regra 221 é proibida com obra aberta, 59% parado). Espera a escolha do autor.
+- [x] 🟠 H5 🅲 feita na 0.4.219 (Regra 462): peças de ofício viram recurso do carpinteiro e do fundidor, adiantadas até a reserva. (autor, 10-12) — manutenção do fundidor (sem manutenção ativa, 78% parado) e do carpinteiro (a da Regra 221 é proibida com obra aberta, 59% parado). Sem tarefa, os dois produzem
+  para o estoque os itens que hoje surgem sozinhos (cortador de pedra, defumador, tocha e outros, lista dos blocos
+  surgidos), até o teto da Regra 432; o item passa a ter origem física (DEC-102).
 
 ## Jogo da 0.4.141 no deserto (2026-11-25)
 
@@ -301,8 +323,10 @@ colônia 5bbe35c7). Spark F6a96gp9tG e tvlhbPHSc9. Escolhas do autor: E1 🅰️
 - [x] E2 🅲 — boca da mina no oco da caverna (406,127,326, topo em ~149): Regra 359 na 0.4.140. Conferir `VC_MINE_MOUTH`
   com `reached=true` e o arco visível.
 - [x] E4 🅱️ — notas "nó na frente da porta" (563,67,56) e "fazenda no meio do lado" (595,70,69): Regra 360 na 0.4.140.
-- [ ] 🟠 E3 — mundo 1: nenhum lote coube no morro (544 portas, 0 lotes, sem caminho de até 32); construtor 100% parado e
-  a casa do mineiro sem lote. Pesquisa em `docs/research/2026-11-25-lote-no-morro.md`; espera a escolha do autor.
+- [x] 🟠 E3 — feito na 0.4.216 (Regra 459), candidata; conferir num jogo em montanha. Mundo 1: nenhum lote coube no morro (544 portas, 0 lotes, sem caminho de até 32); construtor 100% parado e
+  a casa do mineiro sem lote. Pesquisa em `docs/research/2026-11-25-lote-no-morro.md`. Escolha 🅱️ (autor, 10-12):
+  o lote vale com 2 lados ou mais acessíveis por degrau de 1, sendo um o da entrada, com aterro até 4 e corte até 8,
+  só com o chão do bioma (pesquisa, "Como a regra fica").
 - [ ] 🟠 Programa 🅲 do chão (ADR-064): etapa 1 feita na 0.4.141 (foto do terreno e `terrain_report.py`, Regra 361);
   falta conferir as fotos no próximo jogo. Depois: etapa 2 (banco de terrenos no `core`), etapa 3 (lote pelo plano, ADR
   própria, com 2 lados acessíveis e a volta inteira), etapa 4 (fases 4 e 5 da ADR-063). Um jogo do autor entre elas.
@@ -358,10 +382,16 @@ Escolhas do autor: G1 🅲, G2 🅲, G3 🅱️, G4 🅲, G5 🅲; ordem G2 → 
 
 ## F0 — Sinal limpo (1 semana)
 
-- [ ] 🟠 Decisão do autor: a ADR-024 (índice físico do armazém) é aceita, mas o `WarehouseIndex` não é usado em produção;
-  religar ou retirar (P)
-- [ ] 🟡 Decisão do autor: o `CLAUDE.md` importa `.fabric/AGENTS.md`, que a ferramenta Fabric cria localmente (pasta no
-  `.gitignore`) e não existe em nenhum checkout; manter, reinstalar a ferramenta ou tirar o import (P)
+- [x] DEC-006: roadmap do 1.0 aprovado pelo autor (10-12), `docs/audit/road-to-1.0/14-RELEASE-ROADMAP.md` na branch
+  `docs/road-to-1.0`: fases F0–F5, escopo, condições suportadas, critérios do doc 15 e congelamento de regra nova
+  fora da lista de 12-02. As escolhas de 10-12 (A8b, M4, J3, H5, E3, N23) são do autor e entram como correção,
+  Regra 51 ou DEC-103 etapa 6.
+- [ ] Registrar a DEC-006 no `20-DECISION-REGISTER.md` e levar a branch `docs/road-to-1.0` à `main` por PR.
+- [x] ADR-024 (índice físico do armazém): já retirada em 13-11, código fora; nada a decidir (10-12).
+- [x] `.fabric` 🅰️ (autor, 10-12): `fabric install` rodado; o `CLAUDE.md` importa `.fabric/AGENTS.md`, que existe
+  nesta máquina (pasta local, fora do git). O `.mcp.json` com o caminho do servidor fica só local.
+- [ ] 🟡 Ferramenta Fabric sem loja de escrita: `fabric store switch-write` pede uma loja compartilhada (remoto git)
+  montada antes (`fabric install --url=<remoto>`); falta o autor indicar o remoto.
 
 ## Varredura de falhas 12-11
 
@@ -410,7 +440,7 @@ Nenhum crítico. A VF-004 (jogar a 0.4.68) foi feita.
 - [ ] **Validar os currais temáticos na 0.4.127.** Conferir os seis lotes, piso 10×10 nivelado, porteira livre, entrada no grafo e circulação. Observar o destino de cada grupo quando a entrada do curral grande está indisponível, inclusive a passagem de cavalos, lhamas e cabras. Comparar contagens, nascimentos, fugas e abates em `VC_PENS` e `VC_ROUND`.
 - [ ] **Validar o crescimento do rebanho em jogo.** Na 0.4.127, conferir quantos adultos e filhotes entram, nascem, saem ou morrem em cada curral e se a vila acumula animais antes de abater. Cruzar `VC_PENS`, `VC_FLOCK_EVENT` e `VC_FLOCK_HARVEST` no próximo jogo. A causa da queda observada na 0.4.122 segue em investigação.
 - [ ] **Investigar ou corrigir.** Lenhador na obra e pendências de terreno e acesso do Lote A. Conferir as evidências no [plano de 28 notas](docs/technical/Plano-Playtest-0.4.115-2026-11-21.md).
-- [ ] **Deliberar.** Cores das placas (N23) e proposta de N24.
+- [ ] **Deliberar.** Proposta de N24 (N23 escolhida em 10-12: 🅲).
 
 - [ ] 🔴 [Jogo da 0.4.118](docs/technical/Playtest-0.4.118-2026-11-22.md) (22-11). Validar na 0.4.126 a reserva de abate por curral, a proteção
   de animais em recintos, os dois saltos, o fechamento antes da soltura e o desvio dos demais aldeões. Investigar a queda na contagem do curral grande com os
@@ -423,7 +453,9 @@ Nenhum crítico. A VF-004 (jogar a 0.4.68) foi feita.
   Decisões arquiteturais pendentes exigem deliberação.
 - [ ] 🟠 N10: confirmar na 0.4.126 que a casa nova olha para o centro quando a rua é acessível no mesmo lote. Conferir um lote bloqueado e recarregar uma obra em andamento (P).
 - [ ] 🟠 N14: confirmar na 0.4.126 o baú na primeira varredura elegível com espaço disponível. Registrar separadamente a atribuição da cama, a criação do baú e a orientação da placa em casas novas e existentes (P).
-- [ ] N23: inventariar os estados que chegam ao overlay e revisar as cores das placas. Aguardar a escolha do autor.
+- [x] N23 🅲 feita na 0.4.220 (Regra 463: cor por estado, motivo embaixo do nome, `/vc legenda`). (autor, 10-12): uma cor por estado do `time_ledger` (trabalho, caminhada, espera, bloqueio, à toa,
+  encalhe, sono, fora do expediente), legenda em `/vc`, e uma linha curta com o motivo embaixo do nome
+  ("esperando tábua").
 - [ ] 🟠 Jogo da 0.4.114: conferir se a candidata 0.4.115 impede o retorno ao mesmo telhado após o resgate;
   a memória de caminhada persistente foi reproduzida em GameTest, mas sua relação com o retorno ainda depende do jogo (P)
 - [ ] 🔴 Ciclos de playtest até todo ofício ficar abaixo de 40% parado em dois biomas, dois jogos seguidos (G)

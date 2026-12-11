@@ -177,7 +177,7 @@ public final class ProductionChain {
         return switch (production) {
             case HARVESTED -> "lenhador";
             case MINED -> "mineiro";
-            case SMELTED -> "fundidor";
+            case SMELTED, CRAFTED_METAL -> "fundidor";
             case CRAFTED_WOOD -> "carpinteiro";
             case CRAFTED_STONE -> "pedreiro";
             case FARMED -> "fazendeiro";

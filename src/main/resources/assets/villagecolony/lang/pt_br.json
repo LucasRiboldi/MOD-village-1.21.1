@@ -91,5 +91,12 @@
   "text.villagecolony.passives.farmer": "Passivas: a roça a 24 blocos cresce mais rápido; a sobra dos baús vira farinha de osso.",
   "text.villagecolony.passives.shepherd": "Passivas: um par cruza sozinho a cada 10 min; lã rápida; o que os animais derrubam vai aos baús; abate rende o dobro.",
   "text.villagecolony.passives.builder": "Passivas: a obra a 48 blocos assenta 1 bloco por minuto; o material da obra vem ao baú do construtor.",
-  "text.villagecolony.passives.miner": "Passivas: mina sem monstro a 64 blocos da boca; minério rende o dobro (gema +1); 1% de chance de ferramenta."
+  "text.villagecolony.passives.miner": "Passivas: mina sem monstro a 64 blocos da boca; minério rende o dobro (gema +1); 1% de chance de ferramenta.",
+  "overlay.reason.wait": "esperando %s",
+  "overlay.reason.blocked": "bloqueado",
+  "overlay.reason.help": "esperando, sem pedido",
+  "overlay.reason.idle": "à toa, sem tarefa",
+  "overlay.reason.stranded": "encalhado",
+  "overlay.reason.blocked_for": "bloqueado indo buscar %s",
+  "overlay.reason.day_off": "☀ de folga"
 }

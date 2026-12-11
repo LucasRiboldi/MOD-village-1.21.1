@@ -32,14 +32,13 @@ import java.util.OptionalInt;
 public final class LotTerraform {
 
     /**
-     * Quanto chão acima da rua uma coluna pode ter e ainda ser cortada — autor, 2026-10-20, depois do
-     * deserto jogado: a vila na encosta da duna teve 0 lotes aprovados em 2,8 dias (31.478 recusas
-     * "sem chão na janela"), com o relevo de +3 a +11 acima da rua. Corta-se só o chão do bioma.
+     * Quanto chão acima da rua uma coluna pode ter e ainda ser cortada (Regra 459): até 8, só o chão do bioma. O
+     * lote aplainado precisa de 2 lados acessíveis ({@link LotAccess}).
      */
-    static final int MAX_CUT = 5;
+    static final int MAX_CUT = 8;
 
-    /** Quanto abaixo da rua uma coluna pode estar e ainda ser aterrada (fase 1). */
-    static final int MAX_FILL = 2;
+    /** Quanto abaixo da rua uma coluna pode estar e ainda ser aterrada, com o chão do bioma (Regras 111 e 459). */
+    static final int MAX_FILL = 4;
 
     /** Corredor da obra e transição de um bloco por coluna até a encosta (Regra 131). */
     static final int RING = 6;
