@@ -83,6 +83,7 @@ final class MineSave {
 
     /** O desenho do nível (Regra 468); sem a chave, o caracol do save antigo. */
     private static final String FORM = "form";
+    private static final String RUN = "run";
 
 
     /**
@@ -164,6 +165,7 @@ final class MineSave {
             entry.putBoolean(LANDINGS, mine.shaft().landings());
             entry.putBoolean(STRAIGHT, mine.shaft().straight());
             entry.putString(FORM, mine.shaft().form().name());
+            entry.putInt(RUN, mine.shaft().run());
             MineGraphSave.write(entry, mine);
 
             list.add(entry);
@@ -255,7 +257,8 @@ final class MineSave {
             Mine mine = Mine.restore(
                     colonyId, id, camp,
                     new MineShaft(entrance, descent.get(), gallery.get(), Math.max(0, entry.getInt(ASCENT)),
-                            entry.getBoolean(LANDINGS), entry.getBoolean(STRAIGHT), formOf(entry.getString(FORM))),
+                            entry.getBoolean(LANDINGS), entry.getBoolean(STRAIGHT), formOf(entry.getString(FORM)),
+                            Math.max(0, entry.getInt(RUN))),
                     cuts);
 
             // Sem chave, getBoolean devolve falso e a abertura permanece

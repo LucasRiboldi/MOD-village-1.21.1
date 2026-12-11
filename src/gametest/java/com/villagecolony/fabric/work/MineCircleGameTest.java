@@ -4,12 +4,16 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MinePlan;
 import com.villagecolony.core.construction.model.MineShaft;
+import com.villagecolony.core.construction.model.MineStair;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Side;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.MineMouths;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -23,8 +27,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * A escadaria circular (Regras 465 e 468, ADR-079) no caminho do mineiro: a boca nova desce em círculo, a rota vai da
- * boca ao nível de baixo pelos degraus, e o nível sem 4 blocos de rocha por cima fica sem salões.
+ * A escadaria circular (Regras 465 e 468, ADR-079) no caminho do mineiro: a boca nova desce reta e depois em círculo,
+ * um aldeão anda da boca ao patamar, a rota vai da boca ao nível de baixo pelos degraus, e o nível sem 4 blocos de
+ * rocha por cima fica sem salões.
  */
 public class MineCircleGameTest implements FabricGameTest {
 
@@ -73,6 +78,61 @@ public class MineCircleGameTest implements FabricGameTest {
         }
 
         context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_circle_walk", tickLimit = 200)
+    public void aVillagerWalksFromTheMouthDownToTheLanding(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos mouthAt = context.getAbsolutePos(new BlockPos(3, 50, 3));
+        MineShaft level = MineShaft.opening(MinecraftTypeAdapter.toColonyPos(mouthAt), Side.SOUTH);
+        BlockPos landing = MinecraftTypeAdapter.toBlockPos(level.deepened().entry()).up();
+        int reach = MineStair.OUTER + 1;
+        BlockPos low = new BlockPos(mouthAt.getX() - reach, landing.getY() - 2, mouthAt.getZ() - 1);
+        BlockPos high = new BlockPos(mouthAt.getX() + reach, mouthAt.getY() + 3,
+                mouthAt.getZ() + level.run() + 2 * reach + 1);
+        for (BlockPos at : BlockPos.iterate(low, high)) {
+            world.setBlockState(at, Blocks.STONE.getDefaultState());
+        }
+        for (int index = 0; index < level.carved(); index++) {
+            world.setBlockState(MinecraftTypeAdapter.toBlockPos(level.positionAt(index)), Blocks.AIR.getDefaultState());
+        }
+        for (int height = 0; height < MineShaft.HEADROOM; height++) {
+            world.setBlockState(mouthAt.up(height), Blocks.AIR.getDefaultState());
+        }
+
+        VillagerEntity villager = EntityType.VILLAGER.create(world);
+        villager.refreshPositionAndAngles(mouthAt.getX() + 0.5, mouthAt.getY(), mouthAt.getZ() + 0.5, 0, 0);
+        world.spawnEntity(villager);
+
+        List<BlockPos> legs = new ArrayList<>();
+        legs.add(mouthAt);
+        for (ColonyPos floor : level.waypoints()) {
+            legs.add(MinecraftTypeAdapter.toBlockPos(floor).up());
+        }
+
+        context.waitAndRun(10, () -> {
+            try {
+                context.assertTrue(villager.isOnGround(), "o aldeão precisa estar pousado na boca antes da prova");
+                context.assertTrue(legs.getLast().equals(landing), "o caminho a pé devia terminar no patamar");
+                for (int leg = 1; leg < legs.size(); leg++) {
+                    BlockPos from = legs.get(leg - 1);
+                    BlockPos to = legs.get(leg);
+                    villager.getNavigation().stop();
+                    villager.refreshPositionAndAngles(from.getX() + 0.5, from.getY(), from.getZ() + 0.5, 0, 0);
+                    Path path = villager.getNavigation().findPathTo(to, 0);
+                    context.assertTrue(path != null && path.reachesTarget(),
+                            "Regra 468: a pé, o trecho " + leg + " de " + from.toShortString() + " a "
+                                    + to.toShortString() + " devia ter caminho pelos degraus; parou em "
+                                    + (path == null ? "nulo" : path.getEnd()));
+                }
+            } finally {
+                villager.discard();
+                for (BlockPos at : BlockPos.iterate(low, high)) {
+                    world.setBlockState(at, Blocks.AIR.getDefaultState());
+                }
+            }
+            context.complete();
+        });
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_circle")

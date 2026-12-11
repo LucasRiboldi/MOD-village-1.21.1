@@ -36,6 +36,16 @@ final class MineCover {
         CHECKED.clear();
     }
 
+    /**
+     * A boca nova em {@code mouth} (Regra 468): a descida reta desce até a escadaria ficar coberta
+     * ({@link MinePlan#run}). A coluna em chunk fora de memória conta como descoberta e não é carregada (ADR-002).
+     */
+    static MineShaft opening(ServerWorld world, ColonyPos mouth, Side descent) {
+        MinePlan.Surface surface = (x, z) -> world.isChunkLoaded(x >> 4, z >> 4)
+                ? world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1 : Integer.MIN_VALUE;
+        return MineShaft.opening(mouth, descent, MinePlan.run(mouth, descent, surface));
+    }
+
     /** Confere o nível de agora uma vez; tira os salões do nível descoberto. */
     static void check(ServerWorld world, Mine mine) {
         MineShaft shaft = mine.shaft();

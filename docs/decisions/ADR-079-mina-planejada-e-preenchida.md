@@ -4,7 +4,7 @@
 respostas (tudo nasce na abertura, só os buracos são preenchidos, proporções do jogo pela altura, a mina fica debaixo
 da terra) e a descida como escadaria circular larga, igual em toda mina, de onde saem os salões (degraus de 3, pilar no
 meio, um nível a cada 24 blocos, quatro salões por nível). Regras 465 a 468. Feita em quatro etapas; cada uma é
-candidata até o jogo. Etapa 1 no core; etapa 2 na 0.4.224. Substitui a escada reta da Regra 426 e o caracol quadrado dos níveis e dos ramais; emenda as
+candidata até o jogo. Etapa 1 no core; etapa 2 na 0.4.224; anel maior e descida reta na 0.4.225. Substitui a escada reta da Regra 426 e o caracol quadrado dos níveis e dos ramais; emenda as
 Regras 127 e 427 e as ADR-076 e ADR-077; abre uma exceção à ADR-028 e respeita a ADR-034 (lava nunca).
 
 ## Contexto
@@ -24,15 +24,19 @@ proporções vanilla, resolvendo sempre ter o que minerar e garantir a casca dos
 
 ## Decisão
 
-1. **A escadaria circular (Regra 468).** Toda mina, em todo bioma, desce por uma única escadaria circular a partir da
-   boca: um pilar de pedra maciço de 5 blocos de diâmetro no meio e, em volta dele, degraus de 3 blocos de largura
-   com 3 de altura livre (diâmetro por fora: 11). A cada 24 blocos de descida a escadaria tem um patamar plano de 300°,
+1. **A escadaria circular (Regra 468).** Toda mina, em todo bioma, desce primeiro reta e depois por uma única
+   escadaria circular. A boca desce reta, 3 x 3, um bloco para a frente e um para baixo, de 8 a 24 degraus: o menor
+   número com que todo o anel da escadaria, no primeiro degrau dela, tem 4 blocos de rocha acima da altura livre
+   (`MinePlan.run`). A escadaria tem um pilar de pedra maciço de 7 blocos de diâmetro no meio e, em volta dele,
+   degraus de 3 blocos de largura com 3 de altura livre (diâmetro por fora: 13). É o menor anel em que, com 24 setores
+   por volta, duas colunas vizinhas nunca ficam a mais de um bloco de altura: com o pilar de 5 e diâmetro 11 (0.4.224),
+   a faixa de dentro tinha degraus de 2 (`MineStairWalkTest`). A cada 24 blocos de descida a escadaria tem um patamar plano de 300°,
    e dele saem quatro salões, um por lado (norte, sul, leste e oeste), por uma passagem 3 x 3 de 3 blocos; cada salão
    tem a rede fixa da ADR-076. Um patamar de uma volta inteira não cabe numa escada que gira sem sair do lugar: a volta
    de baixo passaria a 1 bloco do patamar. Por isso cada nível dá duas voltas (12 setores de 15° descendo, 4 planos, 12
    descendo e 20 planos, o patamar), e o vão de 60° sem patamar fica a nordeste, entre duas saídas. A escadaria segue
-   abaixo do patamar até o fundo. Não há mais escada reta na boca nem caracol por ramal: o ramal de cada mineiro é um
-   dos quatro salões de um nível.
+   abaixo do patamar até o fundo. Não há caracol por ramal: o ramal de cada mineiro é um dos quatro salões de um
+   nível.
 2. **O plano inteiro na abertura (Regra 465).** Ao abrir a mina, o mod calcula de uma vez a escadaria até o fundo e a
    rede dos quatro salões de todos os níveis (`MinePlan`, core). O plano é salvo com a mina. O mineiro abre a
    escadaria primeiro, depois cada salão e a rede dele, na ordem da ADR-076.

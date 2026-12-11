@@ -37,10 +37,10 @@ import java.util.Objects;
  *
  * <p><b>A escadaria circular</b> ({@link Form#CIRCLE}, Regra 468, ADR-079): a mina aberta agora desce em círculo, e
  * cada ramal é um dos quatro salões do patamar ({@link MineCircle}). Aqui {@code straight} marca o primeiro nível, o
- * da boca. O caracol fica para as minas que o save trouxe.
+ * da boca, e {@code run} é a descida reta 3 x 3 que ele faz antes de girar. O caracol fica para as minas do save.
  */
 public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent, boolean landings, boolean straight,
-        Form form) {
+        Form form, int run) {
 
     /** O desenho do nível: o caracol de antes, ou a escadaria circular, com ou sem salões (Regras 465 e 468). */
     public enum Form {
@@ -128,9 +128,15 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         Objects.requireNonNull(gallery, "gallery");
         Objects.requireNonNull(form, "form");
 
-        if (ascent < 0) {
-            throw new IllegalArgumentException("Ascent must be non-negative: " + ascent);
+        if (ascent < 0 || run < 0) {
+            throw new IllegalArgumentException("Ascent and run must be non-negative: " + ascent + ", " + run);
         }
+    }
+
+    /** Sem descida reta: os níveis de baixo e o caracol. */
+    public MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent, boolean landings, boolean straight,
+            Form form) {
+        this(entry, descent, gallery, ascent, landings, straight, form, 0);
     }
 
     /** Em caracol, com ou sem a escada reta da boca. */
@@ -180,9 +186,14 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         return new MineShaft(entry, descent, descent.clockwise().clockwise(), 0, true);
     }
 
-    /** A boca da mina (Regra 468): a escadaria circular começa logo depois de {@code mouth}, no rumo {@code descent}. */
+    /** A boca da mina com a descida reta mais curta ({@value MinePlan#MIN_RUN} degraus). */
     public static MineShaft opening(ColonyPos mouth, Side descent) {
-        return new MineShaft(mouth, descent, descent.opposite(), 0, false, true, Form.CIRCLE);
+        return opening(mouth, descent, MinePlan.MIN_RUN);
+    }
+
+    /** A boca (Regra 468): {@code run} degraus retos no rumo {@code descent}, depois a escadaria circular. */
+    public static MineShaft opening(ColonyPos mouth, Side descent, int run) {
+        return new MineShaft(mouth, descent, descent.opposite(), 0, false, true, Form.CIRCLE, run);
     }
 
     /** A boca em escada reta da Regra 426, das minas que o save trouxe: salão no fim dela, ramais em caracol. */
@@ -197,18 +208,18 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
 
     /** O mesmo nível circular sem salões: a rocha por cima não chega a {@value MinePlan#COVER} blocos (Regra 465). */
     public MineShaft bare() {
-        return form == Form.CIRCLE ? new MineShaft(entry, descent, gallery, ascent, landings, straight, Form.CIRCLE_BARE)
-                : this;
+        return form == Form.CIRCLE
+                ? new MineShaft(entry, descent, gallery, ascent, landings, straight, Form.CIRCLE_BARE, run) : this;
     }
 
     /** Fim da escada do nível na ordem de cavar: o caracol, ou a escadaria circular até o patamar. */
     public int carved() {
-        return isCircle() ? MineCircle.STAIR_CELLS : CARVED;
+        return isCircle() ? MineCircle.stairCells(this) : CARVED;
     }
 
     /** Fim do trecho comum aos quatro ramais. */
     public int shared() {
-        return isCircle() ? MineCircle.STAIR_CELLS : SHARED_BLOCKS;
+        return isCircle() ? MineCircle.stairCells(this) : SHARED_BLOCKS;
     }
 
     /** Fim da escada própria do ramal; a escadaria circular não tem. */
@@ -226,7 +237,7 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
 
     /** O mesmo caracol, com o próximo ramal em sentido horário. */
     public MineShaft turned() {
-        return new MineShaft(entry, descent, gallery.clockwise(), ascent, landings, straight, form);
+        return new MineShaft(entry, descent, gallery.clockwise(), ascent, landings, straight, form, run);
     }
 
     /** Tenta a mesma boca com o caracol orientado para o próximo lado, no mesmo formato. */
@@ -279,24 +290,7 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
             return MineCircle.waypoints(this);
         }
 
-        java.util.List<ColonyPos> path = new java.util.ArrayList<>();
-        int flight = HELIX_SIDE * STAIR_STEP_BLOCKS;
-
-        for (int end = flight; end <= CARVED; end += flight) {
-            path.add(floorOf(positionAt(end - STAIR_STEP_BLOCKS)));
-        }
-
-        path.add(floorOf(positionAt(CARVED)));
-        path.add(corner());
-
-        for (int end = flight; end <= ARM_STAIRS * STAIR_STEP_BLOCKS; end += flight) {
-            path.add(floorOf(positionAt(SHARED_BLOCKS + end - STAIR_STEP_BLOCKS)));
-        }
-
-        path.add(floorOf(positionAt(SHARED_BLOCKS + ARM_STAIRS * STAIR_STEP_BLOCKS)));
-        path.add(armHallCenter());
-
-        return path;
+        return MineHelixCells.waypoints(this);
     }
 
     static ColonyPos floorOf(ColonyPos feet) {

@@ -18,25 +18,6 @@ class MineCircleTest {
     private static final ColonyPos MOUTH = new ColonyPos(100, 70, -40);
 
     @Test
-    void theStairStartsRightAfterTheMouthInTheDescentDirection() {
-        for (Side descent : Side.values()) {
-            MineShaft level = MineShaft.opening(MOUTH, descent);
-            ColonyPos center = MineCircle.center(level);
-            assertEquals(new ColonyPos(MOUTH.x() + descent.offsetX() * 6, MOUTH.y(), MOUTH.z() + descent.offsetZ() * 6),
-                    center, descent.toString());
-            ColonyPos first = new ColonyPos(MOUTH.x() + descent.offsetX(), MOUTH.y(), MOUTH.z() + descent.offsetZ());
-            Set<ColonyPos> sectorZero = new HashSet<>();
-            for (int index = 0; index < level.carved(); index++) {
-                ColonyPos cell = level.positionAt(index);
-                if (cell.y() == MOUTH.y()) {
-                    sectorZero.add(cell);
-                }
-            }
-            assertTrue(sectorZero.contains(first), descent + ": a célula logo depois da boca não é o primeiro degrau");
-        }
-    }
-
-    @Test
     void theStairIsSharedAndEachArmOpensTheHallOnItsSide() {
         MineShaft level = MineShaft.opening(MOUTH, Side.SOUTH);
         assertEquals(level.carved(), level.shared());
@@ -47,7 +28,7 @@ class MineCircleTest {
         MinePlan.Level first = plan.levels().get(0);
         MineShaft arm = level;
         Set<ColonyPos> stair = new HashSet<>();
-        for (int index = 0; index < level.carved(); index++) {
+        for (int index = MineCircle.runCells(level); index < level.carved(); index++) {
             stair.add(level.positionAt(index));
         }
         for (int count = 0; count < Mine.ARMS; count++, arm = arm.turned()) {
@@ -122,7 +103,7 @@ class MineCircleTest {
             planned.addAll(arm.deepened().plannedCells());
         }
         List<MineShaft.WallLight> lights = MineCircle.stairLights(level);
-        assertEquals(8, lights.size());
+        assertEquals(9, lights.size(), "8 na escadaria e 1 na descida reta de 8 degraus");
         for (MineShaft.WallLight light : lights) {
             assertTrue(planned.contains(light.at()), "tocha fora da escada: " + light.at());
             ColonyPos rock = new ColonyPos(light.at().x() + light.wall().offsetX(), light.at().y(),
@@ -133,7 +114,7 @@ class MineCircleTest {
 
     @Test
     void theMineStopsAboveTheBedrockAndTheStairIsAStairCut() {
-        MineShaft deep = MineShaft.opening(new ColonyPos(0, -10, 0), Side.SOUTH);
+        MineShaft deep = MineShaft.opening(new ColonyPos(0, -2, 0), Side.SOUTH);
         assertTrue(deep.mayDeepen(), "o patamar de baixo fica em -58");
         assertFalse(deep.deepened().mayDeepen());
         assertTrue(MineGraph.isStairCut(deep, 0));

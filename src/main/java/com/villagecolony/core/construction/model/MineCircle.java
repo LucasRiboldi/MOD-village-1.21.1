@@ -14,8 +14,9 @@ import java.util.Objects;
  * Um nível da mina em escadaria circular — Regra 468, ADR-079: a ordem de cavar das células do {@link MineShaft} de
  * forma {@link MineShaft.Form#CIRCLE}.
  *
- * <p>O nível começa no setor 0 da escada, na altura {@link #firstFeet} — a boca, no primeiro nível, e o fim do patamar
- * de cima nos outros —, desce os 48 setores do ciclo da {@link MineStair} e termina no patamar. Essa parte é de todos
+ * <p>O primeiro nível começa pela descida reta da boca: {@code shaft.run()} degraus de 3 de largura por 3 de altura, um
+ * bloco para a frente e um para baixo no rumo {@code descent} (Regra 468). O nível começa então no setor 0 da escada, na
+ * altura {@link #firstFeet} — o fim da descida reta, no primeiro nível, e o fim do patamar de cima nos outros —, desce os 48 setores do ciclo da {@link MineStair} e termina no patamar. Essa parte é de todos
  * os ramais. Cada ramal tem depois a passagem e o salão do lado {@code gallery} ({@link MinePlan#hallColumns}); o nível
  * sem cobertura ({@link MineShaft.Form#CIRCLE_BARE}) não tem essa parte.
  *
@@ -32,6 +33,12 @@ public final class MineCircle {
     /** As colunas da passagem e do salão de cada lado, na ordem de cavar. */
     private static final Map<Side, List<int[]>> HALLS = halls();
 
+    /** De quantos em quantos degraus da descida reta vai um ponto do caminho a pé. */
+    private static final int RUN_WAYPOINT = 4;
+
+    /** O raio ao quadrado da faixa do meio do anel. */
+    private static final int MIDDLE_SQ = (MineStair.OUTER - 1) * (MineStair.OUTER - 1);
+
     /** Células da escada de um nível. */
     static final int STAIR_CELLS = STAIR.get(0).size();
 
@@ -43,14 +50,14 @@ public final class MineCircle {
 
     /** O centro da escada, na altura dos pés do setor 0 deste nível. */
     static ColonyPos center(MineShaft shaft) {
-        int away = shaft.straight() ? MineStair.OUTER + 1 : MineStair.OUTER;
+        int away = shaft.straight() ? MineStair.OUTER + 1 + shaft.run() : MineStair.OUTER;
         return new ColonyPos(shaft.entry().x() + shaft.descent().offsetX() * away, firstFeet(shaft),
                 shaft.entry().z() + shaft.descent().offsetZ() * away);
     }
 
     /** Os pés do setor 0 deste nível. */
     static int firstFeet(MineShaft shaft) {
-        return shaft.straight() ? shaft.entry().y() : shaft.entry().y() + 1;
+        return shaft.straight() ? shaft.entry().y() - shaft.run() : shaft.entry().y() + 1;
     }
 
     /** Os pés do patamar deste nível. */
@@ -68,13 +75,18 @@ public final class MineCircle {
 
     /** A célula {@code index} do nível, para o ramal do lado {@code shaft.gallery()}. */
     static ColonyPos positionAt(MineShaft shaft, int index) {
+        int run = runCells(shaft);
+        if (index < run) {
+            return runCell(shaft, index);
+        }
+
         ColonyPos center = center(shaft);
-        if (index < STAIR_CELLS) {
-            int[] cell = STAIR.get(turns(shaft)).get(index);
+        if (index - run < STAIR_CELLS) {
+            int[] cell = STAIR.get(turns(shaft)).get(index - run);
             return new ColonyPos(center.x() + cell[0], center.y() + cell[1], center.z() + cell[2]);
         }
 
-        int hall = index - STAIR_CELLS;
+        int hall = index - stairCells(shaft);
         int[] column = Objects.requireNonNull(HALLS.get(shaft.gallery())).get(hall / MineShaft.HEADROOM);
         return new ColonyPos(center.x() + column[0], landingFeet(shaft) + hall % MineShaft.HEADROOM,
                 center.z() + column[1]);
@@ -92,6 +104,10 @@ public final class MineCircle {
         ColonyPos center = center(shaft);
         List<MineStair.Step> steps = MineStair.descent(firstFeet(shaft), 1);
         List<ColonyPos> path = new ArrayList<>();
+        for (int step = RUN_WAYPOINT; step < shaft.run() + RUN_WAYPOINT; step += RUN_WAYPOINT) {
+            ColonyPos feet = runFeet(shaft, Math.min(step, shaft.run()), 0);
+            path.add(new ColonyPos(feet.x(), feet.y() - 1, feet.z()));
+        }
         for (int index = 6; index < steps.size(); index += 6) {
             MineStair.Step step = steps.get(index);
             int[] column = middle(step.sector(), turns(shaft));
@@ -123,6 +139,11 @@ public final class MineCircle {
         ColonyPos center = center(shaft);
         List<MineStair.Step> steps = MineStair.descent(firstFeet(shaft), 1);
         List<MineShaft.WallLight> lights = new ArrayList<>();
+        Side across = shaft.descent().clockwise();
+        for (int step = MineShaft.LIGHT_SPACING / 2; step <= shaft.run(); step += MineShaft.LIGHT_SPACING) {
+            ColonyPos feet = runFeet(shaft, step, 1);
+            lights.add(new MineShaft.WallLight(new ColonyPos(feet.x(), feet.y() + 1, feet.z()), across));
+        }
         for (int index = MineShaft.LIGHT_SPACING / 2; index < steps.size(); index += MineShaft.LIGHT_SPACING) {
             MineStair.Step step = steps.get(index);
             int[] outer = MineStair.columns(step.sector()).stream()
@@ -135,6 +156,32 @@ public final class MineCircle {
                     new ColonyPos(center.x() + outer[0], step.feet() + 1, center.z() + outer[1]), wall));
         }
         return lights;
+    }
+
+    /** Células da descida reta da boca: {@value MineStair#LANES} pistas por {@value MineStair#HEADROOM} alturas. */
+    static int runCells(MineShaft shaft) {
+        return shaft.run() * MineStair.LANES * MineStair.HEADROOM;
+    }
+
+    /** Fim da escada do nível na ordem de cavar: a descida reta e a escadaria até o patamar. */
+    static int stairCells(MineShaft shaft) {
+        return runCells(shaft) + STAIR_CELLS;
+    }
+
+    /** A célula {@code index} da descida reta: degrau a degrau, cada um pista do meio, esquerda e direita, de baixo. */
+    private static ColonyPos runCell(MineShaft shaft, int index) {
+        int perStep = MineStair.LANES * MineStair.HEADROOM;
+        int lane = index % perStep / MineStair.HEADROOM;
+        ColonyPos feet = runFeet(shaft, index / perStep + 1, lane == 0 ? 0 : lane == 1 ? -1 : 1);
+        return new ColonyPos(feet.x(), feet.y() + index % MineStair.HEADROOM, feet.z());
+    }
+
+    /** Os pés do degrau {@code step} (1 é o primeiro) da descida reta, na pista {@code lane} (-1, 0 ou 1). */
+    private static ColonyPos runFeet(MineShaft shaft, int step, int lane) {
+        Side descent = shaft.descent();
+        Side across = descent.clockwise();
+        return new ColonyPos(shaft.entry().x() + descent.offsetX() * step + across.offsetX() * lane,
+                shaft.entry().y() - step, shaft.entry().z() + descent.offsetZ() * step + across.offsetZ() * lane);
     }
 
     /** Quartos de volta, no sentido horário, do norte até o lado da boca. */
@@ -170,10 +217,11 @@ public final class MineCircle {
         return List.copyOf(cells);
     }
 
-    /** A coluna do meio do anel no setor, girada: a de raio mais perto de 4. */
+    /** A coluna do meio do anel no setor, girada: a de raio mais perto de {@code OUTER - 1}. */
     private static int[] middle(int sector, int turns) {
         int[] best = MineStair.columns(sector).stream()
-                .min(Comparator.comparingInt(column -> Math.abs(column[0] * column[0] + column[1] * column[1] - 16)))
+                .min(Comparator.comparingInt(
+                        column -> Math.abs(column[0] * column[0] + column[1] * column[1] - MIDDLE_SQ)))
                 .orElseThrow();
         return rotate(best[0], best[1], turns);
     }

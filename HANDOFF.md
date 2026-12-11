@@ -6,6 +6,7 @@
 - **Feito:** triagem do jogo da 0.4.223 em três biomas (`docs/testing/relatorios/jogo-20261211-0002.md`); ADR-079 aceita (escadaria circular, mina planejada e preenchida); etapa 1 (`MineStair`, `MinePlan`, `MineMix` no core) e etapa 2 (0.4.224: `MineShaft.Form`, `MineCircle`, `MineCover`; Regras 465 e 468).
 - **Verificado:** unidade 2020/2020, GameTests 1433/1433, testes de documentação 231 OK, Sentinela `fast` na 0.4.224.
 - **Pendente:** jogo do autor na 0.4.224; etapa 3 (preenchimento com `MineMix`, luz fora da mina, Regras 466 e 467); etapa 4 (minas antigas replanejadas, bunker a cada 2 níveis). As Regras 453–464 já estão no `docs/RULES.md` da `main`.
+- **0.4.225 (11-12):** jogo da 0.4.224 mostrou degrau de 2 na faixa de dentro; escolha B: anel de 13 (pilar 7) e descida reta `run` (8–24, `MinePlan.run`) gravada no save. Mina circular da 0.4.224 salva fica torta.
 - **Cuidado:** a escada reta da Regra 426 é `MineShaft.straightOpening` (só save antigo); `MineShaft.opening` é a circular. Uma `stash` `etapa2-mina-circular` ficou como cópia de segurança.
 
 ## Sessão 2026-12-10 — escolhas de 10-12 (0.4.216–0.4.223)

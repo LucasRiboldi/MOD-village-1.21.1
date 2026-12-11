@@ -256,7 +256,7 @@ public final class MineTrouble {
 
         Mine replacement = VillageColonyMod.MINES.replace(
                 mine,
-                MineShaft.opening(MinecraftTypeAdapter.toColonyPos(mouth.get()), descent));
+                MineCover.opening(world, MinecraftTypeAdapter.toColonyPos(mouth.get()), descent));
 
         MineFurnishing.furnishAndLight(world, replacement);
     }
@@ -340,7 +340,7 @@ public final class MineTrouble {
 
             Mine replacement = VillageColonyMod.MINES.replace(
                     mine,
-                    MineShaft.opening(
+                    MineCover.opening(world,
                             MinecraftTypeAdapter.toColonyPos(waterAccess.get().entry()), opposite));
 
             // A concha já é a entrada: não erguer arco ou mobília dentro dela.
@@ -374,7 +374,7 @@ public final class MineTrouble {
 
         Mine replacement = VillageColonyMod.MINES.replace(
                 mine,
-                MineShaft.opening(MinecraftTypeAdapter.toColonyPos(mouth.get()), opposite));
+                MineCover.opening(world, MinecraftTypeAdapter.toColonyPos(mouth.get()), opposite));
 
         MineFurnishing.furnishAndLight(world, replacement);
 

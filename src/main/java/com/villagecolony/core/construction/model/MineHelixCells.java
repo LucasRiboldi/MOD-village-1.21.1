@@ -3,6 +3,9 @@ package com.villagecolony.core.construction.model;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Side;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** As células do caracol, da escada reta da boca e da rampa do fundo de um {@link MineShaft} (Regras 119, 426). */
 final class MineHelixCells {
 
@@ -86,5 +89,29 @@ static ColonyPos stair(ColonyPos top, Side towards, int index) {
                 corner.x() + along.offsetX() * row + shaft.gallery().offsetX() * sideways,
                 floorY + 1 + layer,
                 corner.z() + along.offsetZ() * row + shaft.gallery().offsetZ() * sideways);
+    }
+
+    /** O caminho a pé do nível em caracol: os pisos do fim de cada lance, das bordas e do meio do salão. */
+    static List<ColonyPos> waypoints(MineShaft shaft) {
+        List<ColonyPos> path = new ArrayList<>();
+        int step = MineShaft.STAIR_STEP_BLOCKS;
+        int flight = MineShaft.HELIX_SIDE * step;
+        int armStair = MineShaft.ARM_STAIRS * step;
+
+        for (int end = flight; end <= MineShaft.CARVED; end += flight) {
+            path.add(MineShaft.floorOf(shaft.positionAt(end - step)));
+        }
+
+        path.add(MineShaft.floorOf(shaft.positionAt(MineShaft.CARVED)));
+        path.add(shaft.corner());
+
+        for (int end = flight; end <= armStair; end += flight) {
+            path.add(MineShaft.floorOf(shaft.positionAt(MineShaft.SHARED_BLOCKS + end - step)));
+        }
+
+        path.add(MineShaft.floorOf(shaft.positionAt(MineShaft.SHARED_BLOCKS + armStair)));
+        path.add(shaft.armHallCenter());
+
+        return path;
     }
 }

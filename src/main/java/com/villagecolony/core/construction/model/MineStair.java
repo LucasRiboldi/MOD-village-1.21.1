@@ -6,8 +6,9 @@ import java.util.List;
 /**
  * A escadaria circular da mina — Regra 468, ADR-079.
  *
- * <p>Em volta de um pilar maciço de 5 blocos de diâmetro, um anel de degraus de 3 blocos de largura (11 de diâmetro
- * por fora). O anel é dividido em {@value #SECTORS} setores de 15°, contados no sentido horário a partir do norte; a
+ * <p>Em volta de um pilar maciço de 7 blocos de diâmetro, um anel de degraus de 3 blocos de largura (13 de diâmetro
+ * por fora). É o menor anel em que, com 24 setores por volta, duas colunas vizinhas do mesmo trecho nunca ficam a mais
+ * de um bloco de altura uma da outra, nem na faixa de dentro: com o pilar de 5, a faixa de dentro tinha degraus de 2. O anel é dividido em {@value #SECTORS} setores de 15°, contados no sentido horário a partir do norte; a
  * escada desce girando nesse sentido, e todas as células de um setor têm o mesmo piso naquela passagem.
  *
  * <p>Da boca (setor 0, no nível da superfície) cada nível repete 48 setores, duas voltas: 12 descendo um bloco por
@@ -31,20 +32,23 @@ public final class MineStair {
     /** Setores do patamar de cada nível. */
     public static final int LANDING_SECTORS = 20;
 
+    /** Largura do anel, em colunas, do pilar para fora. */
+    public static final int LANES = 3;
+
     /** Altura livre de cada degrau. */
     public static final int HEADROOM = MineShaft.STAIR_HEADROOM;
 
     /** Distância mínima, na mesma coluna, entre os pés de duas passagens: a altura livre e o piso de cima. */
     public static final int MIN_GAP = HEADROOM + 1;
 
-    /** Raio do pilar ao quadrado: 21 colunas, 5 de diâmetro. */
-    static final int PILLAR_RADIUS_SQ = 6;
+    /** Raio do pilar ao quadrado: 7 de diâmetro. */
+    static final int PILLAR_RADIUS_SQ = 12;
 
-    /** Raio de fora do anel ao quadrado: 11 de diâmetro. */
-    static final int OUTER_RADIUS_SQ = 30;
+    /** Raio de fora do anel ao quadrado: 13 de diâmetro. */
+    static final int OUTER_RADIUS_SQ = 42;
 
     /** Raio de fora do anel, em blocos a partir do centro, nos quatro rumos. */
-    public static final int OUTER = 5;
+    public static final int OUTER = 6;
 
     /** O ciclo de um nível, setor a setor: {@code true} desce um bloco, {@code false} fica plano. */
     private static final boolean[] CYCLE = cycle();

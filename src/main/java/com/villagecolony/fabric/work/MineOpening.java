@@ -97,15 +97,17 @@ final class MineOpening {
 
         Mine opened = VillageColonyMod.MINES.open(
                 colonyId,
-                MineShaft.opening(MinecraftTypeAdapter.toColonyPos(mouth.get()), descent));
+                MineCover.opening(world, MinecraftTypeAdapter.toColonyPos(mouth.get()), descent));
 
         // A boca de superfície fica na memória: o nível desce, a entrada não (MineEntrance).
         MineEntrance.opened(colonyId, opened.entry());
 
         VillageColonyMod.LOGGER.info(
-                "Miner {} opens a mine at {} - a round stair down {} blocks a level, four halls on each landing",
+                "Miner {} opens a mine at {} - {} steps straight down, then a round stair down {} blocks a level,"
+                        + " four halls on each landing",
                 opener,
                 mouth.get().toShortString(),
+                opened.shaft().run(),
                 MineStair.LEVEL_DROP);
 
         if (waterAccess.isPresent()) {

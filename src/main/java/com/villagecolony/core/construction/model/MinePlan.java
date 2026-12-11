@@ -33,6 +33,12 @@ public record MinePlan(ColonyPos center, int mouthFeet, List<Level> levels) {
     /** Os pés mais fundos de um nível: o piso fica acima da rocha-mãe, que vai até y=-60. */
     public static final int LOWEST_FEET = -58;
 
+    /** A descida reta da boca mais curta (Regra 468). */
+    public static final int MIN_RUN = 8;
+
+    /** A descida reta da boca mais longa: se nem assim a escadaria fica coberta, ela gira dali. */
+    public static final int MAX_RUN = 24;
+
     /** A altura da superfície em cada coluna: o bloco sólido mais alto, sem contar folhas. */
     @FunctionalInterface
     public interface Surface {
@@ -116,6 +122,35 @@ public record MinePlan(ColonyPos center, int mouthFeet, List<Level> levels) {
         for (Side side : Side.values()) {
             for (int[] column : hallColumns(side)) {
                 if (surface.topAt(mouth.x() + column[0], mouth.z() + column[1]) < needed) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Quantos degraus a descida reta da boca {@code mouth} faz no rumo {@code descent} antes de girar (Regra 468): o menor
+     * número, de {@value #MIN_RUN} a {@value #MAX_RUN}, com que toda coluna do anel da escadaria, no primeiro degrau
+     * dela, tem {@value #COVER} blocos de rocha acima da altura livre. Sem nenhum, {@value #MAX_RUN}.
+     */
+    public static int run(ColonyPos mouth, Side descent, Surface surface) {
+        for (int run = MIN_RUN; run < MAX_RUN; run++) {
+            int away = MineStair.OUTER + 1 + run;
+            int cx = mouth.x() + descent.offsetX() * away;
+            int cz = mouth.z() + descent.offsetZ() * away;
+            if (ringCovered(cx, cz, mouth.y() - run, surface)) {
+                return run;
+            }
+        }
+        return MAX_RUN;
+    }
+
+    private static boolean ringCovered(int cx, int cz, int feet, Surface surface) {
+        int needed = feet + MineShaft.HEADROOM + COVER - 1;
+        for (int dx = -MineStair.OUTER; dx <= MineStair.OUTER; dx++) {
+            for (int dz = -MineStair.OUTER; dz <= MineStair.OUTER; dz++) {
+                if (MineStair.isRing(dx, dz) && surface.topAt(cx + dx, cz + dz) < needed) {
                     return false;
                 }
             }

@@ -119,6 +119,7 @@ final class MineGraphSave {
         saved.putBoolean("landings", stage.landings());
         saved.putBoolean("straight", stage.straight());
         saved.putString("form", stage.form().name());
+        saved.putInt("run", stage.run());
         return saved;
     }
 
@@ -126,7 +127,8 @@ final class MineGraphSave {
         return MineSave.sideNamed(saved.getString("descent")).map(descent -> {
             Side gallery = MineSave.sideNamed(saved.getString("gallery")).orElse(descent);
             return new MineShaft(position(saved), descent, gallery, 0, saved.getBoolean("landings"),
-                    saved.getBoolean("straight"), MineSave.formOf(saved.getString("form")));
+                    saved.getBoolean("straight"), MineSave.formOf(saved.getString("form")),
+                    Math.max(0, saved.getInt("run")));
         });
     }
 

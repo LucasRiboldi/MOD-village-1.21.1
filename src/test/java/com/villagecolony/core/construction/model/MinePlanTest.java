@@ -21,24 +21,24 @@ class MinePlanTest {
     private static final ColonyPos MOUTH = new ColonyPos(100, 70, -40);
 
     @Test
-    void pillarOfFiveAndRingOfThreeElevenAcross() {
+    void pillarOfSevenAndRingOfThreeThirteenAcross() {
         int pillar = 0;
-        for (int dx = -6; dx <= 6; dx++) {
-            for (int dz = -6; dz <= 6; dz++) {
+        for (int dx = -7; dx <= 7; dx++) {
+            for (int dz = -7; dz <= 7; dz++) {
                 pillar += MineStair.isPillar(dx, dz) ? 1 : 0;
                 assertFalse(MineStair.isPillar(dx, dz) && MineStair.isRing(dx, dz));
             }
         }
-        assertEquals(21, pillar);
-        assertTrue(MineStair.isPillar(2, 0) && !MineStair.isPillar(3, 0));
-        for (int along = 3; along <= 5; along++) {
+        assertEquals(37, pillar);
+        assertTrue(MineStair.isPillar(3, 0) && !MineStair.isPillar(4, 0));
+        for (int along = 4; along <= 6; along++) {
             assertTrue(MineStair.isRing(along, 0) && MineStair.isRing(0, -along), "faixa de 3 no rumo: " + along);
         }
-        assertFalse(MineStair.isRing(6, 0));
-        assertEquals(0, MineStair.sectorOf(0, -4));
-        assertEquals(6, MineStair.sectorOf(4, 0));
-        assertEquals(12, MineStair.sectorOf(0, 4));
-        assertEquals(18, MineStair.sectorOf(-4, 0));
+        assertFalse(MineStair.isRing(7, 0));
+        assertEquals(0, MineStair.sectorOf(0, -5));
+        assertEquals(6, MineStair.sectorOf(5, 0));
+        assertEquals(12, MineStair.sectorOf(0, 5));
+        assertEquals(18, MineStair.sectorOf(-5, 0));
     }
 
     @Test
@@ -107,7 +107,7 @@ class MinePlanTest {
             }
         }
         ColonyPos east = plan.hallCenter(level, Side.EAST);
-        assertEquals(new ColonyPos(MOUTH.x() + 13, level.feet(), MOUTH.z()), east);
+        assertEquals(new ColonyPos(MOUTH.x() + 14, level.feet(), MOUTH.z()), east);
     }
 
     @Test
