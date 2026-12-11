@@ -429,7 +429,7 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         return MineShaftLights.landingLights(this);
     }
 
-    
+
 
     /** O piso no pé do caracol que começa em {@code top}: a coluna de {@code top}, {@link #DESCENT} abaixo. */
     static int bottomFloorY(ColonyPos top) {
