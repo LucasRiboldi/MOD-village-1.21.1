@@ -1,8 +1,12 @@
 # Handoff — Village Colony
 
-## Sessão 2026-12-11 — mina circular, ADR-079 (0.4.224)
+## Sessão 2026-12-11 — mina circular, ADR-079 (0.4.224 e 0.4.225)
 
-- **Agente:** Claude Code, Opus 5.5, esforço alto. **Branch:** `feat/mina-circular` (da `main` com o PR #148; merge `846e1808`), sem push.
+- **Retomar aqui.** Branch `feat/mina-circular`, enviada ao GitHub em 11-12; **sem PR e sem merge** (só com pedido do autor). Último commit de código `97f3e5d9` (0.4.225). JAR 0.4.225 instalado no TLauncher, SHA-256 `4115CF7DC4DEA567E1E88AA36926A13C2FB1F17A3AB748672FA7BF2B35C94458` (três cópias iguais; a 0.4.224 ficou `.disabled`).
+- **Próximo passo:** o autor joga a 0.4.225 em mundo novo. Ao receber o relato, use a skill `vc-log-driven-fix`; o que conferir está no README (Pendências para o próximo teste). Depois: etapa 3 da ADR-079 (preenchimento com `MineMix`, luz fora da mina, Regras 466 e 467) e etapa 4 (minas antigas replanejadas, bunker a cada 2 níveis). Vigas de madeira nos corredores (opção C do autor) não foram feitas.
+- **Desvio declarado ao autor:** foi oferecido "cada nível 1 volta e ¼ com patamar de ¼"; não feito, porque um patamar de ¼ de volta não dá saída aos quatro salões. O nível segue com duas voltas e o patamar de 300°.
+- **Instável aberto:** `BiomeBlueprintsGameTest.theTaigaLargePenHasSpruceFencesAndTheOakOneStillStands` (TODO).
+- **Agente:** Claude Code, Opus 5.5, esforço alto. Branch criada da `main` com o PR #148 (merge `846e1808`).
 - **Feito:** triagem do jogo da 0.4.223 em três biomas (`docs/testing/relatorios/jogo-20261211-0002.md`); ADR-079 aceita (escadaria circular, mina planejada e preenchida); etapa 1 (`MineStair`, `MinePlan`, `MineMix` no core) e etapa 2 (0.4.224: `MineShaft.Form`, `MineCircle`, `MineCover`; Regras 465 e 468).
 - **Verificado:** unidade 2020/2020, GameTests 1433/1433, testes de documentação 231 OK, Sentinela `fast` na 0.4.224.
 - **Pendente:** jogo do autor na 0.4.224; etapa 3 (preenchimento com `MineMix`, luz fora da mina, Regras 466 e 467); etapa 4 (minas antigas replanejadas, bunker a cada 2 níveis). As Regras 453–464 já estão no `docs/RULES.md` da `main`.

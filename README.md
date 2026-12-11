@@ -78,14 +78,15 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-- 🎮 **Jogar a candidata 0.4.223** (branch `feat/escolhas-1210`, 0.4.216 a 0.4.223, Regras 434, 435 e 459 a 464). Conferir:
-  o bunker da mina a cada três níveis com o mineiro dormindo nele (`VC_MINE_BUNKER`, `VC_MINE_BUNKER_BED`); as camas
-  descendo para o bunker mais fundo (`VC_MINE_BUNKER_MOVE`); o mineiro de folga um dia em sete, com "☀ de folga" sobre a
-  cabeça, na reunião e dormindo na superfície (`VC_MINER_DAY_OFF`); as cores e o motivo no nome dos aldeões
-  (`/vc legenda`); filhotes só fora do expediente; o pastor colhendo o trigo do curral grande (`VC_PEN_FEED`).
+- 🎮 **Jogar a candidata 0.4.225 em mundo novo** (branch `feat/mina-circular`, Regras 465 e 468, ADR-079). Conferir:
+  a boca da mina descendo reta 3 x 3 antes de girar (log `opens a mine at … - N steps straight down`); a escadaria
+  circular de 13 de largura com pilar de 7, sem degrau de 2 blocos; o mineiro descendo da boca ao patamar sem travar;
+  os quatro salões saindo do patamar. A mina circular salva pela 0.4.224 fica torta.
 - 🎮 [Testar a candidata 0.4.183 no jogo](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/139).
 - 🧹 [Implementar o plano de nivelamento do Zelador](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/140).
 - 📦 [Acompanhar a publicação da release após o merge](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/141).
+
+**Candidata 0.4.225 (sem publicação).** A mina nova desce reta 3 x 3 da boca (8 a 24 degraus, até ter 4 blocos de rocha por cima) e depois em escadaria circular de 13 de largura com pilar de 7, sem degrau de 2 blocos; cada nível termina num patamar com quatro salões (Regras 465 e 468, ADR-079).
 
 **Candidata 0.4.223 (sem publicação).** A mina ganha um bunker a cada três níveis, com porta escondida e camas; o mineiro dorme nele e as camas descem com a frente (Regras 434 e 435, ADR-077). Cada mineiro folga um dia em sete, sobe e vai à reunião. O nome de cada aldeão mostra o estado em cores e o motivo embaixo (`/vc legenda`, Regra 463). Ninguém da colônia namora no expediente (Regra 464). Tocha, defumador, mesa de ferraria, bancada e baú são do carpinteiro; cortador de pedra, alto-forno e fornalha, do fundidor (Regra 462). O pastor colhe e replanta o trigo do curral grande e alimenta os animais abaixo da meta (Regra 461). No morro, o lote corta até 8 e aterra até 4 (Regra 459); a porta de quintal murado tem o caminho calçado desde o vão do muro (Regra 460).
 
