@@ -9,6 +9,14 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
 - [ ] 🔴 Jogo da 0.4.223 em três biomas (11-12, `docs/testing/relatorios/jogo-20261211-0002.md`): a mina não passa do 1º nível — bloco de luz da tocha no degrau (taiga), escada saindo pela encosta (planície, nota do autor), mineiro no lago de caverna (deserto). Sem pedra, obra/pedreiro/fundidor param. Peças surgidas sem rota: taiga 3, planície 28, deserto 16 (buscar fluxo de fabricação). Espera escolha do autor. Escolha 🅲 do autor → ADR-079 (escadaria circular, mina planejada e preenchida), 4 etapas; etapa 1 (`MinePlan`, `MineStair`, `MineMix` no core) e etapa 2 (0.4.224, a mina nova desce em escadaria circular com salões cobertos) e a emenda da 0.4.225 (descida reta 3 x 3 e anel de 13 sem degrau de 2) e a etapa 3 parte 1 (0.4.226, luz fora da mina, Regra 467) e o caminho a pé da escadaria desde o 1º nível (0.4.227, jogo da 0.4.225) feitas em `feat/mina-circular`; falta da etapa 3 o preenchimento (Regra 466); etapa 4 pendente.
+- [ ] 🟡 Programa C das profissões travadas (autor 11-12, `docs/testing/relatorios/levantamento-profissoes-20261211.md`), uma versão por item:
+  - [x] cru da obra antes do produto de valor e pedregulho do pedreiro (0.4.228, Regras 469–470) — medir no jogo: `SET_ASIDE no material` de pedregulho e tora;
+  - [ ] base com buraco ou água deixando a obra sem construtor (12–30% em 4 de 10 partidas);
+  - [ ] pastor `fenced in` (823×, 84 laços);
+  - [ ] lenhador: não chega à árvore (72% do tempo de tarefa perdido) e fica parado com pedido sem dono (14%);
+  - [ ] artesãos sem pedido: manutenção do próprio ofício (Regra 51);
+  - [ ] indicador de tempo perdido no `game_report` (tarefa pega e largada, laços, esperas cruzadas);
+  - [ ] depois do indicador: construtor que não chega à peça (3,5 h).
 - [ ] 🟡 Jogo da 0.4.225 (deserto, `docs/testing/relatorios/jogo-20261211-0957.md`): nota do autor "fazendeiro e zelador pulando em cima da casa" (-251, 88, 217) — sem evidência no log do que os atrai; o fazendeiro estava sem trabalho e os baús deles ficam em (-261/-263, 84, 222). Investigar no próximo jogo.
 - [ ] Blocos surgidos no jogo da 0.4.225 sem rota de fabricação: lã branca 55 (`MISSING_PIECE`, o pastor não achou ovelha), farinha de osso 1776 (fazenda e bosque), prismarinho 36 (`AUTOMATIC_DROP`). Buscar fluxo de fabricação.
 - [ ] GameTest que vaza terra: algum lote deixa um bloco de terra 40 acima da arena (achado em 11-12 no `ConstructionZoneGameTest.aSaplingBesideTheRoadIsClearedAndNothingIsPlantedThere`, que agora limpa o céu da própria arena). Achar o teste que não limpa.

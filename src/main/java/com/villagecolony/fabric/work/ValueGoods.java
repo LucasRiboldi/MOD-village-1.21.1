@@ -32,15 +32,16 @@ import java.util.Optional;
  * semente de sobra (O7); o fundidor funde o
  * minério cru, assa a carne, e faz pedra, pedra lisa, vidro, vidraça (T5, autor 2026-10-29), tijolo e terracota. Cada receita guarda uma
  * reserva do cru ({@link Recipe#keep}) e para com o produto na reserva da classe dele ({@link StockReserve}, Regra 340):
- * o estoque das obras vem primeiro.
+ * o estoque das obras vem primeiro. Além da reserva, todo ofício guarda o cru que a obra aberta ainda vai pôr (Regra 470),
+ * e o pedreiro quebra a pedra de sobra no pedregulho que falta à obra (Regra 469).
  */
 public final class ValueGoods {
 
     /** Quantos do cru um lote gasta, no máximo. */
     static final int BATCH = 8;
 
-    /** A reserva de cru das matérias que as obras também usam (Regra 349). */
-    static final int KEEP_RAW = 16;
+    /** A reserva de cru das matérias que as obras também usam (Regras 349 e 470). */
+    static final int KEEP_RAW = 32;
 
     /** Uma receita: {@code in} do cru dão {@code out} do produto; o cru nunca desce de {@code keep}. */
     record Recipe(Item raw, int in, Item product, int out, int keep) {
@@ -142,14 +143,26 @@ public final class ValueGoods {
                 continue;
             }
 
-            Optional<Recipe> recipe = recipeFor(world, chests, trade.get(), item -> ConstructionDemand.materialNeededBy(
-                    com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toResourceId(item), colony) > 0);
+            java.util.function.ToIntFunction<Item> buildNeed = item -> BuildReserve.buildNeedOf(colony, item);
+
+            // Regra 469: o pedregulho que falta à obra sai da pedra de sobra, antes de qualquer produto de valor.
+            if (trade.get() == ProfessionType.MASON) {
+                int cobble = cobbleForTheBuild(world, chests, buildNeed);
+
+                if (cobble > 0) {
+                    villager.swingHand(Hand.MAIN_HAND);
+                    ActionJournal.action(worker.villagerId(), "CRAFTED", ActionJournal.idOf(Items.COBBLESTONE), cobble,
+                            null, "cobble for the build");
+                    made++;
+                    continue;
+                }
+            }
+
+            Optional<Recipe> recipe = recipeForBuild(world, chests, trade.get(), buildNeed);
 
             if (recipe.isPresent()) {
                 Recipe selected = recipe.get();
-                int reserve = trade.get() == ProfessionType.SMELTER
-                        ? BuildReserve.buildNeedOf(colony, selected.raw()) : 0;
-                int crafted = batch(world, chests, selected, reserve);
+                int crafted = batch(world, chests, selected, buildNeed.applyAsInt(selected.raw()));
 
                 if (crafted > 0) {
                     villager.swingHand(Hand.MAIN_HAND);
@@ -169,6 +182,50 @@ public final class ValueGoods {
         return made;
     }
 
+    /**
+     * O lote com a obra aberta primeiro (Regra 470): o produto que ela pede vem antes, e o cru que ela ainda vai pôr
+     * ({@code buildNeed}) fica no baú além da reserva.
+     */
+    static Optional<Recipe> recipeForBuild(ServerWorld world, List<ColonyPos> chests, ProfessionType trade,
+                                           java.util.function.ToIntFunction<Item> buildNeed) {
+        return select(world, chests, trade, item -> buildNeed.applyAsInt(item) > 0, buildNeed);
+    }
+
+    /**
+     * O pedregulho que falta à obra aberta, quebrado da pedra de sobra — Regra 469: até {@link #BATCH} por vez, só
+     * enquanto o baú tem menos pedregulho do que a obra pede, e sem tocar na reserva de pedra nem na pedra da obra.
+     * Fora disso a pedra fica pedra: o fundidor faz o caminho inverso (pedregulho em pedra) com o que sobra.
+     *
+     * @return quantos pedregulhos saíram
+     */
+    static int cobbleForTheBuild(ServerWorld world, List<ColonyPos> chests,
+                                 java.util.function.ToIntFunction<Item> buildNeed) {
+        int lacking = buildNeed.applyAsInt(Items.COBBLESTONE) - ColonyChests.countIn(world, chests, Items.COBBLESTONE);
+        int spare = ColonyChests.countIn(world, chests, Items.STONE) - KEEP_RAW - buildNeed.applyAsInt(Items.STONE);
+        int wanted = Math.min(BATCH, Math.min(lacking, spare));
+
+        if (wanted <= 0) {
+            return 0;
+        }
+
+        int taken = ColonyChests.withdraw(world, chests, Items.STONE, wanted);
+        int left = taken;
+
+        for (ColonyPos chest : chests) {
+            if (left <= 0) {
+                break;
+            }
+
+            left = ChestDepositor.deposit(world, chest, Items.COBBLESTONE, left);
+        }
+
+        if (left > 0) {
+            ChestDepositor.deposit(world, chests.getFirst(), Items.STONE, left);
+        }
+
+        return taken - left;
+    }
+
     /** O lote que este ofício pode fazer agora: cru acima da reserva e produto abaixo do teto. */
     static Optional<Recipe> recipeFor(ServerWorld world, List<ColonyPos> chests, ProfessionType trade) {
         return recipeFor(world, chests, trade, item -> false);
@@ -180,6 +237,12 @@ public final class ValueGoods {
      */
     static Optional<Recipe> recipeFor(ServerWorld world, List<ColonyPos> chests, ProfessionType trade,
                                       java.util.function.Predicate<Item> wanted) {
+        return select(world, chests, trade, wanted, item -> 0);
+    }
+
+    private static Optional<Recipe> select(ServerWorld world, List<ColonyPos> chests, ProfessionType trade,
+                                           java.util.function.Predicate<Item> wanted,
+                                           java.util.function.ToIntFunction<Item> buildNeed) {
         List<Recipe> recipes = switch (trade) {
             case LUMBERJACK -> charcoalFromTheMostLogs(world, chests);
             case CARPENTER -> woodFromTheMostLogs(world, chests);
@@ -190,7 +253,9 @@ public final class ValueGoods {
         ordered.sort(java.util.Comparator.comparing(recipe -> !wanted.test(recipe.product())));
 
         for (Recipe recipe : ordered) {
-            if (!KeepLedger.below("value_raw", ColonyChests.countIn(world, chests, recipe.raw()), recipe.keep() + recipe.in())
+            int keep = recipe.keep() + buildNeed.applyAsInt(recipe.raw());
+
+            if (!KeepLedger.below("value_raw", ColonyChests.countIn(world, chests, recipe.raw()), keep + recipe.in())
                     && ColonyChests.countIn(world, chests, recipe.product()) < StockReserve.of(recipe.product())) {
                 return Optional.of(recipe);
             }
