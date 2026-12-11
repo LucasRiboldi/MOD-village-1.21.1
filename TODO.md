@@ -17,6 +17,17 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] artesãos sem pedido: manutenção do próprio ofício (Regra 51);
   - [ ] indicador de tempo perdido no `game_report` (tarefa pega e largada, laços, esperas cruzadas);
   - [ ] depois do indicador: construtor que não chega à peça (3,5 h).
+  - [ ] construtor larga a tarefa por "esperou sem trabalhar" (2,2 h);
+  - [ ] pastor travado conduzindo o animal ao curral (`BLOCKED HERD_PHASE=LEAD`, 19,5 h, 6 de 10 partidas);
+  - [ ] mineiro parado enquanto a obra espera pedregulho (58% das 624 faltas; medir depois da 0.4.227);
+  - [ ] carpinteiro pega o pedido do defumador e fecha vazio a cada 30 s porque a obra reserva a tora (31×);
+  - [ ] zelador refaz bloco já nivelado (27% dos nivelamentos; frente da escada da mina 5× em 3 min na 0.4.225);
+  - [ ] zelador "caminho inalcançável" (891×, 22 laços no mesmo bloco);
+  - [ ] zelador: trabalho caiu de 18–47% para 2–10% desde a 0.4.199 — medição v2 ou perda real;
+  - [ ] fundidor: pedido sem argila nos baús (24×) e "nada no raio" (50×);
+  - [ ] telemetria: o código de bloqueio grava o rótulo da tarefa (`BUILD:OAK_PLANKS`), não a causa;
+  - [ ] telemetria: a tarefa contínua do fazendeiro só fecha no fim do expediente e aparece como 100% perdida;
+  - [ ] ferramentas: `time_ledger.py` quebra no Windows sem `PYTHONIOENCODING`; `action_report.py` não lê `.gz` nem acha o diário de cada partida.
 - [ ] 🟡 Jogo da 0.4.225 (deserto, `docs/testing/relatorios/jogo-20261211-0957.md`): nota do autor "fazendeiro e zelador pulando em cima da casa" (-251, 88, 217) — sem evidência no log do que os atrai; o fazendeiro estava sem trabalho e os baús deles ficam em (-261/-263, 84, 222). Investigar no próximo jogo.
 - [ ] Blocos surgidos no jogo da 0.4.225 sem rota de fabricação: lã branca 55 (`MISSING_PIECE`, o pastor não achou ovelha), farinha de osso 1776 (fazenda e bosque), prismarinho 36 (`AUTOMATIC_DROP`). Buscar fluxo de fabricação.
 - [ ] GameTest que vaza terra: algum lote deixa um bloco de terra 40 acima da arena (achado em 11-12 no `ConstructionZoneGameTest.aSaplingBesideTheRoadIsClearedAndNothingIsPlantedThere`, que agora limpa o céu da própria arena). Achar o teste que não limpa.
