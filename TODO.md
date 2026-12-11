@@ -28,6 +28,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] telemetria: o código de bloqueio grava o rótulo da tarefa (`BUILD:OAK_PLANKS`), não a causa;
   - [ ] telemetria: a tarefa contínua do fazendeiro só fecha no fim do expediente e aparece como 100% perdida;
   - [ ] ferramentas: `time_ledger.py` quebra no Windows sem `PYTHONIOENCODING`; `action_report.py` não lê `.gz` nem acha o diário de cada partida.
+  - [ ] bosque do lenhador: depois do corte, o replantio do bosque vazio (`LumberjackHomeFoundation.recoverGrove`) achou 0 de 12 lugares 6 vezes no jogo da 0.4.225 (`VC_LUMBER_HOME ... 0 of 12`); conferir na 0.4.230 com 17 e com a muda semanal (Regra 474).
 - [ ] GameTest instável: `VillageMealsGameTest.supperLeavesAPairOfTheFlocksFood` deixou 0 cenouras (esperava 2) no Sentinela `fast` de 11-12 (`20261211T172003Z`); passou na bateria completa antes e no Sentinela seguinte. Suspeita: lote paralelo com outra colônia ou porco fora do alcance.
 - [ ] 🟡 Jogo da 0.4.225 (deserto, `docs/testing/relatorios/jogo-20261211-0957.md`): nota do autor "fazendeiro e zelador pulando em cima da casa" (-251, 88, 217) — sem evidência no log do que os atrai; o fazendeiro estava sem trabalho e os baús deles ficam em (-261/-263, 84, 222). Investigar no próximo jogo.
 - [ ] Blocos surgidos no jogo da 0.4.225 sem rota de fabricação: lã branca 55 (`MISSING_PIECE`, o pastor não achou ovelha), farinha de osso 1776 (fazenda e bosque), prismarinho 36 (`AUTOMATIC_DROP`). Buscar fluxo de fabricação.
