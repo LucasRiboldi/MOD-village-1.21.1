@@ -186,7 +186,7 @@ public final class MineReturn {
         return VillageColonyMod.WORKERS.find(id)
                 .filter(worker -> worker.profession().orElse(null) == ProfessionType.MINER)
                 .flatMap(worker -> MineWorkSites.forWorker(worker.colonyId(), id))
-                .filter(mine -> !mine.graph().previousStages().isEmpty())
+                .filter(mine -> !mine.graph().previousStages().isEmpty() || mine.shaft().isCircle())
                 .flatMap(mine -> {
                     List<BlockPos> route = MineEntrance.route(world, mine.id(), mine).stream()
                             .map(floor -> MineEntrance.footing(world, floor.up())).distinct().toList();

@@ -46,6 +46,10 @@ public class MineCircleGameTest implements FabricGameTest {
         for (int index = 0; index < opening.carved(); index++) {
             treads.add(MinecraftTypeAdapter.toBlockPos(opening.positionAt(index)).down());
         }
+        for (int index = 0; index < now.carved(); index++) {
+            treads.add(MinecraftTypeAdapter.toBlockPos(now.positionAt(index)).down());
+        }
+        BlockPos landing = MinecraftTypeAdapter.toBlockPos(now.deepened().entry());
 
         try {
             world.setBlockState(mouthAt.down(), Blocks.STONE.getDefaultState());
@@ -61,9 +65,10 @@ public class MineCircleGameTest implements FabricGameTest {
                     side.hallFloor().z())), "a rede devia sair do meio do salão, sem contar a passagem: " + hall);
 
             List<BlockPos> route = MineEntrance.route(world, colonyId, mine);
-            context.assertTrue(route.size() > 5 && route.getFirst().equals(mouthAt) && route.getLast().equals(nowAt),
-                    "a rota devia ir da boca ao nível de baixo: " + route);
-            for (BlockPos leg : route.subList(1, route.size() - 1)) {
+            context.assertTrue(route.size() > 5 && route.getFirst().equals(mouthAt) && route.contains(nowAt)
+                    && route.getLast().equals(landing), "a rota devia ir da boca, pelo nível de baixo, ao patamar dele: "
+                    + route);
+            for (BlockPos leg : route.subList(1, route.size() - 1).stream().filter(at -> !at.equals(nowAt)).toList()) {
                 context.assertTrue(treads.contains(leg), "Regra 468: a rota devia pisar os degraus da escadaria: " + leg);
             }
 

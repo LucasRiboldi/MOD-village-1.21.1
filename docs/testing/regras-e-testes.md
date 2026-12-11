@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 359
+- **Cita a regra:** 360
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 6
 - **Fora de vigor:** 14
@@ -129,7 +129,7 @@ classe prova menos ainda.
 | 116 | A argila aparece na terceira busca vazia, em todo bioma (autor 10-27, jogo da 0.3.93: na… | cita | LocateFallbackGameTest |
 | 117 | O pastor recebe ração quando o fazendeiro não produziu (autor 10-27, jogo da 0.3.93: "the… | cita | ShepherdWoolDeficitGameTest |
 | 118 | No deserto o bosque do lenhador é o dobro e se espalha pelas bordas (autor 10-27, jogo da… | classe | LargeFarmGameTest, VillageGroveGameTest |
-| 119 | A mina desce em caracol, abre salão e desce de novo pelos quatro cantos, e o caminho que… | cita | BlueprintDoorSideTest, MineEntranceGameTest, MineSecondLevelTest |
+| 119 | A mina desce em caracol, abre salão e desce de novo pelos quatro cantos, e o caminho que… | cita | BlueprintDoorSideTest, MineCircleRouteGameTest, MineEntranceGameTest |
 | 120 | A tarefa do lenhador fecha concluída quando o alcance esvazia (autor 10-27, jogo da 0.3.9… | cita | TreeFellingGameTest |
 | 121 | A roça conhecida responde primeiro, sempre (autor 10-27, jogo da 0.3.93: 622 "still sweep… | cita | CropRegistryGameTest |
 | 122 | O curral é do pastor (autor 10-27, jogo da 0.3.93: 217 entradas em curral na planície e o… | cita | PenFloorsGameTest |
@@ -137,7 +137,7 @@ classe prova menos ainda.
 | 124 | Construção nova nasce a no mínimo 3 blocos de qualquer construção (autor 10-27, D1): o lo… | cita | PathNetworkGameTest |
 | 125 | Quem assenta o caminho (autor 10-27, D6): o pedreiro, o carpinteiro e o fundidor sem tare… | classe | DesertGraphGroundGameTest, GraphOnlyPathsGameTest, GroundKeeperGameTest |
 | 126 | Peça colorida sai branca (autor 10-27, item 5; jogo da 0.3.93: 64 "cama sem lã" e lã pret… | classe | BigHouseEntranceGameTest, BigHouseFoundationGameTest, BigHouseModBlueprintGameTest |
-| 127 | Ajudas de quem está sem tarefa do ofício, cada uma com um ofício fixo (autor 10-27, item… | cita | ColonyTorchesGameTest |
+| 127 | Ajudas de quem está sem tarefa do ofício, cada uma com um ofício fixo (autor 10-27, item… | cita | ColonyTorchesGameTest, MineLightRingGameTest |
 | 128 | Nenhuma profissão espera mais de 5 minutos por nada (autor 10-27, emenda 11-02): 300 s se… | cita | IdleWatchGameTest |
 | 129 | O nome sobre a cabeça tem a cor do estado (autor 10-27): laranja no ofício, azul em ajuda… | classe | ActionJournalGameTest, IdleRoutineGameTest, IdleWatchGameTest |
 | 130 | Cinco animais no mesmo poste pedem curral, com prioridade (autor 10-27): o curral do esti… | cita | CrowdedPostGameTest |
@@ -474,4 +474,5 @@ classe prova menos ainda.
 | 463 | O nome do aldeão diz o estado e o motivo (autor 10-12, N23, escolha 🅲): o nome sobre a ca… | cita | ShownStateTest, StateOverlayGameTest |
 | 464 | Sem namoro no expediente (autor 10-12: "nenhum aldeão namora em horário de serviço, nenhu… | cita | CourtshipGameTest |
 | 465 | A mina debaixo da terra (autor 11-12, escolha 🅲 do jogo da 0.4.223, ADR-079: "precisa apr… | cita | MineCircleGameTest, MinePlanTest |
-| 468 | Escadaria circular (autor 11-12, ADR-079: "a descida deve formar uma escadaria circular l… | cita | MineCircleGameTest, MineCircleTest, MineOpeningGameTest |
+| 467 | Luz fora da mina (autor 11-12, ADR-079 item 9; jogo da 0.4.223 na taiga: o bloco de luz d… | cita | MineLightRingGameTest, MineStepDownGameTest, MineVolumeTest |
+| 468 | Escadaria circular (autor 11-12, ADR-079: "a descida deve formar uma escadaria circular l… | cita | MineCircleGameTest, MineCircleRouteGameTest, MineCircleTest |

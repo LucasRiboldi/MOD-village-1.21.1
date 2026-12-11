@@ -4,7 +4,7 @@
 respostas (tudo nasce na abertura, só os buracos são preenchidos, proporções do jogo pela altura, a mina fica debaixo
 da terra) e a descida como escadaria circular larga, igual em toda mina, de onde saem os salões (degraus de 3, pilar no
 meio, um nível a cada 24 blocos, quatro salões por nível). Regras 465 a 468. Feita em quatro etapas; cada uma é
-candidata até o jogo. Etapa 1 no core; etapa 2 na 0.4.224; anel maior e descida reta na 0.4.225. Substitui a escada reta da Regra 426 e o caracol quadrado dos níveis e dos ramais; emenda as
+candidata até o jogo. Etapa 1 no core; etapa 2 na 0.4.224; anel maior e descida reta na 0.4.225; luz fora da mina (etapa 3, parte 1) na 0.4.226; caminho a pé da escadaria desde o 1º nível na 0.4.227. Substitui a escada reta da Regra 426 e o caracol quadrado dos níveis e dos ramais; emenda as
 Regras 127 e 427 e as ADR-076 e ADR-077; abre uma exceção à ADR-028 e respeita a ADR-034 (lava nunca).
 
 ## Contexto

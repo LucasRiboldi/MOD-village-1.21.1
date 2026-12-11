@@ -20,26 +20,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * A entrada da mina na superfície, e o caminho por ela até o nível de agora —
- * pedido do autor, 2026-10-08: <i>"o mineiro deve salvar na memória o local de
- * entrada da mina, ir até ela e só depois começar sua tarefa"</i>.
+ * A entrada da mina na superfície e o caminho a pé por ela até o nível de agora — Regras 119 e 468.
  *
- * <p><b>O defeito.</b> {@link Mine#entry()} é a entrada do <b>nível atual</b>: a
- * cada "went one level deeper" ela desce dez blocos para dentro da rocha. No save
- * do autor a mina foi aberta em -775, 68, -922 e a "boca" virou -760, 38, -937; o
- * mineiro na superfície andava direto para esse ponto enterrado, em cima da mina,
- * e não chegava ("found no detour within 16 blocks").
- *
- * <p><b>A memória.</b> A cadeia de entradas é guardada quando a mina abre e cresce
- * um nível a cada descida. Sem ela (servidor reiniciado), é deduzida do mundo: cada
- * nível começa no piso da escada do anterior ({@link MineShaft#deepened}), e o giro
- * da escada (ADR-037 M1) muda o rumo sem mudar a entrada, então o rumo de cada
- * nível é o da escada que está cavada no mundo — RC2 do roteiro de 10-10.
- *
- * <p><b>O caminho.</b> As entradas de cada nível, da superfície até a de agora, são
- * ligadas pela escada em caracol já cavada; cada trecho é curto o bastante para a
- * navegação Vanilla. Quem está fora da mina vai primeiro à boca de superfície e
- * desce nível por nível; só no nível de agora volta a valer a perna de sempre.
+ * <p>{@link Mine#entry()} é a entrada do nível atual, enterrada. O mineiro na superfície vai primeiro à boca de
+ * superfície, guardada quando a mina abre e crescida a cada nível; sem ela, deduzida do mundo pelo piso da escada de
+ * cada nível (ADR-037 M1). Da boca, desce pelos trechos curtos do caminho a pé de cada nível
+ * ({@link MineShaft#waypoints}), e na escadaria circular também pelos do nível de agora, cujo patamar fica um nível
+ * inteiro abaixo da entrada (Regra 468). No nível de agora volta a valer a perna de sempre.
  */
 public final class MineEntrance {
 
@@ -140,7 +127,8 @@ public final class MineEntrance {
             }
         }
 
-        if (mine.graph().rampSource().isPresent()) {
+        // A rampa e a escadaria circular: o caminho a pé do próprio nível, até o patamar (Regra 468).
+        if (mine.graph().rampSource().isPresent() || now.isCircle()) {
             mine.graph().stairWaypoints(now).stream().map(MinecraftTypeAdapter::toBlockPos).forEach(route::add);
         }
         return route;
@@ -195,7 +183,9 @@ public final class MineEntrance {
             }
         }
 
-        if (mine.camp().filter(camp -> camp.mouth().equals(now.entry())).isPresent()) {
+        // A boca da escadaria circular não tem nível acima (Regra 468).
+        if ((now.isCircle() && now.straight())
+                || mine.camp().filter(camp -> camp.mouth().equals(now.entry())).isPresent()) {
             return List.of(now.entry());
         }
 
@@ -357,8 +347,11 @@ public final class MineEntrance {
         }
 
         List<BlockPos> route = route(world, colonyId, mine.get());
-        BlockPos now = route.getLast();
+        if (mine.get().shaft().isCircle()) {
+            return MineCircleLegs.next(world, route, miner, target, nearTheShaft(world, miner, route));
+        }
 
+        BlockPos now = route.getLast();
         boolean targetIn = insideTheLevel(target, now) || MineRounds.inNetwork(mine.get(), target, now);
         boolean minerIn = insideTheLevel(miner, now) || MineRounds.inNetwork(mine.get(), miner, now);
         if (route.size() < 2 || !targetIn || minerIn) {

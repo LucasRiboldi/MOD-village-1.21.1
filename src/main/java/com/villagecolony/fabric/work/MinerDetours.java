@@ -209,6 +209,11 @@ public final class MinerDetours {
             return false;
         }
 
+        // Na escadaria circular o caminho é todo do plano e já está aberto até a frente de corte: ele anda (Regra 468).
+        if (MineWorkSites.byIdOrPrimary(MinerWork.mineIdOf(job)).filter(mine -> mine.shaft().isCircle()).isPresent()) {
+            return false;
+        }
+
         MineDigLimit limit = MineDigLimit.of(world, MinerWork.mineIdOf(job));
         Optional<MineStepDown> descent = MineStepDown.start(world, feet, job.target,
                 MineStepDown.heading(feet, job.target, villager.getHorizontalFacing()),
