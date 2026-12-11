@@ -1,10 +1,11 @@
-# STATE — 2026-12-09
+# STATE — 2026-12-11
 
 > Arquivo de estado vivo. **Sobrescreve, não acumula; teto de 150 linhas.** Consulte o [STATE de 13-11, candidatas 0.3.58–0.4.74](docs/archive/technical/Historico-2026-11.md) e os históricos de [outubro](docs/archive/technical/Historico-2026-10.md) e [setembro](docs/archive/technical/Historico-2026-09.md).
 >
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Em curso: ADR-079, mina circular (branch `feat/mina-circular`, sem push).** PR #148 (0.4.210–0.4.223) integrado na `main` em 11-12 (`ffb7baa2`). Etapa 1 de 4 feita: `MineStair` (escadaria circular com pilar, patamar de 300° a cada 24 blocos), `MinePlan` (quatro salões por nível, cobertura de 4 blocos) e `MineMix` (rocha e minério nas proporções do jogo pela altura), só no core e com testes de unidade; o jogo ainda não usa. Próximo: etapa 2, o mineiro cava pelo plano.
 - **Candidata 0.4.209 (mesma branch, sem push).** Escolha 2C de 10-12 (Regra 452): portão de curral longe só serve com a rua do grafo na frente dele; o animal na corda parado 30 s perto do curral salta para dentro (`VC_PEN_JUMP`). Os moldes não giram, então o portão não é virado: a rua vai até ele (Regra 178).
 - **Candidata 0.4.208 (mesma branch, sem push).** Escolha 6C de 10-12 (Regra 451): a vila com mais de 20 construções prontas tem dois Zeladores, vindos de quem está sem ofício.
 - **Candidata 0.4.207 (mesma branch, sem push).** Escolha 1A de 10-12 (Regra 450): o curral mantém o piso de grama e ganha capim baixo (um a cada quatro lugares), que volta depois que a ovelha come. Conferir no deserto: a lã volta e o capim aparece.

@@ -26,17 +26,20 @@ proporções vanilla, resolvendo sempre ter o que minerar e garantir a casca dos
 
 1. **A escadaria circular (Regra 468).** Toda mina, em todo bioma, desce por uma única escadaria circular a partir da
    boca: um pilar de pedra maciço de 5 blocos de diâmetro no meio e, em volta dele, degraus de 3 blocos de largura
-   com 3 de altura livre, descendo 1 bloco a cada bloco de volta (diâmetro por fora: 11; cerca de uma volta a cada 24
-   blocos). A cada 24 blocos de descida a escadaria tem um patamar plano, uma volta inteira no mesmo nível, e dele
-   saem quatro salões, um por lado (norte, sul, leste e oeste), cada um com a rede fixa da ADR-076. A escadaria segue
+   com 3 de altura livre (diâmetro por fora: 11). A cada 24 blocos de descida a escadaria tem um patamar plano de 300°,
+   e dele saem quatro salões, um por lado (norte, sul, leste e oeste), por uma passagem 3 x 3 de 3 blocos; cada salão
+   tem a rede fixa da ADR-076. Um patamar de uma volta inteira não cabe numa escada que gira sem sair do lugar: a volta
+   de baixo passaria a 1 bloco do patamar. Por isso cada nível dá duas voltas (12 setores de 15° descendo, 4 planos, 12
+   descendo e 20 planos, o patamar), e o vão de 60° sem patamar fica a nordeste, entre duas saídas. A escadaria segue
    abaixo do patamar até o fundo. Não há mais escada reta na boca nem caracol por ramal: o ramal de cada mineiro é um
    dos quatro salões de um nível.
 2. **O plano inteiro na abertura (Regra 465).** Ao abrir a mina, o mod calcula de uma vez a escadaria até o fundo e a
    rede dos quatro salões de todos os níveis (`MinePlan`, core). O plano é salvo com a mina. O mineiro abre a
    escadaria primeiro, depois cada salão e a rede dele, na ordem da ADR-076.
 3. **Debaixo da terra (Regra 465).** A escadaria não sai do lugar, então nunca sai por uma encosta. Um nível só ganha
-   salões se toda célula dos salões e da rede tiver pelo menos 4 blocos de rocha por cima (mapa de alturas sem
-   folhas); senão o patamar fica sem salões e a escadaria continua até um nível que sirva. Assim a primeira zona
+   salões se toda coluna das passagens e dos salões tiver pelo menos 4 blocos de rocha acima da altura livre (mapa de
+   alturas sem folhas); senão o patamar fica sem salões e a escadaria continua até um nível que sirva. A rede de cada
+   salão é cortada onde a cobertura não chega a 4. Assim a primeira zona
    aberta fica funda o bastante.
 4. **Só os buracos são preenchidos (Regra 466).** Na abertura, cada célula do plano (passagem e casca de 1 bloco em
    volta) que é ar de caverna, água, lava ou bloco de luz vira um bloco da mistura da mina daquela altura. A rocha e o
