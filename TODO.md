@@ -8,6 +8,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 Jogo da 0.4.223 em três biomas (11-12, `docs/testing/relatorios/jogo-20261211-0002.md`): a mina não passa do 1º nível — bloco de luz da tocha no degrau (taiga), escada saindo pela encosta (planície, nota do autor), mineiro no lago de caverna (deserto). Sem pedra, obra/pedreiro/fundidor param. Peças surgidas sem rota: taiga 3, planície 28, deserto 16 (buscar fluxo de fabricação). Espera escolha do autor.
 - [ ] **`StripLotOpeningGameTest` instável na suíte cheia** (09-12): "a faixa pendente não abriu obra" em 2 de 6 rodadas do Sentinela fast (0.4.197 e 0.4.198); isolado passa 3/3. Investigar a interferência entre lotes.
 - [ ] **Blocos que surgiram no jogo da 0.4.199** (09-12, planície, `docs/testing/relatorios/jogo-20261209-2116-auditoria.md`): `oak_log` ×91 em 8 entregas com o lenhador esperando, `stonecutter` ×1, `blast_furnace` ×1, `clay_ball` ×4. Buscar o fluxo de fabricação.
 - [ ] **Blocos que surgiram no deserto da 0.4.199** (09-12, `docs/testing/relatorios/jogo-20261209-2212-deserto-auditoria.md`): `white_wool` ×48, `torch` ×6, `smoker`, `smithing_table`, `blast_furnace`, `stonecutter` ×1 cada; mais 212 `grass_block` postos pela obra no deserto (A8). Buscar o fluxo de fabricação.
