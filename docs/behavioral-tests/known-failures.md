@@ -13,9 +13,11 @@ diagnosticado.
 
 ## KF-018 — `PublicChestPlacementGameTest.aVillageWithoutAPublicChestGetsOneInAHouse` caiu uma vez na bateria inteira
 
-**ABERTO.** 10-12, branch `feat/escolhas-1210` (0.4.221): caiu 1 vez em 3 baterias, com "a vila sem baú público não
-ganhou um"; isolado, passou. Nessa rodada o `CourtshipGameTest` ainda punha o relógio às 13000 (corrigido para não sair
-do expediente), mas o teste devolvia a hora na mesma passada. Não diagnosticado.
+**CANDIDATA A FECHADA.** 10-12, branch `feat/escolhas-1210`: caiu 1 vez em 3 baterias locais (0.4.221) e de novo no CI do
+PR #148, com "a vila sem baú público não ganhou um". No log do CI o `ensure` saiu sem nenhuma linha "no public chest":
+ele já via um baú público na caixa da vila do teste — um baú que outra arena deixou ali. Com um baú plantado na caixa, o
+teste cai com a mesma frase. Correção: o teste tira da caixa todo baú que não é o do ofício antes de começar e confere
+que a caixa está sem baú público. Fecha quando a bateria e o CI passarem algumas vezes sem a queda.
 
 ## KF-017 — `MineRoundGameTest.aVillagerWalksDownAndBackAfterThreeExpansions` caiu uma vez na bateria inteira
 

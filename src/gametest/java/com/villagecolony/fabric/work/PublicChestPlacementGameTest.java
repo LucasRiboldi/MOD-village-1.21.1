@@ -13,6 +13,7 @@ import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
@@ -50,6 +51,15 @@ public class PublicChestPlacementGameTest implements FabricGameTest {
                 .with(DoorBlock.FACING, Direction.SOUTH).with(DoorBlock.HALF, DoubleBlockHalf.LOWER), 2);
         world.setBlockState(door.up(), Blocks.OAK_DOOR.getDefaultState()
                 .with(DoorBlock.FACING, Direction.SOUTH).with(DoorBlock.HALF, DoubleBlockHalf.UPPER), 2);
+        // KF-018: um baú deixado por outra arena dentro desta caixa contava como baú público, e a vila não ganhava um.
+        for (BlockPos at : BlockPos.iterate(min.add(-2, -2, -2), new BlockPos(ownAt.getX() + 2, max.getY() + 2,
+                max.getZ() + 2))) {
+            if (world.getBlockEntity(at) instanceof ChestBlockEntity stray) {
+                stray.clear();
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), 2);
+            }
+        }
+
         world.setBlockState(ownAt.down(), Blocks.STONE.getDefaultState());
         world.setBlockState(ownAt, Blocks.CHEST.getDefaultState());
 
@@ -72,6 +82,8 @@ public class PublicChestPlacementGameTest implements FabricGameTest {
         ChestDepositor.deposit(world, own, Items.OAK_PLANKS, 8);
 
         try {
+            context.assertTrue(PublicChests.of(world, colony.id(), min).isEmpty(),
+                    "a caixa da vila já tinha baú público: " + PublicChests.of(world, colony.id(), min));
             Optional<BlockPos> placed = PublicChestPlacement.ensure(world, colony);
 
             context.assertTrue(placed.isPresent(), "a vila sem baú público não ganhou um");
