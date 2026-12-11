@@ -81,6 +81,10 @@ final class MineSave {
     /** A boca em escada reta (Regra 426); sem a chave, o caracol de antes. */
     private static final String STRAIGHT = "straight";
 
+    /** O desenho do nível (Regra 468); sem a chave, o caracol do save antigo. */
+    private static final String FORM = "form";
+    private static final String RUN = "run";
+
 
     /**
      * Qual geometria de mina escreveu esta fronteira — 2026-08-27.
@@ -160,6 +164,8 @@ final class MineSave {
             entry.putInt(ASCENT, mine.shaft().ascent());
             entry.putBoolean(LANDINGS, mine.shaft().landings());
             entry.putBoolean(STRAIGHT, mine.shaft().straight());
+            entry.putString(FORM, mine.shaft().form().name());
+            entry.putInt(RUN, mine.shaft().run());
             MineGraphSave.write(entry, mine);
 
             list.add(entry);
@@ -251,7 +257,8 @@ final class MineSave {
             Mine mine = Mine.restore(
                     colonyId, id, camp,
                     new MineShaft(entrance, descent.get(), gallery.get(), Math.max(0, entry.getInt(ASCENT)),
-                            entry.getBoolean(LANDINGS), entry.getBoolean(STRAIGHT)),
+                            entry.getBoolean(LANDINGS), entry.getBoolean(STRAIGHT), formOf(entry.getString(FORM)),
+                            Math.max(0, entry.getInt(RUN))),
                     cuts);
 
             // Sem chave, getBoolean devolve falso e a abertura permanece
@@ -278,5 +285,15 @@ final class MineSave {
         }
 
         return Optional.empty();
+    }
+
+    /** O desenho gravado; nome vazio ou desconhecido é o caracol (save anterior à Regra 468). */
+    static MineShaft.Form formOf(String name) {
+        for (MineShaft.Form form : MineShaft.Form.values()) {
+            if (form.name().equals(name)) {
+                return form;
+            }
+        }
+        return MineShaft.Form.HELIX;
     }
 }

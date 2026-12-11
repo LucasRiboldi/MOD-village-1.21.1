@@ -24,7 +24,8 @@ final class MineBranchStairs {
      */
     static Optional<MineShaft> between(ColonyPos above, ColonyPos below) {
         for (Side descent : Side.values()) {
-            for (MineShaft plain : List.of(MineShaft.from(above, descent), MineShaft.opening(above, descent))) {
+            for (MineShaft plain : List.of(MineShaft.from(above, descent), MineShaft.straightOpening(above, descent),
+                    MineShaft.opening(above, descent))) {
                 if (plain.deepened().entry().equals(below)) {
                     return Optional.of(plain);
                 }

@@ -93,8 +93,14 @@ public final class MineYard {
 
                 BlockPos disc = new BlockPos(x, discY, z);
 
-                // O buraco da escada: ar no disco e logo abaixo dele, ou célula do caracol — fica aberto.
-                if ((isOpen(world, disc) && isOpen(world, disc.down())) || stair.contains(disc) || stair.contains(disc.down())) {
+                // O buraco da escada: ar no disco e logo abaixo dele — fica aberto.
+                if (isOpen(world, disc) && isOpen(world, disc.down())) {
+                    continue;
+                }
+
+                // A coluna da escada (Regra 468): acima do disco ela é aberta como o resto do pátio, e nada a tapa.
+                if (stair.contains(disc) || stair.contains(disc.down())) {
+                    changed += clearAbove(world, mouth, descent, disc);
                     continue;
                 }
 

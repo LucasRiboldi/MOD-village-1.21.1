@@ -227,10 +227,14 @@ public final class VillageForest {
 
     /** Verifica o solo e a copa do bosque sem alterar o terreno. */
     public static boolean canPlantGroveAt(ServerWorld world, BlockPos candidate, int canopy) {
+        return groveSaplingGround(world, candidate, canopy).isPresent();
+    }
+
+    /** O chão natural da coluna em que uma árvore do bosque cabe: solo do bosque e copa livre (Regras 409 e 474). */
+    public static Optional<BlockPos> groveSaplingGround(ServerWorld world, BlockPos candidate, int canopy) {
         return naturalGroundAt(world, candidate)
                 .filter(ground -> groveSoil(world, ground))
-                .filter(ground -> hasClearableNaturalCanopy(world, ground, canopy))
-                .isPresent();
+                .filter(ground -> hasClearableNaturalCanopy(world, ground, canopy));
     }
 
     private static boolean groveSoil(ServerWorld world, BlockPos ground) {

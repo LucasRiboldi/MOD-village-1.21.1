@@ -140,7 +140,7 @@ public final class MineCuts {
                 // líquido atrás". Conta para a curva como o bedrock: a
                 // galeria contorna a nascente em vez de abri-la.
                 if (top && (MineGraph.isStairCut(arm.shaft(), cursor)
-                        || arm.cut() <= MineShaft.CARVED + arm.shaft().landingBlocks())) {
+                        || arm.cut() <= arm.shaft().carved() + arm.shaft().landingBlocks())) {
                     // Regras 421 e 423: a escada única não desvia de lado; veda a nascente e segue, só espera o que
                     // não seca.
                     sealedStair = MineStairSeal.dryUp(world, mine, at);
@@ -148,7 +148,7 @@ public final class MineCuts {
                 if (sealedStair) {
                     state = world.getBlockState(at);
                 } else if (top && (MineGraph.isStairCut(arm.shaft(), cursor)
-                        || arm.cut() <= MineShaft.CARVED + arm.shaft().landingBlocks())) {
+                        || arm.cut() <= arm.shaft().carved() + arm.shaft().landingBlocks())) {
                     arm.holdPosition();
                     MineStairBypass.waitAt(world, mine, arm.shaft(), cursor, at);
                     // Regra 405: o log diz qual líquido e onde.

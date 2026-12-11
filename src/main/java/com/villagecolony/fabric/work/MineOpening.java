@@ -4,6 +4,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineShaft;
+import com.villagecolony.core.construction.model.MineStair;
 import com.villagecolony.core.coordination.IdleReason;
 import com.villagecolony.core.type.Side;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
@@ -96,17 +97,18 @@ final class MineOpening {
 
         Mine opened = VillageColonyMod.MINES.open(
                 colonyId,
-                MineShaft.opening(MinecraftTypeAdapter.toColonyPos(mouth.get()), descent));
+                MineCover.opening(world, MinecraftTypeAdapter.toColonyPos(mouth.get()), descent));
 
         // A boca de superfície fica na memória: o nível desce, a entrada não (MineEntrance).
         MineEntrance.opened(colonyId, opened.entry());
 
         VillageColonyMod.LOGGER.info(
-                "Miner {} opens a mine at {} - a {} step straight stair then four {} step branches",
+                "Miner {} opens a mine at {} - {} steps straight down, then a round stair down {} blocks a level,"
+                        + " four halls on each landing",
                 opener,
                 mouth.get().toShortString(),
-                MineShaft.OPENING_STEPS,
-                MineShaft.ARM_STAIRS);
+                opened.shaft().run(),
+                MineStair.LEVEL_DROP);
 
         if (waterAccess.isPresent()) {
             // A saída inferior está dentro da rota selada. O arco normal ocuparia o corredor de três pistas, então

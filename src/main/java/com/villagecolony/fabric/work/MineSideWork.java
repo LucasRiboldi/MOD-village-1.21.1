@@ -63,7 +63,7 @@ final class MineSideWork {
         }
 
         List<MineShaft> levels = MineEntrance.levels(world, colonyId, mine);
-        boolean hallDug = mine.arm(0).cut() >= MineShaft.SHARED_BLOCKS;
+        boolean hallDug = mine.arm(0).cut() >= shaft.shared();
 
         if (!hallDug && levels.size() < 2) {
             return Optional.empty();
@@ -142,22 +142,21 @@ final class MineSideWork {
         }
 
         Set<ColonyPos> cells = new HashSet<>();
-        int armStairCells = MineShaft.ARM_STAIRS * MineShaft.STAIR_STEP_BLOCKS;
 
         for (MineShaft level : levels.subList(Math.max(0, levels.size() - 4), levels.size())) {
-            for (int index = 0; index < MineShaft.CARVED; index++) {
+            for (int index = 0; index < level.carved(); index++) {
                 cells.add(level.positionAt(index));
             }
 
             MineShaft heading = level;
 
             for (int arm = 0; arm < Mine.ARMS; arm++, heading = heading.turned()) {
-                for (int index = 0; index < armStairCells; index++) {
-                    cells.add(heading.positionAt(MineShaft.SHARED_BLOCKS + index));
+                for (int index = heading.shared(); index < heading.armStairEnd(); index++) {
+                    cells.add(heading.positionAt(index));
                 }
 
                 // O patamar das dobras é escada também (Regra 254).
-                for (int index = MineShaft.ARM_END; !heading.beyondTheArm(index); index++) {
+                for (int index = heading.armEnd(); !heading.beyondTheArm(index); index++) {
                     cells.add(heading.positionAt(index));
                 }
 

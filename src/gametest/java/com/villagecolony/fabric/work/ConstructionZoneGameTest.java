@@ -31,11 +31,18 @@ public class ConstructionZoneGameTest implements FabricGameTest {
 
     private static final BlockPos CHEST = new BlockPos(0, 2, 7);
 
+    /** Até onde a coluna acima da arena é limpa antes de medir o céu. */
+    private static final int SKY = 120;
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_grove_a_sapling_beside_the_road_is_cleared_and_nothing_is_planted_there", tickLimit = 20)
     public void aSaplingBesideTheRoadIsClearedAndNothingIsPlantedThere(TestContext context) {
+        // O viveiro pede céu aberto (mapa de alturas): a sobra de outro lote acima da arena não pode tapá-lo.
         for (int x = 0; x <= 7; x++) {
             for (int z = 0; z <= 7; z++) {
                 context.setBlockState(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK.getDefaultState());
+                for (int y = 2; y <= SKY; y++) {
+                    context.setBlockState(new BlockPos(x, y, z), Blocks.AIR.getDefaultState());
+                }
             }
         }
 
@@ -73,7 +80,8 @@ public class ConstructionZoneGameTest implements FabricGameTest {
             PlayerClearedPlants.observe(far.up(), Blocks.OAK_SAPLING.getDefaultState());
 
             context.assertTrue(farWasFine && !TreeNursery.isSpotForANursery(context.getWorld(), far),
-                    "o lugar de onde o jogador tirou a muda voltaria a receber muda (antes: " + farWasFine + ")");
+                    "o lugar de onde o jogador tirou a muda voltaria a receber muda (antes: " + farWasFine + ", "
+                            + skyAbove(context.getWorld(), far) + ")");
         } finally {
             VillageColonyMod.STORAGES.remove(builder);
             PlayerClearedPlants.clearAll();
@@ -88,5 +96,13 @@ public class ConstructionZoneGameTest implements FabricGameTest {
         }
 
         context.complete();
+    }
+
+    /** O topo do mapa de alturas sobre {@code ground} e o bloco dele: o que tapa o céu, quando a arena divide o mundo. */
+    private static String skyAbove(net.minecraft.server.world.ServerWorld world, BlockPos ground) {
+        int top = world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ground.getX(), ground.getZ());
+        BlockPos roof = new BlockPos(ground.getX(), top - 1, ground.getZ());
+
+        return "céu: topo " + top + " (chão " + ground.getY() + "), " + world.getBlockState(roof) + " em " + roof.toShortString();
     }
 }

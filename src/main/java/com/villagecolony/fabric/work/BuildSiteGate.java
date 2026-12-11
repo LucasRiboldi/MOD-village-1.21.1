@@ -17,6 +17,10 @@ import java.util.Optional;
  * três; {@link #refusal} diz qual falhou, para a linha {@code builders:} —
  * a recusa era muda e a obra ficava "AVAILABLE with nobody" sem causa
  * (playtest de 2026-10-07).
+ *
+ * <p>A base só é julgada antes da primeira peça (Regra 471): na obra começada
+ * a camada da rua já é a própria obra, e uma peça trocada por outra madeira ou
+ * sem colisão (botão, tocha) não pode fazê-la recusar a si mesma.
  */
 public final class BuildSiteGate {
 
@@ -26,14 +30,15 @@ public final class BuildSiteGate {
     /** Se um construtor pode reservar esta obra agora. Aterra a base quando sim. */
     public static boolean admits(ServerWorld world, ConstructionProject project) {
         return refusalBeforeFoundation(world, project).isEmpty()
-                && FoundationPreparation.prepareIfQualified(world, project);
+                && (project.hasBuiltAnything() || FoundationPreparation.prepareIfQualified(world, project));
     }
 
     /** Por que ninguém pode reservar esta obra, ou vazio se pode — sem efeito no mundo. */
     public static Optional<String> refusal(ServerWorld world, ConstructionProject project) {
         Optional<String> before = refusalBeforeFoundation(world, project);
 
-        return before.isPresent() ? before : FoundationPreparation.refusal(world, project);
+        if (before.isPresent() || project.hasBuiltAnything()) return before;
+        return FoundationPreparation.refusal(world, project);
     }
 
     private static Optional<String> refusalBeforeFoundation(

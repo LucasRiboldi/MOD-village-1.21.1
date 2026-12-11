@@ -1,5 +1,58 @@
 # Handoff — Village Colony
 
+## Sessão 2026-12-11 (tarde) — 0.4.226 a 0.4.230, PR, merge e release
+
+- **Retomar aqui.** A série 0.4.224–0.4.230 (branch `feat/mina-circular`) foi para a `main` por PR com merge em
+  11-12, e a release `v0.4.230-alpha` sai pelo workflow `release.yml` depois do CI verde da `main`. A branch
+  `feat/mina-circular` não foi apagada. Comece de uma branch nova a partir da `main` atualizada (ADR-035 §2).
+- **Agente:** Claude Code, Opus 5.5, esforço alto. Pedidos do autor feitos nesta sessão, um commit por versão:
+  0.4.226 (Regra 467), 0.4.227 (escadaria a pé), 0.4.228 (Regras 469–470), 0.4.229 (Regra 471), 0.4.230 (Regras
+  472–474). Detalhe no `CHANGELOG.md` e em `docs/releases/v0.4.230.md`.
+- **JAR no TLauncher:** 0.4.230, SHA-256 `003E9289A6F360DC8704A157437CC3040698B13A3BD6AE034225320EF72B0EF6`. Nada da
+  0.4.226 em diante foi jogado.
+- **Próximo passo 1 — jogo do autor.** Quando ele disser que jogou, use `.agents/skills/vc-log-driven-fix/SKILL.md`;
+  o que conferir está no `STATE.md` (O que o próximo jogo precisa mostrar, itens 1 a 6).
+- **Próximo passo 2 — programa C das profissões travadas** (`TODO.md`, topo; análise em
+  `docs/testing/relatorios/levantamento-profissoes-20261211.md`). Uma versão por item, na ordem do TODO: pastor
+  `fenced in`, lenhador que não chega à árvore, artesãos sem pedido (Regra 51), indicador de tempo perdido no
+  `game_report`, construtor que não chega à peça, depois os 11 achados novos e o replantio do bosque.
+- **Próximo passo 3 — mina (ADR-079):** Regra 466 (preenchimento com `MineMix`, por chunk, `VC_MINE_FILL`, exceção
+  `MINE_FILL` da ADR-028) e etapa 4 (minas antigas replanejadas, bunker a cada 2 níveis).
+- **Como o autor quer o trabalho:** português simples; antes de cada etapa, modelo e esforço recomendados e esperar
+  "ok" (`CLAUDE.md` §0.2.2); diagnóstico com 3 opções 🅰️/🅱️/🅲 e uma ⭐; solução o mais Vanilla possível, inclusive
+  ignorar ou retirar uma regra em vez de sofisticá-la (pedido de 11-12); teste que falha antes; Sentinela; commit
+  `P0.x: ... (teste)`; `remapJar` + `bash scripts/install-mod.sh` + cópia em `downloads/` + SHA-256 das três cópias.
+- **Cuidados do ambiente:**
+  - Não versionar: `.claude/skills/vc-log-driven-fix/SKILL.md` e `.mcp.json` (alterações locais de outro fluxo),
+    `.serena/`, `reports/`, `docs/testing/relatorios/jogo-20261203-*.md` e `jogo-20261204-*.md`. Commit sempre com
+    caminhos explícitos.
+  - Rodada focada de GameTest troca `src/gametest/resources/fabric.mod.json`; restaure com
+    `python scripts/gametest_focus.py restore` e confira o diff antes de commitar.
+  - Bateria completa: `rm -f build/gametest-report.xml; ./gradlew.bat runGametest -q` e leia o XML. Feche o
+    Minecraft antes do Sentinela. No fim de cada etapa, `./gradlew.bat --stop`.
+  - Instáveis conhecidos (passam isolados): `VillageMealsGameTest.supperLeavesAPairOfTheFlocksFood`,
+    `BiomeBlueprintsGameTest` (curral da taiga), `StripLotOpeningGameTest`, `ShepherdLooseFlockGameTest`.
+  - Logs do jogo: `%APPDATA%\.minecraft\logs` (`latest.log` e `villagecolony-actions-*.jsonl`); `action_report.py`
+    não lê `.gz`, e `time_ledger.py` precisa de `PYTHONIOENCODING=utf-8` no Windows.
+
+## Sessão 2026-12-11 — mina circular, ADR-079 (0.4.224 e 0.4.225)
+
+- **Retomar aqui.** Branch `feat/mina-circular`, enviada ao GitHub em 11-12; **sem PR e sem merge** (só com pedido do autor). Último commit de código `97f3e5d9` (0.4.225). JAR 0.4.225 instalado no TLauncher, SHA-256 `4115CF7DC4DEA567E1E88AA36926A13C2FB1F17A3AB748672FA7BF2B35C94458` (três cópias iguais; a 0.4.224 ficou `.disabled`).
+- **Próximo passo:** o autor joga a 0.4.225 em mundo novo. Ao receber o relato, use a skill `vc-log-driven-fix`; o que conferir está no README (Pendências para o próximo teste). Depois: etapa 3 da ADR-079 (preenchimento com `MineMix`, luz fora da mina, Regras 466 e 467) e etapa 4 (minas antigas replanejadas, bunker a cada 2 níveis). Vigas de madeira nos corredores (opção C do autor) não foram feitas.
+- **0.4.226 (11-12, escolha A: fechar a mina antes da F1a):** etapa 3 parte 1, Regra 467 — `MineVolume` (core), `MineVolumes` (fabric), anel de luz fora da mina, `MineStepDown` tira bloco de luz. Próximo: preenchimento (Regra 466, `MineMix`, por chunk, `VC_MINE_FILL`, exceção `MINE_FILL` da ADR-028).
+- **0.4.230 (11-12, pedido do autor):** Regras 472–474 — `TradeHomeArrival` (titular vai à cama da casa do ofício na fundação), bosque depois do lote com 17 árvores sorteadas (`LumberjackGrove.TREES`), `LumberjackGroveSapling` (1 muda a cada 7 dias, ligado no `ColonyCycleRunner`).
+- **0.4.229 (11-12, programa C):** Regra 471 — `BuildSiteGate` pula a régua da base quando `project.hasBuiltAnything()`; causa das obras largadas com 145–198 peças surgidas em 4 de 10 partidas.
+- **0.4.228 (11-12, programa C das profissões travadas):** Regra 469 (pedreiro quebra pedra no pedregulho que falta à obra, `ValueGoods.cobbleForTheBuild`) e Regra 470 (todo ofício guarda o cru da obra; reserva de cru 32). Próximos itens no `TODO.md`.
+- **0.4.227 (11-12, jogo da 0.4.225, escolha C):** caminho a pé da escadaria desde o 1º nível (`MineEntrance.route`, `MineCircleLegs`, `MineReturn`), sem descida cavada (`MinerDetours`) nem atalho fora do plano (`MineDigLimit` com `MineVolume.isPlanned`). Relatório `docs/testing/relatorios/jogo-20261211-0957.md`.
+- **Desvio declarado ao autor:** foi oferecido "cada nível 1 volta e ¼ com patamar de ¼"; não feito, porque um patamar de ¼ de volta não dá saída aos quatro salões. O nível segue com duas voltas e o patamar de 300°.
+- **Instável aberto:** `BiomeBlueprintsGameTest.theTaigaLargePenHasSpruceFencesAndTheOakOneStillStands` (TODO).
+- **Agente:** Claude Code, Opus 5.5, esforço alto. Branch criada da `main` com o PR #148 (merge `846e1808`).
+- **Feito:** triagem do jogo da 0.4.223 em três biomas (`docs/testing/relatorios/jogo-20261211-0002.md`); ADR-079 aceita (escadaria circular, mina planejada e preenchida); etapa 1 (`MineStair`, `MinePlan`, `MineMix` no core) e etapa 2 (0.4.224: `MineShaft.Form`, `MineCircle`, `MineCover`; Regras 465 e 468).
+- **Verificado:** unidade 2020/2020, GameTests 1433/1433, testes de documentação 231 OK, Sentinela `fast` na 0.4.224.
+- **Pendente:** jogo do autor na 0.4.224; etapa 3 (preenchimento com `MineMix`, luz fora da mina, Regras 466 e 467); etapa 4 (minas antigas replanejadas, bunker a cada 2 níveis). As Regras 453–464 já estão no `docs/RULES.md` da `main`.
+- **0.4.225 (11-12):** jogo da 0.4.224 mostrou degrau de 2 na faixa de dentro; escolha B: anel de 13 (pilar 7) e descida reta `run` (8–24, `MinePlan.run`) gravada no save. Mina circular da 0.4.224 salva fica torta.
+- **Cuidado:** a escada reta da Regra 426 é `MineShaft.straightOpening` (só save antigo); `MineShaft.opening` é a circular. Uma `stash` `etapa2-mina-circular` ficou como cópia de segurança.
+
 ## Sessão 2026-12-10 — escolhas de 10-12 (0.4.216–0.4.223)
 
 - Agente: Claude Code, Opus 5.5, esforço alto. Branch `feat/escolhas-1210`, criada sobre a série do jogo da 0.4.209

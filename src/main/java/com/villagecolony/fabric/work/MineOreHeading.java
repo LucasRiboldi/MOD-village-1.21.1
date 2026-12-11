@@ -115,7 +115,7 @@ final class MineOreHeading {
 
         int found = 0;
 
-        for (int index = Math.max(arm.cut(), MineShaft.SHARED_BLOCKS); !arm.shaft().beyondTheArm(index); index++) {
+        for (int index = Math.max(arm.cut(), arm.shaft().shared()); !arm.shaft().beyondTheArm(index); index++) {
             var at = MinecraftTypeAdapter.toBlockPos(arm.shaft().positionAt(index));
             WorldChunk chunk = world.getChunkManager().getWorldChunk(at.getX() >> 4, at.getZ() >> 4);
 

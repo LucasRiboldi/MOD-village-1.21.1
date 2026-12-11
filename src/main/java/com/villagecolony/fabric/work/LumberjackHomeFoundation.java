@@ -7,6 +7,7 @@ import com.villagecolony.core.construction.model.Blueprint;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.type.Side;
@@ -34,10 +35,11 @@ import java.util.UUID;
 /**
  * A casa do lenhador nasce com a vila — Regra 409 (ADR-067). Na fundação, depois da mina, a casa do lenhador
  * ({@code majest_lumberjack}, com cama e baú) é posta pronta e registrada como construção terminada, como a casa do
- * mineiro (Regra 260, {@link MinerHomeFoundation}); doze árvores nascem em volta dela ({@link LumberjackGrove}) e as
- * camas são reavaliadas na hora. O lote é o da borda (Regra 411, ADR-068, {@link EdgeLotSearch}): da beira da vila até
- * dez blocos para fora, a começar pelo lado mais longe da boca da mina; sem lugar ali, para dentro, nunca no centro.
- * A casa só nasce quando o lote comporta também o bosque.
+ * mineiro (Regra 260, {@link MinerHomeFoundation}), as camas são reavaliadas na hora e o lenhador começa dentro dela
+ * (Regra 472). O lote é o da borda (Regra 411, ADR-068, {@link EdgeLotSearch}): da beira da vila até dez blocos para
+ * fora, a começar pelo lado mais longe da boca da mina; sem lugar ali, para dentro, nunca no centro. O bosque vem depois
+ * da casa (Regra 473): dezessete árvores em lugares sorteados em volta dela ({@link LumberjackGrove}), tantas quantas
+ * couberem; o lote não espera o bosque.
  */
 public final class LumberjackHomeFoundation {
 
@@ -72,24 +74,20 @@ public final class LumberjackHomeFoundation {
         Optional<ColonyPos> mouth = VillageColonyMod.MINES.of(colony.id()).map(mine -> mine.shaft().entry());
         ColonyPos start = startOn(box, farSide(box, mouth), colony.center().y());
         LotJournal.searching(colony.id(), LotJournal.Search.LUMBERJACK_HOME, start.x(), start.z());
-        List<TreeSpecies> species = speciesAt(world, colony);
-        if (species.isEmpty()) {
-            return false;
-        }
-        int canopy = LumberjackGrove.canopyOf(species);
-        Map<BlockPos, Boolean> suitable = new HashMap<>();
         Optional<BuildSiteScanner.Site> site = EdgeLotSearch.find(world, colony.id(), box, start,
-                SiteOpening.footprintsFor(List.of(plan.get())),
-                found -> groveFits(world, plot(colony, plan.get().id(), found.origin(), found.size()), canopy, suitable));
+                SiteOpening.footprintsFor(List.of(plan.get())), found -> true);
 
         if (site.isEmpty()) {
-            VillageColonyMod.LOGGER.info("VC_LUMBER_HOME colony={}: no lot with room for the grove from {} on foundation",
+            VillageColonyMod.LOGGER.info("VC_LUMBER_HOME colony={}: no lot for the home from {} on foundation",
                     colony.id().toString().substring(0, 8), start);
             return false;
         }
 
         Optional<Building> house = place(world, colony, plan.get(), site.get());
-        house.ifPresent(built -> plantGrove(world, colony, built, species));
+        house.ifPresent(built -> {
+            plantGrove(world, colony, built, speciesAt(world, colony));
+            TradeHomeArrival.bring(world, colony, built, ProfessionType.LUMBERJACK);
+        });
         return house.isPresent();
     }
 
@@ -113,23 +111,8 @@ public final class LumberjackHomeFoundation {
         return VillageBiomes.forestSpeciesAt(world, colony.center()).orElse(List.of());
     }
 
-    private static boolean groveFits(ServerWorld world, Building house, int canopy, Map<BlockPos, Boolean> suitable) {
-        int spacing = LumberjackGrove.spacingFor(canopy);
-        List<BlockPos> accepted = new ArrayList<>(LumberjackGrove.TREES);
-        for (BlockPos at : grovePlaces(house, canopy)) {
-            if (accepted.stream().anyMatch(other -> at.getSquaredDistance(other) < (double) spacing * spacing)
-                    || !suitable.computeIfAbsent(at.withY(0), key -> VillageForest.canPlantGroveAt(world, at, canopy))) {
-                continue;
-            }
-            accepted.add(at);
-            if (accepted.size() == LumberjackGrove.TREES) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static List<BlockPos> grovePlaces(Building house, int canopy) {
+    /** Os lugares do bosque em volta da casa, a até {@link LumberjackGrove#REACH} blocos do meio dela. */
+    static List<BlockPos> grovePlaces(Building house, int canopy) {
         ColonyPos middle = LumberjackGrove.middleOf(house);
         return LumberjackGrove.places(house, canopy, GROVE_RINGS).stream()
                 .filter(at -> LumberjackGrove.inGrove(middle, at)).toList();
@@ -215,11 +198,15 @@ public final class LumberjackHomeFoundation {
         return new Building(UUID.randomUUID(), colony.id(), model, origin, max, true);
     }
 
-    /** As doze árvores em volta da casa, das espécies do bioma, sem copa tocando copa nem a casa. */
+    /** As árvores em volta da casa, em lugares sorteados, das espécies do bioma, sem copa tocando copa nem a casa. */
     private static void plantGrove(ServerWorld world, Colony colony, Building house, List<TreeSpecies> species) {
+        if (species.isEmpty()) {
+            return;
+        }
         int canopy = LumberjackGrove.canopyOf(species);
-        List<BlockPos> planted = VillageForest.plantGrove(world, colony, species,
-                grovePlaces(house, canopy), LumberjackGrove.TREES,
+        List<BlockPos> places = new ArrayList<>(grovePlaces(house, canopy));
+        java.util.Collections.shuffle(places, new java.util.Random(world.getRandom().nextLong()));
+        List<BlockPos> planted = VillageForest.plantGrove(world, colony, species, places, LumberjackGrove.TREES,
                 LumberjackGrove.spacingFor(canopy), canopy);
 
         VillageColonyMod.LOGGER.info("VC_LUMBER_HOME colony={}: {} of {} grove trees around the home, {} blocks apart",

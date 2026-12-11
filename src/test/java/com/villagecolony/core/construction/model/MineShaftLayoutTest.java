@@ -268,7 +268,7 @@ class MineShaftLayoutTest {
         List<MineShaft> levels = new ArrayList<>();
         for (Side descent : Side.values()) {
             levels.add(MineShaft.from(new ColonyPos(0, 60, 0), descent));
-            levels.add(MineShaft.opening(new ColonyPos(0, 60, 0), descent));
+            levels.add(MineShaft.straightOpening(new ColonyPos(0, 60, 0), descent));
         }
         return levels;
     }

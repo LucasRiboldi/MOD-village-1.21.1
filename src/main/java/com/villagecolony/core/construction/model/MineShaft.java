@@ -34,8 +34,20 @@ import java.util.Objects;
  * <p><b>A boca</b> ({@code straight}, Regra 426, ADR-076): o primeiro nível desce por uma escada reta de
  * {@value #OPENING_STEPS} degraus no rumo {@code descent}, para longe da vila, e mais duas fileiras planas; o salão fica
  * no fim dela, e os ramais e os níveis de baixo seguem o caracol. Mesmo número de células, sem patamar no lance reto.
+ *
+ * <p><b>A escadaria circular</b> ({@link Form#CIRCLE}, Regra 468, ADR-079): a mina aberta agora desce em círculo, e
+ * cada ramal é um dos quatro salões do patamar ({@link MineCircle}). Aqui {@code straight} marca o primeiro nível, o
+ * da boca, e {@code run} é a descida reta 3 x 3 que ele faz antes de girar. O caracol fica para as minas do save.
  */
-public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent, boolean landings, boolean straight) {
+public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent, boolean landings, boolean straight,
+        Form form, int run) {
+
+    /** O desenho do nível: o caracol de antes, ou a escadaria circular, com ou sem salões (Regras 465 e 468). */
+    public enum Form {
+        HELIX,
+        CIRCLE,
+        CIRCLE_BARE
+    }
 
     /** Quatro lances: o caracol dá uma volta inteira. */
     public static final int HELIX_FLIGHTS = 4;
@@ -114,10 +126,22 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         Objects.requireNonNull(entry, "entry");
         Objects.requireNonNull(descent, "descent");
         Objects.requireNonNull(gallery, "gallery");
+        Objects.requireNonNull(form, "form");
 
-        if (ascent < 0) {
-            throw new IllegalArgumentException("Ascent must be non-negative: " + ascent);
+        if (ascent < 0 || run < 0) {
+            throw new IllegalArgumentException("Ascent and run must be non-negative: " + ascent + ", " + run);
         }
+    }
+
+    /** Sem descida reta: os níveis de baixo e o caracol. */
+    public MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent, boolean landings, boolean straight,
+            Form form) {
+        this(entry, descent, gallery, ascent, landings, straight, form, 0);
+    }
+
+    /** Em caracol, com ou sem a escada reta da boca. */
+    public MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent, boolean landings, boolean straight) {
+        this(entry, descent, gallery, ascent, landings, straight, Form.HELIX);
     }
 
     /** Em caracol: todo nível abaixo da boca, e a boca que o save já tinha. */
@@ -150,6 +174,10 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
 
     /** O piso (o bloco debaixo dos pés) no meio do salão deste nível, de onde a rampa do fundo parte. */
     public ColonyPos hallFloor() {
+        if (isCircle()) {
+            return MineCircle.hallFloor(this);
+        }
+
         return isRamp() ? entry : hallCenter();
     }
 
@@ -158,18 +186,66 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         return new MineShaft(entry, descent, descent.clockwise().clockwise(), 0, true);
     }
 
-    /** A boca da mina (Regra 426): escada reta para {@code descent}, salão no fim dela, ramais em caracol. */
+    /** A boca da mina com a descida reta mais curta ({@value MinePlan#MIN_RUN} degraus). */
     public static MineShaft opening(ColonyPos mouth, Side descent) {
+        return opening(mouth, descent, MinePlan.MIN_RUN);
+    }
+
+    /** A boca (Regra 468): {@code run} degraus retos no rumo {@code descent}, depois a escadaria circular. */
+    public static MineShaft opening(ColonyPos mouth, Side descent, int run) {
+        return new MineShaft(mouth, descent, descent.opposite(), 0, false, true, Form.CIRCLE, run);
+    }
+
+    /** A boca em escada reta da Regra 426, das minas que o save trouxe: salão no fim dela, ramais em caracol. */
+    public static MineShaft straightOpening(ColonyPos mouth, Side descent) {
         return new MineShaft(mouth, descent, descent.clockwise().clockwise(), 0, true, true);
+    }
+
+    /** Se o nível é da escadaria circular. */
+    public boolean isCircle() {
+        return form != Form.HELIX;
+    }
+
+    /** O mesmo nível circular sem salões: a rocha por cima não chega a {@value MinePlan#COVER} blocos (Regra 465). */
+    public MineShaft bare() {
+        return form == Form.CIRCLE
+                ? new MineShaft(entry, descent, gallery, ascent, landings, straight, Form.CIRCLE_BARE, run) : this;
+    }
+
+    /** Fim da escada do nível na ordem de cavar: o caracol, ou a escadaria circular até o patamar. */
+    public int carved() {
+        return isCircle() ? MineCircle.stairCells(this) : CARVED;
+    }
+
+    /** Fim do trecho comum aos quatro ramais. */
+    public int shared() {
+        return isCircle() ? MineCircle.stairCells(this) : SHARED_BLOCKS;
+    }
+
+    /** Fim da escada própria do ramal; a escadaria circular não tem. */
+    public int armStairEnd() {
+        return isCircle() ? shared() : SHARED_BLOCKS + ARM_STAIRS * STAIR_STEP_BLOCKS;
+    }
+
+    /** Fim do ramal sem patamar: o salão dele, ou nada no nível circular sem salões. */
+    public int armEnd() {
+        if (!isCircle()) {
+            return ARM_END;
+        }
+        return form == Form.CIRCLE_BARE ? shared() : shared() + MineCircle.HALL_CELLS;
     }
 
     /** O mesmo caracol, com o próximo ramal em sentido horário. */
     public MineShaft turned() {
-        return new MineShaft(entry, descent, gallery.clockwise(), ascent, landings, straight);
+        return new MineShaft(entry, descent, gallery.clockwise(), ascent, landings, straight, form, run);
     }
 
     /** Tenta a mesma boca com o caracol orientado para o próximo lado, no mesmo formato. */
     public MineShaft rerouted() {
+        if (isCircle()) {
+            return this;
+        }
+
         return isRamp() ? ramp(entry, descent.clockwise(), ascent)
                 : new MineShaft(entry, descent.clockwise(), descent.clockwise().clockwise().clockwise(), 0, landings,
                         straight);
@@ -177,6 +253,10 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
 
     /** O próximo nível começa no meio do salão do ramal zero, o do canto de {@code gallery}, já com patamar. */
     public MineShaft deepened() {
+        if (isCircle()) {
+            return new MineShaft(MineCircle.nextEntry(this), descent, gallery, 0, false, false, Form.CIRCLE);
+        }
+
         return new MineShaft(armHallCenter(), descent, gallery, 0, true);
     }
 
@@ -206,24 +286,11 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
      * navegação Vanilla — Regra 119.
      */
     public java.util.List<ColonyPos> waypoints() {
-        java.util.List<ColonyPos> path = new java.util.ArrayList<>();
-        int flight = HELIX_SIDE * STAIR_STEP_BLOCKS;
-
-        for (int end = flight; end <= CARVED; end += flight) {
-            path.add(floorOf(positionAt(end - STAIR_STEP_BLOCKS)));
+        if (isCircle()) {
+            return MineCircle.waypoints(this);
         }
 
-        path.add(floorOf(positionAt(CARVED)));
-        path.add(corner());
-
-        for (int end = flight; end <= ARM_STAIRS * STAIR_STEP_BLOCKS; end += flight) {
-            path.add(floorOf(positionAt(SHARED_BLOCKS + end - STAIR_STEP_BLOCKS)));
-        }
-
-        path.add(floorOf(positionAt(SHARED_BLOCKS + ARM_STAIRS * STAIR_STEP_BLOCKS)));
-        path.add(armHallCenter());
-
-        return path;
+        return MineHelixCells.waypoints(this);
     }
 
     static ColonyPos floorOf(ColonyPos feet) {
@@ -232,6 +299,10 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
 
     /** Não propõe posições abaixo da faixa minerável do mundo. */
     public boolean mayDeepen() {
+        if (isCircle()) {
+            return MineCircle.landingFeet(deepened()) >= MinePlan.LOWEST_FEET;
+        }
+
         return !isRamp() && deepened().lowestPlannedY() >= MINEABLE_BOTTOM;
     }
 
@@ -242,11 +313,15 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         }
 
         if (isRamp()) {
-            return rampCell(index);
+            return MineHelixCells.rampCell(this, index);
         }
 
         if (beyondTheArm(index)) {
             throw new IllegalArgumentException("Index past the end of the arm: " + index);
+        }
+
+        if (isCircle()) {
+            return MineCircle.positionAt(this, index);
         }
 
         if (index >= ARM_END) {
@@ -254,11 +329,11 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         }
 
         if (index < CARVED) {
-            return straight ? straightCell(index) : helix(entry, descent, index);
+            return straight ? MineHelixCells.straightCell(this, index) : helix(entry, descent, index);
         }
 
         if (index < SHARED_BLOCKS) {
-            return hall(index - CARVED);
+            return MineHelixCells.hall(this, index - CARVED);
         }
 
         int armIndex = index - SHARED_BLOCKS;
@@ -267,7 +342,7 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
             return helix(corner(), gallery, armIndex);
         }
 
-        return armHall(armIndex - ARM_STAIRS * STAIR_STEP_BLOCKS);
+        return MineHelixCells.armHall(this, armIndex - ARM_STAIRS * STAIR_STEP_BLOCKS);
     }
 
     /**
@@ -279,7 +354,7 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
      */
     public java.util.Set<ColonyPos> plannedCells() {
         java.util.Set<ColonyPos> cells = new java.util.HashSet<>();
-        int planned = isRamp() ? ascent * STAIR_STEP_BLOCKS : ARM_END + landingBlocks();
+        int planned = isRamp() ? ascent * STAIR_STEP_BLOCKS : armEnd() + landingBlocks();
 
         for (int index = 0; index < planned; index++) {
             cells.add(positionAt(index));
@@ -290,21 +365,7 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
 
     /** Cada ramal tem exatamente seu caracol e seu salão finitos. */
     public boolean beyondTheArm(int index) {
-        return index >= (isRamp() ? ascent * STAIR_STEP_BLOCKS : ARM_END + landingBlocks());
-    }
-
-    /** O degrau da rampa: pés em {@code entry.y + degrau}, um à frente por degrau. */
-    private ColonyPos rampCell(int index) {
-        int step = index / STAIR_STEP_BLOCKS + 1;
-        int within = index % STAIR_STEP_BLOCKS;
-        int lane = within / STAIR_HEADROOM;
-        int layer = within % STAIR_HEADROOM;
-        Side sideways = descent.clockwise().opposite();
-
-        return new ColonyPos(
-                entry.x() + descent.offsetX() * step + sideways.offsetX() * lane,
-                entry.y() + step + layer,
-                entry.z() + descent.offsetZ() * step + sideways.offsetZ() * lane);
+        return index >= (isRamp() ? ascent * STAIR_STEP_BLOCKS : armEnd() + landingBlocks());
     }
 
     /**
@@ -315,7 +376,7 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
     private static ColonyPos helix(ColonyPos top, Side first, int index) {
         Flight flight = flight(top, first, index / (HELIX_SIDE * STAIR_STEP_BLOCKS));
 
-        return stair(flight.top(), flight.towards(), index % (HELIX_SIDE * STAIR_STEP_BLOCKS));
+        return MineHelixCells.stair(flight.top(), flight.towards(), index % (HELIX_SIDE * STAIR_STEP_BLOCKS));
     }
 
     /** O topo de um lance do caracol e o rumo em que ele desce. */
@@ -368,33 +429,10 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         return MineShaftLights.landingLights(this);
     }
 
-    private static ColonyPos stair(ColonyPos top, Side towards, int index) {
-        int step = index / STAIR_STEP_BLOCKS + 1;
-        int within = index % STAIR_STEP_BLOCKS;
-        int lane = within / STAIR_HEADROOM;
-        int layer = within % STAIR_HEADROOM;
-        Side sideways = towards.clockwise().opposite();
 
-        return new ColonyPos(
-                top.x() + towards.offsetX() * step + sideways.offsetX() * lane,
-                top.y() - step + 1 + layer,
-                top.z() + towards.offsetZ() * step + sideways.offsetZ() * lane);
-    }
-
-    /** A célula {@code index} da escada reta: fileira a fileira no rumo da descida, um degrau abaixo até o último. */
-    private ColonyPos straightCell(int index) {
-        int row = index / STAIR_STEP_BLOCKS + 1;
-        int lane = index % STAIR_STEP_BLOCKS / STAIR_HEADROOM;
-        Side sideways = descent.clockwise().opposite();
-
-        return new ColonyPos(
-                entry.x() + descent.offsetX() * row + sideways.offsetX() * lane,
-                entry.y() - Math.min(row, OPENING_STEPS) + 1 + index % STAIR_HEADROOM,
-                entry.z() + descent.offsetZ() * row + sideways.offsetZ() * lane);
-    }
 
     /** O piso no pé do caracol que começa em {@code top}: a coluna de {@code top}, {@link #DESCENT} abaixo. */
-    private static int bottomFloorY(ColonyPos top) {
+    static int bottomFloorY(ColonyPos top) {
         return top.y() - DESCENT;
     }
 
@@ -414,26 +452,6 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
                 entry.z() + out.offsetZ() * (HALF + 1));
     }
 
-    /**
-     * O salão do nível, fileira por fileira a partir da que encosta no caracol, e em cada fileira do
-     * meio para os lados — o mineiro abre a área sem perder o caminho físico de volta.
-     */
-    private ColonyPos hall(int index) {
-        Side along = straight ? descent : descent.clockwise().opposite();
-        Side across = straight ? descent.clockwise().opposite() : descent;
-        int column = index / HEADROOM;
-        int layer = index % HEADROOM;
-        int row = column / HALL_SIDE - HALF;
-        int withinRow = column % HALL_SIDE;
-        int offset = withinRow == 0 ? 0 : (withinRow % 2 == 1 ? (withinRow + 1) / 2 : -withinRow / 2);
-        ColonyPos center = hallCenter();
-
-        return new ColonyPos(
-                center.x() + along.offsetX() * row + across.offsetX() * offset,
-                center.y() + 1 + layer,
-                center.z() + along.offsetZ() * row + across.offsetZ() * offset);
-    }
-
     /** O canto do salão de onde sai este ramal: o de fora nos rumos {@code gallery} e à esquerda dele. */
     ColonyPos corner() {
         ColonyPos center = hallCenter();
@@ -443,26 +461,6 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
                 center.x() + (gallery.offsetX() + left.offsetX()) * HALF,
                 center.y(),
                 center.z() + (gallery.offsetZ() + left.offsetZ()) * HALF);
-    }
-
-    /**
-     * O salão do ramal, no quadrante diagonal do canto: fileiras para a esquerda de {@code gallery} a
-     * partir do pé do caracol do ramal, e colunas no rumo {@code gallery}, ambas para fora do salão do
-     * nível.
-     */
-    private ColonyPos armHall(int index) {
-        Side along = gallery.clockwise().opposite();
-        int column = index / HEADROOM;
-        int layer = index % HEADROOM;
-        int row = column / HALL_SIDE + 1;
-        int sideways = column % HALL_SIDE;
-        ColonyPos corner = corner();
-        int floorY = bottomFloorY(corner);
-
-        return new ColonyPos(
-                corner.x() + along.offsetX() * row + gallery.offsetX() * sideways,
-                floorY + 1 + layer,
-                corner.z() + along.offsetZ() * row + gallery.offsetZ() * sideways);
     }
 
     /** Espaçamento das tochas da colônia na escada e no salão (Regra 353). */

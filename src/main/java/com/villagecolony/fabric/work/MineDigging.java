@@ -143,6 +143,9 @@ public final class MineDigging {
         }
         IdleLog.clear(colonyId, SURFACE_SUBJECT);
 
+        // Regra 465: o nível circular sem rocha por cima fica sem salões.
+        MineCover.check(world, mine.get());
+
         // Regra 348: nos níveis do topo a mina é uma descida só, sem braço e sem escada girada.
         boolean top = MineEntrance.levelsDown(world, colonyId, mine.get()) < MineDigLimit.ONE_DESCENT_LEVELS;
         mine.get().keepOneDescent(top);

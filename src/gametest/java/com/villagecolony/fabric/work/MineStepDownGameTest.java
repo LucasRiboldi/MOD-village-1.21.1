@@ -220,6 +220,56 @@ public class MineStepDownGameTest implements FabricGameTest {
     }
 
     /**
+     * Regra 467, ADR-079 item 9 (jogo da 0.4.223, taiga): o bloco de luz no vão do degrau é vão; o mineiro o tira na hora,
+     * sem ferramenta, e abre o degrau 3 por 3 — antes ele desistia ("it cannot break … with what it holds").
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_step_light", tickLimit = 400)
+    public void aLightBlockInTheStepIsNoWall(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos low = context.getAbsolutePos(new BlockPos(0, GROUND + 40 - DEPTH, 0));
+        BlockPos feet = context.getAbsolutePos(new BlockPos(SIDE / 2, GROUND + 30, SIDE / 2));
+
+        hill(world, low);
+        for (int height = 0; height < 3; height++) {
+            world.setBlockState(feet.up(height), Blocks.AIR.getDefaultState());
+        }
+
+        BlockPos next = feet.east().down();
+        BlockPos light = next.up();
+        world.setBlockState(light, Blocks.LIGHT.getDefaultState());
+
+        VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, context.getRelativePos(feet));
+        villager.setBreedingAge(0);
+        villager.setAiDisabled(true);
+        villager.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_PICKAXE));
+        villager.refreshPositionAndAngles(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0, 0);
+
+        Optional<MineStepDown> step = MineStepDown.start(world, feet, feet.add(20, -20, 0), Direction.EAST);
+        boolean[] opened = { false };
+
+        context.assertTrue(step.isPresent(), "Regra 467: com luz no vão, não há degrau a cavar a leste");
+
+        context.runAtEveryTick(() -> {
+            if (!opened[0]) {
+                step.get().tick(world, villager, null);
+                opened[0] = isThreeByThree(world, next);
+            }
+        });
+
+        context.runAtTick(350, () -> {
+            try {
+                context.assertTrue(opened[0], "Regra 467: o degrau com luz no vão não abriu 3 por 3 em "
+                        + next.toShortString() + "; a luz: " + world.getBlockState(light));
+            } finally {
+                villager.discard();
+                clear(world, low);
+            }
+
+            context.complete();
+        });
+    }
+
+    /**
      * Regra 445: o mineiro que chega depois desce pela escada que o primeiro já abriu, mesmo onde o ar fica fora do desenho
      * da Regra 348; a rocha fora do desenho continua travada.
      */

@@ -239,11 +239,11 @@ public final class Mine {
 
         // O zero acabado além do trecho comum não fecha os outros três (P6, 2026-10-11).
         MineArm zero = arms.get(0);
-        boolean pastShared = zero.isDone() ? zero.cut() > MineShaft.SHARED_BLOCKS : zero.cut() >= MineShaft.SHARED_BLOCKS;
+        boolean pastShared = zero.isDone() ? zero.cut() > shaft.shared() : zero.cut() >= shaft.shared();
         boolean othersStarted = arms.stream().skip(1)
-                .anyMatch(arm -> !arm.isDone() && arm.cut() > MineShaft.SHARED_BLOCKS);
+                .anyMatch(arm -> !arm.isDone() && arm.cut() > shaft.shared());
 
-        return pastShared || othersStarted || (!zero.isDone() && zero.cut() >= MineShaft.CARVED) ? ARMS : 1;
+        return pastShared || othersStarted || (!zero.isDone() && zero.cut() >= shaft.carved()) ? ARMS : 1;
     }
 
     /** Com a escada aberta, os ramais 1 a 3 ainda no trecho comum pulam para a própria galeria. */
@@ -253,8 +253,8 @@ public final class Mine {
         }
 
         for (int index = 1; index < arms.size(); index++) {
-            if (arms.get(index).cut() < MineShaft.SHARED_BLOCKS) {
-                arms.get(index).rewindTo(MineShaft.SHARED_BLOCKS);
+            if (arms.get(index).cut() < shaft.shared()) {
+                arms.get(index).rewindTo(shaft.shared());
             }
         }
     }
@@ -299,6 +299,13 @@ public final class Mine {
         return LevelAdvance.DEEPENED;
     }
 
+    /** O nível circular sem cobertura fica sem salões (Regra 465): os ramais recomeçam no mesmo nível, só com a escada. */
+    public void bareLevel() {
+        if (shaft.form() == MineShaft.Form.CIRCLE) {
+            restartArmsOn(shaft.bare());
+        }
+    }
+
     /**
      * No fundo, a mina vira rampa — ADR-036 item 17: sobe {@code steps}
      * degraus a partir de {@code floor}, rumo a {@code away}, com um ramal só.
@@ -334,7 +341,7 @@ public final class Mine {
             return LevelAdvance.WAITING;
         }
 
-        if (!shaft.isRamp() && arms.get(0).cut() < MineShaft.SHARED_BLOCKS) {
+        if (!shaft.isRamp() && arms.get(0).cut() < shaft.shared()) {
             return LevelAdvance.BLOCKED;
         }
 

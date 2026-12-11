@@ -8,6 +8,32 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 Jogo da 0.4.223 em três biomas (11-12, `docs/testing/relatorios/jogo-20261211-0002.md`): a mina não passa do 1º nível — bloco de luz da tocha no degrau (taiga), escada saindo pela encosta (planície, nota do autor), mineiro no lago de caverna (deserto). Sem pedra, obra/pedreiro/fundidor param. Peças surgidas sem rota: taiga 3, planície 28, deserto 16 (buscar fluxo de fabricação). Espera escolha do autor. Escolha 🅲 do autor → ADR-079 (escadaria circular, mina planejada e preenchida), 4 etapas; etapa 1 (`MinePlan`, `MineStair`, `MineMix` no core) e etapa 2 (0.4.224, a mina nova desce em escadaria circular com salões cobertos) e a emenda da 0.4.225 (descida reta 3 x 3 e anel de 13 sem degrau de 2) e a etapa 3 parte 1 (0.4.226, luz fora da mina, Regra 467) e o caminho a pé da escadaria desde o 1º nível (0.4.227, jogo da 0.4.225) feitas em `feat/mina-circular`; falta da etapa 3 o preenchimento (Regra 466); etapa 4 pendente.
+- [ ] 🟡 Programa C das profissões travadas (autor 11-12, `docs/testing/relatorios/levantamento-profissoes-20261211.md`), uma versão por item:
+  - [x] cru da obra antes do produto de valor e pedregulho do pedreiro (0.4.228, Regras 469–470) — medir no jogo: `SET_ASIDE no material` de pedregulho e tora;
+  - [x] base com buraco ou água deixando a obra sem construtor (12–30% em 4 de 10 partidas) — causa: botão substituto na camada da rua da casa de ferramenteiro do deserto; a base só é julgada antes da primeira peça (0.4.229, Regra 471) — medir no jogo: nenhuma linha `refused: the base` em obra começada;
+  - [ ] pastor `fenced in` (823×, 84 laços);
+  - [ ] lenhador: não chega à árvore (72% do tempo de tarefa perdido) e fica parado com pedido sem dono (14%);
+  - [ ] artesãos sem pedido: manutenção do próprio ofício (Regra 51);
+  - [ ] indicador de tempo perdido no `game_report` (tarefa pega e largada, laços, esperas cruzadas);
+  - [ ] depois do indicador: construtor que não chega à peça (3,5 h).
+  - [ ] construtor larga a tarefa por "esperou sem trabalhar" (2,2 h);
+  - [ ] pastor travado conduzindo o animal ao curral (`BLOCKED HERD_PHASE=LEAD`, 19,5 h, 6 de 10 partidas);
+  - [ ] mineiro parado enquanto a obra espera pedregulho (58% das 624 faltas; medir depois da 0.4.227);
+  - [ ] carpinteiro pega o pedido do defumador e fecha vazio a cada 30 s porque a obra reserva a tora (31×);
+  - [ ] zelador refaz bloco já nivelado (27% dos nivelamentos; frente da escada da mina 5× em 3 min na 0.4.225);
+  - [ ] zelador "caminho inalcançável" (891×, 22 laços no mesmo bloco);
+  - [ ] zelador: trabalho caiu de 18–47% para 2–10% desde a 0.4.199 — medição v2 ou perda real;
+  - [ ] fundidor: pedido sem argila nos baús (24×) e "nada no raio" (50×);
+  - [ ] telemetria: o código de bloqueio grava o rótulo da tarefa (`BUILD:OAK_PLANKS`), não a causa;
+  - [ ] telemetria: a tarefa contínua do fazendeiro só fecha no fim do expediente e aparece como 100% perdida;
+  - [ ] ferramentas: `time_ledger.py` quebra no Windows sem `PYTHONIOENCODING`; `action_report.py` não lê `.gz` nem acha o diário de cada partida.
+  - [ ] bosque do lenhador: depois do corte, o replantio do bosque vazio (`LumberjackHomeFoundation.recoverGrove`) achou 0 de 12 lugares 6 vezes no jogo da 0.4.225 (`VC_LUMBER_HOME ... 0 of 12`); conferir na 0.4.230 com 17 e com a muda semanal (Regra 474).
+- [ ] GameTest instável: `VillageMealsGameTest.supperLeavesAPairOfTheFlocksFood` deixou 0 cenouras (esperava 2) no Sentinela `fast` de 11-12 (`20261211T172003Z`); passou na bateria completa antes e no Sentinela seguinte. Suspeita: lote paralelo com outra colônia ou porco fora do alcance.
+- [ ] 🟡 Jogo da 0.4.225 (deserto, `docs/testing/relatorios/jogo-20261211-0957.md`): nota do autor "fazendeiro e zelador pulando em cima da casa" (-251, 88, 217) — sem evidência no log do que os atrai; o fazendeiro estava sem trabalho e os baús deles ficam em (-261/-263, 84, 222). Investigar no próximo jogo.
+- [ ] Blocos surgidos no jogo da 0.4.225 sem rota de fabricação: lã branca 55 (`MISSING_PIECE`, o pastor não achou ovelha), farinha de osso 1776 (fazenda e bosque), prismarinho 36 (`AUTOMATIC_DROP`). Buscar fluxo de fabricação.
+- [ ] GameTest que vaza terra: algum lote deixa um bloco de terra 40 acima da arena (achado em 11-12 no `ConstructionZoneGameTest.aSaplingBesideTheRoadIsClearedAndNothingIsPlantedThere`, que agora limpa o céu da própria arena). Achar o teste que não limpa.
+- [ ] GameTest instável: `BiomeBlueprintsGameTest.theTaigaLargePenHasSpruceFencesAndTheOakOneStillStands` caiu no Sentinela `20261211T063012Z` (curral da taiga saiu de carvalho) e passou na bateria inteira e 2/2 isolado. Suspeita: bioma do `fillbiome` voltando (ver memória de chunk forçado); investigar.
 - [ ] **`StripLotOpeningGameTest` instável na suíte cheia** (09-12): "a faixa pendente não abriu obra" em 2 de 6 rodadas do Sentinela fast (0.4.197 e 0.4.198); isolado passa 3/3. Investigar a interferência entre lotes.
 - [ ] **Blocos que surgiram no jogo da 0.4.199** (09-12, planície, `docs/testing/relatorios/jogo-20261209-2116-auditoria.md`): `oak_log` ×91 em 8 entregas com o lenhador esperando, `stonecutter` ×1, `blast_furnace` ×1, `clay_ball` ×4. Buscar o fluxo de fabricação.
 - [ ] **Blocos que surgiram no deserto da 0.4.199** (09-12, `docs/testing/relatorios/jogo-20261209-2212-deserto-auditoria.md`): `white_wool` ×48, `torch` ×6, `smoker`, `smithing_table`, `blast_furnace`, `stonecutter` ×1 cada; mais 212 `grass_block` postos pela obra no deserto (A8). Buscar o fluxo de fabricação.

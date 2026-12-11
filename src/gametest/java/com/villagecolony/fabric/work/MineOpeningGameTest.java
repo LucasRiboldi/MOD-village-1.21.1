@@ -20,7 +20,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * A boca em escada reta (Regra 426) e a rede gravada (Regra 425) no caminho do mineiro: da boca ele desce pela escada
+ * A boca em escada reta que o save trouxe (Regra 426) e a rede gravada (Regra 425) no caminho do mineiro: da boca ele desce pela escada
  * reta até o nível de baixo, e a pedra num corredor da rede, longe do salão, ainda é do nível.
  */
 public class MineOpeningGameTest implements FabricGameTest {
@@ -30,7 +30,7 @@ public class MineOpeningGameTest implements FabricGameTest {
         ServerWorld world = context.getWorld();
         UUID colonyId = UUID.randomUUID();
         ColonyPos mouth = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(3, 72, 3)));
-        MineShaft opening = MineShaft.opening(mouth, Side.NORTH);
+        MineShaft opening = MineShaft.straightOpening(mouth, Side.NORTH);
         MineShaft now = opening.deepened();
         BlockPos mouthAt = MinecraftTypeAdapter.toBlockPos(mouth);
         BlockPos nowAt = MinecraftTypeAdapter.toBlockPos(now.entry());
@@ -76,9 +76,9 @@ public class MineOpeningGameTest implements FabricGameTest {
             MineEntrance.forget(colonyId);
         }
         context.assertTrue(MineMouths.stairCells(mouthAt, Direction.NORTH)
-                        .contains(MinecraftTypeAdapter.toBlockPos(MineShaft.from(mouth, Side.NORTH).positionAt(
-                                MineShaft.CARVED - 1))),
-                "a boca sem mina conhecida segue o caracol de antes");
+                        .contains(MinecraftTypeAdapter.toBlockPos(MineShaft.opening(mouth, Side.NORTH).positionAt(
+                                MineShaft.opening(mouth, Side.NORTH).carved() - 1))),
+                "Regra 468: a boca sem mina conhecida desce pela escadaria circular");
 
         context.complete();
     }

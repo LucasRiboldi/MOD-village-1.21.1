@@ -18,6 +18,22 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.230] — 2026-12-11
+
+Inclui a 0.4.224 a 0.4.229, que não tiveram release própria. As versões 0.4.193 a 0.4.223 chegaram à `main` pelos
+PRs #145 a #148 sem entrada aqui; o detalhe delas está no `docs/archive/technical/Development-Log.md` e nos PRs.
+
+- Mina circular (ADR-079): a mina nova desce em escadaria circular de 13 de largura com pilar de 7 e quatro salões por
+  nível (Regras 465 e 468, 0.4.224); a boca desce reta 3 x 3 antes de girar (0.4.225); o anel de luz da tocha não cai
+  dentro da mina e o mineiro atravessa bloco de luz (Regra 467, 0.4.226); o mineiro desce e sobe a escadaria trecho a
+  trecho desde o 1º nível, sem cavar atalho fora do plano (0.4.227).
+- A obra vem antes do produto de valor: o pedreiro quebra pedra no pedregulho que falta à obra; todo ofício guarda o cru
+  que a obra vai pôr; a reserva geral de cru sobe de 16 para 32 (Regras 469 e 470, 0.4.228).
+- A base de uma obra só é julgada antes da primeira peça: o botão substituto da casa de ferramenteiro do deserto não faz
+  mais a obra começada ser largada (Regra 471, 0.4.229).
+- O mineiro e o lenhador começam na casa do ofício; o bosque do lenhador nasce depois da casa, com 17 árvores sorteadas;
+  a cada 7 dias o lenhador planta uma muda em volta da casa, em lugar seguro (Regras 472 a 474, 0.4.230).
+
 ## [0.4.192] — candidata local, 2026-12-09
 
 - Não sobra tronco (Regra 431, V2): a folha da copa que encosta numa obra, numa peça da vila ou numa rua fica onde

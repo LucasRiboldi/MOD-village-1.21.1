@@ -92,9 +92,16 @@ public final class MineBranches {
         PROGRESS.remove(colonyId);
     }
 
-    /** Abre um ramal novo; falso quando nenhum serve agora, e a tentativa conta como falha. */
+    /**
+     * Abre um ramal novo; falso quando nenhum serve agora, e a tentativa conta como falha. A escadaria circular não tem
+     * ramal de salão (Regra 468): no fundo dela, a mina vai para outra boca.
+     */
     static boolean expand(ServerWorld world, UUID colonyId, Mine mine) {
         Progress progress = PROGRESS.computeIfAbsent(mine.id(), ignored -> new Progress());
+        if (mine.shaft().isCircle()) {
+            progress.failures = FAILURES_FOR_A_NEW_MOUTH;
+            return false;
+        }
         long now = world.getTime();
 
         if (now < progress.nextSearch) {
@@ -233,23 +240,22 @@ public final class MineBranches {
     /** Os degraus dos níveis conhecidos na faixa de altura deste ramal: caracol do nível e do ramal zero, e os patamares deles. */
     private static Set<ColonyPos> stairsNear(MineShaft branch, List<MineShaft> known) {
         Set<ColonyPos> stairs = new HashSet<>();
-        int armStairCells = MineShaft.ARM_STAIRS * MineShaft.STAIR_STEP_BLOCKS;
 
         for (MineShaft level : known) {
             if (Math.abs(level.entry().y() - branch.entry().y()) > LEVEL_RANGE) {
                 continue;
             }
 
-            for (int index = 0; index < MineShaft.CARVED; index++) {
+            for (int index = 0; index < level.carved(); index++) {
                 stairs.add(level.positionAt(index));
             }
 
-            for (int index = 0; index < armStairCells; index++) {
-                stairs.add(level.positionAt(MineShaft.SHARED_BLOCKS + index));
+            for (int index = level.shared(); index < level.armStairEnd(); index++) {
+                stairs.add(level.positionAt(index));
             }
 
             // O patamar das dobras é escada também (Regra 254).
-            for (int index = MineShaft.ARM_END; !level.beyondTheArm(index); index++) {
+            for (int index = level.armEnd(); !level.beyondTheArm(index); index++) {
                 stairs.add(level.positionAt(index));
             }
         }

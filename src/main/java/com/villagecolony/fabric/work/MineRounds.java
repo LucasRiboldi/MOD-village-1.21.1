@@ -54,18 +54,18 @@ final class MineRounds {
         }
         boolean armZero = arm == mine.arm(0);
 
-        for (int[] hall : MineStairZone.halls()) {
+        for (int[] hall : MineStairZone.halls(shaft)) {
             if (arm.cut() < hall[1]) {
                 break;
             }
-            if (!armZero && hall[0] == MineShaft.CARVED) {
+            if (!armZero && hall[0] < shaft.shared()) {
                 continue;
             }
             ColonyPos center = MineStairZone.hallCenter(shaft, hall[0], hall[1]);
             if (!walkable(world, MinecraftTypeAdapter.toBlockPos(center))) {
                 continue;
             }
-            if (armZero && hall[0] == MineShaft.CARVED) {
+            if (armZero && hall[0] == shaft.carved()) {
                 MineBunkers.atMainHall(world, mine, center); // o bunker antes da rede (Regra 434)
             }
             Optional<BlockPos> target = hallNetwork(world, mine, center);

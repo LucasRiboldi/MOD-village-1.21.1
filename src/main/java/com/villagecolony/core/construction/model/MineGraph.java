@@ -13,10 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import static com.villagecolony.core.construction.model.MineShaft.ARM_STAIRS;
-import static com.villagecolony.core.construction.model.MineShaft.CARVED;
 import static com.villagecolony.core.construction.model.MineShaft.HELIX_LANDING_BLOCKS;
-import static com.villagecolony.core.construction.model.MineShaft.SHARED_BLOCKS;
 import static com.villagecolony.core.construction.model.MineShaft.STAIR_HEADROOM;
 import static com.villagecolony.core.construction.model.MineShaft.STAIR_STEP_BLOCKS;
 import static com.villagecolony.core.construction.model.MineShaft.floorOf;
@@ -75,8 +72,8 @@ public final class MineGraph {
 
     /** Identifica o vão dos degraus de descida entre os salões do nível. */
     public static boolean isStairCut(MineShaft stage, int index) {
-        return !stage.isRamp() && index >= 0 && (index < CARVED
-                || (index >= SHARED_BLOCKS && index < SHARED_BLOCKS + ARM_STAIRS * STAIR_STEP_BLOCKS));
+        return !stage.isRamp() && index >= 0 && (index < stage.carved()
+                || (index >= stage.shared() && index < stage.armStairEnd()));
     }
 
     public ColonyPos positionAt(MineShaft stage, int index) {
@@ -117,11 +114,10 @@ public final class MineGraph {
     /** Piso das duas escadas que ligam este nível ao seguinte (ADR-042 D7). */
     public static Set<ColonyPos> stageFloors(MineShaft stage) {
         Set<ColonyPos> floors = new HashSet<>();
-        for (int index = 0; index < CARVED; index += STAIR_HEADROOM) {
+        for (int index = 0; index < stage.carved(); index += STAIR_HEADROOM) {
             floors.add(floorOf(stage.positionAt(index)));
         }
-        for (int index = SHARED_BLOCKS; index < SHARED_BLOCKS + ARM_STAIRS * STAIR_STEP_BLOCKS;
-                index += STAIR_HEADROOM) {
+        for (int index = stage.shared(); index < stage.armStairEnd(); index += STAIR_HEADROOM) {
             floors.add(floorOf(stage.positionAt(index)));
         }
         for (int index = 0; stage.landings() && index < HELIX_LANDING_BLOCKS; index += STAIR_HEADROOM) {
