@@ -366,7 +366,7 @@ final class MineStepDown {
 
         BlockState state = world.getBlockState(cell);
 
-        if (state.isAir()) {
+        if (state.isAir() || state.isOf(Blocks.LIGHT)) { // o bloco de luz é vão (Regra 467)
             return true;
         }
 
@@ -389,10 +389,13 @@ final class MineStepDown {
     private Status dig(ServerWorld world, VillagerEntity villager, BlockPos at, @Nullable ColonyPos chest) {
         BlockState state = world.getBlockState(at);
 
+        if (state.isOf(Blocks.LIGHT)) { // Regra 467: a luz sai na hora, sem quebrar nem render pedra
+            world.setBlockState(at, Blocks.AIR.getDefaultState());
+            return Status.DIGGING;
+        }
         if (!at.equals(breaking)) {
             if (!mayOpen(world, at)) {
                 step = null;
-
                 return Status.DIGGING;
             }
 

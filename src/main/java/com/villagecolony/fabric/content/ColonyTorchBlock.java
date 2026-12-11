@@ -15,7 +15,8 @@ import java.util.List;
  * A tocha da colônia — Regra 127, item 8 das escolhas do autor (2026-10-27): igual à tocha comum, com a
  * chama laranja e luz 15, e um anel de luz invisível em volta ({@link #lightRing}): a área clara fica cerca
  * de três vezes maior. Monstro não nasce sozinho perto dela ({@code ColonyTorches}). O jogador pode colocá-la.
- * O mineiro põe tochas soltas apenas dentro da mina (Regras 212 e 353). Quebrada, o anel de luz sai junto.
+ * O mineiro põe tochas soltas apenas dentro da mina (Regras 212 e 353). Quebrada, o anel de luz sai junto. O anel não
+ * põe luz no volume planejado de nenhuma mina (Regra 467, ADR-079): o bloco de luz no vão de um degrau parava o mineiro.
  */
 public final class ColonyTorchBlock extends TorchBlock {
 
@@ -35,7 +36,10 @@ public final class ColonyTorchBlock extends TorchBlock {
         super(ParticleTypes.FLAME, settings);
     }
 
-    /** Põe o anel de luz invisível em volta da tocha em {@code torch}: um bloco de luz 15 no ar, por ponto. */
+    /**
+     * Põe o anel de luz invisível em volta da tocha em {@code torch}: um bloco de luz 15 no ar, por ponto, fora do
+     * volume das minas (Regra 467).
+     */
     public static void lightRing(ServerWorld world, BlockPos torch) {
         BlockState light = Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 15);
 
@@ -45,7 +49,9 @@ public final class ColonyTorchBlock extends TorchBlock {
 
                 if (world.isChunkLoaded(spot) && world.getBlockState(spot).isAir()
                         && !world.getBlockState(spot.down()).isAir()) {
-                    world.setBlockState(spot, light);
+                    if (!MineVolumes.inAnyMine(spot)) {
+                        world.setBlockState(spot, light);
+                    }
                     break;
                 }
             }
