@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.230 (branch `feat/mina-circular`).** O mineiro e o lenhador começam na casa do ofício (Regra 472); o bosque do lenhador vem depois da casa, 17 árvores sorteadas (Regra 473); a cada 7 dias o lenhador planta uma muda em volta da casa (Regra 474).
 - **Candidata 0.4.229 (branch `feat/mina-circular`).** A base só é julgada antes da primeira peça (Regra 471): o botão substituto da casa de ferramenteiro do deserto não faz mais a obra começada recusar a si mesma.
 - **Candidata 0.4.228 (branch `feat/mina-circular`).** A obra antes do produto de valor: o pedreiro faz o pedregulho que falta (Regra 469), todo ofício guarda o cru da obra e a reserva de cru sobe para 32 (Regra 470). Programa C das profissões travadas: `docs/testing/relatorios/levantamento-profissoes-20261211.md`.
 - **Candidata 0.4.227 (branch `feat/mina-circular`).** Jogo da 0.4.225 no deserto: a escadaria saiu certa, mas o mineiro não andava entre a boca e o salão 48 blocos abaixo. Escolha C: caminho a pé da escadaria desde o 1º nível, sem descida cavada nem atalho fora do plano (Regra 468, emenda da 348). Relatório: `docs/testing/relatorios/jogo-20261211-0957.md`.

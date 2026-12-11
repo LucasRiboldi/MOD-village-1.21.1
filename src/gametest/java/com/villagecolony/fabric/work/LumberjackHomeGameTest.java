@@ -8,7 +8,9 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
+import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.TreeSpecies;
+import com.villagecolony.fabric.integration.VillageBiomes;
 import com.villagecolony.fabric.integration.VillageForest;
 import com.villagecolony.fabric.integration.VillageTrees;
 import com.villagecolony.gametest.ColonyFixture;
@@ -18,11 +20,13 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 
 import java.util.HashMap;
 import java.util.List;
@@ -62,8 +66,8 @@ public class LumberjackHomeGameTest implements FabricGameTest {
                     LumberjackGrove.places(house, canopy, 3), LumberjackGrove.TREES,
                     LumberjackGrove.spacingFor(canopy), canopy);
 
-            context.assertTrue(trees.size() == LumberjackGrove.TREES,
-                    "Regra 409: o bosque teve " + trees.size() + " árvores, e não " + LumberjackGrove.TREES);
+            context.assertTrue(trees.size() == 17,
+                    "Regra 473: o bosque teve " + trees.size() + " árvores, e não 17");
 
             Map<BlockPos, BlockPos> owner = new HashMap<>();
             for (BlockPos leaf : BlockPos.iterate(middle.add(-HALF, 1, -HALF), middle.add(HALF, 16, HALF))) {
@@ -298,6 +302,96 @@ public class LumberjackHomeGameTest implements FabricGameTest {
             context.assertTrue(BedChoice.workFor(lumberjack, colony)
                             .filter(work -> work.x() == middle.getX() && work.z() == middle.getZ()).isPresent(),
                     "Regra 409: a casa do lenhador não conta como o trabalho dele na troca de cama");
+        } finally {
+            VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
+            clear(world, middle);
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
+
+    /**
+     * Regras 472 e 473: a casa nasce primeiro, mesmo sem lugar para o bosque, e o lenhador começa dentro dela. O lado de
+     * dentro da caixa é tábua; o de fora é grama sob um teto de vidro alto, que cabe a casa e não cabe copa de árvore.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
+    public void theLumberjackHomeStandsFirstAndHeStartsInIt(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos middle = new BlockPos(2_001_200, FLOOR, 2_000_000);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle);
+        Colony colony = fixture.colony();
+        VillageBounds box = boxAround(middle);
+        Worker lumberjack = fixture.emptyHandedWorker(context, ProfessionType.LUMBERJACK, new BlockPos(1, 2, 1));
+        VillagerEntity villager = (VillagerEntity) world.getEntity(lumberjack.villagerId());
+
+        try {
+            platform(world, middle);
+            pave(world, middle, true);
+            for (int x = -HALF; x <= HALF; x++) {
+                for (int z = -HALF; z <= HALF; z++) {
+                    if (Math.abs(x) > BOX_HALF || Math.abs(z) > BOX_HALF) {
+                        world.setBlockState(middle.add(x, 12, z), Blocks.GLASS.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    }
+                }
+            }
+            colony.restoreBounds(box);
+
+            context.assertTrue(LumberjackHomeFoundation.ensure(world, colony),
+                    "Regra 473: sem lugar para o bosque, a casa do lenhador não nasceu; a casa vem antes do bosque");
+            Building house = LumberjackGrove.homeOf(colony.id()).orElseThrow();
+            BlockPos at = villager.getBlockPos();
+            context.assertTrue(at.getX() >= house.min().x() && at.getX() <= house.max().x()
+                            && at.getZ() >= house.min().z() && at.getZ() <= house.max().z(),
+                    "Regra 472: o lenhador começou em " + at.toShortString() + ", fora da casa " + house.min() + " a "
+                            + house.max());
+        } finally {
+            VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
+            clear(world, middle);
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
+
+    /** Regra 474: a muda de cada sete dias cabe adulta sem tocar a casa nem as árvores do bosque. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
+    public void theWeeklySaplingKeepsClearOfTheHouseAndTheTrees(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos middle = new BlockPos(2_001_400, FLOOR, 2_000_000);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle.up());
+        Colony colony = fixture.colony();
+        Building house = new Building(UUID.randomUUID(), colony.id(),
+                new ResourceId("villagecolony", "colony/plains/majest_lumberjack"),
+                new ColonyPos(middle.getX() - 3, FLOOR + 1, middle.getZ() - 3),
+                new ColonyPos(middle.getX() + 3, FLOOR + 6, middle.getZ() + 3), true);
+
+        try {
+            context.assertTrue(LumberjackGroveSapling.isPlantingDay(7) && LumberjackGroveSapling.isPlantingDay(14)
+                            && !LumberjackGroveSapling.isPlantingDay(0) && !LumberjackGroveSapling.isPlantingDay(6),
+                    "Regra 474: o plantio é a cada sete dias");
+            platform(world, middle);
+            VillageColonyMod.BUILDINGS.register(house);
+            List<TreeSpecies> species = VillageBiomes.forestSpeciesAt(world, colony.center()).orElseThrow();
+            int canopy = LumberjackGrove.canopyOf(species);
+            int spacing = LumberjackGrove.spacingFor(canopy);
+            List<BlockPos> trees = VillageForest.plantGrove(world, colony, species,
+                    LumberjackGrove.places(house, canopy, 3), 6, spacing, canopy);
+
+            Optional<BlockPos> sapling = LumberjackGroveSapling.plantOne(world, colony, house, Random.create(7));
+
+            context.assertTrue(sapling.isPresent(), "Regra 474: com lugar no bosque, o lenhador não plantou a muda");
+            BlockPos at = sapling.get();
+            context.assertTrue(world.getBlockState(at).isIn(BlockTags.SAPLINGS), "Regra 474: não há muda em " + at);
+            for (BlockPos trunk : trees) {
+                int apart = Math.max(Math.abs(trunk.getX() - at.getX()), Math.abs(trunk.getZ() - at.getZ()));
+                context.assertTrue(apart >= spacing, "Regra 474: a muda em " + at.toShortString() + " fica a " + apart
+                        + " do tronco " + trunk.toShortString() + "; as copas se tocariam");
+            }
+            int gap = Math.max(Math.max(house.min().x() - at.getX(), at.getX() - house.max().x()),
+                    Math.max(house.min().z() - at.getZ(), at.getZ() - house.max().z()));
+            context.assertTrue(gap > canopy + 1, "Regra 474: a copa da muda em " + at.toShortString()
+                    + " alcançaria a casa (" + gap + " blocos)");
         } finally {
             VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
             clear(world, middle);

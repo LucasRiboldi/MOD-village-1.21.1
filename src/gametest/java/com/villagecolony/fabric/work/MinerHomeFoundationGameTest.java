@@ -78,6 +78,16 @@ public class MinerHomeFoundationGameTest implements FabricGameTest {
                 }
             }
             context.assertTrue(built > 0, "a casa do mineiro não tem cama no mundo");
+            Optional<Worker> miner = VillageColonyMod.WORKERS.ofColony(colony.id()).stream()
+                    .filter(worker -> worker.profession()
+                            .filter(com.villagecolony.core.worker.model.ProfessionType.MINER::equals).isPresent())
+                    .findFirst();
+            context.assertTrue(miner.isPresent(), "a fundação não contratou mineiro");
+            BlockPos minerAt = world.getEntity(miner.get().villagerId()).getBlockPos();
+            context.assertTrue(minerAt.getX() >= home.min().x() && minerAt.getX() <= home.max().x()
+                            && minerAt.getZ() >= home.min().z() && minerAt.getZ() <= home.max().z(),
+                    "Regra 472: o mineiro começou em " + minerAt.toShortString() + ", fora da casa " + home.min()
+                            + " a " + home.max());
 
             // O giro não desloca a casa da caixa registrada: os oito cantos (piso e telhado) estão postos.
             for (int x : new int[] {home.min().x(), home.max().x()}) {

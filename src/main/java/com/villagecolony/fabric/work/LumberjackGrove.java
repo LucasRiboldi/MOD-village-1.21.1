@@ -19,14 +19,14 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * O bosque do lenhador — Regras 409 e 410 (ADR-067). A casa do lenhador nasce com doze árvores em volta, no espaçamento
+ * O bosque do lenhador — Regras 409, 410 e 473 (ADR-067). A casa do lenhador nasce com dezessete árvores em volta, no espaçamento
  * mínimo em que as copas não se tocam entre si nem tocam a casa; com a casa de pé, o lenhador corta primeiro as árvores
  * a até {@value #REACH} blocos dela.
  */
 public final class LumberjackGrove {
 
     /** Quantas árvores nascem em volta da casa do lenhador. */
-    public static final int TREES = 12;
+    public static final int TREES = 17;
 
     /** Até onde do meio da casa uma árvore conta como do bosque do lenhador. */
     static final int REACH = 24;

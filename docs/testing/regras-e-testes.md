@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 363
+- **Cita a regra:** 366
 - **Só usa a classe indicada:** 85
 - **Sem nenhum teste:** 6
 - **Fora de vigor:** 14
@@ -479,3 +479,6 @@ classe prova menos ainda.
 | 469 | O pedreiro faz o pedregulho da obra (autor 11-12, mesma análise: na 0.4.223 a obra espero… | cita | BuildFirstGoodsGameTest |
 | 470 | A obra antes do produto de valor (autor 11-12, análise das 10 partidas de 06-12 a 11-12:… | cita | BuildFirstGoodsGameTest |
 | 471 | A base só é julgada antes da primeira peça (jogos da 0.4.182, 0.4.199, 0.4.209 e 0.4.225:… | cita | StartedBuildBaseGameTest |
+| 472 | O mineiro e o lenhador começam na casa do ofício (autor 11-12: "o mineiro do mod deve nas… | cita | LumberjackHomeGameTest, MinerHomeFoundationGameTest, VillageFoundationGameTest |
+| 473 | O bosque do lenhador vem depois da casa (autor 11-12: "todo o bosque o lenhador só tenta… | cita | LumberjackHomeGameTest |
+| 474 | O lenhador planta uma muda a cada sete dias em volta da casa (autor 11-12: "a cada 7 dias… | cita | LumberjackHomeGameTest |

@@ -300,8 +300,9 @@ public class VillageFoundationGameTest implements FabricGameTest {
             VillageDetectionHandler.runFoundationNow(world, colony);
 
             Building house = houseOf(colony);
-            List<VillagerEntity> before = residents(world, house);
+            List<VillagerEntity> before = residentsOfColony(world, colony, house);
 
+            // Os 7 moram nas casas da colônia: o mineiro, na casa dele (Regra 472).
             context.assertTrue(before.size() == 7,
                     "a fundacao deveria criar 7 moradores, criou " + before.size());
 
@@ -374,19 +375,26 @@ public class VillageFoundationGameTest implements FabricGameTest {
                 MinecraftTypeAdapter.toBlockPos(house.max()).toCenterPos()).expand(40.0), VillagerEntity::isAlive);
     }
 
+    /** Aldeões vivos cuja cama fica numa construção da colônia: a casa grande ou a casa do mineiro (Regra 472). */
+    private static List<VillagerEntity> residentsOfColony(ServerWorld world, Colony colony, Building house) {
+        List<Building> homes = VillageColonyMod.BUILDINGS.ofColony(colony.id());
+        net.minecraft.util.math.Box area = new net.minecraft.util.math.Box(
+                MinecraftTypeAdapter.toBlockPos(house.min()).toCenterPos(),
+                MinecraftTypeAdapter.toBlockPos(house.max()).toCenterPos()).expand(80.0);
+
+        return world.getEntitiesByClass(VillagerEntity.class, area, VillagerEntity::isAlive).stream()
+                .filter(villager -> villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME)
+                        .map(home -> homes.stream().anyMatch(
+                                building -> building.contains(MinecraftTypeAdapter.toColonyPos(home.pos()))))
+                        .orElse(false))
+                .toList();
+    }
+
     /** Aldeões vivos cuja cama fica dentro da casa. */
     private static List<VillagerEntity> residents(ServerWorld world, Building house) {
-        BlockPos min = MinecraftTypeAdapter.toBlockPos(house.min());
-        BlockPos max = MinecraftTypeAdapter.toBlockPos(house.max());
-        net.minecraft.util.math.Box area = new net.minecraft.util.math.Box(
-                min.toCenterPos(), max.toCenterPos()).expand(40.0);
-
-        return world.getEntitiesByClass(VillagerEntity.class, area, VillagerEntity::isAlive)
-                .stream()
-                .filter(villager -> villager.getBrain()
-                        .getOptionalRegisteredMemory(MemoryModuleType.HOME)
-                        .map(home -> house.contains(MinecraftTypeAdapter.toColonyPos(home.pos())))
-                        .orElse(false))
+        return allVillagers(world, house).stream()
+                .filter(villager -> villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME)
+                        .map(home -> house.contains(MinecraftTypeAdapter.toColonyPos(home.pos()))).orElse(false))
                 .toList();
     }
 

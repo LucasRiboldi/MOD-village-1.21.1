@@ -72,14 +72,17 @@ public final class MinerHomeFoundation {
             return false;
         }
 
-        VillageColonyMod.BUILDINGS.register(new Building(UUID.randomUUID(), colony.id(), plan.id(),
+        Building home = new Building(UUID.randomUUID(), colony.id(), plan.id(),
                 new ColonyPos(box.get().getMinX(), box.get().getMinY(), box.get().getMinZ()),
-                new ColonyPos(box.get().getMaxX(), box.get().getMaxY(), box.get().getMaxZ()), true));
+                new ColonyPos(box.get().getMaxX(), box.get().getMaxY(), box.get().getMaxZ()), true);
+        VillageColonyMod.BUILDINGS.register(home);
         RoadRegionEvents.buildingPlaced(colony.id());
         VillageColonyMod.LOGGER.info("VC_MINE_HOME colony={}: the miner home {} stands glued to the mine arch at {} "
                 + "on foundation", colony.id(), plan.id(), box.get().getMinX() + "," + box.get().getMinY() + ","
                 + box.get().getMinZ());
         settleBeds(world, colony);
+        // Regra 472: o mineiro começa na casa dele.
+        TradeHomeArrival.bring(world, colony, home, com.villagecolony.core.worker.model.ProfessionType.MINER);
 
         return true;
     }
