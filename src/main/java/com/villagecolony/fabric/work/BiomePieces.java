@@ -153,8 +153,8 @@ public final class BiomePieces {
         put(lanes, "carpenter", used, type -> type.production() == Production.CRAFTED_WOOD
                 && type.group() == ResourceGroup.NONE);
         put(lanes, "mason", used, type -> type.production() == Production.CRAFTED_STONE);
-        put(lanes, "smelter", used, type -> type.production() == Production.SMELTED
-                && type != ResourceType.IRON_INGOT);
+        put(lanes, "smelter", used, type -> (type.production() == Production.SMELTED
+                && type != ResourceType.IRON_INGOT) || type.production() == Production.CRAFTED_METAL); // Regra 462
 
         return lanes;
     }

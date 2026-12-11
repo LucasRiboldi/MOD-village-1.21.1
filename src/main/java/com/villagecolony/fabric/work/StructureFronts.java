@@ -187,10 +187,11 @@ final class StructureFronts {
 
             if (!entrance.outside().equals(entrance.front())) {
                 retired.add(MinecraftTypeAdapter.toColonyPos(entrance.outside()));
+            }
 
-                if (!leavesByPath(entrance.front(), paths, min, max)) {
-                    entrance.way().forEach(at -> ways.add(MinecraftTypeAdapter.toColonyPos(at)));
-                }
+            // O caminho da porta até a saída é calçado; no quintal murado, do vão até a porta (Regra 460).
+            if (entrance.way().size() > 1 && !leavesByPath(entrance.way().getFirst(), paths, min, max)) {
+                entrance.way().forEach(at -> ways.add(MinecraftTypeAdapter.toColonyPos(at)));
             }
         }
 

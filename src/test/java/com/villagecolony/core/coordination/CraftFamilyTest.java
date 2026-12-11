@@ -20,11 +20,20 @@ class CraftFamilyTest {
     }
 
     @Test
-    void stoneClayAndFurnacesGoToTheMason() {
-        for (String path : List.of("cobblestone_stairs", "sandstone_wall", "bricks", "white_terracotta", "furnace",
-                "blast_furnace", "smoker", "grindstone", "stonecutter", "flower_pot", "clay")) {
+    void stoneAndClayGoToTheMason() {
+        for (String path : List.of("cobblestone_stairs", "sandstone_wall", "bricks", "white_terracotta",
+                "grindstone", "flower_pot", "clay")) {
             assertEquals(TaskType.CRAFT_STONE_MATERIAL, CraftFamily.of(path), path);
         }
+    }
+
+    /** Regra 462: fornalha, alto-forno e cortador de pedra são da bancada do fundidor; o defumador, do carpinteiro. */
+    @Test
+    void tradeStationsGoToTheSmelterAndTheCarpenter() {
+        for (String path : List.of("furnace", "blast_furnace", "stonecutter")) {
+            assertEquals(TaskType.CRAFT_METAL_MATERIAL, CraftFamily.of(path), path);
+        }
+        assertEquals(TaskType.CRAFT_WOOD_MATERIAL, CraftFamily.of("smoker"));
     }
 
     @Test

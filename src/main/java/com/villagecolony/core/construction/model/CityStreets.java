@@ -64,6 +64,9 @@ final class CityStreets {
 
     private final Set<Long> queuedFronts = new HashSet<>();
 
+    /** As pontas dos braços que chegaram ao comprimento pedido: o único fim de braço que fica (Regra 454). */
+    private final Set<Long> tips = new HashSet<>();
+
     /** As colunas das entradas: a falha do braço que acaba numa delas não vale pelo ramal dela (Regra 436). */
     private final Set<Long> frontColumns = new HashSet<>();
 
@@ -80,7 +83,7 @@ final class CityStreets {
     }
 
     /** A malha montada: as colunas da rede e as entradas que ficaram na fila. */
-    record Grid(Map<Long, Integer> columns, Set<Long> queued) {
+    record Grid(Map<Long, Integer> columns, Set<Long> queued, Set<Long> tips) {
     }
 
     static Grid build(ColonyPos hub, Collection<ColonyPos> fronts, Map<Long, Integer> physical, PathTerrain terrain,
@@ -113,7 +116,7 @@ final class CityStreets {
         routes.byPair.replaceAll((pair, link) -> link.paved(link.columns().stream().allMatch(at ->
                 physical.containsKey(ColonyRoads.column(at.x(), at.z())) || !terrain.takesPaving(at.x(), at.z()))));
 
-        return new Grid(city.network, city.queuedFronts);
+        return new Grid(city.network, city.queuedFronts, city.tips);
     }
 
     /** O lado do eixo mais perto: leste ou oeste se a entrada está mais longe na x, sul ou norte na z; -1 no centro. */
@@ -271,7 +274,11 @@ final class CityStreets {
                     Math.max(hub.x(), end.x()) + (SIDES[side][0] == 0 ? across : 0),
                     Math.max(hub.z(), end.z()) + (SIDES[side][1] == 0 ? across : 0));
 
-            if (link(hub, end, List.of(box), -1)) {
+            // Antes de encurtar, o braço contorna o que fecha o corredor (Regra 454).
+            if (link(hub, end, List.of(box, StreetRouter.Box.around(hub, end, SEARCH_MARGIN)), -1)) {
+                if (reach == length) {
+                    tips.add(ColonyRoads.column(end.x(), end.z()));
+                }
                 return;
             }
         }
@@ -381,11 +388,17 @@ final class CityStreets {
         } else if (stored == null) {
             routes.queued++;
 
-            if (front != -1) {
-                queuedFronts.add(front);
+            if (front == -1) {
+                return false;
             }
+            queuedFronts.add(front);
 
-            return false;
+            // A entrada que existe não perde a ligação: sem vez para o ramal novo, fica o guardado (Regra 453, ADR-078).
+            return keptLinkOf(front).map(kept -> {
+                considered.add(kept.getKey());
+                kept.getValue().columns().forEach(at -> network.putIfAbsent(ColonyRoads.column(at.x(), at.z()), at.y()));
+                return true;
+            }).orElse(false);
         } else {
             // Sem vez, a guardada fica como está até a próxima montagem; sem sujo, conta mais uma igual.
             link = stale ? stored : stored.reused();
@@ -400,6 +413,15 @@ final class CityStreets {
         link.columns().forEach(at -> network.putIfAbsent(ColonyRoads.column(at.x(), at.z()), at.y()));
 
         return true;
+    }
+
+    /** O ramal guardado desta entrada que ainda passa: traçado, com a entrada numa ponta e sem coluna fechada (Regra 453). */
+    private Optional<Map.Entry<List<Long>, RoadLink>> keptLinkOf(long front) {
+        return routes.byPair.entrySet().stream()
+                .filter(entry -> entry.getKey().contains(front) && entry.getValue().state() != RoadEdgeState.FAILED)
+                .filter(entry -> entry.getValue().columns().stream().noneMatch(at -> terrain.blocked(at.x(), at.z())))
+                .min(Comparator.comparing((Map.Entry<List<Long>, RoadLink> entry) -> entry.getKey().get(0))
+                        .thenComparing(entry -> entry.getKey().get(1)));
     }
 
     /** Se algum quadrado sujo cai na caixa da busca entre os dois pontos. */

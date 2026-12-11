@@ -168,7 +168,8 @@ final class CraftingSteps {
     static Optional<Boolean> produceForGoal(ServerWorld world, Job job, UUID workerId) {
         ResourceType piece = job.task.targetResource();
         boolean crafted = piece.production() == Production.CRAFTED_WOOD
-                || piece.production() == Production.CRAFTED_STONE;
+                || piece.production() == Production.CRAFTED_STONE
+                || piece.production() == Production.CRAFTED_METAL; // bancada do fundidor (Regra 462)
 
         if (!crafted || piece.group() == ResourceGroup.PLANKS || piece.group() == ResourceGroup.STRIPPED) {
             return Optional.empty();

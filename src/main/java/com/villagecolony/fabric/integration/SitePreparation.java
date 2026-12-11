@@ -111,6 +111,12 @@ public final class SitePreparation {
     private record SiteTree(TreeHarvester.Plan plan, List<BlockPos> blocks) {
     }
 
+    /** Até onde, na horizontal, a folha no lote procura o tronco da árvore vizinha (Regra 457). */
+    private static final int NEIGHBOR_REACH = 4;
+
+    /** Até quantos blocos abaixo da folha o tronco vizinho pode começar. */
+    private static final int TRUNK_BELOW = 8;
+
     /** Regra 22: prepara o volume antes de a proteção da nova obra cobrir o lote. */
     public static boolean prepareTreesForOpening(ServerWorld world, ConstructionProject project) {
         ColonyPos origin = project.origin();
@@ -164,6 +170,16 @@ public final class SitePreparation {
             return true;
         }
 
+        // A folha no lote de árvore vizinha leva a árvore inteira: o tronco não fica de pé sem copa (Regra 457).
+        for (BlockPos leaf : leaves) {
+            if (!planned.contains(leaf)) {
+                neighborTreeOf(world, leaf).ifPresent(tree -> {
+                    trees.add(tree);
+                    planned.addAll(tree.blocks());
+                });
+            }
+        }
+
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, project.colonyId(), origin);
         int cleared = 0;
         for (SiteTree tree : trees) {
@@ -189,6 +205,28 @@ public final class SitePreparation {
         VillageColonyMod.LOGGER.info("VC_LOT_TREES colony={} origin={} result=cleared trees={} blocks={} rule=22",
                 project.colonyId(), origin, trees.size(), cleared);
         return true;
+    }
+
+    /** A árvore natural de fora do lote dona desta folha, com o tronco que pode sair; vazio se não há (Regra 457). */
+    private static java.util.Optional<SiteTree> neighborTreeOf(ServerWorld world, BlockPos leaf) {
+        for (BlockPos near : BlockPos.iterate(leaf.add(-NEIGHBOR_REACH, -TRUNK_BELOW, -NEIGHBOR_REACH),
+                leaf.add(NEIGHBOR_REACH, 1, NEIGHBOR_REACH))) {
+            if (!world.getBlockState(near).isIn(BlockTags.LOGS)) {
+                continue;
+            }
+            TreeHarvester.Plan tree = TreeHarvester.plan(world, near.toImmutable());
+            if (tree.isEmpty() || tree.blocks().stream().anyMatch(log -> !BlockProtection.mayBreak(world, log,
+                    world.getBlockState(log)))) {
+                continue;
+            }
+            List<BlockPos> canopy = TreeShape.connectedLeaves(world, tree.species(), tree.blocks());
+            if (canopy.contains(leaf)) {
+                List<BlockPos> blocks = new ArrayList<>(tree.blocks());
+                canopy.stream().filter(block -> TreeShape.mayHarvest(world, block)).forEach(blocks::add);
+                return java.util.Optional.of(new SiteTree(tree, blocks));
+            }
+        }
+        return java.util.Optional.empty();
     }
 
     private static boolean treeRefusal(ServerWorld world, ConstructionProject project, BlockPos at, String reason) {

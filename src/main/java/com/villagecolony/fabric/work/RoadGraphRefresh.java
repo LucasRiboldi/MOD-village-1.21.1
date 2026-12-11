@@ -374,7 +374,7 @@ public final class RoadGraphRefresh {
                 fronts, RoadShape.farmRings(world, colony, terrain), terrain, LINKS_PER_READ, turn, fixed, retired,
                 store.graph(id), growthLimit(colony), today, reading.far(), store, RoadGraphBuilds.villageEdge(colony)));
         Set<ColonyPos> read = cells;
-
+        if (RoadGraphHold.holds(id, store.graph(id), result, fronts)) return true; // entrada que existe não perde ligação (453)
         result.graph().ifPresent(graph -> {
             Set<Long> line = new HashSet<>();
 

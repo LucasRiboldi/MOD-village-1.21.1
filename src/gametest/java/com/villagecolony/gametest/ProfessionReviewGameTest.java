@@ -213,4 +213,35 @@ public class ProfessionReviewGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /** Regra 462: o cortador de pedra tem origem física — sai da bancada com um ferro e três pedras dos baús. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "review_drops")
+    public void theStonecutterIsMadeFromIronAndStone(TestContext context) {
+        ChestBlockEntity chest = chest(context);
+        chest.setStack(0, new ItemStack(Items.IRON_INGOT, 1));
+        chest.setStack(1, new ItemStack(Items.STONE, 3));
+
+        ColonyPos center = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));
+        Colony colony = Colony.create(UUID.randomUUID(), center);
+        VillageColonyMod.COLONIES.register(colony);
+
+        UUID smelterId = UUID.randomUUID();
+        VillageColonyMod.WORKERS.register(smelterId, colony.id()).assign(ProfessionType.SMELTER);
+        VillageColonyMod.STORAGES.register(WorkerStorage.of(smelterId, center));
+        ColonyFixture fixture = ColonyFixture.create().owning(colony).owning(smelterId);
+
+        try {
+            var result = ColonySupply.stockResult(context.getWorld(), colony.id(), center, Items.STONECUTTER, 1,
+                    java.util.Optional.empty());
+
+            context.assertTrue(result.successful() && count(chest, Items.STONECUTTER) == 1
+                            && count(chest, Items.IRON_INGOT) == 0 && count(chest, Items.STONE) == 0,
+                    "Regra 462: o cortador de pedra nao saiu da receita: " + result.status()
+                            + " cortador=" + count(chest, Items.STONECUTTER));
+        } finally {
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
 }

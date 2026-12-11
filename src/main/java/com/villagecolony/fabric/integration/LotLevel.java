@@ -188,9 +188,8 @@ public final class LotLevel {
                 // camada de 28-09, aterrada), então o chão lido aqui vai de
                 // -1 a +1 em relação à rua.
                 //
-                // <b>Terraplanagem do lote, fase 1</b> (autor, 2026-10-20): a coluna
-                // a até LotTerraform.MAX_CUT acima ou MAX_FILL abaixo da rua ainda serve,
-                // aplainada até a base na rua; mais longe, é recusada.
+                // Terraplanagem do lote (Regra 459): a coluna a até LotTerraform.MAX_CUT acima ou
+                // MAX_FILL abaixo da rua ainda serve, aplainada até a base na rua; mais longe, é recusada.
                 int levelOffset = ground.getY() - roadY;
                 if (levelOffset > LotTerraform.MAX_CUT || -levelOffset > LotTerraform.MAX_FILL) {
                     refuse(world, colonyId, LotRefusals.Reason.OFF_ROAD_LEVEL, originX, originZ, size, ground,
@@ -333,6 +332,15 @@ public final class LotLevel {
         }
 
         int baseY = base.getAsInt();
+
+        // O lote aplainado vale com 2 lados acessíveis ou mais, ligados por fora (Regra 459).
+        if (levelled && LotAccess.reachableSides(world, originX, originZ, size.x(), size.z(), baseY) < 2) {
+            refuse(world, colonyId, LotRefusals.Reason.OFF_ROAD_LEVEL, originX, originZ, size,
+                    new BlockPos(originX, baseY, originZ), "fewer than 2 accessible sides");
+            VolumeSample.offRoad("access");
+
+            return Optional.empty();
+        }
 
         // A caixa real da obra começa no piso comum, não no chão de cada
         // coluna. Assim, degraus, blocos voando e restos de outra construção

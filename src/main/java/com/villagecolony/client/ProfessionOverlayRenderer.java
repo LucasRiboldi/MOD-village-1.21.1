@@ -5,9 +5,13 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.entity.passive.VillagerEntity;
+import com.villagecolony.fabric.overlay.StateColors;
+import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 
@@ -44,27 +48,38 @@ public final class ProfessionOverlayRenderer {
 
             String profession = ClientOverlayState.professionOf(villager.getUuid());
             Vec3d above = villager.getLerpedPos(tickDelta).add(0.0, villager.getHeight() + 0.55, 0.0);
+            Text name = Text.translatable("overlay.profession." + profession.toLowerCase(Locale.ROOT));
+            int color = StateColors.colorOf(ClientOverlayState.stateOf(villager.getUuid()));
+            @Nullable Text reason = reasonText(ClientOverlayState.reasonOf(villager.getUuid()));
 
             OverlayDrawing.label(context.camera(), buffers, above,
                     OverlayDrawing.id(OverlaySprites.profession(profession)),
-                    new Text[] {Text.translatable("overlay.profession." + profession.toLowerCase(Locale.ROOT))},
-                    new int[] {colorOf(ClientOverlayState.badgeOf(villager.getUuid()))});
+                    reason == null ? new Text[] {name} : new Text[] {name, reason},
+                    reason == null ? new int[] {color} : new int[] {color, StateColors.REASON});
         }
 
         buffers.draw();
     }
 
     /**
-     * A cor do nome pelo estado (autor, 2026-10-27): laranja no ofício, azul na ajuda, vermelho travado,
-     * branco à toa no expediente, cinza fora dele.
+     * A linha curta do motivo embaixo do nome (Regra 463): "esperando tábua", "sem pedido", "à toa"; nula quando o
+     * aldeão trabalha ou caminha.
      */
-    static int colorOf(String badge) {
-        return switch (badge) {
-            case "DUTY" -> 0xFFFFA020;
-            case "HELP" -> 0xFF55AAFF;
-            case "STUCK" -> 0xFFFF4040;
-            case "OFF" -> 0xFFA0A0A0;
-            default -> 0xFFFFFFFF;
-        };
+    static @Nullable Text reasonText(String code) {
+        if (code.isEmpty()) {
+            return null;
+        }
+
+        int colon = code.indexOf(':');
+
+        if (colon > 0) {
+            Identifier id = Identifier.tryParse(code.substring(colon + 1));
+            Text item = id != null && Registries.ITEM.containsId(id)
+                    ? Registries.ITEM.get(id).getName() : Text.literal(code.substring(colon + 1));
+
+            return Text.translatable("overlay.reason." + code.substring(0, colon), item);
+        }
+
+        return Text.translatable("overlay.reason." + code);
     }
 }

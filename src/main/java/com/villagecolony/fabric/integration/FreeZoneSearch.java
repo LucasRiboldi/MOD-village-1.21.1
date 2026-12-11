@@ -25,9 +25,9 @@ import java.util.UUID;
  * A busca de lote pelo mapa de zonas livres — Regra 415 (ADR-071). Em vez de testar a beira de cada rua, a busca pega
  * no mapa só os retângulos inteiros livres — sem linha do grafo, sem estrutura nem a folga dela, sem água — com a porta
  * virada para uma rua a até {@value #MAX_SETBACK} blocos por chão livre, e confere no mundo os
- * {@value #TRIES} melhores, do centro para fora ({@link LotLevel#flatGroundAt}). Sem lote de frente para rua, a segunda
- * passada aceita o lote livre cuja porta chega a uma rua andando até {@value #FAR_STEPS} passos pelo chão, e o grafo abre
- * o ramal até ela (Regra 420, ADR-072). Sem mapa pronto ou sem lote nele, a busca pela rua continua (Regra 17).
+ * melhores, do centro para fora ({@link LotLevel#flatGroundAt}). Também vale o lote livre cuja porta chega a uma rua
+ * andando até {@value #FAR_STEPS} passos pelo chão, e o grafo abre o ramal até ela (Regra 420, ADR-072); a distância do
+ * sino decide antes da rua (Regra 456). Sem mapa pronto ou sem lote nele, a busca pela rua continua (Regra 17).
  */
 final class FreeZoneSearch {
 
@@ -42,6 +42,9 @@ final class FreeZoneSearch {
 
     /** Até quantos passos pelo chão a porta do lote longe pode ficar de uma rua (Regra 420). */
     static final int FAR_STEPS = 32;
+
+    /** A largura da faixa de distância ao sino que decide antes da rua (Regra 456). */
+    static final int DISTANCE_BAND = 16;
 
     private FreeZoneSearch() {
     }
@@ -64,7 +67,10 @@ final class FreeZoneSearch {
         return find(world, colony.get(), map.get(), from, footprints);
     }
 
-    /** O mesmo, sobre um mapa já pronto: primeiro de frente para a rua (Regra 415), depois longe dela (Regra 420). */
+    /**
+     * O mesmo, sobre um mapa já pronto: os lotes de frente para a rua (Regra 415) e os longe dela (Regra 420) numa ordem
+     * só, a distância do sino primeiro e a rua depois (Regra 456).
+     */
     static Optional<Site> find(ServerWorld world, Colony colony, FreeGround map, BlockPos from,
                                List<Footprint> footprints) {
         Map<Shape, List<Footprint>> shapes = new LinkedHashMap<>();
@@ -74,18 +80,64 @@ final class FreeZoneSearch {
             shapes.computeIfAbsent(shape, ignored -> new ArrayList<>()).add(footprint);
         }
 
-        Optional<Site> facing = pass(world, colony, map, from, shapes, false);
+        UUID colonyId = colony.id();
+        List<Choice> choices = new ArrayList<>(choices(colony, map, from, shapes, false));
+        choices.addAll(choices(colony, map, from, shapes, true));
 
-        return facing.isPresent() ? facing : pass(world, colony, map, from, shapes, true);
+        if (choices.isEmpty()) {
+            FreeZoneMap.reportSearch(world, colonyId, "no_candidates", shapes.size(), 0, 0);
+            return Optional.empty();
+        }
+
+        List<Choice> ordered = nearestFirst(choices, from.getX(), from.getZ());
+
+        int checked = 0;
+        for (Choice choice : ordered.subList(0, Math.min(2 * TRIES, ordered.size()))) {
+            checked++;
+            LotJournal.searching(colonyId, choice.far() ? LotJournal.Search.FREE_MAP_FAR : LotJournal.Search.FREE_MAP,
+                    from.getX(), from.getZ());
+            Optional<Site> site = choice.far() ? farSiteOf(world, colonyId, choice) : siteOf(world, colonyId, from, choice);
+
+            if (site.isPresent()) {
+                VillageColonyMod.LOGGER.info("VC_FREE_MAP colony={} lot={},{} size={}x{} door={} setback={} reach={}"
+                                + " steps={} shapes={} candidates={} checked={} rule=415,420,456",
+                        colonyId.toString().substring(0, 8), choice.candidate().originX(), choice.candidate().originZ(),
+                        choice.candidate().sizeX(), choice.candidate().sizeZ(), choice.candidate().door(),
+                        choice.candidate().setback(), choice.far() ? "far" : "road", choice.candidate().setback(),
+                        shapes.size(), ordered.size(), checked);
+                return site;
+            }
+        }
+
+        FreeZoneMap.reportSearch(world, colonyId, "live_rejected", shapes.size(), ordered.size(), checked);
+        return Optional.empty();
     }
 
-    /** Uma passada pelo mapa: {@code far} diz se a porta pode ficar a até {@value #FAR_STEPS} passos da rua. */
-    private static Optional<Site> pass(ServerWorld world, Colony colony, FreeGround map, BlockPos from,
-                                       Map<Shape, List<Footprint>> shapes, boolean far) {
+    /**
+     * Regra 456 (G5 B do jogo da 0.4.209): a faixa de {@value #DISTANCE_BAND} blocos do meio do lote ao sino decide
+     * primeiro; dentro da faixa, o lote de frente para a rua vence o longe dela, e depois a nota ({@code LotScore}).
+     */
+    static List<Choice> nearestFirst(List<Choice> choices, int centerX, int centerZ) {
+        return choices.stream()
+                .sorted(Comparator.comparingInt((Choice choice) -> band(choice.candidate(), centerX, centerZ))
+                        .thenComparing(Choice::far)
+                        .thenComparingDouble(choice -> choice.candidate().score()))
+                .toList();
+    }
+
+    private static int band(FreeGround.Candidate candidate, int centerX, int centerZ) {
+        double middleX = candidate.originX() + candidate.sizeX() / 2.0;
+        double middleZ = candidate.originZ() + candidate.sizeZ() / 2.0;
+
+        return (int) (Math.hypot(middleX - centerX, middleZ - centerZ) / DISTANCE_BAND);
+    }
+
+    /** Os candidatos de uma passada pelo mapa: {@code far} diz se a porta pode ficar a até {@value #FAR_STEPS} passos da rua. */
+    private static List<Choice> choices(Colony colony, FreeGround map, BlockPos from, Map<Shape, List<Footprint>> shapes,
+                                        boolean far) {
         UUID colonyId = colony.id();
         List<Choice> choices = new ArrayList<>();
         Optional<VillageBounds> bounds = colony.bounds();
-        String reach = far ? "far" : "road";
 
         shapes.forEach((shape, plans) -> {
             java.util.function.Predicate<FreeGround.Candidate> allowed = candidate ->
@@ -99,38 +151,11 @@ final class FreeZoneSearch {
             for (FreeGround.Candidate candidate : candidates) {
                 List<Footprint> compatible = plans.stream()
                         .filter(plan -> fitsLocation(plan, candidate, from.getY())).toList();
-                choices.add(new Choice(compatible, candidate));
+                choices.add(new Choice(compatible, candidate, far));
             }
         });
 
-        if (choices.isEmpty()) {
-            FreeZoneMap.reportSearch(world, colonyId, far ? "far_no_candidates" : "no_candidates", shapes.size(), 0, 0);
-            return Optional.empty();
-        }
-
-        choices.sort(Comparator.comparingDouble(choice -> choice.candidate().score()));
-        LotJournal.searching(colonyId, far ? LotJournal.Search.FREE_MAP_FAR : LotJournal.Search.FREE_MAP, from.getX(),
-                from.getZ());
-
-        int checked = 0;
-        for (Choice choice : choices.subList(0, Math.min(TRIES, choices.size()))) {
-            checked++;
-            Optional<Site> site = far ? farSiteOf(world, colonyId, choice) : siteOf(world, colonyId, from, choice);
-
-            if (site.isPresent()) {
-                VillageColonyMod.LOGGER.info("VC_FREE_MAP colony={} lot={},{} size={}x{} door={} setback={} reach={}"
-                                + " steps={} shapes={} candidates={} checked={} rule=415,420",
-                        colonyId.toString().substring(0, 8), choice.candidate().originX(), choice.candidate().originZ(),
-                        choice.candidate().sizeX(), choice.candidate().sizeZ(), choice.candidate().door(),
-                        choice.candidate().setback(), reach, choice.candidate().setback(), shapes.size(),
-                        choices.size(), checked);
-                return site;
-            }
-        }
-
-        FreeZoneMap.reportSearch(world, colonyId, far ? "far_live_rejected" : "live_rejected", shapes.size(),
-                choices.size(), checked);
-        return Optional.empty();
+        return choices;
     }
 
     /**
@@ -161,7 +186,7 @@ final class FreeZoneSearch {
     private record Shape(int width, int depth, Side door) {
     }
 
-    private record Choice(List<Footprint> plans, FreeGround.Candidate candidate) {
+    record Choice(List<Footprint> plans, FreeGround.Candidate candidate, boolean far) {
     }
 
     private static boolean fitsLocation(Footprint plan, FreeGround.Candidate candidate, int y) {

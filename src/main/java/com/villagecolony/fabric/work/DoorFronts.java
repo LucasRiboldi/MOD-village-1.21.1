@@ -10,8 +10,11 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -20,7 +23,8 @@ import java.util.Optional;
  * caixa, e a saída da caixa é só o caminho até ele. Porta que não dá para fora, a de dentro da casa,
  * não conta; porta dupla conta uma vez. A caixa da peça pode incluir o quintal: porta cuja saída para em barreira dentro dela
  * só conta se nenhuma outra da casa sair, e então a entrada é o chão logo na frente dela, no quintal ou tapado pelo chão
- * natural, que o Zelador acerta (Regra 360). Assoalho não é quintal — Regra 209. Os dois lados da porta andam, e ganha o
+ * natural, que o Zelador acerta (Regra 360). O quintal murado com vão tem a entrada no vão mais perto da porta, e o caminho
+ * do vão até a porta é calçado (Regra 460). Assoalho não é quintal — Regra 209. Os dois lados da porta andam, e ganha o
  * que sai da caixa com menos passos: a porta da vila gerada pode olhar para fora (Regra 366).
  */
 final class DoorFronts {
@@ -38,6 +42,9 @@ final class DoorFronts {
 
     /** Quantos blocos livres acima do chão fazem uma passagem. */
     private static final int HEADROOM = 2;
+
+    /** Quantas colunas do quintal se visita procurando o vão do muro (Regra 460). */
+    private static final int YARD_REACH = 96;
 
     /**
      * A entrada de uma porta.
@@ -128,10 +135,13 @@ final class DoorFronts {
 
                 addOnce(fronts, new Entrance(way.getFirst(), chosen.out().get(), List.copyOf(way)));
             } else if (out.yard().isPresent() || isBuried(world, at, inward.getOpposite())) {
-                // Sem saída reta: a entrada fica na frente da porta, e não onde o quintal abre (Regra 360).
+                // Sem saída reta: a entrada fica na frente da porta (Regra 360), ou no vão do quintal murado (Regra 460).
                 BlockPos front = frontOf(world, at, inward.getOpposite());
+                Optional<List<BlockPos>> gap = out.yard().isPresent()
+                        ? throughYard(world, front, at, min, max) : Optional.empty();
 
-                addOnce(blocked, new Entrance(front, front, List.of()));
+                addOnce(blocked, gap.map(way -> new Entrance(way.getLast(), way.getLast(), way))
+                        .orElseGet(() -> new Entrance(front, front, List.of())));
             }
         }
 
@@ -152,6 +162,64 @@ final class DoorFronts {
 
         return world.isChunkLoaded(front)
                 && com.villagecolony.fabric.integration.SiteSurroundings.isNaturalGround(world.getBlockState(front));
+    }
+
+    /**
+     * O caminho da frente da porta até o vão do muro mais perto, pelo chão do quintal: degrau de até 1, passagem livre
+     * acima, sem pisar em cerca ou muro (Regra 460). A última coluna é a primeira fora da caixa.
+     */
+    private static Optional<List<BlockPos>> throughYard(ServerWorld world, BlockPos front, BlockPos door, BlockPos min,
+                                                        BlockPos max) {
+        Map<Long, BlockPos> parent = new HashMap<>();
+        ArrayDeque<BlockPos> open = new ArrayDeque<>();
+        parent.put(columnKey(front), front);
+        open.add(front);
+        int visited = 0;
+
+        while (!open.isEmpty() && visited++ < YARD_REACH) {
+            BlockPos at = open.poll();
+
+            for (Direction side : Direction.Type.HORIZONTAL) {
+                BlockPos column = at.offset(side);
+
+                if (parent.containsKey(columnKey(column)) || (column.getX() == door.getX() && column.getZ() == door.getZ())
+                        || !world.isChunkLoaded(column)) {
+                    continue;
+                }
+
+                Optional<BlockPos> floor = floorAt(world, column.up(2));
+
+                if (floor.isEmpty() || Math.abs(floor.get().getY() - at.getY()) > 1 || !hasRoom(world, floor.get())
+                        || isBarrier(world.getBlockState(floor.get()))) {
+                    continue;
+                }
+
+                parent.put(columnKey(column), at);
+
+                if (isOutside(column, min, max)) {
+                    List<BlockPos> way = new ArrayList<>();
+                    for (BlockPos step = floor.get(); ; step = parent.get(columnKey(step))) {
+                        way.addFirst(step);
+                        if (step.equals(front)) {
+                            return Optional.of(List.copyOf(way));
+                        }
+                    }
+                }
+
+                open.add(floor.get());
+            }
+        }
+
+        return Optional.empty();
+    }
+
+    private static long columnKey(BlockPos at) {
+        return BlockPos.asLong(at.getX(), 0, at.getZ());
+    }
+
+    /** Cerca, muro e portão: por cima deles não se anda (Regra 460). */
+    private static boolean isBarrier(BlockState state) {
+        return state.isIn(BlockTags.FENCES) || state.isIn(BlockTags.WALLS) || state.isIn(BlockTags.FENCE_GATES);
     }
 
     private static void addOnce(List<Entrance> list, Entrance entrance) {

@@ -38,6 +38,9 @@ public final class GroundKeeper {
     /** Uma passada a cada dez segundos. */
     static final int EVERY = 200;
 
+    /** A cada quantos tiques o Zelador que chegou ao lado da coluna trabalha, sem esperar a passada (Regra 458). */
+    static final int ARRIVAL = 20;
+
     /** Colônia → [dia, calçados, devolvidos ao solo, nivelados]. */
     private static final Map<UUID, long[]> DAY = new HashMap<>();
 
@@ -57,13 +60,15 @@ public final class GroundKeeper {
             ServerWorld world = server.getOverworld();
             long now = world.getTime();
 
-            if (now % EVERY != EVERY / 2) {
+            boolean full = now % EVERY == EVERY / 2;
+
+            if (!full && now % ARRIVAL != 0) {
                 return;
             }
 
             for (Colony colony : List.copyOf(VillageColonyMod.COLONIES.all())) {
                 if (colony.isActive() && colony.isAttended(now)) {
-                    pass(world, colony);
+                    pass(world, colony, full);
                 }
             }
         });
@@ -83,9 +88,17 @@ public final class GroundKeeper {
     }
 
     static void pass(ServerWorld world, Colony colony) {
+        pass(world, colony, true);
+    }
+
+    /**
+     * A passada dos Zeladores. Fora da passada inteira de {@value #EVERY} tiques, só quem já chegou ao lado da coluna dele
+     * trabalha, a cada {@value #ARRIVAL} tiques: ele não fica parado esperando a próxima passada (Regra 458).
+     */
+    static void pass(ServerWorld world, Colony colony, boolean full) {
         for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
             if (!isKeeper(worker) || !(world.getEntity(worker.villagerId()) instanceof VillagerEntity keeper)
-                    || !mayWork(world, keeper)) {
+                    || (!full && !GradeWork.arrived(world, colony.id(), keeper)) || !mayWork(world, keeper)) {
                 continue;
             }
 
@@ -95,9 +108,11 @@ public final class GroundKeeper {
                 keeper.swingHand(Hand.MAIN_HAND);
                 WorkTime.groundWork(keeper.getUuid(), world.getTime());
                 KeeperShift.worked(colony.id());
-            } else if (GradeWork.targetOf(colony.id()).isEmpty() && !PathTrim.isWalking(colony.id())) {
+            } else if (GradeWork.targetOf(colony.id(), keeper.getUuid()).isEmpty() && !PathTrim.isWalking(colony.id())) {
                 // Nada a fazer no chão agora: a vez volta à calçada (Regra 441).
                 KeeperShift.nothingLeft(colony.id());
+                KeeperLog.idle(colony.id(), keeper, PathPaving.isPaving(keeper.getUuid()) ? "paving"
+                        : GradeWork.idleReason(world, colony), world.getTime());
             }
         }
     }

@@ -178,7 +178,9 @@ final class BedChoice {
                 continue;
             }
 
+            // A cama de bunker fica fora das camas da vila (ADR-077).
             Optional<BlockPos> home = homeOf(world, villager).filter(pos -> inside(box, pos))
+                    .filter(pos -> !MineBunkers.isBunkerBed(pos))
                     .filter(pos -> mineCamps.stream().noneMatch(
                             camp -> camp.contains(MinecraftTypeAdapter.toColonyPos(pos))));
 
@@ -352,6 +354,7 @@ final class BedChoice {
                         PointOfInterestStorage.OccupationStatus.HAS_SPACE)
                 .map(PointOfInterest::getPos)
                 .filter(pos -> inside(box, pos))
+                .filter(pos -> !MineBunkers.isBunkerBed(pos))
                 .map(MinecraftTypeAdapter::toColonyPos)
                 .toList();
     }

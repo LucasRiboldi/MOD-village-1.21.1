@@ -91,5 +91,12 @@
   "text.villagecolony.passives.farmer": "Passives: crops within 24 blocks grow faster; spare items in the chests become bone meal.",
   "text.villagecolony.passives.shepherd": "Passives: a pair breeds by itself every 10 min; wool grows back faster; animal drops go to the chests; butchering yields double.",
   "text.villagecolony.passives.builder": "Passives: the build within 48 blocks lays 1 block a minute by itself; build material comes to the builder chest.",
-  "text.villagecolony.passives.miner": "Passives: no monsters within 64 blocks of the mine mouth; ore yields double (gems +1); 1% chance of a tool."
+  "text.villagecolony.passives.miner": "Passives: no monsters within 64 blocks of the mine mouth; ore yields double (gems +1); 1% chance of a tool.",
+  "overlay.reason.wait": "waiting for %s",
+  "overlay.reason.blocked": "blocked",
+  "overlay.reason.help": "waiting, no request",
+  "overlay.reason.idle": "idle, no task",
+  "overlay.reason.stranded": "stranded",
+  "overlay.reason.blocked_for": "blocked fetching %s",
+  "overlay.reason.day_off": "☀ day off"
 }

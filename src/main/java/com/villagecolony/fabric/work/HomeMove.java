@@ -111,6 +111,11 @@ final class HomeMove {
         BlockPos old = villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME)
                 .map(GlobalPos::pos).orElse(null);
 
+        // A cama de bunker é do mineiro na mina, fora das mudanças de casa da vila (ADR-077).
+        if (old != null && MineBunkers.isBunkerBed(old)) {
+            return false;
+        }
+
         // A casa de hoje já fica na altura do trabalho: a desistência veio de quando ele passava por baixo.
         if (old != null && way.getY() - old.getY() < MinerSteps.CLIMB_OUT_BELOW) {
             return false;

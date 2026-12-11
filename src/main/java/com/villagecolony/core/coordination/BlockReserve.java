@@ -100,7 +100,7 @@ public final class BlockReserve {
     /** O mesmo para um recurso do mod: fabricado é o que sai da bancada ou da fornalha. */
     public static int reserveOf(ResourceType type) {
         boolean crafted = switch (type.production()) {
-            case CRAFTED_WOOD, CRAFTED_STONE, SMELTED -> true;
+            case CRAFTED_WOOD, CRAFTED_STONE, SMELTED, CRAFTED_METAL -> true;
             case HARVESTED, FARMED, MINED, SURFACE_GATHERED, SOIL_GATHERED, SHEARED -> false;
         };
 

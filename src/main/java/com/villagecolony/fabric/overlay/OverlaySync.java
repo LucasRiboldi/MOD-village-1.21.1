@@ -32,7 +32,8 @@ public final class OverlaySync {
                 .flatMap(worker -> worker.profession().stream()
                         .map(profession -> new OverlaySnapshotPayload.WorkerEntry(
                                 worker.villagerId(), profession.name(),
-                                com.villagecolony.fabric.work.WorkTime.badgeOf(worker.villagerId()).name())))
+                                com.villagecolony.fabric.work.ShownState.stateOf(worker.villagerId()),
+                                com.villagecolony.fabric.work.ShownState.reasonOf(worker.villagerId()))))
                 .toList(), VillageColonyMod.CONSTRUCTIONS.all().stream()
                 .filter(project -> project.state().isOpen())
                 .map(OverlaySync::constructionEntry)

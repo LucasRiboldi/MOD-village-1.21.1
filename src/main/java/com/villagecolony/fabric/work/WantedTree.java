@@ -12,7 +12,8 @@ import java.util.Optional;
  * {@link TreeChoice} procura primeiro só a espécie da tarefa, pelas fontes de sempre; sem ela no alcance, a árvore
  * mais perto, como antes. A obra que pede uma espécie aceita outra na parede (Regra 27, madeira intercambiável). Com a
  * obra aberta pedindo tora, vale a árvore mais perto dele — miolo, borda ou bosque —, e não a faixa de dentro (Regra 404).
- * Antes de tudo, a árvore do bosque em volta da casa do lenhador (Regra 410, {@link LumberjackGrove}).
+ * Antes de tudo, a árvore natural de dentro da vila (Regra 457); depois o bosque em volta da casa do lenhador (Regra 410,
+ * {@link LumberjackGrove}).
  */
 final class WantedTree {
 
@@ -30,7 +31,17 @@ final class WantedTree {
         java.util.function.Predicate<BlockPos> groveTree = log -> species.test(log) && !TreeClaims.isTaken(log)
                 && !TreeMarks.isRejected(world, log) && !TreeMarks.isOutOfReach(world, log);
 
-        // O bosque em volta da casa do lenhador primeiro; só sem árvore madura nele, a busca de sempre (Regra 410).
+        boolean buildAsks = buildAsksForLogs(job.task.colonyId());
+        // A árvore natural de dentro da vila primeiro, do centro para fora; com a obra pedindo tora, a mais perto dele
+        // (Regras 457 e 404). O bosque da casa do lenhador não conta como dentro: é dele (Regra 410).
+        Optional<BlockPos> inside = zoned.flatMap(box -> insideVillage(world, job, villager.getBlockPos(), box,
+                wanted.and(log -> !inHisGrove(job.task.colonyId(), log)), buildAsks));
+
+        if (inside.isPresent()) {
+            return inside;
+        }
+
+        // Depois, o bosque em volta da casa do lenhador; só sem árvore madura nele, a busca de sempre (Regra 410).
         Optional<BlockPos> own = LumberjackGrove.treeFor(world, job.task.colonyId(), villager.getBlockPos(),
                 groveTree.and(wanted));
 
@@ -38,7 +49,7 @@ final class WantedTree {
             return own;
         }
 
-        if (buildAsksForLogs(job.task.colonyId())) {
+        if (buildAsks) {
             Optional<BlockPos> nearest = nearestToHim(world, job, villager.getBlockPos(), zoned, wanted, groveTree);
 
             if (nearest.isPresent()) {
@@ -139,6 +150,29 @@ final class WantedTree {
         }
 
         return tree;
+    }
+
+    /** A árvore de dentro da caixa da vila: a mais de dentro por faixa, ou a mais perto dele com {@code nearest}. */
+    private static Optional<BlockPos> insideVillage(ServerWorld world, LumberjackWork.Job job, BlockPos here,
+            com.villagecolony.core.colony.model.VillageBounds box, java.util.function.Predicate<BlockPos> wanted,
+            boolean nearest) {
+        java.util.function.Predicate<BlockPos> central = log -> box.containsColumn(log.getX(), log.getZ())
+                && !TreeClaims.isTaken(log) && !TreeMarks.isRejected(world, log) && !TreeMarks.isOutOfReach(world, log)
+                && wanted.test(log);
+        int coreRadius = Math.max(box.sizeX(), box.sizeZ()) / 2;
+
+        TreeScanner.findNearestLog(world, job.center, coreRadius, central).ifPresent(found ->
+                com.villagecolony.fabric.integration.VillageTrees.rememberTree(job.task.colonyId(), found));
+
+        return nearest
+                ? com.villagecolony.fabric.integration.VillageTrees.nearest(world, job.task.colonyId(), here, central)
+                : innermost(world, job, here, coreRadius, central);
+    }
+
+    private static boolean inHisGrove(java.util.UUID colonyId, BlockPos log) {
+        return LumberjackGrove.homeOf(colonyId)
+                .map(house -> LumberjackGrove.inGrove(LumberjackGrove.middleOf(house), log))
+                .orElse(false);
     }
 
     private static Optional<BlockPos> innermost(ServerWorld world, LumberjackWork.Job job, BlockPos here, int coreRadius,
