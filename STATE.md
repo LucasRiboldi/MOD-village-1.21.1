@@ -5,6 +5,7 @@
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+- **Candidata 0.4.229 (branch `feat/mina-circular`).** A base só é julgada antes da primeira peça (Regra 471): o botão substituto da casa de ferramenteiro do deserto não faz mais a obra começada recusar a si mesma.
 - **Candidata 0.4.228 (branch `feat/mina-circular`).** A obra antes do produto de valor: o pedreiro faz o pedregulho que falta (Regra 469), todo ofício guarda o cru da obra e a reserva de cru sobe para 32 (Regra 470). Programa C das profissões travadas: `docs/testing/relatorios/levantamento-profissoes-20261211.md`.
 - **Candidata 0.4.227 (branch `feat/mina-circular`).** Jogo da 0.4.225 no deserto: a escadaria saiu certa, mas o mineiro não andava entre a boca e o salão 48 blocos abaixo. Escolha C: caminho a pé da escadaria desde o 1º nível, sem descida cavada nem atalho fora do plano (Regra 468, emenda da 348). Relatório: `docs/testing/relatorios/jogo-20261211-0957.md`.
 - **Candidata 0.4.226 (branch `feat/mina-circular`).** Escolha A do autor: fechar a mina antes da F1a. ADR-079 etapa 3, parte 1 (Regra 467): o anel de luz da tocha da colônia não põe luz no volume planejado de nenhuma mina; o mineiro tira bloco de luz do degrau na hora. Falta da etapa 3: o preenchimento dos buracos (Regra 466); depois a etapa 4.

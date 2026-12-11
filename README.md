@@ -78,7 +78,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-- 🎮 **Jogar a candidata 0.4.228 em mundo novo** (branch `feat/mina-circular`, Regras 465, 467 e 468, ADR-079). Conferir:
+- 🎮 **Jogar a candidata 0.4.229 em mundo novo** (branch `feat/mina-circular`, Regras 465, 467 e 468, ADR-079). Conferir:
   a boca da mina descendo reta 3 x 3 antes de girar (log `opens a mine at … - N steps straight down`); a escadaria
   circular de 13 de largura com pilar de 7, sem degrau de 2 blocos; o mineiro descendo da boca ao patamar sem travar;
   os quatro salões saindo do patamar; o mineiro indo e voltando da boca ao salão sem `got no closer` nem `dug way down`;
@@ -87,6 +87,8 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 - 🎮 [Testar a candidata 0.4.183 no jogo](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/139).
 - 🧹 [Implementar o plano de nivelamento do Zelador](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/140).
 - 📦 [Acompanhar a publicação da release após o merge](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/141).
+
+**Candidata 0.4.229 (sem publicação).** A obra começada não volta a ser julgada pela base (Regra 471): a casa de ferramenteiro do deserto deixa de ser largada pela metade.
 
 **Candidata 0.4.228 (sem publicação).** A obra vem antes do produto de valor: o pedreiro quebra pedra no pedregulho que falta à obra e todo ofício guarda o cru que ela vai pôr, com reserva de 32 (Regras 469 e 470).
 
@@ -866,6 +868,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 468 | **Escadaria circular** (autor 11-12, ADR-079: "a descida deve formar uma escadaria circular larga universal e dela saem os salões"; emenda do jogo da 0.4.224: "o caminho da mina deve ter 3x3 padronizado em todo caminho na primeira descida longa, depois começa a descida em espiral"): toda mina nova, em todo bioma, desce primeiro reta, 3 x 3, de 8 a 24 degraus, até todo o anel da escadaria ter 4 blocos de rocha acima da altura livre; dali desce por uma escadaria circular em volta de um pilar de pedra de 7 blocos, com degraus de 3 de largura e 3 de altura livre (13 de diâmetro), sem degrau de 2 blocos em nenhuma faixa. Cada nível desce 24 blocos em duas voltas e termina num patamar de 300°; dele saem quatro salões de 9 x 9, um por lado, por uma passagem de 3 blocos, e cada mineiro fica com um. A escadaria é de todos; tochas de parede a cada 6 setores, nas diagonais, e na descida reta. Sem ramal de salão: no fundo, a mina vai para outra boca. A mina que o save trouxe segue no caracol até a etapa 4. **O caminho a pé** (emenda do jogo da 0.4.225 no deserto: o salão do 1º nível ficou 48 blocos abaixo da boca e o mineiro não chegava nem voltava): desde o 1º nível, o mineiro desce e sobe pelos trechos curtos da escadaria até o patamar do nível de agora, o primeiro trecho abaixo dele que não passa da altura da pedra (`MineCircleLegs`); na escadaria circular ele nunca cava uma descida própria (Regra 336), e o atalho de quem está preso só corta rocha do plano da mina inteira, em qualquer altura (emenda a Regra 348 na mina circular). Candidata | `MineStairWalkTest`, `MineRunTest`, `MineCircleTest`, `MineCircleGameTest`, `MineCircleRouteGameTest` |
 | 469 | **O pedreiro faz o pedregulho da obra** (autor 11-12, mesma análise: na 0.4.223 a obra esperou pedregulho 584 vezes com 336 pedras nos baús): com a obra aberta pedindo mais pedregulho do que os baús têm, o pedreiro sem tarefa quebra pedra de sobra em pedregulho, 1 por 1, até 8 por vez, antes de qualquer produto de valor; não toca na reserva de 32 pedras nem na pedra que a obra vai pôr. Com o pedregulho da obra guardado, a pedra fica pedra (o fundidor faz o caminho inverso só com a sobra). Candidata | `BuildFirstGoodsGameTest` |
 | 470 | **A obra antes do produto de valor** (autor 11-12, análise das 10 partidas de 06-12 a 11-12: a obra pôs 654 peças de lado por falta de tora e 624 por falta de pedregulho enquanto carpinteiro, lenhador, pedreiro e fundidor gastavam esse cru em produto de valor; emenda as Regras 133 e 349): todo ofício, ao fazer produto de valor, guarda no baú o cru que a obra aberta ainda vai pôr, além da reserva geral de cru, que sobe de 16 para 32. Candidata | `BuildFirstGoodsGameTest`, `IdleFixesGameTest` |
+| 471 | **A base só é julgada antes da primeira peça** (jogos da 0.4.182, 0.4.199, 0.4.209 e 0.4.225: a casa de ferramenteiro do deserto pede botão de selva na camada da rua; posto como botão de carvalho, ele não tem colisão nem é a peça exata, a régua da base o lia como buraco e a obra começada recusava a si mesma, deixando 145 a 198 peças surgirem no fim): a régua da base (`FoundationPreparation`) só vale para a obra que ainda não pôs nenhuma peça; a obra começada não volta a ser julgada pela base. Candidata | `StartedBuildBaseGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 

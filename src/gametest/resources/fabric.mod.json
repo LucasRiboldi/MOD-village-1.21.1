@@ -307,6 +307,7 @@
       "com.villagecolony.fabric.work.MineCircleGameTest",
       "com.villagecolony.fabric.work.MineCircleRouteGameTest",
       "com.villagecolony.fabric.work.BuildFirstGoodsGameTest",
+      "com.villagecolony.fabric.work.StartedBuildBaseGameTest",
       "com.villagecolony.fabric.content.MineLightRingGameTest",
       "com.villagecolony.fabric.work.MineShellGameTest",
       "com.villagecolony.fabric.work.MineNetworkKeeperGameTest",
