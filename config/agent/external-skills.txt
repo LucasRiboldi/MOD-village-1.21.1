@@ -1,0 +1,5 @@
+# Skills que CLAUDE.md e AGENTS.md citam e que não moram no repositório: vêm de plugin do Claude Code.
+# Uma por linha: nome da skill, espaço, de onde vem. tests/test_agent_setup.py confere que toda skill citada
+# está em .claude/skills/, .agents/skills/, docs/archive/skills/ ou nesta lista.
+superpowers:systematic-debugging plugin superpowers
+superpowers:requesting-code-review plugin superpowers
