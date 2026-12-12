@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 12-12-2026 — P4, diagnóstico da produção de reserva
+
+A opção B aprovada registra `VC_ARTISAN_STOCK` nas passadas de `ValueGoods` e `SmelterAdvance`. A linha identifica o aldeão, a rotina, o tique e o resultado. Os contadores mostram recusas das receitas examinadas: falta de ingrediente, cru protegido e teto do produto. O playtest do autor deve cruzar as passadas com `VC_TIME` e as tarefas abertas para decidir a correção.
+
 ## 06-12-2026 — Desvio seco da escada e motivos de devolução
 
 Na sessão da 0.4.183, a descida encontrou água em `(-28,42,51)`. Houve 599 retiradas de tarefa, 594 devoluções e uma conclusão. Em três eventos, o aldeão estava fisicamente encalhado. A 0.4.184 procura um desvio lateral seco para a escada 3 × 3, guarda o trajeto no grafo e protege os apoios. Sem rota segura, a frente aguarda e a fila para de oferecer coleta naquela mina. As devoluções identificam espera, falta de progresso ou encalhe físico. A vila do autor terminou a sessão com 22 construções concluídas, abaixo das 26 exigidas para o segundo arco. O GameTest do segundo arco confirmou o piso, a moradia e a mina associada. O teste de três expansões passou a controlar os destinos do aldeão sem a rotina autônoma competir com a caminhada. O Sentinela fast `20261206T165311Z` passou nos unitários, nas propriedades e nos 1.374 GameTests.

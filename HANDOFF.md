@@ -1,5 +1,12 @@
 # Handoff — Village Colony
 
+## Sessão 2026-12-12 — P4, diagnóstico dos artesãos
+
+- **Escolha B aprovada.** Candidata 0.4.231 na branch `codex/p4-diagnostico-artesaos`. Registros `VC_ARTISAN_STOCK` em `ValueGoods` e `SmelterAdvance`. Agente Codex, GPT-6.2 Sol, esforço recomendado médio.
+- **Verificação:** `gradlew.bat build` passou na base. O Sentinela `fast` com filtro rodou 21 GameTests sem falhas (fabricação e fundição). Após restaurar o manifesto, o Sentinela `quick` passou em 2.028 testes unitários e na suíte de propriedades (`reports/test-runs/20261212T182831Z`).
+- **Retomar após o jogo do autor:** filtrar `VC_ARTISAN_STOCK` no log, agrupar por aldeão e rotina, cruzar com `VC_TIME` e tarefas abertas. Cada linha mostra o resultado da passada e as recusas observadas nas receitas examinadas. Os números não medem segundos.
+- A causa em jogo e a correção do comportamento seguem abertas. Não iniciar simulação de partida.
+
 > **Agente novo ou máquina nova:** antes de tudo, leia `docs/agentes/Como-trabalhar-com-o-autor.md` (formato das
 > respostas, fluxo, restrições do autor, lições técnicas) e rode `bash scripts/agent_setup.sh`.
 

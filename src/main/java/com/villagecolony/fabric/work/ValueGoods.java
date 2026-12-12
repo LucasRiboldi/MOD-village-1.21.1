@@ -17,6 +17,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -118,9 +119,23 @@ public final class ValueGoods {
         for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
             Optional<ProfessionType> trade = worker.profession();
 
-            if (trade.isEmpty() || !(world.getEntity(worker.villagerId()) instanceof VillagerEntity villager)
-                    || !VillageColonyMod.TASKS.assignedTo(worker.villagerId()).isEmpty()
-                    || !WorkHours.isWorkTime(world, villager) || villager.isSleeping()) {
+            if (trade.isEmpty()) {
+                continue;
+            }
+            ArtisanStockLog stockLog = ArtisanStockLog.tracks(trade.get()) ? new ArtisanStockLog() : null;
+            if (!(world.getEntity(worker.villagerId()) instanceof VillagerEntity villager)) {
+                if (stockLog != null) {
+                    stockLog.report(world, colony, worker, "value_goods", "worker_unavailable", 0);
+                }
+                continue;
+            }
+            if (!VillageColonyMod.TASKS.assignedTo(worker.villagerId()).isEmpty()) {
+                if (stockLog != null) {
+                    stockLog.report(world, colony, worker, "value_goods", "assigned", 0);
+                }
+                continue;
+            }
+            if (!WorkHours.isWorkTime(world, villager) || villager.isSleeping()) {
                 continue;
             }
 
@@ -154,15 +169,20 @@ public final class ValueGoods {
                     ActionJournal.action(worker.villagerId(), "CRAFTED", ActionJournal.idOf(Items.COBBLESTONE), cobble,
                             null, "cobble for the build");
                     made++;
+                    if (stockLog != null) {
+                        stockLog.report(world, colony, worker, "value_goods", "build_cobble", cobble);
+                    }
                     continue;
                 }
             }
 
-            Optional<Recipe> recipe = recipeForBuild(world, chests, trade.get(), buildNeed);
+            Optional<Recipe> recipe = select(world, chests, trade.get(), item -> buildNeed.applyAsInt(item) > 0,
+                    buildNeed, stockLog);
+            int crafted = 0;
 
             if (recipe.isPresent()) {
                 Recipe selected = recipe.get();
-                int crafted = batch(world, chests, selected, buildNeed.applyAsInt(selected.raw()));
+                crafted = batch(world, chests, selected, buildNeed.applyAsInt(selected.raw()));
 
                 if (crafted > 0) {
                     villager.swingHand(Hand.MAIN_HAND);
@@ -177,6 +197,9 @@ public final class ValueGoods {
                     made++;
                 }
             }
+            if (stockLog != null) {
+                stockLog.stockResult(world, colony, worker, "value_goods", chests.isEmpty(), crafted);
+            }
         }
 
         return made;
@@ -188,7 +211,7 @@ public final class ValueGoods {
      */
     static Optional<Recipe> recipeForBuild(ServerWorld world, List<ColonyPos> chests, ProfessionType trade,
                                            java.util.function.ToIntFunction<Item> buildNeed) {
-        return select(world, chests, trade, item -> buildNeed.applyAsInt(item) > 0, buildNeed);
+        return select(world, chests, trade, item -> buildNeed.applyAsInt(item) > 0, buildNeed, null);
     }
 
     /**
@@ -237,12 +260,13 @@ public final class ValueGoods {
      */
     static Optional<Recipe> recipeFor(ServerWorld world, List<ColonyPos> chests, ProfessionType trade,
                                       java.util.function.Predicate<Item> wanted) {
-        return select(world, chests, trade, wanted, item -> 0);
+        return select(world, chests, trade, wanted, item -> 0, null);
     }
 
     private static Optional<Recipe> select(ServerWorld world, List<ColonyPos> chests, ProfessionType trade,
                                            java.util.function.Predicate<Item> wanted,
-                                           java.util.function.ToIntFunction<Item> buildNeed) {
+                                           java.util.function.ToIntFunction<Item> buildNeed,
+                                           @Nullable ArtisanStockLog stockLog) {
         List<Recipe> recipes = switch (trade) {
             case LUMBERJACK -> charcoalFromTheMostLogs(world, chests);
             case CARPENTER -> woodFromTheMostLogs(world, chests);
@@ -255,8 +279,18 @@ public final class ValueGoods {
         for (Recipe recipe : ordered) {
             int keep = recipe.keep() + buildNeed.applyAsInt(recipe.raw());
 
-            if (!KeepLedger.below("value_raw", ColonyChests.countIn(world, chests, recipe.raw()), keep + recipe.in())
-                    && ColonyChests.countIn(world, chests, recipe.product()) < StockReserve.of(recipe.product())) {
+            int raw = ColonyChests.countIn(world, chests, recipe.raw());
+            if (KeepLedger.below("value_raw", raw, keep + recipe.in())) {
+                if (stockLog != null) {
+                    stockLog.candidate(raw, recipe.in(), keep, false);
+                }
+                continue;
+            }
+            boolean atTarget = ColonyChests.countIn(world, chests, recipe.product()) >= StockReserve.of(recipe.product());
+            if (stockLog != null) {
+                stockLog.candidate(raw, recipe.in(), keep, atTarget);
+            }
+            if (!atTarget) {
                 return Optional.of(recipe);
             }
         }

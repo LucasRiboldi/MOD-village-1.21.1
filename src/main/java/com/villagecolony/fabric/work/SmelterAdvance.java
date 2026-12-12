@@ -61,9 +61,15 @@ public final class SmelterAdvance {
         int smelted = 0;
 
         for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
-            if (worker.profession().filter(ProfessionType.SMELTER::equals).isPresent()
-                    && VillageColonyMod.TASKS.assignedTo(worker.villagerId()).isEmpty()) {
-                int made = smeltOnce(world, colony, worker.villagerId());
+            if (worker.profession().filter(ProfessionType.SMELTER::equals).isPresent()) {
+                ArtisanStockLog stockLog = new ArtisanStockLog();
+                if (!VillageColonyMod.TASKS.assignedTo(worker.villagerId()).isEmpty()) {
+                    stockLog.report(world, colony, worker, "smelter_advance", "assigned", 0);
+                    continue;
+                }
+                List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
+                int made = smeltOnce(world, colony, worker.villagerId(), chests, stockLog);
+                stockLog.stockResult(world, colony, worker, "smelter_advance", chests.isEmpty(), made);
                 if (made > 0) {
                     WorkTime.produced(worker.villagerId(), world.getTime());
                     smelted += made;
@@ -75,22 +81,28 @@ public final class SmelterAdvance {
     }
 
     /** Uma fornada: o primeiro cru com sobra cujo produto ainda cabe no teto. */
-    private static int smeltOnce(ServerWorld world, Colony colony, UUID worker) {
-        List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
-
+    private static int smeltOnce(ServerWorld world, Colony colony, UUID worker, List<ColonyPos> chests,
+                                 ArtisanStockLog stockLog) {
         for (var entry : world.getRecipeManager().listAllOfType(RecipeType.SMELTING)) {
             Item made = entry.value().getResult(world.getRegistryManager()).getItem();
-            if (!(made instanceof BlockItem) || ColonyChests.countIn(world, chests, made) >= StockReserve.of(made)) {
+            if (!(made instanceof BlockItem)) {
+                continue;
+            }
+            if (ColonyChests.countIn(world, chests, made) >= StockReserve.of(made)) {
+                stockLog.candidate(0, 1, 0, true);
                 continue;
             }
             for (var ingredient : entry.value().getIngredients()) {
                 for (ItemStack option : ingredient.getMatchingStacks()) {
                     Item raw = option.getItem();
                     int keep = raw == Items.COBBLESTONE || raw == Items.COBBLED_DEEPSLATE ? MINE_FILL : KEEP;
-                    int free = ColonyChests.countIn(world, chests, raw) - BuildReserve.buildNeedOf(colony, raw);
+                    int available = ColonyChests.countIn(world, chests, raw);
+                    int buildNeed = BuildReserve.buildNeedOf(colony, raw);
+                    int free = available - buildNeed;
                     KeepLedger.atMost(keep == KEEP ? "smelter_raw" : "mine_fill", free, keep);
                     int spare = free - keep;
                     int room = StockReserve.of(made) - ColonyChests.countIn(world, chests, made);
+                    stockLog.candidate(available, 1, keep + buildNeed, room <= 0);
                     int amount = Math.min(PER_SMELTER, Math.min(spare, room));
                     if (amount <= 0) {
                         continue;
@@ -119,11 +131,14 @@ public final class SmelterAdvance {
             if (made instanceof BlockItem) {
                 continue;
             }
-            int free = ColonyChests.countIn(world, chests, raw) - BuildReserve.buildNeedOf(colony, raw);
+            int available = ColonyChests.countIn(world, chests, raw);
+            int buildNeed = BuildReserve.buildNeedOf(colony, raw);
+            int free = available - buildNeed;
             int ingots = ColonyChests.countIn(world, chests, made);
             KeepLedger.atMost("smelter_raw", free, KEEP);
             int spare = free - KEEP;
             int room = INGOT_RESERVE - ingots;
+            stockLog.candidate(available, 1, KEEP + buildNeed, room <= 0);
             int amount = Math.min(PER_SMELTER, Math.min(spare, room));
 
             if (amount <= 0) {
