@@ -25,6 +25,7 @@ implementar.
 | Ordem | Documento | Por quê |
 |---|---|---|
 | 0º | `HANDOFF.md` | **onde o trabalho parou** — só ao retomar de outro agente ou sessão |
+| 0º | `docs/agentes/Como-trabalhar-com-o-autor.md` | **como o autor quer o trabalho** — ao chegar numa máquina nova ou ser outro agente |
 | 1º | `STATE.md` | **o estado vivo** — P0 aberto, sessão em curso, verificação pendente |
 | 2º | Este arquivo, §1 e §2 | as regras e o workflow |
 | 3º | `docs/PATTERNS.md` | a assinatura do defeito que você está caçando |
@@ -197,10 +198,10 @@ Fabric 1.21.1 · Java 21 · Gradle + Loom
 | Etapa | Skill | O pedido |
 |---|---|---|
 | Antes de tocar em comportamento vanilla | `minecraft-code-research` | Mostrar como o vanilla 1.21.1 faz (ex.: como `VillagerEntity.tick()` e o `Brain` chamam `Sensor.tick()`), na ordem exata, antes de decidir o que entra no Mixin. |
-| Antes de corrigir bug | `debugging-strategies` | Listar as 5 hipóteses mais prováveis dado o código (arquivo e linha). Não corrigir ainda — só diagnosticar. |
+| Antes de corrigir bug | `superpowers:systematic-debugging` | Listar as 5 hipóteses mais prováveis dado o código (arquivo e linha). Não corrigir ainda — só diagnosticar. |
 | Depois de entender o bug | `minecraft-testing` | Criar um Fabric GameTest que reproduz o bug. Ele deve falhar agora. |
 | Depois do teste falhar | `fabric-development` | Corrigir o bug. O GameTest deve passar. |
-| Ao finalizar feature ou bugfix | `clean-code` + `code-review-excellence` | Revisar o diff do PR contra as regras do mod. |
+| Ao finalizar feature ou bugfix | `superpowers:requesting-code-review` | Revisar o diff do PR contra as regras do mod. |
 
 ### 2.2 Comportamento que não se aceita
 
@@ -213,6 +214,6 @@ Fabric 1.21.1 · Java 21 · Gradle + Loom
 - `minecraft-code-research` (sempre antes de tocar em vanilla)
 - `minecraft-testing` (todo bugfix)
 - `fabric-development` + `minecraft-villager-systems` (implementação)
-- `debugging-strategies` (diagnóstico)
+- `superpowers:systematic-debugging` (diagnóstico)
 
 @.fabric/AGENTS.md

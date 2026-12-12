@@ -1,5 +1,8 @@
 # Handoff — Village Colony
 
+> **Agente novo ou máquina nova:** antes de tudo, leia `docs/agentes/Como-trabalhar-com-o-autor.md` (formato das
+> respostas, fluxo, restrições do autor, lições técnicas) e rode `bash scripts/agent_setup.sh`.
+
 ## Sessão 2026-12-11 (tarde) — 0.4.226 a 0.4.230, PR, merge e release
 
 - **Retomar aqui.** A série 0.4.224–0.4.230 (branch `feat/mina-circular`) foi para a `main` por PR com merge em
