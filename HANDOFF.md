@@ -1,5 +1,12 @@
 # Handoff — Village Colony
 
+## Sessão 2026-12-12 — aterro seguro, candidata 0.4.232
+
+- Codex em `codex/aterro-seguro-04232`. Opção B aprovada. Modelo recomendado GPT-6.2 Astra com esforço alto.
+- `SiteSmoothing` mantém livres as colunas cujo aterro atingiria uma entidade viva. `SiteSurroundingsGameTest` aguarda o rastreio do aldeão e cobre duas colunas ocupadas e uma livre. Atualizados versão, Regra 297, estado, pendências e diário de desenvolvimento.
+- `gradlew.bat runGametest -PgametestOnly=SiteSurroundings` reproduziu o soterramento sem a proteção e passou com ela. `gradlew.bat build test`, `python scripts/test_lab.py fast` (`20261212T210228Z`), `python scripts/sentinel_analysis.py` e `python scripts/rule_coverage.py --check` concluídos. Seis regras continuam sem teste.
+- Próximo jogo do autor com a 0.4.232. Cruzar `VC_SITE_EDGE`, `mod:entorno_obra` e `VC_VILLAGER_DEATH`. Conferir a saída da depressão. O teste chamou a segunda passagem explicitamente. A posição do construtor no tique do aterro da 0.4.231 permanece incerta.
+
 ## Sessão 2026-12-12 — P4, diagnóstico dos artesãos
 
 - **Escolha B aprovada.** Candidata 0.4.231 na branch `codex/p4-diagnostico-artesaos`. Registros `VC_ARTISAN_STOCK` em `ValueGoods` e `SmelterAdvance`. Agente Codex, GPT-6.2 Sol, esforço recomendado médio.

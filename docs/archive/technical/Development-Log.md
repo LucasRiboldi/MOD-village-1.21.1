@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 12-12-2026 — 0.4.232, proteção durante o aterro da obra
+
+No deserto, o diário registrou areia nos pés e na cabeça do construtor em (1311, 67, 340) no tique 149520. A posição do aldeão nessa coluna só aparece no tique 149620. A morte por `inWall` motivou a opção B. O GameTest `theFillKeepsTheVillagerClearAcrossTwoColumns` reproduziu a colocação de areia sobre um aldeão. Na abertura da obra, `SiteSmoothing` agora verifica se uma entidade viva intercepta o volume a preencher e deixa essa coluna livre nessa passagem (Regra 297). O próximo jogo deve conferir a saída do aldeão e possíveis recorrências.
+
 ## 12-12-2026 — P4, diagnóstico da produção de reserva
 
 A opção B aprovada registra `VC_ARTISAN_STOCK` nas passadas de `ValueGoods` e `SmelterAdvance`. A linha identifica o aldeão, a rotina, o tique e o resultado. Os contadores mostram recusas das receitas examinadas: falta de ingrediente, cru protegido e teto do produto. O playtest do autor deve cruzar as passadas com `VC_TIME` e as tarefas abertas para decidir a correção.

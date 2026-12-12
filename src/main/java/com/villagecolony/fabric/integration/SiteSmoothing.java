@@ -4,10 +4,12 @@ import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.VillageSurface;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 
 import java.util.List;
 import java.util.Map;
@@ -183,7 +185,7 @@ final class SiteSmoothing {
             }
 
             resurface(world, new BlockPos(x, y, z), column.surface());
-        } else {
+        } else if (fillIsClear(world, x, z, top, target)) {
             int y = top + 1;
 
             for (; y <= target; y++) {
@@ -203,6 +205,12 @@ final class SiteSmoothing {
         }
 
         return changed;
+    }
+
+    /** Regra 297: só se aterra o vazio. Uma coluna ocupada fica livre até o topo, inclusive acima da cabeça. */
+    private static boolean fillIsClear(ServerWorld world, int x, int z, int top, int target) {
+        Box fill = new Box(x, top + 1, z, x + 1, target + 1, z + 1);
+        return world.getEntitiesByClass(LivingEntity.class, fill, LivingEntity::isAlive).isEmpty();
     }
 
     /**

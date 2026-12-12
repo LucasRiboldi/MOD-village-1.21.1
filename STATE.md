@@ -6,13 +6,14 @@
 
 ## Onde o projeto está
 
-- **P4, candidata 0.4.231:** `VC_ARTISAN_STOCK` registra a produção de reserva do carpinteiro, pedreiro e fundidor por passada. O próximo jogo do autor deve mostrar se falta cru, se o cru está protegido, se o produto chegou ao teto ou se a transferência falhou.
+- **Candidata 0.4.232, Regra 297.** Ao abrir uma obra, `SiteSmoothing` preserva as colunas de aterro ocupadas por entidades vivas. Conferir no próximo jogo se os aldeões conseguem sair da depressão e se há novas mortes por `inWall` perto das obras.
+- **P4, jogo da 0.4.231.** `VC_ARTISAN_STOCK` registrou receitas no teto de estoque e sem insumo. A relação dessas recusas com o tempo ocioso continua em investigação.
 
 - **Jogo da 0.4.230 jogado em 12-12 (deserto, ~1 h), triado, nada corrigido.** Mineiros esperam o único ramal (57% parados), bosque do lenhador quase vazio, 4 ofícios com mais de 80% parados. Plano de pesquisa em [`docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md`](docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md); a escolha (A/B/C) e o desenvolvimento ficam com outro agente de IA (decisão do autor, 12-12).
 
 - **`main` com a série 0.4.209–0.4.230** (11-12): branch `feat/mina-circular` (0.4.224–0.4.230) entra na `main` pelo PR desta data; release `v0.4.230-alpha`. As candidatas de 0.4.209 a 0.4.223 já estavam na `main` (PRs #146–#148). O detalhe de cada uma está em [`Historico-2026-12.md`](docs/archive/technical/Historico-2026-12.md) e no `CHANGELOG.md`.
-- **JAR do último playtest:** 0.4.230, SHA-256 `003E9289A6F360DC8704A157437CC3040698B13A3BD6AE034225320EF72B0EF6`.
-- **Verificação local da 0.4.230:** 1.447/1.447 GameTests, 2.028/2.028 unidade, Python OK, Sentinela `fast` PASS (`reports/test-runs/20261211T184729Z`), `rule_coverage` 471 regras (6 sem teste, as de antes: 33, 47, 300, 367, 387, 419).
+- **JAR do último playtest:** 0.4.231, SHA-256 `ED0CD48B747B681C12450E343EC1ABE2EA2EB4E08E43B165381D0DCA95156644`.
+- **Verificação local da 0.4.232.** O Sentinela `fast` passou em 1.449 GameTests, 2.028 testes unitários e 4 de propriedades (`reports/test-runs/20261212T210228Z`). Das 471 regras, as mesmas seis seguem sem teste (33, 47, 300, 367, 387 e 419).
 - **Em curso:** programa C das profissões travadas (`TODO.md`, uma versão por item; análise em `docs/testing/relatorios/levantamento-profissoes-20261211.md`) e a mina circular da ADR-079 (falta a Regra 466 e a etapa 4).
 
 ## Candidatas que esperam jogo

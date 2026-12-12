@@ -8,6 +8,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **Playtest da 0.4.232** — conferir o aterro na abertura de obras (Regra 297). Cruzar `VC_SITE_EDGE`, `mod:entorno_obra` e `VC_VILLAGER_DEATH` por posição e tique. Verificar se sobra aldeão preso na depressão.
 - [ ] 🔴 **Jogo da 0.4.230 (deserto, 12-12)** — plano de pesquisa completo, com arquivos, hipóteses e testes, em
   [`docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md`](docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md); relatório `docs/testing/relatorios/jogo-20261212-0035.md`. O autor decidiu (12-12) que a escolha da opção e o desenvolvimento ficam com outro agente de IA (A, B ou C). Itens:
   - [ ] P1 🔴 mineiros esperam o único ramal (nota do autor "por que o mineiro espera carvão?"): `Mine.branchesOpenNow` = 1 no nível do topo, `waiting for a branch` 439×, mineiro 57% parado;
