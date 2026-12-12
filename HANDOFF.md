@@ -9,8 +9,9 @@
   [`docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md`](docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md):
   9 itens de pesquisa (P1 a P9) com fatos do log, hipóteses, arquivos, testes a escrever e critério de pronto, mais a
   retomada do roadmap 1.0. Relatório do jogo: `docs/testing/relatorios/jogo-20261212-0035.md`.
-- **Próximo passo:** perguntar ao autor a opção (🅰️ só o mineiro; 🅱️ ⭐ causa do ramal único e bosque; 🅲 a 🅱️ mais
-  Regra 51 nos artesãos). Depois, branch nova da `main`, teste que falha, correção, mutação, bateria, Sentinela.
+- **Próximo passo (outro agente de IA):** o autor decidiu (12-12) que a escolha da opção e o desenvolvimento ficam com outro agente de IA. Escolher entre 🅰️ só o
+  mineiro, 🅱️ ⭐ causa do ramal único e bosque, ou 🅲 a 🅱️ mais Regra 51 nos artesãos; anotar aqui a escolha e o motivo.
+  Depois, branch nova da `main`, teste que falha, correção, mutação, bateria, Sentinela.
 - **Cuidado de leitura:** o jogo atravessa a rotação do log. Leia `latest.log` **e** o `2026-12-11-4.log.gz`
   (`VC_GROVE_SAPLING` e `VC_TRADE_HOME` estão só no `.gz`).
 - **Arquivos no teto de 500 linhas:** `MinerWork.java` (498), `MineClaims.java` (448), `MinerReport.java` (449),
