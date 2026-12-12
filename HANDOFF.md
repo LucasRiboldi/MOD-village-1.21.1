@@ -3,6 +3,22 @@
 > **Agente novo ou máquina nova:** antes de tudo, leia `docs/agentes/Como-trabalhar-com-o-autor.md` (formato das
 > respostas, fluxo, restrições do autor, lições técnicas) e rode `bash scripts/agent_setup.sh`.
 
+## Sessão 2026-12-12 — jogo da 0.4.230 triado, nada corrigido
+
+- **Retomar aqui.** O autor jogou a 0.4.230 (deserto, ~1 h). A triagem está feita e **nenhuma correção foi escolhida**. Leia
+  [`docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md`](docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md):
+  9 itens de pesquisa (P1 a P9) com fatos do log, hipóteses, arquivos, testes a escrever e critério de pronto, mais a
+  retomada do roadmap 1.0. Relatório do jogo: `docs/testing/relatorios/jogo-20261212-0035.md`.
+- **Próximo passo:** perguntar ao autor a opção (🅰️ só o mineiro; 🅱️ ⭐ causa do ramal único e bosque; 🅲 a 🅱️ mais
+  Regra 51 nos artesãos). Depois, branch nova da `main`, teste que falha, correção, mutação, bateria, Sentinela.
+- **Cuidado de leitura:** o jogo atravessa a rotação do log. Leia `latest.log` **e** o `2026-12-11-4.log.gz`
+  (`VC_GROVE_SAPLING` e `VC_TRADE_HOME` estão só no `.gz`).
+- **Arquivos no teto de 500 linhas:** `MinerWork.java` (498), `MineClaims.java` (448), `MinerReport.java` (449),
+  `LumberjackHomeGameTest` (447). Extraia antes de crescer.
+- **Roadmap 1.0:** `docs/audit/road-to-1.0/14-RELEASE-ROADMAP.md`; caminho F0 → F1a → F1b → beta. Falta reconciliar o
+  `AUDIT-STATE.md` (parado na 0.4.155) com a 0.4.230; ver o fim do plano de pesquisa.
+- **Agente:** Claude Code, Sonnet 5.5 médio na triagem (Opus 5.5 alto antes). Instalada: 0.4.230 (`003E9289`).
+
 ## Sessão 2026-12-11 (tarde) — 0.4.226 a 0.4.230, PR, merge e release
 
 - **Retomar aqui.** A série 0.4.224–0.4.230 (branch `feat/mina-circular`) foi para a `main` por PR com merge em

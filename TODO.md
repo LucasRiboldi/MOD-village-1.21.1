@@ -8,6 +8,17 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **Jogo da 0.4.230 (deserto, 12-12)** — plano de pesquisa completo, com arquivos, hipóteses e testes, em
+  [`docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md`](docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md); relatório `docs/testing/relatorios/jogo-20261212-0035.md`. O autor ainda não escolheu A, B ou C. Itens:
+  - [ ] P1 🔴 mineiros esperam o único ramal (nota do autor "por que o mineiro espera carvão?"): `Mine.branchesOpenNow` = 1 no nível do topo, `waiting for a branch` 439×, mineiro 57% parado;
+  - [ ] P2 🟠 bosque do lenhador no deserto: 1 de 17 árvores; muda do dia 7 "no safe place" (`VC_GROVE_SAPLING` só aparece no `.gz`);
+  - [ ] P3 🟠 lenhador não chega à árvore (navegação 20%, 8 tarefas soltas) e um morreu afogado em (102, 61, 573);
+  - [ ] P4 🟠 carpinteiro 81%, pedreiro 82%, fundidor 91% parados (Regra 51; decisão do autor sobre o que fazem sem pedido);
+  - [ ] P5 🟡 zelador 63% andando e 6% trabalhando (medição v2 ou perda real); pastor 54% parado, lã sem ovelha;
+  - [ ] P6 🟡 aldeões sem cama (6.297 s, 3.402 s, 434 s) com 28 camas para 24 aldeões;
+  - [ ] P7 🟡 construtor: `smooth_sandstone` sem rota e lanterna sem lugar; jogador refez 1× o que o mundo desfez;
+  - [ ] P8 🟡 conferir no jogo as Regras 467, 469–470 e a escadaria a pé (472 e 471 já vistas);
+  - [ ] roadmap 1.0: reconciliar `AUDIT-STATE.md` (0.4.155) com a 0.4.230 e recontar os 35 critérios do `15-RELEASE-CRITERIA.md`.
 - [ ] 🔴 Jogo da 0.4.223 em três biomas (11-12, `docs/testing/relatorios/jogo-20261211-0002.md`): a mina não passa do 1º nível — bloco de luz da tocha no degrau (taiga), escada saindo pela encosta (planície, nota do autor), mineiro no lago de caverna (deserto). Sem pedra, obra/pedreiro/fundidor param. Peças surgidas sem rota: taiga 3, planície 28, deserto 16 (buscar fluxo de fabricação). Espera escolha do autor. Escolha 🅲 do autor → ADR-079 (escadaria circular, mina planejada e preenchida), 4 etapas; etapa 1 (`MinePlan`, `MineStair`, `MineMix` no core) e etapa 2 (0.4.224, a mina nova desce em escadaria circular com salões cobertos) e a emenda da 0.4.225 (descida reta 3 x 3 e anel de 13 sem degrau de 2) e a etapa 3 parte 1 (0.4.226, luz fora da mina, Regra 467) e o caminho a pé da escadaria desde o 1º nível (0.4.227, jogo da 0.4.225) feitas em `feat/mina-circular`; falta da etapa 3 o preenchimento (Regra 466); etapa 4 pendente.
 - [ ] 🟡 Programa C das profissões travadas (autor 11-12, `docs/testing/relatorios/levantamento-profissoes-20261211.md`), uma versão por item:
   - [x] cru da obra antes do produto de valor e pedregulho do pedreiro (0.4.228, Regras 469–470) — medir no jogo: `SET_ASIDE no material` de pedregulho e tora;
