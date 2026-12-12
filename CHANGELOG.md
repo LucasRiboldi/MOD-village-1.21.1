@@ -18,6 +18,12 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.233] — candidata local, 2026-12-12
+
+- O bunker da frente reserva quatro camas. A primeira verificação funciona também em minas antigas. O mineiro ameaçado procura abrigo e a porta fecha após a passagem.
+- Crianças ficam fora da rota de entrada. Adultos na mina não iniciam cortejo.
+- Mineiros na mesma mina podem recolher minério exposto em frentes distintas. O caminho usa trechos abertos da galeria. A meta considera o recurso entregue no baú durante o mesmo pedido.
+
 ## [0.4.230] — 2026-12-11
 
 Inclui a 0.4.224 a 0.4.229, que não tiveram release própria. As versões 0.4.193 a 0.4.223 chegaram à `main` pelos

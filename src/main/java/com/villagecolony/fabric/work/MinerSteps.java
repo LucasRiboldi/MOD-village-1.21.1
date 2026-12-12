@@ -85,6 +85,10 @@ final class MinerSteps {
             return false;
         }
 
+        if (!WorkHours.isWorkTime(world, villager) || MineRefuge.threatened(villager)) {
+            MinerHands.pause(villager);
+            return false;
+        }
         MinerCaution.keepOutOfWater(villager);
 
         if (job.target == null) {
@@ -120,12 +124,21 @@ final class MinerSteps {
             return false;
         }
 
+        if (job.prospecting && !MineProspecting.available(world, job)) {
+            MinerHands.release(workerId, job);
+            return false;
+        }
         BlockState state = world.getBlockState(job.target);
 
         if (state.isAir()) {
             // Alguém tirou a pedra entre planejar e chegar. Procura outra.
             MinerHands.release(workerId, job);
 
+            return false;
+        }
+        // O explorador só usa chão aberto. Uma obstrução nunca autoriza desvio ou escavação de acesso.
+        if (job.prospecting && !villager.getBlockPos().equals(job.approach)) {
+            MineProspecting.advance(world, villager, job);
             return false;
         }
 
@@ -256,6 +269,11 @@ final class MinerSteps {
             return false;
         }
 
+        if (job.prospecting && MinerWork.mineOf(job)
+                .filter(mine -> MineProspecting.safe(world, mine, job.target)).isEmpty()) {
+            MinerHands.release(workerId, job);
+            return false;
+        }
         MinerHands.mine(world, villager, job, storage.get());
 
         return false;
@@ -345,6 +363,9 @@ final class MinerSteps {
 
             return;
         }
+        if (MineWalk.follow(world, villager, job)) {
+            return;
+        }
 
         // E32 (2026-09-02): a perna pela ordem de cavar, para quando a navegação não traça caminho por
         // dentro da rocha. O corredor é o do ramal que ele reservou (MineDigging.armToWalk).
@@ -385,18 +406,23 @@ final class MinerSteps {
         UUID colonyId = job.task.colonyId();
 
         boolean sand = job.task.targetResource().group() == ResourceGroup.SAND;
-
-        // O ramal continua exclusivo, mas o mineiro barrado não fica parado: ele raspa pedra exposta fora das
-        // células planejadas da mina aberta, criando caminho de coleta enquanto espera. Se nada aparecer, a recusa
-        // continua não sendo busca; o dono ainda precisa da passagem para soltar ou avançar o ramal.
+        // Regra 476. A frente extra usa somente a galeria alcançável e preserva a descida do titular.
         boolean barred = branchOccupied(workerId, job);
+        Optional<Mine> site = sand ? Optional.empty() : MinerWork.mineOf(job);
+        if (barred && world.getTime() < job.nextProspect) {
+            return false;
+        }
+        var pick = site.flatMap(mine -> MineProspecting.choose(world, mine, villager, job));
+        if (barred && pick.isEmpty()) {
+            job.nextProspect = world.getTime() + 60;
+        }
         int[] skipped = {0};
         MiningTarget.Verdict[] judged = {MiningTarget.Verdict.no(MiningTarget.Rejection.NONE)};
 
         // Alvo só com posição de trabalho válida e alcançável — E1, ver MiningTarget. A alta demais ou sem caminho
         // sai antes de virar alvo e a próxima é pedida na mesma passagem (T4, MinerPicks).
-        Optional<BlockPos> found = MinerPicks.firstAccepted(
-                () -> barred ? MineDigging.exposedStoneFallback(world, workerId, colonyId, job.center)
+        Optional<BlockPos> found = pick.isPresent() ? Optional.of(pick.get().ore()) : MinerPicks.firstAccepted(
+                () -> barred ? site.flatMap(mine -> MineSideWork.nextCut(world, workerId, colonyId, mine))
                         : sand ? SandGathering.nextTarget(world, workerId, colonyId, job.center)
                         : MineDigging.nextTarget(world, workerId, colonyId, job.center),
                 stone -> {
@@ -415,12 +441,18 @@ final class MinerSteps {
                 job.task.release("mine stair blocked by fluid");
                 MinerWork.forget(workerId);
             }
-            return !barred || skipped[0] > 0;
+            return !barred || skipped[0] > 0 || site.isPresent();
         }
-
+        MiningTarget.Verdict verdict = pick.isPresent() ? MiningTarget.Verdict.at(pick.get().feet()) : judged[0];
+        if (!sand && (MineProspecting.taken(job, found.get())
+                || (verdict.workPosition() != null && MineProspecting.taken(job, verdict.workPosition())))) {
+            return true;
+        }
         job.target = found.get();
-
-        MiningTarget.Verdict verdict = judged[0];
+        job.prospecting = pick.isPresent();
+        job.waypoint = null;
+        job.shortestRoute = Integer.MAX_VALUE;
+        job.nextRoute = 0;
 
         if (!verdict.eligible()) {
             MinerHands.passOver(world, workerId, job, verdict.rejection());
@@ -460,8 +492,7 @@ final class MinerSteps {
         // que ele trabalha, que é o que o construtor e o fabricante
         // sempre fizeram. O de 2.400 continua por alvo, porque é isso que
         // ele mede: andei demais até ESTE alvo.
-
-        WorkTargets.set(workerId, job.approach, MinerReach.ARRIVAL);
+        WorkTargets.set(workerId, job.approach, job.prospecting ? 0 : MinerReach.ARRIVAL);
 
         return true;
     }

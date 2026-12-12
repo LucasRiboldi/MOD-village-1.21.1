@@ -79,6 +79,17 @@ public final class SecondMineCampGameTest implements FabricGameTest {
             context.assertTrue(VillageColonyMod.MINES.of(id).orElseThrow() == primary, "a mina principal mudou");
             context.assertTrue(SecondMineCamp.plan(world, colony, 1).isEmpty(), "a segunda mina abriu outra obra");
 
+            var bunker = new com.villagecolony.core.construction.model.MineBunker(
+                    MinecraftTypeAdapter.toColonyPos(mouth.down(10)), com.villagecolony.core.type.Side.SOUTH);
+            secondary.graph().recordBunker(bunker);
+            BlockPos head = MinecraftTypeAdapter.toBlockPos(bunker.bedHead(0));
+            miner.getBrain().remember(net.minecraft.entity.ai.brain.MemoryModuleType.HOME,
+                    net.minecraft.util.math.GlobalPos.create(world.getRegistryKey(), head));
+            MineWorkSites.update(world, colony);
+            context.assertTrue(MineWorkSites.forWorker(id, miner.getUuid()).orElseThrow() == secondary
+                    && BedChoice.homeOf(world, miner).filter(head::equals).isPresent(),
+                    "o despacho trocou o titular ou a cama do bunker da segunda mina");
+
             world.setBlockState(mouth.down(), Blocks.AIR.getDefaultState());
             context.assertFalse(MineCamp.hasArchFloor(world, mouth, descent), "o buraco sob o vão não foi detectado");
         } finally {

@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.fabric.integration.PublicChests;
 
 import com.villagecolony.core.storage.model.ChestSlotCap;
+import com.villagecolony.core.task.model.Task;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.storage.model.WorkerStorage;
@@ -18,6 +19,7 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -40,6 +42,36 @@ final class MinerHaul {
      * compartimentos de 64 de todo baú da colônia (ADR-036 9, ADR-037 C2).
      */
     static final int TYPE_CAP = ChestSlotCap.MAX_SLOTS_PER_ITEM * 64;
+
+    // Só vale para a mesma encomenda viva. Duas tarefas do mesmo tipo têm saldos independentes.
+    private record Delivery(int stored, int wanted) {
+    }
+
+    private static final Map<Task, Delivery> DELIVERED = new java.util.WeakHashMap<>();
+
+    static {
+        com.villagecolony.core.type.ServerMemory.register(MinerHaul.class, MinerHaul::clearDeliveries);
+    }
+
+    static void credit(MinerWork.Job job, Haul haul) {
+        job.collected += haul.stored();
+        if (haul.stored() > 0) {
+            job.toward += haul.wanted();
+            DELIVERED.put(job.task, new Delivery(job.collected, job.toward));
+        }
+    }
+
+    static void resume(MinerWork.Job job) {
+        Delivery prior = DELIVERED.get(job.task);
+        if (prior != null) {
+            job.toward = prior.wanted();
+            job.collected = prior.stored();
+        }
+    }
+
+    static void clearDeliveries() {
+        DELIVERED.clear();
+    }
 
     private MinerHaul() {
     }

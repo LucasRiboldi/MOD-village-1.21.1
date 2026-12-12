@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 12-12-2026 — 0.4.233, turno da mina (opção C, ADR-080)
+
+- Jogo da 0.4.231. O relógio da primeira passagem não iniciava. Outro mineiro sem ramal procurava pedra por uma via inativa com mina existente. A contagem de todos os itens no diário não revelava o saldo do recurso pedido.
+- `MineArea`, `MineBunkers` e `MineRefuge` protegem as camas, o acesso e a fuga. `MineWalk` e `MineProspecting` usam o grafo e a passagem física. `MinerHaul` separa o depósito por tarefa. O titular da segunda mina mantém o vínculo pelo bunker.
+- Na prova por mutação, reintroduzir o retorno por transbordamento derrubou vínculo inicial e liberação em pânico. Com a correção, seis casos de `MineShiftGameTest` passaram. `SecondMineCampGameTest` reproduziu e cobriu a troca do titular.
+- A verificação geral revelou dependências circulares, uma chamada direta do mixin, arquivos acima do teto e saldo sem inscrição no ciclo do servidor. A divisão por responsabilidade e o registro em `ServerMemory` resolveram esses erros. Passaram 2.028 testes Java e 239 Python.
+- Próximo jogo do autor deve medir o uso do abrigo, os bloqueios por trecho e a produtividade por pedido. Seis regras anteriores continuam sem cobertura.
+
 ## 12-12-2026 — 0.4.232, proteção durante o aterro da obra
 
 No deserto, o diário registrou areia nos pés e na cabeça do construtor em (1311, 67, 340) no tique 149520. A posição do aldeão nessa coluna só aparece no tique 149620. A morte por `inWall` motivou a opção B. O GameTest `theFillKeepsTheVillagerClearAcrossTwoColumns` reproduziu a colocação de areia sobre um aldeão. Na abertura da obra, `SiteSmoothing` agora verifica se uma entidade viva intercepta o volume a preencher e deixa essa coluna livre nessa passagem (Regra 297). O próximo jogo deve conferir a saída do aldeão e possíveis recorrências.

@@ -5,7 +5,7 @@ abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Cita
 classe prova menos ainda.
 
 - **Cita a regra:** 366
-- **Só usa a classe indicada:** 85
+- **Só usa a classe indicada:** 88
 - **Sem nenhum teste:** 6
 - **Fora de vigor:** 14
 
@@ -52,7 +52,7 @@ classe prova menos ainda.
 | 39 | Comida é feita pelo fazendeiro (pão do trigo acima de 32) | classe | ProfessionReviewGameTest, VillageMealsGameTest |
 | 40 | Piso de fundido só com cadeia do cru | cita | BuilderMaterialsGameTest |
 | 41 | Corante, linha, pó de osso e drops de inimigo e animal aparecem automáticos | classe | BuilderGameTest, BuilderMaterialsGameTest, ConstructionStallGameTest |
-| 42 | Mineiro para de guardar um tipo aos 256 no baú (fora o pedido) | classe | MinerHaulCapGameTest, MinerOverflowGameTest, PublicChestsGameTest |
+| 42 | Mineiro para de guardar um tipo aos 256 no baú (fora o pedido) | classe | MineShiftGameTest, MinerHaulCapGameTest, MinerOverflowGameTest |
 | 43 | O pastor faz o rebanho procriar | classe | FlockHarvestGameTest, FlockHarvestTest, FlockSurplusGameTest |
 | 44 | Ofício do mod exclui ofício Vanilla | cita | VillagerRulesGameTest |
 | 45 | Os baús da colônia são todos os da vila, e só eles: com a vila medida, todo baú livre den… | cita | GroundPickupGameTest |
@@ -68,7 +68,7 @@ classe prova menos ainda.
 | 55 | Roça grande primeiro; fundidor ocioso adianta o cru; lenhador ocioso planta mudas até 10… | cita | GrowingPiecesGameTest |
 | 56 | Expansão do terreno: a caixa cresce só com rua e obra, nunca com faixa vazia anexada (0.3… | cita | PublicChestPlacementGameTest, VillageExpansionGameTest, VillageExpansionTest |
 | 57 | O pastor põe no máximo um poste por casa e um por cercado (nenhum poste novo a até 6 bloc… | classe | EntrancesAtTheDoorGameTest, FarmRoundGameTest, HerdHopGameTest |
-| 58 | Madeira e pedra cruas podem passar dos limites do baú do ofício e do teto por tipo: o exc… | classe | MinerHaulCapGameTest, MinerOverflowGameTest, PublicChestPlacementGameTest |
+| 58 | Madeira e pedra cruas podem passar dos limites do baú do ofício e do teto por tipo: o exc… | classe | MineShiftGameTest, MinerHaulCapGameTest, MinerOverflowGameTest |
 | 59 | Ajudam a obra só carpinteiro e pedreiro (fazendeiro e pastor não); o carpinteiro guarda u… | classe | BuilderPavingGameTest, ConstructionZoneGameTest, GraphOnlyPathsGameTest |
 | 60 | O tipo de obra que passa uma volta inteira da varredura sem lote fica 30 min fora da vez;… | classe | BigHouseFoundationGameTest, ColonyModelsGameTest, ConstructionOrderTest |
 | 61 | A colônia só é dada como abandonada sem vila à vista do centro nem dentro da caixa, e com… | classe | ColonyAbandonmentTest, GroundPickupGameTest, test_graphify_relabel |
@@ -479,6 +479,9 @@ classe prova menos ainda.
 | 469 | O pedreiro faz o pedregulho da obra (autor 11-12, mesma análise: na 0.4.223 a obra espero… | cita | BuildFirstGoodsGameTest |
 | 470 | A obra antes do produto de valor (autor 11-12, análise das 10 partidas de 06-12 a 11-12:… | cita | BuildFirstGoodsGameTest |
 | 471 | A base só é julgada antes da primeira peça (jogos da 0.4.182, 0.4.199, 0.4.209 e 0.4.225:… | cita | StartedBuildBaseGameTest |
-| 472 | O mineiro e o lenhador começam na casa do ofício (autor 11-12: "o mineiro do mod deve nas… | cita | LumberjackHomeGameTest, MinerHomeFoundationGameTest, VillageFoundationGameTest |
+| 472 | O mineiro e o lenhador começam na casa do ofício (autor 11-12: "o mineiro do mod deve nas… | cita | ColonyVillagers, ColonyVillagersGameTest, LumberjackHomeGameTest |
 | 473 | O bosque do lenhador vem depois da casa (autor 11-12: "todo o bosque o lenhador só tenta… | cita | LumberjackHomeGameTest |
 | 474 | O lenhador planta uma muda a cada sete dias em volta da casa (autor 11-12: "a cada 7 dias… | cita | LumberjackHomeGameTest |
+| 475 | Segurança no subsolo (ADR-080). Crianças não entram pela navegação e podem sair. Adultos… | classe | MineShiftGameTest |
+| 476 | Frentes independentes (ADR-080). A descida continua com um titular. Outro mineiro já na m… | classe | MineShiftGameTest, SecondMineCampGameTest |
+| 477 | Entrega por pedido de mineração (ADR-080). Só o item pedido que entrou no baú conta para… | classe | MineShiftGameTest |

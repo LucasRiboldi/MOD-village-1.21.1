@@ -21,6 +21,13 @@ import static com.villagecolony.core.construction.model.MineShaft.landing;
 
 /** Traçado persistido das rondas e conexão da rampa com a descida (ADR-042). */
 public final class MineGraph {
+    private long revision;
+
+    /** Invalida o índice de trajetos quando muda a geometria conhecida (ADR-080). */
+    public long revision() {
+        return revision;
+    }
+
     private final Map<ColonyPos, MineRound> rounds = new LinkedHashMap<>();
     private final Map<ColonyPos, MineShaft> stepsTo = new LinkedHashMap<>();
     private final Set<ColonyPos> stairFloors = new HashSet<>();
@@ -59,6 +66,7 @@ public final class MineGraph {
         if (stairShifts.putIfAbsent(shift.first(), shift) != null) {
             return;
         }
+        revision++;
         ColonyPos first = shift.translate(shift.first());
         for (int lane = 0; lane < MineShaft.STAIR_LANES; lane++) {
             int x = first.x() + shift.lanes().offsetX() * lane;
@@ -107,6 +115,7 @@ public final class MineGraph {
         if (stage.isRamp() || stepsTo.putIfAbsent(stage.deepened().entry(), stage) != null) {
             return;
         }
+        revision++;
         stairFloors.add(stage.entry());
         stairFloors.addAll(stageFloors(stage));
     }
@@ -148,6 +157,7 @@ public final class MineGraph {
     }
 
     public void recordRound(MineRound round) {
+        revision++;
         rounds.put(round.feet(), round);
     }
 
@@ -167,6 +177,7 @@ public final class MineGraph {
     }
 
     public void recordBunker(MineBunker bunker) {
+        revision++;
         bunkers.put(bunker.wall(), bunker);
     }
 }

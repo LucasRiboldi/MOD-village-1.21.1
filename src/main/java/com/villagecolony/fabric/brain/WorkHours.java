@@ -165,7 +165,8 @@ public final class WorkHours {
      */
     public static boolean mayCourt(LivingEntity entity) {
         return !(entity instanceof VillagerEntity villager && villager.getWorld() instanceof ServerWorld world)
-                || mayCourt(isOfColony(villager), world.getTimeOfDay());
+                || (mayCourt(isOfColony(villager), world.getTimeOfDay())
+                && !MineArea.inside(villager));
     }
 
     /** A regra pura (Regra 464): o de fora sempre; o da colônia só fora do expediente. */

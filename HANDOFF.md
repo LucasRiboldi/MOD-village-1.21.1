@@ -1,5 +1,12 @@
 # Handoff — Village Colony
 
+## Sessão 2026-12-12 — mina, candidata 0.4.233
+
+- Codex em `codex/mina-04233`, opção C aprovada sobre `6cb61ee9`. Esforço alto, modelo recomendado GPT-6.2 Astra. A escolha e o OK encerram a espera anotada no estudo anterior.
+- [ADR-080](docs/decisions/ADR-080-turno-da-mina.md), Regras 434–435 e 475–477. `MineArea`, `MineBunkers`, `MineRefuge`, `MineWalk`, `MineProspecting`, despacho, passos, diário e entregas do mineiro. Dois GameTests de regressão e documentação da versão. Saldo parcial só em memória.
+- `gradlew.bat runGametest -PgametestOnly=MineShift` com e sem o defeito do relógio. `gradlew.bat build test`, `python -m unittest discover -s tests` com Git Bash, `python scripts/test_lab.py fast` (`20261212T223437Z`), `python scripts/gametest_summary.py` e `python scripts/sentinel_analysis.py`. Passaram 2.028 testes Java, 4 de propriedades, 1.455 GameTests e 239 Python. PMD apontou 217 avisos. `python scripts/rules_to_readme.py` e `python scripts/rule_coverage.py --check` mantêm seis regras sem teste.
+- Próximo jogo real do autor na 0.4.233. Conferir `VC_MINE_BUNKER_BED`, recarga, sono, perigo, porta, crianças, rotas e frentes distintas. Cruzar `MINED` por tarefa com os depósitos do item pedido, devoluções e conclusões. Validar também o aterro herdado. Pastor, bosque e P4 permanecem abertos.
+
 ## Sessão 2026-12-12 — aterro seguro, candidata 0.4.232
 
 - Codex em `codex/aterro-seguro-04232`. Opção B aprovada. Modelo recomendado GPT-6.2 Astra com esforço alto.

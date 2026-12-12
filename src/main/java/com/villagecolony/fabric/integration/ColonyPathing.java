@@ -82,8 +82,12 @@ public final class ColonyPathing {
      * dentro da caixa da vila dele e o chão embaixo não é de rua. Prepara os custos do aldeão na passagem.
      */
     public static PathNodeType forWalker(BlockView world, MobEntity mob, int x, int y, int z, PathNodeType type) {
-        if (!(mob instanceof VillagerEntity)) {
+        if (!(mob instanceof VillagerEntity villager)) {
             return type;
+        }
+        if (villager.isBaby() && com.villagecolony.fabric.brain.MineArea.blocksEntry(
+                villager, new BlockPos(x, y, z))) {
+            return PathNodeType.BLOCKED;
         }
 
         // A guia fica do lado de fora, inclusive quando o aldeão poderia abrir a porta (ADR-004).

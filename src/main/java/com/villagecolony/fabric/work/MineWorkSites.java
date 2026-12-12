@@ -87,10 +87,15 @@ final class MineWorkSites {
                 .filter(villager -> villager.isAlive() && !villager.isBaby())
                 .toList();
         Building home = house.get();
+        // O titular mantém o baú e a mina ao dormir no bunker (ADR-080), inclusive após recarga.
         Optional<VillagerEntity> resident = miners.stream()
-                .filter(villager -> BedChoice.homeOf(world, villager).map(MinecraftTypeAdapter::toColonyPos)
-                        .filter(home::contains).isPresent())
-                .findFirst();
+                .filter(villager -> BedChoice.homeOf(world, villager)
+                        .filter(at -> MineWalk.inRoom(mine, at)).isPresent())
+                .findFirst()
+                .or(() -> miners.stream()
+                        .filter(villager -> BedChoice.homeOf(world, villager).map(MinecraftTypeAdapter::toColonyPos)
+                                .filter(home::contains).isPresent())
+                        .findFirst());
 
         if (resident.isEmpty()) {
             resident = settle(world, colony, mine, home, miners, workers);

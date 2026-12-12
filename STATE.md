@@ -6,7 +6,8 @@
 
 ## Onde o projeto está
 
-- **Candidata 0.4.232, Regra 297.** Ao abrir uma obra, `SiteSmoothing` preserva as colunas de aterro ocupadas por entidades vivas. Conferir no próximo jogo se os aldeões conseguem sair da depressão e se há novas mortes por `inWall` perto das obras.
+- **Candidata 0.4.233, mina (ADR-080, Regras 434–435 e 475–477).** Primeiro vínculo, quatro camas, proteção infantil e refúgio. A descida mantém um titular. Os demais podem recolher minério exposto em trechos abertos. O crédito por pedido dura enquanto a tarefa existir em memória. Medir espera, entregas e conclusões no próximo jogo.
+- **Incluído da 0.4.232, Regra 297.** Ao abrir uma obra, `SiteSmoothing` preserva as colunas de aterro ocupadas por entidades vivas. Conferir no próximo jogo se os aldeões conseguem sair da depressão e se há novas mortes por `inWall` perto das obras.
 - **P4, jogo da 0.4.231.** `VC_ARTISAN_STOCK` registrou receitas no teto de estoque e sem insumo. A relação dessas recusas com o tempo ocioso continua em investigação.
 
 - **Jogo da 0.4.230 jogado em 12-12 (deserto, ~1 h), triado, nada corrigido.** Mineiros esperam o único ramal (57% parados), bosque do lenhador quase vazio, 4 ofícios com mais de 80% parados. Plano de pesquisa em [`docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md`](docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md); a escolha (A/B/C) e o desenvolvimento ficam com outro agente de IA (decisão do autor, 12-12).

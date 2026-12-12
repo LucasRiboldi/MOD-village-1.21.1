@@ -274,6 +274,7 @@ public final class VillageFoundation {
                 .filter(home -> home.dimension().equals(world.getRegistryKey()))
                 .map(GlobalPos::pos)
                 .filter(old -> !old.equals(head))
+                .filter(old -> !com.villagecolony.fabric.brain.MineArea.isBunkerBed(old))
                 .filter(old -> pois.getType(old).isPresent())
                 .ifPresent(pois::releaseTicket);
 
