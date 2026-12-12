@@ -9,7 +9,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
 - [ ] 🔴 **Jogo da 0.4.230 (deserto, 12-12)** — plano de pesquisa completo, com arquivos, hipóteses e testes, em
-  [`docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md`](docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md); relatório `docs/testing/relatorios/jogo-20261212-0035.md`. O autor ainda não escolheu A, B ou C. Itens:
+  [`docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md`](docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md); relatório `docs/testing/relatorios/jogo-20261212-0035.md`. O autor decidiu (12-12) que a escolha da opção e o desenvolvimento ficam com outro agente de IA (A, B ou C). Itens:
   - [ ] P1 🔴 mineiros esperam o único ramal (nota do autor "por que o mineiro espera carvão?"): `Mine.branchesOpenNow` = 1 no nível do topo, `waiting for a branch` 439×, mineiro 57% parado;
   - [ ] P2 🟠 bosque do lenhador no deserto: 1 de 17 árvores; muda do dia 7 "no safe place" (`VC_GROVE_SAPLING` só aparece no `.gz`);
   - [ ] P3 🟠 lenhador não chega à árvore (navegação 20%, 8 tarefas soltas) e um morreu afogado em (102, 61, 573);

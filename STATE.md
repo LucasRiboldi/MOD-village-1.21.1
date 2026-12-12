@@ -6,7 +6,7 @@
 
 ## Onde o projeto está
 
-- **Jogo da 0.4.230 jogado em 12-12 (deserto, ~1 h), triado, nada corrigido.** Mineiros esperam o único ramal (57% parados), bosque do lenhador quase vazio, 4 ofícios com mais de 80% parados. Plano de pesquisa em [`docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md`](docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md); espera a escolha do autor.
+- **Jogo da 0.4.230 jogado em 12-12 (deserto, ~1 h), triado, nada corrigido.** Mineiros esperam o único ramal (57% parados), bosque do lenhador quase vazio, 4 ofícios com mais de 80% parados. Plano de pesquisa em [`docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md`](docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md); a escolha (A/B/C) e o desenvolvimento ficam com outro agente de IA (decisão do autor, 12-12).
 
 - **`main` com a série 0.4.209–0.4.230** (11-12): branch `feat/mina-circular` (0.4.224–0.4.230) entra na `main` pelo PR desta data; release `v0.4.230-alpha`. As candidatas de 0.4.209 a 0.4.223 já estavam na `main` (PRs #146–#148). O detalhe de cada uma está em [`Historico-2026-12.md`](docs/archive/technical/Historico-2026-12.md) e no `CHANGELOG.md`.
 - **JAR instalado no TLauncher:** 0.4.230, SHA-256 `003E9289A6F360DC8704A157437CC3040698B13A3BD6AE034225320EF72B0EF6` (três cópias iguais; a 0.4.229 ficou `.disabled`). **Nada da 0.4.226 em diante foi jogado.**

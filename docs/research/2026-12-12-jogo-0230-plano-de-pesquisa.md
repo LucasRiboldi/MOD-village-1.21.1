@@ -150,9 +150,11 @@ os que perdem aldeão; leia a causa em cada um antes de repetir a receita (`game
 
 ## Ordem sugerida e escolha do autor
 
-O autor ainda **não escolheu** a opção (A, B ou C) para o jogo da 0.4.230. As opções já oferecidas: 🅰️ só o mineiro
-pega outra tarefa quando espera ramal; 🅱️ ⭐ corrigir a causa do ramal único e o bosque (P1 e P2); 🅲 a 🅱️ mais Regra 51
-nos artesãos (P4). **Não implemente nada antes da escolha** (`CLAUDE.md` §0.2.2).
+O autor decidiu (12-12) que a escolha da opção e o desenvolvimento ficam com outro agente de IA. **Quem assume escolhe
+entre as três e implementa:** 🅰️ só o mineiro pega outra tarefa quando espera ramal; 🅱️ ⭐ corrigir a causa do ramal
+único e o bosque (P1 e P2); 🅲 a 🅱️ mais Regra 51 nos artesãos (P4). Registre a opção escolhida e o motivo no
+`HANDOFF.md`. A decisão de jogo do P4 (o que o artesão faz sem pedido) continua do autor; push, merge e release seguem
+as regras do `CLAUDE.md`.
 
 ## Retomada do roadmap 1.0
 
