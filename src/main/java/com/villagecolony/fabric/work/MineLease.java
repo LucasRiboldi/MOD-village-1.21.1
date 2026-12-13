@@ -198,6 +198,13 @@ public final class MineLease {
                 villager.getBlockY());
     }
 
+    /** ADR-080. O mesmo orçamento para subir, renovado também ao ganhar altura. */
+    boolean outOfTimeOnAscent(ServerWorld world, VillagerEntity villager, BlockPos target) {
+        return WorkHours.isWorkTime(world, villager) && ranOutOnDescent(
+                MinerReach.distanceTo(villager.getX(), villager.getY(), villager.getZ(), target),
+                -villager.getBlockY());
+    }
+
     /** O mesmo, pela distância e pelo nível que quem chama entrega. Ver {@code MineLeaseTest}. */
     boolean ranOutOnDescent(double distance, int y) {
         boolean closer = Double.isNaN(closest) || distance <= closest - MARGIN;

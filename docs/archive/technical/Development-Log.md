@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 13-12-2026 — 0.4.240, subida para a superfície e execução do ramal (opção B)
+
+No Deserto da 0.4.239, o mineiro abaixo da boca mirou a areia acima dele diretamente. O Zelador rejeitou 38 colunas sem calçar o ramal do arco. O trabalho de superfície agora usa os trechos abertos da escadaria para sair. O Zelador escolhe a próxima coluna perto de onde está e usa a navegação na aproximação. O lote ainda consome até 64 colunas por leitura do grafo.
+
+As regressões reproduzem o destino de subida sem passagem e a espera da ligação física por um trabalho distante. O playtest em mundo novo continua necessário para verificar a primeira recusa antes do patamar, a subida sem resgate e o piso contínuo no Deserto.
+
+O Sentinela passou 1.465 GameTests (`20261213T221449Z`). O teste de isolamento do relógio apontou dois lotes compartilhados na primeira rodada. Com lotes próprios, passaram 2.030 testes unitários e 4 de propriedades (`20261213T222018Z`).
+
 ## 13-12-2026 — 0.4.239, navegação na boca e calçamento (opção B)
 
 Na Savana da 0.4.238, a diferença de altura entre o mineiro na superfície e os primeiros cortes dispensava a etapa da boca. A leitura do save também encontrou seis pedras do pátio entre a rua e o arco que o grafo contava como pavimento. A aproximação agora começa pelo vão do arco, mesmo para os cortes rasos. As colunas de pedra do ramal ficam disponíveis para o calçamento do Zelador. Os dois GameTests reproduziram as falhas antes da correção.

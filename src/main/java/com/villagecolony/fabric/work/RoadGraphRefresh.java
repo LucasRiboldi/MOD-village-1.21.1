@@ -46,7 +46,7 @@ import java.util.UUID;
  *
  * <p>A cada {@value #EVERY} tiques varre a caixa da vila aos poucos, junta o que
  * achou ao índice de ruas, lê as entradas das construções e publica o grafo ({@link RoadLines}). O que falta calçar
- * vira um plano para o Zelador, {@value #MAX_REPAIR} colunas por vez (Regra 330).
+ * vira um plano para o Zelador ({@link PathLinks}, Regra 330).
  */
 public final class RoadGraphRefresh {
 
@@ -61,8 +61,6 @@ public final class RoadGraphRefresh {
     static final long SOON = 600;
 
     private static final int COLUMNS_PER_TICK = 2_048;
-
-    private static final int MAX_REPAIR = 64;
 
     /** Cada ligação entre partes é uma busca cara: uma por releitura. */
     private static final int LINKS_PER_READ = 1;
@@ -472,7 +470,7 @@ public final class RoadGraphRefresh {
             return false;
         }
 
-        PathLinks.offerRepair(id, steps.subList(0, Math.min(MAX_REPAIR, steps.size())));
+        PathLinks.offerRepair(id, steps);
 
         return true;
     }

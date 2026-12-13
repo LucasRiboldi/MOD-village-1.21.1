@@ -142,6 +142,62 @@ public class MineCircleRouteGameTest implements FabricGameTest {
         context.complete();
     }
 
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_circle_sand_ascent", tickLimit = 40)
+    public void aMinerBelowTheSurfaceClimbsTheStairForSand(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos mouth = context.getAbsolutePos(new BlockPos(3, 50, 3));
+        UUID colonyId = UUID.randomUUID();
+        MineShaft level = MineShaft.opening(MinecraftTypeAdapter.toColonyPos(mouth), Side.SOUTH, RUN);
+        Box box = carve(world, mouth, level);
+        Mine mine = VillageColonyMod.MINES.open(colonyId, level);
+        BlockPos start = mouth.south(7).east().down(7);
+        BlockPos sand = mouth.east(10).down(3);
+        VillagerEntity miner = EntityType.VILLAGER.create(world);
+        UUID worker = miner.getUuid();
+        Task task = VillageColonyMod.TASKS.create(
+                colonyId, TaskType.COLLECT_STONE, TaskPriority.PRODUCTION, ResourceType.SAND, 1);
+        long time = world.getTimeOfDay();
+
+        try {
+            world.setTimeOfDay(4_000);
+            world.setBlockState(sand, Blocks.SAND.getDefaultState(), 18);
+            world.setBlockState(sand.up(), Blocks.AIR.getDefaultState(), 18);
+            world.setBlockState(sand.up(2), Blocks.AIR.getDefaultState(), 18);
+            miner.setAiDisabled(true);
+            miner.refreshPositionAndAngles(start, 0, 0);
+            world.spawnEntity(miner);
+            VillageColonyMod.STORAGES.register(WorkerStorage.of(worker, MinecraftTypeAdapter.toColonyPos(mouth)));
+            task.reserveFor(worker);
+            MinerWork.Job job = new MinerWork.Job(task, sand.up());
+            job.target = sand;
+            job.approach = sand.up();
+            context.assertTrue(MineWalk.open(world, start) && !MineWalk.inside(mine, sand)
+                            && sand.getY() > start.getY() && sand.getY() < mouth.getY(),
+                    "o teste precisa de um mineiro na escada e um alvo fora dela");
+
+            for (int step = 0; step < RUN && miner.getBlockPos().getY() < mouth.getY(); step++) {
+                BlockPos here = miner.getBlockPos();
+                MinerSteps.step(world, worker, job, false);
+                BlockPos next = WorkTargets.of(worker).orElseThrow();
+                context.assertTrue(next.getY() > here.getY() && MineWalk.toward(world, mine, here, next).isPresent(),
+                        "para subir de " + here + " o mineiro escolheu uma posição sem passagem na escada: " + next);
+                miner.refreshPositionAndAngles(next, 0, 0);
+            }
+            context.assertTrue(miner.getBlockPos().getY() == mouth.getY() && job.detour == null
+                            && task.executor().filter(worker::equals).isPresent(),
+                    "o mineiro precisa chegar à boca pela escada com o pedido ainda reservado");
+        } finally {
+            world.setTimeOfDay(time);
+            WorkTargets.clear(worker);
+            VillageColonyMod.STORAGES.remove(worker);
+            VillageColonyMod.TASKS.remove(task.id());
+            miner.discard();
+            cleanUp(world, colonyId, box);
+        }
+
+        context.complete();
+    }
+
     /** Na descida reta já aberta, o próximo trecho fica à frente e abaixo dele: ele anda, não cava escada nova. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_circle_route", tickLimit = 40)
     public void aMinerOnTheOpenRunWalksInsteadOfDiggingItsOwnWayDown(TestContext context) {

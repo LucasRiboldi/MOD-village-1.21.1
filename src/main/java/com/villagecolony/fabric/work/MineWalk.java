@@ -1,7 +1,10 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.type.ResourceGroup;
 import com.villagecolony.fabric.brain.MineArea;
+import com.villagecolony.fabric.brain.WorkTargets;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -100,7 +103,39 @@ final class MineWalk {
         return toward(world, mine, here, next).map(Leg::waypoint).orElse(next);
     }
 
-    static boolean follow(ServerWorld world, net.minecraft.entity.passive.VillagerEntity miner, MinerWork.Job job) {
+    /** ADR-080. O trabalho de superfície começa pela saída acessível da própria mina. */
+    private static Optional<BlockPos> ascentToWork(ServerWorld world, MinerWork.Job job, BlockPos here) {
+        boolean sand = job.wanted.group() == ResourceGroup.SAND;
+        if (!sand && job.target.getY() <= here.getY()) {
+            return Optional.empty();
+        }
+        return MinerWork.mineOf(job).filter(mine -> mine.shaft().isCircle()
+                        && inside(mine, here) && !inside(mine, job.target))
+                .flatMap(mine -> {
+                    var route = MineEntrance.route(world, mine.colonyId(), mine);
+                    int surfaceY = route.getFirst().getY();
+                    boolean surfaceWork = sand || job.target.getY() >= surfaceY;
+                    return here.getY() < surfaceY && surfaceWork
+                            ? MineCircleLegs.up(world, mine, route, here) : Optional.empty();
+                });
+    }
+
+    static boolean followAscent(ServerWorld world, VillagerEntity miner, MinerWork.Job job) {
+        Optional<BlockPos> up = ascentToWork(world, job, miner.getBlockPos());
+        if (up.isEmpty()) {
+            return false;
+        }
+        job.lease.reset();
+        job.stalled = 0;
+        if (job.stall.stuck(world, miner) || job.descent.outOfTimeOnAscent(world, miner, job.target)) {
+            MinerDetours.stuck(world, miner, job, Optional.empty(), "it stopped making progress up the mine stair");
+        } else {
+            WorkTargets.set(miner.getUuid(), up.get(), MinerReach.ARRIVAL);
+        }
+        return true;
+    }
+
+    static boolean follow(ServerWorld world, VillagerEntity miner, MinerWork.Job job) {
         BlockPos here = miner.getBlockPos();
         if (job.waypoint != null && (here.equals(job.waypoint) || !open(world, job.waypoint))) {
             job.nextRoute = 0;
@@ -119,7 +154,7 @@ final class MineWalk {
         if (job.waypoint == null) {
             return false;
         }
-        com.villagecolony.fabric.brain.WorkTargets.set(miner.getUuid(), job.waypoint, 0);
+        WorkTargets.set(miner.getUuid(), job.waypoint, 0);
         return true;
     }
 

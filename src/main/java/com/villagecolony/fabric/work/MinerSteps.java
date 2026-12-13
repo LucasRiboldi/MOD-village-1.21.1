@@ -153,18 +153,17 @@ final class MinerSteps {
         if (MinerDetours.stepDown(world, villager, job, storage.get())) {
             return false;
         }
-
+        if (MineWalk.followAscent(world, villager, job)) {
+            return false;
+        }
         if (!MinerWork.isWithinReach(villager, job.target)) {
-            // Só conta tique de expediente — 2026-08-27, e é o molde do
-            // lenhador, que esta classe segue de propósito. O guarda pune
+            // Só conta tique de expediente, como no lenhador. O guarda pune
             // quem anda sem chegar; fora da hora o aldeão está PROIBIDO
             // de andar, porque a GoToWorkTargetTask nem começa. A sessão
             // de 08-26 queimou metade do orçamento com ele dormindo: o
             // contador foi de 886 a 2086 com o relatório dizendo
             // "off hours".
-            if (WorkHours.isWorkTime(world, villager)) {
-                job.stalled++;
-            }
+            job.stalled++;
 
             // Chegou perto: a posição de trabalho é conferida uma vez, de onde ele
             // está, antes de gastar os 400 tiques do prazo nela — E1.

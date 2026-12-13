@@ -158,6 +158,9 @@ public final class PathPaving {
     }
 
     private static void step(ServerWorld world, UUID colonyId, VillagerEntity paver, Turn turn, PathLinks.Plan plan) {
+        if (turn.walked == 0) {
+            plan.startNear(paver.getBlockPos());
+        }
         PathStep step = plan.steps.get(plan.next);
         BlockPos floor = new BlockPos(step.x(), step.floorY(), step.z());
 
@@ -189,7 +192,8 @@ public final class PathPaving {
                 return;
             }
 
-            WorkTargets.set(paver.getUuid(), WalkLegs.towards(world, paver.getBlockPos(), floor.up()).orElse(floor.up()), 2);
+            BlockPos feet = floor.up();
+            WorkTargets.set(paver.getUuid(), MineApproachPath.toward(world, paver, feet), 2);
             return;
         }
 
@@ -219,7 +223,7 @@ public final class PathPaving {
         if (++turn.laid >= STEPS_PER_TURN || plan.done()) {
             if (plan.done()) {
                 VillageColonyMod.LOGGER.info("Colony {} finished a path of {} steps (Regra 123)",
-                        colonyId.toString().substring(0, 8), plan.steps.size());
+                        colonyId.toString().substring(0, 8), plan.next);
             }
 
             // Entre uma vez e outra de calçar, o chão (Regra 441).
