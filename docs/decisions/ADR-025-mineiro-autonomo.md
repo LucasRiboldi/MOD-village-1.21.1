@@ -119,3 +119,8 @@ por `BlockProtection`.
   (`DetourPlanner`, A* com raio 16 e 2.500 nós) e `DetourWalker`, usados pelos
   guardas de travamento do mineiro e pelo encalhado sem escada natural. O
   consumo de pedregulho entrou aqui, como previsto. Ver §9-§10 da pesquisa.
+- **2026-12-13 — revalidação do desvio de trabalho da mina.** Quando o passo
+  deixa de ser possível, `DetourWalker` busca outra rota dos pés atuais com o
+  mesmo destino e as mesmas restrições de terreno. Obstruções e saídas da rota
+  compartilham o limite de três replanejamentos. Se a busca falhar ou esgotar
+  o limite, o mineiro segue o fluxo de desistência e registra o motivo.

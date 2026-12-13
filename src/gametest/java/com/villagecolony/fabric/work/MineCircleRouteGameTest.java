@@ -4,23 +4,31 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.construction.model.MineStair;
+import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskState;
 import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.type.Side;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.brain.WorkTargets;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -115,6 +123,96 @@ public class MineCircleRouteGameTest implements FabricGameTest {
                 "ADR-079: a rocha fora do plano, no terceiro nível, ficou livre para o atalho em " + offPlan);
 
         context.complete();
+    }
+
+    /** O pedregulho da fuga ocupa o próximo passo depois do planejamento, com uma galeria livre ao lado. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_detour_replan", tickLimit = 40)
+    public void anEscapeBlockOnTheDetourDoesNotReleaseTheOrder(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos start = context.getAbsolutePos(new BlockPos(2, 3, 2));
+        BlockPos obstruction = start.east();
+        BlockPos approach = start.east(4);
+        BlockPos ore = approach.east();
+        BlockPos chest = start.north();
+        Box box = new Box(chest.west().down(), ore.east().south(2).up(2));
+        UUID colonyId = UUID.randomUUID();
+        Task task = VillageColonyMod.TASKS.create(
+                colonyId, TaskType.COLLECT_STONE, TaskPriority.PRODUCTION, ResourceType.RAW_IRON, 1);
+        VillagerEntity miner = EntityType.VILLAGER.create(world);
+        UUID worker = miner.getUuid();
+        long time = world.getTimeOfDay();
+
+        try {
+            for (BlockPos at : BlockPos.iterate(box.low(), box.high())) {
+                world.setBlockState(at, Blocks.BEDROCK.getDefaultState(), 18);
+            }
+            for (BlockPos at : BlockPos.iterate(start, ore.south().up())) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), 18);
+            }
+            world.setBlockState(ore, Blocks.IRON_ORE.getDefaultState(), 18);
+            world.setBlockState(chest, Blocks.CHEST.getDefaultState(), 18);
+            world.setTimeOfDay(4000);
+            miner.setAiDisabled(true);
+            miner.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
+            miner.refreshPositionAndAngles(start, 0, 0);
+            world.spawnEntity(miner);
+
+            task.reserveFor(worker);
+            MinerWork.Job job = new MinerWork.Job(task, ore);
+            job.target = ore;
+            WorkerStorage storage = WorkerStorage.of(worker, MinecraftTypeAdapter.toColonyPos(chest));
+            WorkTargets.set(worker, approach, 0);
+            context.assertTrue(MinerDetours.tryDetour(world, miner, job, "test detour"), "faltou o desvio inicial");
+            context.assertTrue(job.detour.cells().getFirst().equals(MinecraftTypeAdapter.toColonyPos(obstruction)),
+                    "o primeiro passo devia passar pela posição que será obstruída");
+            MinerDetours.tick(world, miner, job, storage);
+            world.setBlockState(obstruction, Blocks.COBBLESTONE.getDefaultState(), 18);
+
+            MinerDetours.tick(world, miner, job, storage);
+            context.assertTrue(job.detour != null && task.executor().filter(worker::equals).isPresent(),
+                    "o mineiro devolveu o pedido assim que o pedregulho bloqueou o passo");
+
+            for (int tick = 0; tick < 30 && job.detour != null; tick++) {
+                MinerDetours.tick(world, miner, job, storage);
+                walkRequestedStep(world, miner);
+            }
+            context.assertTrue(job.detour == null && miner.getBlockPos().equals(approach),
+                    "o desvio não alcançou a aproximação pela galeria lateral");
+            context.assertTrue(world.getBlockState(obstruction).isOf(Blocks.COBBLESTONE),
+                    "o desvio removeu o pedregulho da fuga");
+
+            job.required = 1;
+            MinerHands.mine(world, miner, job, storage);
+            var inventory = (ChestBlockEntity) world.getBlockEntity(chest);
+            context.assertTrue(task.state() == TaskState.COMPLETED && inventory.count(Items.RAW_IRON) == 1,
+                    "o pedido preservado ficou sem entrega no baú");
+
+            DetourWalker back = DetourWalker.plan(world, worker, approach, start, start::equals, Set.of(), false)
+                    .orElseThrow();
+            DetourWalker.Status status = DetourWalker.Status.WALKING;
+            for (int tick = 0; tick < 30 && status == DetourWalker.Status.WALKING; tick++) {
+                status = back.tick(world, miner, storage.chestPosition());
+                walkRequestedStep(world, miner);
+            }
+            context.assertTrue(status == DetourWalker.Status.DONE && miner.getBlockPos().equals(start),
+                    "a galeria lateral não permitiu voltar ao início do desvio");
+        } finally {
+            world.setTimeOfDay(time);
+            WorkTargets.clear(worker);
+            miner.discard();
+            VillageColonyMod.TASKS.remove(task.id());
+            cleanUp(world, colonyId, box);
+        }
+
+        context.complete();
+    }
+
+    /** Executa só o vizinho livre pedido pelo desvio, sem depender dos tiques da navegação Vanilla. */
+    private static void walkRequestedStep(ServerWorld world, VillagerEntity miner) {
+        WorkTargets.of(miner.getUuid())
+                .filter(at -> miner.getBlockPos().getManhattanDistance(at) == 1)
+                .filter(at -> world.getBlockState(at).isAir() && world.getBlockState(at.up()).isAir())
+                .ifPresent(at -> miner.refreshPositionAndAngles(at, 0, 0));
     }
 
     private record Box(BlockPos low, BlockPos high) {

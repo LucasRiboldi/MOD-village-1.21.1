@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 13-12-2026 — 0.4.236, replanejamento do desvio da mina
+
+Na savana da 0.4.234, dois registros de `mod:degrau_de_fuga` em `183,40,246` precederam duas devoluções após a recusa do mesmo passo. A opção B aprovada mantém a reserva enquanto o mineiro tenta outra rota dos pés atuais, com até três replanejamentos e as restrições originais. O GameTest reproduz a devolução após a obstrução e verifica aproximação, depósito, volta pelo corredor e preservação do pedregulho. A candidata inclui o despacho da 0.4.235. A confirmação em jogo fica para o próximo mundo novo.
+
 ## 13-12-2026 — 0.4.235, despacho de materiais da obra
 
 O GameTest reproduziu a perda da rota de uma escada de carvalho que a obra podia usar no lugar do abeto. A demanda de fabricação e a prioridade do despacho passaram a considerar a primeira rota entre as peças que o construtor aceita. Receber um equivalente encerra a espera. A contingência do ciclo registra o projeto e um insumo sem rota ou as tarefas abertas. A incidência das faltas da 0.4.233 segue em verificação no próximo mundo novo.

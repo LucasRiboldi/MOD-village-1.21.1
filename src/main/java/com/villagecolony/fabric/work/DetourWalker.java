@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.ColonyEdits;
 import com.villagecolony.core.movement.DetourMoves;
 import com.villagecolony.core.movement.DetourPlanner;
@@ -38,8 +39,8 @@ import java.util.stream.Collectors;
  * <p><b>Um passo de cada vez, e cada passo perguntado de novo.</b> Antes de
  * cada vizinho, as ações vêm do {@link DetourMoves} contra o mundo de agora: o
  * que o planejador viu pode ter mudado (água que chegou, jogador que pôs
- * bloco). Passo que deixou de ser possível encerra o desvio, e quem o pediu
- * decide o que fazer.
+ * bloco). Se um passo da rota de trabalho do mineiro fica inviável, o desvio
+ * tenta replanejar dos pés atuais antes de encerrar (ADR-025).
  *
  * <p><b>Primeiro abre, depois põe, depois anda.</b> Cavar leva o tempo da
  * ferramenta, como a picareta do mineiro ({@link BlockBreakTime}); pôr é um
@@ -66,11 +67,7 @@ public final class DetourWalker {
 
     private final UUID workerId;
 
-    /**
-     * Quantas vezes o desvio replaneja quando o aldeão sai do caminho — caiu
-     * num vão, foi empurrado. Na sessão de 2026-09-26 o mineiro caiu oito
-     * blocos e o desvio esperou 100 tiques pelo passo que ficou lá em cima.
-     */
+    /** Limite compartilhado entre sair da rota e perder um passo da rota de trabalho da mina (ADR-025). */
     static final int MAX_REPLANS = 3;
 
     private List<ColonyPos> steps;
@@ -188,7 +185,7 @@ public final class DetourWalker {
                 && steps.stream().map(MinecraftTypeAdapter::toBlockPos).anyMatch(at -> ReachMap.isRoof(world, at)));
 
         if (refused) {
-            com.villagecolony.VillageColonyMod.LOGGER.info(
+            VillageColonyMod.LOGGER.info(
                     "VC_DETOUR_ROOF_REFUSED worker={} from={} to={} rule=395",
                     workerId.toString().substring(0, 8), feet.toShortString(), last.toShortString());
         }
@@ -198,6 +195,15 @@ public final class DetourWalker {
 
     /** Um tique do desvio. */
     public Status tick(ServerWorld world, VillagerEntity villager, ColonyPos chest) {
+        return tick(world, villager, chest, false);
+    }
+
+    /** Na rota de trabalho da mina, uma mudança de terreno permite replanejar antes da desistência (ADR-025). */
+    Status tickMining(ServerWorld world, VillagerEntity villager, ColonyPos chest) {
+        return tick(world, villager, chest, true);
+    }
+
+    private Status tick(ServerWorld world, VillagerEntity villager, ColonyPos chest, boolean replanBlockedStep) {
         if (index >= steps.size()) {
             return Status.DONE;
         }
@@ -218,15 +224,16 @@ public final class DetourWalker {
         // que isso ele caiu ou foi empurrado, e o passo que ficou para trás
         // não se alcança mais. Replaneja de onde ele está.
         if (breaking == null && isAway(here, from) && isAway(here, step)) {
-            return replanFrom(world, here);
+            return replanFrom(world, here, "it left the path");
         }
 
         Optional<DetourMoves.Actions> actions =
                 DetourMoves.actions(terrain.apply(world), from, step, keep, costs);
 
         if (actions.isEmpty()) {
-            return fail("the step to " + step.x() + ", " + step.y() + ", " + step.z()
-                    + " is no longer possible");
+            String blocked = MinecraftTypeAdapter.toBlockPos(step).toShortString();
+            String reason = "the step to " + blocked + " is no longer possible";
+            return replanBlockedStep ? recoverBlockedStep(world, villager, here, blocked, reason) : fail(reason);
         }
 
         if (!actions.get().dig().isEmpty()) {
@@ -257,10 +264,28 @@ public final class DetourWalker {
                 Math.max(Math.abs(here.y() - there.y()), Math.abs(here.z() - there.z()))) >= 2;
     }
 
-    private Status replanFrom(ServerWorld world, ColonyPos here) {
+    private Status recoverBlockedStep(ServerWorld world, VillagerEntity villager, ColonyPos here,
+            String blocked, String reason) {
+        if (breaking != null) {
+            world.setBlockBreakingInfo(villager.getId(), breaking, -1);
+            breaking = null;
+        }
+        villager.getNavigation().stop();
+
+        Status status = replanFrom(world, here, reason);
+        if (status != Status.FAILED) {
+            WorkTargets.clear(workerId);
+            VillageColonyMod.LOGGER.info("VC_MINE_DETOUR_REPLAN worker={} from={} blocked={} to={} attempt={}",
+                    workerId.toString().substring(0, 8), villager.getBlockPos().toShortString(), blocked,
+                    MinecraftTypeAdapter.toBlockPos(toward).toShortString(), replans);
+        }
+        return status;
+    }
+
+    private Status replanFrom(ServerWorld world, ColonyPos here, String reason) {
+        BlockPos feet = MinecraftTypeAdapter.toBlockPos(here);
         if (replans >= MAX_REPLANS) {
-            return fail("it left the path " + MAX_REPLANS + " times — last at "
-                    + here.x() + ", " + here.y() + ", " + here.z());
+            return fail(reason + " — detour replan limit of " + MAX_REPLANS + " reached at " + feet.toShortString());
         }
 
         replans++;
@@ -269,21 +294,21 @@ public final class DetourWalker {
                 DetourPlanner.plan(terrain.apply(world), here, toward, goal, keep, partial, costs);
 
         if (again.isEmpty()) {
-            return fail("it left the path at " + here.x() + ", " + here.y() + ", " + here.z()
-                    + " and no detour goes on from there");
+            return fail(reason + " — no detour goes on from " + feet.toShortString());
         }
 
-        if (again.get().steps().isEmpty()) {
-            return Status.DONE;
+        DetourPlanner.Detour replacement = again.get();
+        if (!replacement.steps().isEmpty() && climbsOntoARoof(world, workerId, feet, replacement.steps())) {
+            return fail(reason + " — the detour from " + feet.toShortString() + " climbs onto a roof");
         }
 
-        steps = again.get().steps();
-        reachesGoal = again.get().reachesGoal();
+        steps = replacement.steps();
+        reachesGoal = replacement.reachesGoal();
         index = 0;
         from = here;
         ticksOnStep = 0;
 
-        return Status.WALKING;
+        return steps.isEmpty() ? Status.DONE : Status.WALKING;
     }
 
     private Status dig(ServerWorld world, VillagerEntity villager, BlockPos at, ColonyPos chest) {
