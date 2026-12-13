@@ -10,6 +10,7 @@ import java.util.ArrayDeque;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /** ADR-080. Só a geometria fica em memória. Cada busca confirma piso, vão e carga no mundo. */
 final class MineWalk {
@@ -33,6 +34,11 @@ final class MineWalk {
 
     /** Em ordem de distância. O limite inclui o ponto de partida e independe do tamanho da mina. */
     static Map<BlockPos, BlockPos> reachable(ServerWorld world, Mine mine, BlockPos start, BlockPos goal, int limit) {
+        return reachable(world, mine, start, goal == null ? at -> false : goal::equals, limit);
+    }
+
+    private static Map<BlockPos, BlockPos> reachable(
+            ServerWorld world, Mine mine, BlockPos start, Predicate<BlockPos> goal, int limit) {
         Map<BlockPos, BlockPos> parent = new LinkedHashMap<>();
         if (!inside(mine, start) || !open(world, start)) {
             return parent;
@@ -48,7 +54,7 @@ final class MineWalk {
                     continue;
                 }
                 parent.put(step, at);
-                if (step.equals(goal) || parent.size() >= limit) {
+                if (goal.test(step) || parent.size() >= limit) {
                     return parent;
                 }
                 queue.addLast(step);
@@ -79,6 +85,9 @@ final class MineWalk {
     /** A boca pode ficar vários níveis acima. Siga trechos da escada já aberta na subida. */
     static BlockPos exit(ServerWorld world, Mine mine, BlockPos here) {
         var route = MineEntrance.route(world, mine.colonyId(), mine);
+        if (mine.shaft().isCircle()) {
+            return MineCircleLegs.up(world, mine, route, here).orElse(route.getFirst());
+        }
         BlockPos next = route.getFirst();
         double nearest = Double.MAX_VALUE;
         for (int i = 0; i < route.size(); i++) {
@@ -122,9 +131,16 @@ final class MineWalk {
             return Optional.empty();
         }
         Map<BlockPos, BlockPos> parent = reachable(world, mine, start, goal, 768);
-        if (!parent.containsKey(goal)) {
-            return Optional.empty();
-        }
+        return parent.containsKey(goal) ? Optional.of(leg(start, goal, parent)) : Optional.empty();
+    }
+
+    static Optional<Leg> toward(ServerWorld world, Mine mine, BlockPos start, Predicate<BlockPos> goal, int limit) {
+        Map<BlockPos, BlockPos> parent = reachable(world, mine, start, goal, limit);
+        return parent.keySet().stream().filter(at -> !at.equals(start) && goal.test(at)).findFirst()
+                .map(end -> leg(start, end, parent));
+    }
+
+    private static Leg leg(BlockPos start, BlockPos goal, Map<BlockPos, BlockPos> parent) {
         ArrayDeque<BlockPos> route = new ArrayDeque<>();
         for (BlockPos at = goal; !at.equals(start); at = parent.get(at)) {
             route.addFirst(at);
@@ -133,6 +149,6 @@ final class MineWalk {
         while (route.size() > LEG) {
             route.removeLast();
         }
-        return Optional.of(new Leg(route.getLast(), remaining));
+        return new Leg(route.getLast(), remaining);
     }
 }

@@ -90,6 +90,7 @@ public class MineCircleGameTest implements FabricGameTest {
         ServerWorld world = context.getWorld();
         BlockPos mouthAt = context.getAbsolutePos(new BlockPos(3, 50, 3));
         MineShaft level = MineShaft.opening(MinecraftTypeAdapter.toColonyPos(mouthAt), Side.SOUTH);
+        Mine mine = Mine.restore(UUID.randomUUID(), level, 0);
         BlockPos landing = MinecraftTypeAdapter.toBlockPos(level.deepened().entry()).up();
         int reach = MineStair.OUTER + 1;
         BlockPos low = new BlockPos(mouthAt.getX() - reach, landing.getY() - 2, mouthAt.getZ() - 1);
@@ -130,6 +131,19 @@ public class MineCircleGameTest implements FabricGameTest {
                                     + to.toShortString() + " devia ter caminho pelos degraus; parou em "
                                     + (path == null ? "nulo" : path.getEnd()));
                 }
+                List<BlockPos> route = MineEntrance.route(world, mine.colonyId(), mine);
+                BlockPos from = landing;
+                for (int leg = 0; leg < 100 && !from.equals(mouthAt); leg++) {
+                    BlockPos to = MineCircleLegs.up(world, mine, route, from).orElseThrow(
+                            () -> new IllegalStateException("faltou um trecho de subida"));
+                    villager.getNavigation().stop();
+                    villager.refreshPositionAndAngles(from.getX() + 0.5, from.getY(), from.getZ() + 0.5, 0, 0);
+                    Path path = villager.getNavigation().findPathTo(to, 0);
+                    context.assertTrue(path != null && path.reachesTarget(),
+                            "Regra 468: o aldeão devia subir de " + from.toShortString() + " a " + to.toShortString());
+                    from = to;
+                }
+                context.assertTrue(from.equals(mouthAt), "Regra 435: a escada devia devolver o aldeão à boca");
             } finally {
                 villager.discard();
                 for (BlockPos at : BlockPos.iterate(low, high)) {

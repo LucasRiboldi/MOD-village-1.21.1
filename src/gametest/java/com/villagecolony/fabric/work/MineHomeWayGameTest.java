@@ -3,8 +3,11 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.Building;
+import com.villagecolony.core.construction.model.ColonyRoads;
+import com.villagecolony.core.construction.model.RoadGraph;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
+import com.villagecolony.data.save.ColonySavedData;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.MineMouth;
 import com.villagecolony.fabric.integration.WorldPathTerrain;
@@ -19,6 +22,7 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -43,7 +47,8 @@ public class MineHomeWayGameTest implements FabricGameTest {
             world.setBlockState(at, Blocks.GRASS_BLOCK.getDefaultState(), 18);
         }
 
-        ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(20, 1, 2));
+        // As duas entradas ficam em braços diferentes para testar a ligação entre elas.
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(20, 1, 25));
         Colony colony = fixture.colony();
         // A casa do mineiro: uma caixa de 5 por 5 com a porta no lado sul, virada para a mina.
         BlockPos door = origin.add(7, 1, 24);
@@ -77,6 +82,30 @@ public class MineHomeWayGameTest implements FabricGameTest {
             context.assertTrue(reading.far().stream().anyMatch(at -> Math.abs(at.x() - door.getX()) <= 1
                     && Math.abs(at.z() - door.getZ()) <= 2 && !at.equals(gate)),
                     "Regra 386: a porta da casa do mineiro não busca a linha de longe: " + reading.far());
+
+            ColonyPos front = reading.far().stream().filter(at -> !at.equals(gate)).findFirst().orElseThrow();
+            long houseColumn = ColonyRoads.column(front.x(), front.z());
+            long gateColumn = ColonyRoads.column(gate.x(), gate.z());
+            var pair = List.of(Math.min(houseColumn, gateColumn), Math.max(houseColumn, gateColumn));
+            var store = ColonySavedData.get(world.getServer()).roadGraphs();
+            terrain.floorAnywhereAt(reading.fronts());
+            List<Integer> limits = List.of(origin.getX(), origin.getZ(), origin.getX() + SIZE, origin.getZ() + SIZE);
+            for (int turn = 1; turn <= 3; turn++) {
+                var result = RoadGraphBuilds.build(new RoadGraphBuilds.Input(colony.id(), Set.of(), reading.planned(),
+                        colony.center(), reading.fronts(), Set.of(), terrain, 16, turn, Set.of(), Set.of(),
+                        store.graph(colony.id()), limits, 0, reading.far(), store, List.of(), reading.mineHome()));
+                var built = result.graph().orElseThrow();
+                store.update(colony.id(), built);
+            }
+            var link = store.routes(colony.id()).links().get(pair);
+            context.assertTrue(link != null && !link.columns().isEmpty(),
+                    "Regra 386: o grafo descartou a ligação entre a casa e o arco: " + link);
+            var primary = store.graph(colony.id()).orElseThrow().edges().stream()
+                    .filter(edge -> edge.roadClass() == RoadGraph.RoadClass.PRIMARY)
+                    .flatMap(edge -> edge.columns().stream())
+                    .collect(java.util.stream.Collectors.toSet());
+            context.assertTrue(primary.contains(front) && primary.contains(gate) && primary.containsAll(link.columns()),
+                    "Regra 386: a ligação entre a casa e o arco ficou sem acesso pela rede");
         } finally {
             VillageColonyMod.MINES.removeOfColony(colony.id());
             VillageColonyMod.BUILDINGS.removeOfColony(colony.id());

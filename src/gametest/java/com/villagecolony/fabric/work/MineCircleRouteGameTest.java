@@ -69,6 +69,45 @@ public class MineCircleRouteGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** A faixa mais perto do marco está isolada, mas a faixa do outro lado liga os dois lances. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_circle_route", tickLimit = 40)
+    public void theMinerUsesTheConnectedLaneInBothDirections(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos mouth = context.getAbsolutePos(new BlockPos(3, 50, 3));
+        UUID colonyId = UUID.randomUUID();
+        MineShaft level = MineShaft.opening(MinecraftTypeAdapter.toColonyPos(mouth), Side.SOUTH, RUN);
+        Box box = carve(world, mouth, level);
+
+        try {
+            Mine mine = VillageColonyMod.MINES.open(colonyId, level);
+            BlockPos checkpoint = mouth.south(4).down(4);
+            BlockPos isolated = checkpoint.west();
+            for (BlockPos feet : List.of(checkpoint, isolated.north().up(), isolated.south().down())) {
+                world.setBlockState(feet, Blocks.COBBLESTONE.getDefaultState(), 18);
+                world.setBlockState(feet.up(), Blocks.COBBLESTONE.getDefaultState(), 18);
+            }
+            BlockPos start = mouth.south(2).down(2);
+            BlockPos below = mouth.south(6).east().down(6);
+            context.assertTrue(MineWalk.open(world, isolated) && MineWalk.toward(world, mine, start, below).isPresent(),
+                    "o trecho de teste precisa de uma faixa isolada e outra com passagem");
+
+            BlockPos hall = MinecraftTypeAdapter.toBlockPos(level.positionAt(level.armEnd() - 1));
+            BlockPos down = MineEntrance.legDown(world, colonyId, start, hall).orElseThrow();
+            context.assertTrue(MineWalk.toward(world, mine, start, down).isPresent() && down.getY() < start.getY(),
+                    "a descida escolheu pés sem passagem pela escada: " + down.toShortString());
+
+            BlockPos up = MineWalk.exit(world, mine, below);
+            context.assertTrue(MineWalk.toward(world, mine, below, up).isPresent() && up.getY() > below.getY(),
+                    "a subida escolheu pés sem passagem pela escada: " + up.toShortString());
+            context.assertTrue(world.getBlockState(checkpoint).isOf(Blocks.COBBLESTONE),
+                    "a rota a pé mexeu no bloqueio");
+        } finally {
+            cleanUp(world, colonyId, box);
+        }
+
+        context.complete();
+    }
+
     /** Na descida reta já aberta, o próximo trecho fica à frente e abaixo dele: ele anda, não cava escada nova. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_circle_route", tickLimit = 40)
     public void aMinerOnTheOpenRunWalksInsteadOfDiggingItsOwnWayDown(TestContext context) {

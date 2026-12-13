@@ -88,7 +88,7 @@ final class CityStreets {
 
     static Grid build(ColonyPos hub, Collection<ColonyPos> fronts, Map<Long, Integer> physical, PathTerrain terrain,
                       NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow,
-                      int @org.jspecify.annotations.Nullable [] edge) {
+                      int @org.jspecify.annotations.Nullable [] edge, Optional<MineHomeWay.Ends> mineHome) {
         CityStreets city = new CityStreets(routes, physical, terrain, dirty);
 
         fronts.forEach(front -> city.frontColumns.add(ColonyRoads.column(front.x(), front.z())));
@@ -109,6 +109,7 @@ final class CityStreets {
         parallels.forEach((line, span) -> city.parallel(hub, line.get(0), line.get(1), span));
 
         nearestFirst(hub, fronts).forEach(city::spur);
+        mineHome.ifPresent(city::mineHome);
 
         // A falha fica guardada enquanto o par for tentado: só um bloco mudado perto a traça de novo (Regra 388).
         routes.byPair.keySet().retainAll(city.considered);
@@ -117,6 +118,23 @@ final class CityStreets {
                 physical.containsKey(ColonyRoads.column(at.x(), at.z())) || !terrain.takesPaving(at.x(), at.z()))));
 
         return new Grid(city.network, city.queuedFronts, city.tips);
+    }
+
+    /** Regra 386. Liga a casa ao arco depois de ligar pelo menos uma das duas entradas à malha. */
+    private void mineHome(MineHomeWay.Ends ends) {
+        long house = ColonyRoads.column(ends.house().x(), ends.house().z());
+        long gate = ColonyRoads.column(ends.gate().x(), ends.gate().z());
+        if (house == gate || (!network.containsKey(house) && !network.containsKey(gate))) {
+            return;
+        }
+        ColonyPos from = network.containsKey(gate) ? ends.house() : ends.gate();
+        ColonyPos to = from.equals(ends.house()) ? ends.gate() : ends.house();
+        long front = ColonyRoads.column(from.x(), from.z());
+        if (network.containsKey(front) && considered.contains(pairOf(house, gate))) {
+            return;
+        }
+        link(from, to, List.of(StreetRouter.Box.around(from, to, CORRIDOR),
+                StreetRouter.Box.around(from, to, SEARCH_MARGIN)), front);
     }
 
     /** O lado do eixo mais perto: leste ou oeste se a entrada está mais longe na x, sul ou norte na z; -1 no centro. */
@@ -382,12 +400,13 @@ final class CityStreets {
     private boolean link(ColonyPos from, ColonyPos to, List<StreetRouter.Box> boxes, long front) {
         long a = ColonyRoads.column(from.x(), from.z());
         long b = ColonyRoads.column(to.x(), to.z());
-        List<Long> pair = List.of(Math.min(a, b), Math.max(a, b));
+        List<Long> pair = pairOf(a, b);
 
         considered.add(pair);
 
         RoadLink stored = routes.byPair.get(pair);
-        boolean stale = stored == null || (stored.state() == RoadEdgeState.FAILED ? nearAny(from, to) || armFailures.contains(front)
+        boolean stale = stored == null || (stored.state() == RoadEdgeState.FAILED
+                ? RoadRegions.intersectsSearch(dirty, StreetRouter.Box.around(from, to, SEARCH_MARGIN)) || armFailures.contains(front)
                 : stored.columns().stream().anyMatch(at -> dirty.contains(RoadRegions.regionOf(at.x(), at.z()))));
         RoadLink link;
 
@@ -443,6 +462,10 @@ final class CityStreets {
         return true;
     }
 
+    private static List<Long> pairOf(long a, long b) {
+        return List.of(Math.min(a, b), Math.max(a, b));
+    }
+
     /** O ramal guardado desta entrada que ainda passa: traçado, com a entrada numa ponta e sem coluna fechada (Regra 453). */
     private Optional<Map.Entry<List<Long>, RoadLink>> keptLinkOf(long front) {
         return routes.byPair.entrySet().stream()
@@ -450,25 +473,6 @@ final class CityStreets {
                 .filter(entry -> entry.getValue().columns().stream().noneMatch(at -> terrain.blocked(at.x(), at.z())))
                 .min(Comparator.comparing((Map.Entry<List<Long>, RoadLink> entry) -> entry.getKey().get(0))
                         .thenComparing(entry -> entry.getKey().get(1)));
-    }
-
-    /** Se algum quadrado sujo cai na caixa da busca entre os dois pontos. */
-    private boolean nearAny(ColonyPos first, ColonyPos second) {
-        if (dirty.isEmpty()) {
-            return false;
-        }
-
-        StreetRouter.Box box = StreetRouter.Box.around(first, second, SEARCH_MARGIN);
-
-        for (int x = box.minX(); x <= box.maxX() + RoadRegions.SIZE - 1; x += RoadRegions.SIZE) {
-            for (int z = box.minZ(); z <= box.maxZ() + RoadRegions.SIZE - 1; z += RoadRegions.SIZE) {
-                if (dirty.contains(RoadRegions.regionOf(x, z))) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     /** As entradas da mais perto do centro para a mais longe; no empate, pela coluna. */

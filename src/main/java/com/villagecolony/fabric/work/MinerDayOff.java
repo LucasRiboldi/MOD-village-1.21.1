@@ -46,8 +46,18 @@ final class MinerDayOff {
                         miner.getUuid().toString().substring(0, 8), bed.get().toShortString());
             }
         }
-        if (miner.getBlockY() > mouthY - MineBunkers.INSIDE || miner.getNavigation().isFollowingPath()) {
+        BlockPos here = miner.getBlockPos();
+        boolean circle = mine.shaft().isCircle() && here.getY() < mouthY && MineWalk.inside(mine, here);
+        if (miner.getNavigation().isFollowingPath() || (!circle && here.getY() > mouthY - MineBunkers.INSIDE)) {
             return;
+        }
+        if (circle) {
+            var route = MineEntrance.route(world, mine.colonyId(), mine);
+            var leg = MineCircleLegs.up(world, mine, route, here);
+            if (leg.isPresent() && miner.getNavigation().startMovingTo(leg.get().getX() + 0.5, leg.get().getY(),
+                    leg.get().getZ() + 0.5, SPEED)) {
+                return;
+            }
         }
         BlockPos target = home.filter(pos -> !MineBunkers.isBunkerBed(pos))
                 .orElse(MinecraftTypeAdapter.toBlockPos(MineEntrance.surfaceOf(world, mine.colonyId(), mine)));

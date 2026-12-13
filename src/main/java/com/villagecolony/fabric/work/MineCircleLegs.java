@@ -1,53 +1,87 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.type.ServerMemory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.WeakHashMap;
 
-/**
- * O próximo trecho a pé na escadaria circular — Regras 119 e 468.
- *
- * <p>O caminho ({@link MineEntrance#route}) desce da boca pelos trechos curtos de cada nível até o patamar do nível de
- * agora; um nível tem {@value com.villagecolony.core.construction.model.MineStair#LEVEL_DROP} blocos de altura, longe
- * demais para a navegação Vanilla de uma vez. Fora da escada, o mineiro vai primeiro à boca; na escada, ao primeiro
- * trecho abaixo dele que não passa da altura da pedra. Já na altura da pedra, a perna de sempre decide.
- */
+/** Regras 119 e 468, ADR-080. Os marcos dão o rumo e as faixas abertas da escada dão o próximo passo. */
 final class MineCircleLegs {
+    private static final int SAME_FLOOR = 3;
+    private static final int SEARCH_LIMIT = 256;
+    private static final int RECHECK_TICKS = 10;
+    private static final Map<Mine, Searches> SEARCHES = new WeakHashMap<>();
 
-    /** Até esta diferença de altura, o mineiro já está no andar da pedra. */
-    static final int SAME_FLOOR = 3;
+    static {
+        ServerMemory.register(MineCircleLegs.class, SEARCHES::clear);
+    }
+
+    private record Leg(BlockPos start, BlockPos marker, int direction) {
+    }
+
+    private record Searches(long until, Map<Leg, Optional<BlockPos>> results) {
+    }
 
     private MineCircleLegs() {
     }
 
-    /**
-     * @param route os pisos do caminho, a boca (o pé) primeiro
-     * @param onTheStair se o mineiro já está na escada desta mina
-     */
-    static Optional<BlockPos> next(
-            ServerWorld world, List<BlockPos> route, BlockPos miner, BlockPos target, boolean onTheStair) {
-        if (route.size() < 2 || miner.getY() - target.getY() <= SAME_FLOOR) {
+    /** A boca da superfície é uma posição de pé. Os demais marcos são pisos. */
+    static Optional<BlockPos> down(ServerWorld world, Mine mine, List<BlockPos> route, BlockPos here,
+                                   BlockPos target, boolean nearShaft) {
+        if (route.size() < 2 || here.getY() - target.getY() <= SAME_FLOOR) {
             return Optional.empty();
         }
-
-        BlockPos mouth = route.getFirst();
-
-        if (!onTheStair) {
-            BlockPos first = MineEntrance.arrived(miner, mouth) ? route.get(1).up() : mouth.up();
-
-            return Optional.of(MineEntrance.footing(world, first));
+        if (!nearShaft && !MineWalk.inside(mine, here)) {
+            return Optional.of(MineEntrance.footing(world, route.getFirst()));
         }
-
-        for (int index = 1; index < route.size(); index++) {
-            BlockPos feet = route.get(index).up();
-
-            if (feet.getY() < miner.getY() - 1 && feet.getY() >= target.getY() - 1) {
-                return Optional.of(MineEntrance.footing(world, feet));
+        for (int i = 1; i < route.size(); i++) {
+            BlockPos marker = route.get(i).up();
+            if (marker.getY() < here.getY() - 1 && marker.getY() >= target.getY() - 1) {
+                // O guarda de descida continua responsável pela espera quando o próximo lance ainda está fechado.
+                return Optional.of(through(world, mine, here, marker, -1).orElse(marker));
             }
         }
-
         return Optional.empty();
+    }
+
+    /** O mesmo traçado, em ordem inversa, inclusive no primeiro lance acima do bunker. */
+    static Optional<BlockPos> up(ServerWorld world, Mine mine, List<BlockPos> route, BlockPos here) {
+        for (int i = route.size() - 1; i > 0; i--) {
+            BlockPos marker = route.get(i).up();
+            if (marker.getY() > here.getY() + 1) {
+                return through(world, mine, here, marker, 1);
+            }
+        }
+        BlockPos mouth = route.getFirst();
+        return MineWalk.toward(world, mine, here, mouth).map(MineWalk.Leg::waypoint);
+    }
+
+    /** Busca só no vão previsto, aceita a faixa alcançável e reconfere o próximo passo enquanto o mineiro anda. */
+    private static Optional<BlockPos> through(
+            ServerWorld world, Mine mine, BlockPos here, BlockPos marker, int direction) {
+        Searches searches = SEARCHES.get(mine);
+        if (searches == null || world.getTime() >= searches.until()) {
+            searches = new Searches(world.getTime() + RECHECK_TICKS, new HashMap<>());
+            SEARCHES.put(mine, searches);
+        }
+        Leg leg = new Leg(here, marker, direction);
+        Optional<BlockPos> known = searches.results().get(leg);
+        if (known != null && (known.isEmpty() || MineWalk.open(world, known.get()))) {
+            return known;
+        }
+        Optional<BlockPos> next = MineWalk.toward(world, mine, here,
+                feet -> direction * (feet.getY() - here.getY()) > 0
+                        && Math.abs(feet.getY() - marker.getY()) <= 1
+                        && Math.abs(feet.getX() - marker.getX()) <= 2
+                        && Math.abs(feet.getZ() - marker.getZ()) <= 2, SEARCH_LIMIT)
+                .map(MineWalk.Leg::waypoint);
+        searches.results().put(leg, next);
+        return next;
     }
 }

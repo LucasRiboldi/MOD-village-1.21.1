@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.core.construction.model.MineHomeWay;
 import com.villagecolony.core.construction.model.PathTerrain;
 import com.villagecolony.core.construction.model.RoadGraph;
 import com.villagecolony.core.construction.model.RoadLines;
@@ -46,7 +47,8 @@ final class RoadGraphBuilds {
     record Input(UUID colonyId, Set<ColonyPos> cells, Set<ColonyPos> planned, ColonyPos center, Set<ColonyPos> fronts,
                  Set<ColonyPos> farmRings, PathTerrain terrain, int maxLinks, int turn, Set<ColonyPos> fixed,
                  Set<ColonyPos> retired, Optional<RoadGraph> previous, java.util.List<Integer> limit, long today,
-                 Set<ColonyPos> far, com.villagecolony.data.save.RoadGraphStore store, java.util.List<Integer> edge) {
+                 Set<ColonyPos> far, com.villagecolony.data.save.RoadGraphStore store, java.util.List<Integer> edge,
+                 Optional<MineHomeWay.Ends> mineHome) {
     }
 
     /**
@@ -61,7 +63,7 @@ final class RoadGraphBuilds {
         RoadLines.Result result = com.villagecolony.core.construction.model.NeighborhoodRoads.build(in.cells(), in.center(),
                 in.fronts(), in.terrain(), routes, dirty, in.limit().stream().mapToInt(Integer::intValue).toArray(), in.today(),
                 com.villagecolony.fabric.integration.StreetGrowth.take(in.colonyId()),
-                in.edge().isEmpty() ? null : in.edge().stream().mapToInt(Integer::intValue).toArray());
+                in.edge().isEmpty() ? null : in.edge().stream().mapToInt(Integer::intValue).toArray(), in.mineHome());
 
         in.store().keepRoutes(in.colonyId(), routes);
         LAST_QUEUED.put(in.colonyId(), routes.queued());

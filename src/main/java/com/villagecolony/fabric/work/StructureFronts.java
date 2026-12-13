@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.BlueprintKind;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.ColonyRoads;
+import com.villagecolony.core.construction.model.MineHomeWay;
 import com.villagecolony.core.construction.model.RoadGraph;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
@@ -42,9 +43,10 @@ final class StructureFronts {
      * @param retired as colunas que deixaram de ser entrada: o ramal delas sai (Regra 223)
      * @param mineWay o caminho entre a porta da casa do mineiro e a entrada da mina (Regra 386)
      * @param far as entradas que buscam a linha de mais longe: as da mina e a da casa do mineiro (Regra 386)
+     * @param mineHome as duas entradas do ramal dedicado (Regra 386)
      */
     record Reading(Set<ColonyPos> fronts, Set<ColonyPos> ways, Set<ColonyPos> retired, Set<ColonyPos> mineWay,
-                   Set<ColonyPos> far) {
+                   Set<ColonyPos> far, Optional<MineHomeWay.Ends> mineHome) {
 
         /** O que entra no grafo como caminho planejado: o de dentro da caixa e o da mina (Regra 386). */
         Set<ColonyPos> planned() {
@@ -111,7 +113,11 @@ final class StructureFronts {
         Set<ColonyPos> mineWay = new HashSet<>();
 
         fronts.addAll(mine);
-        mineHome(world, colony, terrain, mine, far, mineWay);
+        Optional<MineHomeWay.Ends> mineHome = mineHome(world, colony, mine);
+        mineHome.ifPresent(ends -> {
+            far.add(ends.house());
+            mineWay.addAll(MineHomeWay.between(ends.house(), ends.gate(), terrain));
+        });
 
         List<ShepherdPens.Pen> pens = ShepherdPens.pensOf(world, colony);
 
@@ -126,15 +132,13 @@ final class StructureFronts {
 
         retired.removeAll(fronts);
 
-        return new Reading(fronts, ways, retired, mineWay, far);
+        return new Reading(fronts, ways, retired, mineWay, far, mineHome);
     }
 
     /**
-     * A porta da casa do mineiro mais perto de uma entrada da mina, e o caminho entre as duas — Regra 386 (nota do jogo da
-     * 0.4.148, K5 🅱️). As duas pontas buscam a linha de mais longe.
+     * A porta da casa do mineiro mais perto de uma entrada da mina — Regra 386.
      */
-    private static void mineHome(ServerWorld world, Colony colony, WorldPathTerrain terrain, Set<ColonyPos> mine,
-                                 Set<ColonyPos> far, Set<ColonyPos> mineWay) {
+    private static Optional<MineHomeWay.Ends> mineHome(ServerWorld world, Colony colony, Set<ColonyPos> mine) {
         ColonyPos bestHouse = null;
         ColonyPos bestMine = null;
         int best = Integer.MAX_VALUE;
@@ -161,9 +165,9 @@ final class StructureFronts {
         }
 
         if (bestHouse != null && best <= MineHomePlans.RADIUS * 2) {
-            far.add(bestHouse);
-            mineWay.addAll(com.villagecolony.core.construction.model.MineHomeWay.between(bestHouse, bestMine, terrain));
+            return Optional.of(new MineHomeWay.Ends(bestHouse, bestMine));
         }
+        return Optional.empty();
     }
 
     /** A entrada da plantação que ainda não tem rua ao lado (Regras 223 e 360); a outra entra em {@code retired}. */

@@ -15,6 +15,10 @@ import java.util.OptionalInt;
  */
 public final class MineHomeWay {
 
+    /** As duas entradas que a malha precisa ligar (Regra 386). */
+    public record Ends(ColonyPos house, ColonyPos gate) {
+    }
+
     private MineHomeWay() {
     }
 

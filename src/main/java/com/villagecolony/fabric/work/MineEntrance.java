@@ -348,7 +348,7 @@ public final class MineEntrance {
 
         List<BlockPos> route = route(world, colonyId, mine.get());
         if (mine.get().shaft().isCircle()) {
-            return MineCircleLegs.next(world, route, miner, target, nearTheShaft(world, miner, route));
+            return MineCircleLegs.down(world, mine.get(), route, miner, target, nearTheShaft(world, miner, route));
         }
 
         BlockPos now = route.getLast();
@@ -385,7 +385,9 @@ public final class MineEntrance {
     static boolean outsideTheShaft(ServerWorld world, UUID colonyId, BlockPos miner) {
         Optional<Mine> mine = MineWorkSites.byIdOrPrimary(colonyId);
 
-        return mine.isPresent() && !nearTheShaft(world, miner, route(world, colonyId, mine.get()));
+        return mine.isPresent()
+                && !(mine.get().shaft().isCircle() && MineWalk.inside(mine.get(), miner))
+                && !nearTheShaft(world, miner, route(world, colonyId, mine.get()));
     }
 
     /**

@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 13-12-2026 — 0.4.238, acesso pela escadaria única (traçado A)
+
+A auditoria da 0.4.237 registrou a boca e a casa do mineiro afastadas das ruas salvas na Planície e no Deserto. O autor escolheu usar as faixas da escadaria existente. A busca por trechos dentro da planta evita escolher um pé isolado ao lado do marco. O retorno usa a mesma escada em sentido inverso. O grafo traça a ligação da casa ao arco depois de conectar uma das pontas à malha. A reprodução da vedação seca na Nevada e a publicação do grafo na Savana seguem no TODO.
+
 ## 13-12-2026 — 0.4.237, terreno e fazenda (opção C)
 
 A savana da 0.4.234 tinha pontas de expansão a oeste e sul, ressaltos em doze posições anotadas e notas sobre a coleta de melancia e abóbora. Os testes reproduziram a perda das pontas ao norte e a leste, o descarte do ressalto por um aldeão distante, a retenção de uma coluna que ganhou proteção e a falta de colheita e de semeadura desses frutos. A candidata usa o corredor de cada braço, a fila do Zelador e as rondas do fazendeiro. A confirmação das três mudanças fica para um novo mundo.
