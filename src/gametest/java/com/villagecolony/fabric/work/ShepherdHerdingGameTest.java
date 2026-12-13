@@ -411,7 +411,7 @@ public class ShepherdHerdingGameTest implements FabricGameTest {
      * vaca ainda a 5 blocos, segue com ela na corda.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_leash_until_the_gate", tickLimit = 40)
-    public void theLeashIsReleasedOnlyWithTheAnimalAtTheGate(TestContext context) {
+    public void theLeashStaysAttachedAsTheShepherdEntersAheadOfTheAnimal(TestContext context) {
         ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(4, 1, 4));
         VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(1, 1, 1));
         CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(6, 1, 1));
@@ -434,8 +434,8 @@ public class ShepherdHerdingGameTest implements FabricGameTest {
 
                 context.assertTrue(ShepherdHerding.step(context.getWorld(), shepherd.getUuid(), herd),
                         "a coleta acabou com a vaca longe do portão");
-                context.assertTrue(herd.phase == ShepherdHerding.Phase.LEAD && cow.getLeashHolder() == shepherd,
-                        "Regra 299: a corda foi solta com a vaca a 5 blocos do portão (fase " + herd.phase + ")");
+                context.assertTrue(herd.phase == ShepherdHerding.Phase.JUMP_IN && cow.getLeashHolder() == shepherd,
+                        "Regras 299 e 479: o pastor deve iniciar a entrada mantendo a vaca na guia");
             } finally {
                 fixture.cleanUp();
             }

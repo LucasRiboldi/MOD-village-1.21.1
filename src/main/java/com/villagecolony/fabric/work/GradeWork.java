@@ -189,7 +189,7 @@ final class GradeWork {
         return 0;
     }
 
-    private static void release(UUID colonyId, UUID keeperId) {
+    static void release(UUID colonyId, UUID keeperId) {
         Map<UUID, int[]> jobs = TARGETS.get(colonyId);
         int[] target = jobs == null ? null : jobs.remove(keeperId);
 

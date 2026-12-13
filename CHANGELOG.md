@@ -18,6 +18,12 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.241] — candidata local, 2026-12-13
+
+- O pastor encurta a guia para dois blocos antes de atravessar para o curral. Se a passagem travar, o salto procura um pouso livre dentro do cercado (Regras 452 e 479).
+- Faltas de solo, arenito, pedregulho e minerais podem usar trocas 1:1 do estoque físico (Regra 480).
+- Profissionais que passam dois minutos livres podem nivelar o terreno em turnos de pelo menos doze minutos (Regra 481).
+
 ## [0.4.240] — candidata local, 2026-12-13
 
 - O mineiro abaixo da boca usa os trechos abertos da escadaria circular para sair quando recebe trabalho acima e fora da mina (ADR-080).

@@ -135,7 +135,7 @@ public final class ValueGoods {
                 }
                 continue;
             }
-            if (!WorkHours.isWorkTime(world, villager) || villager.isSleeping()) {
+            if (!WorkHours.isWorkTime(world, villager) || villager.isSleeping() || LevelingShift.isActive(world, villager)) {
                 continue;
             }
 

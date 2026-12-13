@@ -2,6 +2,12 @@
 
 # Development-Log.md
 
+## 13-12-2026 — 0.4.241, guia curta, trocas e nivelamento (opção B)
+
+O pastor encurta o comprimento de tração da guia para dois blocos na aproximação da porteira e inicia a travessia. Se o animal ficar preso, o salto procura uma coluna interna segura, inclusive quando o pouso preferido estiver obstruído. A regressão do curral reproduziu o pouso bloqueado antes da correção.
+
+Os pedidos com falta de material admitem troca 1:1 de terra por arenito ou solo, de solo por terra e de rocha por pedregulho ou mineral, com verificação de reserva e espaço. Um profissional livre há dois minutos pode assumir o plano de alturas por pelo menos 12 minutos de servidor, durante o expediente. Regras 479–481 e ADR-081.
+
 ## 13-12-2026 — 0.4.240, subida para a superfície e execução do ramal (opção B)
 
 No Deserto da 0.4.239, o mineiro abaixo da boca mirou a areia acima dele diretamente. O Zelador rejeitou 38 colunas sem calçar o ramal do arco. O trabalho de superfície agora usa os trechos abertos da escadaria para sair. O Zelador escolhe a próxima coluna perto de onde está e usa a navegação na aproximação. O lote ainda consome até 64 colunas por leitura do grafo.

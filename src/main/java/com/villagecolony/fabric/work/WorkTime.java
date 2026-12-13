@@ -180,6 +180,7 @@ public final class WorkTime {
             }
 
             State state = stateOf(id, villager);
+            LevelingShift.observe(world, worker, villager, state);
             // Regra 270: o aldeão sem ofício fica fora das contas de expediente.
             worker.profession().ifPresent(profession -> {
                 WINDOW.computeIfAbsent(worker.colonyId(), ignored -> new TreeMap<>())

@@ -6,6 +6,8 @@
 
 ## Onde o projeto está
 
+- **Candidata 0.4.241, guia, estoque e nivelamento.** A guia do pastor puxa além de dois blocos antes da travessia. O salto busca um pouso seguro no curral. Pedidos sem material admitem troca 1:1; depois de dois minutos livres, profissionais podem assumir 12 minutos de nivelamento. Conferir as Regras 479–481 em mundo novo.
+
 - **Candidata 0.4.237, terreno e fazenda.** Pontas laterais na borda, fila de ressaltos do Zelador e colheita de frutos com haste. No próximo mundo novo, conferir as pontas do grafo, `VC_KEEPER_PICK`, `VC_STRAY`, depósito dos frutos e plantio nas fazendas (Regras 294, 391, 454 e 478).
 - **Incluído da 0.4.236, desvio da mina (ADR-025).** O mineiro replaneja dos pés atuais quando um passo fica bloqueado e mantém o pedido se houver rota segura. Conferir `VC_MINE_DETOUR_REPLAN`, voltas e entregas no próximo mundo novo.
 - **Incluído da 0.4.235, despacho da obra (Regra 51, ADR-040).** A produção e a prioridade consideram rotas de peças equivalentes aceitas pelo construtor. O registro da contingência do ciclo identifica o projeto e a dependência sem rota ou as tarefas abertas. Conferir `VC_SUPPLY_ERROR` e `supply-gaps.jsonl` no próximo mundo novo.

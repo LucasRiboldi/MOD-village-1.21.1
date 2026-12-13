@@ -164,6 +164,7 @@
       "com.villagecolony.fabric.work.HerdHopGameTest",
       "com.villagecolony.fabric.work.PenAccessGameTest",
       "com.villagecolony.fabric.work.PenJumpGameTest",
+      "com.villagecolony.fabric.work.IdleSupportGameTest",
       "com.villagecolony.fabric.work.LeafPassageGameTest",
       "com.villagecolony.fabric.work.RoadRulesGameTest",
       "com.villagecolony.fabric.work.DesertQuarryGameTest",

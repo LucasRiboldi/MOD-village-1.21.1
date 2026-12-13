@@ -4,7 +4,7 @@
 
 **Project Constitution**
 
-Version: **1.2.0** (emendas de 2026-10-06, ADR-034)
+Version: **1.2.1** (emendas de 2026-10-06, ADR-034, e de 2026-12-13, ADR-081)
 
 Status: **Approved**
 
@@ -171,6 +171,9 @@ The colony never creates alternative recipes for Vanilla items.
 
 Recipe lookup must always use Minecraft's Recipe Manager.
 
+> **Emenda 2026-12-13 (ADR-081):** a Regra 480 admite trocas físicas de
+> estoque 1:1 para suprir falta de solo, arenito, pedregulho e minerais.
+
 ---
 
 ## 9. Resource Conservation
@@ -189,6 +192,9 @@ Nothing appears without an origin.
 > de drop e os caminhos da ADR-028. A lava nunca é assentada; o que tem cadeia
 > na colônia usa a cadeia; tora, pedra, terra, areia, lã e trigo vêm das
 > profissões.
+>
+> **Emenda 2026-12-13 (ADR-081):** a troca retira do baú uma unidade física
+> por unidade entregue e conserva a reserva da obra.
 
 ---
 

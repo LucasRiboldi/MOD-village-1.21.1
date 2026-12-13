@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * O Zelador, dono do chão da vila — Regra 330, ADR-059. Ninguém mais calça nem nivela.
+ * O Zelador, dono do chão da vila — Regra 330, ADR-059. A Regra 481 permite ajuda no nivelamento.
  *
  * <p>O dia dele, na ordem do que mais atrapalha quem anda:
  * <ol>
@@ -97,8 +97,12 @@ public final class GroundKeeper {
      */
     static void pass(ServerWorld world, Colony colony, boolean full) {
         for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
-            if (!isKeeper(worker) || !(world.getEntity(worker.villagerId()) instanceof VillagerEntity keeper)
-                    || (!full && !GradeWork.arrived(world, colony.id(), keeper)) || !mayWork(world, keeper)) {
+            if (!(world.getEntity(worker.villagerId()) instanceof VillagerEntity keeper)) continue;
+            if (!isKeeper(worker)) {
+                LevelingShift.pass(world, colony, keeper, full);
+                continue;
+            }
+            if ((!full && !GradeWork.arrived(world, colony.id(), keeper)) || !mayWork(world, keeper)) {
                 continue;
             }
 

@@ -8,9 +8,13 @@ import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -54,14 +58,35 @@ final class PenJump {
             return false;
         }
 
-        BlockPos inside = ShepherdPens.deeper(pen);
+        return deliver(world, shepherdId, pen, animal);
+    }
+
+    /** A passagem falhou: procura primeiro o fundo e depois qualquer pouso seguro dentro do curral. */
+    static boolean deliver(ServerWorld world, UUID shepherdId, ShepherdPens.Pen pen, AnimalEntity animal) {
+        BlockPos at = animal.getBlockPos();
+        BlockPos deeper = ShepherdPens.deeper(pen);
+        Optional<Vec3d> landing = pen.reach().stream()
+                .sorted(Comparator.comparingDouble(cell -> cell.getSquaredDistance(deeper)))
+                .map(cell -> SafeLanding.on(world, animal, cell.down()))
+                .flatMap(Optional::stream)
+                .filter(feet -> pen.reach().contains(BlockPos.ofFloored(feet)))
+                .filter(feet -> !animal.getDimensions(net.minecraft.entity.EntityPose.STANDING).getBoxAt(feet)
+                        .intersects(new Box(pen.gate())))
+                .findFirst();
+
+        if (landing.isEmpty()) return false;
+
+        Vec3d feet = landing.get();
+        BlockPos inside = BlockPos.ofFloored(feet);
 
         STILL.remove(animal.getUuid());
         PenTether.release(animal);
         animal.detachLeash(true, false);
         animal.getNavigation().stop();
-        animal.refreshPositionAndAngles(inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5, animal.getYaw(),
-                animal.getPitch());
+        animal.setVelocity(Vec3d.ZERO);
+        animal.velocityModified = true;
+        animal.fallDistance = 0;
+        animal.refreshPositionAndAngles(feet.x, feet.y, feet.z, animal.getYaw(), animal.getPitch());
         FencedIn.closeWhenClear(pen.gate());
         PenGateGuard.release(world, pen.gate());
         WorkTargets.clear(shepherdId);
@@ -70,8 +95,8 @@ final class PenJump {
         }
         VillageColonyMod.LOGGER.info("VC_PEN_JUMP shepherd={} animal={} from={} into={} rule=452",
                 shepherdId.toString().substring(0, 8), animal.getType().getUntranslatedName(),
-                BlockPos.fromLong(at).toShortString(), inside.toShortString());
-        PenLog.herdEvent(world, shepherdId, animal.getUuid(), pen.gate(), "DELIVER", "jumped_after_still");
+                at.toShortString(), inside.toShortString());
+        PenLog.herdEvent(world, shepherdId, animal.getUuid(), pen.gate(), "DELIVER", "jumped_into_pen");
 
         return true;
     }

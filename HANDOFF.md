@@ -1,5 +1,12 @@
 # Handoff — Village Colony
 
+## Sessão 2026-12-13 — guia curta, trocas e nivelamento, 0.4.241
+
+- Codex na `codex/mina-04233`, recomendação GPT-6.2 Sol com esforço médio. O autor esclareceu que o pastor encurta a guia para dois blocos antes da travessia. A tração da guia começa acima desse comprimento. `PenJump` usa um pouso interno seguro se a passagem falhar.
+- `StockExchange` usa o estoque físico e preserva a reserva da obra. `LevelingShift` usa a fila do Zelador e mantém a reserva do profissional por 14.400 tiques. Regras 479–481 e ADR-081.
+- Próximo playtest em mundo novo. Conferir a entrada de animais, o saldo de `VC_STOCK_EXCHANGE` e o início, a duração e o fim de `VC_LEVEL_SHIFT`. A decisão está registrada na ADR-081.
+- Sentinela `20261213T230633Z` passou nas suites de unitarios, propriedades e 1.468 GameTests. `sentinel_analysis.py` e `rule_coverage.py --check` concluidos.
+
 ## Sessão 2026-12-13 — terreno e fazenda, candidata 0.4.237
 
 - Codex em `codex/mina-04233`. Opção C aprovada no checkout atual. Esforço alto, GPT-6.2 Astra recomendado.
