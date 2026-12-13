@@ -2,6 +2,12 @@
 
 # Development-Log.md
 
+## 13-12-2026 — 0.4.239, navegação na boca e calçamento (opção B)
+
+Na Savana da 0.4.238, a diferença de altura entre o mineiro na superfície e os primeiros cortes dispensava a etapa da boca. A leitura do save também encontrou seis pedras do pátio entre a rua e o arco que o grafo contava como pavimento. A aproximação agora começa pelo vão do arco, mesmo para os cortes rasos. As colunas de pedra do ramal ficam disponíveis para o calçamento do Zelador. Os dois GameTests reproduziram as falhas antes da correção.
+
+O Sentinela `fast` passou 2.030 testes unitários, 4 de propriedades e 1.464 GameTests (`20261213T191950Z`). A confirmação da passagem, do calçamento e do depósito direto fica para o próximo mundo novo.
+
 ## 13-12-2026 — 0.4.238, acesso pela escadaria única (traçado A)
 
 A auditoria da 0.4.237 registrou a boca e a casa do mineiro afastadas das ruas salvas na Planície e no Deserto. O autor escolheu usar as faixas da escadaria existente. A busca por trechos dentro da planta evita escolher um pé isolado ao lado do marco. O retorno usa a mesma escada em sentido inverso. O grafo traça a ligação da casa ao arco depois de conectar uma das pontas à malha. A reprodução da vedação seca na Nevada e a publicação do grafo na Savana seguem no TODO.

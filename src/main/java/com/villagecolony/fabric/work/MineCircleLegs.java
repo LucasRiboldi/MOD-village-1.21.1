@@ -2,6 +2,9 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.MineYard;
+import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -34,11 +37,18 @@ final class MineCircleLegs {
     /** A boca da superfície é uma posição de pé. Os demais marcos são pisos. */
     static Optional<BlockPos> down(ServerWorld world, Mine mine, List<BlockPos> route, BlockPos here,
                                    BlockPos target, boolean nearShaft) {
+        // Regras 119 e 302. O arco é a primeira etapa na superfície, inclusive para os cortes rasos da boca.
+        if (!nearShaft && !MineWalk.inside(mine, here)) {
+            if (!MineWalk.inside(mine, target)) {
+                return Optional.empty();
+            }
+            BlockPos entrance = surfaceFooting(world, mine, route.getFirst());
+            if (!here.equals(entrance)) {
+                return Optional.of(entrance);
+            }
+        }
         if (route.size() < 2 || here.getY() - target.getY() <= SAME_FLOOR) {
             return Optional.empty();
-        }
-        if (!nearShaft && !MineWalk.inside(mine, here)) {
-            return Optional.of(MineEntrance.footing(world, route.getFirst()));
         }
         for (int i = 1; i < route.size(); i++) {
             BlockPos marker = route.get(i).up();
@@ -48,6 +58,13 @@ final class MineCircleLegs {
             }
         }
         return Optional.empty();
+    }
+
+    private static BlockPos surfaceFooting(ServerWorld world, Mine mine, BlockPos mouth) {
+        var descent = mine.camp().map(Mine.Camp::descent).orElseGet(() -> mine.shaft().descent());
+        BlockPos floor = MineYard.underTheArch(mouth, MinecraftTypeAdapter.toDirection(descent));
+        return MineWalk.open(world, floor.up()) && world.getBlockState(floor).isOf(Blocks.DIRT_PATH)
+                ? floor.up() : MineEntrance.footing(world, mouth);
     }
 
     /** O mesmo traçado, em ordem inversa, inclusive no primeiro lance acima do bunker. */

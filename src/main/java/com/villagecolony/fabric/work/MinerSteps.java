@@ -191,18 +191,17 @@ final class MinerSteps {
             // afastá-lo da pedra. Corre o prazo da descida, que aceita também
             // descer mais fundo como avanço (MineLease.outOfTimeOnDescent).
             UUID mineId = MineWorkSites.idOf(job.task.colonyId(), workerId);
-            Optional<BlockPos> down = MineEntrance.legDown(
-                    world, mineId, villager.getBlockPos(), job.target);
+            BlockPos here = villager.getBlockPos();
+            Optional<BlockPos> down = MineEntrance.legDown(world, mineId, here, job.target);
+            boolean approachingMine = down.isPresent() && MineEntrance.outsideTheShaft(world, mineId, here);
 
             // A entrada no alto não se alcança a pé: o acesso cavado desde a vila (MineAccess, 2026-10-22).
-            if (down.isPresent() && MineEntrance.outsideTheShaft(world, mineId, villager.getBlockPos())) {
-                if (MineAccess.atTheStart(world, mineId, villager.getBlockPos())
-                        && MineAccess.begin(world, villager, job)) {
+            if (approachingMine) {
+                if (MineAccess.atTheStart(world, mineId, here) && MineAccess.begin(world, villager, job)) {
                     return false;
                 }
 
                 Optional<BlockPos> access = MineAccess.leg(world, mineId);
-
                 if (access.isPresent()) {
                     down = access;
                 }
@@ -218,7 +217,7 @@ final class MinerSteps {
                 job.descent.reset();
             }
 
-            guardOrWalk(world, workerId, job, villager, down);
+            guardOrWalk(world, workerId, job, villager, down, approachingMine);
 
             return false;
         }
@@ -289,7 +288,8 @@ final class MinerSteps {
      * chegar). Nenhum disparou → {@link #walkToward}.
      */
     private static void guardOrWalk(
-            ServerWorld world, UUID workerId, Job job, VillagerEntity villager, Optional<BlockPos> down) {
+            ServerWorld world, UUID workerId, Job job, VillagerEntity villager, Optional<BlockPos> down,
+            boolean approachingMine) {
 
         // E se ele saiu do lugar — 2026-09-03. Ver WorkStall, que faz a pergunta do expediente sozinho.
         if (job.stall.stuck(world, villager)) {
@@ -303,7 +303,8 @@ final class MinerSteps {
                     + String.format("%.1f", job.lease.closest())
                     + " blocks in " + job.lease.ticks()
                     + " ticks of work time");
-        } else if (down.isPresent() && job.descent.outOfTimeOnDescent(world, villager, job.target)) {
+        } else if (down.isPresent() && job.descent.outOfTimeOnDescent(world, villager,
+                approachingMine ? down.get() : job.target)) {
             MinerDetours.stuck(world, villager, job, down, "the way down got no closer than "
                     + String.format("%.1f", job.descent.closest())
                     + " blocks and no deeper in " + job.descent.ticks()
@@ -312,7 +313,7 @@ final class MinerSteps {
             MinerDetours.stuck(world, villager, job, down, "it walked for "
                     + job.stalled + " ticks of work time without arriving");
         } else {
-            walkToward(world, workerId, job, villager, down);
+            walkToward(world, workerId, job, villager, down, approachingMine);
         }
     }
 
@@ -322,12 +323,12 @@ final class MinerSteps {
      *
      * <p>Primeiro reconfere a aproximação guardada — quem caiu num buraco depois de escolher o alvo
      * fica com um destino acima do degrau que ele sobe, e a navegação nunca cumpre (sessão de 09-19).
-     * Depois a cascata, da mais barata para a mais cara: caminho direto do jogo ({@link MinerDirectPath}),
-     * percurso por etapas até a boca ({@link MineApproachPath},
-     * só na descida) e, por fim, a perna pela ordem de cavar ({@link MinerLeg}).
+     * Na superfície, o percurso por etapas até a boca tem prioridade (Regras 119 e 302).
+     * Dentro da mina, tenta o caminho direto do jogo, os lances da escada e a perna pela ordem de cavar.
      */
     private static void walkToward(
-            ServerWorld world, UUID workerId, Job job, VillagerEntity villager, Optional<BlockPos> down) {
+            ServerWorld world, UUID workerId, Job job, VillagerEntity villager, Optional<BlockPos> down,
+            boolean approachingMine) {
 
         // E se ele desceu, a aproximação guardada não serve mais (09-19): o approach fica acima do
         // degrau, a navegação não cumpre, e o guarda de imobilidade devolve a tarefa. Recalcular custa
@@ -344,7 +345,7 @@ final class MinerSteps {
 
         // O jogo já acha o caminho até a pedra: direto, sem perna (MinerDirectPath). Guardado, não
         // recalculado — a busca custa ~600 leituras e isto roda todo tique enquanto ele caminha.
-        if (MinerDirectPath.reaches(world, villager, job.approach)) {
+        if (!approachingMine && MinerDirectPath.reaches(world, villager, job.approach)) {
             WorkTargets.set(workerId, job.approach, MinerReach.ARRIVAL);
 
             return;

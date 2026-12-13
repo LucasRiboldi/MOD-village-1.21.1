@@ -207,12 +207,12 @@ public final class RoadGraphRefresh {
             BlockState state = world.getBlockState(at);
 
             boolean path = VillageRoad.isPathBlock(state);
-
-            // Célula também: tábua de rua sem sólido acima e fora de telhado (Regras 291, 398) e pátio da mina (293).
-            boolean plank = !path && ((!underCover && VillageRoad.isStreetPlank(world, at, state)
-                    && !RoofDescent.onARoof(world, at.up())) || com.villagecolony.fabric.integration.MineYard.isYard(at, state));
-
-            if (!path && !plank && !VillageRoad.isNativeBiomeStreet(world, at, state)) {
+            // Tábua de rua sem sólido acima e fora de telhado (Regras 291 e 398).
+            boolean plank = !underCover && VillageRoad.isStreetPlank(world, at, state)
+                    && !RoofDescent.onARoof(world, at.up());
+            // A pedra do pátio é terreno para o traçado, e o Zelador a calça na ligação com o arco (Regra 386).
+            if (!path && !plank && !RoadPaving.isLaidPaving(world, at, state)
+                    && !VillageRoad.isNativeBiomeStreet(world, at, state)) {
                 underCover |= !state.getCollisionShape(world, at).isEmpty();
                 continue;
             }

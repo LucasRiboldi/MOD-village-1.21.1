@@ -14,6 +14,7 @@ import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.type.Side;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.fabric.integration.MineYard;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.ChestBlockEntity;
@@ -26,6 +27,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 
 import java.util.List;
 import java.util.Set;
@@ -39,6 +41,38 @@ import java.util.UUID;
 public class MineCircleRouteGameTest implements FabricGameTest {
 
     private static final int RUN = 8;
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_circle_route", tickLimit = 20)
+    public void aMinerBelowTheMouthApproachesTheArchBeforeTheFirstCut(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos mouth = context.getAbsolutePos(new BlockPos(3, 50, 3));
+        BlockPos archFloor = MineYard.underTheArch(mouth, Direction.SOUTH);
+        BlockPos arch = archFloor.up();
+        BlockPos surface = mouth.north(12).down(2);
+        UUID colonyId = UUID.randomUUID();
+        MineShaft level = MineShaft.opening(MinecraftTypeAdapter.toColonyPos(mouth), Side.SOUTH, RUN);
+        BlockPos target = MinecraftTypeAdapter.toBlockPos(level.positionAt(0));
+
+        try {
+            VillageColonyMod.MINES.open(colonyId, level);
+            world.setBlockState(archFloor, Blocks.DIRT_PATH.getDefaultState(), 18);
+            world.setBlockState(surface.down(), Blocks.GRASS_BLOCK.getDefaultState(), 18);
+            world.setBlockState(target, Blocks.STONE.getDefaultState(), 18);
+
+            context.assertTrue(MineEntrance.legDown(world, colonyId, surface, target).filter(arch::equals).isPresent(),
+                    "o mineiro na superfície mais baixa precisa ir ao vão do arco antes do primeiro corte");
+            context.assertTrue(MineEntrance.legDown(world, colonyId, arch, target).isEmpty(),
+                    "ao chegar ao arco, o mineiro precisa seguir para o primeiro corte");
+            context.assertTrue(MineEntrance.legDown(world, colonyId, surface, surface.east()).isEmpty(),
+                    "um alvo fora da mina não deve puxar o mineiro para o arco");
+        } finally {
+            cleanUp(world, colonyId, new Box(archFloor, archFloor));
+            world.setBlockState(surface.down(), Blocks.AIR.getDefaultState(), 18);
+            world.setBlockState(target, Blocks.AIR.getDefaultState(), 18);
+        }
+
+        context.complete();
+    }
 
     /** Com só o primeiro nível, o caminho a pé já desce a escadaria inteira até o patamar. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_circle_route", tickLimit = 20)

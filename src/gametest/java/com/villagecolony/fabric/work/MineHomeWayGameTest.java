@@ -4,12 +4,16 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.ColonyRoads;
+import com.villagecolony.core.construction.model.PathStep;
 import com.villagecolony.core.construction.model.RoadGraph;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
+import com.villagecolony.core.type.Side;
 import com.villagecolony.data.save.ColonySavedData;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.MineMouth;
+import com.villagecolony.fabric.integration.MineYard;
+import com.villagecolony.fabric.integration.VillageRoad;
 import com.villagecolony.fabric.integration.WorldPathTerrain;
 import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -116,6 +120,53 @@ public class MineHomeWayGameTest implements FabricGameTest {
             }
 
             chunks(world, origin, false);
+        }
+
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_home_way", tickLimit = 20)
+    public void theYardOnlyCountsAsRoadAfterPaving(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos mouth = context.getAbsolutePos(new BlockPos(3, 50, 3));
+        BlockPos arch = MineYard.underTheArch(mouth, Direction.SOUTH);
+        BlockPos street = arch.north(MineYard.RADIUS + 1);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(street.up());
+        UUID colonyId = fixture.colony().id();
+
+        try {
+            VillageColonyMod.MINES.open(colonyId, com.villagecolony.core.construction.model.MineShaft.from(
+                    MinecraftTypeAdapter.toColonyPos(mouth), Side.SOUTH));
+            world.setBlockState(arch, Blocks.DIRT_PATH.getDefaultState(), 18);
+            world.setBlockState(street, Blocks.DIRT_PATH.getDefaultState(), 18);
+            for (BlockPos at : BlockPos.iterate(street, arch)) {
+                world.setBlockState(at.down(), Blocks.DIRT.getDefaultState(), 18);
+            }
+            for (int gap = 1; gap <= MineYard.RADIUS; gap++) {
+                world.setBlockState(arch.north(gap), Blocks.STONE.getDefaultState(), 18);
+            }
+            for (int gap = 1; gap <= MineYard.RADIUS; gap++) {
+                BlockPos floor = arch.north(gap);
+                context.assertTrue(RoadGraphRefresh.pathInColumn(world, floor, null).isEmpty(),
+                        "Regra 386: a pedra do pátio entrou como rua pronta em " + floor);
+                PathStep step = new PathStep(floor.getX(), floor.getY(), floor.getZ(), Side.SOUTH, 0, 0);
+                context.assertTrue(PathPaving.layStep(world, colonyId, step), "o Zelador não conseguiu calçar " + floor);
+                context.assertTrue(VillageRoad.isPaving(world, floor)
+                                && RoadGraphRefresh.pathInColumn(world, floor, null).filter(floor::equals).isPresent(),
+                        "a coluna calçada precisa entrar na próxima leitura em " + floor);
+                context.assertFalse(new WorldPathTerrain(world, colonyId).blocked(floor.getX(), floor.getZ()),
+                        "o calçamento não pode bloquear a coluna do pátio em " + floor);
+            }
+            for (BlockPos at : BlockPos.iterate(street, arch)) {
+                context.assertTrue(RoadGraphRefresh.pathInColumn(world, at, null).filter(at::equals).isPresent(),
+                        "faltou pavimento entre a rua e o arco em " + at);
+            }
+        } finally {
+            VillageColonyMod.MINES.removeOfColony(colonyId);
+            fixture.cleanUp();
+            for (BlockPos at : BlockPos.iterate(street.down(), arch)) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), 18);
+            }
         }
 
         context.complete();

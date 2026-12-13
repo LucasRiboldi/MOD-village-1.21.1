@@ -172,15 +172,18 @@ public final class MineYard {
 
     /** Se esta pedra é do pátio desta boca, na altura do disco e no raio dele; o caminho sob o arco também (Regra 302). */
     public static boolean isYardAt(BlockPos pos, BlockState state, BlockPos mouth, Direction descent) {
-        BlockPos center = centerOf(mouth, descent);
-        long dx = (long) pos.getX() - center.getX();
-        long dz = (long) pos.getZ() - center.getZ();
-
         if (state.isOf(Blocks.DIRT_PATH)) {
             return pos.equals(underTheArch(mouth, descent));
         }
 
-        return state.isOf(Blocks.STONE) && pos.getY() == mouth.getY() - 1 && dx * dx + dz * dz <= (long) RADIUS * RADIUS;
+        return state.isOf(Blocks.STONE) && inDisc(pos, mouth, descent);
+    }
+
+    private static boolean inDisc(BlockPos pos, BlockPos mouth, Direction descent) {
+        BlockPos center = centerOf(mouth, descent);
+        long dx = (long) pos.getX() - center.getX();
+        long dz = (long) pos.getZ() - center.getZ();
+        return pos.getY() == mouth.getY() - 1 && dx * dx + dz * dz <= (long) RADIUS * RADIUS;
     }
 
     /** Se esta pedra (ou o caminho sob o arco) é do pátio de alguma mina de colônia. */
@@ -223,7 +226,9 @@ public final class MineYard {
 
     private static boolean isYardColumnOf(ServerWorld world, int x, int z, BlockPos mouth, Direction descent) {
         BlockPos disc = new BlockPos(x, mouth.getY() - 1, z);
+        BlockState state = world.getBlockState(disc);
 
-        return isYardAt(disc, world.getBlockState(disc), mouth, descent);
+        return isYardAt(disc, state, mouth, descent)
+                || (inDisc(disc, mouth, descent) && RoadPaving.isLaidPaving(world, disc, state));
     }
 }
