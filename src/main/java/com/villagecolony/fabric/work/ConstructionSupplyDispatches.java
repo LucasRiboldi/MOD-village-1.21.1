@@ -6,21 +6,24 @@ import com.villagecolony.core.construction.model.BlueprintBlock;
 import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.construction.model.ConstructionState;
 import com.villagecolony.core.construction.model.SkipReason;
+import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.BiomeConstructionSupply;
-import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.ColonySupply;
 import com.villagecolony.fabric.integration.SupplyGapLedger;
 import com.villagecolony.fabric.integration.SupplyRoute;
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
+import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -48,16 +51,16 @@ public final class ConstructionSupplyDispatches {
      *
      * @param misses ciclos seguidos sem progresso
      * @param cycleTick o tique do último ciclo contado, para o mesmo ciclo não contar duas vezes
-     * @param progress quanto da peça há nos baús menos quanto a obra ainda pede: sobe com entrega
-     *     e com assentamento
+     * @param progress negativo da quantidade em falta: sobe quando a obra assenta a peça
      */
     private record Watch(int misses, long cycleTick, int progress) {
     }
 
-    private record Need(ConstructionProject project, Item item, SupplyRoute route) {
+    /** Peça da planta e material preferido, que muda se a vidraça passa a pedir cerca. */
+    private record WatchedMaterial(Item requested, Item preferred) {
     }
 
-    private static final Map<UUID, Map<Item, Watch>> BY_PROJECT = new HashMap<>();
+    private static final Map<UUID, Map<WatchedMaterial, Watch>> BY_PROJECT = new HashMap<>();
 
     static {
         ServerMemory.register(ConstructionSupplyDispatches.class, ConstructionSupplyDispatches::clearAll);
@@ -68,15 +71,19 @@ public final class ConstructionSupplyDispatches {
 
     /** Um minuto de ciclos sem progresso permite o suprimento terminal (regra do autor, 2026-10-11). */
     public static boolean fallbackDue(UUID projectId, Item item) {
-        Watch watch = BY_PROJECT.getOrDefault(projectId, Map.of()).get(item);
+        return fallbackDue(projectId, item, item);
+    }
+
+    static boolean fallbackDue(UUID projectId, Item requested, Item preferred) {
+        Watch watch = BY_PROJECT.getOrDefault(projectId, Map.of()).get(new WatchedMaterial(requested, preferred));
         return watch != null && watch.misses() >= BiomeConstructionSupply.DISPATCHES_BEFORE_STOCKING;
     }
 
     /** Um item físico no estoque encerra a sequência dele, seja de profissão ou do jogador. */
     public static void delivered(UUID projectId, Item item) {
-        Map<Item, Watch> watches = BY_PROJECT.get(projectId);
+        Map<WatchedMaterial, Watch> watches = BY_PROJECT.get(projectId);
         if (watches != null) {
-            watches.remove(item);
+            watches.keySet().removeIf(material -> material.requested().equals(item));
             if (watches.isEmpty()) {
                 BY_PROJECT.remove(projectId);
             }
@@ -88,22 +95,43 @@ public final class ConstructionSupplyDispatches {
      * tentativa, o que mantém overlay e planejador observadores; peças diferentes não se zeram.
      */
     public static void recordCycleDispatch(UUID projectId, Item item, long cycleTick) {
-        Map<Item, Watch> watches = BY_PROJECT.computeIfAbsent(projectId, any -> new HashMap<>());
-        Watch previous = watches.get(item);
+        Map<WatchedMaterial, Watch> watches = BY_PROJECT.computeIfAbsent(projectId, any -> new HashMap<>());
+        recordCycleDispatch(watches, new WatchedMaterial(item, item), cycleTick);
+    }
+
+    private static void recordCycleDispatch(
+            Map<WatchedMaterial, Watch> watches, WatchedMaterial material, long cycleTick) {
+        Watch previous = watches.get(material);
         if (previous != null && previous.cycleTick() == cycleTick) {
             return;
         }
 
-        watches.put(item, previous == null
+        watches.put(material, previous == null
                 ? new Watch(1, cycleTick, Integer.MIN_VALUE)
                 : new Watch(previous.misses() + 1, cycleTick, previous.progress()));
     }
 
     /** Torna urgentes, antes da distribuição, as tarefas disponíveis da rota da obra. */
     public static void prioritizeForCycle(ServerWorld world, Colony colony) {
-        currentNeed(world, colony).ifPresent(need -> {
-            prioritizeRoute(colony.id(), need.route());
+        VillageColonyMod.CONSTRUCTIONS.openOf(colony.id())
+                .filter(project -> project.state() == ConstructionState.WAITING_RESOURCES)
+                .flatMap(project -> project.nextBlock()
+                        .map(BlueprintBlock::block)
+                        .flatMap(MinecraftTypeAdapter::toBlock)
+                        .flatMap(block -> missingRoute(world, project, block)))
+                .ifPresent(route -> prioritizeRoute(colony.id(), route));
+    }
+
+    /** Produção das peças que bloqueiam a obra, pela mesma rota que o despacho prioriza. */
+    static Map<ResourceId, ResourceType> productionTargets(ServerWorld world, Colony colony) {
+        Map<ResourceId, ResourceType> targets = new HashMap<>();
+        VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).ifPresent(project -> {
+            for (Block block : blockingBlocks(project)) {
+                missingRoute(world, project, block).flatMap(route -> MinecraftTypeAdapter.toResourceType(route.item()))
+                        .ifPresent(type -> targets.put(MinecraftTypeAdapter.toResourceId(block), type));
+            }
         });
+        return targets;
     }
 
     /**
@@ -117,14 +145,14 @@ public final class ConstructionSupplyDispatches {
     public static void renewForCycle(ServerWorld world, Colony colony) {
         VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).ifPresent(project -> {
             for (Block block : blockingBlocks(project)) {
-                watch(world, colony, project, block);
+                watch(world, project, block);
             }
         });
     }
 
     /** As peças que travam o construtor agora: a da vez, se a obra espera, e as postas de lado por material. */
     private static Set<Block> blockingBlocks(ConstructionProject project) {
-        Set<Block> blocks = new java.util.LinkedHashSet<>();
+        Set<Block> blocks = new LinkedHashSet<>();
 
         if (project.state() == ConstructionState.WAITING_RESOURCES) {
             project.nextBlock().map(BlueprintBlock::block).flatMap(MinecraftTypeAdapter::toBlock)
@@ -140,72 +168,53 @@ public final class ConstructionSupplyDispatches {
         return blocks;
     }
 
-    private static void watch(ServerWorld world, Colony colony, ConstructionProject project, Block block) {
-        List<Item> choices = MaterialChoice.forBlock(block);
+    private static void watch(ServerWorld world, ConstructionProject project, Block block) {
+        List<Item> choices = WindowEquivalent.choicesFor(world, project, block);
+        Item requested = block.asItem();
 
-        if (choices.isEmpty()) {
+        if (canProvide(world, project, choices)) {
+            delivered(project.id(), requested);
             return;
         }
 
-        Item item = choices.getFirst();
-
-        if (choices.stream().anyMatch(choice ->
-                ColonySupply.canProvide(world, colony.id(), project.origin(), choice))) {
-            delivered(project.id(), item);
-            return;
-        }
-
-        int progress = ColonyChests.countIn(world, ColonyChests.nearestFirst(world, colony.id(), project.origin()), item)
-                - project.remainingMaterials().getOrDefault(MinecraftTypeAdapter.toResourceId(block), 0);
-        Map<Item, Watch> watches = BY_PROJECT.computeIfAbsent(project.id(), any -> new HashMap<>());
-        Watch previous = watches.get(item);
+        int remaining = project.remainingMaterials().getOrDefault(MinecraftTypeAdapter.toResourceId(block), 0);
+        int progress = -remaining;
+        Item preferred = choices.getFirst();
+        WatchedMaterial material = new WatchedMaterial(requested, preferred);
+        Map<WatchedMaterial, Watch> watches = BY_PROJECT.computeIfAbsent(project.id(), any -> new HashMap<>());
+        Watch previous = watches.get(material);
 
         if (previous != null && progress > previous.progress()) {
-            watches.put(item, new Watch(0, world.getTime(), progress)); // entregou ou assentou
+            watches.put(material, new Watch(0, world.getTime(), progress)); // assentou
             return;
         }
 
-        recordCycleDispatch(project.id(), item, world.getTime());
-        Watch counted = watches.get(item);
-        watches.put(item, new Watch(counted.misses(), counted.cycleTick(), progress));
+        recordCycleDispatch(watches, material, world.getTime());
+        Watch counted = watches.get(material);
+        watches.put(material, new Watch(counted.misses(), counted.cycleTick(), progress));
 
         if (counted.misses() < BiomeConstructionSupply.DISPATCHES_BEFORE_STOCKING) {
             return;
         }
 
-        SupplyRoute route = BiomeConstructionSupply.routeInBiome(world, colony.id(), item);
-        String reason = !route.available() ? SupplyGapLedger.NO_ROUTE
-                : hasOpenSupplyTask(colony.id(), route) ? SupplyGapLedger.STALLED
-                : SupplyGapLedger.NO_TASK;
-
-        VillageColonyMod.LOGGER.info("Colony {} — {} stalled the construction for {} cycles ({}): it appears"
-                        + " in the builder's chest", colony.id(), item, counted.misses(), reason);
-
-        if (BiomeConstructionSupply.stockForConstruction(world, colony.id(), project.origin(), item, reason)) {
-            delivered(project.id(), item);
+        SupplyRoute route = BiomeConstructionSupply.preferredRouteInBiome(world, project.colonyId(), choices);
+        if (stockStalled(world, project, preferred, Math.max(1, remaining), route, counted.misses())) {
+            delivered(project.id(), requested);
         }
     }
 
-    private static Optional<Need> currentNeed(ServerWorld world, Colony colony) {
-        return VillageColonyMod.CONSTRUCTIONS.openOf(colony.id())
-                .filter(project -> project.state() == ConstructionState.WAITING_RESOURCES)
-                .flatMap(project -> project.nextBlock()
-                        .map(BlueprintBlock::block)
-                        .flatMap(MinecraftTypeAdapter::toBlock)
-                        .flatMap(block -> missingNeed(world, project, block)));
-    }
-
-    private static Optional<Need> missingNeed(
-            ServerWorld world, ConstructionProject project, Block block) {
-
-        List<Item> choices = MaterialChoice.forBlock(block);
-        if (choices.stream().anyMatch(item ->
-                ColonySupply.canProvide(world, project.colonyId(), project.origin(), item))) {
+    private static Optional<SupplyRoute> missingRoute(ServerWorld world, ConstructionProject project, Block block) {
+        List<Item> choices = WindowEquivalent.choicesFor(world, project, block);
+        if (canProvide(world, project, choices)) {
             return Optional.empty();
         }
+        SupplyRoute route = BiomeConstructionSupply.preferredRouteInBiome(world, project.colonyId(), choices);
+        return route.available() ? Optional.of(route) : Optional.empty();
+    }
 
-        return choices.stream().findFirst().map(item -> new Need(
-                project, item, BiomeConstructionSupply.routeInBiome(world, project.colonyId(), item)));
+    private static boolean canProvide(ServerWorld world, ConstructionProject project, List<Item> choices) {
+        return choices.stream().anyMatch(item ->
+                ColonySupply.canProvide(world, project.colonyId(), project.origin(), item));
     }
 
     private static void prioritizeRoute(UUID colonyId, SupplyRoute route) {
@@ -217,18 +226,40 @@ public final class ConstructionSupplyDispatches {
         }
 
         VillageColonyMod.TASKS.availableFor(colonyId).stream()
-                .filter(task -> resources.contains(task.targetResource()))
+                .filter(task -> task.type().isResourceRequest() && resources.contains(task.targetResource()))
                 .forEach(task -> task.reprioritize(TaskPriority.CONSTRUCTION_MATERIAL));
     }
 
-    private static boolean hasOpenSupplyTask(UUID colonyId, SupplyRoute route) {
-        Set<ResourceType> resources = new HashSet<>();
+    private static boolean stockStalled(
+            ServerWorld world, ConstructionProject project, Item item, int asked, SupplyRoute route, int misses) {
+        Set<ResourceType> resources = new LinkedHashSet<>();
         collectResources(route, resources);
+        List<Task> tasks = VillageColonyMod.TASKS.ofColony(project.colonyId()).stream()
+                .filter(task -> task.isOpen() && task.type().isResourceRequest()
+                        && resources.contains(task.targetResource()))
+                .toList();
+        String reason = !route.available() ? SupplyGapLedger.NO_ROUTE
+                : tasks.isEmpty() ? SupplyGapLedger.NO_TASK : SupplyGapLedger.STALLED;
+        String detail = "project=" + project.id()
+                + " route=" + Registries.ITEM.getId(route.item()) + ":" + route.source()
+                + " resources=" + resources.stream().limit(12).toList()
+                + " blocked=" + (route.available() ? "none" : blockedPath(route))
+                + " tasks=" + tasks.stream().limit(8)
+                        .map(task -> task.targetResource() + ":" + task.state() + ":" + task.id())
+                        .toList();
 
-        return VillageColonyMod.TASKS.ofColony(colonyId).stream().anyMatch(task ->
-                task.isOpen()
-                        && task.type().isResourceRequest()
-                        && resources.contains(task.targetResource()));
+        if (!BiomeConstructionSupply.stockForConstruction(
+                world, project.colonyId(), project.origin(), item, asked, reason, detail)) {
+            return false;
+        }
+        VillageColonyMod.LOGGER.info("Colony {} — {} stalled the construction for {} cycles ({}): it appears"
+                        + " in the builder's chest", project.colonyId(), item, misses, reason);
+        return true;
+    }
+
+    private static String blockedPath(SupplyRoute route) {
+        String step = Registries.ITEM.getId(route.item()) + ":" + route.source();
+        return route.inputs().isEmpty() ? step : step + ">" + blockedPath(route.inputs().getFirst());
     }
 
     private static void collectResources(SupplyRoute route, Set<ResourceType> resources) {

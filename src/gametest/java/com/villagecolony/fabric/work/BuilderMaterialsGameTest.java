@@ -8,8 +8,11 @@ import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.construction.model.ConstructionState;
 import com.villagecolony.core.construction.model.MaterialRequest;
 import com.villagecolony.core.storage.model.WorkerStorage;
+import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
+import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.BiomeConstructionSupply;
@@ -354,6 +357,11 @@ public final class BuilderMaterialsGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "builder_materials")
     public void aPieceWithNoRouteAtAllCountsEveryCycle(TestContext context) {
         Setup setup = setUp(context, context.getAbsolutePos(new BlockPos(2, 2, 2)), Items.FLETCHING_TABLE);
+        SupplyRoute route = BiomeConstructionSupply.routeInBiome(
+                context.getWorld(), setup.colony().id(), Items.FLETCHING_TABLE);
+        context.assertTrue(!route.available() && route.inputs().stream()
+                        .anyMatch(input -> !input.available() && input.item() == Items.FLINT),
+                "a falta de sílex precisa aparecer no diagnóstico da bancada de flecheiro");
 
         setup.project().moveTo(ConstructionState.PREPARING);
         setup.project().moveTo(ConstructionState.BUILDING);
@@ -408,6 +416,57 @@ public final class BuilderMaterialsGameTest implements FabricGameTest {
 
             context.complete();
         });
+    }
+
+    /** A Regra 51 considera a alternativa que o construtor pode assentar e a vila pode fabricar. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "builder_materials_alternative_route")
+    public void aPhysicalAlternativeReceivesConstructionPriority(TestContext context) {
+        ServerWorld world = context.getWorld();
+        Setup setup = setUp(context, context.getAbsolutePos(new BlockPos(2, 2, 2)), Items.SPRUCE_STAIRS);
+        UUID colonyId = setup.colony().id();
+        var task = VillageColonyMod.TASKS.create(colonyId, TaskType.CRAFT_WOOD_MATERIAL,
+                TaskPriority.PRODUCTION, ResourceType.OAK_STAIRS, 1);
+
+        try {
+            setup.project().moveTo(ConstructionState.PREPARING);
+            setup.project().moveTo(ConstructionState.BUILDING);
+            setup.project().moveTo(ConstructionState.WAITING_RESOURCES);
+            VillageColonyMod.CONSTRUCTIONS.register(setup.project());
+
+            context.assertFalse(BiomeConstructionSupply.routeInBiome(world, colonyId, Items.SPRUCE_STAIRS)
+                    .available(), "o cenário precisa de uma peça original sem rota");
+            context.assertTrue(BiomeConstructionSupply.routeInBiome(world, colonyId, Items.OAK_STAIRS)
+                    .available(), "o cenário precisa de uma alternativa com rota");
+
+            ConstructionSupplyDispatches.prioritizeForCycle(world, setup.colony());
+
+            context.assertTrue(task.priority() == TaskPriority.CONSTRUCTION_MATERIAL,
+                    "o despacho ignorou a tarefa da alternativa de madeira com rota");
+            var demand = WorkMaterials.smeltedNeeds(world, setup.colony());
+            context.assertTrue(demand.getOrDefault(ResourceType.OAK_STAIRS, 0) == 1
+                            && !demand.containsKey(ResourceType.SPRUCE_STAIRS),
+                    "a demanda da obra não pediu a alternativa de madeira com rota");
+
+            ConstructionSupplyDispatches.recordCycleDispatch(setup.project().id(), Items.SPRUCE_STAIRS,
+                    world.getTime() - 1);
+            ConstructionSupplyDispatches.recordCycleDispatch(setup.project().id(), Items.SPRUCE_STAIRS,
+                    world.getTime());
+            context.assertTrue(ConstructionSupplyDispatches.fallbackDue(setup.project().id(), Items.SPRUCE_STAIRS),
+                    "o cenário precisa de um despacho pronto para a contingência");
+            ColonyChests.deposit(world, List.of(setup.carpenterChest()), Items.OAK_STAIRS, 1);
+            context.assertTrue(BuilderMaterials.hasMaterialForNextBlock(world, setup.project()),
+                    "a entrega de carvalho deve liberar a peça de abeto na obra");
+            context.assertFalse(ConstructionSupplyDispatches.fallbackDue(setup.project().id(), Items.SPRUCE_STAIRS),
+                    "a entrega da alternativa precisa zerar a espera da peça original");
+            context.assertTrue(count(context, setup.builderChest(), Items.SPRUCE_STAIRS) == 0,
+                    "a peça original surgiu mesmo com material aceito no baú");
+        } finally {
+            VillageColonyMod.TASKS.remove(task.id());
+            VillageColonyMod.CONSTRUCTIONS.removeOfColony(colonyId);
+            setup.cleanUp();
+        }
+
+        context.complete();
     }
 
     private record Setup(Colony colony, UUID builder, UUID carpenter, ColonyPos builderChest,

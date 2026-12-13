@@ -100,3 +100,10 @@ artesão e da busca vazia — vai para `<pasta do jogo>/villagecolony/supply-gap
 (`SupplyGapLedger`), com o motivo: `NO_ROUTE`, `NO_TASK`, `STALLED` ou `NOT_FOUND`. O arquivo
 só cresce e fica fora de `logs/`. `scripts/supply_gaps.py` o resume como a lista de itens que
 ainda pedem rota própria.
+
+A Regra 27 define os equivalentes que a obra aceita. O despacho usa essa lista na mesma ordem
+que o construtor e segue a primeira rota disponível. A demanda de fabricação usa essa escolha
+para as peças que travam a obra. Receber um equivalente ou assentar a peça demonstra progresso.
+Ao aplicar a Regra 51 no ciclo da colônia, o registro inclui o projeto, a rota selecionada e as
+tarefas abertas que pedem seus recursos. Se nenhuma rota estiver disponível, o registro traz um
+caminho bloqueado da peça preferida até o primeiro insumo sem rota conhecido.

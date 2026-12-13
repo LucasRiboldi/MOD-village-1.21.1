@@ -18,6 +18,11 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.235] — candidata local, 2026-12-13
+
+- O despacho da obra considera as rotas dos materiais equivalentes que o construtor pode usar. A demanda de fabricação acompanha a rota escolhida para a peça que bloqueia a obra.
+- Receber um equivalente encerra a espera da peça. A contingência do ciclo registra o projeto, um caminho de insumos bloqueado ou as tarefas abertas da rota.
+
 ## [0.4.234] — candidata local, 2026-12-13
 
 - O bunker nasce com laterais, cantos, fundo, teto e piso fechados. A única entrada é a porta de madeira do salão.

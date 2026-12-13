@@ -1,5 +1,13 @@
 # Handoff — Village Colony
 
+## Sessão 2026-12-13 — despacho da obra, candidata 0.4.235
+
+- Codex em `codex/mina-04233`, GPT-6.2 Sol, esforço alto. O autor aprovou corrigir o despacho de materiais primeiro na linha atual.
+- `BuilderMaterials`, `ConstructionSupplyDispatches`, `WorkMaterials`, `WorkMaterialRecipeNeeds`, `BiomeConstructionSupply` e `SupplyRoutes` alinham a produção e a prioridade da tarefa às alternativas aceitas pelo construtor. O relatório da Regra 51 identifica o projeto, a rota e o insumo bloqueado ou as tarefas abertas. Decisão registrada na ADR-040.
+- `gradlew.bat build` verificou a base 0.4.234. O recorte `BuilderMaterials,SurfaceIngredientNeeds` reproduziu a perda de rota e confirmou a prioridade e o diagnóstico. A suíte completa detectou que a janela herdava a espera da vidraça ao trocar para cerca. O contador passou a considerar os dois materiais. No Sentinela `fast` (`20261213T140115Z`), passaram 2.029 testes Java, 4 de propriedades e 1.457 GameTests. `python scripts/rule_coverage.py --check` mantém seis regras sem teste.
+- `gradlew.bat build` passou na candidata. O PMD registrou 217 avisos, mesma contagem da 0.4.234.
+- Próximo playtest em mundo novo. Comparar `VC_SUPPLY_ERROR` com `supply-gaps.jsonl`, incluindo lã e argila. Fechamento da Regra 148, lanternas e fila do segundo acampamento seguem na auditoria.
+
 ## Sessão 2026-12-13 — bunker vedado, candidata 0.4.234
 
 - Codex em `codex/mina-04233`, GPT-6.2 Sol ativo. A opção C foi aprovada na branch atual. Modelo recomendado GPT-6.2 Astra e esforço alto para o diagnóstico.

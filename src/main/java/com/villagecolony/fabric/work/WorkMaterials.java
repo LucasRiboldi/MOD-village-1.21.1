@@ -192,13 +192,16 @@ public final class WorkMaterials {
     /** Materiais da obra e ingredientes assados exigidos pelas receitas Vanilla. */
     public static Map<ResourceType, Integer> smeltedNeeds(ServerWorld world, Colony colony) {
         Map<ResourceType, Integer> wanted = new LinkedHashMap<>();
+        Map<ResourceId, ResourceType> targets = world == null ? Map.of()
+                : ConstructionSupplyDispatches.productionTargets(world, colony);
 
         for (Map.Entry<ResourceId, Integer> entry
                 : ConstructionDemand.materialsNeededBy(colony).entrySet()) {
 
-            MinecraftTypeAdapter.toBlock(entry.getKey())
-                    .flatMap(WorkMaterials::firstKnownAlternative)
-                    .filter(WorkMaterials::nobodyElseAsksFor)
+            Optional<ResourceType> target = Optional.ofNullable(targets.get(entry.getKey()))
+                    .or(() -> MinecraftTypeAdapter.toBlock(entry.getKey())
+                            .flatMap(WorkMaterials::firstKnownAlternative));
+            target.filter(WorkMaterials::nobodyElseAsksFor)
                     .ifPresent(type -> wanted.merge(type, entry.getValue(), Integer::sum));
 
             // A parede pode pedir uma peça de alvenaria pronta cuja receita
@@ -208,7 +211,7 @@ public final class WorkMaterials {
             // trazer a argila. A receita Vanilla escolhe ingredientes e
             // rendimento, para que datapacks continuem sendo a fonte da
             // verdade.
-            WorkMaterialRecipeNeeds.addSmeltedIngredients(world, entry.getKey(), entry.getValue(), wanted);
+            WorkMaterialRecipeNeeds.addSmeltedIngredients(world, entry.getKey(), target, entry.getValue(), wanted);
 
             // <b>E o vaso que o bloco sem item esconde</b> — 2026-09-19.
             // Mesma razão da planta, do outro lado da cadeia: o vaso é

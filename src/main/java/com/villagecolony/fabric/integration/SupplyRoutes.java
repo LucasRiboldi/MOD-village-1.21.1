@@ -6,7 +6,9 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.biome.Biome;
 
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -44,11 +46,14 @@ final class SupplyRoutes {
 
             // Tronco descascado: o machado no tronco, que não é receita do jogo — o carpinteiro já
             // descasca (CraftingSteps.strip); a rota é a do tronco (autor, 2026-10-20).
+            Map<Item, SupplyRoute> examined = new LinkedHashMap<>();
+            java.util.function.Function<Item, SupplyRoute> resolve = input ->
+                    examined.computeIfAbsent(input,
+                            candidate -> inBiome(world, biome, candidate, evidence, visiting, depth - 1));
             Optional<Item> log = unstripped(item);
 
             if (log.isPresent()) {
-                SupplyRoute route = inBiome(world, biome, log.get(), evidence, visiting, depth - 1);
-
+                SupplyRoute route = resolve.apply(log.get());
                 if (route.available()) {
                     return SupplyRoute.available(item, SupplySource.STRIPPING, List.of(route));
                 }
@@ -57,25 +62,28 @@ final class SupplyRoutes {
             Optional<CraftingLookup.Bill> bill = CraftingLookup.billFor(
                     world,
                     item,
-                    ingredient -> inBiome(world, biome, ingredient, evidence, visiting, depth - 1).available());
+                    ingredient -> resolve.apply(ingredient).available());
 
             if (bill.isPresent()) {
                 List<SupplyRoute> inputs = bill.get().ingredients().keySet().stream()
-                        .map(input -> inBiome(world, biome, input, evidence, visiting, depth - 1))
+                        .map(resolve)
                         .toList();
 
                 return SupplyRoute.available(item, SupplySource.CRAFTING, inputs);
             }
 
             for (Item input : CraftingLookup.smeltingInputsFor(world, item)) {
-                SupplyRoute route = inBiome(world, biome, input, evidence, visiting, depth - 1);
+                SupplyRoute route = resolve.apply(input);
 
                 if (route.available()) {
                     return SupplyRoute.available(item, SupplySource.SMELTING, List.of(route));
                 }
             }
 
-            return SupplyRoute.unavailable(item, SupplySource.NO_ROUTE, List.of());
+            // Conserva um caminho bloqueado para explicar a falta no registro da Regra 51.
+            List<SupplyRoute> blocked = examined.values().stream()
+                    .filter(route -> !route.available()).limit(1).toList();
+            return SupplyRoute.unavailable(item, SupplySource.NO_ROUTE, blocked);
         } finally {
             visiting.remove(item);
         }

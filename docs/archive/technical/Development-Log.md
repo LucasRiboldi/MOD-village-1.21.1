@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 13-12-2026 — 0.4.235, despacho de materiais da obra
+
+O GameTest reproduziu a perda da rota de uma escada de carvalho que a obra podia usar no lugar do abeto. A demanda de fabricação e a prioridade do despacho passaram a considerar a primeira rota entre as peças que o construtor aceita. Receber um equivalente encerra a espera. A contingência do ciclo registra o projeto e um insumo sem rota ou as tarefas abertas. A incidência das faltas da 0.4.233 segue em verificação no próximo mundo novo.
+
 ## 13-12-2026 — 0.4.234, vedação e proteção do bunker
 
 O autor registrou laterais abertas no bunker em (69, 6, 915) e escolheu a opção C. O GameTest reproduziu a falta de proteção na lateral. A mesma planta orienta a construção, a reserva do terreno e a proteção da picareta. O gerador examina o terreno antes de abrir a sala. O teste em jogo fica para o próximo mundo novo.

@@ -93,15 +93,19 @@ public final class BuilderMaterials {
     static Optional<Item> takeMaterial(
             ServerWorld world, ConstructionProject project, Block wanted) {
 
-        for (Item candidate : WindowEquivalent.choicesFor(world, project, wanted)) {
+        Item requested = wanted.asItem();
+        List<Item> choices = WindowEquivalent.choicesFor(world, project, wanted);
+        for (Item candidate : choices) {
             if (ColonySupply.take(world, project.colonyId(), project.origin(), candidate)) {
+                ConstructionSupplyDispatches.delivered(project.id(), requested);
                 return Optional.of(candidate);
             }
         }
 
-        if (ensureConstructionMaterial(world, project, WindowEquivalent.choicesFor(world, project, wanted))) {
-            for (Item candidate : WindowEquivalent.choicesFor(world, project, wanted)) {
+        if (ensureConstructionMaterial(world, project, requested, choices)) {
+            for (Item candidate : choices) {
                 if (ColonySupply.take(world, project.colonyId(), project.origin(), candidate)) {
+                    ConstructionSupplyDispatches.delivered(project.id(), requested);
                     return Optional.of(candidate);
                 }
             }
@@ -153,11 +157,13 @@ public final class BuilderMaterials {
         // A mesma lista de takeMaterial, e por obrigação: uma pergunta
         // que dissesse "tem" e uma retirada que não achasse poriam a obra
         // a acordar e voltar a dormir todo ciclo.
-        for (Item candidate : WindowEquivalent.choicesFor(world, project, material.get())) {
+        Item requested = material.get().asItem();
+        List<Item> choices = WindowEquivalent.choicesFor(world, project, material.get());
+        for (Item candidate : choices) {
             if (ColonySupply.canProvide(
                     world, project.colonyId(), project.origin(), candidate)) {
 
-                ConstructionSupplyDispatches.delivered(project.id(), candidate);
+                ConstructionSupplyDispatches.delivered(project.id(), requested);
                 MaterialRequests.record(project.id(), piece, State.DELIVERED, Source.CHEST, world.getTime());
                 return true;
             }
@@ -166,7 +172,7 @@ public final class BuilderMaterials {
         // O pedido da próxima peça fica registrado com o motivo — ADR-035 §3.
         // Só aqui: o prepareAhead pergunta por peças futuras e não pode
         // sobrescrever o que a obra espera agora.
-        Supply supply = supply(world, project, WindowEquivalent.choicesFor(world, project, material.get()));
+        Supply supply = supply(world, project, requested, choices);
         MaterialRequests.record(project.id(), piece, supply.state(), supply.source(), world.getTime());
 
         return supply.state() == State.DELIVERED;
@@ -214,7 +220,7 @@ public final class BuilderMaterials {
             }
 
             asked++;
-            ensureConstructionMaterial(world, project, choices);
+            ensureConstructionMaterial(world, project, block.get().asItem(), choices);
         }
     }
 
@@ -229,7 +235,7 @@ public final class BuilderMaterials {
             return true;
         }
 
-        return ensureConstructionMaterial(world, project, List.of(item));
+        return ensureConstructionMaterial(world, project, item, List.of(item));
     }
 
     /**
@@ -238,10 +244,10 @@ public final class BuilderMaterials {
      * bancada continua recebendo seus ingredientes ausentes; peça de fornalha
      * ou sem receita aparece no baú da obra quando a rota não chegou.
      */
-    static boolean ensureConstructionMaterial(
-            ServerWorld world, ConstructionProject project, List<Item> choices) {
+    private static boolean ensureConstructionMaterial(
+            ServerWorld world, ConstructionProject project, Item requested, List<Item> choices) {
 
-        return supply(world, project, choices).state() == State.DELIVERED;
+        return supply(world, project, requested, choices).state() == State.DELIVERED;
     }
 
     /** O estado e a fonte de uma decisão de suprimento — ADR-035 §3. */
@@ -258,7 +264,8 @@ public final class BuilderMaterials {
      * A mesma decisão de sempre, agora dizendo por quê: só {@code DELIVERED}
      * deixa a obra seguir, como o {@code true} de antes.
      */
-    private static Supply supply(ServerWorld world, ConstructionProject project, List<Item> choices) {
+    private static Supply supply(
+            ServerWorld world, ConstructionProject project, Item requested, List<Item> choices) {
         if (choices.isEmpty()) {
             return NO_ITEM;
         }
@@ -266,10 +273,10 @@ public final class BuilderMaterials {
         Item preferred = choices.getFirst();
 
         boolean stockAfterMisses = isStockedAfterMisses(preferred);
-        boolean routeExists = choices.stream().anyMatch(candidate ->
-                BiomeConstructionSupply.hasRouteInBiome(world, project.colonyId(), candidate));
+        boolean routeExists = BiomeConstructionSupply.preferredRouteInBiome(world, project.colonyId(), choices)
+                .available();
 
-        if (!ConstructionSupplyDispatches.fallbackDue(project.id(), preferred)) {
+        if (!ConstructionSupplyDispatches.fallbackDue(project.id(), requested, preferred)) {
             // A tentativa é renovada pelo ciclo da colônia, não por esta
             // consulta — ADR-040 §2. Enquanto ela está aberta, a rota de
             // profissão continua prioritária.
