@@ -199,10 +199,15 @@ class MineSaveTest {
         com.villagecolony.core.construction.model.MineBunker bunker =
                 new com.villagecolony.core.construction.model.MineBunker(new ColonyPos(4, 24, -8), Side.WEST);
         mine.graph().recordBunker(bunker);
+        NbtCompound saved = new NbtCompound();
+        MineGraphSave.write(saved, mine);
+        assertEquals(bunker.plan().name(), saved.getList("bunkers", NbtElement.COMPOUND_TYPE)
+                .getCompound(0).getString("plan"));
 
         Mine back = roundTrip(savedWith(colonyAt(colonyId), mine)).mines().getFirst();
 
         assertEquals(List.of(bunker), List.copyOf(back.graph().bunkers()));
+        assertTrue(bunker.shell().stream().allMatch(back.graph()::protectsBunker));
     }
 
     @Test

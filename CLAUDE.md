@@ -13,6 +13,10 @@
 
 ## 0. Contexto — leia isto antes de qualquer coisa
 
+**Playtests em mundos novos.** O autor começa um mundo novo a cada versão.
+Planeje e valide as correções em mundos novos. Use os registros de mundos anteriores
+para diagnóstico. Reparar ou migrar o mundo atual do autor fica fora do escopo.
+
 ### 0.1 Quanto contexto você deve carregar
 
 **O erro mais comum é ler demais.** O projeto tem documentação excelente

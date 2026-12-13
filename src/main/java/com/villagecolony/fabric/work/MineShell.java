@@ -106,7 +106,12 @@ final class MineShell {
 
     /** O bloco que a parede põe neste vizinho, ou vazio quando ele fica como está. */
     static Optional<Block> wallFor(ServerWorld world, BlockPos at, BlockState state) {
-        if (!world.isInBuildLimit(at) || MineFlooding.isPassage(at) || state.getHardness(world, at) < 0
+        return MineFlooding.isPassage(at) ? Optional.empty() : wallOutsidePassage(world, at, state);
+    }
+
+    /** A passagem já foi conferida contra a planta da mina (Regras 427 e 434). */
+    static Optional<Block> wallOutsidePassage(ServerWorld world, BlockPos at, BlockState state) {
+        if (!world.isInBuildLimit(at) || state.getHardness(world, at) < 0
                 || world.getBlockEntity(at) != null || atTheSurface(world, at)
                 || !BlockProtection.mayBreak(world, at, state) || MineReturn.isVillageShell(world, at)) {
             return Optional.empty();

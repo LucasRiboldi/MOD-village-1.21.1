@@ -1,5 +1,12 @@
 # Handoff — Village Colony
 
+## Sessão 2026-12-13 — bunker vedado, candidata 0.4.234
+
+- Codex em `codex/mina-04233`, GPT-6.2 Sol ativo. A opção C foi aprovada na branch atual. Modelo recomendado GPT-6.2 Astra e esforço alto para o diagnóstico.
+- `MineBunker`, `MineBunkers`, `MineRounds`, `MineGraphSave` e proteções da picareta aplicam a planta `ROOM_V1` com uma porta. A geração verifica todo o volume e tenta outra parede se houver conflito. Regra 434 e ADR-077 atualizadas.
+- O GameTest reproduziu a lateral desprotegida antes da correção. `python scripts/test_lab.py fast` (`20261213T111620Z`) passou com 2.029 testes Java, 4 de propriedades e 1.456 GameTests. A primeira execução teve apenas a falha intermitente KF-012 do curral. Também passaram os testes Python e `python scripts/rule_coverage.py --check`. `python scripts/gametest_summary.py` e `python scripts/sentinel_analysis.py` registraram a segunda execução. `gradlew.bat build` passou com 217 avisos do PMD, mesma contagem da 0.4.233.
+- Playtest do autor em mundo novo. Conferir bunker no terceiro nível, porta única, laterais vedadas e proteção após recarga. A regra permanente em `CLAUDE.md` restringe o playtest a mundos novos. As outras pendências de jogo continuam no TODO.
+
 ## Sessão 2026-12-12 — mina, candidata 0.4.233
 
 - Codex em `codex/mina-04233`, opção C aprovada sobre `6cb61ee9`. Esforço alto, modelo recomendado GPT-6.2 Astra. A escolha e o OK encerram a espera anotada no estudo anterior.

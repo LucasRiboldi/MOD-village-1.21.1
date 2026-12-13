@@ -38,7 +38,7 @@ import java.util.UUID;
 public class MineShiftGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_shift", tickLimit = 40)
     public void firstPassRepairsAndReservesFourBeds(TestContext context) {
-        try (Site site = new Site(context)) {
+        try (Site site = new Site(context, true)) {
             MineBunker room = site.room();
             VillagerEntity miner = site.miner(site.start.south(3));
             if (WorkHours.isDayOff(site.world, miner)) {
@@ -62,7 +62,7 @@ public class MineShiftGameTest implements FabricGameTest {
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_child", tickLimit = 40)
     public void childrenStayOutsideAndAdultsCannotBreedBelow(TestContext context) {
-        try (Site site = new Site(context)) {
+        try (Site site = new Site(context, true)) {
             MineBunker room = site.room();
             BlockPos door = MinecraftTypeAdapter.toBlockPos(room.door().get(0));
             VillagerEntity child = site.villager(site.start.north(5));
@@ -146,7 +146,7 @@ public class MineShiftGameTest implements FabricGameTest {
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_threat", tickLimit = 40)
     public void panicReleasesTheFaceAndKeepsTheDoorClear(TestContext context) {
-        try (Site site = new Site(context)) {
+        try (Site site = new Site(context, true)) {
             MineBunker bunker = site.room();
             BlockPos door = MinecraftTypeAdapter.toBlockPos(bunker.door().get(0));
             VillagerEntity miner = site.miner(door);
@@ -207,11 +207,15 @@ public class MineShiftGameTest implements FabricGameTest {
         final List<Task> tasks = new ArrayList<>();
 
         Site(TestContext context) {
+            this(context, false);
+        }
+
+        Site(TestContext context, boolean bunkerAlongsideShaft) {
             world = context.getWorld();
             time = world.getTimeOfDay();
             start = context.getAbsolutePos(new BlockPos(3, 2, 0));
-            mine = VillageColonyMod.MINES.open(id, MineShaft.from(
-                    MinecraftTypeAdapter.toColonyPos(start.up(16)), Side.SOUTH));
+            BlockPos mouth = (bunkerAlongsideShaft ? start.west(48) : start).up(16);
+            mine = VillageColonyMod.MINES.open(id, MineShaft.from(MinecraftTypeAdapter.toColonyPos(mouth), Side.SOUTH));
             for (BlockPos at : BlockPos.iterate(start.west(3).down(), start.east(3).south(8).down())) {
                 world.setBlockState(at, Blocks.STONE.getDefaultState());
             }
@@ -219,7 +223,12 @@ public class MineShiftGameTest implements FabricGameTest {
 
         MineBunker room() {
             MineBunker bunker = new MineBunker(MinecraftTypeAdapter.toColonyPos(start), Side.SOUTH);
-            MineBunkers.open(world, bunker);
+            for (BlockPos cell : BlockPos.iterate(start.west(2).south().down(), start.east(2).south(8).up(3))) {
+                world.setBlockState(cell, Blocks.STONE.getDefaultState());
+            }
+            if (!MineBunkers.open(world, bunker)) {
+                throw new AssertionError("O bunker da mina de teste deve caber na rocha");
+            }
             MineBunkers.placeBed(world, bunker, 0);
             mine.graph().recordBunker(bunker);
             return bunker;

@@ -58,10 +58,11 @@ final class MineRoute {
         return shaft;
     }
 
-    /** O piso é apoio mesmo quando contém minério; a geometria deriva do registro da mina. */
+    /** O piso de apoio e o volume do bunker são protegidos mesmo quando contêm minério (Regras 119 e 434). */
     static boolean protects(Mine mine, BlockPos at) {
         ColonyPos cell = MinecraftTypeAdapter.toColonyPos(at);
-        return mine.graph().stairFloors().contains(cell) || layout(mine).floors().containsKey(cell)
+        return mine.graph().protectsBunker(cell) || mine.graph().stairFloors().contains(cell)
+                || layout(mine).floors().containsKey(cell)
                 || mine.graph().rounds().stream().anyMatch(round -> round.supports(cell))
                 || mine.graph().rampSource().map(source -> layoutOf(source).floors().containsKey(cell)).orElse(false);
     }

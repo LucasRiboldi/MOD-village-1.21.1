@@ -1,4 +1,4 @@
-# STATE — 2026-12-12
+# STATE — 2026-12-13
 
 > Arquivo de estado vivo. **Sobrescreve, não acumula; teto de 150 linhas.** Consulte o [STATE de 13-11, candidatas 0.3.58–0.4.74](docs/archive/technical/Historico-2026-11.md) e os históricos de [outubro](docs/archive/technical/Historico-2026-10.md) e [setembro](docs/archive/technical/Historico-2026-09.md).
 >
@@ -6,7 +6,8 @@
 
 ## Onde o projeto está
 
-- **Candidata 0.4.233, mina (ADR-080, Regras 434–435 e 475–477).** Primeiro vínculo, quatro camas, proteção infantil e refúgio. A descida mantém um titular. Os demais podem recolher minério exposto em trechos abertos. O crédito por pedido dura enquanto a tarefa existir em memória. Medir espera, entregas e conclusões no próximo jogo.
+- **Candidata 0.4.234, bunker (Regra 434, ADR-077).** A planta orientada fecha todo o contorno e deixa uma porta. A reserva de mineração abrange a sala e a vedação. Conferir o bunker no próximo mundo novo.
+- **Incluído da 0.4.233, mina (ADR-080, Regras 434–435 e 475–477).** Primeiro vínculo, quatro camas, proteção infantil e refúgio. A descida mantém um titular. Os demais podem recolher minério exposto em trechos abertos. O crédito por pedido dura enquanto a tarefa existir em memória. Medir espera, entregas e conclusões no próximo jogo.
 - **Incluído da 0.4.232, Regra 297.** Ao abrir uma obra, `SiteSmoothing` preserva as colunas de aterro ocupadas por entidades vivas. Conferir no próximo jogo se os aldeões conseguem sair da depressão e se há novas mortes por `inWall` perto das obras.
 - **P4, jogo da 0.4.231.** `VC_ARTISAN_STOCK` registrou receitas no teto de estoque e sem insumo. A relação dessas recusas com o tempo ocioso continua em investigação.
 

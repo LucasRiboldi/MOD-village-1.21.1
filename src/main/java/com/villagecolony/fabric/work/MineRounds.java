@@ -65,8 +65,8 @@ final class MineRounds {
             if (!walkable(world, MinecraftTypeAdapter.toBlockPos(center))) {
                 continue;
             }
-            if (armZero && hall[0] == shaft.carved()) {
-                MineBunkers.atMainHall(world, mine, center); // o bunker antes da rede (Regra 434)
+            if (armZero && hall[0] == shaft.carved() && !MineBunkers.atMainHall(world, mine, center)) {
+                continue; // A rede espera a parede do bunker carregar (Regra 434).
             }
             Optional<BlockPos> target = hallNetwork(world, mine, center);
             if (target.isPresent()) {
@@ -172,31 +172,20 @@ final class MineRounds {
         return MineSpine.plan(atWall(center, side), side, freeRows(mine));
     }
 
-    /**
-     * Se uma sala reta de {@code rows} fileiras cabe atrás desta parede com a folga da rede (Regra 434): longe da
-     * escada, fora das células planejadas deste nível e do seguinte e do piso que as segura.
-     */
-    static boolean fits(Mine mine, ColonyPos center, Side side, int rows) {
-        MineSpine.RowCheck free = freeRows(mine);
-        MineRound.Gallery room = new MineRound.Gallery(side, rows);
-        ColonyPos wall = atWall(center, side);
-        for (int row = 1; row <= rows; row++) {
-            if (!free.allows(wall, room, row)) {
-                return false;
-            }
-            for (int lane = -2; lane <= 2; lane++) {
-                for (int height = -1; height <= MineShaft.HEADROOM; height++) {
-                    ColonyPos cell = room.cell(wall, row, lane, height);
-                    if (mine.graph().rounds().stream().anyMatch(round -> round.contains(cell))) {
-                        return false;
-                    }
-                }
-            }
-        }
-        return true;
+    private record Reservations(Set<ColonyPos> cuts, Set<ColonyPos> clearance) { }
+
+    /** A planta inteira do bunker respeita os cortes e apoios deste nível e do seguinte (Regra 434). */
+    static boolean fits(Mine mine, MineBunker bunker) {
+        Reservations space = reservations(mine);
+        return bunker.volume().stream().noneMatch(cell -> space.cuts.contains(cell) || space.clearance.contains(cell));
     }
 
     private static MineSpine.RowCheck freeRows(Mine mine) {
+        Reservations space = reservations(mine);
+        return (feet, gallery, row) -> rowIsFree(feet, gallery, row, space.clearance, space.cuts);
+    }
+
+    private static Reservations reservations(Mine mine) {
         Set<ColonyPos> reservedCuts = new HashSet<>(mine.plannedCells());
         MineShaft next = mine.shaft().deepened();
         for (int index = 0; index < Mine.ARMS; index++) {
@@ -207,17 +196,9 @@ final class MineRounds {
         keepOut.addAll(MineStairZone.around(mine));
         // A rede passa a um bloco do bunker, nunca encostada (Regra 434): a casca dela não fecha a sala.
         for (MineBunker bunker : mine.graph().bunkers()) {
-            for (ColonyPos cell : bunker.room()) {
-                for (int dx = -1; dx <= 1; dx++) {
-                    for (int dy = -1; dy <= 1; dy++) {
-                        for (int dz = -1; dz <= 1; dz++) {
-                            keepOut.add(new ColonyPos(cell.x() + dx, cell.y() + dy, cell.z() + dz));
-                        }
-                    }
-                }
-            }
+            keepOut.addAll(bunker.volume());
         }
-        return (feet, gallery, row) -> rowIsFree(feet, gallery, row, keepOut, reservedCuts);
+        return new Reservations(reservedCuts, keepOut);
     }
 
     private static boolean rowIsFree(ColonyPos feet, MineRound.Gallery gallery, int row, Set<ColonyPos> keepOut,

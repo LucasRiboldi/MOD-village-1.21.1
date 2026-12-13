@@ -142,7 +142,7 @@ public final class BlockProtection {
             return true;
         }
 
-        return isOpenSite(at);
+        return isOpenSite(at) || VillageColonyMod.MINES.all().stream().anyMatch(mine -> mine.graph().protectsBunker(at));
     }
 
     /**

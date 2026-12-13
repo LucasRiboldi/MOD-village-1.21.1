@@ -176,6 +176,16 @@ public final class MineGraph {
         return Collections.unmodifiableCollection(bunkers.values());
     }
 
+    /** A sala e o contorno de qualquer bunker desta mina são infraestrutura (Regra 434). */
+    public boolean protectsBunker(ColonyPos cell) {
+        for (MineBunker bunker : bunkers.values()) {
+            if (bunker.protects(cell)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void recordBunker(MineBunker bunker) {
         revision++;
         bunkers.put(bunker.wall(), bunker);

@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 13-12-2026 — 0.4.234, vedação e proteção do bunker
+
+O autor registrou laterais abertas no bunker em (69, 6, 915) e escolheu a opção C. O GameTest reproduziu a falta de proteção na lateral. A mesma planta orienta a construção, a reserva do terreno e a proteção da picareta. O gerador examina o terreno antes de abrir a sala. O teste em jogo fica para o próximo mundo novo.
+
 ## 12-12-2026 — 0.4.233, turno da mina (opção C, ADR-080)
 
 - Jogo da 0.4.231. O relógio da primeira passagem não iniciava. Outro mineiro sem ramal procurava pedra por uma via inativa com mina existente. A contagem de todos os itens no diário não revelava o saldo do recurso pedido.

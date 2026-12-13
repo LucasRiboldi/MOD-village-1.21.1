@@ -10,12 +10,15 @@ import com.villagecolony.core.type.Side;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.VillageFoundation;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.FallingBlock;
+import net.minecraft.block.FluidBlock;
 import net.minecraft.block.WallTorchBlock;
 import net.minecraft.block.enums.BedPart;
 import net.minecraft.block.enums.DoubleBlockHalf;
@@ -24,9 +27,12 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -58,76 +64,117 @@ public final class MineBunkers {
     private MineBunkers() {
     }
 
-    /** O salão principal aberto de um nível: abre o bunker se o nível tem e ainda não abriu (Regra 434). */
-    static void atMainHall(ServerWorld world, Mine mine, ColonyPos center) {
+    /** Tenta abrir o bunker do salão. Retorna falso quando falta carregar uma parede candidata (Regra 434). */
+    static boolean atMainHall(ServerWorld world, Mine mine, ColonyPos center) {
         if (DECIDED.contains(center)) {
-            return;
+            return true;
         }
         if (mine.graph().bunkers().stream().anyMatch(bunker -> bunker.wall().equals(MineRounds.atWall(center,
                 bunker.side())))) {
             DECIDED.add(center);
-            return;
+            return true;
         }
         if (!MineBunker.atLevel(MineEntrance.levelsDown(world, mine.colonyId(), mine))) {
             DECIDED.add(center);
-            return;
+            return true;
         }
+        boolean awaitingChunk = false;
         for (Side side : Side.values()) {
             ColonyPos wall = MineRounds.atWall(center, side);
+            MineBunker bunker = new MineBunker(wall, side);
             if (mine.graph().roundAt(wall).isPresent()
-                    || !MineRounds.fits(mine, center, side, MineBunker.ROWS)) {
+                    || !MineRounds.fits(mine, bunker)) {
                 continue;
             }
-            MineBunker bunker = new MineBunker(wall, side);
             if (!loaded(world, bunker)) {
-                return;
+                awaitingChunk = true;
+                continue;
             }
-            open(world, bunker);
+            if (!open(world, bunker)) {
+                continue;
+            }
             mine.graph().recordRound(new MineRound(wall, List.of(), true));
             carryBeds(world, mine, bunker);
             mine.graph().recordBunker(bunker);
             reserveBeds(world, bunker);
             DECIDED.add(center);
             VillageColonyMod.LOGGER.info("VC_MINE_BUNKER mine={} at={} side={} rule=434", mine.id(), wall, side);
-            return;
+            return true;
+        }
+        if (awaitingChunk) {
+            return false;
         }
         DECIDED.add(center);
         VillageColonyMod.LOGGER.info("VC_MINE_BUNKER mine={} hall={} status=no_wall rule=434", mine.id(), center);
+        return true;
     }
 
-    /** Abre a sala e a porta, fecha em pedra o que é aberto em volta e põe porta e tocha. */
-    static void open(ServerWorld world, MineBunker bunker) {
-        Set<ColonyPos> cells = new HashSet<>(bunker.room());
-        cells.addAll(bunker.door());
-        for (ColonyPos cell : cells) {
+    /** Valida a planta inteira antes de tocar no terreno. Uma parede recusada deixa a próxima livre (Regra 434). */
+    static boolean open(ServerWorld world, MineBunker bunker) {
+        List<ColonyPos> interior = new ArrayList<>(bunker.room());
+        interior.addAll(bunker.door());
+        Set<ColonyPos> cuts = new HashSet<>();
+        List<MineRound> rounds = new ArrayList<>();
+        for (Mine mine : VillageColonyMod.MINES.all()) {
+            cuts.addAll(mine.plannedCells());
+            rounds.addAll(mine.graph().rounds());
+        }
+        Map<BlockPos, Block> fill = new LinkedHashMap<>();
+        for (ColonyPos cell : bunker.shell()) {
+            BlockPos at = MinecraftTypeAdapter.toBlockPos(cell);
+            if (!available(world, at, cell, cuts, rounds)) {
+                return false;
+            }
+            BlockState state = world.getBlockState(at);
+            if (state.isOpaqueFullCube(world, at) && !(state.getBlock() instanceof FallingBlock)
+                    && state.getFluidState().isEmpty()) {
+                continue;
+            }
+            if (!state.isAir() && !state.isReplaceable() && !(state.getBlock() instanceof FluidBlock)
+                    && !(state.getBlock() instanceof FallingBlock)) {
+                return false;
+            }
+            Optional<Block> stone = MineShell.wallOutsidePassage(world, at, state);
+            if (stone.isEmpty()) {
+                return false;
+            }
+            fill.put(at, stone.get());
+        }
+        for (ColonyPos cell : interior) {
+            BlockPos at = MinecraftTypeAdapter.toBlockPos(cell);
+            if (!available(world, at, cell, cuts, rounds)) {
+                return false;
+            }
+            BlockState state = world.getBlockState(at);
+            if (!(state.isAir() || state.isReplaceable() || state.getBlock() instanceof FluidBlock
+                    || MineRock.isRock(world, at, state))) {
+                return false;
+            }
+        }
+        for (var entry : fill.entrySet()) {
+            world.setBlockState(entry.getKey(), entry.getValue().getDefaultState(), Block.NOTIFY_LISTENERS);
+        }
+        for (ColonyPos cell : interior) {
             world.setBlockState(MinecraftTypeAdapter.toBlockPos(cell), Blocks.AIR.getDefaultState(),
                     Block.NOTIFY_LISTENERS);
         }
-
         Direction out = MinecraftTypeAdapter.toDirection(bunker.side());
-        for (ColonyPos cell : cells) {
-            BlockPos at = MinecraftTypeAdapter.toBlockPos(cell);
-            for (Direction face : Direction.values()) {
-                BlockPos next = at.offset(face);
-                if (cells.contains(MinecraftTypeAdapter.toColonyPos(next))
-                        || (bunker.door().contains(cell) && face == out.getOpposite())) {
-                    continue;
-                }
-                BlockState state = world.getBlockState(next);
-                boolean openSpace = state.isAir() || state.isReplaceable() || !state.getFluidState().isEmpty();
-                if (openSpace) {
-                    MineShell.wallFor(world, next, state).ifPresent(stone ->
-                            world.setBlockState(next, stone.getDefaultState(), Block.NOTIFY_ALL));
-                }
-            }
-        }
-
         BlockPos lower = MinecraftTypeAdapter.toBlockPos(bunker.door().get(0));
         BlockState door = Blocks.OAK_DOOR.getDefaultState().with(DoorBlock.FACING, out);
         world.setBlockState(lower, door.with(DoorBlock.HALF, DoubleBlockHalf.LOWER), Block.NOTIFY_LISTENERS);
         world.setBlockState(lower.up(), door.with(DoorBlock.HALF, DoubleBlockHalf.UPPER), Block.NOTIFY_LISTENERS);
         world.setBlockState(MinecraftTypeAdapter.toBlockPos(bunker.torch()),
                 Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, out.getOpposite()), Block.NOTIFY_ALL);
+        return true;
+    }
+
+    private static boolean available(ServerWorld world, BlockPos at, ColonyPos cell, Set<ColonyPos> cuts,
+            List<MineRound> rounds) {
+        return world.isInBuildLimit(at) && world.isChunkLoaded(at) && world.getBlockEntity(at) == null
+                && !cuts.contains(cell) && rounds.stream().noneMatch(round -> round.contains(cell) || round.supports(cell))
+                && !MineReturn.isVillageShell(world, at)
+                && world.getBlockState(at).getHardness(world, at) >= 0
+                && BlockProtection.mayBreak(world, at, world.getBlockState(at));
     }
 
     /** Põe a cama {@code slot}, cabeceira para o fundo. */
@@ -332,10 +379,16 @@ public final class MineBunkers {
     }
 
     private static boolean loaded(ServerWorld world, MineBunker bunker) {
-        return world.isChunkLoaded(MinecraftTypeAdapter.toBlockPos(bunker.wall()))
-                && world.isChunkLoaded(MinecraftTypeAdapter.toBlockPos(bunker.torch()))
-                && world.isChunkLoaded(MinecraftTypeAdapter.toBlockPos(bunker.bedFoot(0)))
-                && world.isChunkLoaded(MinecraftTypeAdapter.toBlockPos(bunker.bedFoot(1)));
+        var axis = bunker.asGallery();
+        int edge = bunker.plan().halfWidth + 1;
+        for (int lane = -edge; lane <= edge; lane += edge * 2) {
+            for (int row = 1; row <= bunker.plan().lastRow + 1; row += bunker.plan().lastRow) {
+                if (!world.isChunkLoaded(MinecraftTypeAdapter.toBlockPos(axis.cell(bunker.wall(), row, lane, 0)))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     static void clearAll() {
