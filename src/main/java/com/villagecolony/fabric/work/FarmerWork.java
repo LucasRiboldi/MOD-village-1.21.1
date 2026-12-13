@@ -17,6 +17,7 @@ import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.VillageFocus;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.CropPatch;
+import com.villagecolony.fabric.integration.StemFruit;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -317,7 +318,7 @@ public final class FarmerWork {
             return;
         }
 
-        if (!stillWorth(world, job, storage.get())) {
+        if (!stillWorth(world, workerId, job, storage.get())) {
             // Alguém colheu entre planejar e chegar, ou o bloco mudou: ele fica de lado um tempo (Regra 315).
             FarmerSetAside.refuse(workerId, job.target, world.getTime());
             release(workerId, job);
@@ -354,20 +355,12 @@ public final class FarmerWork {
         }
     }
 
-    /**
-     * Se o alvo ainda vale a caminhada.
-     *
-     * <p>A pergunta é a do próprio trabalho, e é por isso que ela mora
-     * aqui e não no {@code step}: colher pede lavoura madura, semear pede
-     * canteiro vazio ou a terra comum da roça (Regra 315) <b>e</b> semente no baú, arar pede a terra ainda de
-     * pé. Perguntar sempre "está maduro?" mandaria o semeador embora na
-     * primeira passagem.
-     */
-    private static boolean stillWorth(ServerWorld world, Job job, WorkerStorage storage) {
+    /** Revalida a maturidade, o canteiro com semente no baú ou a planta adubável, conforme a tarefa (Regra 315). */
+    private static boolean stillWorth(ServerWorld world, UUID workerId, Job job, WorkerStorage storage) {
         return switch (job.chore) {
-            case HARVEST -> CropPatch.isRipe(world.getBlockState(job.target));
+            case HARVEST -> StemFruit.canHarvest(world, job.task.colonyId(), job.target);
             case SOW -> (CropPatch.isEmptyPlot(world, job.target) || OwnFarm.isTillable(world, job.target))
-                    && FarmerChores.seedChest(world, job.task.colonyId(), storage.chestPosition()).isPresent();
+                    && FarmerChores.seedChestFor(world, workerId, job, storage).isPresent();
             case FERTILIZE -> BoneMealRound.isGreen(world.getBlockState(job.target));
         };
     }

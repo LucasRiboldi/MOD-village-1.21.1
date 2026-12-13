@@ -11,6 +11,7 @@ import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.CropPatch;
+import com.villagecolony.fabric.integration.StemFruit;
 import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
@@ -108,6 +109,116 @@ public class FarmRoundGameTest implements FabricGameTest {
             world.setBlockState(reservedPair, Blocks.AIR.getDefaultState());
             world.setBlockState(crop, Blocks.AIR.getDefaultState());
             world.setBlockState(crop.down(), Blocks.AIR.getDefaultState());
+            farmer.discard();
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "farm_stem_fruit", tickLimit = 20)
+    public void theFarmerFindsAndStoresFruitWithoutReplantingIt(TestContext context) throws Exception {
+        var world = context.getWorld();
+        BlockPos fruit = context.getAbsolutePos(new BlockPos(2, 110, 2));
+        BlockPos stem = fruit.west();
+        BlockPos decoration = fruit.north();
+        BlockPos chest = fruit.south(2);
+        var fixture = ColonyFixture.colonyAtWorld(fruit);
+        var colony = fixture.colony();
+        colony.measure(new VillageBounds(fruit.getX() - 4, fruit.getY() - 2, fruit.getZ() - 4,
+                fruit.getX() + 4, fruit.getY() + 4, fruit.getZ() + 4));
+        var farmer = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, fruit.south());
+        fixture.owning(farmer.getUuid());
+        var storage = WorkerStorage.of(farmer.getUuid(), MinecraftTypeAdapter.toColonyPos(chest));
+        VillageColonyMod.STORAGES.register(storage);
+        world.setBlockState(chest, Blocks.CHEST.getDefaultState());
+        world.setBlockState(decoration, Blocks.PUMPKIN.getDefaultState());
+
+        try {
+            var task = Task.create(colony.id(), TaskType.COLLECT_FOOD, TaskPriority.PRODUCTION, ResourceType.WHEAT, 1);
+            var constructor = FarmerWork.Job.class.getDeclaredConstructor(Task.class, BlockPos.class);
+            constructor.setAccessible(true);
+            for (int crop = 0; crop < 2; crop++) {
+                var block = crop == 0 ? Blocks.PUMPKIN : Blocks.MELON;
+                var attached = crop == 0 ? Blocks.ATTACHED_PUMPKIN_STEM : Blocks.ATTACHED_MELON_STEM;
+                var item = crop == 0 ? Items.PUMPKIN : Items.MELON_SLICE;
+                world.setBlockState(fruit.down(), Blocks.DIRT.getDefaultState());
+                world.setBlockState(stem.down(), Blocks.FARMLAND.getDefaultState());
+                world.setBlockState(fruit, block.getDefaultState());
+                world.setBlockState(stem, attached.getDefaultState()
+                        .with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.EAST));
+                context.assertTrue(StemFruit.canHarvest(world, colony.id(), fruit), "a haste montada não habilitou " + block);
+                context.assertTrue(drain(world, colony.id(), decoration).filter(fruit::equals).isPresent(),
+                        "a ronda não achou " + block + " com haste ou escolheu a decoração");
+                var job = constructor.newInstance(task, fruit);
+                job.target = fruit;
+                FarmerChores.harvest(world, farmer, job, storage);
+                context.assertTrue(world.getBlockState(fruit).isAir(), "o fruto voltou para o chão depois da colheita");
+                context.assertTrue(((Inventory) world.getBlockEntity(chest)).count(item) > 0, "o fruto não chegou ao baú");
+                context.assertTrue(world.getBlockState(stem).getBlock() instanceof net.minecraft.block.StemBlock,
+                        "a colheita tirou a haste");
+            }
+            context.assertTrue(world.getBlockState(decoration).isOf(Blocks.PUMPKIN), "a decoração virou colheita");
+        } finally {
+            for (BlockPos at : new BlockPos[] {fruit, fruit.down(), stem, stem.down(), decoration, chest}) {
+                world.removeBlock(at, false);
+            }
+            farmer.discard();
+            CropPatch.forget(colony.id());
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "farm_stem_seed", tickLimit = 20)
+    public void theFarmerSowsStemSeedsOnlyInAFinishedFarm(TestContext context) throws Exception {
+        var world = context.getWorld();
+        BlockPos inside = context.getAbsolutePos(new BlockPos(2, 120, 2));
+        BlockPos outside = inside.west(2);
+        BlockPos chest = inside.south(2);
+        var fixture = ColonyFixture.colonyAtWorld(inside);
+        var colony = fixture.colony();
+        colony.measure(new VillageBounds(inside.getX() - 4, inside.getY() - 2, inside.getZ() - 4,
+                inside.getX() + 4, inside.getY() + 4, inside.getZ() + 4));
+        var farmer = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, inside.up());
+        VillageColonyMod.WORKERS.register(farmer.getUuid(), colony.id()).assign(ProfessionType.FARMER);
+        fixture.owning(farmer.getUuid());
+        var storage = WorkerStorage.of(farmer.getUuid(), MinecraftTypeAdapter.toColonyPos(chest));
+        VillageColonyMod.STORAGES.register(storage);
+        world.setBlockState(chest, Blocks.CHEST.getDefaultState());
+        var inventory = (Inventory) world.getBlockEntity(chest);
+        inventory.setStack(0, new ItemStack(Items.MELON_SEEDS));
+        var farmId = UUID.randomUUID();
+        VillageColonyMod.BUILDINGS.register(new com.villagecolony.core.construction.model.Building(
+                farmId, colony.id(), LargeFarmPlans.MODEL, MinecraftTypeAdapter.toColonyPos(inside),
+                MinecraftTypeAdapter.toColonyPos(inside.add(2, 1, 1))));
+        FarmOwners.assign(world, colony);
+
+        try {
+            world.setBlockState(inside, Blocks.FARMLAND.getDefaultState());
+            world.setBlockState(inside.east(), Blocks.DIRT.getDefaultState());
+            world.setBlockState(outside, Blocks.FARMLAND.getDefaultState());
+            world.setBlockState(outside.south(), Blocks.DIRT.getDefaultState());
+            var task = Task.create(colony.id(), TaskType.COLLECT_FOOD, TaskPriority.PRODUCTION, ResourceType.WHEAT, 1);
+            var constructor = FarmerWork.Job.class.getDeclaredConstructor(Task.class, BlockPos.class);
+            constructor.setAccessible(true);
+            var job = constructor.newInstance(task, inside);
+            job.target = outside;
+            FarmerChores.sow(world, farmer, job, storage);
+            context.assertTrue(!world.getBlockState(outside.up()).isOf(Blocks.MELON_STEM)
+                            && inventory.count(Items.MELON_SEEDS) == 1,
+                    "a semente de melancia foi gasta fora da fazenda");
+            job.target = inside;
+            FarmerChores.sow(world, farmer, job, storage);
+            context.assertTrue(world.getBlockState(inside.up()).isOf(Blocks.MELON_STEM)
+                            && inventory.count(Items.MELON_SEEDS) == 0,
+                    "o fazendeiro não plantou a semente no canteiro com espaço da fazenda");
+        } finally {
+            VillageColonyMod.BUILDINGS.remove(farmId);
+            for (BlockPos at : new BlockPos[] {inside.up(), inside, inside.east(), outside.up(), outside, outside.south(), chest}) {
+                world.removeBlock(at, false);
+            }
             farmer.discard();
             fixture.cleanUp();
         }

@@ -8,7 +8,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **Playtest da 0.4.235 em mundo novo** — conferir despacho de equivalentes e cruzar `VC_SUPPLY_ERROR` com `supply-gaps.jsonl`. Verificar o bunker herdado da 0.4.234 no terceiro nível, uma única porta e paredes intactas durante a mineração e após recarga.
+- [ ] 🔴 **Playtest da 0.4.237 em mundo novo** — conferir as quatro pontas onde houver passagem segura, `VC_STRAY` e `VC_KEEPER_PICK` nos ressaltos, e coleta, depósito e plantio de melancia e abóbora. Na mina, verificar `VC_MINE_DETOUR_REPLAN`, caminho de volta e entrega por pedido. Cruzar `VC_SUPPLY_ERROR` com `supply-gaps.jsonl` para verificar o despacho de equivalentes. Bunker da 0.4.234 confirmado na savana com quatro camas e uma porta. Ainda falta verificar proteção durante mineração junto à sala, fuga, saída infantil e reentrada do mundo de teste.
 - [ ] 🔴 **Mina herdada da 0.4.233** — conferir quatro camas e `VC_MINE_BUNKER_BED`, saída infantil, fuga e porta livre. Comparar espera em expediente, rotas, devoluções sem corte (21 na 0.4.231), depósitos do item pedido e conclusões por tarefa (zero na 0.4.231). Incluir duas minas e recarga.
 - [ ] 🔴 **Aterro herdado da 0.4.232** — conferir o aterro na abertura de obras (Regra 297). Cruzar `VC_SITE_EDGE`, `mod:entorno_obra` e `VC_VILLAGER_DEATH` por posição e tique. Verificar se sobra aldeão preso na depressão.
 - [ ] 🔴 **Jogo da 0.4.230 (deserto, 12-12)** — plano de pesquisa completo, com arquivos, hipóteses e testes, em

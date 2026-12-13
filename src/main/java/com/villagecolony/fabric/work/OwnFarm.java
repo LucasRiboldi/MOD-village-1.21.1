@@ -8,6 +8,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * O fazendeiro trabalha a própria roça primeiro — Regra 52 (autor,
@@ -39,6 +40,11 @@ final class OwnFarm {
      * começam por cantos opostos e não disputam o mesmo canteiro.
      */
     static Optional<Found> work(ServerWorld world, BlockBox farm, boolean hasSeed, boolean fromFar) {
+        return work(world, farm, at -> hasSeed, at -> CropPatch.isRipe(world.getBlockState(at)), fromFar);
+    }
+
+    static Optional<Found> work(ServerWorld world, BlockBox farm, Predicate<BlockPos> hasSeed,
+                                Predicate<BlockPos> harvestable, boolean fromFar) {
         if (!world.isChunkLoaded(farm.getMinX() >> 4, farm.getMinZ() >> 4)
                 || !world.isChunkLoaded(farm.getMaxX() >> 4, farm.getMaxZ() >> 4)) {
             return Optional.empty();
@@ -52,7 +58,7 @@ final class OwnFarm {
         for (BlockPos at : BlockPos.iterate(farm.getMinX(), farm.getMinY() - SLOPE, farm.getMinZ(),
                 farm.getMaxX(), farm.getMaxY() + SLOPE, farm.getMaxZ())) {
 
-            if (CropPatch.isRipe(world.getBlockState(at))) {
+            if (harvestable.test(at)) {
                 if (!fromFar) {
                     return Optional.of(new Found(at.toImmutable(), FarmerWork.Chore.HARVEST));
                 }
@@ -60,8 +66,8 @@ final class OwnFarm {
                 ripe = at.toImmutable();
             }
 
-            if (hasSeed && (fromFar || empty == null)
-                    && (CropPatch.isEmptyPlot(world, at) || isTillable(world, at))) {
+            if ((fromFar || empty == null) && (CropPatch.isEmptyPlot(world, at) || isTillable(world, at))
+                    && hasSeed.test(at)) {
                 empty = at.toImmutable();
             }
         }

@@ -5,10 +5,12 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.SiteSurroundings;
+import com.villagecolony.fabric.integration.PlayerGround;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -43,7 +45,8 @@ import java.util.UUID;
  * </ul>
  *
  * <p>Uma janela da caixa da vila é varrida a cada passada e o achado entra na fila da colônia; o ocioso de qualquer ofício
- * vai até ele, quebra e guarda o que cair no baú mais perto. Peça da vila, obra da colônia e bloco do jogador ficam.
+ * cuida dos tocos. O Zelador cuida do chão (Regras 330 e 364). Quem chegar guarda o que cair no baú mais perto.
+ * Peça da vila, obra da colônia e bloco do jogador ficam.
  */
 final class StrayBlocks {
 
@@ -61,13 +64,20 @@ final class StrayBlocks {
 
     private static final Map<UUID, Deque<BlockPos>> QUEUE = new HashMap<>();
     private static final Map<UUID, Integer> CURSOR = new HashMap<>();
-    private static final Map<UUID, BlockPos> TARGET = new HashMap<>();
+    private record Target(BlockPos at, long deadline) {
+    }
+
+    private static final Map<UUID, Target> GROUND_TARGETS = new HashMap<>();
+    private static final Map<BlockPos, Long> GROUND_RETRY = new HashMap<>();
+    private static final Map<UUID, BlockPos> STUMP_TARGETS = new HashMap<>();
 
     static {
         ServerMemory.register(StrayBlocks.class, () -> {
             QUEUE.clear();
             CURSOR.clear();
-            TARGET.clear();
+            GROUND_TARGETS.clear();
+            GROUND_RETRY.clear();
+            STUMP_TARGETS.clear();
         });
     }
 
@@ -78,7 +88,8 @@ final class StrayBlocks {
     static boolean isLoneBlock(ServerWorld world, BlockPos at) {
         BlockState state = world.getBlockState(at);
 
-        if (!SiteSurroundings.isNaturalGround(state) || !isOpen(world, at.up())
+        if (!SiteSurroundings.isNaturalGround(state) || PlayerGround.isMarked(at.getX(), at.getZ())
+                || !isOpen(world, at.up())
                 || !BlockProtection.mayBreak(world, at, state)) {
             return false;
         }
@@ -152,6 +163,7 @@ final class StrayBlocks {
             return;
         }
 
+        GROUND_RETRY.values().removeIf(retryAt -> retryAt <= world.getTime());
         VillageBounds box = colony.bounds().get();
         int across = Math.max(1, (box.maxX() - box.minX()) / WINDOW + 1);
         int down = Math.max(1, (box.maxZ() - box.minZ()) / WINDOW + 1);
@@ -174,40 +186,98 @@ final class StrayBlocks {
                     base = base.down();
                 }
 
-                if ((isLoneBlock(world, top) || !stumpAt(world, base).isEmpty()) && !queue.contains(base)) {
-                    queue.add(isLoneBlock(world, top) ? top : base);
+                if (isLoneBlock(world, top)) {
+                    enqueue(queue, top);
+                } else if (!stumpAt(world, base).isEmpty()) {
+                    enqueue(queue, base);
                 }
             }
         }
     }
 
-    /**
-     * Dá ao ocioso a sobra mais perto da fila, ou quebra a que ele já alcançou.
-     *
-     * @return se ele está cuidando de uma sobra
-     */
-    static boolean tend(ServerWorld world, Colony colony, VillagerEntity villager) {
-        UUID id = villager.getUuid();
-        BlockPos target = TARGET.get(id);
+    private static void enqueue(Deque<BlockPos> queue, BlockPos at) {
+        if (!queue.contains(at) && !STUMP_TARGETS.containsValue(at) && !groundClaimed(at)) {
+            queue.add(at);
+        }
+    }
 
-        if (target != null && !isStray(world, target)) {
-            TARGET.remove(id);
+    private static boolean groundClaimed(BlockPos at) {
+        return GROUND_TARGETS.values().stream().anyMatch(target -> target.at().equals(at));
+    }
+
+    /** O Zelador cuida do ressalto quando termina o trabalho do plano (Regras 294, 330 e 364). */
+    static int workGround(ServerWorld world, Colony colony, VillagerEntity keeper) {
+        UUID id = keeper.getUuid();
+        Target target = GROUND_TARGETS.get(id);
+
+        if (target != null && (world.getTime() >= target.deadline() || !groundCandidate(world, colony, target.at()))) {
+            if (world.getTime() >= target.deadline()) {
+                GROUND_RETRY.put(target.at(), world.getTime() + GradeWork.GIVE_UP_AFTER);
+            }
+            GROUND_TARGETS.remove(id);
+            WorkTargets.clear(id);
             target = null;
         }
 
         if (target == null) {
-            target = next(world, colony, villager);
+            BlockPos at = next(world, colony, keeper, true);
+
+            if (at == null) {
+                return 0;
+            }
+
+            target = new Target(at, world.getTime() + GradeWork.GIVE_UP_AFTER);
+            GROUND_TARGETS.put(id, target);
+        }
+
+        BlockPos at = target.at();
+        if (!keeper.getBlockPos().isWithinDistance(at, REACH)) {
+            WorkTargets.set(id, at.up(), 1);
+            return -1;
+        }
+
+        GROUND_TARGETS.remove(id);
+        WorkTargets.clear(id);
+        return remove(world, colony.id(), keeper, at);
+    }
+
+    static boolean isTendingGround(UUID keeperId) {
+        return GROUND_TARGETS.containsKey(keeperId);
+    }
+
+    private static boolean groundCandidate(ServerWorld world, Colony colony, BlockPos at) {
+        return world.isChunkLoaded(at) && isLoneBlock(world, at)
+                && (!world.getBlockState(at.down()).isSideSolidFullSquare(world, at.down(), Direction.UP)
+                        || !GradeWork.keepsHeight(world, colony, at));
+    }
+
+    /**
+     * Dá ao ocioso um toco da fila, ou quebra o que ele já alcançou.
+     *
+     * @return se ele está cuidando de um toco
+     */
+    static boolean tend(ServerWorld world, Colony colony, VillagerEntity villager) {
+        UUID id = villager.getUuid();
+        BlockPos target = STUMP_TARGETS.get(id);
+
+        if (target != null && (!world.isChunkLoaded(target) || stumpAt(world, target).isEmpty())) {
+            STUMP_TARGETS.remove(id);
+            target = null;
+        }
+
+        if (target == null) {
+            target = next(world, colony, villager, false);
 
             if (target == null) {
                 return false;
             }
 
-            TARGET.put(id, target);
+            STUMP_TARGETS.put(id, target);
         }
 
         if (villager.getBlockPos().isWithinDistance(target, REACH)) {
             remove(world, colony.id(), villager, target);
-            TARGET.remove(id);
+            STUMP_TARGETS.remove(id);
         } else {
             villager.getBrain().remember(MemoryModuleType.WALK_TARGET, new WalkTarget(target, 0.5F, 1));
         }
@@ -215,27 +285,40 @@ final class StrayBlocks {
         return true;
     }
 
-    private static boolean isStray(ServerWorld world, BlockPos at) {
-        return isLoneBlock(world, at) || !stumpAt(world, at).isEmpty();
-    }
+    private static BlockPos next(ServerWorld world, Colony colony, VillagerEntity villager, boolean ground) {
+        Deque<BlockPos> queue = QUEUE.get(colony.id());
 
-    private static BlockPos next(ServerWorld world, Colony colony, VillagerEntity villager) {
-        Deque<BlockPos> queue = QUEUE.getOrDefault(colony.id(), new ArrayDeque<>());
+        if (queue == null) {
+            return null;
+        }
 
-        while (!queue.isEmpty()) {
-            BlockPos candidate = queue.poll();
+        for (int remaining = queue.size(); remaining > 0; remaining--) {
+            BlockPos candidate = queue.removeFirst();
 
-            if (isStray(world, candidate) && candidate.isWithinDistance(villager.getBlockPos(), IdleRoutine.REACH)
-                    && !TARGET.containsValue(candidate)) {
+            if (!world.isChunkLoaded(candidate) || groundClaimed(candidate) || STUMP_TARGETS.containsValue(candidate)) {
+                continue;
+            }
+
+            boolean bump = isLoneBlock(world, candidate);
+            if (!bump && stumpAt(world, candidate).isEmpty()) {
+                continue;
+            }
+
+            if (ground == bump && candidate.isWithinDistance(villager.getBlockPos(), IdleRoutine.REACH)
+                    && (!ground || (GROUND_RETRY.getOrDefault(candidate, 0L) <= world.getTime()
+                            && groundCandidate(world, colony, candidate)))) {
                 return candidate;
             }
+
+            // O alcance e a profissão são deste aldeão. A sobra continua na fila da colônia (Regra 294).
+            queue.addLast(candidate);
         }
 
         return null;
     }
 
     /** Quebra a sobra e guarda o que ela der no baú mais perto da colônia. */
-    private static void remove(ServerWorld world, UUID colonyId, VillagerEntity villager, BlockPos at) {
+    private static int remove(ServerWorld world, UUID colonyId, VillagerEntity villager, BlockPos at) {
         List<BlockPos> blocks = isLoneBlock(world, at) ? List.of(at) : stumpAt(world, at);
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colonyId,
                 com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toColonyPos(at));
@@ -268,5 +351,6 @@ final class StrayBlocks {
         ActionJournal.action(villager.getUuid(), "CLEARED_STRAY", "block", blocks.size(), at, "Regra 294");
         VillageColonyMod.LOGGER.info("VC_STRAY colony={} at={} blocks={} by={}", colonyId.toString().substring(0, 8),
                 at.toShortString(), blocks.size(), villager.getUuid().toString().substring(0, 8));
+        return blocks.size();
     }
 }

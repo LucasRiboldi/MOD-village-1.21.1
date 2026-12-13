@@ -142,6 +142,11 @@ public final class BlockProtection {
             return true;
         }
 
+        return protectsWorksite(at);
+    }
+
+    /** A proteção de uma obra aberta ou do abrigo da mina também vale dentro de uma fazenda. */
+    static boolean protectsWorksite(ColonyPos at) {
         return isOpenSite(at) || VillageColonyMod.MINES.all().stream().anyMatch(mine -> mine.graph().protectsBunker(at));
     }
 

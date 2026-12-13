@@ -69,6 +69,7 @@ public final class RingSweep {
     public enum Scan {
         GENERAL,
         FARMING,
+        STEM_FRUIT,
         SURFACE
     }
 

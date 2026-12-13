@@ -159,6 +159,34 @@ class CityStreetsTest {
     }
 
     @Test
+    void findsOuterTipsWhenTheNorthAndEastAxisEndsAreBlocked() {
+        int[] edge = {-8, -8, 8, 8};
+        PathTerrain terrain = new PathTerrain() {
+            @Override
+            public OptionalInt groundY(int x, int z, int nearY) {
+                return blocked(x, z) ? OptionalInt.empty() : OptionalInt.of(Y);
+            }
+
+            @Override
+            public boolean blocked(int x, int z) {
+                return (x == 9 && z == 0) || (x == 0 && z == -9);
+            }
+        };
+        RoadGraph graph = NeighborhoodRoads.build(Set.of(), at(0, 0), Set.of(at(3, 0)), terrain,
+                new NeighborhoodRoutes(), Set.of(), WIDE, 0, none(), edge).graph().orElseThrow();
+        Set<ColonyPos> tips = new HashSet<>();
+        graph.nodes().stream().filter(node -> node.roles().contains(RoadGraph.Role.ENDPOINT))
+                .forEach(node -> tips.add(node.position()));
+
+        assertEquals(4, tips.size(), "um lado ficou sem ponta: " + tips);
+        assertTrue(tips.stream().anyMatch(tip -> tip.x() == 9 && Math.abs(tip.z()) <= 2));
+        assertTrue(tips.stream().anyMatch(tip -> tip.z() == -9 && Math.abs(tip.x()) <= 2));
+        assertTrue(tips.containsAll(Set.of(at(-9, 0), at(0, 9))));
+        assertFalse(RoadRegions.columnsOf(graph).stream()
+                .anyMatch(pos -> terrain.blocked(pos.x(), pos.z())));
+    }
+
+    @Test
     @DisplayName("Regra 442: a casa longe da rua principal ganha a rua paralela a 24 blocos, e não um ramal comprido")
     void aFarHouseGetsTheParallelStreet() {
         Set<ColonyPos> columns = columnsOf(build(Set.of(at(40, 26)), new NeighborhoodRoutes(), none(), 0));

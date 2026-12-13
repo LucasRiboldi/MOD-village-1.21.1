@@ -1,5 +1,12 @@
 # Handoff — Village Colony
 
+## Sessão 2026-12-13 — terreno e fazenda, candidata 0.4.237
+
+- Codex em `codex/mina-04233`. Opção C aprovada no checkout atual. Esforço alto, GPT-6.2 Astra recomendado.
+- `CityStreets` tenta pontas laterais na borda. `GradeWork` revalida a coluna e `StrayBlocks` mantém sobras para o Zelador. `StemFruit` integra frutos ligados à haste e sementes nas rondas do fazendeiro. Regras 294, 391, 454 e 478.
+- `gradlew.bat build` passou na base. Os testes de regressão falharam na base pela perda das pontas, descarte da sobra, retenção do alvo protegido e falta de colheita e semeadura. O recorte passou com 22 GameTests. `python scripts/test_lab.py fast` (`20261213T160519Z`) passou com 2.030 testes unitários, 4 de propriedades e 1.461 GameTests. A cobertura mantém seis regras sem teste.
+- Playtest em mundo novo. Conferir as pontas do grafo, `VC_KEEPER_PICK` e `VC_STRAY`, coleta, depósito e plantio dos frutos. Conferir também o despacho e o desvio incluídos da 0.4.236.
+
 ## Sessão 2026-12-13 — despacho da obra, candidata 0.4.235
 
 - Codex em `codex/mina-04233`, GPT-6.2 Sol, esforço alto. O autor aprovou corrigir o despacho de materiais primeiro na linha atual.

@@ -64,7 +64,7 @@ final class CityStreets {
 
     private final Set<Long> queuedFronts = new HashSet<>();
 
-    /** As pontas dos braços que chegaram ao comprimento pedido: o único fim de braço que fica (Regra 454). */
+    /** As pontas dos braços que chegaram à borda: o único fim de braço que fica (Regra 454). */
     private final Set<Long> tips = new HashSet<>();
 
     /** As colunas das entradas: a falha do braço que acaba numa delas não vale pelo ramal dela (Regra 436). */
@@ -103,7 +103,7 @@ final class CityStreets {
             // A ponta de cada lado fica no extremo da vila, não no fim curto perto do centro (Regra 444).
             int reach = edge == null || fronts.isEmpty() ? 0 : roomTo(edge, hub, side);
 
-            city.arm(hub, side, Math.max(need[side], reach), limit, fronts.isEmpty() ? Long.MIN_VALUE : today, grow[side]);
+            city.arm(hub, side, Math.max(need[side], reach), reach, limit, fronts.isEmpty() ? Long.MIN_VALUE : today, grow[side]);
         }
 
         parallels.forEach((line, span) -> city.parallel(hub, line.get(0), line.get(1), span));
@@ -243,7 +243,7 @@ final class CityStreets {
      * O braço deste lado, do comprimento pedido ou do guardado, mais o passo do dia, até o limite da vila; o que não passa
      * encurta. Sem entrada nenhuma, {@code today} chega como {@link Long#MIN_VALUE} e a ponta não anda.
      */
-    private void arm(ColonyPos hub, int side, int need, int[] limit, long today, boolean grows) {
+    private void arm(ColonyPos hub, int side, int need, int edge, int[] limit, long today, boolean grows) {
         ColonyPos stored = routes.lastEdge.get(side);
         int length = Math.max(need, stored == null ? 0 : along(side, stored.x() - hub.x(), stored.z() - hub.z()));
 
@@ -260,28 +260,56 @@ final class CityStreets {
 
         routes.lastEdge.put(side, endOf(hub, side, length));
 
-        for (int reach = length; reach > 0; reach -= ARM_STEP) {
-            ColonyPos end = endOf(hub, side, reach);
+        for (int reach = length; reach > 0; reach = nextReach(reach, edge)) {
+            ColonyPos end = armEnd(hub, side, reach, edge > 0 && reach >= edge);
 
-            // A ponta encurtada só vale em chão que serve: nunca na água nem em coluna fechada (Regras 177 e 264).
-            if (StreetRouter.groundOf(physical, network, terrain, end.x(), end.z(), hub.y()).isEmpty()) {
-                continue;
-            }
-
-            int across = CORRIDOR;
-            StreetRouter.Box box = new StreetRouter.Box(Math.min(hub.x(), end.x()) - (SIDES[side][0] == 0 ? across : 0),
-                    Math.min(hub.z(), end.z()) - (SIDES[side][1] == 0 ? across : 0),
-                    Math.max(hub.x(), end.x()) + (SIDES[side][0] == 0 ? across : 0),
-                    Math.max(hub.z(), end.z()) + (SIDES[side][1] == 0 ? across : 0));
-
-            // Antes de encurtar, o braço contorna o que fecha o corredor (Regra 454).
-            if (link(hub, end, List.of(box, StreetRouter.Box.around(hub, end, SEARCH_MARGIN)), -1)) {
-                if (reach == length) {
+            if (end != null) {
+                if (reach == length || (edge > 0 && reach >= edge)) {
                     tips.add(ColonyRoads.column(end.x(), end.z()));
                 }
                 return;
             }
         }
+    }
+
+    private static int nextReach(int reach, int edge) {
+        // No encurtamento, mede também a própria borda antes de tentar um trecho interno (Regra 454).
+        return reach > edge ? Math.max(edge, reach - ARM_STEP) : reach - ARM_STEP;
+    }
+
+    private @org.jspecify.annotations.Nullable ColonyPos armEnd(ColonyPos hub, int side, int reach, boolean outer) {
+        ColonyPos axis = endOf(hub, side, reach);
+        int dx = SIDES[side][1];
+        int dz = SIDES[side][0];
+        StreetRouter.Box box = new StreetRouter.Box(Math.min(hub.x(), axis.x()) - Math.abs(dx) * CORRIDOR,
+                Math.min(hub.z(), axis.z()) - Math.abs(dz) * CORRIDOR,
+                Math.max(hub.x(), axis.x()) + Math.abs(dx) * CORRIDOR,
+                Math.max(hub.z(), axis.z()) + Math.abs(dz) * CORRIDOR);
+
+        if (linkArm(hub, axis, box)) {
+            return axis;
+        }
+
+        // A ponta pode desviar no mesmo corredor sem recuar para dentro da vila (Regras 444 e 454).
+        if (outer) {
+            for (int distance = 1; distance <= CORRIDOR; distance++) {
+                for (int offset : new int[] {-distance, distance}) {
+                    ColonyPos end = pointAt(hub, axis.x() - hub.x() + offset * dx, axis.z() - hub.z() + offset * dz);
+
+                    if (!terrain.blocked(end.x(), end.z()) && linkArm(hub, end, box)) {
+                        return end;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** Antes de encurtar, o braço contorna o que fecha o corredor (Regras 177, 264 e 454). */
+    private boolean linkArm(ColonyPos hub, ColonyPos end, StreetRouter.Box box) {
+        return StreetRouter.groundOf(physical, network, terrain, end.x(), end.z(), hub.y()).isPresent()
+                && link(hub, end, List.of(box, StreetRouter.Box.around(hub, end, SEARCH_MARGIN)), -1);
     }
 
     /** Do centro até a borda da caixa {minX, minZ, maxX, maxZ} deste lado. */

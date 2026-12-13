@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 13-12-2026 — 0.4.237, terreno e fazenda (opção C)
+
+A savana da 0.4.234 tinha pontas de expansão a oeste e sul, ressaltos em doze posições anotadas e notas sobre a coleta de melancia e abóbora. Os testes reproduziram a perda das pontas ao norte e a leste, o descarte do ressalto por um aldeão distante, a retenção de uma coluna que ganhou proteção e a falta de colheita e de semeadura desses frutos. A candidata usa o corredor de cada braço, a fila do Zelador e as rondas do fazendeiro. A confirmação das três mudanças fica para um novo mundo.
+
 ## 13-12-2026 — 0.4.236, replanejamento do desvio da mina
 
 Na savana da 0.4.234, dois registros de `mod:degrau_de_fuga` em `183,40,246` precederam duas devoluções após a recusa do mesmo passo. A opção B aprovada mantém a reserva enquanto o mineiro tenta outra rota dos pés atuais, com até três replanejamentos e as restrições originais. O GameTest reproduz a devolução após a obstrução e verifica aproximação, depósito, volta pelo corredor e preservação do pedregulho. A candidata inclui o despacho da 0.4.235. A confirmação em jogo fica para o próximo mundo novo.

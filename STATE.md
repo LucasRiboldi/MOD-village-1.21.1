@@ -6,7 +6,8 @@
 
 ## Onde o projeto está
 
-- **Candidata 0.4.236, desvio da mina (ADR-025).** O mineiro replaneja dos pés atuais quando um passo fica bloqueado e mantém o pedido se houver rota segura. Conferir `VC_MINE_DETOUR_REPLAN`, voltas e entregas no próximo mundo novo.
+- **Candidata 0.4.237, terreno e fazenda.** Pontas laterais na borda, fila de ressaltos do Zelador e colheita de frutos com haste. No próximo mundo novo, conferir as pontas do grafo, `VC_KEEPER_PICK`, `VC_STRAY`, depósito dos frutos e plantio nas fazendas (Regras 294, 391, 454 e 478).
+- **Incluído da 0.4.236, desvio da mina (ADR-025).** O mineiro replaneja dos pés atuais quando um passo fica bloqueado e mantém o pedido se houver rota segura. Conferir `VC_MINE_DETOUR_REPLAN`, voltas e entregas no próximo mundo novo.
 - **Incluído da 0.4.235, despacho da obra (Regra 51, ADR-040).** A produção e a prioridade consideram rotas de peças equivalentes aceitas pelo construtor. O registro da contingência do ciclo identifica o projeto e a dependência sem rota ou as tarefas abertas. Conferir `VC_SUPPLY_ERROR` e `supply-gaps.jsonl` no próximo mundo novo.
 - **Incluído da 0.4.234, bunker (Regra 434, ADR-077).** A planta orientada fecha todo o contorno e deixa uma porta. A reserva de mineração abrange a sala e a vedação. Conferir o bunker no próximo mundo novo.
 - **Incluído da 0.4.233, mina (ADR-080, Regras 434–435 e 475–477).** Primeiro vínculo, quatro camas, proteção infantil e refúgio. A descida mantém um titular. Os demais podem recolher minério exposto em trechos abertos. O crédito por pedido dura enquanto a tarefa existir em memória. Medir espera, entregas e conclusões no próximo jogo.
@@ -17,7 +18,7 @@
 
 - **`main` com a série 0.4.209–0.4.230** (11-12): branch `feat/mina-circular` (0.4.224–0.4.230) entra na `main` pelo PR desta data; release `v0.4.230-alpha`. As candidatas de 0.4.209 a 0.4.223 já estavam na `main` (PRs #146–#148). O detalhe de cada uma está em [`Historico-2026-12.md`](docs/archive/technical/Historico-2026-12.md) e no `CHANGELOG.md`.
 - **JAR do último playtest:** 0.4.234, savana em 13-12, SHA-256 `83AE837825CD9C59AC3EEAC7E320FE7731FB48DD7B25780D198280C150CAC817`.
-- **Verificação local da 0.4.236.** O Sentinela `fast` passou em 1.458 GameTests, 2.029 testes unitários e 4 de propriedades (`reports/test-runs/20261213T144831Z`). Das 474 regras, seis seguem sem teste (33, 47, 300, 367, 387 e 419).
+- **Verificação local da 0.4.237.** O Sentinela `fast` passou com 1.461 GameTests, 2.030 testes unitários e 4 de propriedades (`reports/test-runs/20261213T160519Z`). Das 475 regras, seis seguem sem teste (33, 47, 300, 367, 387 e 419).
 - **Em curso:** programa C das profissões travadas (`TODO.md`, uma versão por item; análise em `docs/testing/relatorios/levantamento-profissoes-20261211.md`) e a mina circular da ADR-079 (falta a Regra 466 e a etapa 4).
 
 ## Candidatas que esperam jogo

@@ -4,22 +4,26 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.worker.service.GradeCrew;
 import com.villagecolony.core.coordination.WorkClock;
+import com.villagecolony.core.construction.model.GradePlan;
+import com.villagecolony.fabric.brain.WorkTargets;
+import net.minecraft.util.math.BlockPos;
 import com.villagecolony.core.type.ServerMemory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.Heightmap;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
  * O Zelador executa o plano de alturas — Regra 357, ADR-063 §3. Lê o plano ({@link GradeSurvey}) uma vez por dia de jogo,
- * ou de novo quando as construções da colônia mudam ou a fila acaba, e leva cada coluna ao alvo na ordem da fila: frente
+ * ou de novo quando as construções da colônia mudam, e leva cada coluna ao alvo na ordem da fila: frente
  * de porta, caminho, faixa das estruturas, calombo e buraco pequenos, o resto. Corta e aterra pela coluna segura de
- * sempre ({@link GroundSmoothing#column}, com as recusas das Regras 156 e 356); a coluna recusada fica de fora até a
- * próxima leitura. O orçamento do dia cresce com o atraso ({@link GradeCrew#perDay}).
+ * sempre ({@link GroundSmoothing#column}, com as recusas das Regras 156 e 356); a coluna sem acesso fica de fora até o próximo dia (Regra 441). O orçamento do dia cresce com o atraso ({@link GradeCrew#perDay}).
  */
 final class GradeWork {
 
@@ -63,8 +67,11 @@ final class GradeWork {
     /** Colônia → as colunas da linha do grafo que esperam o nivelamento para serem calçadas, primeiras da fila (Regra 441). */
     private static final Map<UUID, java.util.Set<Long>> LINE = new HashMap<>();
 
-    /** Colônia → as colunas de que o Zelador desistiu nesta leitura do plano; a linha não espera por elas (Regra 441). */
-    private static final Map<UUID, java.util.Set<Long>> GAVE_UP = new HashMap<>();
+    /** A desistência dura até o dia seguinte, mesmo se outra obra provocar nova leitura (Regra 441). */
+    private record Refusals(long day, Set<Long> columns) {
+    }
+
+    private static final Map<UUID, Refusals> GAVE_UP = new HashMap<>();
 
     static {
         ServerMemory.register(GradeWork.class, GradeWork::clearAll);
@@ -94,7 +101,7 @@ final class GradeWork {
             return 0;
         }
 
-        int done = work(world, colony.id(), state.get(), allowed);
+        int done = work(world, state.get(), allowed);
 
         state.get().doneToday += done;
 
@@ -112,6 +119,9 @@ final class GradeWork {
         Optional<State> found = PathPaving.isPaving(keeper.getUuid()) ? Optional.empty() : stateOf(world, colony);
 
         if (found.isEmpty()) {
+            if (!PathPaving.isPaving(keeper.getUuid())) {
+                release(colony.id(), keeper.getUuid());
+            }
             return 0;
         }
 
@@ -124,6 +134,7 @@ final class GradeWork {
         }
 
         if (state.doneToday >= state.budget) {
+            release(colony.id(), keeper.getUuid());
             return 0;
         }
 
@@ -131,11 +142,15 @@ final class GradeWork {
         Map<UUID, int[]> mine = TARGETS.computeIfAbsent(colony.id(), ignored -> new HashMap<>());
         int[] target = mine.get(keeper.getUuid());
 
-        if (target == null || !pending(world, target)) {
+        if (target != null && (!matchesPlan(state.survey, target) || !doable(world, target))) {
+            release(colony.id(), keeper.getUuid());
+            target = null;
+        }
+
+        if (target == null) {
             target = nearest(world, colony.id(), state, keeper.getBlockPos());
 
             if (target == null) {
-                mine.remove(keeper.getUuid());
                 return 0;
             }
 
@@ -150,21 +165,21 @@ final class GradeWork {
             target[3] += GroundKeeper.EVERY;
 
             if (target[3] > GIVE_UP_AFTER) {
-                GAVE_UP.computeIfAbsent(colony.id(), ignored -> new java.util.HashSet<>()).add(column(target[0], target[1]));
-                lineDone(colony.id(), target[0], target[1]);
-                mine.remove(keeper.getUuid());
-                com.villagecolony.fabric.brain.WorkTargets.clear(keeper.getUuid());
+                GAVE_UP.compute(colony.id(), (id, refusals) -> {
+                    Refusals current = refusals != null && refusals.day() == today ? refusals : new Refusals(today, new HashSet<>());
+                    current.columns().add(column(at.getX(), at.getZ()));
+                    return current;
+                });
+                release(colony.id(), keeper.getUuid());
                 return 0;
             }
 
-            com.villagecolony.fabric.brain.WorkTargets.set(keeper.getUuid(),
+            WorkTargets.set(keeper.getUuid(),
                     WalkLegs.towards(world, keeper.getBlockPos(), at.up()).orElse(at.up()), 2);
             return -1;
         }
 
-        mine.remove(keeper.getUuid());
-        com.villagecolony.fabric.brain.WorkTargets.clear(keeper.getUuid());
-        lineDone(colony.id(), target[0], target[1]);
+        release(colony.id(), keeper.getUuid());
 
         if (GroundSmoothing.column(world, target[0], target[1], at.getY(), target[2], "plano_alturas", onLine(target))) {
             state.doneToday++;
@@ -172,6 +187,23 @@ final class GradeWork {
         }
 
         return 0;
+    }
+
+    private static void release(UUID colonyId, UUID keeperId) {
+        Map<UUID, int[]> jobs = TARGETS.get(colonyId);
+        int[] target = jobs == null ? null : jobs.remove(keeperId);
+
+        if (target != null) {
+            lineDone(colonyId, target[0], target[1]);
+            WorkTargets.clear(keeperId);
+        }
+    }
+
+    private static boolean matchesPlan(GradeSurvey.Survey survey, int[] target) {
+        int x = target[0];
+        int z = target[1];
+        return survey.kind(x, z) != GradePlan.Kind.OUT && survey.onLine(x, z) == onLine(target)
+                && survey.targets()[x - survey.minX()][z - survey.minZ()] == target[2];
     }
 
     /** Uma coluna em que um Zelador trabalha agora nesta colônia, para o teste e o log. */
@@ -253,7 +285,8 @@ final class GradeWork {
      * o Zelador pode nivelar e da qual ele não desistiu. A coluna que espera vai para a frente da fila do plano.
      */
     static boolean awaitsGrade(ServerWorld world, UUID colonyId, int x, int z) {
-        if (GAVE_UP.getOrDefault(colonyId, java.util.Set.of()).contains(column(x, z))) {
+        long today = Math.floorDiv(world.getTimeOfDay(), WorkClock.DAY);
+        if (refusalsOn(colonyId, today).contains(column(x, z))) {
             return false;
         }
 
@@ -275,6 +308,15 @@ final class GradeWork {
         return true;
     }
 
+    private static Set<Long> refusalsOn(UUID colonyId, long day) {
+        Refusals refusals = GAVE_UP.get(colonyId);
+        return refusals != null && refusals.day() == day ? refusals.columns() : Set.of();
+    }
+
+    private static boolean canTake(ServerWorld world, int[] item, Set<Long> skipped) {
+        return !skipped.contains(column(item[0], item[1])) && doable(world, item);
+    }
+
     private static int topOf(ServerWorld world, int x, int z) {
         return world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
     }
@@ -282,13 +324,14 @@ final class GradeWork {
     /** A coluna mais perto de {@code from} entre as próximas {@value #LOOKAHEAD} da fila, tirada da fila; nula no fim dela. */
     private static int @org.jspecify.annotations.Nullable [] nearest(ServerWorld world, UUID colonyId, State state,
                                                                       net.minecraft.util.math.BlockPos from) {
-        while (state.next < state.queue.size() && !doable(world, state.queue.get(state.next))) {
+        Set<Long> skipped = new HashSet<>(refusalsOn(colonyId, state.day));
+        TARGETS.getOrDefault(colonyId, Map.of()).values().forEach(item -> skipped.add(column(item[0], item[1])));
+
+        while (state.next < state.queue.size() && !canTake(world, state.queue.get(state.next), skipped)) {
             state.next++;
         }
 
         if (state.next >= state.queue.size()) {
-            // A fila acabou: a próxima passada lê o plano de novo.
-            STATES.remove(colonyId);
             return null;
         }
 
@@ -305,21 +348,23 @@ final class GradeWork {
                 long dx = (long) item[0] - from.getX();
                 long dz = (long) item[1] - from.getZ();
 
-                if (line.contains(column(item[0], item[1])) && dx * dx + dz * dz < bestDistance && doable(world, item)) {
+                if (line.contains(column(item[0], item[1])) && dx * dx + dz * dz < bestDistance && canTake(world, item, skipped)) {
                     best = i;
                     bestDistance = dx * dx + dz * dz;
                 }
             }
         }
 
-        for (int i = state.next; bestDistance == Long.MAX_VALUE && i < Math.min(state.queue.size(), state.next + LOOKAHEAD); i++) {
-            int[] item = state.queue.get(i);
-            long dx = (long) item[0] - from.getX();
-            long dz = (long) item[1] - from.getZ();
+        if (bestDistance == Long.MAX_VALUE) {
+            for (int i = state.next; i < Math.min(state.queue.size(), state.next + LOOKAHEAD); i++) {
+                int[] item = state.queue.get(i);
+                long dx = (long) item[0] - from.getX();
+                long dz = (long) item[1] - from.getZ();
 
-            if (item[3] == rank && dx * dx + dz * dz < bestDistance && doable(world, item)) {
-                best = i;
-                bestDistance = dx * dx + dz * dz;
+                if (item[3] == rank && dx * dx + dz * dz < bestDistance && canTake(world, item, skipped)) {
+                    best = i;
+                    bestDistance = dx * dx + dz * dz;
+                }
             }
         }
 
@@ -332,7 +377,7 @@ final class GradeWork {
 
     /** Leva até {@code columns} colunas ao alvo, sem orçamento: a passada do Zelador e a bateria. */
     static int apply(ServerWorld world, Colony colony, int columns) {
-        return stateOf(world, colony).map(state -> work(world, colony.id(), state, columns)).orElse(0);
+        return stateOf(world, colony).map(state -> work(world, state, columns)).orElse(0);
     }
 
     /** Quantas colunas o Zelador levou ao alvo hoje nesta colônia. */
@@ -352,6 +397,17 @@ final class GradeWork {
     static boolean hasPending(UUID colonyId) {
         State state = STATES.get(colonyId);
         return state != null && state.next < state.queue.size();
+    }
+
+    /** O Zelador deixa a terra que já atende à altura do plano (Regras 357 e 391). */
+    static boolean keepsHeight(ServerWorld world, Colony colony, BlockPos at) {
+        return stateOf(world, colony).map(state -> {
+            GradeSurvey.Survey survey = state.survey;
+            int x = at.getX();
+            int z = at.getZ();
+            return survey.kind(x, z) != GradePlan.Kind.OUT
+                    && survey.targets()[x - survey.minX()][z - survey.minZ()] >= at.getY();
+        }).orElse(false);
     }
 
     /**
@@ -376,7 +432,7 @@ final class GradeWork {
         GAVE_UP.clear();
     }
 
-    private static int work(ServerWorld world, UUID colonyId, State state, int columns) {
+    private static int work(ServerWorld world, State state, int columns) {
         int done = 0;
 
         while (done < columns && state.next < state.queue.size()) {
@@ -395,11 +451,6 @@ final class GradeWork {
             }
         }
 
-        if (state.next >= state.queue.size()) {
-            // A fila acabou: a próxima passada lê o plano de novo, para ver o que a ordem de hoje ainda deixou.
-            STATES.remove(colonyId);
-        }
-
         return done;
     }
 
@@ -409,7 +460,10 @@ final class GradeWork {
         // A obra que abre entra no plano já: a volta dela é do Zelador desde a abertura (Regra 364).
         Object open = VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).map(project -> (Object) project.origin()).orElse(null);
 
+        long today = Math.floorDiv(world.getTimeOfDay(), WorkClock.DAY);
+
         if (known != null && world.getTime() - known.readAt < WorkClock.DAY && known.buildings == buildings
+                && known.day == today
                 && java.util.Objects.equals(known.open, open)) {
             return Optional.of(known);
         }
@@ -424,11 +478,8 @@ final class GradeWork {
         State fresh = new State(survey.get().work(), survey.get(), world.getTime(), buildings, open,
                 GradeCrew.perDay(survey.get().pending()));
 
-        // A leitura nova dá outra chance à coluna desistida (Regra 441).
-        GAVE_UP.remove(colony.id());
-
-        if (known != null) {
-            fresh.day = known.day;
+        fresh.day = today;
+        if (known != null && known.day == today) {
             fresh.doneToday = known.doneToday;
         }
 

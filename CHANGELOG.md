@@ -18,6 +18,12 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.237] — candidata local, 2026-12-13
+
+- Um braço de rua bloqueado pode encontrar sua ponta em um desvio lateral na borda. Pontas soltas no interior continuam sendo podadas.
+- O Zelador revalida as colunas que escolhe e recolhe ressaltos compatíveis com o plano do terreno. Um aldeão distante deixa a sobra na fila.
+- Fazendeiros colhem melancia e abóbora ligadas à haste e guardam os frutos em baús. Sementes desses frutos são plantadas em canteiros aptos das fazendas prontas.
+
 ## [0.4.236] — candidata local, 2026-12-13
 
 - Se um passo do desvio da mina fica bloqueado, o mineiro recalcula dos pés atuais. Uma rota segura mantém o pedido com o mineiro.

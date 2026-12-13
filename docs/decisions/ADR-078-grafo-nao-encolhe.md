@@ -25,6 +25,10 @@ sai pela metade.
    fechar de verdade (falha com motivo, ADR-065 §6). A construção sem porta nunca sai do grafo pelos nós dela que não
    são porta: continua obstáculo, como hoje.
 
+## Emenda de 13-12-2026 — ponta na borda (Regra 454)
+
+Se o eixo de um braço falhar, a montagem tenta pontos na mesma altura longitudinal, até dois blocos para os lados. Se o comprimento pedido ultrapassar a caixa da vila, a montagem confere a própria borda durante o recuo. Uma ligação encurtada que ainda alcance a borda pode dar uma ponta de crescimento. Um fim solto no interior continua sujeito à poda.
+
 ## Consequências
 
 - O grafo publicado não cai mais pela metade; lotes, sobra e Zelador leem sempre um grafo inteiro.
