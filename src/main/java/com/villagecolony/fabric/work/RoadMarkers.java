@@ -68,7 +68,7 @@ final class RoadMarkers {
             boolean removed = store.hasMarkers(id);
             store.publishMarkers(id, Optional.empty());
             if (baseChanged || removed) {
-                publishNetwork(colony, base.orElseGet(RoadMarkers::emptyGraph));
+                publishNetwork(colony, base.orElseGet(RoadMarkers::emptyGraph), Set.of());
             }
             if (removed) {
                 log(colony, 0, 0);
@@ -84,7 +84,7 @@ final class RoadMarkers {
             log(colony, markers.size(), marked.linked().size());
         }
         store.publishMarkers(id, Optional.of(marked.graph()));
-        publishNetwork(colony, marked.graph());
+        publishNetwork(colony, marked.graph(), marked.linked());
         return marked.linked();
     }
 
@@ -98,10 +98,10 @@ final class RoadMarkers {
     }
 
     /** As arestas viram rede de passagem. Uma entrada solta ainda não faz parte da rede (Regra 216). */
-    private static void publishNetwork(Colony colony, RoadGraph graph) {
+    private static void publishNetwork(Colony colony, RoadGraph graph, Set<ColonyPos> markedFloors) {
         Set<Long> lines = new TreeSet<>();
         graph.edges().forEach(edge -> edge.columns().forEach(at -> lines.add(ColonyRoads.column(at.x(), at.z()))));
-        RoadNetwork.publish(colony.id(), colony.center(), List.copyOf(lines));
+        RoadNetwork.publish(colony.id(), colony.center(), List.copyOf(lines), markedFloors);
     }
 
     /** A superfície e o mesmo alcance abaixo de cobertura usado pela leitura das ruas (Regra 231). */

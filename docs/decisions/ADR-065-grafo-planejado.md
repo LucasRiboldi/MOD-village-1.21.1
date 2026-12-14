@@ -74,6 +74,7 @@ O mod RoadArchitect não oscila porque não relê o mundo:
     elevado em terreno seco. A Regra 264 continua vetando água sob o tabuleiro.
     O próprio bloco guarda a entrada. A rede de navegação recebe o ramal calculado, enquanto o plano salvo preserva
     sua função de planejar o calçamento. Um bloqueio tira o ramal da rede. O piso reparado permite refazê-lo.
+    A navegação usa a altura do piso publicado para escolher o próximo trecho e aplicar o custo de rua.
 
 ## A fonte da verdade
 

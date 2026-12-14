@@ -16,6 +16,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +53,7 @@ public final class RoadNetwork {
     static final long RETRACE_EVERY = 600;
 
     private static final Map<UUID, Long> TRACED_AT = new HashMap<>();
+    private static final Map<UUID, Map<Long, Set<Integer>>> MARKED_HEIGHTS = new HashMap<>();
 
     private RoadNetwork() {
     }
@@ -145,6 +147,7 @@ public final class RoadNetwork {
 
     static void clearAll() {
         TRACED_AT.clear();
+        MARKED_HEIGHTS.clear();
     }
 
     /**
@@ -175,12 +178,44 @@ public final class RoadNetwork {
         SweepState.ROAD_CURSOR.remove(absorbed);
         SweepState.NETWORK.remove(absorbed);
         TRACED_AT.remove(absorbed);
-        publish(id, survivor.center(), List.copyOf(network));
+        Map<Long, Set<Integer>> absorbedHeights = MARKED_HEIGHTS.remove(absorbed);
+        if (absorbedHeights != null) {
+            Map<Long, Set<Integer>> survivorHeights = MARKED_HEIGHTS.computeIfAbsent(id, ignored -> new HashMap<>());
+            absorbedHeights.forEach((column, heights) ->
+                    survivorHeights.computeIfAbsent(column, ignored -> new HashSet<>()).addAll(heights));
+        }
+        publishColumns(id, survivor.center(), List.copyOf(network));
         return network.size();
     }
 
     /** O grafo publicou estas linhas. */
     public static void publish(UUID colonyId, ColonyPos from, List<Long> columns) {
+        publish(colonyId, from, columns, Set.of());
+    }
+
+    /** Regra 482: preserva a altura do piso físico dos ramais com marcador para os trechos do aldeão. */
+    public static void publish(UUID colonyId, ColonyPos from, List<Long> columns, Set<ColonyPos> markedFloors) {
+        publishColumns(colonyId, from, columns);
+        MARKED_HEIGHTS.remove(colonyId);
+        if (!markedFloors.isEmpty()) {
+            Map<Long, Set<Integer>> heights = new HashMap<>();
+            for (ColonyPos floor : markedFloors) {
+                long column = ColonyRoads.column(floor.x(), floor.z());
+                heights.computeIfAbsent(column, ignored -> new HashSet<>()).add(floor.y());
+            }
+            MARKED_HEIGHTS.put(colonyId, heights);
+        }
+    }
+
+    static Set<Integer> markedHeights(UUID colonyId, int x, int z) {
+        if (!SweepState.NETWORK.containsKey(colonyId)) {
+            return Set.of();
+        }
+        Map<Long, Set<Integer>> heights = MARKED_HEIGHTS.get(colonyId);
+        return heights == null ? Set.of() : heights.getOrDefault(ColonyRoads.column(x, z), Set.of());
+    }
+
+    private static void publishColumns(UUID colonyId, ColonyPos from, List<Long> columns) {
         if (columns.isEmpty()) {
             SweepState.NETWORK.remove(colonyId);
         } else {

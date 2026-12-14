@@ -20,6 +20,7 @@ import net.minecraft.world.BlockView;
 
 import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Como o aldeão da colônia escolhe o trajeto — autor, 2026-10-28, depois do jogo da 0.3.104 (4 de 7 teleportes
@@ -121,7 +122,9 @@ public final class ColonyPathing {
             return PathNodeType.BLOCKED;
         }
 
-        return VillageRoad.isPathBlock(floor) || StreetSurface.isStreetMaterial(floor) ? type : OFF_STREET;
+        boolean onStreet = VillageRoad.isPathBlock(floor) || StreetSurface.isStreetMaterial(floor)
+                || RoadNetwork.markedHeights(worker.get().colonyId(), x, z).contains(y - 1);
+        return onStreet ? type : OFF_STREET;
     }
 
     /**
@@ -179,8 +182,12 @@ public final class ColonyPathing {
             return target;
         }
 
-        Optional<Long> next = VillageColonyMod.WORKERS.find(mob.getUuid())
-                .flatMap(worker -> RoadNetwork.of(worker.colonyId()))
+        Optional<Worker> worker = VillageColonyMod.WORKERS.find(mob.getUuid());
+        if (worker.isEmpty()) {
+            return target;
+        }
+        var colonyId = worker.get().colonyId();
+        Optional<Long> next = RoadNetwork.of(colonyId)
                 .flatMap(roads -> StreetRoute.nextWaypoint(new HashSet<>(roads.columns()),
                         mob.getBlockX(), mob.getBlockZ(), target.getX(), target.getZ()));
 
@@ -195,7 +202,7 @@ public final class ColonyPathing {
             return target;
         }
 
-        Optional<BlockPos> feet = standingOn(world, x, z, mob.getBlockY());
+        Optional<BlockPos> feet = standingOn(world, x, z, mob.getBlockY(), RoadNetwork.markedHeights(colonyId, x, z));
         if (feet.isEmpty()) {
             return target;
         }
@@ -210,20 +217,30 @@ public final class ColonyPathing {
      * trecho.
      */
     static Optional<BlockPos> standingOn(ServerWorld world, int x, int z, int aroundY) {
+        return standingOn(world, x, z, aroundY, Set.of());
+    }
+
+    /** Regra 482: o piso do ramal tem preferência sobre o solo que passa embaixo dele. */
+    private static Optional<BlockPos> standingOn(ServerWorld world, int x, int z, int aroundY, Set<Integer> markedHeights) {
+        BlockPos fallback = null;
         for (int step = 0; step <= 2 * STAND_SEARCH; step++) {
             // 0, -1, +1, -2, +2...: o chão mais perto da altura dele ganha.
             int y = aroundY + (step % 2 == 0 ? step / 2 : -(step + 1) / 2);
             BlockPos feet = new BlockPos(x, y, z);
             BlockState floor = world.getBlockState(feet.down());
 
-            if (isLegGround(floor) && !floor.getCollisionShape(world, feet.down()).isEmpty()
+            boolean marked = markedHeights.contains(y - 1);
+            if ((marked || (fallback == null && isLegGround(floor))) && !floor.getCollisionShape(world, feet.down()).isEmpty()
                     && world.getBlockState(feet).getCollisionShape(world, feet).isEmpty()
                     && world.getBlockState(feet.up()).getCollisionShape(world, feet.up()).isEmpty()) {
-                return Optional.of(feet);
+                if (marked || markedHeights.isEmpty()) {
+                    return Optional.of(feet);
+                }
+                fallback = feet;
             }
         }
 
-        return Optional.empty();
+        return Optional.ofNullable(fallback);
     }
 
     /** Chão em que o trecho da rede pode parar: rua, caminho ou chão natural. */

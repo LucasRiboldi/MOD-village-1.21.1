@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.RoadGraph;
@@ -10,7 +11,9 @@ import com.villagecolony.data.save.RoadGraphStore;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.content.ModContent;
 import com.villagecolony.core.construction.model.ColonyRoads;
+import com.villagecolony.fabric.integration.ColonyPathing;
 import com.villagecolony.fabric.integration.RoadIndexSeed;
+import com.villagecolony.fabric.integration.RoadNetwork;
 import com.villagecolony.fabric.integration.RoadRegionEvents;
 import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -18,12 +21,15 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
+import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -32,7 +38,7 @@ import java.util.Set;
  */
 public class SingleRoadGraphGameTest implements FabricGameTest {
 
-    private static final int SIZE = 40;
+    private static final int SIZE = 50;
 
     /** Regra 482: o piso existente vira ramal, e um vão ou água sob o tabuleiro corta a ligação. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "single_graph_marker", tickLimit = 120)
@@ -112,6 +118,59 @@ public class SingleRoadGraphGameTest implements FabricGameTest {
             }
             context.complete();
         });
+    }
+
+    /** Regra 482: o trecho longo do aldeão segue a altura do tabuleiro publicado. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "single_graph_marker_route", tickLimit = 20)
+    public void aColonyVillagerRoutesOverTheMarkedDeck(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 96, 1)).add(2_980_000, 0, 2_980_000);
+        Scenario scenario = Scenario.open(world, origin);
+        BlockPos road = origin.add(20, 0, 21);
+        BlockPos end = road.add(28, 3, 0);
+        var villager = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, end.add(0, -2, 3));
+        villager.setOnGround(true);
+        VillageColonyMod.WORKERS.register(villager.getUuid(), scenario.colony.id());
+
+        try {
+            scenario.colony.restoreBounds(new VillageBounds(origin.getX(), origin.getY(), origin.getZ(),
+                    origin.getX() + SIZE, origin.getY() + 5, origin.getZ() + SIZE));
+            for (int i = 1; i <= 28; i++) {
+                world.setBlockState(road.add(i, Math.min(3, i - 1), 0), Blocks.OAK_PLANKS.getDefaultState(), 18);
+            }
+            for (int i = 1; i <= 2; i++) {
+                world.setBlockState(end.add(0, -i, i), Blocks.OAK_PLANKS.getDefaultState(), 18);
+            }
+            ColonyPos hub = MinecraftTypeAdapter.toColonyPos(road.north(2));
+            ColonyPos join = MinecraftTypeAdapter.toColonyPos(road);
+            Optional<RoadGraph> base = Optional.of(RoadGraph.from(
+                    Set.of(hub, MinecraftTypeAdapter.toColonyPos(road.north()), join), hub, Set.of(join)));
+            world.setBlockState(end.up(), ModContent.ROAD_MARKER.getDefaultState(), 18);
+            Set<ColonyPos> linked = RoadMarkers.publish(world, scenario.colony, scenario.store, base, Set.of(),
+                    Set.of(end.up()), true);
+            context.assertTrue(linked.contains(MinecraftTypeAdapter.toColonyPos(end)), "o grafo não publicou o tabuleiro");
+            var directPath = villager.getNavigation().findPathTo(end.up(), 0);
+            context.assertTrue(directPath != null && directPath.reachesTarget(), "o aldeão não consegue chegar ao marcador");
+
+            BlockPos leg = ColonyPathing.legToward(villager, road.up());
+            context.assertTrue(leg.equals(end.up()), "o trecho longo mirou " + leg + " em vez de " + end.up());
+            context.assertTrue(ColonyPathing.forWalker(world, villager, end.getX(), end.getY() + 1, end.getZ(),
+                    PathNodeType.WALKABLE) == PathNodeType.WALKABLE, "o tabuleiro publicado recebeu o custo de gramado");
+            context.assertTrue(ColonyPathing.forWalker(world, villager, end.getX(), road.getY() + 1, end.getZ(),
+                    PathNodeType.WALKABLE) == ColonyPathing.OFF_STREET, "o gramado abaixo virou rua");
+
+            world.setBlockState(end.up(), Blocks.AIR.getDefaultState(), 18);
+            RoadMarkers.publish(world, scenario.colony, scenario.store, base, Set.of(), Set.of(), false);
+            context.assertTrue(ColonyPathing.forWalker(world, villager, end.getX(), end.getY() + 1, end.getZ(),
+                    PathNodeType.WALKABLE) == ColonyPathing.OFF_STREET, "o tabuleiro sem marcador continuou na rede");
+        } finally {
+            VillageColonyMod.WORKERS.remove(villager.getUuid());
+            villager.discard();
+            RoadNetwork.publish(scenario.colony.id(), scenario.colony.center(), List.of());
+            scenario.close(world, origin);
+        }
+
+        context.complete();
     }
 
     /** Uma rua lembrada a 4.000 blocos, num pedaço do mapa que ninguém carrega, não segura a montagem do grafo. */
