@@ -7,6 +7,7 @@
 - Primeiro confirme o Marcador de Entrada da Vila, a escada e a ligação física da rua ao arco, além do depósito direto no baú do mineiro. Depois compare bosque e obra na Savana e no Deserto. Separe as ocorrências observadas nas versões anteriores das verificações da 0.4.243. [Critérios e pendências](TODO.md)
 - Para retomar P4, siga um pedido de carpinteiro, pedreiro e fundidor do insumo ao depósito. Compare tempo com demanda, reserva para obra, falta de insumo e retomada do próprio ofício. Para retomar a mina, preserve o escopo da ADR-079 e confira casca, patamar e atribuição exclusiva do baú. [Auditoria dos cinco biomas](docs/testing/relatorios/jogo-20261213-144121-5-biomas-auditoria.md)
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
+- A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
 ## Sessão 2026-12-14 — Marcador de Rua, 0.4.243
 

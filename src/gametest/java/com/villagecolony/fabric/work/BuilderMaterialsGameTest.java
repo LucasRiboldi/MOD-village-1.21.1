@@ -23,6 +23,7 @@ import com.villagecolony.fabric.integration.SandNearWater;
 import com.villagecolony.fabric.integration.SupplyRoute;
 import com.villagecolony.fabric.integration.SupplySource;
 import com.villagecolony.fabric.integration.VillageStyle;
+import com.villagecolony.fabric.world.GeneratedVillages;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BedBlock;
@@ -481,7 +482,10 @@ public final class BuilderMaterialsGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "deferred_wood_supply")
     public void aDeferredAcaciaPiecePrioritizesTheGenericWoodRequest(TestContext context) {
         ServerWorld world = context.getWorld();
-        BlockPos center = context.getAbsolutePos(new BlockPos(2, 2, 2));
+        BlockPos center = isolatedSavannaCenter(world);
+        int chunkX = center.getX() >> 4;
+        int chunkZ = center.getZ() >> 4;
+        world.setChunkForced(chunkX, chunkZ, true);
         var server = world.getServer();
         var source = server.getCommandSource().withSilent();
         String biomeBox = center.add(-4, -4, -4).toShortString().replace(",", "") + " "
@@ -508,8 +512,9 @@ public final class BuilderMaterialsGameTest implements FabricGameTest {
                         "fillbiome " + biomeBox + " minecraft:savanna", source);
                 context.assertTrue(world.getBiome(bed.north()).matchesKey(BiomeKeys.SAVANNA),
                         "fillbiome não cobriu a cama: " + world.getBiome(bed.north()).getKey());
-                context.assertTrue(VillageStyle.biomeAt(world, setup.colony().center()).equals(BiomeKeys.SAVANNA),
-                        "o estilo não reconheceu a cama da savana: " + world.getPointOfInterestStorage().getType(bed.north()));
+                var style = VillageStyle.biomeAt(world, setup.colony().center());
+                context.assertTrue(style.equals(BiomeKeys.SAVANNA),
+                        "o estilo não reconheceu a cama da savana: " + style.getValue());
                 VillageColonyMod.WORKERS.register(lumberjack, colonyId).assign(ProfessionType.LUMBERJACK);
                 project.moveTo(ConstructionState.PREPARING);
                 project.moveTo(ConstructionState.BUILDING);
@@ -563,10 +568,28 @@ public final class BuilderMaterialsGameTest implements FabricGameTest {
                 world.setBlockState(site.east(), Blocks.AIR.getDefaultState());
                 world.setBlockState(bed.north(), Blocks.AIR.getDefaultState());
                 world.setBlockState(bed, Blocks.AIR.getDefaultState());
+                world.setBlockState(bed.north().down(), Blocks.AIR.getDefaultState());
+                world.setBlockState(bed.down(), Blocks.AIR.getDefaultState());
+                world.setBlockState(center, Blocks.AIR.getDefaultState());
+                world.setBlockState(center.east(3), Blocks.AIR.getDefaultState());
                 setup.cleanUp();
+                world.setChunkForced(chunkX, chunkZ, false);
             }
             context.complete();
         });
+    }
+
+    private static BlockPos isolatedSavannaCenter(ServerWorld world) {
+        // VillageStyle também consulta vilas geradas e camas de outros cenários próximos.
+        BlockPos start = new BlockPos(5_060_008, 40, 5_060_008);
+        for (int offset = 0; offset < 16; offset++) {
+            BlockPos center = start.south(offset * 2_000);
+            world.getChunk(center);
+            if (GeneratedVillages.structureAt(world, center.getX(), center.getZ()).isEmpty()) {
+                return center;
+            }
+        }
+        throw new AssertionError("não foi encontrado um cenário sem vila gerada para testar a acácia");
     }
 
     private record Setup(Colony colony, UUID builder, UUID carpenter, ColonyPos builderChest,
