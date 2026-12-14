@@ -1,5 +1,7 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.core.task.model.TaskType;
+import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.fabric.integration.TreeScanner;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -202,8 +204,12 @@ final class WantedTree {
      * que não pede tora de uma espécie aceita qualquer uma.
      */
     static java.util.function.Predicate<BlockPos> species(ServerWorld world, com.villagecolony.core.task.model.Task task) {
+        ResourceType resource = task.targetResource();
+        if (task.type() == TaskType.COLLECT_WOOD && resource == ResourceType.OAK_LOG) {
+            resource = ConstructionSupplyDispatches.preferredLog(world, task.colonyId()).orElse(resource);
+        }
         java.util.Optional<net.minecraft.block.Block> wanted = com.villagecolony.fabric.adapter.MinecraftTypeAdapter
-                .toItem(task.targetResource())
+                .toItem(resource)
                 .map(net.minecraft.block.Block::getBlockFromItem)
                 .filter(block -> block.getDefaultState().isIn(net.minecraft.registry.tag.BlockTags.LOGS));
 

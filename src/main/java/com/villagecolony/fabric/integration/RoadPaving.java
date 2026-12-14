@@ -185,7 +185,15 @@ public final class RoadPaving {
     public static boolean isAlreadyPaved(ServerWorld world, BlockPos at) {
         BlockState state = world.getBlockState(at);
 
-        return VillageRoad.isPathBlock(state) || VillageRoad.isNativeBiomeStreet(world, at, state);
+        return VillageRoad.isPathBlock(state) || VillageRoad.isNativeBiomeStreet(world, at, state)
+                || isLaidPaving(world, at, state);
+    }
+
+    /** Piso assentado pelo Zelador, inclusive o cascalho da rua sobre o pátio (Regras 295 e 386). */
+    public static boolean isLaidPaving(ServerWorld world, BlockPos at, BlockState state) {
+        return (VillageRoad.isPaving(world, state) || VillageRoad.isBiomePath(state))
+                && com.villagecolony.data.save.ColonySavedData.get(world.getServer()).roadGraphs()
+                        .laidByAColony(at.getX(), at.getZ());
     }
 
     /** O que impede este chão de virar caminho, sem olhar o que há em cima — o degrau cortado tira o de cima. */

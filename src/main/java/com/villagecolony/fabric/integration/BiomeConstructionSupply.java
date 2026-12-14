@@ -59,10 +59,28 @@ public final class BiomeConstructionSupply {
      * mundo em volta da colônia ({@link WorldEvidence}: areia de beira d'água, árvore, argila).
      */
     public static SupplyRoute routeInBiome(ServerWorld world, UUID colonyId, Item item) {
+        return preferredRouteInBiome(world, colonyId, List.of(item));
+    }
+
+    /** Primeira rota disponível na ordem da obra, ou o diagnóstico do item preferido. */
+    public static SupplyRoute preferredRouteInBiome(ServerWorld world, UUID colonyId, List<Item> choices) {
         return VillageColonyMod.COLONIES.find(colonyId)
-                .map(colony -> SupplyRoutes.inBiome(world, VillageStyle.biomeAt(world, colony.center()), item,
-                        WorldEvidence.around(world, colony)))
-                .orElseGet(() -> SupplyRoute.unavailable(item, SupplySource.NO_COLONY, List.of()));
+                .map(colony -> {
+                    var biome = VillageStyle.biomeAt(world, colony.center());
+                    var evidence = WorldEvidence.around(world, colony);
+                    SupplyRoute preferred = SupplyRoutes.inBiome(world, biome, choices.getFirst(), evidence);
+                    if (preferred.available()) {
+                        return preferred;
+                    }
+                    for (int i = 1; i < choices.size(); i++) {
+                        SupplyRoute alternative = SupplyRoutes.inBiome(world, biome, choices.get(i), evidence);
+                        if (alternative.available()) {
+                            return alternative;
+                        }
+                    }
+                    return preferred;
+                })
+                .orElseGet(() -> SupplyRoute.unavailable(choices.getFirst(), SupplySource.NO_COLONY, List.of()));
     }
 
     /**
@@ -212,8 +230,15 @@ public final class BiomeConstructionSupply {
     public static boolean stockForConstruction(
             ServerWorld world, UUID colonyId, ColonyPos near, Item item, String reason) {
 
+        return stockForConstruction(world, colonyId, near, item, askedByTheBuild(colonyId, item),
+                reason, "no route delivered it");
+    }
+
+    /** Registra o diagnóstico do despacho junto com a quantidade atendida da peça na obra. */
+    public static boolean stockForConstruction(
+            ServerWorld world, UUID colonyId, ColonyPos near, Item item, int asked, String reason, String detail) {
         return stock(world, colonyId, chestsOf(world, colonyId, near, ProfessionType.BUILDER), item,
-                askedByTheBuild(colonyId, item), reason);
+                asked, reason, detail);
     }
 
     /** Quanto da peça a obra ainda pede (mínimo 1): surge tudo de uma vez — autor, 2026-10-11. */
@@ -329,6 +354,12 @@ public final class BiomeConstructionSupply {
 
     private static boolean stock(
             ServerWorld world, UUID colonyId, List<ColonyPos> chests, Item item, int asked, String reason) {
+        return stock(world, colonyId, chests, item, asked, reason, "no route delivered it");
+    }
+
+    private static boolean stock(
+            ServerWorld world, UUID colonyId, List<ColonyPos> chests, Item item, int asked, String reason,
+            String detail) {
         // Natureza também, desde 2026-10-03: quem chega aqui não tem rota no
         // bioma e falhou quatro vezes (ADR-036 item 6). Surge o que falta até o
         // que a obra pede, de uma vez.
@@ -352,7 +383,7 @@ public final class BiomeConstructionSupply {
                         + " — no route delivered it (none in this biome, or one only on paper)",
                 item, missing - left, DISPATCHES_BEFORE_STOCKING);
         SupplyGapLedger.report(world, colonyId, item, missing - left, ProfessionType.BUILDER, DISPATCHES_BEFORE_STOCKING,
-                reason, "no route delivered it");
+                reason, detail);
         return true;
     }
 

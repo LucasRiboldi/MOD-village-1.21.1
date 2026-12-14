@@ -85,6 +85,10 @@ final class MinerSteps {
             return false;
         }
 
+        if (!WorkHours.isWorkTime(world, villager) || MineRefuge.threatened(villager)) {
+            MinerHands.pause(villager);
+            return false;
+        }
         MinerCaution.keepOutOfWater(villager);
 
         if (job.target == null) {
@@ -120,12 +124,21 @@ final class MinerSteps {
             return false;
         }
 
+        if (job.prospecting && !MineProspecting.available(world, job)) {
+            MinerHands.release(workerId, job);
+            return false;
+        }
         BlockState state = world.getBlockState(job.target);
 
         if (state.isAir()) {
             // Alguém tirou a pedra entre planejar e chegar. Procura outra.
             MinerHands.release(workerId, job);
 
+            return false;
+        }
+        // O explorador só usa chão aberto. Uma obstrução nunca autoriza desvio ou escavação de acesso.
+        if (job.prospecting && !villager.getBlockPos().equals(job.approach)) {
+            MineProspecting.advance(world, villager, job);
             return false;
         }
 
@@ -140,18 +153,17 @@ final class MinerSteps {
         if (MinerDetours.stepDown(world, villager, job, storage.get())) {
             return false;
         }
-
+        if (MineWalk.followAscent(world, villager, job)) {
+            return false;
+        }
         if (!MinerWork.isWithinReach(villager, job.target)) {
-            // Só conta tique de expediente — 2026-08-27, e é o molde do
-            // lenhador, que esta classe segue de propósito. O guarda pune
+            // Só conta tique de expediente, como no lenhador. O guarda pune
             // quem anda sem chegar; fora da hora o aldeão está PROIBIDO
             // de andar, porque a GoToWorkTargetTask nem começa. A sessão
             // de 08-26 queimou metade do orçamento com ele dormindo: o
             // contador foi de 886 a 2086 com o relatório dizendo
             // "off hours".
-            if (WorkHours.isWorkTime(world, villager)) {
-                job.stalled++;
-            }
+            job.stalled++;
 
             // Chegou perto: a posição de trabalho é conferida uma vez, de onde ele
             // está, antes de gastar os 400 tiques do prazo nela — E1.
@@ -178,18 +190,17 @@ final class MinerSteps {
             // afastá-lo da pedra. Corre o prazo da descida, que aceita também
             // descer mais fundo como avanço (MineLease.outOfTimeOnDescent).
             UUID mineId = MineWorkSites.idOf(job.task.colonyId(), workerId);
-            Optional<BlockPos> down = MineEntrance.legDown(
-                    world, mineId, villager.getBlockPos(), job.target);
+            BlockPos here = villager.getBlockPos();
+            Optional<BlockPos> down = MineEntrance.legDown(world, mineId, here, job.target);
+            boolean approachingMine = down.isPresent() && MineEntrance.outsideTheShaft(world, mineId, here);
 
             // A entrada no alto não se alcança a pé: o acesso cavado desde a vila (MineAccess, 2026-10-22).
-            if (down.isPresent() && MineEntrance.outsideTheShaft(world, mineId, villager.getBlockPos())) {
-                if (MineAccess.atTheStart(world, mineId, villager.getBlockPos())
-                        && MineAccess.begin(world, villager, job)) {
+            if (approachingMine) {
+                if (MineAccess.atTheStart(world, mineId, here) && MineAccess.begin(world, villager, job)) {
                     return false;
                 }
 
                 Optional<BlockPos> access = MineAccess.leg(world, mineId);
-
                 if (access.isPresent()) {
                     down = access;
                 }
@@ -205,7 +216,7 @@ final class MinerSteps {
                 job.descent.reset();
             }
 
-            guardOrWalk(world, workerId, job, villager, down);
+            guardOrWalk(world, workerId, job, villager, down, approachingMine);
 
             return false;
         }
@@ -256,6 +267,11 @@ final class MinerSteps {
             return false;
         }
 
+        if (job.prospecting && MinerWork.mineOf(job)
+                .filter(mine -> MineProspecting.safe(world, mine, job.target)).isEmpty()) {
+            MinerHands.release(workerId, job);
+            return false;
+        }
         MinerHands.mine(world, villager, job, storage.get());
 
         return false;
@@ -271,7 +287,8 @@ final class MinerSteps {
      * chegar). Nenhum disparou → {@link #walkToward}.
      */
     private static void guardOrWalk(
-            ServerWorld world, UUID workerId, Job job, VillagerEntity villager, Optional<BlockPos> down) {
+            ServerWorld world, UUID workerId, Job job, VillagerEntity villager, Optional<BlockPos> down,
+            boolean approachingMine) {
 
         // E se ele saiu do lugar — 2026-09-03. Ver WorkStall, que faz a pergunta do expediente sozinho.
         if (job.stall.stuck(world, villager)) {
@@ -285,7 +302,8 @@ final class MinerSteps {
                     + String.format("%.1f", job.lease.closest())
                     + " blocks in " + job.lease.ticks()
                     + " ticks of work time");
-        } else if (down.isPresent() && job.descent.outOfTimeOnDescent(world, villager, job.target)) {
+        } else if (down.isPresent() && job.descent.outOfTimeOnDescent(world, villager,
+                approachingMine ? down.get() : job.target)) {
             MinerDetours.stuck(world, villager, job, down, "the way down got no closer than "
                     + String.format("%.1f", job.descent.closest())
                     + " blocks and no deeper in " + job.descent.ticks()
@@ -294,7 +312,7 @@ final class MinerSteps {
             MinerDetours.stuck(world, villager, job, down, "it walked for "
                     + job.stalled + " ticks of work time without arriving");
         } else {
-            walkToward(world, workerId, job, villager, down);
+            walkToward(world, workerId, job, villager, down, approachingMine);
         }
     }
 
@@ -304,12 +322,12 @@ final class MinerSteps {
      *
      * <p>Primeiro reconfere a aproximação guardada — quem caiu num buraco depois de escolher o alvo
      * fica com um destino acima do degrau que ele sobe, e a navegação nunca cumpre (sessão de 09-19).
-     * Depois a cascata, da mais barata para a mais cara: caminho direto do jogo ({@link MinerDirectPath}),
-     * percurso por etapas até a boca ({@link MineApproachPath},
-     * só na descida) e, por fim, a perna pela ordem de cavar ({@link MinerLeg}).
+     * Na superfície, o percurso por etapas até a boca tem prioridade (Regras 119 e 302).
+     * Dentro da mina, tenta o caminho direto do jogo, os lances da escada e a perna pela ordem de cavar.
      */
     private static void walkToward(
-            ServerWorld world, UUID workerId, Job job, VillagerEntity villager, Optional<BlockPos> down) {
+            ServerWorld world, UUID workerId, Job job, VillagerEntity villager, Optional<BlockPos> down,
+            boolean approachingMine) {
 
         // E se ele desceu, a aproximação guardada não serve mais (09-19): o approach fica acima do
         // degrau, a navegação não cumpre, e o guarda de imobilidade devolve a tarefa. Recalcular custa
@@ -326,7 +344,7 @@ final class MinerSteps {
 
         // O jogo já acha o caminho até a pedra: direto, sem perna (MinerDirectPath). Guardado, não
         // recalculado — a busca custa ~600 leituras e isto roda todo tique enquanto ele caminha.
-        if (MinerDirectPath.reaches(world, villager, job.approach)) {
+        if (!approachingMine && MinerDirectPath.reaches(world, villager, job.approach)) {
             WorkTargets.set(workerId, job.approach, MinerReach.ARRIVAL);
 
             return;
@@ -343,6 +361,9 @@ final class MinerSteps {
                 WorkTargets.set(workerId, leg, MinerReach.ARRIVAL);
             }
 
+            return;
+        }
+        if (MineWalk.follow(world, villager, job)) {
             return;
         }
 
@@ -385,18 +406,23 @@ final class MinerSteps {
         UUID colonyId = job.task.colonyId();
 
         boolean sand = job.task.targetResource().group() == ResourceGroup.SAND;
-
-        // O ramal continua exclusivo, mas o mineiro barrado não fica parado: ele raspa pedra exposta fora das
-        // células planejadas da mina aberta, criando caminho de coleta enquanto espera. Se nada aparecer, a recusa
-        // continua não sendo busca; o dono ainda precisa da passagem para soltar ou avançar o ramal.
+        // Regra 476. A frente extra usa somente a galeria alcançável e preserva a descida do titular.
         boolean barred = branchOccupied(workerId, job);
+        Optional<Mine> site = sand ? Optional.empty() : MinerWork.mineOf(job);
+        if (barred && world.getTime() < job.nextProspect) {
+            return false;
+        }
+        var pick = site.flatMap(mine -> MineProspecting.choose(world, mine, villager, job));
+        if (barred && pick.isEmpty()) {
+            job.nextProspect = world.getTime() + 60;
+        }
         int[] skipped = {0};
         MiningTarget.Verdict[] judged = {MiningTarget.Verdict.no(MiningTarget.Rejection.NONE)};
 
         // Alvo só com posição de trabalho válida e alcançável — E1, ver MiningTarget. A alta demais ou sem caminho
         // sai antes de virar alvo e a próxima é pedida na mesma passagem (T4, MinerPicks).
-        Optional<BlockPos> found = MinerPicks.firstAccepted(
-                () -> barred ? MineDigging.exposedStoneFallback(world, workerId, colonyId, job.center)
+        Optional<BlockPos> found = pick.isPresent() ? Optional.of(pick.get().ore()) : MinerPicks.firstAccepted(
+                () -> barred ? site.flatMap(mine -> MineSideWork.nextCut(world, workerId, colonyId, mine))
                         : sand ? SandGathering.nextTarget(world, workerId, colonyId, job.center)
                         : MineDigging.nextTarget(world, workerId, colonyId, job.center),
                 stone -> {
@@ -415,12 +441,18 @@ final class MinerSteps {
                 job.task.release("mine stair blocked by fluid");
                 MinerWork.forget(workerId);
             }
-            return !barred || skipped[0] > 0;
+            return !barred || skipped[0] > 0 || site.isPresent();
         }
-
+        MiningTarget.Verdict verdict = pick.isPresent() ? MiningTarget.Verdict.at(pick.get().feet()) : judged[0];
+        if (!sand && (MineProspecting.taken(job, found.get())
+                || (verdict.workPosition() != null && MineProspecting.taken(job, verdict.workPosition())))) {
+            return true;
+        }
         job.target = found.get();
-
-        MiningTarget.Verdict verdict = judged[0];
+        job.prospecting = pick.isPresent();
+        job.waypoint = null;
+        job.shortestRoute = Integer.MAX_VALUE;
+        job.nextRoute = 0;
 
         if (!verdict.eligible()) {
             MinerHands.passOver(world, workerId, job, verdict.rejection());
@@ -460,8 +492,7 @@ final class MinerSteps {
         // que ele trabalha, que é o que o construtor e o fabricante
         // sempre fizeram. O de 2.400 continua por alvo, porque é isso que
         // ele mede: andei demais até ESTE alvo.
-
-        WorkTargets.set(workerId, job.approach, MinerReach.ARRIVAL);
+        WorkTargets.set(workerId, job.approach, job.prospecting ? 0 : MinerReach.ARRIVAL);
 
         return true;
     }

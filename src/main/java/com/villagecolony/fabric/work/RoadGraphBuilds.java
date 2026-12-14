@@ -1,5 +1,7 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.construction.model.MineHomeWay;
 import com.villagecolony.core.construction.model.PathTerrain;
 import com.villagecolony.core.construction.model.RoadGraph;
 import com.villagecolony.core.construction.model.RoadLines;
@@ -9,6 +11,7 @@ import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.integration.RoadRegionEvents;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -46,7 +49,8 @@ final class RoadGraphBuilds {
     record Input(UUID colonyId, Set<ColonyPos> cells, Set<ColonyPos> planned, ColonyPos center, Set<ColonyPos> fronts,
                  Set<ColonyPos> farmRings, PathTerrain terrain, int maxLinks, int turn, Set<ColonyPos> fixed,
                  Set<ColonyPos> retired, Optional<RoadGraph> previous, java.util.List<Integer> limit, long today,
-                 Set<ColonyPos> far, com.villagecolony.data.save.RoadGraphStore store, java.util.List<Integer> edge) {
+                 Set<ColonyPos> far, com.villagecolony.data.save.RoadGraphStore store, java.util.List<Integer> edge,
+                 Optional<MineHomeWay.Ends> mineHome) {
     }
 
     /**
@@ -61,7 +65,7 @@ final class RoadGraphBuilds {
         RoadLines.Result result = com.villagecolony.core.construction.model.NeighborhoodRoads.build(in.cells(), in.center(),
                 in.fronts(), in.terrain(), routes, dirty, in.limit().stream().mapToInt(Integer::intValue).toArray(), in.today(),
                 com.villagecolony.fabric.integration.StreetGrowth.take(in.colonyId()),
-                in.edge().isEmpty() ? null : in.edge().stream().mapToInt(Integer::intValue).toArray());
+                in.edge().isEmpty() ? null : in.edge().stream().mapToInt(Integer::intValue).toArray(), in.mineHome());
 
         in.store().keepRoutes(in.colonyId(), routes);
         LAST_QUEUED.put(in.colonyId(), routes.queued());
@@ -70,9 +74,14 @@ final class RoadGraphBuilds {
     }
 
     /** A área da vila (Regra 413), onde fica a ponta de cada lado (Regra 444); vazia sem área medida. */
-    static java.util.List<Integer> villageEdge(com.villagecolony.core.colony.model.Colony colony) {
-        return colony.bounds().map(box -> java.util.List.of(box.minX(), box.minZ(), box.maxX(), box.maxZ()))
-                .orElse(java.util.List.of());
+    static List<Integer> villageEdge(Colony colony) {
+        return colony.bounds().map(box -> List.of(box.minX(), box.minZ(), box.maxX(), box.maxZ())).orElse(List.of());
+    }
+
+    /** Até onde a ponta do modo 3 anda: a caixa da colônia mais 128 blocos de cada lado (Regras 229 e 320). */
+    static List<Integer> growthLimit(Colony colony) {
+        return colony.bounds().map(box -> List.of(box.minX() - 128, box.minZ() - 128, box.maxX() + 128, box.maxZ() + 128))
+                .orElse(List.of(0, 0, -1, -1));
     }
 
     /** Quantas ligações esperaram a vez na última montagem; a fila não é porta solta (Regra 388). */
@@ -151,5 +160,13 @@ final class RoadGraphBuilds {
         LAST_DIRTY.clear();
         LAST_QUEUED.clear();
         ROUTES.clear();
+    }
+
+    static void forget(UUID colony) {
+        STABILITY.remove(colony);
+        PRINTS.remove(colony);
+        LAST_DIRTY.remove(colony);
+        LAST_QUEUED.remove(colony);
+        ROUTES.remove(colony);
     }
 }

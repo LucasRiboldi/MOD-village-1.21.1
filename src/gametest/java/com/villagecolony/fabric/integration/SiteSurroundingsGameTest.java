@@ -11,6 +11,8 @@ import com.villagecolony.core.type.Side;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -128,7 +130,85 @@ public class SiteSurroundingsGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** Uma coluna de pedra com grama em {@code top} e ar em cima. */
+    /** Regra 297: ao abrir a obra, o aterro respeita todo o corpo de quem está na depressão. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "site_surroundings_desert", tickLimit = 100)
+    public void theFillKeepsTheVillagerClearAcrossTwoColumns(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(BlockPos.ORIGIN).add(4_600_000, 60, 4_600_000);
+        chunks(world, origin, true);
+        BlockPos feet = origin.add(0, -2, -1);
+        world.getChunk(feet);
+        VillagerEntity villager = EntityType.VILLAGER.create(world);
+        villager.setAiDisabled(true);
+        villager.setNoGravity(true);
+        villager.refreshPositionAndAngles(feet.getX() + 0.9, feet.getY(), feet.getZ() + 0.5, 0, 0);
+        if (!world.spawnEntity(villager)) {
+            chunks(world, origin, false);
+            context.throwGameTestException("O aldeão precisa nascer antes da obra");
+        }
+        checkOccupiedFill(context, origin, villager, 80);
+    }
+
+    private static void checkOccupiedFill(TestContext context, BlockPos origin, VillagerEntity villager, int remaining) {
+        ServerWorld world = context.getWorld();
+        BlockPos feet = origin.add(0, -2, -1);
+        // O servidor pode carregar o chunk remoto antes de começar a rastrear o aldeão.
+        if (world.getEntity(villager.getUuid()) != villager && remaining > 0) {
+            context.waitAndRun(1, () -> checkOccupiedFill(context, origin, villager, remaining - 1));
+            return;
+        }
+
+        try {
+            desert(world, origin);
+            for (int dx = -HALF; dx <= HALF + 1; dx++) {
+                for (int dz = -HALF; dz <= HALF + 1; dz++) {
+                    boolean pit = dz == -1 && dx >= -1 && dx <= 1;
+                    column(world, origin.add(dx, 0, dz), origin.getY() - (pit ? 3 : 0));
+                }
+            }
+
+            context.assertTrue(world.getEntitiesByClass(VillagerEntity.class, villager.getBoundingBox(),
+                    entity -> entity == villager).contains(villager), "O servidor precisa localizar o aldeão antes da obra");
+            Blueprint house = Blueprint.of(ResourceId.vanilla("surroundings_house"), List.of(
+                    new BlueprintBlock(new ColonyPos(0, 0, 0), ResourceId.vanilla("cobblestone")),
+                    new BlueprintBlock(new ColonyPos(1, 0, 1), ResourceId.vanilla("cobblestone")))).withStreetLayer(0);
+            ConstructionProject project = ConstructionProject.plan(UUID.randomUUID(), house,
+                    MinecraftTypeAdapter.toColonyPos(origin));
+
+            SiteSurroundings.level(world, project);
+
+            context.assertTrue(world.getBlockState(feet.west()).isOf(Blocks.SAND),
+                    "A coluna livre ao lado do aldeão precisa receber areia");
+            for (BlockPos at : List.of(feet, feet.east())) {
+                context.assertTrue(world.getBlockState(at).isAir() && world.getBlockState(at.up()).isAir()
+                                && world.getBlockState(at.up(2)).isAir(),
+                        "O aterro cobriu o aldeão em " + at.toShortString() + ": " + world.getBlockState(at));
+            }
+
+            villager.discard();
+            SiteSurroundings.level(world, project);
+            context.assertTrue(world.getBlockState(feet).isOf(Blocks.SAND)
+                            && world.getBlockState(feet.east()).isOf(Blocks.SAND),
+                    "Uma nova passagem deve aterrar as duas colunas depois que o aldeão sair");
+        } finally {
+            villager.discard();
+            for (BlockPos at : BlockPos.iterate(origin.add(-HALF, -9, -HALF), origin.add(HALF + 1, 9, HALF + 1))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS);
+            }
+            chunks(world, origin, false);
+        }
+
+        context.complete();
+    }
+
+    private static void desert(ServerWorld world, BlockPos origin) {
+        int roadY = origin.getY();
+        world.getServer().getCommandManager().executeWithPrefix(world.getServer().getCommandSource().withSilent(),
+                "fillbiome " + (origin.getX() - HALF) + " " + (roadY - 9) + " " + (origin.getZ() - HALF) + " "
+                        + (origin.getX() + HALF + 1) + " " + (roadY + 9) + " " + (origin.getZ() + HALF + 1)
+                        + " minecraft:desert");
+    }
+
     /** Regra 447: no deserto, o buraco ao lado da obra aterrado não ganha grama no topo novo, mesmo com grama no fundo. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "site_surroundings_desert", tickLimit = 20)
     public void theDesertFillGetsNoGrass(TestContext context) {
@@ -140,10 +220,7 @@ public class SiteSurroundingsGameTest implements FabricGameTest {
         chunks(world, origin, true);
 
         try {
-            world.getServer().getCommandManager().executeWithPrefix(world.getServer().getCommandSource().withSilent(),
-                    "fillbiome " + (origin.getX() - HALF) + " " + (roadY - 9) + " " + (origin.getZ() - HALF) + " "
-                            + (origin.getX() + HALF + 1) + " " + (roadY + 9) + " " + (origin.getZ() + HALF + 1)
-                            + " minecraft:desert");
+            desert(world, origin);
 
             for (int dx = -HALF; dx <= HALF + 1; dx++) {
                 for (int dz = -HALF; dz <= HALF + 1; dz++) {
@@ -188,6 +265,7 @@ public class SiteSurroundingsGameTest implements FabricGameTest {
         }
     }
 
+    /** Uma coluna de pedra com grama em {@code top} e ar em cima. */
     private static void column(ServerWorld world, BlockPos at, int top) {
         world.getChunk(at);
         for (int y = at.getY() - 8; y <= at.getY() + 8; y++) {

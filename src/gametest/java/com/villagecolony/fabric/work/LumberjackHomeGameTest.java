@@ -206,6 +206,15 @@ public class LumberjackHomeGameTest implements FabricGameTest {
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
     public void anOldEmptyGroveRecoversWithoutMovingTheHouse(TestContext context) {
+        assertGroveRecovery(context, false);
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
+    public void aPartialGroveRecoversWithoutReplacingItsTree(TestContext context) {
+        assertGroveRecovery(context, true);
+    }
+
+    private static void assertGroveRecovery(TestContext context, boolean partial) {
         ServerWorld world = context.getWorld();
         BlockPos middle = new BlockPos(2_001_000, FLOOR, 2_000_000);
         ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle.up());
@@ -221,13 +230,27 @@ public class LumberjackHomeGameTest implements FabricGameTest {
             VillageColonyMod.BUILDINGS.register(house);
             context.assertTrue(LumberjackGrove.treeFor(world, colony.id(), middle, log -> true).isEmpty(),
                     "o bosque antigo deve começar vazio");
+            BlockPos existing = null;
+            if (partial) {
+                List<TreeSpecies> species = VillageBiomes.forestSpeciesAt(world, colony.center()).orElseThrow();
+                int canopy = LumberjackGrove.canopyOf(species);
+                existing = VillageForest.plantGrove(world, colony, species,
+                        LumberjackHomeFoundation.grovePlaces(house, canopy), 1,
+                        LumberjackGrove.spacingFor(canopy), canopy).getFirst();
+                context.assertTrue(LumberjackGrove.treeFor(world, colony.id(), middle, log -> true).isPresent(),
+                        "o cenário precisa de uma árvore madura no bosque parcial");
+            }
 
             LumberjackHomeFoundation.recoverGrove(world, colony);
             LumberjackHomeFoundation.recoverGrove(world, colony);
 
             long trees = BlockPos.stream(middle.add(-HALF, 1, -HALF), middle.add(HALF, 1, HALF))
-                    .filter(at -> world.getBlockState(at).isIn(BlockTags.LOGS)).count();
-            context.assertTrue(trees == LumberjackGrove.TREES, "a recuperação ficou com " + trees + " de 12 árvores");
+                    .map(world::getBlockState)
+                    .filter(state -> state.isIn(BlockTags.LOGS) || (partial && state.isIn(BlockTags.SAPLINGS))).count();
+            context.assertTrue(trees == LumberjackGrove.TREES,
+                    "a recuperação ficou com " + trees + " de " + LumberjackGrove.TREES + " árvores");
+            context.assertTrue(existing == null || world.getBlockState(existing).isIn(BlockTags.LOGS),
+                    "a recuperação substituiu a árvore existente");
             context.assertTrue(world.getBlockState(middle.up()).isOf(Blocks.SANDSTONE),
                     "a recuperação alterou o bloco da casa");
             context.assertTrue(LumberjackGrove.homeOf(colony.id()).filter(house::equals).isPresent(),

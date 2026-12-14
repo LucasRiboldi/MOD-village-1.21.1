@@ -1,0 +1,189 @@
+package com.villagecolony.fabric.work;
+
+import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.type.ResourceGroup;
+import com.villagecolony.fabric.brain.MineArea;
+import com.villagecolony.fabric.brain.WorkTargets;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+
+import java.util.ArrayDeque;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Predicate;
+
+/** ADR-080. Só a geometria fica em memória. Cada busca confirma piso, vão e carga no mundo. */
+final class MineWalk {
+    private static final int[] HEIGHTS = {0, 1, -1};
+    private static final int LEG = 6;
+
+    private MineWalk() {
+    }
+
+    static boolean inside(Mine mine, BlockPos at) {
+        return MineArea.inside(mine, at);
+    }
+
+    static boolean inRoom(Mine mine, BlockPos at) {
+        return MineArea.inRoom(mine, at);
+    }
+
+    static boolean open(ServerWorld world, BlockPos at) {
+        return world.isChunkLoaded(at) && BuilderApproach.standable(world, at);
+    }
+
+    /** Em ordem de distância. O limite inclui o ponto de partida e independe do tamanho da mina. */
+    static Map<BlockPos, BlockPos> reachable(ServerWorld world, Mine mine, BlockPos start, BlockPos goal, int limit) {
+        return reachable(world, mine, start, goal == null ? at -> false : goal::equals, limit);
+    }
+
+    private static Map<BlockPos, BlockPos> reachable(
+            ServerWorld world, Mine mine, BlockPos start, Predicate<BlockPos> goal, int limit) {
+        Map<BlockPos, BlockPos> parent = new LinkedHashMap<>();
+        if (!inside(mine, start) || !open(world, start)) {
+            return parent;
+        }
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        parent.put(start, start);
+        queue.add(start);
+        while (!queue.isEmpty()) {
+            BlockPos at = queue.removeFirst();
+            for (Direction face : Direction.Type.HORIZONTAL) {
+                BlockPos step = neighbor(world, mine, at, face, parent);
+                if (step == null) {
+                    continue;
+                }
+                parent.put(step, at);
+                if (goal.test(step) || parent.size() >= limit) {
+                    return parent;
+                }
+                queue.addLast(step);
+            }
+        }
+        return parent;
+    }
+
+    private static BlockPos neighbor(ServerWorld world, Mine mine, BlockPos at, Direction face,
+                                     Map<BlockPos, BlockPos> parent) {
+        BlockPos next = at.offset(face);
+        for (int dy : HEIGHTS) {
+            BlockPos step = next.up(dy);
+            if (!inside(mine, step) || parent.containsKey(step) || !open(world, step)) {
+                continue;
+            }
+            if (dy != 0) {
+                BlockPos above = (dy > 0 ? at : step).up(2);
+                if (!world.getBlockState(above).getCollisionShape(world, above).isEmpty()) {
+                    continue;
+                }
+            }
+            return step;
+        }
+        return null;
+    }
+
+    /** A boca pode ficar vários níveis acima. Siga trechos da escada já aberta na subida. */
+    static BlockPos exit(ServerWorld world, Mine mine, BlockPos here) {
+        var route = MineEntrance.route(world, mine.colonyId(), mine);
+        if (mine.shaft().isCircle()) {
+            return MineCircleLegs.up(world, mine, route, here).orElse(route.getFirst());
+        }
+        BlockPos next = route.getFirst();
+        double nearest = Double.MAX_VALUE;
+        for (int i = 0; i < route.size(); i++) {
+            double distance = here.getSquaredDistance(route.get(i));
+            if (distance < nearest) {
+                nearest = distance;
+                next = route.get(distance <= 4 && i > 0 ? i - 1 : i);
+            }
+        }
+        return toward(world, mine, here, next).map(Leg::waypoint).orElse(next);
+    }
+
+    /** ADR-080. O trabalho de superfície começa pela saída acessível da própria mina. */
+    private static Optional<BlockPos> ascentToWork(ServerWorld world, MinerWork.Job job, BlockPos here) {
+        boolean sand = job.wanted.group() == ResourceGroup.SAND;
+        if (!sand && job.target.getY() <= here.getY()) {
+            return Optional.empty();
+        }
+        return MinerWork.mineOf(job).filter(mine -> mine.shaft().isCircle()
+                        && inside(mine, here) && !inside(mine, job.target))
+                .flatMap(mine -> {
+                    var route = MineEntrance.route(world, mine.colonyId(), mine);
+                    int surfaceY = route.getFirst().getY();
+                    boolean surfaceWork = sand || job.target.getY() >= surfaceY;
+                    return here.getY() < surfaceY && surfaceWork
+                            ? MineCircleLegs.up(world, mine, route, here) : Optional.empty();
+                });
+    }
+
+    static boolean followAscent(ServerWorld world, VillagerEntity miner, MinerWork.Job job) {
+        Optional<BlockPos> up = ascentToWork(world, job, miner.getBlockPos());
+        if (up.isEmpty()) {
+            return false;
+        }
+        job.lease.reset();
+        job.stalled = 0;
+        if (job.stall.stuck(world, miner) || job.descent.outOfTimeOnAscent(world, miner, job.target)) {
+            MinerDetours.stuck(world, miner, job, Optional.empty(), "it stopped making progress up the mine stair");
+        } else {
+            WorkTargets.set(miner.getUuid(), up.get(), MinerReach.ARRIVAL);
+        }
+        return true;
+    }
+
+    static boolean follow(ServerWorld world, VillagerEntity miner, MinerWork.Job job) {
+        BlockPos here = miner.getBlockPos();
+        if (job.waypoint != null && (here.equals(job.waypoint) || !open(world, job.waypoint))) {
+            job.nextRoute = 0;
+        }
+        if (world.getTime() >= job.nextRoute) {
+            job.nextRoute = world.getTime() + 40;
+            var leg = MinerWork.mineOf(job).flatMap(mine -> toward(world, mine, here, job.approach));
+            job.waypoint = leg.map(Leg::waypoint).orElse(null);
+            if (leg.isPresent() && leg.get().remaining() < job.shortestRoute) {
+                if (job.shortestRoute != Integer.MAX_VALUE) {
+                    job.lease.reset();
+                }
+                job.shortestRoute = leg.get().remaining();
+            }
+        }
+        if (job.waypoint == null) {
+            return false;
+        }
+        WorkTargets.set(miner.getUuid(), job.waypoint, 0);
+        return true;
+    }
+
+    record Leg(BlockPos waypoint, int remaining) {
+    }
+
+    static Optional<Leg> toward(ServerWorld world, Mine mine, BlockPos start, BlockPos goal) {
+        if (start.equals(goal) || !inside(mine, goal)) {
+            return Optional.empty();
+        }
+        Map<BlockPos, BlockPos> parent = reachable(world, mine, start, goal, 768);
+        return parent.containsKey(goal) ? Optional.of(leg(start, goal, parent)) : Optional.empty();
+    }
+
+    static Optional<Leg> toward(ServerWorld world, Mine mine, BlockPos start, Predicate<BlockPos> goal, int limit) {
+        Map<BlockPos, BlockPos> parent = reachable(world, mine, start, goal, limit);
+        return parent.keySet().stream().filter(at -> !at.equals(start) && goal.test(at)).findFirst()
+                .map(end -> leg(start, end, parent));
+    }
+
+    private static Leg leg(BlockPos start, BlockPos goal, Map<BlockPos, BlockPos> parent) {
+        ArrayDeque<BlockPos> route = new ArrayDeque<>();
+        for (BlockPos at = goal; !at.equals(start); at = parent.get(at)) {
+            route.addFirst(at);
+        }
+        int remaining = route.size();
+        while (route.size() > LEG) {
+            route.removeLast();
+        }
+        return new Leg(route.getLast(), remaining);
+    }
+}

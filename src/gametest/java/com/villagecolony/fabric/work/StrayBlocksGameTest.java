@@ -56,6 +56,37 @@ public class StrayBlocksGameTest implements FabricGameTest {
         context.complete();
     }
 
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "stray_blocks", tickLimit = 5)
+    public void aDistantWorkerLeavesTheBumpForANearbyWorker(TestContext context) {
+        var world = context.getWorld();
+        BlockPos at = context.getAbsolutePos(new BlockPos(2, 110, 2));
+        world.setBlockState(at, Blocks.DIRT.getDefaultState());
+        var colony = com.villagecolony.core.colony.model.Colony.create(java.util.UUID.randomUUID(),
+                com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toColonyPos(at));
+        colony.restoreBounds(new com.villagecolony.core.colony.model.VillageBounds(
+                at.getX(), at.getY() - 1, at.getZ(), at.getX(), at.getY() + 1, at.getZ()));
+        var worker = com.villagecolony.gametest.ColonyFixture.spawnAtWorld(context,
+                net.minecraft.entity.EntityType.VILLAGER, at.south());
+        worker.setAiDisabled(true);
+
+        try {
+            StrayBlocks.sweep(world, colony);
+            worker.refreshPositionAndAngles(at.east((int) IdleRoutine.REACH + 5), 0, 0);
+            context.assertTrue(StrayBlocks.workGround(world, colony, worker) == 0, "a sobra está longe do Zelador");
+            worker.refreshPositionAndAngles(at.south(), 0, 0);
+            context.assertFalse(StrayBlocks.tend(world, colony, worker), "a rotina de tocos pegou o serviço do Zelador");
+            context.assertTrue(StrayBlocks.workGround(world, colony, worker) == 1,
+                    "a passagem distante descartou a sobra da fila");
+            context.assertTrue(world.getBlockState(at).isAir(), "o aldeão ao lado não tirou o bloco");
+        } finally {
+            worker.discard();
+            GradeWork.forget(colony.id());
+            world.removeBlock(at, false);
+        }
+
+        context.complete();
+    }
+
     /** Chão de grama em y 1, de 0 a 7. */
     private static void floor(TestContext context) {
         for (int x = 0; x <= 7; x++) {

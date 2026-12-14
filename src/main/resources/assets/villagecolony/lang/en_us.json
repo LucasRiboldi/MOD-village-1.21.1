@@ -1,4 +1,5 @@
 {
+  "block.villagecolony.road_marker": "Road Entrance Marker",
   "text.villagecolony.professions": "Professions",
   "text.villagecolony.professions.loading": "Loading server policies...",
   "text.villagecolony.professions.enabled": "Profession: enabled",

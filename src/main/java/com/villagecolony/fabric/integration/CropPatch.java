@@ -139,6 +139,10 @@ public final class CropPatch {
     public static Field survey(
             ServerWorld world, UUID colonyId, BlockPos center, int radius) {
 
+        return StemFruit.include(world, colonyId, center, surveyCrops(world, colonyId, center, radius));
+    }
+
+    private static Field surveyCrops(ServerWorld world, UUID colonyId, BlockPos center, int radius) {
         // O canteiro vazio é achado de passagem: a busca só <b>para</b>
         // por lavoura madura, e guarda o primeiro canteiro que cruzar
         // para o caso de não haver nenhuma. Uma casa, e não duas
@@ -342,6 +346,7 @@ public final class CropPatch {
 
     /** Esquece a memória de uma colônia. Chamado por testes e limpeza. */
     public static void forget(UUID colonyId) {
+        RingSweep.forget(colonyId, RingSweep.Scan.STEM_FRUIT);
         EMPTY_PLOTS.remove(colonyId);
         KNOWN.remove(colonyId);
         KNOWN_CURSOR.remove(colonyId);
@@ -409,6 +414,11 @@ public final class CropPatch {
      * @return a muda a plantar ou ar quando a colheita não trouxe semente
      */
     public static BlockState reserveSeed(BlockState harvested, List<ItemStack> drops) {
+        if (StemFruit.isFruit(harvested)) {
+            // O fruto sai inteiro da planta. A atualização Vanilla conserva a haste (Regra 478).
+            return Blocks.AIR.getDefaultState();
+        }
+
         Block crop = harvested.getBlock();
 
         for (ItemStack dropped : drops) {

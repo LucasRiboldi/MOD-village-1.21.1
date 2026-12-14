@@ -15,7 +15,7 @@ import java.util.UUID;
 final class IdleWorkers {
 
     /** As ajudas de quem está sem tarefa do ofício. */
-    enum Help { GROVE, SNOW, PATH, ROAD_CLEARING, GROUND_PICKUP, UPKEEP }
+    enum Help { GROVE, SNOW, PATH, ROAD_CLEARING, GROUND_PICKUP, UPKEEP, LEVELING }
 
     private IdleWorkers() {
     }
@@ -27,6 +27,7 @@ final class IdleWorkers {
         return villager.isAlive() && !villager.isSleeping()
                 && VillageColonyMod.TASKS.assignedTo(id).isEmpty()
                 && WorkHours.isWorkTime(world, villager)
+                && (own == Help.LEVELING || !LevelingShift.isActive(world, villager))
                 && !StrandedWorkers.isStranded(id) && !PenEscape.isEscaping(id) && !ShepherdHerding.isHerding(id) && !ShepherdRound.isWalking(id) && !FarmRound.isOnRound(id)
                 && (own == Help.GROVE || !IdleHelps.isHelping(id))
                 && (own == Help.SNOW || !SnowShovel.isShoveling(id))

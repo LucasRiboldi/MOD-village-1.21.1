@@ -57,8 +57,9 @@ public class PenTetherGameTest implements FabricGameTest {
         context.complete();
     }
 
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_lead_wait", tickLimit = 20)
-    public void waitingAtTheGateReplacesTheOldFetchDestination(TestContext context) {
+    /** Regra 479: o salto de entrada substitui o destino antigo assim que a guia encurta. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_lead_entry", tickLimit = 20)
+    public void enteringWithTheShortLeashClearsTheOldFetchDestination(TestContext context) {
         ShepherdPens.Pen pen = pen(context);
         context.getWorld().setBlockState(pen.gate(), Blocks.OAK_FENCE_GATE.getDefaultState());
         VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 1, 1));
@@ -72,15 +73,9 @@ public class PenTetherGameTest implements FabricGameTest {
             ShepherdHerding.step(context.getWorld(), shepherd.getUuid(), herd);
             context.assertFalse(context.getWorld().getBlockState(pen.gate()).get(FenceGateBlock.OPEN),
                     "Regra 417: a porteira abriu antes de o pastor entrar no curral");
-            context.assertTrue(WorkTargets.of(shepherd.getUuid()).filter(pen.outside()::equals).isPresent()
-                            && WorkTargets.arrivalOf(shepherd.getUuid()) == 0,
-                    "N26: o pastor espera na entrada mas ainda caminha para o destino antigo");
-            BlockPos near = pen.outside().east(2);
-            cow.refreshPositionAndAngles(near.getX() + 0.5, near.getY(), near.getZ() + 0.5, 0, 0);
-            ShepherdHerding.step(context.getWorld(), shepherd.getUuid(), herd);
             context.assertTrue(herd.phase == ShepherdHerding.Phase.JUMP_IN && WorkTargets.of(shepherd.getUuid()).isEmpty()
                             && cow.getLeashHolder() == shepherd,
-                    "N27: com o animal perto, o pastor não entra primeiro mantendo a corda");
+                    "a entrada deve limpar o destino antigo e manter a guia no pastor");
         } finally {
             WorkTargets.clear(shepherd.getUuid());
             shepherd.discard();

@@ -70,9 +70,13 @@ public final class MinerHands {
             if (!ores.isEmpty()) {
                 MinerHaul.Haul haul = MinerHaul.deposit(world, job.task.colonyId(), storage, ores, job.target,
                         MinecraftTypeAdapter.toItem(job.wanted).orElse(null));
-                job.collected += haul.stored();
-                job.toward += haul.wanted();
-                ActionJournal.action(villager.getUuid(), "MINED", "SHELL_ORE", haul.stored(), job.target, "rule 427");
+                MinerHaul.credit(job, haul);
+                ActionJournal.action(villager.getUuid(), "MINED", "SHELL_ORE", haul.stored(), job.target,
+                        "rule 427 " + delivery(job, haul));
+                if (job.toward >= job.task.amount()) {
+                    finishTask(villager.getUuid(), job);
+                    return;
+                }
             }
         }
 
@@ -189,8 +193,7 @@ public final class MinerHands {
                 job.target,
                 MinecraftTypeAdapter.toItem(job.wanted).orElse(null));
 
-        job.collected += haul.stored();
-        job.toward += haul.wanted();
+        MinerHaul.credit(job, haul);
 
         // Por bloco, em DEBUG: o diário de ações (MINED, abaixo) e o status
         // por minuto dos mineiros dizem o trabalho sem inflar o log (§11).
@@ -200,7 +203,8 @@ public final class MinerHands {
                 haul.stored(),
                 job.target.toShortString(),
                 job.collected);
-        ActionJournal.action(villager.getUuid(), "MINED", job.task.targetResource().name(), haul.stored(), job.target, "");
+        ActionJournal.action(villager.getUuid(), "MINED", job.task.targetResource().name(), haul.stored(),
+                job.target, delivery(job, haul));
 
         if (job.toward >= job.task.amount()) {
             finishTask(villager.getUuid(), job);
@@ -310,8 +314,28 @@ public final class MinerHands {
                 .orElse(false);
     }
 
+    static void pause(VillagerEntity miner) {
+        UUID id = miner.getUuid();
+        Job job = MinerWork.JOBS.get(id);
+        if (job != null && (job.target != null || MineClaims.armAlreadyHeld(MinerWork.mineIdOf(job), id).isPresent())) {
+            if (job.target != null && job.progress > 0) {
+                miner.getWorld().setBlockBreakingInfo(miner.getId(), job.target, -1);
+            }
+            release(id, job);
+            job.stepDown = null;
+            MineClaims.release(id);
+        }
+    }
+
+    private static String delivery(Job job, MinerHaul.Haul haul) {
+        return "task=" + job.task.id() + " wanted=" + job.wanted + " deposited=" + haul.wanted()
+                + " progress=" + job.toward + "/" + job.task.amount();
+    }
+
     /** Larga a pedra de agora e volta a procurar. */
     static void release(UUID workerId, Job job) {
+        job.prospecting = false;
+        job.waypoint = null;
         job.target = null;
         job.detour = null;
         job.approach = null;

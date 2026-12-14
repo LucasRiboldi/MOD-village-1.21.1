@@ -337,6 +337,11 @@ public final class ChestWithdrawer {
      * jogador pela porta dos fundos.
      */
     public static Optional<Item> seedIn(ServerWorld world, ColonyPos chest) {
+        return seedIn(world, chest, false);
+    }
+
+    /** Semente de haste só entra na busca feita para um canteiro de fazenda (Regra 478). */
+    public static Optional<Item> seedIn(ServerWorld world, ColonyPos chest, boolean allowStem) {
         Inventory inventory = inventoryAt(world, chest);
 
         if (inventory == null) {
@@ -346,7 +351,7 @@ public final class ChestWithdrawer {
         for (int slot = 0; slot < inventory.size(); slot++) {
             ItemStack stack = inventory.getStack(slot);
 
-            if (!stack.isEmpty() && CropPatch.isSeed(stack.getItem())) {
+            if (!stack.isEmpty() && isSeed(stack.getItem(), allowStem)) {
                 return Optional.of(stack.getItem());
             }
         }
@@ -355,7 +360,7 @@ public final class ChestWithdrawer {
     }
 
     /** Toda semente diferente que houver neste baú, na ordem dos slots, sem tirá-las. */
-    public static List<Item> seedsIn(ServerWorld world, ColonyPos chest) {
+    public static List<Item> seedsIn(ServerWorld world, ColonyPos chest, boolean allowStem) {
         Inventory inventory = inventoryAt(world, chest);
         List<Item> seeds = new ArrayList<>();
 
@@ -366,7 +371,7 @@ public final class ChestWithdrawer {
         for (int slot = 0; slot < inventory.size(); slot++) {
             Item item = inventory.getStack(slot).getItem();
 
-            if (!inventory.getStack(slot).isEmpty() && CropPatch.isSeed(item) && !seeds.contains(item)) {
+            if (!inventory.getStack(slot).isEmpty() && isSeed(item, allowStem) && !seeds.contains(item)) {
                 seeds.add(item);
             }
         }
@@ -380,7 +385,11 @@ public final class ChestWithdrawer {
      * @return se ela saiu
      */
     public static boolean takeSeed(ServerWorld world, ColonyPos chest, Item seed) {
-        return CropPatch.isSeed(seed) && takeOne(world, chest, seed) == 1;
+        return isSeed(seed, true) && takeOne(world, chest, seed) == 1;
+    }
+
+    private static boolean isSeed(Item item, boolean allowStem) {
+        return CropPatch.isSeed(item) || (allowStem && StemFruit.isSeed(item));
     }
 
     /**

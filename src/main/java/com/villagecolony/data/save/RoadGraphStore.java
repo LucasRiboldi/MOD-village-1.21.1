@@ -13,6 +13,9 @@ import java.util.UUID;
 public final class RoadGraphStore {
     private final Map<UUID, NbtCompound> payloads = new HashMap<>();
 
+    /** Os ramais manuais vêm dos blocos no mundo e só valem após leitura física (ADR-065 §11). */
+    private final Map<UUID, RoadGraph> markerGraphs = new HashMap<>();
+
     /** As colunas que cada colônia calçou — Regra 390: só elas podem voltar ao solo pela limpeza. */
     private final Map<UUID, java.util.Set<Long>> laid = new HashMap<>();
 
@@ -26,10 +29,28 @@ public final class RoadGraphStore {
         this.changed = changed;
     }
 
-    /** Grafo do disco ainda requer revalidação física antes do uso — ADR-043. */
+    /** Grafo publicado para navegação e visualização, incluindo os marcadores lidos nesta sessão. */
     public Optional<RoadGraph> graph(UUID colonyId) {
+        RoadGraph markers = markerGraphs.get(colonyId);
+        return markers == null ? plannedGraph(colonyId) : Optional.of(markers);
+    }
+
+    /** O grafo planejado do disco ainda requer revalidação física antes do uso — ADR-043. */
+    public Optional<RoadGraph> plannedGraph(UUID colonyId) {
         NbtCompound payload = payloads.get(colonyId);
         return payload == null ? Optional.empty() : RoadGraphSave.decode(payload);
+    }
+
+    public boolean hasMarkers(UUID colonyId) {
+        return markerGraphs.containsKey(colonyId);
+    }
+
+    public void publishMarkers(UUID colonyId, Optional<RoadGraph> graph) {
+        if (graph.isPresent()) {
+            markerGraphs.put(colonyId, graph.get());
+        } else {
+            markerGraphs.remove(colonyId);
+        }
     }
 
     /** Versão desconhecida desabilita planejamento, sem truncar seu payload — ADR-043. */
@@ -148,6 +169,7 @@ public final class RoadGraphStore {
 
     void read(NbtCompound root, Set<UUID> colonies) {
         payloads.clear();
+        markerGraphs.clear();
         payloads.putAll(RoadGraphSave.read(root, colonies));
         laid.clear();
 

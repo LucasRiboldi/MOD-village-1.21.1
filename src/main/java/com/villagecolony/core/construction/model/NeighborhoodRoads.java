@@ -55,12 +55,20 @@ public final class NeighborhoodRoads {
     public static RoadLines.Result build(Set<ColonyPos> cells, ColonyPos center, Set<ColonyPos> fronts, PathTerrain terrain,
                                          NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow,
                                          int @org.jspecify.annotations.Nullable [] edge) {
+        return build(cells, center, fronts, terrain, routes, dirty, limit, today, grow, edge, Optional.empty());
+    }
+
+    /** O ramal casa–arco entra na mesma fila e precisa ter uma ponta na rede (Regra 386). */
+    public static RoadLines.Result build(Set<ColonyPos> cells, ColonyPos center, Set<ColonyPos> fronts, PathTerrain terrain,
+                                         NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow,
+                                         int @org.jspecify.annotations.Nullable [] edge, Optional<MineHomeWay.Ends> mineHome) {
         Map<Long, Integer> physical = new HashMap<>();
 
         cells.forEach(at -> physical.putIfAbsent(ColonyRoads.column(at.x(), at.z()), at.y()));
 
         ColonyPos hub = hubOf(center, physical, terrain);
-        CityStreets.Grid grid = CityStreets.build(hub, fronts, physical, terrain, routes, dirty, limit, today, grow, edge);
+        CityStreets.Grid grid = CityStreets.build(hub, fronts, physical, terrain, routes, dirty, limit, today, grow, edge,
+                mineHome.filter(ends -> fronts.contains(ends.house()) && fronts.contains(ends.gate())));
         Map<Long, Integer> columns = grid.columns();
         Map<Long, Integer> toLay = new HashMap<>();
         Set<Long> doors = new HashSet<>();

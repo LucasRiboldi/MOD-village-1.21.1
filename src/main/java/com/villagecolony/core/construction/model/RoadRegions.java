@@ -28,6 +28,23 @@ public final class RoadRegions {
         return ColonyRoads.column(Math.floorDiv(x, SIZE), Math.floorDiv(z, SIZE));
     }
 
+    /** Se algum quadrado sujo cai na caixa de busca de uma ligação (Regra 388). */
+    static boolean intersectsSearch(Set<Long> dirty, StreetRouter.Box box) {
+        if (dirty.isEmpty()) {
+            return false;
+        }
+
+        for (int x = box.minX(); x <= box.maxX() + SIZE - 1; x += SIZE) {
+            for (int z = box.minZ(); z <= box.maxZ() + SIZE - 1; z += SIZE) {
+                if (dirty.contains(regionOf(x, z))) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /** O que um quadrado precisa lembrar entre releituras: a impressão aceita e o que mudou na releitura anterior. */
     public static final class Memory {
 

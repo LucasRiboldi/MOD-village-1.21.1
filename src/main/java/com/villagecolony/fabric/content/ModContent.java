@@ -84,6 +84,10 @@ public final class ModContent {
     public static final Block SAND_PATH =
             new SandPathBlock(AbstractBlock.Settings.copy(Blocks.DIRT_PATH).mapColor(net.minecraft.block.MapColor.PALE_YELLOW));
 
+    public static final Block ROAD_MARKER = new RoadMarkerBlock(AbstractBlock.Settings.create()
+            .noCollision().nonOpaque().strength(0.25f).sounds(net.minecraft.sound.BlockSoundGroup.COPPER)
+            .pistonBehavior(net.minecraft.block.piston.PistonBehavior.DESTROY));
+
     /** A tocha da colônia — Regra 127 ({@link ColonyTorchBlock}): luz 15, chama laranja. */
     public static final Block COLONY_TORCH = new ColonyTorchBlock(
             AbstractBlock.Settings.copy(Blocks.TORCH).luminance(state -> 15));
@@ -119,6 +123,7 @@ public final class ModContent {
         registerBlock("builder_bench", BUILDER_BENCH);
         registerBlock("miner_bench", MINER_BENCH);
         registerBlock("sand_path", SAND_PATH);
+        registerBlock("road_marker", ROAD_MARKER);
         DesertFloorPathProcessor.register(); // Regra 438: a rua do deserto nasce em caminho de areia.
         registerTorch();
 
@@ -152,6 +157,7 @@ public final class ModContent {
             entries.add(SHEPHERD_BENCH);
             entries.add(BUILDER_BENCH);
             entries.add(MINER_BENCH);
+            entries.add(ROAD_MARKER);
         });
 
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries ->

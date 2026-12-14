@@ -31,11 +31,19 @@ final class WorkMaterialRecipeNeeds {
             ResourceId material,
             int needed,
             Map<ResourceType, Integer> wanted) {
+        addSmeltedIngredients(world, material, MinecraftTypeAdapter.toBlock(material)
+                .flatMap(WorkMaterials::firstKnownAlternative), needed, wanted);
+    }
+
+    static void addSmeltedIngredients(
+            ServerWorld world,
+            ResourceId material,
+            Optional<ResourceType> target,
+            int needed,
+            Map<ResourceType, Integer> wanted) {
         if (world == null || needed <= 0) {
             return;
         }
-        Optional<ResourceType> target = MinecraftTypeAdapter.toBlock(material)
-                .flatMap(WorkMaterials::firstKnownAlternative);
         Optional<Item> piece;
         Set<ResourceType> countedElsewhere = Set.of();
         if (target.isPresent()) {

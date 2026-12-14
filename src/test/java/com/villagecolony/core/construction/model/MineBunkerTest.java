@@ -43,6 +43,31 @@ class MineBunkerTest {
     }
 
     @Test
+    void theProtectedVolumeHasExactlyOneDoorInEveryOrientation() {
+        for (Side side : Side.values()) {
+            MineBunker bunker = new MineBunker(BUNKER.wall(), side);
+            Set<ColonyPos> cells = new HashSet<>(bunker.shell());
+            assertEquals(144, cells.size());
+            for (ColonyPos door : bunker.door()) {
+                assertTrue(cells.add(door));
+            }
+            for (ColonyPos air : bunker.room()) {
+                assertTrue(cells.add(air));
+            }
+            for (int row = 0; row <= 9; row++) {
+                for (int lane = -3; lane <= 3; lane++) {
+                    for (int height = -2; height <= 4; height++) {
+                        ColonyPos cell = bunker.asGallery().cell(bunker.wall(), row, lane, height);
+                        boolean inside = row >= 1 && row <= 8 && Math.abs(lane) <= 2 && height >= -1 && height <= 3;
+                        assertEquals(inside, cells.contains(cell));
+                        assertEquals(inside, bunker.protects(cell));
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     void fourBedsFitTwoPerSideWithTheHeadTowardTheBack() {
         Set<ColonyPos> used = new HashSet<>();
         for (int slot = 0; slot < MineBunker.BEDS; slot++) {

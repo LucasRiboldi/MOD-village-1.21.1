@@ -4,8 +4,8 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 366
-- **Só usa a classe indicada:** 85
+- **Cita a regra:** 370
+- **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 6
 - **Fora de vigor:** 14
 
@@ -44,7 +44,7 @@ classe prova menos ainda.
 | 31 | O fazendeiro planta o que tem e colhe o que está pronto | classe | ActionJournalGameTest, BoneMealRoundGameTest, ColonyFixture |
 | 32 | ~~Móveis e cama entram depois da casa pronta~~ — substituída em 10-22 pela 21 (C-02, auto… | fora de vigor |  |
 | 33 | Pedido de commit+push também atualiza o JAR local | nenhum |  |
-| 34 | A lava nunca surge automática | classe | BuilderGameTest, ChainRootsGameTest, ConstructionSupplyAuditGameTest |
+| 34 | A lava nunca surge automática | classe | BuilderGameTest, BuilderMaterialsGameTest, ChainRootsGameTest |
 | 35 | Carpinteiro titular na BigHouseMOD, cama e baú à direita da porta, corredor livre até a e… | cita | BigHouseModBlueprintGameTest |
 | 36 | O viveiro (terra enraizada + rebento) é do lenhador | classe | DesertFixesGameTest, LumberjackNurseryTargetTest, NurserySkyGameTest |
 | 37 | Cada aldeão usa a ferramenta de ferro apropriada para a ação | classe | BetterToolGameTest, LumberjackGameTest, ProfessionReviewGameTest |
@@ -52,7 +52,7 @@ classe prova menos ainda.
 | 39 | Comida é feita pelo fazendeiro (pão do trigo acima de 32) | classe | ProfessionReviewGameTest, VillageMealsGameTest |
 | 40 | Piso de fundido só com cadeia do cru | cita | BuilderMaterialsGameTest |
 | 41 | Corante, linha, pó de osso e drops de inimigo e animal aparecem automáticos | classe | BuilderGameTest, BuilderMaterialsGameTest, ConstructionStallGameTest |
-| 42 | Mineiro para de guardar um tipo aos 256 no baú (fora o pedido) | classe | MinerHaulCapGameTest, MinerOverflowGameTest, PublicChestsGameTest |
+| 42 | Mineiro para de guardar um tipo aos 256 no baú (fora o pedido) | classe | MineShiftGameTest, MinerHaulCapGameTest, MinerOverflowGameTest |
 | 43 | O pastor faz o rebanho procriar | classe | FlockHarvestGameTest, FlockHarvestTest, FlockSurplusGameTest |
 | 44 | Ofício do mod exclui ofício Vanilla | cita | VillagerRulesGameTest |
 | 45 | Os baús da colônia são todos os da vila, e só eles: com a vila medida, todo baú livre den… | cita | GroundPickupGameTest |
@@ -68,7 +68,7 @@ classe prova menos ainda.
 | 55 | Roça grande primeiro; fundidor ocioso adianta o cru; lenhador ocioso planta mudas até 10… | cita | GrowingPiecesGameTest |
 | 56 | Expansão do terreno: a caixa cresce só com rua e obra, nunca com faixa vazia anexada (0.3… | cita | PublicChestPlacementGameTest, VillageExpansionGameTest, VillageExpansionTest |
 | 57 | O pastor põe no máximo um poste por casa e um por cercado (nenhum poste novo a até 6 bloc… | classe | EntrancesAtTheDoorGameTest, FarmRoundGameTest, HerdHopGameTest |
-| 58 | Madeira e pedra cruas podem passar dos limites do baú do ofício e do teto por tipo: o exc… | classe | MinerHaulCapGameTest, MinerOverflowGameTest, PublicChestPlacementGameTest |
+| 58 | Madeira e pedra cruas podem passar dos limites do baú do ofício e do teto por tipo: o exc… | classe | MineShiftGameTest, MinerHaulCapGameTest, MinerOverflowGameTest |
 | 59 | Ajudam a obra só carpinteiro e pedreiro (fazendeiro e pastor não); o carpinteiro guarda u… | classe | BuilderPavingGameTest, ConstructionZoneGameTest, GraphOnlyPathsGameTest |
 | 60 | O tipo de obra que passa uma volta inteira da varredura sem lote fica 30 min fora da vez;… | classe | BigHouseFoundationGameTest, ColonyModelsGameTest, ConstructionOrderTest |
 | 61 | A colônia só é dada como abandonada sem vila à vista do centro nem dentro da caixa, e com… | classe | ColonyAbandonmentTest, GroundPickupGameTest, test_graphify_relabel |
@@ -167,7 +167,7 @@ classe prova menos ainda.
 | 154 | Lenhador, fundidor e fazendeiro: os ajustes do O5–O7 (autor 10-28; pedido de novo em 10-2… | cita | VillageGroveGameTest |
 | 155 | A boca da mina ganha o portão do autor (10-29, estrutura mine_entrance.nbt, 9×7×5): no lu… | classe | BiomeBlueprintsGameTest, EntrancesAtTheDoorGameTest, MineHomeWayGameTest |
 | 156 | O pedreiro alisa o chão da vila (autor 10-29, 11-06): sem tarefa, uma vez por minuto ele… | classe | BiomeSoilGameTest, FallingSandGuardGameTest, GroundSmoothingGameTest |
-| 157 | O mineiro não quebra o que segura algo solto (autor 10-29, jogo da 0.3.108: o cascalho pe… | classe | MineGravityGameTest, MineLooseGameTest, MineSettlingGameTest |
+| 157 | O mineiro não quebra o que segura algo solto (autor 10-29, jogo da 0.3.108: o cascalho pe… | classe | MineBunkerGameTest, MineCircleRouteGameTest, MineGravityGameTest |
 | 158 | Sem cama no andar de baixo da casa de escada de mão (autor 10-29, jogo da 0.3.108: 9 de 2… | classe | BedChoiceGameTest, BedPlanTest, BiomeBlueprintsGameTest |
 | 159 | O aldeão da colônia pula 2 blocos e por cima da cerca (autor 10-29, depois do jogo da 0.3… | cita | LumberjackGameTest, PenEscapeGameTest |
 | 160 | O construtor trabalha do chão, e quem fica num telhado desce. Da zona da obra (pegada + 4… | cita | StreetRouteGameTest |
@@ -304,7 +304,7 @@ classe prova menos ainda.
 | 291 | O grafo pisa na tábua de rua e na frente de toda porta (autor 15-11, G1 e G5 da ADR-056;… | cita | GraphFloorGameTest |
 | 292 | Sem torre de minério e sem ar protegido no alisamento (autor 15-11, G3 da ADR-056, escolh… | cita | OreTowerGameTest, VillageGroundGameTest |
 | 293 | O pátio da boca da mina (autor 15-11, G4 da ADR-056; o nó de entrada passou para sob o ar… | cita | MineYardGameTest |
-| 294 | Os ociosos tiram a sobra da vila (autor 15-11, G6 da ADR-056; jogo da 0.4.85: bloco solto… | cita | StrayBlocksGameTest |
+| 294 | O Zelador tira os blocos soltos e os ociosos tiram os tocos (G6 da ADR-056, emenda da Reg… | cita | StrayBlocksGameTest |
 | 295 | A ligação do grafo não some na montanha (autor 15-11, jogo da 0.4.88, opção 3). O grafo o… | cita | EntrancesAtTheDoorGameTest, GraphFloorGameTest |
 | 296 | As estruturas da vila nascem no solo suavizado (autor 15-11, jogo da 0.4.88 em montanha,… | cita | VillageBlendTest, VillagePiecesGameTest |
 | 297 | O chão em volta da obra nova é suavizado como o da vila (autor 15-11, jogo da 0.4.88 em m… | cita | SiteSurroundingsGameTest |
@@ -443,7 +443,7 @@ classe prova menos ainda.
 | 430 | Um comando liga todos os grafos (autor 09-12: "criar um único comando que liga a visibili… | cita | GraphsCommandGameTest |
 | 431 | A folha protegida não segura o tronco (autor, V2 do jogo da 0.4.184 na taiga: "troncos co… | cita | OpenSiteRingGameTest, TreeProtectedLeafGameTest |
 | 434 | O bunker da mina (autor 09-12, M4 opção C, e 10-12, ADR-077): no salão principal de cada… | cita | MineBunkerGameTest, MineBunkerTest |
-| 435 | O bunker acompanha a frente e o mineiro folga (autor 09-12, M4 opção C, ADR-077): vale o… | cita | DayOffTest, MineBunkerGameTest |
+| 435 | O bunker acompanha a frente e o mineiro folga (autor 09-12, M4 opção C, ADR-077): vale o… | cita | DayOffTest, MineBunkerGameTest, MineCircleGameTest |
 | 436 | Um grafo só (autor 09-12, L4 9🅰️ e opção B da etapa 4, ADR-065): o grafo de ruas é sempre… | cita | CityStreetsTest, TestHouse |
 | 437 | Andar não é calçar (autor 09-12, opção C do deserto sem grafo, ADR-065): o terreno do tra… | cita | CityStreetsTest, DesertGraphGroundGameTest, VillageSquareGroundGameTest |
 | 438 | A rua do deserto nasce em caminho de areia (autor 09-12, opção B da pesquisa docs/researc… | cita | DesertStreetPathGameTest, VillageSquareGroundGameTest |
@@ -479,6 +479,14 @@ classe prova menos ainda.
 | 469 | O pedreiro faz o pedregulho da obra (autor 11-12, mesma análise: na 0.4.223 a obra espero… | cita | BuildFirstGoodsGameTest |
 | 470 | A obra antes do produto de valor (autor 11-12, análise das 10 partidas de 06-12 a 11-12:… | cita | BuildFirstGoodsGameTest |
 | 471 | A base só é julgada antes da primeira peça (jogos da 0.4.182, 0.4.199, 0.4.209 e 0.4.225:… | cita | StartedBuildBaseGameTest |
-| 472 | O mineiro e o lenhador começam na casa do ofício (autor 11-12: "o mineiro do mod deve nas… | cita | LumberjackHomeGameTest, MinerHomeFoundationGameTest, VillageFoundationGameTest |
+| 472 | O mineiro e o lenhador começam na casa do ofício (autor 11-12: "o mineiro do mod deve nas… | cita | ColonyVillagers, ColonyVillagersGameTest, LumberjackHomeGameTest |
 | 473 | O bosque do lenhador vem depois da casa (autor 11-12: "todo o bosque o lenhador só tenta… | cita | LumberjackHomeGameTest |
 | 474 | O lenhador planta uma muda a cada sete dias em volta da casa (autor 11-12: "a cada 7 dias… | cita | LumberjackHomeGameTest |
+| 475 | Segurança no subsolo (ADR-080). Crianças não entram pela navegação e podem sair. Adultos… | classe | MineShiftGameTest |
+| 476 | Frentes independentes (ADR-080). A descida continua com um titular. Outro mineiro já na m… | classe | MineShiftGameTest, SecondMineCampGameTest |
+| 477 | Entrega por pedido de mineração (ADR-080). Só o item pedido que entrou no baú conta para… | classe | MineShiftGameTest |
+| 478 | Colheita e plantio de melancia e abóbora (item 6 da savana, opção C). O fazendeiro recolh… | classe | FarmRoundGameTest |
+| 479 | Guia curta no curral. Ao se aproximar da porteira, o pastor encurta a guia para dois bloc… | cita | PenJumpGameTest, PenTetherGameTest, ShepherdHerdingGameTest |
+| 480 | Troca de estoque 1:1. Quando faltar material à obra ou à fila de produção, um bloco de te… | cita | IdleSupportGameTest |
+| 481 | Turno de nivelamento. Um profissional livre por dois minutos pode ajudar no plano de altu… | cita | IdleSupportGameTest |
+| 482 | Marcador de Rua. Dentro da vila, o marcador registra uma entrada no piso já existente. O… | cita | SingleRoadGraphGameTest |

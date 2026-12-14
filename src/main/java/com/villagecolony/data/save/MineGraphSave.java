@@ -63,6 +63,7 @@ final class MineGraphSave {
         for (MineBunker bunker : mine.graph().bunkers()) {
             NbtCompound saved = position(bunker.wall());
             saved.putString("side", bunker.side().name());
+            saved.putString("plan", bunker.plan().name());
             bunkers.add(saved);
         }
         if (!bunkers.isEmpty()) {
@@ -104,8 +105,14 @@ final class MineGraphSave {
         NbtList bunkers = entry.getList("bunkers", NbtElement.COMPOUND_TYPE);
         for (int index = 0; index < bunkers.size(); index++) {
             NbtCompound saved = bunkers.getCompound(index);
-            MineSave.sideNamed(saved.getString("side"))
-                    .ifPresent(side -> mine.graph().recordBunker(new MineBunker(position(saved), side)));
+            String name = saved.contains("plan") ? saved.getString("plan") : MineBunker.Plan.ROOM_V1.name();
+            for (MineBunker.Plan plan : MineBunker.Plan.values()) {
+                if (plan.name().equals(name)) {
+                    MineSave.sideNamed(saved.getString("side"))
+                            .ifPresent(side -> mine.graph().recordBunker(new MineBunker(position(saved), side, plan)));
+                    break;
+                }
+            }
         }
         if (mine.shaft().isRamp() && entry.contains("rampSource", NbtElement.COMPOUND_TYPE)) {
             readStage(entry.getCompound("rampSource")).ifPresent(mine.graph()::recordRampSource);

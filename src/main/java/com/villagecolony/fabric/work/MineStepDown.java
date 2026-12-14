@@ -367,7 +367,7 @@ final class MineStepDown {
         BlockState state = world.getBlockState(cell);
 
         if (state.isAir() || state.isOf(Blocks.LIGHT)) { // o bloco de luz é vão (Regra 467)
-            return true;
+            return !BlockProtection.isColonyBuilt(cell);
         }
 
         return state.getFluidState().isEmpty() && BlockProtection.mayBreak(world, cell, state)
@@ -382,23 +382,23 @@ final class MineStepDown {
     private static boolean mayFloor(ServerWorld world, BlockPos floor) {
         BlockState state = world.getBlockState(floor);
 
-        return state.isReplaceable() && state.getFluidState().isEmpty()
+        return !BlockProtection.isColonyBuilt(floor) && state.isReplaceable() && state.getFluidState().isEmpty()
                 && floor.getY() < world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, floor.getX(), floor.getZ());
     }
 
     private Status dig(ServerWorld world, VillagerEntity villager, BlockPos at, @Nullable ColonyPos chest) {
+        if (!mayOpen(world, at)) {
+            world.setBlockBreakingInfo(villager.getId(), at, -1);
+            step = null;
+            breaking = null;
+            return Status.DIGGING;
+        }
         BlockState state = world.getBlockState(at);
-
         if (state.isOf(Blocks.LIGHT)) { // Regra 467: a luz sai na hora, sem quebrar nem render pedra
             world.setBlockState(at, Blocks.AIR.getDefaultState());
             return Status.DIGGING;
         }
         if (!at.equals(breaking)) {
-            if (!mayOpen(world, at)) {
-                step = null;
-                return Status.DIGGING;
-            }
-
             breaking = at.toImmutable();
             progress = 0;
             required = BlockBreakTime.ticksFor(world, at, state, villager);

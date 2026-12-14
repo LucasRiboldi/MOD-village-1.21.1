@@ -18,12 +18,14 @@ import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ChestWithdrawer;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.CropPatch;
+import com.villagecolony.fabric.integration.StemFruit;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
@@ -181,10 +183,14 @@ final class FarmerChores {
         // Regra 289: sem semente em baú nenhum, ela surge no baú de quem tem canteiro vazio na roça.
         LargeFarmSeeds.surgeIfOut(world, job.task.colonyId(), workerId, storage.chestPosition());
 
-        Optional<OwnFarm.Found> found = FarmOwners.farmOf(workerId).flatMap(farm -> OwnFarm.work(
-                world, farm,
-                seedChest(world, job.task.colonyId(), storage.chestPosition()).isPresent(),
-                FarmOwners.isSecondOwner(workerId)));
+        UUID colonyId = job.task.colonyId();
+        var own = storage.chestPosition();
+        Optional<OwnFarm.Found> found = FarmOwners.farmOf(workerId).flatMap(farm -> {
+            boolean ordinary = seedChest(world, colonyId, own).isPresent();
+            boolean stem = !ordinary && seedChest(world, colonyId, own, true).isPresent();
+            return OwnFarm.work(world, farm, plot -> ordinary || (stem && StemFruit.hasRoom(world, farm, plot)),
+                    at -> StemFruit.canHarvest(world, colonyId, at), FarmOwners.isSecondOwner(workerId));
+        });
 
         if (found.isEmpty() || FarmerSetAside.isSetAside(workerId, found.get().at(), world.getTime())) {
             job.ownFarmQuietUntil = world.getTime() + OwnFarm.QUIET_TICKS;
@@ -210,12 +216,16 @@ final class FarmerChores {
      * outro baú da colônia também planta.
      */
     static Optional<ColonyPos> seedChest(ServerWorld world, UUID colonyId, ColonyPos own) {
-        if (ChestWithdrawer.seedIn(world, own).isPresent()) {
+        return seedChest(world, colonyId, own, false);
+    }
+
+    static Optional<ColonyPos> seedChest(ServerWorld world, UUID colonyId, ColonyPos own, boolean allowStem) {
+        if (ChestWithdrawer.seedIn(world, own, allowStem).isPresent()) {
             return Optional.of(own);
         }
 
         for (ColonyPos chest : ColonyChests.nearestFirst(world, colonyId, own)) {
-            if (ChestWithdrawer.seedIn(world, chest).isPresent()) {
+            if (ChestWithdrawer.seedIn(world, chest, allowStem).isPresent()) {
                 return Optional.of(chest);
             }
         }
@@ -232,11 +242,15 @@ final class FarmerChores {
      * nome ({@code wheat_seeds} → {@code wheat}); cenoura e batata são a própria semente.
      */
     static Optional<Item> scarcestSeed(ServerWorld world, UUID colonyId, ColonyPos chest) {
+        return scarcestSeed(world, colonyId, chest, false);
+    }
+
+    private static Optional<Item> scarcestSeed(ServerWorld world, UUID colonyId, ColonyPos chest, boolean allowStem) {
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colonyId, chest);
         Item best = null;
         int fewest = Integer.MAX_VALUE;
 
-        for (Item seed : ChestWithdrawer.seedsIn(world, chest)) {
+        for (Item seed : ChestWithdrawer.seedsIn(world, chest, allowStem)) {
             int have = ColonyChests.countIn(world, chests, cropOf(seed));
 
             if (have < fewest) {
@@ -250,6 +264,10 @@ final class FarmerChores {
 
     /** O que esta semente rende: o item sem o "_seeds", ou ela mesma (cenoura, batata). */
     static Item cropOf(Item seed) {
+        if (seed == Items.MELON_SEEDS) {
+            return Items.MELON_SLICE;
+        }
+
         Identifier id = Registries.ITEM.getId(seed);
 
         if (!id.getPath().endsWith("_seeds")) {
@@ -259,6 +277,14 @@ final class FarmerChores {
         Identifier crop = Identifier.of(id.getNamespace(), id.getPath().substring(0, id.getPath().length() - "_seeds".length()));
 
         return Registries.ITEM.getOrEmpty(crop).orElse(seed);
+    }
+
+    private static boolean canSowStem(ServerWorld world, UUID workerId, BlockPos plot) {
+        return FarmOwners.farmOf(workerId).filter(farm -> StemFruit.hasRoom(world, farm, plot)).isPresent();
+    }
+
+    static Optional<ColonyPos> seedChestFor(ServerWorld world, UUID workerId, Job job, WorkerStorage storage) {
+        return seedChest(world, job.task.colonyId(), storage.chestPosition(), canSowStem(world, workerId, job.target));
     }
 
     /**
@@ -271,8 +297,9 @@ final class FarmerChores {
     static void sow(
             ServerWorld world, VillagerEntity villager, Job job, WorkerStorage storage) {
 
-        Optional<ColonyPos> chest = seedChest(world, job.task.colonyId(), storage.chestPosition());
-        Optional<Item> seed = chest.flatMap(at -> scarcestSeed(world, job.task.colonyId(), at));
+        boolean allowStem = canSowStem(world, villager.getUuid(), job.target);
+        Optional<ColonyPos> chest = seedChest(world, job.task.colonyId(), storage.chestPosition(), allowStem);
+        Optional<Item> seed = chest.flatMap(at -> scarcestSeed(world, job.task.colonyId(), at, allowStem));
 
         if (seed.isEmpty() || !ChestWithdrawer.takeSeed(world, chest.get(), seed.get())) {
 
@@ -285,7 +312,10 @@ final class FarmerChores {
         // Regra 289: a terra comum entre os canteiros da roça é arada antes de receber a semente.
         OwnFarm.tillIfDirt(world, job.target);
 
-        if (CropPatch.sow(world, job.target, seed.get())) {
+        boolean planted = StemFruit.isSeed(seed.get())
+                ? allowStem && StemFruit.sow(world, job.target, seed.get())
+                : CropPatch.sow(world, job.target, seed.get());
+        if (planted) {
             VillageColonyMod.LOGGER.info(
                     "Farmer {} sowed {} at {}",
                     villager.getUuid(),
@@ -312,12 +342,16 @@ final class FarmerChores {
             return;
         }
 
-        BlockState state = world.getBlockState(job.target);
+        UUID colonyId = job.task.colonyId();
+        if (!StemFruit.canHarvest(world, colonyId, job.target)) {
+            FarmerWork.release(villager.getUuid(), job);
+            return;
+        }
 
+        BlockState state = world.getBlockState(job.target);
         List<ItemStack> drops = new ArrayList<>(
                 Block.getDroppedStacks(state, world, job.target, null, null, ItemStack.EMPTY));
         BlockState replacement = CropPatch.reserveSeed(state, drops);
-        UUID colonyId = job.task.colonyId();
         if (!ChestDepositor.depositHarvest(world, storage.chestPosition(), colonyId, job.target, drops)) {
             job.harvestRetryAt = world.getTime() + HARVEST_RETRY_TICKS;
             IdleLog.recordAt(colonyId, FarmerWork.SUBJECT, IdleReason.STORAGE_FULL,
@@ -341,7 +375,8 @@ final class FarmerChores {
                 job.target.toShortString(),
                 job.collected,
                 replacement.isAir() ? "nothing left to replant" : "replanted");
-        ActionJournal.action(villager.getUuid(), "HARVESTED", "crop", took, job.target, "");
+        String harvest = StemFruit.isFruit(state) ? Registries.BLOCK.getId(state.getBlock()).toString() : "crop";
+        ActionJournal.action(villager.getUuid(), "HARVESTED", harvest, took, job.target, "");
         WorkerStrikes.worked(villager.getUuid(), job.task);
         if (took > 0) {
             TaskProgressWatch.progressed(job.task); // colheita guardada é progresso útil, como no lenhador

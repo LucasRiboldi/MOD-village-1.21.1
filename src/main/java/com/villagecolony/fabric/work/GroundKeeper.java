@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * O Zelador, dono do chão da vila — Regra 330, ADR-059. Ninguém mais calça nem nivela.
+ * O Zelador, dono do chão da vila — Regra 330, ADR-059. A Regra 481 permite ajuda no nivelamento.
  *
  * <p>O dia dele, na ordem do que mais atrapalha quem anda:
  * <ol>
@@ -97,8 +97,12 @@ public final class GroundKeeper {
      */
     static void pass(ServerWorld world, Colony colony, boolean full) {
         for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
-            if (!isKeeper(worker) || !(world.getEntity(worker.villagerId()) instanceof VillagerEntity keeper)
-                    || (!full && !GradeWork.arrived(world, colony.id(), keeper)) || !mayWork(world, keeper)) {
+            if (!(world.getEntity(worker.villagerId()) instanceof VillagerEntity keeper)) continue;
+            if (!isKeeper(worker)) {
+                LevelingShift.pass(world, colony, keeper, full);
+                continue;
+            }
+            if ((!full && !GradeWork.arrived(world, colony.id(), keeper)) || !mayWork(world, keeper)) {
                 continue;
             }
 
@@ -108,7 +112,8 @@ public final class GroundKeeper {
                 keeper.swingHand(Hand.MAIN_HAND);
                 WorkTime.groundWork(keeper.getUuid(), world.getTime());
                 KeeperShift.worked(colony.id());
-            } else if (GradeWork.targetOf(colony.id(), keeper.getUuid()).isEmpty() && !PathTrim.isWalking(colony.id())) {
+            } else if (GradeWork.targetOf(colony.id(), keeper.getUuid()).isEmpty() && !PathTrim.isWalking(colony.id())
+                    && !StrayBlocks.isTendingGround(keeper.getUuid())) {
                 // Nada a fazer no chão agora: a vez volta à calçada (Regra 441).
                 KeeperShift.nothingLeft(colony.id());
                 KeeperLog.idle(colony.id(), keeper, PathPaving.isPaving(keeper.getUuid()) ? "paving"
@@ -176,9 +181,18 @@ public final class GroundKeeper {
             ActionJournal.action(keeper.getUuid(), "LEVELLED", "minecraft:dirt", levelled, keeper.getBlockPos(),
                     "the height plan");
             count(world, colony.id(), 3, levelled);
+            return levelled;
         }
 
-        return levelled;
+        if (PathPaving.isPaving(keeper.getUuid())) {
+            return 0;
+        }
+
+        int cleared = StrayBlocks.workGround(world, colony, keeper);
+        if (cleared > 0) {
+            count(world, colony.id(), 3, cleared);
+        }
+        return Math.max(0, cleared);
     }
 
     /** O chão entre as construções: o lote da obra aberta, o vão sob a peça, o miolo do curral e o vão entre as bases. */

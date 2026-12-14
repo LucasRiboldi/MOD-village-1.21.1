@@ -23,7 +23,9 @@ import com.villagecolony.fabric.integration.TreeSpecies;
 import com.villagecolony.fabric.integration.VillageBiomes;
 import com.villagecolony.fabric.integration.VillageForest;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Heightmap;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -91,7 +93,7 @@ public final class LumberjackHomeFoundation {
         return house.isPresent();
     }
 
-    /** Recupera o bosque vazio de uma casa existente durante o ciclo da colônia. */
+    /** Recupera vagas seguras do bosque de uma casa existente (Regras 409 e 473). */
     public static void recoverGrove(ServerWorld world, Colony colony) {
         if (world.getTime() < NEXT_GROVE_CHECK.getOrDefault(colony.id(), Long.MIN_VALUE)) {
             return;
@@ -100,11 +102,35 @@ public final class LumberjackHomeFoundation {
         LumberjackGrove.homeOf(colony.id()).filter(Building::finished).ifPresent(house -> {
             BlockPos middle = MinecraftTypeAdapter.toBlockPos(LumberjackGrove.middleOf(house));
             List<TreeSpecies> species = speciesAt(world, colony);
-            if (!species.isEmpty() && world.isChunkLoaded(middle)
-                    && LumberjackGrove.treeFor(world, colony.id(), middle, log -> true).isEmpty()) {
+            if (species.isEmpty() || !world.isChunkLoaded(middle)) {
+                return;
+            }
+
+            int canopy = LumberjackGrove.canopyOf(species);
+            List<BlockPos> places = grovePlaces(house, canopy);
+            int occupied = (int) places.stream().filter(place -> occupiedGroveColumn(world, place)).count();
+            if (occupied == 0 && LumberjackGrove.treeFor(world, colony.id(), middle, log -> true).isEmpty()) {
                 plantGrove(world, colony, house, species);
+            } else if (occupied < LumberjackGrove.TREES) {
+                int planted = LumberjackGroveSapling.fillVacancies(world, colony, species, places,
+                        LumberjackGrove.TREES - occupied, canopy, world.getRandom());
+                if (planted > 0) {
+                    VillageColonyMod.LOGGER.info("VC_LUMBER_HOME colony={}: {} occupied grove spots, {} saplings added",
+                            colony.id().toString().substring(0, 8), occupied, planted);
+                }
             }
         });
+    }
+
+    private static boolean occupiedGroveColumn(ServerWorld world, BlockPos place) {
+        if (!world.isChunkLoaded(place)) {
+            return false;
+        }
+        int top = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, place.getX(), place.getZ());
+        BlockPos surface = place.withY(top);
+        return world.getBlockState(surface.down()).isIn(BlockTags.LOGS)
+                || world.getBlockState(surface).isIn(BlockTags.SAPLINGS)
+                || world.getBlockState(surface.down()).isIn(BlockTags.SAPLINGS);
     }
 
     private static List<TreeSpecies> speciesAt(ServerWorld world, Colony colony) {

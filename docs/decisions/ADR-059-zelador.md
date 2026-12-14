@@ -19,9 +19,10 @@ atividade de outra").
    `MAINTAIN_GROUND`) e trabalha de mão vazia.
 2. **Uma vaga por vila.** O Zelador é da primeira leva: o oitavo adulto, antes do pastor, que fica com o nono (emenda de
    2026-12-09, Regra 439); depois da falta de comida e antes da segunda leva. A fundação continua fazendo nascer só os oito ofícios (Regras 259 e 298).
-3. **Só o Zelador cuida do chão.** Pedreiro, carpinteiro, fundidor, construtor e o adulto sem ofício deixam de calçar,
-   nivelar e tirar neve. O pedreiro e o carpinteiro seguem mantendo as construções (Regra 221), o pastor alimenta o
-   rebanho e o adulto sem ofício carrega.
+3. **O Zelador cuida do chão.** A Regra 481 (autor, 2026-12-13) permite ajuda no plano de alturas a profissionais
+   livres por dois minutos, quando houver uma coluna disponível. O turno reserva o aldeão por doze minutos de
+   servidor, preserva seu ofício e respeita o expediente. Calçamento e retirada de neve cabem ao Zelador.
+   O pedreiro e o carpinteiro mantêm as construções (Regra 221), o pastor alimenta o rebanho e o adulto sem ofício carrega.
 4. **O dia do Zelador**, na ordem do que mais atrapalha quem anda:
    1. a linha do grafo a calçar (`PathPaving`, que tem a vez enquanto há trecho);
    2. o caminho fora da linha volta ao solo do bioma, para ficar uma linha só (`PathTrim`);

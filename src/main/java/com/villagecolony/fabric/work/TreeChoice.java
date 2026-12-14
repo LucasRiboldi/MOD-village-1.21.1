@@ -232,12 +232,14 @@ public final class TreeChoice {
         job.stalled = 0;
         job.closest = Double.MAX_VALUE;
         job.noCloser = 0;
+        job.alternateStand = null;
+        job.triedAlternateStand = false;
 
         if (job.task.state() == TaskState.RESERVED) {
             job.task.start();
         }
 
-        walkTo(world, villager, plan.base());
+        walkTo(world, villager, job);
 
         return LumberjackWork.Outcome.SEARCHED;
     }
@@ -397,8 +399,9 @@ public final class TreeChoice {
      * é a reposição — não a primeira escrita — que faz o caminho
      * acontecer. Ver §17, E4.
      */
-    static void walkTo(ServerWorld world, VillagerEntity villager, BlockPos tree) {
-        BlockPos stand = approachTo(world, tree);
+    static void walkTo(ServerWorld world, VillagerEntity villager, LumberjackWork.Job job) {
+        BlockPos tree = job.plan.base();
+        BlockPos stand = standFor(world, job);
 
         // Árvore longe: por pernas (A7, pedido do autor de 2026-10-08). A navegação
         // Vanilla não traça caminho de 50–130 blocos e para no meio — o lenhador
@@ -418,6 +421,10 @@ public final class TreeChoice {
         }
 
         WorkTargets.set(villager.getUuid(), stand, 0);
+    }
+
+    static BlockPos standFor(ServerWorld world, LumberjackWork.Job job) {
+        return job.alternateStand == null ? approachTo(world, job.plan.base()) : job.alternateStand;
     }
 
     /**

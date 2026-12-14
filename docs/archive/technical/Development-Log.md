@@ -2,6 +2,72 @@
 
 # Development-Log.md
 
+## 14-12-2026 — 0.4.243, marcador no caminho elevado (opção B)
+
+A nota da 0.4.241 apontou um tabuleiro elevado com degraus que aparecia fisicamente no mapa com apenas a entrada do curral registrada. O Marcador de Rua lê o piso existente e liga sua ponta à rede transitável até o centro. A passagem sai da rede quando o piso abre um vão ou aparece água sob ele. A Regra 482 e a ADR-065 §11 registram a decisão.
+
+A revisão pré-merge encontrou uma diferença entre publicar a coluna e navegar nela. A rede passou a publicar também a altura de cada piso do ramal, para que o trecho longo mire o tabuleiro e o classifique como rua enquanto houver ligação. O chão abaixo mantém sua classificação. A altura é recalculada a partir do mundo.
+
+## 13-12-2026 — 0.4.242, bosque e construção (opção B)
+
+A auditoria da savana registrou bosque com 3 de 17 árvores, peças de acácia sem tarefa e peças prontas ainda na fila. O ciclo repõe mudas nas vagas seguras do bosque parcial. O lenhador tenta alcançar outro lado do tronco antes de abrir o desvio. Na obra, a prioridade de suprimento entra depois que as tarefas são geradas e antes da atribuição. A navegação procura outra entrada da zona e a fila reconhece o que já está assentado.
+
+## 13-12-2026 — 0.4.241, guia curta, trocas e nivelamento (opção B)
+
+O pastor encurta o comprimento de tração da guia para dois blocos na aproximação da porteira e inicia a travessia. Se o animal ficar preso, o salto procura uma coluna interna segura, inclusive quando o pouso preferido estiver obstruído. A regressão do curral reproduziu o pouso bloqueado antes da correção.
+
+Os pedidos com falta de material admitem troca 1:1 de terra por arenito ou solo, de solo por terra e de rocha por pedregulho ou mineral, com verificação de reserva e espaço. Um profissional livre há dois minutos pode assumir o plano de alturas por pelo menos 12 minutos de servidor, durante o expediente. Regras 479–481 e ADR-081.
+
+## 13-12-2026 — 0.4.240, subida para a superfície e execução do ramal (opção B)
+
+No Deserto da 0.4.239, o mineiro abaixo da boca mirou a areia acima dele diretamente. O Zelador rejeitou 38 colunas sem calçar o ramal do arco. O trabalho de superfície agora usa os trechos abertos da escadaria para sair. O Zelador escolhe a próxima coluna perto de onde está e usa a navegação na aproximação. O lote ainda consome até 64 colunas por leitura do grafo.
+
+As regressões reproduzem o destino de subida sem passagem e a espera da ligação física por um trabalho distante. O playtest em mundo novo continua necessário para verificar a primeira recusa antes do patamar, a subida sem resgate e o piso contínuo no Deserto.
+
+O Sentinela passou 1.465 GameTests (`20261213T221449Z`). O teste de isolamento do relógio apontou dois lotes compartilhados na primeira rodada. Com lotes próprios, passaram 2.030 testes unitários e 4 de propriedades (`20261213T222018Z`).
+
+## 13-12-2026 — 0.4.239, navegação na boca e calçamento (opção B)
+
+Na Savana da 0.4.238, a diferença de altura entre o mineiro na superfície e os primeiros cortes dispensava a etapa da boca. A leitura do save também encontrou seis pedras do pátio entre a rua e o arco que o grafo contava como pavimento. A aproximação agora começa pelo vão do arco, mesmo para os cortes rasos. As colunas de pedra do ramal ficam disponíveis para o calçamento do Zelador. Os dois GameTests reproduziram as falhas antes da correção.
+
+O Sentinela `fast` passou 2.030 testes unitários, 4 de propriedades e 1.464 GameTests (`20261213T191950Z`). A confirmação da passagem, do calçamento e do depósito direto fica para o próximo mundo novo.
+
+## 13-12-2026 — 0.4.238, acesso pela escadaria única (traçado A)
+
+A auditoria da 0.4.237 registrou a boca e a casa do mineiro afastadas das ruas salvas na Planície e no Deserto. O autor escolheu usar as faixas da escadaria existente. A busca por trechos dentro da planta evita escolher um pé isolado ao lado do marco. O retorno usa a mesma escada em sentido inverso. O grafo traça a ligação da casa ao arco depois de conectar uma das pontas à malha. A reprodução da vedação seca na Nevada e a publicação do grafo na Savana seguem no TODO.
+
+## 13-12-2026 — 0.4.237, terreno e fazenda (opção C)
+
+A savana da 0.4.234 tinha pontas de expansão a oeste e sul, ressaltos em doze posições anotadas e notas sobre a coleta de melancia e abóbora. Os testes reproduziram a perda das pontas ao norte e a leste, o descarte do ressalto por um aldeão distante, a retenção de uma coluna que ganhou proteção e a falta de colheita e de semeadura desses frutos. A candidata usa o corredor de cada braço, a fila do Zelador e as rondas do fazendeiro. A confirmação das três mudanças fica para um novo mundo.
+
+## 13-12-2026 — 0.4.236, replanejamento do desvio da mina
+
+Na savana da 0.4.234, dois registros de `mod:degrau_de_fuga` em `183,40,246` precederam duas devoluções após a recusa do mesmo passo. A opção B aprovada mantém a reserva enquanto o mineiro tenta outra rota dos pés atuais, com até três replanejamentos e as restrições originais. O GameTest reproduz a devolução após a obstrução e verifica aproximação, depósito, volta pelo corredor e preservação do pedregulho. A candidata inclui o despacho da 0.4.235. A confirmação em jogo fica para o próximo mundo novo.
+
+## 13-12-2026 — 0.4.235, despacho de materiais da obra
+
+O GameTest reproduziu a perda da rota de uma escada de carvalho que a obra podia usar no lugar do abeto. A demanda de fabricação e a prioridade do despacho passaram a considerar a primeira rota entre as peças que o construtor aceita. Receber um equivalente encerra a espera. A contingência do ciclo registra o projeto e um insumo sem rota ou as tarefas abertas. A incidência das faltas da 0.4.233 segue em verificação no próximo mundo novo.
+
+## 13-12-2026 — 0.4.234, vedação e proteção do bunker
+
+O autor registrou laterais abertas no bunker em (69, 6, 915) e escolheu a opção C. O GameTest reproduziu a falta de proteção na lateral. A mesma planta orienta a construção, a reserva do terreno e a proteção da picareta. O gerador examina o terreno antes de abrir a sala. O teste em jogo fica para o próximo mundo novo.
+
+## 12-12-2026 — 0.4.233, turno da mina (opção C, ADR-080)
+
+- Jogo da 0.4.231. O relógio da primeira passagem não iniciava. Outro mineiro sem ramal procurava pedra por uma via inativa com mina existente. A contagem de todos os itens no diário não revelava o saldo do recurso pedido.
+- `MineArea`, `MineBunkers` e `MineRefuge` protegem as camas, o acesso e a fuga. `MineWalk` e `MineProspecting` usam o grafo e a passagem física. `MinerHaul` separa o depósito por tarefa. O titular da segunda mina mantém o vínculo pelo bunker.
+- Na prova por mutação, reintroduzir o retorno por transbordamento derrubou vínculo inicial e liberação em pânico. Com a correção, seis casos de `MineShiftGameTest` passaram. `SecondMineCampGameTest` reproduziu e cobriu a troca do titular.
+- A verificação geral revelou dependências circulares, uma chamada direta do mixin, arquivos acima do teto e saldo sem inscrição no ciclo do servidor. A divisão por responsabilidade e o registro em `ServerMemory` resolveram esses erros. Passaram 2.028 testes Java e 239 Python.
+- Próximo jogo do autor deve medir o uso do abrigo, os bloqueios por trecho e a produtividade por pedido. Seis regras anteriores continuam sem cobertura.
+
+## 12-12-2026 — 0.4.232, proteção durante o aterro da obra
+
+No deserto, o diário registrou areia nos pés e na cabeça do construtor em (1311, 67, 340) no tique 149520. A posição do aldeão nessa coluna só aparece no tique 149620. A morte por `inWall` motivou a opção B. O GameTest `theFillKeepsTheVillagerClearAcrossTwoColumns` reproduziu a colocação de areia sobre um aldeão. Na abertura da obra, `SiteSmoothing` agora verifica se uma entidade viva intercepta o volume a preencher e deixa essa coluna livre nessa passagem (Regra 297). O próximo jogo deve conferir a saída do aldeão e possíveis recorrências.
+
+## 12-12-2026 — P4, diagnóstico da produção de reserva
+
+A opção B aprovada registra `VC_ARTISAN_STOCK` nas passadas de `ValueGoods` e `SmelterAdvance`. A linha identifica o aldeão, a rotina, o tique e o resultado. Os contadores mostram recusas das receitas examinadas: falta de ingrediente, cru protegido e teto do produto. O playtest do autor deve cruzar as passadas com `VC_TIME` e as tarefas abertas para decidir a correção.
+
 ## 06-12-2026 — Desvio seco da escada e motivos de devolução
 
 Na sessão da 0.4.183, a descida encontrou água em `(-28,42,51)`. Houve 599 retiradas de tarefa, 594 devoluções e uma conclusão. Em três eventos, o aldeão estava fisicamente encalhado. A 0.4.184 procura um desvio lateral seco para a escada 3 × 3, guarda o trajeto no grafo e protege os apoios. Sem rota segura, a frente aguarda e a fila para de oferecer coleta naquela mina. As devoluções identificam espera, falta de progresso ou encalhe físico. A vila do autor terminou a sessão com 22 construções concluídas, abaixo das 26 exigidas para o segundo arco. O GameTest do segundo arco confirmou o piso, a moradia e a mina associada. O teste de três expansões passou a controlar os destinos do aldeão sem a rotina autônoma competir com a caminhada. O Sentinela fast `20261206T165311Z` passou nos unitários, nas propriedades e nos 1.374 GameTests.

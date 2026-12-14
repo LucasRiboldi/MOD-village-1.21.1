@@ -81,7 +81,7 @@ final class LargeFarmSeeds {
 
         Optional<BlockBox> farm = FarmOwners.farmOf(farmer);
 
-        if (farm.isEmpty() || FarmerChores.seedChest(world, colonyId, chest).isPresent()
+        if (farm.isEmpty() || FarmerChores.seedChest(world, colonyId, chest, true).isPresent()
                 || OwnFarm.work(world, farm.get(), true, false)
                         .filter(found -> found.chore() == FarmerWork.Chore.SOW).isEmpty()) {
             return false;

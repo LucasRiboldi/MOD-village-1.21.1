@@ -64,7 +64,7 @@ final class LampPostSites {
             return Optional.empty();
         }
 
-        Set<Long> fixed = RoadSettling.fixed(store.settled(colony.id()), today, store.graph(colony.id()));
+        Set<Long> fixed = RoadSettling.fixed(store.settled(colony.id()), today, store.plannedGraph(colony.id()));
 
         if (fixed.isEmpty()) {
             return Optional.empty();

@@ -2,19 +2,23 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.fabric.brain.WorkRest;
 import com.villagecolony.fabric.brain.WorkTargets;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.LeashKnotEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 import java.util.Optional;
+import java.util.UUID;
 
 /** Como o pastor anda com o animal na corda até um curral longe — Regra 196. */
 final class ShepherdLead {
 
     /** A corda arrebenta aos 10 blocos e só puxa de 6 em diante: a esta distância ele volta para o animal. */
     private static final int SLACK = 9;
+    private static final double PEN_LEASH_LENGTH = 2.0;
 
     private ShepherdLead() {
     }
@@ -64,21 +68,10 @@ final class ShepherdLead {
         animal.attachLeash(shepherd, true);
     }
 
-    /**
-     * Na aproximação lateral, o pastor atravessa a frente da porteira para que a guia
-     * mantenha o animal andando até a passagem, mesmo ao descer um degrau (Regra 299).
-     */
-    static BlockPos gateWaitingSpot(ServerWorld world, ShepherdPens.Pen pen, AnimalEntity animal) {
-        BlockPos outside = pen.outside();
-        BlockPos animalPos = animal.getBlockPos();
-        boolean gateRunsAlongX = outside.getZ() != pen.gate().getZ();
-        int offset = gateRunsAlongX ? animalPos.getX() - outside.getX() : animalPos.getZ() - outside.getZ();
-        if (Math.abs(offset) < ShepherdHerding.REACH) {
-            return outside;
-        }
-        int step = -Integer.signum(offset);
-        BlockPos across = gateRunsAlongX ? outside.add(step, 0, 0) : outside.add(0, 0, step);
-        return BuilderApproach.standable(world, across) ? across : outside;
+    /** Uma coleta antiga não toma a corda de outro pastor ou jogador (Regra 299). */
+    static boolean heldByAnother(AnimalEntity animal, UUID shepherdId) {
+        Entity holder = animal.getLeashHolder();
+        return holder != null && !(holder instanceof LeashKnotEntity) && !holder.getUuid().equals(shepherdId);
     }
 
     /** Guia o animal até a célula externa pela navegação dele, ainda na corda (Regra 299). */
@@ -96,6 +89,20 @@ final class ShepherdLead {
 
     static boolean isTooFar(VillagerEntity shepherd, AnimalEntity animal) {
         return shepherd.squaredDistanceTo(animal) > SLACK * SLACK;
+    }
+
+    /** Regra 479: perto da porteira, a guia fica esticada a partir de dois blocos. */
+    static void shortenLeash(VillagerEntity shepherd, AnimalEntity animal) {
+        if (animal.getLeashHolder() != shepherd) return;
+
+        Vec3d offset = shepherd.getPos().subtract(animal.getPos());
+        double distance = offset.length();
+        if (distance <= PEN_LEASH_LENGTH) return;
+
+        Vec3d direction = offset.multiply(1.0 / distance);
+        double outward = Math.max(0.0, -animal.getVelocity().dotProduct(direction));
+        double tension = Math.min(0.4, (distance - PEN_LEASH_LENGTH) * 0.2);
+        animal.addVelocity(direction.multiply(outward + tension));
     }
 
     /** O nó que ficou sem nenhum animal sai da cerca. */

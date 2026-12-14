@@ -25,6 +25,7 @@ import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ChestWithdrawer;
 import com.villagecolony.fabric.integration.ColonySupply;
 import com.villagecolony.fabric.integration.BiomeConstructionSupply;
+import com.villagecolony.fabric.integration.BiomeBlueprints;
 import net.minecraft.block.Block;
 import net.minecraft.block.enums.BedPart;
 import net.minecraft.block.enums.DoubleBlockHalf;
@@ -100,9 +101,7 @@ public final class BuilderPlacement {
         // O bloco da planta já está no lugar — 2026-10-03. Com a terra da base
         // sendo construída, terra sobre terra viraria cavar e repor; aqui ela
         // conta como assentada, sem tirar material do baú. Peça de outra madeira também (Regra 262).
-        if (com.villagecolony.fabric.integration.BiomeBlueprints.sameRole(world.getBlockState(target), material.get())) {
-            project.markPlaced(block);
-
+        if (acknowledgeExisting(world, project, block, target)) {
             return true;
         }
 
@@ -298,25 +297,57 @@ public final class BuilderPlacement {
         return true;
     }
 
+    /** Dá baixa na peça presente, inclusive madeira equivalente (Regra 262). */
+    static boolean acknowledgeExisting(ServerWorld world, ConstructionProject project, BlueprintBlock piece,
+                                       BlockPos target) {
+        Optional<Block> existing = existingMaterial(world, piece.block(), target);
+        if (existing.isEmpty()) {
+            return false;
+        }
+        if (project.markPlaced(piece)) {
+            ConstructionSupplyDispatches.delivered(project.id(), existing.get().asItem());
+        }
+        return true;
+    }
+
+    private static Optional<Block> existingMaterial(ServerWorld world, ResourceId piece, BlockPos target) {
+        if (!world.isChunkLoaded(target)) {
+            return Optional.empty();
+        }
+        return MinecraftTypeAdapter.toBlock(piece)
+                .filter(block -> BiomeBlueprints.sameRole(world.getBlockState(target), block));
+    }
+
     /**
-     * Reabre peças parciais apenas quando a leitura local que as impediu
-     * de ser colocadas mudou.
+     * Reconhece peças prontas e reabre as que podem ser colocadas.
      *
-     * <p>A assinatura cobre o alvo e seus seis vizinhos. É a pequena
-     * vizinhança que {@link BlockState#canPlaceAt} consulta para apoios
-     * usuais, como chão, parede e teto, sem gravar estado do Minecraft no
-     * core.
+     * <p>Para apoios, a assinatura cobre o alvo e os seis vizinhos que
+     * {@link BlockState#canPlaceAt} consulta, sem gravar o mundo no core.
      */
     public static void reconsiderDeferredPieces(ServerWorld world, ConstructionProject project) {
         // Grama, relva alta e flores surgem sozinhas, sem o construtor ir até elas (Regra 55).
         GrowingPieces.appear(world, project);
 
+        Optional<BlueprintBlock> next = project.nextBlock();
+        while (next.isPresent() && acknowledgeExisting(world, project, next.get(),
+                MinecraftTypeAdapter.toBlockPos(project.worldPositionOf(next.get())))) {
+            next = project.nextBlock();
+        }
+
         // Sem mais nada a pôr, as peças que esperam material voltam todas: a
         // obra passa a esperar por elas como antes.
-        boolean nothingElse = project.nextBlock().isEmpty();
+        boolean nothingElse = next.isEmpty();
 
         for (ConstructionProject.DeferredPiece piece : project.deferredPieces()) {
             BlockPos target = MinecraftTypeAdapter.toBlockPos(piece.position());
+
+            Optional<Block> existing = existingMaterial(world, piece.block(), target);
+            if (existing.isPresent()) {
+                project.remaining().stream().filter(block -> project.worldPositionOf(block).equals(piece.position()))
+                        .findFirst().ifPresent(project::markPlaced);
+                ConstructionSupplyDispatches.delivered(project.id(), existing.get().asItem());
+                continue;
+            }
 
             if (piece.reason() == SkipReason.WAITING_MATERIAL) {
                 if ((nothingElse || BuilderMaterials.isInTheChests(world, project, piece.block()))

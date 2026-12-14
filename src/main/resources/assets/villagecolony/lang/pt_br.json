@@ -1,4 +1,5 @@
 {
+  "block.villagecolony.road_marker": "Marcador de Entrada da Vila",
   "text.villagecolony.professions": "Profissões",
   "text.villagecolony.professions.loading": "Carregando políticas do servidor...",
   "text.villagecolony.professions.enabled": "Profissão: ativa",

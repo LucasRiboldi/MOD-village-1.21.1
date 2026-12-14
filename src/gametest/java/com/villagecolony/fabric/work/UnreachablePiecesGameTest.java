@@ -61,10 +61,14 @@ public class UnreachablePiecesGameTest implements FabricGameTest {
             context.assertTrue(BuilderApproach.footOf(world, project, target, builder.getBlockPos(), refused).isEmpty(),
                     "o cenário não recusou os lugares perto da peça: o teste não mede nada");
 
-            java.util.Optional<BlockPos> foot = BuilderApproach.footOrZone(world, project, target, builder, refused);
+            java.util.Optional<BlockPos> foot = BuilderZone.footOrZone(world, project, target, builder, refused);
 
-            context.assertTrue(foot.isPresent() && BuilderApproach.isInsideZone(project, net.minecraft.util.math.Vec3d.ofBottomCenter(foot.get())),
+            context.assertTrue(foot.isPresent() && BuilderZone.isInsideZone(project, net.minecraft.util.math.Vec3d.ofBottomCenter(foot.get())),
                     "Regra 446: o construtor longe pôs a peça de lado em vez de ir à zona da obra: " + foot);
+            refused.add(foot.orElseThrow());
+            context.assertTrue(BuilderZone.footOrZone(world, project, target, builder, refused)
+                            .filter(spot -> !refused.contains(spot)).isPresent(),
+                    "recusar a primeira entrada da zona não deve descartar as entradas vizinhas");
         } finally {
             builder.discard();
 
@@ -159,6 +163,25 @@ public class UnreachablePiecesGameTest implements FabricGameTest {
 
         context.assertTrue(project.nextBlock().filter(ready::equals).isPresent(), "a outra peça precisa avançar");
         context.assertTrue(project.deferredPieces().size() == 1, "caber não comprova que o construtor consegue chegar");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "unreachable_pieces", tickLimit = 20)
+    public void aDeferredPieceAlreadyInTheWorldClosesTheProject(TestContext context) {
+        ConstructionProject project = windowAt(context);
+        BlueprintBlock piece = project.nextBlock().orElseThrow();
+        BlockPos at = MinecraftTypeAdapter.toBlockPos(project.worldPositionOf(piece));
+        project.deferForMaterial(piece);
+        context.getWorld().setBlockState(at, Blocks.GLASS_PANE.getDefaultState());
+
+        try {
+            BuilderPlacement.reconsiderDeferredPieces(context.getWorld(), project);
+
+            context.assertTrue(project.isFinished() && project.deferredPieces().isEmpty(),
+                    "a peça já assentada continuou pendente por falta de material");
+        } finally {
+            context.getWorld().setBlockState(at, Blocks.AIR.getDefaultState());
+        }
         context.complete();
     }
 

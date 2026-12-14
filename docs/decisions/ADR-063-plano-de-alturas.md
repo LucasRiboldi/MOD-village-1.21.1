@@ -66,6 +66,8 @@ Quando `L > U` numa coluna, duas âncoras estão mais longe em altura do que em 
 - O plano é recalculado quando o grafo, as construções ou a água mudam, no máximo uma vez por dia de jogo, e nunca a cada
   passada.
 
+Emenda de 13-12-2026 (opção C do item 6). O Zelador revalida o alvo e as proteções quando anda. Um alvo que perdeu a validade é liberado imediatamente. Depois de um minuto sem acesso, a coluna espera até o dia seguinte. Fim de fila conserva o orçamento. O Zelador pode recolher o bloco solto compatível com o plano quando estiver livre da calçada e do nivelamento (Regra 294).
+
 ### 4. Água (decisão 4)
 
 A opção 2 aprovada pelo autor usa a união das caixas de casas e ruas para traçar uma margem contínua nas áreas

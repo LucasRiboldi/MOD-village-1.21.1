@@ -26,6 +26,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(VillagerEntity.class)
 public abstract class VillagerEntityMixin {
 
+    /** Regra 475. Interrompe o namoro iniciado fora antes de o cérebro reservar cama para o bebê. */
+    @SuppressWarnings({"UnusedMethod", "UnusedVariable"})
+    @Inject(method = "mobTick", at = @At("HEAD"))
+    private void villagecolony$mineSafety(CallbackInfo info) {
+        com.villagecolony.fabric.brain.MineArea.beforeBrain((VillagerEntity) (Object) this);
+    }
+
     // Chamado pelo Mixin por injeção de bytecode, e o CallbackInfo é
     // obrigatório na assinatura do @Inject: o Error Prone não vê nenhum
     // dos dois.

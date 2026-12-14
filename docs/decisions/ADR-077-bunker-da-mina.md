@@ -22,7 +22,11 @@ mina; o mineiro dentro da mina se vincula à cama livre mais perto dele; essa ca
 2. **A sala.** Atrás da parede: uma porta de madeira no meio, à altura do salão, e uma sala de 3 de largura, 6 de fundo e
    3 de altura, com tocha na parede do fundo e lugar para quatro camas (`Mine.ARMS`), duas de cada lado, com a
    cabeceira para o fundo. Os dois lados da porta e o alto dela continuam rocha: de dentro do salão se vê só a porta.
-   Cada vizinho da sala que não é sólido (água, lava, caverna) vira parede de pedra (`MineShell.wallFor`).
+   A opção C aprovada em 12-12 usa a planta `ROOM_V1` nas quatro orientações. Piso, teto, fundo, cantos e
+   laterais formam um contorno contínuo. A única abertura recebe as duas metades da mesma porta.
+   Antes de escavar, o gerador verifica todo o volume. Preserva a rocha firme e fecha vãos subterrâneos com pedra.
+   Se uma parede conflitar com passagem ou bloco protegido, tenta outra parede do salão. O grafo guarda posição,
+   orientação e versão da planta. Mineiros respeitam a área inteira mesmo com um alvo já reservado.
 3. **Itens que aparecem.** A sala é aberta e mobiliada de uma vez, como o arco da boca (`MineFurnishing`): a rocha
    some, e a porta, a tocha, as camas e as paredes aparecem sem sair de baú nem de cadeia de fabricação. Nasce com uma
    cama; cada mineiro que chega sem cama livre ganha mais uma, até quatro.

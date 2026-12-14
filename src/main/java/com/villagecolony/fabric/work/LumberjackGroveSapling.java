@@ -90,9 +90,21 @@ public final class LumberjackGroveSapling {
         }
 
         int canopy = LumberjackGrove.canopyOf(species);
+        return plantInVacancies(world, colony, species, LumberjackHomeFoundation.grovePlaces(house, canopy),
+                1, canopy, random).stream().findFirst();
+    }
+
+    /** Completa o bosque parcial com mudas nos mesmos lugares seguros do plantio semanal (Regra 473). */
+    static int fillVacancies(ServerWorld world, Colony colony, List<TreeSpecies> species, List<BlockPos> places,
+                              int count, int canopy, Random random) {
+        return plantInVacancies(world, colony, species, places, count, canopy, random).size();
+    }
+
+    private static List<BlockPos> plantInVacancies(ServerWorld world, Colony colony, List<TreeSpecies> species,
+            List<BlockPos> candidates, int count, int canopy, Random random) {
         int spacing = LumberjackGrove.spacingFor(canopy);
-        Block sapling = species.get(random.nextInt(species.size())).sapling();
-        List<BlockPos> places = new ArrayList<>(LumberjackHomeFoundation.grovePlaces(house, canopy));
+        List<BlockPos> places = new ArrayList<>(candidates);
+        List<BlockPos> planted = new ArrayList<>(count);
         Collections.shuffle(places, new java.util.Random(random.nextLong()));
 
         for (BlockPos place : places) {
@@ -106,13 +118,17 @@ public final class LumberjackGroveSapling {
             if (!world.getBlockState(ground.get()).isIn(BlockTags.DIRT)) {
                 world.setBlockState(ground.get(), Blocks.ROOTED_DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
             }
+            Block sapling = species.get(random.nextInt(species.size())).sapling();
             ColonyChests.withdraw(world, ColonyChests.nearestFirst(world, colony.id(), colony.center()),
                     sapling.asItem(), 1);
             world.setBlockState(ground.get().up(), sapling.getDefaultState(), Block.NOTIFY_ALL);
-            return Optional.of(ground.get().up());
+            planted.add(ground.get().up());
+            if (planted.size() == count) {
+                break;
+            }
         }
 
-        return Optional.empty();
+        return planted;
     }
 
     /** Nenhum tronco ou muda a menos de {@code spacing} do chão e nenhuma folha a até um bloco da copa nova. */
@@ -120,6 +136,9 @@ public final class LumberjackGroveSapling {
         int reach = spacing - 1;
 
         for (BlockPos at : BlockPos.iterate(ground.add(-reach, -2, -reach), ground.add(reach, CANOPY_HEIGHT, reach))) {
+            if (!world.isChunkLoaded(at)) {
+                return false;
+            }
             BlockState state = world.getBlockState(at);
 
             if (state.isIn(BlockTags.LOGS) || state.isIn(BlockTags.SAPLINGS)) {

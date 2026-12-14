@@ -2,7 +2,10 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.construction.model.PathStep;
 import com.villagecolony.core.type.ServerMemory;
+import net.minecraft.util.math.BlockPos;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,17 +22,35 @@ public final class PathLinks {
         ServerMemory.register(PathLinks.class, PathLinks::clearAll);
     }
 
+    /** Colunas que o Zelador pode consumir antes de outra leitura do grafo (Regra 330). */
+    private static final int MAX_REPAIR = 64;
+
     /** Um trecho em curso: os passos e o próximo a assentar. */
     static final class Plan {
         final List<PathStep> steps;
         int next;
 
         Plan(List<PathStep> steps) {
-            this.steps = steps;
+            this.steps = new ArrayList<>(steps);
         }
 
         boolean done() {
-            return next >= steps.size();
+            return next >= Math.min(MAX_REPAIR, steps.size());
+        }
+
+        /** Seleciona pela posição atual do Zelador antes de iniciar a caminhada (Regras 330 e 386). */
+        void startNear(BlockPos feet) {
+            int closest = next;
+            double best = Double.POSITIVE_INFINITY;
+            for (int i = next; i < steps.size(); i++) {
+                PathStep step = steps.get(i);
+                double distance = feet.getSquaredDistance(step.x(), step.floorY() + 1, step.z());
+                if (distance < best) {
+                    best = distance;
+                    closest = i;
+                }
+            }
+            Collections.swap(steps, next, closest);
         }
     }
 
@@ -41,7 +62,7 @@ public final class PathLinks {
     /** O grafo oferece o que falta calçar; só entra quando o trecho anterior acabou. */
     static void offerRepair(UUID colonyId, List<PathStep> steps) {
         if (planOf(colonyId).isEmpty()) {
-            PLANS.put(colonyId, new Plan(List.copyOf(steps)));
+            PLANS.put(colonyId, new Plan(steps));
         }
     }
 

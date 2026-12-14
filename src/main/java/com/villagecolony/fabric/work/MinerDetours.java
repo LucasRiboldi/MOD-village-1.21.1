@@ -146,7 +146,7 @@ public final class MinerDetours {
         }
 
         DetourWalker walker = job.detour;
-        DetourWalker.Status status = walker.tick(world, villager, storage.chestPosition());
+        DetourWalker.Status status = walker.tickMining(world, villager, storage.chestPosition());
 
         if (status == DetourWalker.Status.WALKING) {
             return true;

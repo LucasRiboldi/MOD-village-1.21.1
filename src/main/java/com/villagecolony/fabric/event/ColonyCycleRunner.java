@@ -48,6 +48,8 @@ import com.villagecolony.fabric.work.BuilderWork;
 import com.villagecolony.fabric.work.BuildSiteGate;
 import com.villagecolony.fabric.work.EmptySweeps;
 import com.villagecolony.fabric.work.ConstructionSupplyDispatches;
+import com.villagecolony.fabric.work.LevelingShift;
+import com.villagecolony.fabric.work.StockExchange;
 import com.villagecolony.fabric.work.ConstructionPlanner;
 import com.villagecolony.fabric.work.CraftingWork;
 import net.minecraft.server.world.ServerWorld;
@@ -301,8 +303,6 @@ final class ColonyCycleRunner {
         // ser a cara, e agora ela responde por si.
         mark = CycleCost.since(CycleCost.Phase.PLANNER, mark);
         phases.lineIfDue(colony.id(), mark - plannerStart).ifPresent(VillageColonyMod.LOGGER::info);
-        // A obra eleva primeiro a prioridade da rota que destrava sua fila. Regra 40, ADR-040.
-        ConstructionSupplyDispatches.prioritizeForCycle(overworld, colony);
         int assigned = ColonyCycle.run(
                 colony.id(),
                 survey.resources().total(),
@@ -325,10 +325,13 @@ final class ColonyCycleRunner {
                 work.constructionMaterials(),
                 (worker, task) -> canReserveTask(overworld, colony.id(), worker, task),
                 // Quem mora mais perto do lugar do ofício pega primeiro — item 3 de 27-10.
-                com.villagecolony.fabric.work.TradeSites.nearFirst(overworld, colony));
+                com.villagecolony.fabric.work.TradeSites.nearFirst(overworld, colony),
+                // Inclui o pedido aberto neste ciclo antes de ele ganhar dono (Regra 40, ADR-040).
+                () -> ConstructionSupplyDispatches.prioritizeForCycle(overworld, colony));
 
         // Só depois do ciclo sabemos que a rota produziu tarefa aberta; uma rota apenas possível
         // não pode gastar o prazo nem materializar recurso cedo demais. Regra 40, ADR-040.
+        StockExchange.pass(overworld, colony);
         ConstructionSupplyDispatches.renewForCycle(overworld, colony);
 
         // Areia sem natureza ao alcance: o pedreiro mói pedra (P2c).
@@ -423,7 +426,9 @@ final class ColonyCycleRunner {
      * {@link com.villagecolony.fabric.work.HelperReach#mayStart}.
      */
     static boolean canReserveTask(ServerWorld world, UUID colonyId, @Nullable Worker worker, Task task) {
-        if (worker != null && !MinerWork.accessAllows(world, worker.villagerId(), task)) {
+        if (worker != null && (!MinerWork.accessAllows(world, worker.villagerId(), task)
+                || (world.getEntity(worker.villagerId()) instanceof VillagerEntity villager
+                        && LevelingShift.isActive(world, villager)))) {
             return false;
         }
 

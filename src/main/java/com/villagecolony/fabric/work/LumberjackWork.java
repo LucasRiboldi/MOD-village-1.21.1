@@ -190,6 +190,8 @@ public final class LumberjackWork {
         int detours;
 
         BlockPos detourTree;
+        BlockPos alternateStand;
+        boolean triedAlternateStand;
 
         Job(Task task, BlockPos center) {
             this.task = task;
@@ -392,18 +394,7 @@ public final class LumberjackWork {
         }
 
         if (!TreeChoice.touches(world, villager.getBlockPos(), job.plan.base())) {
-            if (WorkHours.isWorkTime(world, villager) && TreeChoice.noCloser(job, villager.getBlockPos())) {
-                return TreeChoice.giveUp(world, job, workerId, TreeChoice.gotNoCloser(job.noCloser));
-            }
-
-            // Copa baixa: a folha dos pés e da cabeça na coluna encostada sai ao chegar perto (Regra 324).
-            if (TrunkStand.clear(world, villager, job.plan.base()) > 0) {
-                job.stall.reset();
-            }
-
-            TreeChoice.walkTo(world, villager, job.plan.base());
-
-            return Outcome.WORKED;
+            return LumberjackDetours.approachTree(world, villager, job);
         }
 
         TreeFelling.chop(world, villager, job, storage.get());

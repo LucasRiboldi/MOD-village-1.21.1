@@ -126,7 +126,7 @@ public final class MinerReport {
 
         Optional<UUID> digger = MineClaims.otherDiggerIn(MinerWork.mineIdOf(job), workerId);
 
-        if (digger.isPresent()) {
+        if (digger.isPresent() && MinerSteps.waitingForBranch(workerId)) {
             // <b>Os ramais abertos agora, e não os quatro</b> — E2, 2026-10-08:
             // com a escada ainda num ramal só a linha dizia "1 of 4 taken", e o
             // segundo mineiro parecia esperar com três livres. Ver MineBranch.
@@ -175,6 +175,15 @@ public final class MinerReport {
                     .append(" ticks");
         }
 
+        if (job.prospecting) {
+            text.append(", prospecting");
+        }
+        if (job.approach != null) {
+            text.append(", stance=").append(job.approach.toShortString());
+        }
+        if (job.waypoint != null) {
+            text.append(", leg=").append(job.waypoint.toShortString()).append(", bestSteps=").append(job.shortestRoute);
+        }
         text.append(", ").append(hoursOf(world, workerId));
 
         text.append(", wants ").append(job.wanted.name().toLowerCase(Locale.ROOT));

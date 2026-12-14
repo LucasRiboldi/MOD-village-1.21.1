@@ -147,6 +147,19 @@ public class GradeWorkGameTest implements FabricGameTest {
 
                 int[] target = GradeWork.targetOf(colonyId).orElseThrow();
 
+                var marks = com.villagecolony.fabric.integration.PlayerGround.snapshot();
+                try {
+                    com.villagecolony.fabric.integration.PlayerGround.broke(new BlockPos(target[0], base.getY(), target[1]),
+                            Blocks.DIRT.getDefaultState());
+                    GradeWork.walk(world, colony, keeper);
+                    int[] next = GradeWork.targetOf(colonyId).orElse(new int[] {Integer.MIN_VALUE, Integer.MIN_VALUE});
+                    context.assertFalse(next[0] == target[0] && next[1] == target[1],
+                            "o Zelador manteve a coluna que o jogador protegeu");
+                } finally {
+                    com.villagecolony.fabric.integration.PlayerGround.restore(marks);
+                }
+                target = GradeWork.targetOf(colonyId).orElseThrow();
+
                 keeper.refreshPositionAndAngles(target[0] + 1, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, target[0] + 1,
                         target[1]), target[1], 0, 0);
 

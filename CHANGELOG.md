@@ -18,6 +18,65 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.243] — alpha, 2026-12-14
+
+- O Marcador de Entrada da Vila registra a extremidade de uma passagem feita pelo jogador. A vila liga a entrada ao grafo quando encontra piso seco e transitável em até 32 passos. A ligação acompanha o estado do piso (Regra 482, ADR-065).
+- Em ramal marcado, o próximo trecho da rota longa usa a altura do tabuleiro e a navegação aplica o custo de rua no piso registrado.
+- Receita do marcador: uma barra de cobre e um papel, em qualquer posição.
+
+## [0.4.242] — candidata local, 2026-12-13
+
+- O ciclo da vila repõe mudas quando o bosque do lenhador está incompleto. O lenhador procura outro lado acessível da árvore antes de recorrer ao desvio (Regras 409 e 473).
+- A obra prioriza as tarefas de suprimento das peças adiadas, inclusive as que dependem de toras de acácia. O construtor procura uma entrada alcançável na área da obra e reconhece peças já assentadas, inclusive os equivalentes aceitos pela planta (Regra 51, ADR-040).
+
+## [0.4.241] — candidata local, 2026-12-13
+
+- O pastor encurta a guia para dois blocos antes de atravessar para o curral. Se a passagem travar, o salto procura um pouso livre dentro do cercado (Regras 452 e 479).
+- Faltas de solo, arenito, pedregulho e minerais podem usar trocas 1:1 do estoque físico (Regra 480).
+- Profissionais que passam dois minutos livres podem nivelar o terreno em turnos de pelo menos doze minutos (Regra 481).
+
+## [0.4.240] — candidata local, 2026-12-13
+
+- O mineiro abaixo da boca usa os trechos abertos da escadaria circular para sair quando recebe trabalho acima e fora da mina (ADR-080).
+- O Zelador inicia cada coluna pela posição em que está. Pode começar pelo trecho próximo do ramal do arco mesmo quando a lista do grafo começa longe. No deslocamento, usa os trechos encontrados pela navegação (Regras 330 e 386).
+
+## [0.4.239] — candidata local, 2026-12-13
+
+- O mineiro se aproxima pelo vão do arco antes dos primeiros cortes da mina, mesmo quando parte de um trecho mais baixo da superfície (Regras 119 e 302).
+- O Zelador calça as colunas de pedra do pátio previstas para ligar a rua ao arco. O grafo reconhece o piso assentado na leitura seguinte (Regras 293 e 386).
+
+## [0.4.238] — candidata local, 2026-12-13
+
+- O mineiro percorre faixas conectadas da escadaria circular em trechos curtos, na descida e na volta à superfície (Regras 119 e 468).
+- O grafo de ruas planeja o ramal da casa do mineiro ao arco pelo mesmo traçador e com as mesmas regras de calçamento das ruas (Regra 386).
+
+## [0.4.237] — candidata local, 2026-12-13
+
+- Um braço de rua bloqueado pode encontrar sua ponta em um desvio lateral na borda. Pontas soltas no interior continuam sendo podadas.
+- O Zelador revalida as colunas que escolhe e recolhe ressaltos compatíveis com o plano do terreno. Um aldeão distante deixa a sobra na fila.
+- Fazendeiros colhem melancia e abóbora ligadas à haste e guardam os frutos em baús. Sementes desses frutos são plantadas em canteiros aptos das fazendas prontas.
+
+## [0.4.236] — candidata local, 2026-12-13
+
+- Se um passo do desvio da mina fica bloqueado, o mineiro recalcula dos pés atuais. Uma rota segura mantém o pedido com o mineiro.
+- Inclui o despacho de materiais equivalentes da 0.4.235.
+
+## [0.4.235] — candidata local, 2026-12-13
+
+- O despacho da obra considera as rotas dos materiais equivalentes que o construtor pode usar. A demanda de fabricação acompanha a rota escolhida para a peça que bloqueia a obra.
+- Receber um equivalente encerra a espera da peça. A contingência do ciclo registra o projeto, um caminho de insumos bloqueado ou as tarefas abertas da rota.
+
+## [0.4.234] — candidata local, 2026-12-13
+
+- O bunker nasce com laterais, cantos, fundo, teto e piso fechados. A única entrada é a porta de madeira do salão.
+- A mina verifica a sala inteira antes de abrir a parede. Os mineiros preservam os blocos do bunker, mesmo quando contêm minério ou já eram alvo de uma tarefa.
+
+## [0.4.233] — candidata local, 2026-12-12
+
+- O bunker da frente reserva quatro camas. A primeira verificação funciona também em minas antigas. O mineiro ameaçado procura abrigo e a porta fecha após a passagem.
+- Crianças ficam fora da rota de entrada. Adultos na mina não iniciam cortejo.
+- Mineiros na mesma mina podem recolher minério exposto em frentes distintas. O caminho usa trechos abertos da galeria. A meta considera o recurso entregue no baú durante o mesmo pedido.
+
 ## [0.4.230] — 2026-12-11
 
 Inclui a 0.4.224 a 0.4.229, que não tiveram release própria. As versões 0.4.193 a 0.4.223 chegaram à `main` pelos

@@ -179,7 +179,7 @@ final class ShepherdHerding {
                     || PenEscape.isEscaping(id) || shearing.test(id) || HERDS.containsKey(id) || ShepherdRound.isWalking(id)
                     || now < NEXT_TRY.getOrDefault(id, Long.MIN_VALUE)
                     || !(world.getEntity(id) instanceof VillagerEntity shepherd)
-                    || !WorkHours.isWorkTime(world, shepherd)) {
+                    || !WorkHours.isWorkTime(world, shepherd) || LevelingShift.isActive(world, shepherd)) {
                 continue;
             }
 
@@ -275,6 +275,7 @@ final class ShepherdHerding {
 
             if (!goesOn) {
                 HerdPatience.forget(entry.getKey());
+                PenJump.forget(entry.getValue().animal);
             }
 
             return !goesOn;
@@ -290,7 +291,7 @@ final class ShepherdHerding {
         Entity animalEntity = world.getEntity(herd.animal);
 
         if (herd.phase != Phase.JUMP_OUT && animalEntity instanceof AnimalEntity animal
-                && heldByAnother(animal, shepherdId)) {
+                && ShepherdLead.heldByAnother(animal, shepherdId)) {
             abort(world, shepherdId, herd, "leash_held_by_another");
             return false;
         }
@@ -390,6 +391,7 @@ final class ShepherdHerding {
                 PenLog.herdEvent(world, shepherdId, herd.animal, herd.fence, "RETRY", "leash_lost");
                 herd.delivery.reset();
                 PenTether.release(animal);
+                PenJump.forget(herd.animal);
                 herd.phase = Phase.FETCH;
                 return true;
             }
@@ -405,15 +407,18 @@ final class ShepherdHerding {
                 abort(world, shepherdId, herd, "gate_missing");
                 return false;
             }
+            if (herd.phase == Phase.LEAD && HERDS.values().stream().anyMatch(other -> other != herd
+                    && other.fence.equals(herd.fence) && atGate(other.phase))) return true;
+            ShepherdLead.shortenLeash(shepherd, animal);
+            if (!ShepherdPens.isInside(herd.pen, animal) && (PenJump.jumped(world, shepherdId, herd.pen, animal)
+                    || (atGate(herd.phase) && world.getTime() - herd.walking > ShepherdPens.WALK_LIMIT * 3L
+                            && animal.getBlockPos().isWithinDistance(herd.pen.gate(), PenJump.NEAR)
+                            && PenJump.deliver(world, shepherdId, herd.pen, animal)))) {
+                herd.delivery.reset();
+                herd.phase = Phase.JUMP_OUT;
+                return herd.pen.reach().contains(shepherd.getBlockPos());
+            }
             if (herd.phase == Phase.LEAD) {
-                if (HERDS.values().stream().anyMatch(other -> other != herd && other.fence.equals(herd.fence)
-                        && atGate(other.phase))) return true;
-                ShepherdLead.alignAtGate(animal, goal); // a porteira só abre com o pastor dentro (Regra 417)
-                if (!herd.pen.reach().contains(shepherd.getBlockPos()) && !ShepherdPens.isInside(herd.pen, animal)
-                        && animal.squaredDistanceTo(net.minecraft.util.math.Vec3d.ofBottomCenter(goal)) > REACH * REACH) {
-                    ShepherdLead.leadTo(world, shepherd, ShepherdLead.gateWaitingSpot(world, herd.pen, animal), 0);
-                    return true;
-                }
                 WorkTargets.clear(shepherdId);
                 herd.phase = Phase.JUMP_IN;
                 herd.walking = world.getTime();
@@ -479,7 +484,7 @@ final class ShepherdHerding {
         VillageColonyMod.LOGGER.info("Shepherd {} dropped the herd in phase {} after {} ticks, heading for {}",
                 shepherdId.toString().substring(0, 8), herd.phase, world.getTime() - herd.since,
                 herd.pen != null ? herd.pen.gate().toShortString() : "a post");
-        if (world.getEntity(herd.animal) instanceof AnimalEntity animal && !heldByAnother(animal, shepherdId)) {
+        if (world.getEntity(herd.animal) instanceof AnimalEntity animal && !ShepherdLead.heldByAnother(animal, shepherdId)) {
             PenTether.release(animal);
             if (animal.getLeashHolder() != null && animal.getLeashHolder().getUuid().equals(shepherdId)
                     && !HerdDeadline.tieNearby(world, animal)) {
@@ -491,9 +496,4 @@ final class ShepherdHerding {
         NEXT_TRY.put(shepherdId, world.getTime() + COOLDOWN);
     }
 
-    /** Uma coleta antiga não toma a corda de outro pastor ou jogador (Regra 299). */
-    private static boolean heldByAnother(AnimalEntity animal, UUID shepherdId) {
-        Entity holder = animal.getLeashHolder();
-        return holder != null && !(holder instanceof LeashKnotEntity) && !holder.getUuid().equals(shepherdId);
-    }
 }

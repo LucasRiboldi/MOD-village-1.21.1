@@ -209,6 +209,11 @@ public final class MinerWork {
          * meta enfrenta, e é ele que encerra a tarefa.
          */
         int toward;
+        boolean prospecting;
+        long nextProspect;
+        long nextRoute;
+        BlockPos waypoint;
+        int shortestRoute = Integer.MAX_VALUE;
 
         int stalled;
 
@@ -237,12 +242,12 @@ public final class MinerWork {
             this.task = task;
             this.center = center;
             this.wanted = task.targetResource();
+            MinerHaul.resume(this);
         }
     }
 
     private MinerWork() {
     }
-
     /**
      * Despacho, uma vez por ciclo da colônia.
      *
@@ -338,18 +343,15 @@ public final class MinerWork {
 
     private static boolean trySearch(ServerWorld world, List<UUID> searchCandidates, boolean heldArmOnly) {
         int start = searchStartIndex(searchCandidates, lastSearchWorker);
-
         for (int offset = 0; offset < searchCandidates.size(); offset++) {
             UUID workerId = searchCandidates.get((start + offset) % searchCandidates.size());
             Job job = JOBS.get(workerId);
-
             if (job == null || heldArmOnly != hasHeldArm(job, workerId)) {
                 continue;
             }
 
             if (MinerSteps.step(world, workerId, job, SEARCHES_PER_TICK > 0)) {
                 lastSearchWorker = workerId;
-
                 return true;
             }
         }
@@ -425,7 +427,6 @@ public final class MinerWork {
      */
     static Optional<BlockPos> mouthFor(UUID workerId) {
         Job job = JOBS.get(workerId);
-
         return job == null ? Optional.empty() : mouthOf(job);
     }
 
@@ -483,6 +484,7 @@ public final class MinerWork {
 
     /** Esvazia o registro. Chamado ao parar o servidor. */
     public static void clearAll() {
+        MinerHaul.clearDeliveries();
         JOBS.clear();
         lastSearchWorker = null;
 

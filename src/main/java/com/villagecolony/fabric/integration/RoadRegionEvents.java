@@ -8,6 +8,7 @@ import com.villagecolony.core.construction.model.PathStep;
 import com.villagecolony.core.construction.model.RoadRegions;
 import com.villagecolony.core.construction.model.VillagePathPlanner;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.content.RoadMarkerBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.server.world.ServerWorld;
@@ -37,19 +38,19 @@ public final class RoadRegionEvents {
     /** Por colônia, os quadrados marcados desde a última montagem. */
     private static final Map<UUID, Set<Long>> MARKED = new HashMap<>();
     private static final Map<UUID, Map<Long, Integer>> REFUSED = new HashMap<>();
-    private static final Set<UUID> BUILDINGS_PLACED = new HashSet<>();
+    private static final Set<UUID> RESCAN_REQUESTS = new HashSet<>();
 
     private RoadRegionEvents() {
     }
 
     /** Uma construção foi colocada inteira na fundação. As entradas já podem ser lidas (Regra 223). */
     public static void buildingPlaced(UUID colonyId) {
-        BUILDINGS_PLACED.add(colonyId);
+        RESCAN_REQUESTS.add(colonyId);
     }
 
-    /** Consome o pedido de releitura depois de registrar as entradas da fundação. */
-    public static boolean takeBuildingPlaced(UUID colonyId) {
-        return BUILDINGS_PLACED.remove(colonyId);
+    /** Consome o pedido de releitura de uma entrada nova ou retirada (Regras 223 e 482). */
+    public static boolean takeRescanRequest(UUID colonyId) {
+        return RESCAN_REQUESTS.remove(colonyId);
     }
 
     /** Exclui o passo da busca até mudar seu piso, apoio ou passagem (Regra 295). */
@@ -73,7 +74,8 @@ public final class RoadRegionEvents {
         }
 
         FreeZoneMap.treeChanged(pos, before, after);
-        boolean roadChange = matters(world, pos, before, after);
+        boolean markerChange = (before.getBlock() instanceof RoadMarkerBlock) != (after.getBlock() instanceof RoadMarkerBlock);
+        boolean roadChange = markerChange || matters(world, pos, before, after);
         // Dois blocos sólidos podem ter apoio e proteção diferentes, sem alterar a presença de colisão.
         if (!roadChange && (REFUSED.isEmpty() || before.getBlock() == after.getBlock())) {
             return;
@@ -86,9 +88,11 @@ public final class RoadRegionEvents {
             reconsiderNearby(id, pos);
 
             Optional<VillageBounds> box = colony.bounds();
-            if (roadChange && box.isPresent() && x >= box.get().minX() && x <= box.get().maxX()
-                    && z >= box.get().minZ() && z <= box.get().maxZ()) {
+            if (roadChange && box.isPresent() && box.get().containsColumn(x, z)) {
                 mark(id, x, z);
+                if (markerChange) {
+                    RESCAN_REQUESTS.add(id);
+                }
             }
         }
     }
@@ -142,6 +146,6 @@ public final class RoadRegionEvents {
     public static void clearAll() {
         MARKED.clear();
         REFUSED.clear();
-        BUILDINGS_PLACED.clear();
+        RESCAN_REQUESTS.clear();
     }
 }
