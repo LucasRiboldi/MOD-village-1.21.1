@@ -18,9 +18,10 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
-## [0.4.243] — candidata local, 2026-12-14
+## [0.4.243] — alpha, 2026-12-14
 
-- O Marcador de Rua registra a extremidade de uma passagem feita pelo jogador. A vila liga a entrada ao grafo quando encontra piso seco e transitável em até 32 passos. A ligação acompanha o estado do piso (Regra 482, ADR-065).
+- O Marcador de Entrada da Vila registra a extremidade de uma passagem feita pelo jogador. A vila liga a entrada ao grafo quando encontra piso seco e transitável em até 32 passos. A ligação acompanha o estado do piso (Regra 482, ADR-065).
+- Em ramal marcado, o próximo trecho da rota longa usa a altura do tabuleiro e a navegação aplica o custo de rua no piso registrado.
 - Receita do marcador: uma barra de cobre e um papel, em qualquer posição.
 
 ## [0.4.242] — candidata local, 2026-12-13

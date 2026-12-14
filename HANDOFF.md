@@ -1,18 +1,94 @@
 # Handoff — Village Colony
 
+## Retomada — série 0.4.231 a 0.4.243
+
+- Parta da `main` atualizada após o PR desta série. A versão de referência para o próximo playtest é a **0.4.243 alpha**. O [registro de entrega](docs/releases/v0.4.243.md) reúne mudanças, verificação e limites. O [pré-lançamento](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.243-alpha) identifica o commit e o SHA-256 do JAR de distribuição.
+- O autor sempre começa com mundo novo. Aguarde o playtest dele. Quando ele informar que entrou no jogo, use `vc-log-driven-fix`, confirme a versão carregada e cruze o log inteiro da sessão com as notas, imagens e registros locais. [Roteiro pós-playtest](docs/testing/prompt-auditoria-pos-playtest.md)
+- Primeiro confirme o Marcador de Entrada da Vila, a escada e a ligação física da rua ao arco, além do depósito direto no baú do mineiro. Depois compare bosque e obra na Savana e no Deserto. Separe as ocorrências observadas nas versões anteriores das verificações da 0.4.243. [Critérios e pendências](TODO.md)
+- Para retomar P4, siga um pedido de carpinteiro, pedreiro e fundidor do insumo ao depósito. Compare tempo com demanda, reserva para obra, falta de insumo e retomada do próprio ofício. Para retomar a mina, preserve o escopo da ADR-079 e confira casca, patamar e atribuição exclusiva do baú. [Auditoria dos cinco biomas](docs/testing/relatorios/jogo-20261213-144121-5-biomas-auditoria.md)
+- A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
+
+## Sessão 2026-12-14 — Marcador de Rua, 0.4.243
+
+- Codex na `codex/mina-04233`, com GPT-6.2 Astra e esforço alto recomendados. Opção B autorizada. Commit `03ccbb64` do marcador. A versão inclui a correção de bosque e construção do commit `1b914e46`.
+- Uma barra de cobre e um papel fabricam o marcador. Dentro da vila, o bloco liga piso seco e transitável à rede física em até 32 passos. O GameTest verificou travessia do aldeão, perda do ramal por vão ou água sob o piso e recuperação após reparo. Decisão registrada na ADR-065 §11 e na Regra 482.
+- `gradlew.bat build` passou na base. A regressão falhou pela ausência do nó em `build/road-marker-red.log`. O Sentinela aprovou 2.030 unitários e 4 testes de propriedades (`20261214T034033Z`). Um teste de fundação falhou nessa rodada. A repetição `20261214T034637Z` passou os 1.473 GameTests. `sentinel_analysis.py` registrou a superação. Os checks de documentação e `git diff --check` passaram.
+- `gradlew.bat remapJar check` passou com 220 avisos de PMD, ante 217 na base. `scripts/install-mod.sh 0.4.243` deixou só a 0.4.243 ativa no TLauncher. SHA-256 igual em `build/libs`, `downloads` e `mods` (`BD839C10DC6B7429F6AB72DA15E6B5C85B8567901F29E51F3236C3EDDD688FBF`).
+- Próximo playtest em mundo novo, com a versão confirmada no log. Conferir o nó no mapa, a travessia do aldeão e a retirada e recuperação do ramal após interromper e reparar o piso. Cruzar `VC_ROAD_MARKERS` com as notas da sessão.
+
 ## Sessão 2026-12-13 — guia curta, trocas e nivelamento, 0.4.241
 
 - Codex na `codex/mina-04233`, recomendação GPT-6.2 Sol com esforço médio. O autor esclareceu que o pastor encurta a guia para dois blocos antes da travessia. A tração da guia começa acima desse comprimento. `PenJump` usa um pouso interno seguro se a passagem falhar.
 - `StockExchange` usa o estoque físico e preserva a reserva da obra. `LevelingShift` usa a fila do Zelador e mantém a reserva do profissional por 14.400 tiques. Regras 479–481 e ADR-081.
 - Próximo playtest em mundo novo. Conferir a entrada de animais, o saldo de `VC_STOCK_EXCHANGE` e o início, a duração e o fim de `VC_LEVEL_SHIFT`. A decisão está registrada na ADR-081.
-- Sentinela `20261213T230633Z` passou nas suites de unitarios, propriedades e 1.468 GameTests. `sentinel_analysis.py` e `rule_coverage.py --check` concluidos.
+- Sentinela `20261213T230633Z` passou nos testes unitários, propriedades e 1.468 GameTests. `sentinel_analysis.py` e `rule_coverage.py --check` concluídos.
+- `gradlew.bat build remapJar` passou. Apenas `0.4.241` ficou ativa no TLauncher. SHA-256 igual nas 3 cópias (`E9FBE13947B7F1A823073A622DD54DC4FC4D5271E3FFE6D74EB4DF32DC329D91`).
+
+## Sessão 2026-12-13 — prioridades do ócio por profissão
+
+- Codex, com GPT-6.2 Sol e esforço médio recomendados. `scripts/time_ledger.py` leu sete janelas do `latest.log` da 0.4.239. Cruzamento com a [auditoria dos cinco biomas da 0.4.237](docs/testing/relatorios/jogo-20261213-144121-5-biomas-auditoria.md). A 0.4.240 ainda espera playtest.
+- P4 no Deserto da 0.4.239, tempo improdutivo com demanda: pedreiro 89%, fundidor 77%, carpinteiro 68%. O fundidor também passou 58,4% do expediente sem demanda. `VC_ARTISAN_STOCK` mostra recusas repetidas por receita sem insumo, insumo reservado e teto de estoque. As contagens são de avaliações de receitas e não medem duração.
+- Próxima opção recomendada: rastrear no P4 um pedido de cada ofício, da disponibilidade do insumo ao depósito, com foco em liberação e retomada ao mudar o estoque. Pastor, lenhador, construtor e fila do Zelador continuam no `TODO.md`. A análise não alterou código nem definiu regra nova para arquivar no Fabric.
+
+## Sessão 2026-12-13 — subida da mina e piso até o arco, 0.4.240
+
+- Codex em `codex/mina-04233`, com GPT-6.2 Astra e esforço alto recomendados. Opção B autorizada na linha atual. Commit `e6fd29a5`.
+- `MineWalk` conduz o mineiro pelos trechos abertos da escadaria antes de ir ao trabalho de superfície. `PathLinks` e `PathPaving` dão prioridade às colunas próximas do Zelador entre as oferecidas pelo grafo.
+- `gradlew.bat build` passou na base. As duas regressões falharam na 0.4.239 (`build/regressao-04240-red.log`). O Sentinela passou 1.465 GameTests (`20261213T221449Z`). A rodada inicial encontrou dois lotes de testes que compartilhavam o relógio. Após isolar os lotes, passaram 2.030 testes unitários e 4 de propriedades (`20261213T222018Z`). `sentinel_analysis.py` registrou a superação da falha, e `rule_coverage.py --check` passou.
+- `gradlew.bat remapJar check` passou com os mesmos 217 avisos de PMD da base. `scripts/install-mod.sh 0.4.240` deixou um único JAR ativo no TLauncher. SHA-256 igual em `build/libs`, `downloads` e `mods` (`435CDAE93A31C84A78E3FBB9BCEB6F84CD1B88323888F3664E4FC9B59F44E2F9`).
+- Próximo playtest em mundo novo. Conferir a subida sem resgate para um pedido de areia e o calçamento contínuo até o arco. A primeira recusa antes do patamar e a atribuição dupla do baú seguem no `TODO.md`. As mudanças aplicam a ADR-080 e as Regras 330 e 386, sem decisão nova para arquivar no Fabric.
+
+## Sessão 2026-12-13 — auditoria da mina no deserto, 0.4.239
+
+- Codex em `codex/mina-04233`, com GPT-6.2 Astra e esforço alto recomendados. [Relatório](docs/testing/relatorios/jogo-20261213-185544-mina.md) cruza o log completo, diários, retratos, grafo, pisos e inventário do save. Rodaram `game_report.py`, `time_ledger.py`, `action_report.py`, `cost_ledger.py`, `stock_report.py` e leituras com `save_read.py`. Nenhuma edição de código ou do mundo.
+- Chegada à boca, descida a Y=53, subida até Y=75 e depósito direto de 17 carvões comprovados. O titular ficou preso uma vez e saiu por resgate. O save terminou sem patamar. Primeira recusa em `293,73,1781`. O grafo alcança o arco, mas ficam 54 colunas sem calçamento até o primeiro piso alcançável pelo traçado. O baú em `313,73,1788` foi atribuído a dois aldeões.
+- Próximo diagnóstico aprovado pelo autor deve reproduzir a primeira recusa da escada, a aproximação do Zelador e a reivindicação dupla. As notas de fluido e casca já têm regras. Auditoria sem decisão nova para arquivar no Fabric.
+
+## Sessão 2026-12-13 — chegada do mineiro e ligação com a rua, 0.4.239
+
+- Codex em `codex/mina-04233`, com GPT-6.2 Sol ativo e GPT-6.2 Astra com esforço alto recomendado. O autor aprovou a opção B na linha atual. Commit `2c4d8fa5`.
+- `MineCircleLegs` e `MinerSteps` usam o vão do arco como primeiro destino de superfície. `RoadGraphRefresh`, `RoadPaving` e `MineYard` deixam o Zelador calçar a pedra do pátio prevista no ramal e reconhecem o pavimento assentado.
+- `gradlew.bat build` passou na base. Os dois GameTests falharam antes da correção (`build/mine-road-red.log`). O recorte passou 31 testes. Após ajustar o teto de linhas, `python scripts/test_lab.py fast` passou 2.030 unitários, 4 de propriedades e 1.464 GameTests (`reports/test-runs/20261213T191950Z`).
+- `gradlew.bat remapJar check` passou. `scripts/install-mod.sh 0.4.239` deixou um único JAR ativo no TLauncher. `build/libs`, `downloads` e `mods` têm SHA-256 `5F96BC1AD403F789BC30C8346831E5B7FA62CF9C9825EF212CC6488929CE2B93`.
+- Em mundo novo, conferir a aproximação pela superfície, a descida e a subida, o piso contínuo até o arco e o depósito automático no baú do mineiro. Se `closed its stair before the hall` se repetir, localizar a primeira recusa de bloco antes do patamar. A correção segue as regras vigentes, sem decisão nova para arquivar no Fabric.
+
+## Sessão 2026-12-13 — acesso da mina, candidata 0.4.238
+
+- Codex em `codex/mina-04233`. GPT-6.2 Astra recomendado, esforço alto. O autor escolheu o traçado A. O build da base `016e25e8` passou.
+- `MineCircleLegs` e `MineWalk` procuram trechos nas faixas abertas da escadaria única (Regras 119 e 468). `MinerDayOff` usa esses trechos na volta. `StructureFronts` entrega as duas pontas a `CityStreets` para traçar o ramal casa–arco (Regra 386).
+- As regressões de descida e ramal falharam sem a correção e passaram com ela. O Sentinela `fast` (`20261213T182144Z`) passou 2.030 testes unitários e 4 de propriedades. O GameTest de aterro falhou nessa rodada antes da obra ao localizar o aldeão. A repetição `fast --only gametest` (`20261213T182712Z`) passou os 1.462 GameTests. `gradlew.bat check` passou com os mesmos 217 avisos de PMD. A cobertura segue com seis regras sem teste.
+- Commit `1df83085`. `gradlew.bat remapJar` passou. `scripts/install-mod.sh 0.4.238` instalou o único JAR ativo do Village Colony no TLauncher. SHA-256 igual em `build/libs`, `downloads` e `mods` (`750CA9C16DF00CDDC33D7275861CFFAE16EC030C564B0448646BD1CDB386F3B4`).
+- Playtest em mundo novo. Conferir descida, subida, passagem pelo arco e ligação física à malha. Verificar, enquanto o mineiro está na mina, se o recurso minerado entra automaticamente no baú dele (Regra 30). `MineFlooding.seal` pode remover líquido dentro da passagem sem incrementar `faces`. Reproduzir `result=dry faces=0` na Nevada antes de atribuir a falha a reinundação ou avanço.
+- As Regras 119, 386 e 468 já cobrem a alteração. A sessão aplicou o traçado escolhido dentro dessas regras, sem decisão nova para arquivar no Fabric.
+
+## Sessão 2026-12-13 — auditoria dos cinco biomas, 0.4.237
+
+- Codex em `codex/mina-04233`. GPT-6.2 Astra recomendado, esforço muito alto. [Auditoria](docs/testing/relatorios/jogo-20261213-144121-5-biomas-auditoria.md) e [métricas](docs/testing/relatorios/jogo-20261213-144121-5-biomas-metricas.md) cruzam cinco saves, 16 notas, 148 janelas e três diários de cada mundo. Os relatórios locais rodaram conforme a auditoria. `biome_report.py` ainda falha no tempo v2.
+- Nevada terminou sem patamar e repetiu 3.122 vedações secas. Savana terminou sem grafo e com 257 unidades de acácia em `NO_TASK`. Deserto confirmou o bunker no NBT e nos blocos. Mesma tarefa de carvão devolvida duas vezes. Os pontos da mina da Planície e do Deserto ficaram afastados das ruas salvas.
+- Opção B recomendada para a próxima correção. Reproduzir a descida da Nevada, depois ida, volta e entrega da mina onde o diário aponta falha. Abrir os cenários em mundos novos. Despacho, P4, pastor, bosque, terreno e frutos seguem registrados no TODO. A auditoria não introduziu decisão de arquitetura para arquivar.
 
 ## Sessão 2026-12-13 — terreno e fazenda, candidata 0.4.237
 
 - Codex em `codex/mina-04233`. Opção C aprovada no checkout atual. Esforço alto, GPT-6.2 Astra recomendado.
 - `CityStreets` tenta pontas laterais na borda. `GradeWork` revalida a coluna e `StrayBlocks` mantém sobras para o Zelador. `StemFruit` integra frutos ligados à haste e sementes nas rondas do fazendeiro. Regras 294, 391, 454 e 478.
 - `gradlew.bat build` passou na base. Os testes de regressão falharam na base pela perda das pontas, descarte da sobra, retenção do alvo protegido e falta de colheita e semeadura. O recorte passou com 22 GameTests. `python scripts/test_lab.py fast` (`20261213T160519Z`) passou com 2.030 testes unitários, 4 de propriedades e 1.461 GameTests. A cobertura mantém seis regras sem teste.
+- Commit `016e25e8`. `gradlew.bat remapJar check` passou com 217 avisos de PMD, igual à base. `scripts/install-mod.sh 0.4.237` deixou a 0.4.237 como único JAR ativo do mod no TLauncher. SHA-256 igual no build, em `downloads/` e em `mods`: `626775FCAC79ABA2CD919BE95B3EBB061EF6B8FEAC7E54D8C52C7992083FDD05`.
 - Playtest em mundo novo. Conferir as pontas do grafo, `VC_KEEPER_PICK` e `VC_STRAY`, coleta, depósito e plantio dos frutos. Conferir também o despacho e o desvio incluídos da 0.4.236.
+
+## Sessão 2026-12-13 — desvio da mina e despacho, candidata 0.4.236
+
+- Codex em `codex/mina-04233`, esforço alto, GPT-6.2 Astra recomendado. Opção B aprovada. O diário de blocos registrou pedregulho de fuga em `183,40,246` nos tiques 117354 e 120713. As devoluções correspondentes vieram nos tiques 117378 e 120738.
+- `DetourWalker` e `MinerDetours` replanejam a rota de trabalho da mina a partir dos pés do aldeão, com até três tentativas e o mesmo destino e restrições. O `MineCircleRouteGameTest` reproduziu a devolução antes da correção e depois confirmou a rota lateral, a entrega e a volta. A ADR-025 guarda a decisão.
+- `gradlew.bat build` passou na base. O recorte de GameTests passou com 43 testes. `python scripts/test_lab.py fast` (`20261213T144831Z`) passou com 2.029 unitários, 4 de propriedades e 1.458 GameTests. `python scripts/rule_coverage.py --check` encontrou seis regras sem teste. `gradlew.bat remapJar check` passou com 217 avisos PMD, mesma contagem da base.
+- Commit `b7ac8c82` inclui o despacho de `526c15fe`. `scripts/install-mod.sh 0.4.236` deixou a 0.4.236 como único JAR ativo do mod no TLauncher. SHA-256 igual no build, em `downloads/` e em `mods`: `C1C1EF325768E2DD76EC49C39C08F97FFF1158FEDB917256C219200823C04AC8`.
+- Próximo playtest em mundo novo. Cruzar `VC_MINE_DETOUR_REPLAN` com `GAVE_UP`, passos de volta e entregas por pedido. Conferir o despacho por `VC_SUPPLY_ERROR` e `supply-gaps.jsonl`.
+
+## Sessão 2026-12-13 — auditoria da savana, 0.4.234
+
+- Codex em `codex/mina-04233`. Dificuldade e esforço recomendados altos, modelo recomendado GPT-6.2 Astra. Lidos os logs, as 19 notas, o retrato, os JSONL, o grafo e os blocos salvos da sessão das 10h47 às 11h26. Deserto da 0.4.233 usado como referência. Mortes excluídas conforme pedido anterior.
+- Bunker `ROOM_V1` fechado com uma porta e quatro camas. O desvio da mina falhou duas vezes no passo `183,40,246`. O grafo salvo tem pontas elegíveis a oeste e sul. Suprimento da Regra 51 totalizou 251 unidades de acácia. Regra 148 completou 75 peças.
+- [Auditoria](docs/testing/relatorios/jogo-20261213-1126-auditoria.md), [métricas](docs/testing/relatorios/jogo-20261213-1126-metricas.md) e TODO guardam as fontes, pendências e opções. Relatórios locais executados conforme o apêndice. `biome_report.py` parou em `match.group(3)` e foi substituído na análise pelos registros brutos. NBT consultado em leitura.
+- O autor pediu uma instalação única, junto da próxima melhoria. A 0.4.235 (`526c15fe`) está em `downloads/`, e a sessão do jogo carregou a 0.4.234. Aguardar escolha e OK. A opção B propõe corrigir a revalidação do desvio e comprovar volta e entrega. Incluir o despacho da 0.4.235 no próximo JAR. O próximo playtest do autor será em mundo novo.
 
 ## Sessão 2026-12-13 — despacho da obra, candidata 0.4.235
 
@@ -20,7 +96,16 @@
 - `BuilderMaterials`, `ConstructionSupplyDispatches`, `WorkMaterials`, `WorkMaterialRecipeNeeds`, `BiomeConstructionSupply` e `SupplyRoutes` alinham a produção e a prioridade da tarefa às alternativas aceitas pelo construtor. O relatório da Regra 51 identifica o projeto, a rota e o insumo bloqueado ou as tarefas abertas. Decisão registrada na ADR-040.
 - `gradlew.bat build` verificou a base 0.4.234. O recorte `BuilderMaterials,SurfaceIngredientNeeds` reproduziu a perda de rota e confirmou a prioridade e o diagnóstico. A suíte completa detectou que a janela herdava a espera da vidraça ao trocar para cerca. O contador passou a considerar os dois materiais. No Sentinela `fast` (`20261213T140115Z`), passaram 2.029 testes Java, 4 de propriedades e 1.457 GameTests. `python scripts/rule_coverage.py --check` mantém seis regras sem teste.
 - `gradlew.bat build` passou na candidata. O PMD registrou 217 avisos, mesma contagem da 0.4.234.
+- Commit `526c15fe`. `gradlew.bat remapJar` e a cópia em `downloads/` passaram com o mesmo SHA-256, `BD992C566B22E0FE4D59A7693A6122D3A1DB2805841F1CED804549E26AFDD1B8`. O jogo aberto bloqueou a troca pelo `scripts/install-mod.sh 0.4.235`. O autor pediu incluir esta correção no próximo JAR. Instalar a candidata combinada com o Minecraft fechado e comparar os três hashes.
 - Próximo playtest em mundo novo. Comparar `VC_SUPPLY_ERROR` com `supply-gaps.jsonl`, incluindo lã e argila. Fechamento da Regra 148, lanternas e fila do segundo acampamento seguem na auditoria.
+
+## Sessão 2026-12-13 — construção e suprimento, diagnóstico C
+
+- Codex em `codex/mina-04233`, GPT-6.2 Sol ativo. Diagnóstico de esforço alto, GPT-6.2 Astra recomendado. O OK do autor confirmou a revisão estrutural do item 6.
+- Cruzados `latest.log`, `supply-gaps.jsonl`, o [relatório da 0.4.233](docs/testing/relatorios/jogo-20261212-2047-auditoria.md), código e moldes via `rg` e `nbtlib`. Regra 51: 91 unidades em 12 entregas. Regra 148: outras 75 unidades assentadas ao fechar `majest_mason` após falhas de acesso. O TODO contém os dois conjuntos.
+- `ConstructionSupplyDispatches` aceita alternativas prontas no baú, mas consulta a rota e mede progresso só pelo primeiro item. `SupplyRoutes` descarta as dependências quando conclui `NO_ROUTE`. Próxima etapa proposta: provar em teste a perda de uma rota física alternativa antes de alterar o despacho. O log atual não prova que as ocorrências da sessão seriam evitadas por esse ajuste.
+- Três lanternas sem colocação em `storage_majest` e `mine_camp_south`. O NBT inclui lanternas penduradas em lajes e escadas inferiores, além de apoios de arenito inteiro no depósito. Reproduzir os moldes processados para confirmar o apoio de cada alvo. A nota de tirar o acampamento da fila exige emendar a Regra 419 e definir como a segunda mina abre.
+- Aguardar OK para implementação. Nesta etapa foram atualizados o TODO e este registro. Sem testes, build ou JAR novos.
 
 ## Sessão 2026-12-13 — bunker vedado, candidata 0.4.234
 
@@ -36,12 +121,23 @@
 - `gradlew.bat runGametest -PgametestOnly=MineShift` com e sem o defeito do relógio. `gradlew.bat build test`, `python -m unittest discover -s tests` com Git Bash, `python scripts/test_lab.py fast` (`20261212T223437Z`), `python scripts/gametest_summary.py` e `python scripts/sentinel_analysis.py`. Passaram 2.028 testes Java, 4 de propriedades, 1.455 GameTests e 239 Python. PMD apontou 217 avisos. `python scripts/rules_to_readme.py` e `python scripts/rule_coverage.py --check` mantêm seis regras sem teste.
 - Próximo jogo real do autor na 0.4.233. Conferir `VC_MINE_BUNKER_BED`, recarga, sono, perigo, porta, crianças, rotas e frentes distintas. Cruzar `MINED` por tarefa com os depósitos do item pedido, devoluções e conclusões. Validar também o aterro herdado. Pastor, bosque e P4 permanecem abertos.
 
+## Sessão 2026-12-12 — estudo da mina, opção C
+
+- Codex, diagnóstico de esforço alto, modelo recomendado GPT-6.2 Astra. Leitura da 0.4.231 e comparação com a 0.4.232 por `git diff --name-only 5c48d262 6cb61ee9 -- src`, `rg`, Python e JShell 21. Alterados apenas este registro e o [estudo da mina](docs/testing/relatorios/jogo-20261212-1650-mina.md) nesta etapa.
+- Relógio de `MineBunkers.pass()` transborda na primeira passagem. Com ramal cheio, `MinerSteps` escolhe uma busca desativada quando já há mina. Ainda falta reproduzir os bloqueios de rota. Aguardar escolha e OK antes de implementar. Quatro camas exclusivas, crianças, refúgio e exploração independente aguardam decisão.
+
 ## Sessão 2026-12-12 — aterro seguro, candidata 0.4.232
 
 - Codex em `codex/aterro-seguro-04232`. Opção B aprovada. Modelo recomendado GPT-6.2 Astra com esforço alto.
 - `SiteSmoothing` mantém livres as colunas cujo aterro atingiria uma entidade viva. `SiteSurroundingsGameTest` aguarda o rastreio do aldeão e cobre duas colunas ocupadas e uma livre. Atualizados versão, Regra 297, estado, pendências e diário de desenvolvimento.
 - `gradlew.bat runGametest -PgametestOnly=SiteSurroundings` reproduziu o soterramento sem a proteção e passou com ela. `gradlew.bat build test`, `python scripts/test_lab.py fast` (`20261212T210228Z`), `python scripts/sentinel_analysis.py` e `python scripts/rule_coverage.py --check` concluídos. Seis regras continuam sem teste.
 - Próximo jogo do autor com a 0.4.232. Cruzar `VC_SITE_EDGE`, `mod:entorno_obra` e `VC_VILLAGER_DEATH`. Conferir a saída da depressão. O teste chamou a segunda passagem explicitamente. A posição do construtor no tique do aterro da 0.4.231 permanece incerta.
+
+## Sessão 2026-12-12 — auditoria da 0.4.231
+
+- Agente Codex, GPT-6.1 Terra; esforço recomendado alto. O autor pediu auditoria completa após o jogo. Relatório: `docs/testing/relatorios/jogo-20261212-1650-completa.md`; dados automáticos na auditoria preliminar vinculada.
+- Morte `inWall` do construtor em posição de areia colocada pelo preparo da obra tem forte associação; a causa ainda exige reprodução. Mina, pastor, bosque e P4 também têm pendências; ver relatório. Foram executados os relatórios locais de jogo, ações, tempo, estoque, custo, lotes, terreno, blocos, fluxo, suprimentos e jogador.
+- Atualizado `TODO.md` com morte e verificação de rotas de peças excepcionais. Nenhum código, JAR, simulação, commit ou correção. Próximo passo: autor escolher uma das três opções apresentadas e autorizar implementação.
 
 ## Sessão 2026-12-12 — P4, diagnóstico dos artesãos
 

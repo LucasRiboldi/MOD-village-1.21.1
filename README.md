@@ -6,18 +6,16 @@ sincroniza as referências `@AGENTS.md`; cada worktree precisa instalá-lo.
 
 Mod Fabric para Minecraft 1.21.1 que transforma vilas Vanilla em colônias
 autônomas. Os aldeões recebem profissões, usam baús reais, produzem recursos,
-plantam, mineram e constroem estruturas do próprio jogo sem exigir menu ou
-mod no cliente.
+plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão](https://img.shields.io/badge/Vers%C3%A3o-0.4.183%20alpha-orange)
+![Versão desta linha](https://img.shields.io/badge/Vers%C3%A3o-0.4.243%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Download: na [página de versões](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases)
-do GitHub — o JAR saiu do repositório (ADR-036, item 26). Cada versão traz o
-SHA-256 do JAR na descrição.
+Baixe o JAR da [0.4.243 alpha](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.243-alpha).
+A descrição da versão informa o SHA-256. [Todas as versões](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases)
 
 ## 🧭 Comece por aqui
 
@@ -78,29 +76,23 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-- 🎮 **Jogar a candidata 0.4.230 em mundo novo** (branch `feat/mina-circular`, Regras 465, 467 e 468, ADR-079). Conferir:
-  a boca da mina descendo reta 3 x 3 antes de girar (log `opens a mine at … - N steps straight down`); a escadaria
-  circular de 13 de largura com pilar de 7, sem degrau de 2 blocos; o mineiro descendo da boca ao patamar sem travar;
-  os quatro salões saindo do patamar; o mineiro indo e voltando da boca ao salão sem `got no closer` nem `dug way down`;
-  nenhum bloco de luz invisível dentro da mina. A mina circular salva pela 0.4.224
-  fica torta.
-- 🎮 [Testar a candidata 0.4.183 no jogo](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/139).
-- 🧹 [Implementar o plano de nivelamento do Zelador](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/140).
-- 📦 [Acompanhar a publicação da release após o merge](https://github.com/LucasRiboldi/MOD-village-1.21.1/issues/141).
+Abra um mundo novo na **0.4.243 alpha**. Confira a travessia pelo marcador, a descida e a subida do
+mineiro, o calçamento até o arco e o depósito direto no baú. Na Savana e no Deserto, revise também
+o ciclo do bosque e a retomada das peças adiadas na obra. Use `/vc salvar` antes de sair e guarde
+as notas junto dos registros da sessão. [Lista de verificações](TODO.md)
 
-**Candidata 0.4.230 (sem publicação).** O mineiro e o lenhador começam na casa do ofício; o bosque do lenhador nasce depois da casa, com 17 árvores sorteadas, e a cada 7 dias o lenhador planta uma muda em volta dela (Regras 472 a 474).
+### Marcador de Entrada da Vila
 
-**Candidata 0.4.229 (sem publicação).** A obra começada não volta a ser julgada pela base (Regra 471): a casa de ferramenteiro do deserto deixa de ser largada pela metade.
+Fabrique com **1 barra de cobre e 1 papel**, em qualquer posição. Coloque o bloco na ponta de um
+tabuleiro de piso sólido e seco, dentro da vila. O grafo conecta a entrada quando encontra uma rua
+transitável até o centro em até 32 passos a partir do marcador. Um vão ou água sob o tabuleiro
+retira a ligação. Ao reparar o piso, a ligação pode voltar. Aldeões da colônia usam a altura do
+tabuleiro na rota longa. [Regra 482 e decisão de projeto](docs/decisions/ADR-065-grafo-planejado.md)
 
-**Candidata 0.4.228 (sem publicação).** A obra vem antes do produto de valor: o pedreiro quebra pedra no pedregulho que falta à obra e todo ofício guarda o cru que ela vai pôr, com reserva de 32 (Regras 469 e 470).
+### Versões anteriores
 
-**Candidata 0.4.227 (sem publicação).** O mineiro desce e sobe a escadaria circular trecho a trecho desde o primeiro nível, sem cavar descida própria nem atalho fora do plano da mina (Regra 468).
-
-**Candidata 0.4.226 (sem publicação).** O anel de luz da tocha da colônia não põe luz dentro de nenhuma mina, e o mineiro tira na hora o bloco de luz que achar no degrau (Regra 467).
-
-**Candidata 0.4.225 (sem publicação).** A mina nova desce reta 3 x 3 da boca (8 a 24 degraus, até ter 4 blocos de rocha por cima) e depois em escadaria circular de 13 de largura com pilar de 7, sem degrau de 2 blocos; cada nível termina num patamar com quatro salões (Regras 465 e 468, ADR-079).
-
-**Candidata 0.4.223 (sem publicação).** A mina ganha um bunker a cada três níveis, com porta escondida e camas; o mineiro dorme nele e as camas descem com a frente (Regras 434 e 435, ADR-077). Cada mineiro folga um dia em sete, sobe e vai à reunião. O nome de cada aldeão mostra o estado em cores e o motivo embaixo (`/vc legenda`, Regra 463). Ninguém da colônia namora no expediente (Regra 464). Tocha, defumador, mesa de ferraria, bancada e baú são do carpinteiro; cortador de pedra, alto-forno e fornalha, do fundidor (Regra 462). O pastor colhe e replanta o trigo do curral grande e alimenta os animais abaixo da meta (Regra 461). No morro, o lote corta até 8 e aterra até 4 (Regra 459); a porta de quintal murado tem o caminho calçado desde o vão do muro (Regra 460).
+Os detalhes da série 0.4.231 a 0.4.243 estão no [CHANGELOG](CHANGELOG.md) e no
+[registro da 0.4.243 alpha](docs/releases/v0.4.243.md).
 
 **Versão 0.4.183 alpha.** O grafo guarda os degraus da mina e abre uma ronda lateral a cada 20 blocos de descida. Use `/vc mina grafo ligar` para ver o traçado. Na entrada, o mineiro usa a passagem acima do piso. Cada animal em coleta fica reservado para um pastor, que usa um poste externo quando precisa amarrá-lo.
 
@@ -117,7 +109,7 @@ O aldeão tenta o pulo padrão antes de usar pulo maior; colisão horizontal con
 encalhe e saída de curral liberam o pulo maior. O grafo usa o piso válido da entrada quando há uma rua acima na mesma coluna.
 Em acessos laterais, o pastor se reposiciona diante da porteira para manter o animal andando. O pastor pula a cerca nos dois sentidos. O animal entra pela porteira
 e fica na guia até ela fechar. Os demais aldeões contornam o curral. Para abater, o pastor precisa de
-três adultos da mesma espécie no curral da vítima. A sessão mais recente está no [relatório de jogo da candidata 0.4.122](docs/technical/Playtest-0.4.122-2026-11-23.md).
+três adultos da mesma espécie no curral da vítima. O estado atual aponta os relatórios de jogo mais recentes. [STATE.md](STATE.md)
 Consulte o [registro da 0.4.183-alpha](docs/releases/v0.4.183.md), as [notas históricas da 0.4.122-alpha](docs/releases/v0.4.122.md) e os [JARs no GitHub](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases).
 Para continuar o trabalho, comece por [`HANDOFF.md`](HANDOFF.md). O estado vivo, a contagem de testes e o que espera
 playtest ficam só no [STATE.md](STATE.md); o que está aberto, no [TODO.md](TODO.md); as regras, em
