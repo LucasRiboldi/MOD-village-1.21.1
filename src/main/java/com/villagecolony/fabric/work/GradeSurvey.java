@@ -281,7 +281,7 @@ public final class GradeSurvey {
     private static void lineProfiles(ServerWorld world, Colony colony, int minX, int minZ, GradePlan.Kind[][] kinds,
                                      int[][] anchors, int[][] natural, boolean[][] line, int[][] target) {
         Optional<com.villagecolony.core.construction.model.RoadGraph> graph =
-                com.villagecolony.data.save.ColonySavedData.get(world.getServer()).roadGraphs().graph(colony.id());
+                com.villagecolony.data.save.ColonySavedData.get(world.getServer()).roadGraphs().plannedGraph(colony.id());
 
         if (graph.isEmpty()) {
             return;

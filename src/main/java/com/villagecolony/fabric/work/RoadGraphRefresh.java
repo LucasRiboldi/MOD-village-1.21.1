@@ -15,6 +15,7 @@ import com.villagecolony.core.construction.model.RoadLines;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.data.save.ColonySavedData;
+import com.villagecolony.data.save.RoadGraphStore;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.PathProposals;
 import com.villagecolony.fabric.integration.RoadGraphMigration;
@@ -73,6 +74,7 @@ public final class RoadGraphRefresh {
         final VillageBounds box;
         final Set<ColonyPos> cells = new HashSet<>();
         final Set<ColonyPos> outside = new HashSet<>();
+        final Set<BlockPos> markers = new HashSet<>();
         int x;
         int z;
 
@@ -102,12 +104,6 @@ public final class RoadGraphRefresh {
         ServerTickEvents.END_SERVER_TICK.register(server -> tick(server.getOverworld()));
     }
 
-    /** Até onde a ponta do modo 3 anda: a caixa da colônia mais 128 blocos de cada lado (Regras 229 e 320). */
-    private static List<Integer> growthLimit(Colony colony) {
-        return colony.bounds().map(box -> List.of(box.minX() - 128, box.minZ() - 128, box.maxX() + 128, box.maxZ() + 128))
-                .orElse(List.of(0, 0, -1, -1));
-    }
-
     /** Pede a releitura na próxima passada. */
     public static void requestNow(UUID colonyId) {
         NEXT.put(colonyId, Long.MIN_VALUE);
@@ -118,7 +114,7 @@ public final class RoadGraphRefresh {
         long now = world.getTime();
 
         for (Colony colony : List.copyOf(VillageColonyMod.COLONIES.all())) {
-            if (RoadRegionEvents.takeBuildingPlaced(colony.id())) {
+            if (RoadRegionEvents.takeRescanRequest(colony.id())) {
                 requestNow(colony.id());
             }
 
@@ -155,7 +151,8 @@ public final class RoadGraphRefresh {
         for (int done = 0; done < COLUMNS_PER_TICK; done++) {
             if (scan.x > scan.box.maxX() + GATE_MARGIN) {
                 SCANS.remove(colony.id());
-                NEXT.put(colony.id(), publish(world, colony, scan.cells, scan.outside, dayOf(world)) ? now + SOON : now + EVERY);
+                boolean soon = publish(world, colony, scan.cells, scan.outside, dayOf(world), scan.markers);
+                NEXT.put(colony.id(), soon || !scan.markers.isEmpty() ? now + SOON : now + EVERY);
                 return;
             }
 
@@ -176,6 +173,9 @@ public final class RoadGraphRefresh {
         BlockPos at = new BlockPos(scan.x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, scan.x, scan.z) - 1, scan.z);
 
         MineGates.look(world, scan.colony, at, world.getBlockState(at));
+        if (scan.inTheBox()) {
+            RoadMarkers.readColumn(world, at, scan.markers);
+        }
 
         // O caminho conta mesmo com bloco por cima, se restarem 2 livres acima dele (Regra 231).
         // Coberto demais, dentro da caixa, vai para a fila de quem arruma o chão: nada muda sozinho (Regra 242).
@@ -273,6 +273,11 @@ public final class RoadGraphRefresh {
      * @param outside os blocos de caminho lidos fora da caixa; só entram os que encostam no de dentro
      */
     static boolean publish(ServerWorld world, Colony colony, Set<ColonyPos> inside, Set<ColonyPos> outside, long today) {
+        return publish(world, colony, inside, outside, today, Set.of());
+    }
+
+    private static boolean publish(ServerWorld world, Colony colony, Set<ColonyPos> inside, Set<ColonyPos> outside,
+            long today, Set<BlockPos> markers) {
         UUID id = colony.id();
         Set<ColonyPos> found = new HashSet<>(inside);
 
@@ -314,6 +319,7 @@ public final class RoadGraphRefresh {
         if (!store.versionSupported(id)) {
             return false;
         }
+        Optional<RoadGraph> previous = store.plannedGraph(id);
 
         // Acima do teto, os mais perto do centro: o grafo segue, e o corte aparece no log (Regra 224).
         int capped = Math.max(0, every.size() - RoadNetwork.MAX_COLUMNS);
@@ -331,7 +337,7 @@ public final class RoadGraphRefresh {
         // Caminho que sumiu do mundo recomeça a conta, fixo ou não; e só a aresta inteira de rosa a rosa fixa (Regra 306).
         since.keySet().removeIf(column -> !byColumn.containsKey(column));
 
-        for (long column : RoadSettling.fixed(since, today, store.graph(id))) {
+        for (long column : RoadSettling.fixed(since, today, previous)) {
             ColonyPos at = byColumn.get(column);
 
             if (at != null) {
@@ -357,7 +363,7 @@ public final class RoadGraphRefresh {
         planned.addAll(RoadShape.pendingGrowth(id, cells, refused));
 
         if (turn >= RoadShape.CORNER_AFTER_READS) {
-            StructureFronts.farmCorners(RoadShape.farmEntrances(world, colony, terrain, cells), store.graph(id), fronts,
+            StructureFronts.farmCorners(RoadShape.farmEntrances(world, colony, terrain, cells), previous, fronts,
                     retired);
         }
 
@@ -370,21 +376,24 @@ public final class RoadGraphRefresh {
 
         RoadLines.Result result = RoadGraphBuilds.build(new RoadGraphBuilds.Input(id, cells, planned, colony.center(),
                 fronts, RoadShape.farmRings(world, colony, terrain), terrain, LINKS_PER_READ, turn, fixed, retired,
-                store.graph(id), growthLimit(colony), today, reading.far(), store, RoadGraphBuilds.villageEdge(colony),
+                previous, RoadGraphBuilds.growthLimit(colony), today, reading.far(), store, RoadGraphBuilds.villageEdge(colony),
                 reading.mineHome()));
-        Set<ColonyPos> read = cells;
-        if (RoadGraphHold.holds(id, store.graph(id), result, fronts)) return true; // entrada que existe não perde ligação (453)
+        if (RoadGraphHold.holds(id, previous, result, fronts)) {
+            RoadMarkers.publish(world, colony, store, previous, fronts, markers, false);
+            return true; // entrada que existe não perde ligação por falta de vez (Regra 453).
+        }
         result.graph().ifPresent(graph -> {
             Set<Long> line = new HashSet<>();
-
             graph.nodes().forEach(node -> line.add(ColonyRoads.column(node.position().x(), node.position().z())));
             graph.edges().forEach(edge -> edge.columns().forEach(at -> line.add(ColonyRoads.column(at.x(), at.z()))));
 
-            long offLine = read.stream().filter(at -> !line.contains(ColonyRoads.column(at.x(), at.z()))).count();
-
+            long offLine = cells.stream().filter(at -> !line.contains(ColonyRoads.column(at.x(), at.z()))).count();
             update(colony, store, graph, result, offLine, capped, fixed.size(), today);
             store.settle(id, RoadSettling.track(since, line, today));
-            publishNetwork(colony, graph);
+        });
+        Set<ColonyPos> marked = RoadMarkers.publish(world, colony, store, result.graph().or(() -> previous),
+                fronts, markers, result.graph().isPresent());
+        result.graph().ifPresent(graph -> {
             RoadShape.growTips(world, colony, graph, terrain);
             RoadShape.claimTips(world, colony, graph);
         });
@@ -407,6 +416,7 @@ public final class RoadGraphRefresh {
             surplus.addAll(RetiredSpurs.of(cells, graph, retired));
             surplus.addAll(PathTrim.unmarked(inside, graph, atTheDoor, result.toPave(), planned));
         });
+        surplus.removeAll(marked);
         PathTrim.offer(id, List.copyOf(surplus));
 
         // Só a aresta estável é calçada (Regra 322); o resto espera, e a releitura segue curta enquanto houver o que calçar.
@@ -414,19 +424,11 @@ public final class RoadGraphRefresh {
                 || !result.toPave().isEmpty() || result.isolated() > 0;
     }
 
-    /** As linhas do grafo viram a rede que os outros sistemas consultam (Regra 216); a entrada solta ainda não é rede. */
-    private static void publishNetwork(Colony colony, RoadGraph graph) {
-        Set<Long> lines = new java.util.TreeSet<>();
-
-        graph.edges().forEach(edge -> edge.columns().forEach(at -> lines.add(ColonyRoads.column(at.x(), at.z()))));
-        RoadNetwork.publish(colony.id(), colony.center(), List.copyOf(lines));
-    }
-
-    private static void update(Colony colony, com.villagecolony.data.save.RoadGraphStore store, RoadGraph graph,
+    private static void update(Colony colony, RoadGraphStore store, RoadGraph graph,
                                RoadLines.Result result, long offLine, int capped, int fixed, long today) {
         GroundKeeper.graphRead(colony.id(), result.toPave().size(), offLine); // VC_KEEPER, Regra 330
         try {
-            if (!store.graph(colony.id()).equals(Optional.of(graph))) {
+            if (!store.plannedGraph(colony.id()).equals(Optional.of(graph))) {
                 store.update(colony.id(), graph);
                 // refused: as colunas que o calçador recusou (Regra 295); changes: as mudanças de hoje (Regra 317); queued: a fila (388).
                 SnapshotHistory.info(colony.id(), "VC_ROAD_GRAPH colony={} nodes={} edges={} toPave={} isolated={} offLine={} capped={} fixed={} refused={} changes={} loose={} queued={} dirty={}",

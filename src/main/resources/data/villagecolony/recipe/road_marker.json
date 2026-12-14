@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:copper_ingot" },
+    { "item": "minecraft:paper" }
+  ],
+  "result": { "id": "villagecolony:road_marker", "count": 1 }
+}

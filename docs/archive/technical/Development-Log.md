@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 14-12-2026 — 0.4.243, marcador no caminho elevado (opção B)
+
+A nota da 0.4.241 apontou um tabuleiro elevado com degraus que aparecia fisicamente no mapa com apenas a entrada do curral registrada. O Marcador de Rua lê o piso existente e liga sua ponta à rede transitável até o centro. A passagem sai da rede quando o piso abre um vão ou aparece água sob ele. A Regra 482 e a ADR-065 §11 registram a decisão.
+
 ## 13-12-2026 — 0.4.242, bosque e construção (opção B)
 
 A auditoria da savana registrou bosque com 3 de 17 árvores, peças de acácia sem tarefa e peças prontas ainda na fila. O ciclo repõe mudas nas vagas seguras do bosque parcial. O lenhador tenta alcançar outro lado do tronco antes de abrir o desvio. Na obra, a prioridade de suprimento entra depois que as tarefas são geradas e antes da atribuição. A navegação procura outra entrada da zona e a fila reconhece o que já está assentado.

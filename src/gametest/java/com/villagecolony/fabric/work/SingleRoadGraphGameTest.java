@@ -1,17 +1,23 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.RoadGraph;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.data.save.ColonySavedData;
 import com.villagecolony.data.save.LegacyRoadGraphSeed;
 import com.villagecolony.data.save.RoadGraphStore;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.content.ModContent;
 import com.villagecolony.core.construction.model.ColonyRoads;
 import com.villagecolony.fabric.integration.RoadIndexSeed;
+import com.villagecolony.fabric.integration.RoadRegionEvents;
 import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
+import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -27,6 +33,86 @@ import java.util.Set;
 public class SingleRoadGraphGameTest implements FabricGameTest {
 
     private static final int SIZE = 40;
+
+    /** Regra 482: o piso existente vira ramal, e um vão ou água sob o tabuleiro corta a ligação. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "single_graph_marker", tickLimit = 120)
+    public void aMarkerConnectsADryElevatedDeckAndDropsAnUnsafeLink(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 96, 1)).add(2_970_000, 0, 2_970_000);
+        Scenario scenario = Scenario.open(world, origin);
+
+        BlockPos road = origin.add(20, 0, 21);
+        BlockPos end = road.add(8, 3, 0);
+        BlockPos gap = road.add(5, 3, 0);
+
+        try {
+            scenario.colony.restoreBounds(new VillageBounds(origin.getX(), origin.getY(), origin.getZ(),
+                    origin.getX() + SIZE, origin.getY() + 5, origin.getZ() + SIZE));
+            for (int i = 1; i <= 8; i++) {
+                world.setBlockState(road.add(i, Math.min(3, i - 1), 0), Blocks.OAK_PLANKS.getDefaultState(), 18);
+            }
+
+            RoadRegionEvents.takeRescanRequest(scenario.colony.id());
+            world.setBlockState(end.up(), ModContent.ROAD_MARKER.getDefaultState(), 18);
+            context.assertTrue(RoadRegionEvents.takeRescanRequest(scenario.colony.id()), "a colocação não pediu releitura");
+            RoadGraphRefresh.scanNow(world, scenario.colony);
+
+            ColonyPos entrance = MinecraftTypeAdapter.toColonyPos(end);
+            ColonyPos span = MinecraftTypeAdapter.toColonyPos(gap);
+            RoadGraph graph = scenario.store.graph(scenario.colony.id()).orElseThrow();
+            context.assertTrue(graph.nodes().stream().anyMatch(node -> node.position().equals(entrance)
+                            && node.roles().contains(RoadGraph.Role.ENTRANCE)), "o marcador não criou um nó de entrada");
+            context.assertTrue(graph.edges().stream().anyMatch(edge -> edge.columns().contains(entrance)
+                            && edge.columns().contains(span)), "a malha não ligou a entrada pelo tabuleiro");
+            context.assertTrue(scenario.store.plannedGraph(scenario.colony.id()).orElseThrow().nodes().stream()
+                    .noneMatch(node -> node.position().equals(entrance)), "a entrada manual foi guardada no plano de calçamento");
+
+            world.setBlockState(gap, Blocks.AIR.getDefaultState(), 18);
+            RoadGraphRefresh.scanNow(world, scenario.colony);
+            context.assertTrue(scenario.store.graph(scenario.colony.id()).orElseThrow().edges().stream()
+                    .noneMatch(edge -> edge.columns().contains(entrance)), "o ramal ficou ativo com um vão no piso");
+
+            world.setBlockState(gap, Blocks.OAK_PLANKS.getDefaultState(), 18);
+            RoadGraphRefresh.scanNow(world, scenario.colony);
+            context.assertTrue(scenario.store.graph(scenario.colony.id()).orElseThrow().edges().stream()
+                    .anyMatch(edge -> edge.columns().contains(entrance)), "o piso reparado não recuperou a ligação");
+
+            world.setBlockState(gap.down(2), Blocks.WATER.getDefaultState(), 18);
+            RoadGraphRefresh.scanNow(world, scenario.colony);
+            context.assertTrue(scenario.store.graph(scenario.colony.id()).orElseThrow().edges().stream()
+                    .noneMatch(edge -> edge.columns().contains(entrance)), "o ramal atravessou a água sob o tabuleiro");
+            world.setBlockState(gap.down(2), Blocks.AIR.getDefaultState(), 18);
+
+            world.setBlockState(end.up(), Blocks.AIR.getDefaultState(), 18);
+            RoadGraphRefresh.scanNow(world, scenario.colony);
+            context.assertTrue(scenario.store.graph(scenario.colony.id()).orElseThrow().nodes().stream()
+                    .noneMatch(node -> node.position().equals(entrance)), "retirar o marcador não retirou sua entrada");
+            world.setBlockState(end.up(), ModContent.ROAD_MARKER.getDefaultState(), 18);
+            RoadGraphRefresh.scanNow(world, scenario.colony);
+        } catch (RuntimeException | AssertionError failure) {
+            scenario.close(world, origin);
+            throw failure;
+        }
+
+        var villager = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, road.up());
+        context.waitAndRun(5, () -> {
+            var path = villager.getNavigation().findPathTo(end.up(), 0);
+            context.assertTrue(path != null && path.reachesTarget(), "a navegação não achou a entrada marcada");
+            villager.getBrain().remember(MemoryModuleType.WALK_TARGET, new WalkTarget(end.up(), 1.0f, 0));
+            villager.getNavigation().startMovingAlong(path, 1.0);
+        });
+        context.waitAndRun(95, () -> {
+            try {
+                context.assertTrue(villager.getBlockPos().isWithinDistance(end.up(), 2.0),
+                        "o aldeão não atravessou o tabuleiro até o marcador: " + villager.getBlockPos()
+                                + ", alvo=" + end.up() + ", idade=" + villager.age);
+            } finally {
+                villager.discard();
+                scenario.close(world, origin);
+            }
+            context.complete();
+        });
+    }
 
     /** Uma rua lembrada a 4.000 blocos, num pedaço do mapa que ninguém carrega, não segura a montagem do grafo. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "single_graph_unloaded", tickLimit = 20)
@@ -117,7 +203,7 @@ public class SingleRoadGraphGameTest implements FabricGameTest {
         void close(ServerWorld world, BlockPos origin) {
             com.villagecolony.VillageColonyMod.MINES.removeOfColony(colony.id());
             RoadIndexSeed.clear(colony.id());
-            RoadGraphBuilds.clearAll();
+            RoadGraphBuilds.forget(colony.id());
             fixture.cleanUp();
 
             for (BlockPos at : BlockPos.iterate(origin.add(0, -12, 0), origin.add(SIZE, 9, SIZE))) {

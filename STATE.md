@@ -1,10 +1,12 @@
-# STATE — 2026-12-13
+# STATE — 2026-12-14
 
 > Arquivo de estado vivo. **Sobrescreve, não acumula; teto de 150 linhas.** Consulte o [STATE de 13-11, candidatas 0.3.58–0.4.74](docs/archive/technical/Historico-2026-11.md) e os históricos de [outubro](docs/archive/technical/Historico-2026-10.md) e [setembro](docs/archive/technical/Historico-2026-09.md).
 >
 > **Retomada por outro agente:** comece por `HANDOFF.md`.
 
 ## Onde o projeto está
+
+- **Candidata 0.4.243, Marcador de Rua.** Um marcador colocado no piso da vila pode ligar a entrada ao grafo por até 32 passos secos. O ramal perde a ligação com piso interrompido ou água sob o tabuleiro. Confirmar a travessia em mundo novo. Inclui bosque e construção da 0.4.242.
 
 - **Candidata 0.4.242, bosque e construção.** O bosque parcial recebe mudas nas vagas seguras. O lenhador tenta outro acesso ao tronco. A obra prioriza as rotas das peças adiadas, procura outra entrada da zona e dá baixa nas peças já assentadas. Confirmar em mundo novo da savana e do deserto.
 

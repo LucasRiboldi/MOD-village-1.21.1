@@ -68,12 +68,19 @@ O mod RoadArchitect não oscila porque não relê o mundo:
    - toda troca dela vai para o diário dos blocos (Regra 384).
 10. **Migração:** na primeira carga de um mundo com o grafo antigo, ele é importado uma vez. A aresta toda calçada entra
     `CALÇADA` e trava; a outra entra `PLANEJADA`. Nada calçado é apagado na troca.
+11. **Entrada manual no piso do jogador** (opção B, Regra 482, 14-12-2026). O Marcador de Rua pode formar um ramal
+    dentro dos limites da vila. A releitura busca até 32 passos cardinais por piso seco com folga para o aldeão e
+    desnível de até um bloco. O caminho deve alcançar um trecho fisicamente ligado ao centro. Vale um tabuleiro
+    elevado em terreno seco. A Regra 264 continua vetando água sob o tabuleiro.
+    O próprio bloco guarda a entrada. A rede de navegação recebe o ramal calculado, enquanto o plano salvo preserva
+    sua função de planejar o calçamento. Um bloqueio tira o ramal da rede. O piso reparado permite refazê-lo.
 
 ## A fonte da verdade
 
 O invariante do `AGENTS.md` diz: "o mundo é a fonte da verdade: não persista estado que o Minecraft já guarda". O
 traçado planejado e o estado da aresta são intenção da colônia, que o Minecraft não guarda, então guardá-los cumpre o
 invariante. O estado físico (calçado ou não, bloqueado ou não) continua lido do mundo.
+As entradas manuais e seus ramais são lidos do mundo pelo §11.
 
 ## Consequências
 
