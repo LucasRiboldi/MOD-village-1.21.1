@@ -27,11 +27,11 @@ public class BuildZoneGameTest implements FabricGameTest {
                         new BlueprintBlock(new ColonyPos(0, 0, 0), ResourceId.vanilla("stone")),
                         new BlueprintBlock(new ColonyPos(9, 3, 9), ResourceId.vanilla("stone")))), origin);
 
-        context.assertTrue(BuilderApproach.isInsideZone(project, new Vec3d(105.5, 70, 205.5)),
+        context.assertTrue(BuilderZone.isInsideZone(project, new Vec3d(105.5, 70, 205.5)),
                 "o meio da obra não é zona");
-        context.assertTrue(BuilderApproach.isInsideZone(project, new Vec3d(96.5, 64, 213.5)),
+        context.assertTrue(BuilderZone.isInsideZone(project, new Vec3d(96.5, 64, 213.5)),
                 "quatro blocos fora da pegada ainda são zona");
-        context.assertTrue(!BuilderApproach.isInsideZone(project, new Vec3d(95.5, 64, 205.5)),
+        context.assertTrue(!BuilderZone.isInsideZone(project, new Vec3d(95.5, 64, 205.5)),
                 "cinco blocos fora da pegada já não são zona");
         context.complete();
     }

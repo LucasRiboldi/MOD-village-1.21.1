@@ -8,6 +8,8 @@ import com.villagecolony.core.construction.model.ConstructionState;
 import com.villagecolony.core.construction.model.SkipReason;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskType;
+import com.villagecolony.core.type.ResourceGroup;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.type.ServerMemory;
@@ -22,7 +24,6 @@ import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -113,13 +114,29 @@ public final class ConstructionSupplyDispatches {
 
     /** Torna urgentes, antes da distribuição, as tarefas disponíveis da rota da obra. */
     public static void prioritizeForCycle(ServerWorld world, Colony colony) {
-        VillageColonyMod.CONSTRUCTIONS.openOf(colony.id())
-                .filter(project -> project.state() == ConstructionState.WAITING_RESOURCES)
-                .flatMap(project -> project.nextBlock()
-                        .map(BlueprintBlock::block)
-                        .flatMap(MinecraftTypeAdapter::toBlock)
-                        .flatMap(block -> missingRoute(world, project, block)))
-                .ifPresent(route -> prioritizeRoute(colony.id(), route));
+        Set<ResourceType> resources = blockingResources(world, colony.id());
+        if (!resources.isEmpty()) {
+            VillageColonyMod.TASKS.availableFor(colony.id()).stream()
+                    .filter(task -> servesRoute(task, resources))
+                    .forEach(task -> task.reprioritize(TaskPriority.CONSTRUCTION_MATERIAL));
+        }
+    }
+
+    /** Espécie que o pedido genérico de toras deve procurar primeiro (Regra 40). */
+    static Optional<ResourceType> preferredLog(ServerWorld world, UUID colonyId) {
+        return blockingResources(world, colonyId).stream()
+                .filter(type -> type.group() == ResourceGroup.WOOD)
+                .findFirst();
+    }
+
+    private static Set<ResourceType> blockingResources(ServerWorld world, UUID colonyId) {
+        Set<ResourceType> resources = new LinkedHashSet<>();
+        VillageColonyMod.CONSTRUCTIONS.openOf(colonyId).ifPresent(project -> {
+            for (Block block : blockingBlocks(project)) {
+                missingRoute(world, project, block).ifPresent(route -> collectResources(route, resources));
+            }
+        });
+        return resources;
     }
 
     /** Produção das peças que bloqueiam a obra, pela mesma rota que o despacho prioriza. */
@@ -217,17 +234,11 @@ public final class ConstructionSupplyDispatches {
                 ColonySupply.canProvide(world, project.colonyId(), project.origin(), item));
     }
 
-    private static void prioritizeRoute(UUID colonyId, SupplyRoute route) {
-        Set<ResourceType> resources = new HashSet<>();
-        collectResources(route, resources);
-
-        if (resources.isEmpty()) {
-            return;
-        }
-
-        VillageColonyMod.TASKS.availableFor(colonyId).stream()
-                .filter(task -> task.type().isResourceRequest() && resources.contains(task.targetResource()))
-                .forEach(task -> task.reprioritize(TaskPriority.CONSTRUCTION_MATERIAL));
+    private static boolean servesRoute(Task task, Set<ResourceType> resources) {
+        // Regra 40: COLLECT_WOOD usa um pedido genérico, mesmo quando a rota exige uma espécie.
+        return task.type().isResourceRequest() && (resources.contains(task.targetResource())
+                || (task.type() == TaskType.COLLECT_WOOD && task.targetResource().group() == ResourceGroup.WOOD
+                && resources.stream().anyMatch(type -> type.group() == ResourceGroup.WOOD)));
     }
 
     private static boolean stockStalled(
@@ -235,8 +246,7 @@ public final class ConstructionSupplyDispatches {
         Set<ResourceType> resources = new LinkedHashSet<>();
         collectResources(route, resources);
         List<Task> tasks = VillageColonyMod.TASKS.ofColony(project.colonyId()).stream()
-                .filter(task -> task.isOpen() && task.type().isResourceRequest()
-                        && resources.contains(task.targetResource()))
+                .filter(task -> task.isOpen() && servesRoute(task, resources))
                 .toList();
         String reason = !route.available() ? SupplyGapLedger.NO_ROUTE
                 : tasks.isEmpty() ? SupplyGapLedger.NO_TASK : SupplyGapLedger.STALLED;

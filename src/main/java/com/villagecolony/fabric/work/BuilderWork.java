@@ -292,13 +292,16 @@ public final class BuilderWork {
         BuildWait.stop(workerId);
 
         BlockPos target = MinecraftTypeAdapter.toBlockPos(project.worldPositionOf(next.get()));
+        if (BuilderPlacement.acknowledgeExisting(world, project, next.get(), target)) {
+            return true;
+        }
 
         // Dentro da zona da obra ele põe dali mesmo — ADR-037 B1.
         if (!BuilderApproach.isWithinReach(villager.getPos(), target)
-                && !BuilderApproach.isInsideZone(project, villager.getPos())) {
+                && !BuilderZone.isInsideZone(project, villager.getPos())) {
             // <b>De onde ele está, e não do piso</b> — 2026-09-16. Ver
             // footOf: mandar ao piso quem já subiu na obra é mandá-lo a uma queda intransponível.
-            Optional<BlockPos> foot = BuilderApproach.footOrZone(world, project, target, villager, job.unreachable.spots());
+            Optional<BlockPos> foot = BuilderZone.footOrZone(world, project, target, villager, job.unreachable.spots());
 
             // Todo lugar de pé no alcance já foi recusado pela navegação: a
             // peça vai para o fim da fila agora, e não em duzentos tiques.

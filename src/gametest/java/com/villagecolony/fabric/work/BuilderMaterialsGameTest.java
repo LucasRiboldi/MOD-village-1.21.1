@@ -7,6 +7,8 @@ import com.villagecolony.core.construction.model.BlueprintBlock;
 import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.construction.model.ConstructionState;
 import com.villagecolony.core.construction.model.MaterialRequest;
+import com.villagecolony.core.coordination.ColonyCycle;
+import com.villagecolony.core.resource.model.ResourceTally;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.task.model.TaskPriority;
 import com.villagecolony.core.task.model.TaskType;
@@ -20,8 +22,12 @@ import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.SandNearWater;
 import com.villagecolony.fabric.integration.SupplyRoute;
 import com.villagecolony.fabric.integration.SupplySource;
+import com.villagecolony.fabric.integration.VillageStyle;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.BedBlock;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.enums.BedPart;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -30,8 +36,11 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.biome.BiomeKeys;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -467,6 +476,97 @@ public final class BuilderMaterialsGameTest implements FabricGameTest {
         }
 
         context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "deferred_wood_supply")
+    public void aDeferredAcaciaPiecePrioritizesTheGenericWoodRequest(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos center = context.getAbsolutePos(new BlockPos(2, 2, 2));
+        var server = world.getServer();
+        var source = server.getCommandSource().withSilent();
+        String biomeBox = center.add(-4, -4, -4).toShortString().replace(",", "") + " "
+                + center.add(4, 4, 4).toShortString().replace(",", "");
+        UUID lumberjack = UUID.randomUUID();
+        BlockPos site = center.up(2);
+        BlueprintBlock logs = new BlueprintBlock(new ColonyPos(0, 0, 0), ResourceId.vanilla("acacia_log"));
+        BlueprintBlock wood = new BlueprintBlock(new ColonyPos(1, 0, 0), ResourceId.vanilla("acacia_wood"));
+        BlockPos bed = center.west(2);
+        world.setBlockState(bed.down(), Blocks.STONE.getDefaultState());
+        world.setBlockState(bed.north().down(), Blocks.STONE.getDefaultState());
+        var bedState = Blocks.RED_BED.getDefaultState().with(BedBlock.FACING, Direction.NORTH);
+        world.setBlockState(bed, bedState);
+        world.setBlockState(bed.north(), bedState.with(BedBlock.PART, BedPart.HEAD));
+
+        context.runAtTick(3, () -> {
+            Setup setup = setUp(context, center, Items.ACACIA_WOOD);
+            UUID colonyId = setup.colony().id();
+            ConstructionProject project = ConstructionProject.plan(colonyId,
+                    Blueprint.of(ResourceId.vanilla("test_acacia_wall"), List.of(logs, wood)),
+                    MinecraftTypeAdapter.toColonyPos(site));
+            try {
+                server.getCommandManager().getDispatcher().execute(
+                        "fillbiome " + biomeBox + " minecraft:savanna", source);
+                context.assertTrue(world.getBiome(bed.north()).matchesKey(BiomeKeys.SAVANNA),
+                        "fillbiome não cobriu a cama: " + world.getBiome(bed.north()).getKey());
+                context.assertTrue(VillageStyle.biomeAt(world, setup.colony().center()).equals(BiomeKeys.SAVANNA),
+                        "o estilo não reconheceu a cama da savana: " + world.getPointOfInterestStorage().getType(bed.north()));
+                VillageColonyMod.WORKERS.register(lumberjack, colonyId).assign(ProfessionType.LUMBERJACK);
+                project.moveTo(ConstructionState.PREPARING);
+                project.moveTo(ConstructionState.BUILDING);
+                project.deferForMaterial(logs);
+                project.deferForMaterial(wood);
+                VillageColonyMod.CONSTRUCTIONS.register(project);
+
+                SupplyRoute route = BiomeConstructionSupply.routeInBiome(world, colonyId, Items.ACACIA_WOOD);
+                context.assertTrue(route.available() && route.source() == SupplySource.CRAFTING
+                                && route.inputs().stream().anyMatch(input -> input.item() == Items.ACACIA_LOG),
+                        "o cenário precisa da receita local de madeira de acácia com toras de acácia: " + route);
+                ColonyCycle.run(colonyId, ResourceTally.empty(), Map.of(ResourceType.OAK_LOG, 5),
+                        VillageColonyMod.TASKS, VillageColonyMod.WORKERS, worker -> true,
+                        (resource, type, hands) -> { }, Map.of(), (worker, request) -> true, null,
+                        () -> ConstructionSupplyDispatches.prioritizeForCycle(world, setup.colony()));
+                var task = VillageColonyMod.TASKS.ofColony(colonyId).stream()
+                        .filter(request -> request.type() == TaskType.COLLECT_WOOD
+                                && request.targetResource() == ResourceType.OAK_LOG).findFirst().orElseThrow();
+                context.assertTrue(task.priority() == TaskPriority.CONSTRUCTION_MATERIAL,
+                        "a tarefa genérica criada no ciclo saiu sem prioridade para as peças de acácia adiadas");
+                world.setBlockState(site, Blocks.ACACIA_LOG.getDefaultState());
+                world.setBlockState(site.east(), Blocks.OAK_LOG.getDefaultState());
+                var wanted = WantedTree.species(world, task);
+                context.assertTrue(wanted.test(site) && !wanted.test(site.east()),
+                        "o pedido genérico deve preferir a acácia da rota bloqueada na savana");
+                world.setBlockState(site, Blocks.AIR.getDefaultState());
+                world.setBlockState(site.east(), Blocks.AIR.getDefaultState());
+
+                ColonyChests.deposit(world, List.of(setup.carpenterChest()), Items.ACACIA_LOG, 5);
+                BuilderPlacement.reconsiderDeferredPieces(world, project);
+                var buildTask = VillageColonyMod.TASKS.create(colonyId, TaskType.BUILD,
+                        TaskPriority.PRODUCTION, ResourceType.OAK_PLANKS, 1);
+                var job = new BuilderWork.Job(buildTask, project.id());
+                for (BlueprintBlock piece : List.of(logs, wood)) {
+                    BlockPos target = MinecraftTypeAdapter.toBlockPos(project.worldPositionOf(piece));
+                    context.assertTrue(BuilderPlacement.placeOne(world, project, job, setup.builder(), piece, target),
+                            "o construtor não assentou a peça de acácia entregue");
+                }
+                context.assertTrue(project.isFinished() && world.getBlockState(site).isOf(Blocks.ACACIA_LOG)
+                                && world.getBlockState(site.east()).isOf(Blocks.ACACIA_WOOD)
+                                && count(context, setup.carpenterChest(), Items.ACACIA_LOG) == 0,
+                        "a obra precisa consumir cinco toras e deixar a tora e a madeira já fabricada no lugar");
+            } catch (CommandSyntaxException failure) {
+                throw new AssertionError(failure);
+            } finally {
+                VillageColonyMod.TASKS.ofColony(colonyId).forEach(task -> VillageColonyMod.TASKS.remove(task.id()));
+                VillageColonyMod.WORKERS.remove(lumberjack);
+                VillageColonyMod.CONSTRUCTIONS.removeOfColony(colonyId);
+                server.getCommandManager().executeWithPrefix(source, "fillbiome " + biomeBox + " minecraft:plains");
+                world.setBlockState(site, Blocks.AIR.getDefaultState());
+                world.setBlockState(site.east(), Blocks.AIR.getDefaultState());
+                world.setBlockState(bed.north(), Blocks.AIR.getDefaultState());
+                world.setBlockState(bed, Blocks.AIR.getDefaultState());
+                setup.cleanUp();
+            }
+            context.complete();
+        });
     }
 
     private record Setup(Colony colony, UUID builder, UUID carpenter, ColonyPos builderChest,

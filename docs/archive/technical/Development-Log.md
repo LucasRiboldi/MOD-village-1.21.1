@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 13-12-2026 — 0.4.242, bosque e construção (opção B)
+
+A auditoria da savana registrou bosque com 3 de 17 árvores, peças de acácia sem tarefa e peças prontas ainda na fila. O ciclo repõe mudas nas vagas seguras do bosque parcial. O lenhador tenta alcançar outro lado do tronco antes de abrir o desvio. Na obra, a prioridade de suprimento entra depois que as tarefas são geradas e antes da atribuição. A navegação procura outra entrada da zona e a fila reconhece o que já está assentado.
+
 ## 13-12-2026 — 0.4.241, guia curta, trocas e nivelamento (opção B)
 
 O pastor encurta o comprimento de tração da guia para dois blocos na aproximação da porteira e inicia a travessia. Se o animal ficar preso, o salto procura uma coluna interna segura, inclusive quando o pouso preferido estiver obstruído. A regressão do curral reproduziu o pouso bloqueado antes da correção.

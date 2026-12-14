@@ -5,6 +5,7 @@ import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskPriority;
 import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ResourceType;
+import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.TreeHarvester;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
@@ -79,6 +80,49 @@ public class LumberjackDetoursGameTest implements FabricGameTest {
             }
         }
 
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumber_alternate_approach", tickLimit = 40)
+    public void aLumberjackRetriesFromAReachableSide(TestContext context) {
+        BlockPos tree = new BlockPos(4, 6, 4);
+        BlockPos isolated = tree.west();
+        BlockPos accessible = tree.east().south();
+        for (BlockPos feet : BlockPos.iterate(accessible, accessible.east(3))) {
+            context.setBlockState(feet.down(), Blocks.STONE.getDefaultState());
+        }
+        context.setBlockState(isolated.down(), Blocks.STONE.getDefaultState());
+        context.setBlockState(tree.down(), Blocks.DIRT.getDefaultState());
+        for (int y = 0; y < 4; y++) {
+            context.setBlockState(tree.up(y), Blocks.OAK_LOG.getDefaultState());
+        }
+        context.setBlockState(tree.up(3).north(), Blocks.OAK_LEAVES.getDefaultState());
+        VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, accessible.east(3));
+        villager.setOnGround(true);
+        Task task = VillageColonyMod.TASKS.create(
+                UUID.randomUUID(), TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION, ResourceType.OAK_LOG, 4);
+
+        try {
+            BlockPos trunk = context.getAbsolutePos(tree);
+            BlockPos original = TreeChoice.approachTo(context.getWorld(), trunk);
+            context.assertTrue(original.equals(context.getAbsolutePos(isolated)), "o primeiro lado precisa ser o isolado");
+            var blocked = villager.getNavigation().findPathTo(original, 0);
+            context.assertTrue(blocked == null || !blocked.reachesTarget(), "o primeiro lado precisa ficar inalcançável");
+            var reachable = villager.getNavigation().findPathTo(context.getAbsolutePos(accessible), 0);
+            context.assertTrue(reachable != null && reachable.reachesTarget(), "o lado alternativo precisa ter caminho");
+
+            LumberjackWork.Job job = new LumberjackWork.Job(task, trunk);
+            job.plan = TreeHarvester.plan(context.getWorld(), trunk);
+            WorkTargets.set(villager.getUuid(), original, 0);
+            context.assertTrue(LumberjackDetours.tryDetour(context.getWorld(), villager, job, "test")
+                            && job.detour == null && WorkTargets.of(villager.getUuid())
+                            .filter(context.getAbsolutePos(accessible)::equals).isPresent(),
+                    "o lenhador deixou de usar o outro lado alcançável do tronco");
+        } finally {
+            WorkTargets.clear(villager.getUuid());
+            villager.discard();
+            VillageColonyMod.TASKS.remove(task.id());
+        }
         context.complete();
     }
 

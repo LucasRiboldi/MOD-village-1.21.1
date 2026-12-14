@@ -6,6 +6,8 @@
 
 ## Onde o projeto está
 
+- **Candidata 0.4.242, bosque e construção.** O bosque parcial recebe mudas nas vagas seguras. O lenhador tenta outro acesso ao tronco. A obra prioriza as rotas das peças adiadas, procura outra entrada da zona e dá baixa nas peças já assentadas. Confirmar em mundo novo da savana e do deserto.
+
 - **Candidata 0.4.241, guia, estoque e nivelamento.** A guia do pastor puxa além de dois blocos antes da travessia. O salto busca um pouso seguro no curral. Pedidos sem material admitem troca 1:1; depois de dois minutos livres, profissionais podem assumir 12 minutos de nivelamento. Conferir as Regras 479–481 em mundo novo.
 
 - **Candidata 0.4.237, terreno e fazenda.** Pontas laterais na borda, fila de ressaltos do Zelador e colheita de frutos com haste. No próximo mundo novo, conferir as pontas do grafo, `VC_KEEPER_PICK`, `VC_STRAY`, depósito dos frutos e plantio nas fazendas (Regras 294, 391, 454 e 478).

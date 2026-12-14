@@ -171,6 +171,24 @@ public final class ColonyCycle {
             BiPredicate<Worker, Task> canReserveTask,
             java.util.@Nullable Comparator<Worker> nearFirst) {
 
+        return run(colonyId, owned, goal, tasks, workers, hasStorage, hands, constructionMaterials,
+                canReserveTask, nearFirst, () -> { });
+    }
+
+    /** Deixa a camada do jogo priorizar rotas físicas entre a abertura e a reserva dos pedidos (Regra 40). */
+    public static int run(
+            UUID colonyId,
+            ResourceTally owned,
+            Map<ResourceType, Integer> goal,
+            TaskService tasks,
+            WorkerService workers,
+            Predicate<UUID> hasStorage,
+            ProductionHands hands,
+            Map<ResourceType, Integer> constructionMaterials,
+            BiPredicate<Worker, Task> canReserveTask,
+            java.util.@Nullable Comparator<Worker> nearFirst,
+            Runnable prioritizeRequests) {
+
         Objects.requireNonNull(hands, "hands");
         Objects.requireNonNull(constructionMaterials, "constructionMaterials");
         Objects.requireNonNull(colonyId, "colonyId");
@@ -190,6 +208,7 @@ public final class ColonyCycle {
 
         cancelSatisfied(colonyId, missing, tasks);
         requestMissing(colonyId, owned, missing, constructionMaterials, tasks, workers, hands);
+        prioritizeRequests.run();
 
         return WorkAssignment.assign(colonyId, workers, tasks, hasStorage, canReserveTask, nearFirst);
     }
