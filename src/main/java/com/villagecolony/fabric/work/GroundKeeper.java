@@ -102,7 +102,7 @@ public final class GroundKeeper {
                 LevelingShift.pass(world, colony, keeper, full);
                 continue;
             }
-            if ((!full && !GradeWork.arrived(world, colony.id(), keeper)) || !mayWork(world, keeper)) {
+            if ((!full && !GradeWork.arrived(world, colony.id(), keeper) && !PathTrim.arrived(colony.id(), keeper)) || !mayWork(world, keeper)) {
                 continue;
             }
 
@@ -112,7 +112,7 @@ public final class GroundKeeper {
                 keeper.swingHand(Hand.MAIN_HAND);
                 WorkTime.groundWork(keeper.getUuid(), world.getTime());
                 KeeperShift.worked(colony.id());
-            } else if (GradeWork.targetOf(colony.id(), keeper.getUuid()).isEmpty() && !PathTrim.isWalking(colony.id())
+            } else if (GradeWork.targetOf(colony.id(), keeper.getUuid()).isEmpty() && !PathTrim.isWalking(colony.id(), keeper.getUuid())
                     && !StrayBlocks.isTendingGround(keeper.getUuid())) {
                 // Nada a fazer no chão agora: a vez volta à calçada (Regra 441).
                 KeeperShift.nothingLeft(colony.id());

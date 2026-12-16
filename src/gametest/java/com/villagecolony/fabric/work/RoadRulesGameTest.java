@@ -470,12 +470,9 @@ public class RoadRulesGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /**
-     * Regra 316: a sobra que é rua da vila gerada fica; só sai a sobra que a vila não gerou. Antes, a passada do pedreiro
-     * devolvia ao solo todo caminho sem marca do grafo, e a rua de 3 da vila gerada virava rua de 1.
-     */
+    /** Regra 495: toda sobra fora da linha volta ao solo, calçada pela colônia ou não; só a que o jogador pôs fica. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "road_trim_village", tickLimit = 20)
-    public void theGeneratedVillageStreetIsNotTrimmed(TestContext context) {
+    public void onlyThePathThePlayerLaidStays(TestContext context) {
         ServerWorld world = context.getWorld();
         BlockPos origin = context.getAbsolutePos(new BlockPos(1, 102, 1));
         BlockPos street = origin.add(2, 0, 2);
@@ -485,23 +482,20 @@ public class RoadRulesGameTest implements FabricGameTest {
 
         ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(1, 1, 1));
         Colony colony = fixture.colony();
-        var keep = PathTrim.keep;
 
         try {
             world.setBlockState(street, Blocks.DIRT_PATH.getDefaultState(), 18);
             world.setBlockState(other, Blocks.DIRT_PATH.getDefaultState(), 18);
-            // A vila gerada é a coluna da rua: a pergunta do jogo (BlockProtection.isVillageOriginal) pede estrutura de
-            // verdade no chunk, que o arena não tem.
-            PathTrim.keep = (w, at) -> at.equals(street);
+            com.villagecolony.fabric.integration.PlayerGround.placed(street, Blocks.GRASS_BLOCK.getDefaultState(),
+                    Blocks.DIRT_PATH.getDefaultState());
             PathTrim.offer(colony.id(), List.of(cell(street), cell(other)));
             trim(world, colony);
 
             context.assertTrue(VillageRoad.isPathBlock(world.getBlockState(street)),
-                    "Regra 316: a rua da vila gerada foi devolvida ao solo");
+                    "Regra 495: o caminho do jogador foi devolvido ao solo");
             context.assertFalse(VillageRoad.isPathBlock(world.getBlockState(other)),
-                    "Regra 186: a sobra que a vila não gerou continuou caminho");
+                    "Regra 495: a sobra que ninguém marcou continuou caminho");
         } finally {
-            PathTrim.keep = keep;
             fixture.cleanUp();
             clean(world, origin);
         }
@@ -509,18 +503,15 @@ public class RoadRulesGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** A passada da limpeza como se a colônia tivesse calçado tudo e os dias já tivessem passado (Regra 390). */
+    /** A passada da limpeza como se os dias já tivessem passado (Regra 390). */
     private static int trim(net.minecraft.server.world.ServerWorld world, com.villagecolony.core.colony.model.Colony colony) {
-        var laid = PathTrim.laidByTheColony;
         int wait = PathTrim.waitDays;
 
-        PathTrim.laidByTheColony = (w, at) -> true;
         PathTrim.waitDays = 0;
 
         try {
             return PathTrim.pass(world, colony);
         } finally {
-            PathTrim.laidByTheColony = laid;
             PathTrim.waitDays = wait;
         }
     }

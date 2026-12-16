@@ -426,18 +426,15 @@ public class EntrancesAtTheDoorGameTest implements FabricGameTest {
         });
     }
 
-    /** A passada da limpeza como se a colônia tivesse calçado tudo e os dias já tivessem passado (Regra 390). */
+    /** A passada da limpeza como se os dias já tivessem passado (Regra 390). */
     private static int trim(net.minecraft.server.world.ServerWorld world, com.villagecolony.core.colony.model.Colony colony) {
-        var laid = PathTrim.laidByTheColony;
         int wait = PathTrim.waitDays;
 
-        PathTrim.laidByTheColony = (w, at) -> true;
         PathTrim.waitDays = 0;
 
         try {
             return PathTrim.pass(world, colony);
         } finally {
-            PathTrim.laidByTheColony = laid;
             PathTrim.waitDays = wait;
         }
     }

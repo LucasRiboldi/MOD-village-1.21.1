@@ -4,9 +4,9 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
-import com.villagecolony.data.save.ColonySavedData;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.fabric.integration.PlayerGround;
 import com.villagecolony.fabric.integration.VillageRoad;
 import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -20,9 +20,8 @@ import net.minecraft.util.math.BlockPos;
 import java.util.List;
 
 /**
- * Regra 390 (ADR-065 etapa 2, L1 🅲 do jogo da 0.4.150: o caminho virava grama sem ninguém trocar, o do jogador também):
- * só o caminho que a colônia calçou volta ao solo, depois de 2 dias fora de toda linha, e quem troca é o Zelador, ao lado
- * da coluna, um bloco por vez.
+ * Regras 390 e 495: o caminho fora de toda linha volta ao solo do bioma depois de 2 dias, quem o troca é o Zelador ou quem
+ * está no turno de nivelamento, ao lado da coluna, um bloco por vez, e o caminho que o jogador pôs fica.
  */
 public class PathTrimKeeperGameTest implements FabricGameTest {
 
@@ -52,7 +51,7 @@ public class PathTrimKeeperGameTest implements FabricGameTest {
         try {
             world.setBlockState(colonyPath, Blocks.DIRT_PATH.getDefaultState(), 18);
             world.setBlockState(playerPath, Blocks.DIRT_PATH.getDefaultState(), 18);
-            ColonySavedData.get(world.getServer()).roadGraphs().markLaid(colony.id(), colonyPath.getX(), colonyPath.getZ());
+            PlayerGround.placed(playerPath, Blocks.GRASS_BLOCK.getDefaultState(), Blocks.DIRT_PATH.getDefaultState());
 
             PathTrim.offer(colony.id(), surplus);
             context.assertTrue(PathTrim.pass(world, colony) == 0, "Regra 390: o caminho saiu antes dos 2 dias fora da linha");
@@ -98,6 +97,78 @@ public class PathTrimKeeperGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 495 (jogo da 0.4.244: 1.022 caminhos fora da linha, 1 a 16 trocados por dia): quem está no turno de nivelamento
+     * também limpa, cada um na sua coluna, e a coluna de um não é a do outro.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "path_trim_keeper", tickLimit = 20)
+    public void whoeverIsOnTheLevelingShiftTrimsToo(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 100, 1)).add(2_850_000, 0, 2_850_200);
+
+        chunks(world, origin, true);
+
+        for (BlockPos at : BlockPos.iterate(origin, origin.add(SIZE, 0, SIZE))) {
+            world.setBlockState(at, Blocks.GRASS_BLOCK.getDefaultState(), 18);
+        }
+
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(12, 1, 12));
+        Colony colony = fixture.colony();
+        BlockPos near = origin.add(18, 0, 18);
+        BlockPos far = origin.add(4, 0, 4);
+        Worker keeperWorker = fixture.emptyHandedWorker(context, ProfessionType.GROUNDSKEEPER, new BlockPos(1, 2, 1));
+        Worker helperWorker = fixture.emptyHandedWorker(context, ProfessionType.FARMER, new BlockPos(2, 2, 1));
+        int wait = PathTrim.waitDays;
+        long clock = world.getTimeOfDay();
+
+        try {
+            VillagerEntity keeper = (VillagerEntity) world.getEntity(keeperWorker.villagerId());
+            VillagerEntity helper = (VillagerEntity) world.getEntity(helperWorker.villagerId());
+
+            if (keeper == null || helper == null) {
+                throw new AssertionError("os aldeões do teste não existem");
+            }
+
+            keeper.setAiDisabled(true);
+            helper.setAiDisabled(true);
+            world.setBlockState(near, Blocks.DIRT_PATH.getDefaultState(), 18);
+            world.setBlockState(far, Blocks.DIRT_PATH.getDefaultState(), 18);
+            PathTrim.waitDays = 0;
+            PathTrim.offer(colony.id(), List.of(MinecraftTypeAdapter.toColonyPos(far), MinecraftTypeAdapter.toColonyPos(near)));
+
+            // Os dois mais perto da mesma coluna: o Zelador a reserva, e o ajudante vai para a outra.
+            keeper.refreshPositionAndAngles(origin.add(12, 1, 12), 0, 0);
+            helper.refreshPositionAndAngles(origin.add(13, 1, 13), 0, 0);
+            world.setTimeOfDay(Math.floorDiv(clock, 24_000L) * 24_000L + 3_000L);
+            LevelingShift.begin(helper, world.getTime());
+
+            context.assertTrue(PathTrim.work(world, colony, keeper) == -1, "o Zelador longe não foi andar até a coluna");
+            LevelingShift.pass(world, colony, helper, true);
+            context.assertTrue(PathTrim.isWalking(colony.id(), helper.getUuid()),
+                    "Regra 495: quem está no turno de nivelamento não foi limpar o caminho");
+
+            helper.refreshPositionAndAngles(far.add(1, 1, 0), 0, 0);
+            LevelingShift.pass(world, colony, helper, true);
+            context.assertFalse(VillageRoad.isPathBlock(world.getBlockState(far)),
+                    "Regra 495: o ajudante ao lado não trocou a coluna dele, ou foi para a do Zelador");
+            context.assertTrue(VillageRoad.isPathBlock(world.getBlockState(near)), "a coluna do Zelador mudou com ele longe");
+        } finally {
+            world.setTimeOfDay(clock);
+            PathTrim.waitDays = wait;
+            WorkTargets.clear(keeperWorker.villagerId());
+            WorkTargets.clear(helperWorker.villagerId());
+            fixture.cleanUp();
+
+            for (BlockPos at : BlockPos.iterate(origin, origin.add(SIZE, 2, SIZE))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), 18);
+            }
+
+            chunks(world, origin, false);
+        }
+
+        context.complete();
+    }
+
     /** Regra 440: no deserto, a coluna de caminho de areia que sai da linha vira arenito firme, e não areia solta. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "path_trim_keeper", tickLimit = 20)
     public void theDesertPathLeavesAsSandstone(TestContext context) {
@@ -120,7 +191,6 @@ public class PathTrimKeeperGameTest implements FabricGameTest {
         try {
             biome(world, colonyPath, "minecraft:desert");
             world.setBlockState(colonyPath, com.villagecolony.fabric.content.ModContent.SAND_PATH.getDefaultState(), 18);
-            ColonySavedData.get(world.getServer()).roadGraphs().markLaid(colony.id(), colonyPath.getX(), colonyPath.getZ());
             PathTrim.waitDays = 0;
             PathTrim.offer(colony.id(), List.of(MinecraftTypeAdapter.toColonyPos(colonyPath)));
 
