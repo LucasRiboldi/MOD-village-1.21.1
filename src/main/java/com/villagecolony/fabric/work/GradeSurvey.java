@@ -5,7 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.GradePlan;
-import com.villagecolony.core.construction.model.LineProfile;
+import com.villagecolony.core.construction.model.LineNetwork;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.MineMouths;
 import com.villagecolony.fabric.integration.PlayerGround;
@@ -49,8 +49,8 @@ public final class GradeSurvey {
     /** A faixa em volta do curral grande (autor, 2026-11-25). */
     static final int LARGE_PEN_RING = 2;
 
-    /** O maior lado lido; a vila maior que isso fica sem plano e diz por quê. */
-    static final int MAX_SIDE = 400;
+    /** O maior lado lido; a vila maior que isso tem plano no pedaço em volta do centro (Regra 493). */
+    static final int MAX_SIDE = 512;
 
     private static final String LARGE_PEN = "colony/large_animal_pen";
 
@@ -206,7 +206,12 @@ public final class GradeSurvey {
         }
     }
 
-    /** A leitura desta colônia; vazia sem caixa ou com a caixa maior que {@value #MAX_SIDE}. */
+    /** Onde a leitura começa neste eixo: a borda da vila, ou meia leitura antes do centro quando ela não cabe inteira. */
+    private static int start(int min, int max, int center) {
+        return max - min < MAX_SIDE ? min : Math.clamp((long) center - MAX_SIDE / 2, min, max - MAX_SIDE + 1);
+    }
+
+    /** A leitura desta colônia; vazia sem caixa ou acima de {@value #MAX_SIDE} por lado, a parte em volta do centro (Regra 493). */
     public static Optional<Survey> read(ServerWorld world, Colony colony) {
         Optional<VillageBounds> bounds = colony.bounds();
 
@@ -216,16 +221,10 @@ public final class GradeSurvey {
 
         long began = System.nanoTime();
         VillageBounds box = bounds.get();
-        int minX = box.minX();
-        int minZ = box.minZ();
-        int width = box.maxX() - minX + 1;
-        int depth = box.maxZ() - minZ + 1;
-
-        if (width > MAX_SIDE || depth > MAX_SIDE) {
-            VillageColonyMod.LOGGER.info("VC_GRADE version=1 colony={} skipped=too_large width={} depth={}",
-                    colony.id().toString().substring(0, 8), width, depth);
-            return Optional.empty();
-        }
+        int minX = start(box.minX(), box.maxX(), colony.center().x());
+        int minZ = start(box.minZ(), box.maxZ(), colony.center().z());
+        int width = Math.min(box.maxX() - box.minX() + 1, MAX_SIDE);
+        int depth = Math.min(box.maxZ() - box.minZ() + 1, MAX_SIDE);
 
         GradePlan.Kind[][] kinds = new GradePlan.Kind[width][depth];
         int[][] anchors = new int[width][depth];
@@ -247,7 +246,7 @@ public final class GradeSurvey {
         boolean[][] line = new boolean[width][depth];
         int[][] lineTarget = new int[width][depth];
 
-        lineProfiles(world, colony, minX, minZ, kinds, anchors, natural, line, lineTarget);
+        lineProfiles(world, colony, minX, minZ, kinds, anchors, natural, fronts, line, lineTarget);
 
         GradePlan plan = new GradePlan(width, depth);
 
@@ -275,11 +274,12 @@ public final class GradeSurvey {
     }
 
     /**
-     * O perfil liso de cada ligação do grafo dentro da caixa (Regra 443). A coluna fora do plano parte a linha em trechos;
-     * a âncora e a coluna já posta por outra ligação ficam presas na altura delas.
+     * O perfil liso da malha do grafo dentro da caixa (Regras 443 e 492). A coluna fora do plano parte a linha em trechos.
+     * Só a frente de porta fica presa; a faixa em volta da estrutura entra na linha com a altura dela e perde o calombo.
      */
     private static void lineProfiles(ServerWorld world, Colony colony, int minX, int minZ, GradePlan.Kind[][] kinds,
-                                     int[][] anchors, int[][] natural, boolean[][] line, int[][] target) {
+                                     int[][] anchors, int[][] natural, boolean[][] fronts, boolean[][] line,
+                                     int[][] target) {
         Optional<com.villagecolony.core.construction.model.RoadGraph> graph =
                 com.villagecolony.data.save.ColonySavedData.get(world.getServer()).roadGraphs().plannedGraph(colony.id());
 
@@ -287,51 +287,40 @@ public final class GradeSurvey {
             return;
         }
 
+        LineNetwork network = new LineNetwork();
+
         for (com.villagecolony.core.construction.model.RoadGraph.Edge edge : graph.get().edges()) {
-            List<int[]> run = new ArrayList<>();
+            long before = -1;
 
             for (com.villagecolony.core.type.ColonyPos at : edge.columns()) {
                 int dx = at.x() - minX;
                 int dz = at.z() - minZ;
 
                 if (dx < 0 || dz < 0 || dx >= kinds.length || dz >= kinds[0].length || kinds[dx][dz] == GradePlan.Kind.OUT) {
-                    profile(run, kinds, anchors, natural, line, target);
-                    run = new ArrayList<>();
+                    before = -1;
                     continue;
                 }
 
-                run.add(new int[] {dx, dz});
-            }
+                long column = (long) dx * kinds[0].length + dz;
 
-            profile(run, kinds, anchors, natural, line, target);
-        }
-    }
-
-    private static void profile(List<int[]> run, GradePlan.Kind[][] kinds, int[][] anchors, int[][] natural,
-                                boolean[][] line, int[][] target) {
-        int[] heights = new int[run.size()];
-        boolean[] fixed = new boolean[run.size()];
-
-        for (int i = 0; i < run.size(); i++) {
-            int x = run.get(i)[0];
-            int z = run.get(i)[1];
-            boolean anchor = kinds[x][z] == GradePlan.Kind.ANCHOR;
-
-            fixed[i] = anchor || line[x][z];
-            heights[i] = anchor ? anchors[x][z] : line[x][z] ? target[x][z] : natural[x][z];
-        }
-
-        int[] smooth = LineProfile.smooth(heights, fixed);
-
-        for (int i = 0; i < run.size(); i++) {
-            int x = run.get(i)[0];
-            int z = run.get(i)[1];
-
-            if (kinds[x][z] != GradePlan.Kind.ANCHOR) {
-                line[x][z] = true;
-                target[x][z] = smooth[i];
+                network.column(column, kinds[dx][dz] == GradePlan.Kind.ANCHOR ? anchors[dx][dz] : natural[dx][dz],
+                        fronts[dx][dz]);
+                if (before >= 0) {
+                    network.join(before, column);
+                }
+                before = column;
             }
         }
+
+        network.smooth().forEach((column, height) -> {
+            int dx = (int) (column / kinds[0].length);
+            int dz = (int) (column % kinds[0].length);
+
+            if (!fronts[dx][dz]) {
+                line[dx][dz] = true;
+                target[dx][dz] = height;
+            }
+        });
     }
 
     /** Uma estrutura do plano: a caixa, se é da colônia e se é o curral grande. */
@@ -365,6 +354,7 @@ public final class GradeSurvey {
 
     private static void readColumns(ServerWorld world, Colony colony, int minX, int minZ, GradePlan.Kind[][] kinds,
                                     int[][] natural, List<Structure> structures) {
+        boolean[][] covered = footprints(minX, minZ, kinds.length, kinds[0].length, structures);
         Optional<BlockPos> mine = VillageColonyMod.MINES.of(colony.id())
                 .map(found -> MinecraftTypeAdapter.toBlockPos(found.shaft().entry()));
 
@@ -383,21 +373,37 @@ public final class GradeSurvey {
                 BlockState state = world.getBlockState(at);
 
                 natural[dx][dz] = top;
-                kinds[dx][dz] = kindOf(world, colony.id(), at, state, structures, mine);
+                kinds[dx][dz] = covered[dx][dz] ? GradePlan.Kind.OUT : kindOf(world, colony.id(), at, state, mine);
             }
         }
     }
 
+    /** As colunas dentro de alguma estrutura, marcadas de uma vez: perguntar por coluna a cada estrutura custava o plano. */
+    private static boolean[][] footprints(int minX, int minZ, int width, int depth, List<Structure> structures) {
+        boolean[][] covered = new boolean[width][depth];
+
+        for (Structure structure : structures) {
+            BlockBox box = structure.box();
+
+            for (int x = Math.max(box.getMinX(), minX); x <= Math.min(box.getMaxX(), minX + width - 1); x++) {
+                for (int z = Math.max(box.getMinZ(), minZ); z <= Math.min(box.getMaxZ(), minZ + depth - 1); z++) {
+                    covered[x - minX][z - minZ] = true;
+                }
+            }
+        }
+
+        return covered;
+    }
+
     private static GradePlan.Kind kindOf(ServerWorld world, UUID colonyId, BlockPos at, BlockState state,
-                                         List<Structure> structures, Optional<BlockPos> mine) {
+                                         Optional<BlockPos> mine) {
         int x = at.getX();
         int z = at.getZ();
         boolean nearMine = mine.filter(entry -> Math.abs(entry.getX() - x) <= GroundSmoothing.MINE_GUARD
                 && Math.abs(entry.getZ() - z) <= GroundSmoothing.MINE_GUARD).isPresent()
                 || MineMouths.isNear(colonyId, x, z);
 
-        if (!state.getFluidState().isEmpty() || nearMine || PlayerGround.isMarked(x, z)
-                || structures.stream().anyMatch(structure -> covers(structure.box(), x, z, 0))) {
+        if (!state.getFluidState().isEmpty() || nearMine || PlayerGround.isMarked(x, z)) {
             return GradePlan.Kind.OUT;
         }
 

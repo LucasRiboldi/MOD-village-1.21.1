@@ -66,6 +66,8 @@ public final class NeighborhoodRoads {
 
         cells.forEach(at -> physical.putIfAbsent(ColonyRoads.column(at.x(), at.z()), at.y()));
 
+        routes.relevel(physical, terrain); // Regra 494
+
         ColonyPos hub = hubOf(center, physical, terrain);
         CityStreets.Grid grid = CityStreets.build(hub, fronts, physical, terrain, routes, dirty, limit, today, grow, edge,
                 mineHome.filter(ends -> fronts.contains(ends.house()) && fronts.contains(ends.gate())));

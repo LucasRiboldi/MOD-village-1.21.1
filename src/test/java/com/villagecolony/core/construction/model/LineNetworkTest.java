@@ -8,10 +8,43 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 /**
  * Regra 443: a rua do grafo fica lisa — o calombo e o buraco curtos ao longo da linha somem, a subida longa fica.
  */
-class LineProfileTest {
+class LineNetworkTest {
 
     private static int[] smooth(int[] heights, boolean... fixed) {
-        return LineProfile.smooth(heights, fixed.length == 0 ? new boolean[heights.length] : fixed);
+        LineNetwork network = new LineNetwork();
+
+        for (int i = 0; i < heights.length; i++) {
+            network.column(i, heights[i], fixed.length > 0 && fixed[i]);
+            if (i > 0) {
+                network.join(i - 1, i);
+            }
+        }
+
+        java.util.Map<Long, Integer> smooth = network.smooth();
+
+        return java.util.stream.IntStream.range(0, heights.length).map(i -> smooth.get((long) i)).toArray();
+    }
+
+    @Test
+    @DisplayName("Regra 492: o calombo em cima do cruzamento desce ao nível dos três braços")
+    void aBumpOnACrossingIsLevelled() {
+        LineNetwork network = new LineNetwork();
+
+        network.column(0, 71, false);
+        for (long arm = 1; arm <= 3; arm++) {
+            network.column(arm, 70, false);
+            network.column(arm + 10, 70, false);
+            network.join(0, arm);
+            network.join(arm, arm + 10);
+        }
+
+        org.junit.jupiter.api.Assertions.assertEquals(70, network.smooth().get(0L));
+    }
+
+    @Test
+    @DisplayName("Regra 492: a ponta da rua não é calombo")
+    void theEndOfTheStreetStays() {
+        assertArrayEquals(new int[] {70, 70, 71}, smooth(new int[] {70, 70, 71}));
     }
 
     @Test
@@ -43,7 +76,7 @@ class LineProfileTest {
     @Test
     @DisplayName("Regra 443: o morro mais comprido que o limite fica")
     void aLongHillStays() {
-        int[] hill = new int[LineProfile.MAX_BUMP + 3];
+        int[] hill = new int[LineNetwork.MAX_BUMP + 3];
 
         java.util.Arrays.fill(hill, 1, hill.length - 1, 71);
         hill[0] = 70;
