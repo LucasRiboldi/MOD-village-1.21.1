@@ -9,6 +9,12 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-16 — golem que pula e sai da água, 0.4.247
+
+- Claude Code com Opus 5.5, na mesma `feat/clerigo-cura`, porque a 0.4.246 ainda não está na `main`. Pedido direto do autor; Regra 500 em `GolemMoves`, com o `WaterRescue` e o `VillagerMoves` do aldeão.
+- Sentinela `fast` `20261216T212932Z`: unitários e 1.501 GameTests, sem falha. A rodada `20261216T212321Z` caiu em um teste de aterro sem golem; está no `TODO.md`.
+- Commits locais. Push e PR esperam o pedido do autor.
+
 ## Sessão 2026-12-16 — clérigo que cura, 0.4.246
 
 - Claude Code com Opus 5.5, na `feat/clerigo-cura`, a partir da `main` (`8bd3815f`). Pedido direto do autor; Regra 499 em `ClericHealing`. Só a habilidade passiva: rotina do clérigo fica para quando o autor pedir.

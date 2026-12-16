@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 386
+- **Cita a regra:** 387
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -507,3 +507,4 @@ classe prova menos ainda.
 | 497 | A tora de qualquer baú da vila vira tábua (autor 16-12, jogo da 0.4.244; ADR-083: 844 tor… | cita | CraftingGameTest |
 | 498 | Árvore nenhuma fica pela metade (autor 16-12, jogo da 0.4.244; ADR-083: "troncos de árvor… | cita | LeftTrunksGameTest |
 | 499 | O clérigo cura quem está perto (autor 16-12: "cura a vida e a fome do jogador que estiver… | cita | ClericHealingGameTest |
+| 500 | O golem de ferro pula 2 blocos e sai da água com gelo (autor 16-12: "poder pular 2 blocos… | cita | GolemMovesGameTest |
