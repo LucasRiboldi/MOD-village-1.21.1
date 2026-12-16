@@ -107,9 +107,12 @@ public class SingleRoadGraphGameTest implements FabricGameTest {
             villager.getBrain().remember(MemoryModuleType.WALK_TARGET, new WalkTarget(end.up(), 1.0f, 0));
             villager.getNavigation().startMovingAlong(path, 1.0);
         });
+        // A chegada fica anotada: depois dela o cérebro Vanilla pode escolher outro passeio.
+        boolean[] arrived = new boolean[1];
+        context.runAtEveryTick(() -> arrived[0] |= villager.getBlockPos().isWithinDistance(end.up(), 1.0));
         context.waitAndRun(95, () -> {
             try {
-                context.assertTrue(villager.getBlockPos().isWithinDistance(end.up(), 2.0),
+                context.assertTrue(arrived[0],
                         "o aldeão não atravessou o tabuleiro até o marcador: " + villager.getBlockPos()
                                 + ", alvo=" + end.up() + ", idade=" + villager.age);
             } finally {
