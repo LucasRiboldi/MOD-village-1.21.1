@@ -59,7 +59,14 @@ public class LargeFarmBedsGameTest implements FabricGameTest {
             }
 
             context.assertTrue(missing == 0, missing + " canteiros do molde ficaram sem arar ou semear");
-            context.assertTrue(crops.size() == 4, "a plantação não saiu variada: " + crops);
+            context.assertTrue(crops.equals(Map.of(Blocks.WHEAT, 48, Blocks.CARROTS, 48, Blocks.POTATOES, 48,
+                    Blocks.BEETROOTS, 48)), "Regra 496: as quatro lavouras não saíram em partes iguais: " + crops);
+
+            // O quarto da batata volta a ser de batata, no canteiro que for (9 das 14 plantações do jogo viraram só trigo).
+            context.assertTrue(LargeFarmSeeds.plannedSeed(context.getAbsolutePos(new BlockPos(2, FLOOR, 13)))
+                    .filter(net.minecraft.item.Items.POTATO::equals).isPresent(), "o canteiro perdeu a lavoura dele");
+            context.assertTrue(LargeFarmSeeds.plannedSeed(context.getAbsolutePos(new BlockPos(0, FLOOR, 5))).isEmpty(),
+                    "a borda de tora virou canteiro");
         } finally {
             LargeFarmBeds.clearAll();
         }

@@ -124,11 +124,11 @@ public class LargeFarmSeedsGameTest implements FabricGameTest {
     /** Ao fechar, a plantação grande sai semeada, com lavouras variadas; outra obra não. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "large_farm_seeds", tickLimit = 5)
     public void theBuilderHandsTheLargeFarmSown(TestContext context) {
-        for (int x = 1; x <= 4; x++) {
-            context.setBlockState(new BlockPos(x, 1, 2), Blocks.FARMLAND);
+        for (BlockPos plot : BlockPos.iterate(1, 1, 2, 2, 1, 3)) {
+            context.setBlockState(plot, Blocks.FARMLAND);
         }
 
-        BlockBox farm = box(context, new BlockPos(1, 1, 2), new BlockPos(4, 2, 2));
+        BlockBox farm = box(context, new BlockPos(1, 1, 2), new BlockPos(2, 2, 3));
 
         context.assertTrue(LargeFarmSeeds.sowAtCompletion(context.getWorld(),
                 new ResourceId("villagecolony", "colony/small_house"), farm) == 0, "uma casa saiu semeada");
@@ -136,8 +136,8 @@ public class LargeFarmSeedsGameTest implements FabricGameTest {
         int sown = LargeFarmSeeds.sowAtCompletion(context.getWorld(), LargeFarmPlans.MODEL, farm);
         Set<Block> crops = new HashSet<>();
 
-        for (int x = 1; x <= 4; x++) {
-            crops.add(context.getBlockState(new BlockPos(x, 2, 2)).getBlock());
+        for (BlockPos crop : BlockPos.iterate(1, 2, 2, 2, 2, 3)) {
+            crops.add(context.getBlockState(crop).getBlock());
         }
 
         context.assertTrue(sown == 4, "a plantação grande saiu com " + sown + " canteiros semeados, não 4");

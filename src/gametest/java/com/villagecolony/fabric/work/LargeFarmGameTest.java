@@ -33,6 +33,17 @@ public class LargeFarmGameTest implements FabricGameTest {
         context.assertTrue(farmland.size() == 192 && water.size() == 4,
                 "Regra 241: o miolo devia ter 192 terras aradas e 4 buracos de água: " + farmland.size() + " e " + water.size());
 
+        // Regra 496: uma composteira em cima da borda e duas tochas em quinas opostas.
+        List<BlueprintBlock> bins = farm.blocks().stream().filter(block -> block.block().equals(ResourceId.vanilla("composter"))).toList();
+        List<BlueprintBlock> torches = farm.blocks().stream().filter(block -> block.block().equals(ResourceId.vanilla("torch"))).toList();
+
+        context.assertTrue(bins.size() == 1 && bins.get(0).offset().y() == 1 && bins.get(0).offset().z() == 0,
+                "Regra 496: a composteira não está em cima de uma borda: " + bins);
+        context.assertTrue(torches.size() == 2 && torches.stream().allMatch(torch -> torch.offset().y() == 1)
+                        && Math.abs(torches.get(0).offset().x() - torches.get(1).offset().x()) == 15
+                        && Math.abs(torches.get(0).offset().z() - torches.get(1).offset().z()) == 15,
+                "Regra 496: as duas tochas não estão em quinas opostas: " + torches);
+
         for (BlueprintBlock soil : farmland) {
             boolean wet = water.stream().anyMatch(hole -> Math.abs(hole.offset().x() - soil.offset().x()) <= 4
                     && Math.abs(hole.offset().z() - soil.offset().z()) <= 4 && hole.offset().y() == soil.offset().y());
