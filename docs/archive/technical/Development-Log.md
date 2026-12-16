@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 16-12-2026 — testes do núcleo, mutação de volta acima de 85% (opção A)
+
+A mutação saiu da CI dos PRs em 03-12 e a nota caiu sem aviso: de 85,31% em 04-12 para 80% na `main` depois do PR #156. Pesaram as classes novas da mina e da água com poucos testes e os testes de rua removidos em 09-12. O autor escolheu só escrever testes, sem mexer na CI nem no limite. A busca de lote é conferida contra uma conta coluna a coluna em terrenos sorteados com semente fixa; a mina, a margem, as ruas e os quarteirões têm posições calculadas à mão. O `pitest` local deu 86,49% (4.685 de 5.417) e 146 mutantes sem cobertura. O mod não mudou.
+
 ## 16-12-2026 — 0.4.245, correções do jogo da 0.4.244 (opção B)
 
 O log de 101 dias e o mundo salvo deram as causas. O aterro não olhava quem estava na coluna. O aterro do acampamento cobria a escada da mina, e a vedação secava só o degrau à frente. O plano de alturas alisava trecho por trecho, com os nós fixos, e desistia da vila com mais de 400 blocos. A limpeza do caminho protegia a rua da vila gerada e andava uma coluna por vez. A madeira parou por duas listas de baús diferentes: a meta contava o armazém e o carpinteiro não o abria. O tronco solto vinha de `dropClosedJobs`, que esquecia a tarefa fechada antes de o tique do lenhador terminar a árvore. Cada correção teve teste que falha sem ela.

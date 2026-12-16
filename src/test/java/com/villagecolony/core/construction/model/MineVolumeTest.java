@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -82,5 +83,52 @@ class MineVolumeTest {
         assertTrue(volume.contains(new ColonyPos(1, 30, 0)));
         assertFalse(volume.contains(new ColonyPos(1, 31, 0)), "a diagonal não é casca");
         assertFalse(MineVolume.of(List.of()).contains(cell));
+    }
+
+    /** A casca são os seis vizinhos de face de cada célula, conferida posição a posição. */
+    @Test
+    void theShellIsTheSixFaceNeighboursOfEachCell() {
+        List<ColonyPos> cells = List.of(new ColonyPos(5, 30, -7), new ColonyPos(6, 30, -7), new ColonyPos(9, 33, -2));
+        MineVolume volume = MineVolume.of(cells);
+
+        assertEquals(3, volume.size());
+        for (int x = 2; x <= 12; x++) {
+            for (int y = 27; y <= 36; y++) {
+                for (int z = -10; z <= 1; z++) {
+                    ColonyPos at = new ColonyPos(x, y, z);
+                    int nearest = cells.stream().mapToInt(cell -> Math.abs(cell.x() - at.x())
+                            + Math.abs(cell.y() - at.y()) + Math.abs(cell.z() - at.z())).min().orElseThrow();
+
+                    assertEquals(nearest <= 1, volume.contains(at), at.toString());
+                    assertEquals(nearest == 0, volume.isPlanned(at), at.toString());
+                }
+            }
+        }
+    }
+
+    /** A mina circular usa o plano desde o nível mais alto, mesmo quando já se cava o de baixo. */
+    @Test
+    void theVolumeOfACircularMineStartsAtItsHighestLevel() {
+        MineShaft top = MineShaft.opening(MOUTH, Side.SOUTH, RUN);
+        Mine mine = Mine.open(java.util.UUID.randomUUID(), top.deepened());
+        mine.graph().recordStage(top);
+
+        assertEquals(java.util.Optional.of(top), MineVolume.circleTop(mine));
+        assertEquals(MineVolume.circle(top).size(), MineVolume.of(mine).size());
+        assertTrue(MineVolume.of(mine).isPlanned(top.positionAt(0)));
+    }
+
+    @Test
+    void theVolumeOfAnOldMineIsWhatItsKnownLevelsPlan() {
+        MineShaft top = MineShaft.from(MOUTH, Side.SOUTH);
+        Mine mine = Mine.open(java.util.UUID.randomUUID(), top.deepened());
+        mine.graph().recordStage(top);
+        java.util.Set<ColonyPos> planned = new java.util.HashSet<>(mine.plannedCells());
+        planned.addAll(top.plannedCells());
+        MineVolume volume = MineVolume.of(mine);
+
+        assertTrue(MineVolume.circleTop(mine).isEmpty());
+        assertEquals(planned.size(), volume.size());
+        assertTrue(planned.stream().allMatch(volume::isPlanned));
     }
 }

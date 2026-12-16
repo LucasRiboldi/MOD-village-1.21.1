@@ -471,7 +471,9 @@ Nenhum crítico. A VF-004 (jogar a 0.4.68) foi feita.
   `planner` por colônia — falta ler no próximo jogo (P)
 - [ ] 🟠 VF-002: `workerCollectsWhileWalkingPast` — a colônia de teste deixou de ser dada como abandonada (722f7ec5), mas o
   teste ainda caiu em baterias de 14-11 (P)
-- [ ] 🟠 VF-003: PIT a 85,17% contra o limiar de 85%; `MineShaftWaypointsTest` cobre o caminho da mina — conferir no CI (P)
+- [ ] 🟠 VF-003: a mutação do núcleo caiu a 80% na `main` e voltou a 86,49% no `pitest` local com os testes de 16-12
+  (branch `test/nucleo-85`, limiar de 85%) — falta a CI confirmar depois do merge (P)
+- [ ] 🟡 `RoadLines.components` e `RoadLines.groundOf` não têm quem os chame no mod — decidir se saem (P)
 - [ ] 🟠 GameTests de aldeão e animal interferem entre si porque os lotes rodam juntos num mundo só (KF-011 a KF-015 e os
   oito casos corrigidos em 14-11: relógio, raio estático, vila gerada, arena vizinha, ponto de partida do A*, IA da vaca,
   bicho do vizinho, tosquia). Correção estrutural: lote sequencial próprio ou área que nenhum outro teste alcança.
