@@ -235,6 +235,7 @@ public class VillageColonyMod implements ModInitializer {
         com.villagecolony.fabric.integration.EditLedger.register();
         com.villagecolony.fabric.work.IdleRoutine.register();
         com.villagecolony.fabric.work.LeafPassage.register();
+        com.villagecolony.fabric.work.ClericHealing.register(); // Regra 499
         com.villagecolony.fabric.work.PathSupport.register();
         com.villagecolony.fabric.work.RoadGraphRefresh.register();
         PlayerWorldChangeHandler.register();
