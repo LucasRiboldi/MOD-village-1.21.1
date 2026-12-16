@@ -80,4 +80,35 @@ class MineSpineTest {
         assertTrue(spine.stream().skip(1).allMatch(round -> round.galleries().stream()
                 .noneMatch(gallery -> gallery.direction() == Side.NORTH)));
     }
+
+    /** Os pés das peças saem do desenho sem perguntar ao mundo: a parede e um ponto a cada 6 blocos. */
+    @Test
+    void theFeetOfThePiecesAreTheWallAndEverySixBlocks() {
+        for (Side side : Side.values()) {
+            List<ColonyPos> feet = MineSpine.pieceFeet(WALL, side);
+
+            assertEquals(MineSpine.plan(WALL, side, (at, gallery, row) -> true).stream().map(MineRound::feet).toList(), feet);
+            assertEquals(6, feet.size());
+            assertEquals(WALL, feet.getFirst());
+            assertEquals(new ColonyPos(WALL.x() + 30 * side.offsetX(), WALL.y(), WALL.z() + 30 * side.offsetZ()),
+                    feet.getLast());
+        }
+    }
+
+    @Test
+    void theShortestCorridorHasNoGallery() {
+        List<MineRound> spine = MineSpine.plan(WALL, Side.EAST, (feet, gallery, row) -> row <= MineSpine.MIN_MAIN);
+
+        assertEquals(1, spine.size());
+        assertEquals(MineSpine.MIN_MAIN, spine.getFirst().galleries().getFirst().length());
+    }
+
+    /** A galeria na fileira 6 pede a fileira 7 do corredor: três pistas. */
+    @Test
+    void aGalleryNeedsTheCorridorOneRowPastIt() {
+        assertEquals(1, MineSpine.plan(WALL, Side.EAST,
+                (feet, gallery, row) -> gallery.direction() != Side.EAST || row <= 6).size());
+        assertEquals(2, MineSpine.plan(WALL, Side.EAST,
+                (feet, gallery, row) -> gallery.direction() != Side.EAST || row <= 7).size());
+    }
 }

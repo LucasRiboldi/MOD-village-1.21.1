@@ -81,4 +81,33 @@ class MineBunkerTest {
         assertFalse(used.contains(BUNKER.torch()));
         assertEquals(MineBunker.BEDS, Mine.ARMS);
     }
+
+    @Test
+    void theBedsAndTheTorchHaveFixedPlaces() {
+        assertEquals(new ColonyPos(11, 20, 36), BUNKER.bedFoot(0));
+        assertEquals(new ColonyPos(9, 20, 36), BUNKER.bedFoot(1));
+        assertEquals(new ColonyPos(11, 20, 34), BUNKER.bedFoot(2));
+        assertEquals(new ColonyPos(9, 20, 34), BUNKER.bedFoot(3));
+        assertEquals(new ColonyPos(10, 21, 37), BUNKER.torch());
+
+        MineBunker east = new MineBunker(BUNKER.wall(), Side.EAST);
+        assertEquals(new ColonyPos(east.bedFoot(0).x() + 1, 20, east.bedFoot(0).z()), east.bedHead(0));
+        for (int slot : new int[] {-1, MineBunker.BEDS}) {
+            org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> BUNKER.bedFoot(slot));
+        }
+        assertFalse(MineBunker.atLevel(-1));
+    }
+
+    @Test
+    void theVolumeIsTheRoomTheDoorAndTheRockAround() {
+        Set<ColonyPos> volume = new HashSet<>(BUNKER.volume());
+
+        assertEquals(144 + 2 + 54, volume.size());
+        for (ColonyPos cell : volume) {
+            boolean open = BUNKER.door().contains(cell) || BUNKER.room().contains(cell);
+
+            assertEquals(open, BUNKER.contains(cell), cell.toString());
+        }
+        assertTrue(BUNKER.contains(BUNKER.torch()));
+    }
 }

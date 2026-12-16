@@ -241,4 +241,35 @@ class CityBlocksTest {
                 0, new boolean[4]);
         assertEquals(RoadEdgeState.PAVED, routes.links().get(arm).state());
     }
+
+    /** Uma vila longe da origem do mundo, com a borda a distâncias diferentes de cada lado (Regra 444). */
+    @Test
+    void theTipsFollowTheEdgeOfAVillageAnywhereInTheWorld() {
+        int[] edge = {HUB.x() - 30, HUB.z() - 25, HUB.x() + 40, HUB.z() + 35};
+        Set<Long> closed = Set.of(ColonyRoads.column(HUB.x() + 41, HUB.z()), ColonyRoads.column(HUB.x(), HUB.z() + 36));
+        PathTerrain terrain = new PathTerrain() {
+            @Override
+            public OptionalInt groundY(int x, int z, int nearY) {
+                return blocked(x, z) ? OptionalInt.empty() : OptionalInt.of(Y);
+            }
+
+            @Override
+            public boolean blocked(int x, int z) {
+                return closed.contains(ColonyRoads.column(x, z));
+            }
+        };
+
+        assertEquals(Set.of(from(41, 0), from(-31, 0), from(0, 36), from(0, -26)), tipsOf(edge, FLAT));
+        assertEquals(Set.of(from(41, -1), from(-31, 0), from(-1, 36), from(0, -26)), tipsOf(edge, terrain),
+                "a ponta fechada desvia um bloco, sem recuar para dentro da vila");
+    }
+
+    private static Set<ColonyPos> tipsOf(int[] edge, PathTerrain terrain) {
+        Set<ColonyPos> tips = new HashSet<>();
+
+        NeighborhoodRoads.build(Set.of(), HUB, Set.of(from(20, 0)), terrain, new NeighborhoodRoutes(), Set.of(), WIDE, 0,
+                new boolean[4], edge).graph().orElseThrow().nodes().stream()
+                .filter(node -> node.roles().contains(RoadGraph.Role.ENDPOINT)).forEach(node -> tips.add(node.position()));
+        return tips;
+    }
 }

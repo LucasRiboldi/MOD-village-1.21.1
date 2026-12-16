@@ -238,4 +238,53 @@ class RoadRegionsTest {
 
         return kept;
     }
+
+    @Test
+    void aSquareIsASixteenBlockChunkAlsoBelowZero() {
+        assertEquals(ColonyRoads.column(0, 0), RoadRegions.regionOf(15, 15));
+        assertEquals(ColonyRoads.column(1, -1), RoadRegions.regionOf(16, -1));
+        assertEquals(ColonyRoads.column(-1, -2), RoadRegions.regionOf(-16, -17));
+    }
+
+    /** A busca vê todo quadrado que a caixa toca e nenhum além do vizinho dela (Regra 388). */
+    @Test
+    void theSearchSeesEveryDirtySquareItTouches() {
+        StreetRouter.Box box = new StreetRouter.Box(-20, 5, 40, 37);
+
+        for (int x = -20; x <= 40; x++) {
+            for (int z = 5; z <= 37; z++) {
+                assertTrue(RoadRegions.intersectsSearch(Set.of(RoadRegions.regionOf(x, z)), box), x + "," + z);
+            }
+        }
+        for (int[] far : new int[][] {{-33, 10}, {64, 10}, {0, -1}, {0, 64}, {-33, -1}}) {
+            assertFalse(RoadRegions.intersectsSearch(Set.of(RoadRegions.regionOf(far[0], far[1])), box), far[0] + "," + far[1]);
+        }
+        assertFalse(RoadRegions.intersectsSearch(Set.of(), box));
+    }
+
+    /** A impressão separa o que é caminho, planejado e entrada, e a coluna sem chão da coluna com chão. */
+    @Test
+    void theFingerprintTellsWhatIsThereApart() {
+        Set<ColonyPos> one = Set.of(at(3, 5));
+        PathTerrain water = new PathTerrain() {
+            @Override
+            public OptionalInt groundY(int x, int z, int nearY) {
+                return OptionalInt.empty();
+            }
+
+            @Override
+            public boolean blocked(int x, int z) {
+                return false;
+            }
+        };
+        Set<Map<Long, Integer>> prints = new HashSet<>();
+
+        prints.add(RoadRegions.fingerprints(one, Set.of(), Set.of(), FLAT));
+        prints.add(RoadRegions.fingerprints(Set.of(), one, Set.of(), FLAT));
+        prints.add(RoadRegions.fingerprints(Set.of(), Set.of(), one, FLAT));
+        prints.add(RoadRegions.fingerprints(one, Set.of(), Set.of(), water));
+        prints.add(RoadRegions.fingerprints(Set.of(at(5, 3)), Set.of(), Set.of(), FLAT));
+        prints.add(RoadRegions.fingerprints(Set.of(new ColonyPos(3, Y + 1, 5)), Set.of(), Set.of(), FLAT));
+        assertEquals(6, prints.size(), "duas vilas diferentes com a mesma impressão");
+    }
 }
