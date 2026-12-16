@@ -39,6 +39,9 @@ public final class ProfessionDemand {
     /** O teto de cabeças de um ofício pelo que a vila tem para ele: o pastor pelo rebanho (Regra 235). */
     private static final Map<UUID, Map<ProfessionType, Integer>> CAPS = new HashMap<>();
 
+    /** O mínimo de cabeças que a vila pede de um ofício: um mineiro por arco de mina (Regra 491). */
+    private static final Map<UUID, Map<ProfessionType, Integer>> FLOORS = new HashMap<>();
+
     /** Quantos animais da vila cada pastor pede (Regra 235, autor 2026-11-11). */
     public static final int ANIMALS_PER_SHEPHERD = 16;
 
@@ -60,6 +63,18 @@ public final class ProfessionDemand {
         Integer maximum = colonyId == null ? null : CAPS.getOrDefault(colonyId, Map.of()).get(type);
 
         return maximum != null && heads >= maximum;
+    }
+
+    /** Grava o mínimo deste ofício nesta colônia. */
+    public static synchronized void setFloor(UUID colonyId, ProfessionType type, int minimum) {
+        FLOORS.computeIfAbsent(colonyId, ignored -> new java.util.EnumMap<>(ProfessionType.class)).put(type, minimum);
+    }
+
+    /** O primeiro ofício desta colônia com menos cabeças que o mínimo, se houver (Regra 491). */
+    static synchronized java.util.Optional<ProfessionType> belowFloor(UUID colonyId, Map<ProfessionType, Integer> heads) {
+        return FLOORS.getOrDefault(colonyId, Map.of()).entrySet().stream()
+                .filter(floor -> heads.getOrDefault(floor.getKey(), 0) < floor.getValue())
+                .map(Map.Entry::getKey).findFirst();
     }
 
     /** Os ofícios que sobram nesta colônia: a pedra passou do teto, e o mineiro não ganha vaga nova. */
@@ -96,5 +111,6 @@ public final class ProfessionDemand {
         DEMAND.clear();
         SURPLUS.clear();
         CAPS.clear();
+        FLOORS.clear();
     }
 }

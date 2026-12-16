@@ -44,6 +44,7 @@ final class MineStairSeal {
         }
 
         tried.put(stone.toImmutable(), count + 1);
+        int drained = MineFlooding.drain(world, mine);
         int faces = MineFlooding.seal(world, stone);
 
         if (!world.getFluidState(stone).isEmpty()) {
@@ -51,8 +52,8 @@ final class MineStairSeal {
         }
 
         boolean dry = world.getFluidState(stone).isEmpty() && !MineFlooding.holdsBackFluid(world, stone);
-        VillageColonyMod.LOGGER.info("VC_MINE_STAIR_SEAL mine={} at={} faces={} try={} result={} rule=421",
-                mine.id().toString().substring(0, 8), stone.toShortString(), faces, count + 1, dry ? "dry" : "wet");
+        VillageColonyMod.LOGGER.info("VC_MINE_STAIR_SEAL mine={} at={} faces={} drained={} try={} result={} rule=421,490",
+                mine.id().toString().substring(0, 8), stone.toShortString(), faces, drained, count + 1, dry ? "dry" : "wet");
 
         if (dry) {
             tried.remove(stone);

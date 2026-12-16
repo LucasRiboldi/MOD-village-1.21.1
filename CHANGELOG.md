@@ -18,6 +18,19 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.245] — candidata local, 2026-12-16
+
+Correções do jogo da 0.4.244 (ADR-083).
+
+- O nivelamento não soterra mais aldeão, animal nem jogador (Regra 488).
+- O aterro não tapa a escada da mina, e a escada alagada seca inteira (Regras 489 e 490).
+- Cada arco de mina tem o seu mineiro (Regra 491).
+- A rua do grafo fica reta: saem as subidas que voltam ao mesmo nível em até 4 blocos, e a vila com mais de 512 blocos de lado também é nivelada (Regras 492 a 494).
+- O caminho fora da linha do grafo vira solo do bioma, também o da vila gerada. O que o jogador pôs fica (Regra 495).
+- A fazenda grande tem composteira na borda, duas tochas em quinas opostas e quatro lavouras em partes iguais (Regra 496).
+- O carpinteiro usa a tora dos armazéns, e o lenhador volta a receber pedido (Regra 497).
+- Árvore começada cai inteira, e o tronco pendurado no ar é derrubado (Regra 498).
+
 ## [0.4.244] — candidata local, 2026-12-15
 
 - A oficina começa o pedido na hora em que o artesão o recebe, sem esperar o ciclo de 30 s (Regra 483, ADR-082).

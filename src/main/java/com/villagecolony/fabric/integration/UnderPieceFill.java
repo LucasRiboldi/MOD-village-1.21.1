@@ -147,8 +147,11 @@ public final class UnderPieceFill {
                     gap.add(at);
                 }
 
-                // Sem chão firme ao alcance, é buraco de verdade (mina, ravina): fica; o do jogador também (Regra 334).
-                if (gap.size() == DEPTH || PlayerGround.isMarked(x, z)) {
+                // Sem chão firme ao alcance, é buraco de verdade (mina, ravina): fica; o do jogador também (Regra 334). O vão
+                // da escada e da galeria da mina fica aberto (Regra 489), e o com alguém dentro espera (Regra 488).
+                if (gap.isEmpty() || gap.size() == DEPTH || PlayerGround.isMarked(x, z)
+                        || gap.stream().anyMatch(MineFlooding::isPassage)
+                        || FillRoom.isOccupied(world, x, gap.getLast().getY(), gap.getFirst().getY(), z)) {
                     continue;
                 }
 

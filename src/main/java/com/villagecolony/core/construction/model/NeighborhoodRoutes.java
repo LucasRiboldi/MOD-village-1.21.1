@@ -24,6 +24,23 @@ public final class NeighborhoodRoutes {
     /** Quantas ligações esperaram a vez na última montagem (ADR-065: fila não é falha). */
     int queued;
 
+    /** Até quantos blocos a altura guardada de uma coluna acompanha o chão que mudou embaixo dela (Regra 494). */
+    static final int RELEVEL_REACH = 4;
+
+    /**
+     * Cada ligação guardada acompanha o chão de hoje — Regra 494 (jogo da 0.4.244: 124 das 1.585 colunas da linha estavam
+     * numa altura que o nivelamento já tinha mudado, e o grafo subia e descia no ar). O traçado fica; só a altura muda, e só
+     * se a linha continuar andável, um bloco por passo.
+     */
+    void relevel(Map<Long, Integer> physical, PathTerrain terrain) {
+        byPair.replaceAll((pair, link) -> link.relevelled(at -> {
+            Integer path = physical.get(ColonyRoads.column(at.x(), at.z()));
+            int ground = path != null ? path : terrain.groundY(at.x(), at.z(), at.y()).orElse(at.y());
+
+            return Math.abs(ground - at.y()) <= RELEVEL_REACH ? new ColonyPos(at.x(), ground, at.z()) : at;
+        }));
+    }
+
     /** Quantas ligações estão guardadas, com as que falharam. */
     public int size() {
         return byPair.size();

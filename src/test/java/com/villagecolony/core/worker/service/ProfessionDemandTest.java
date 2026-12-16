@@ -61,6 +61,24 @@ class ProfessionDemandTest {
         org.junit.jupiter.api.Assertions.assertTrue(vacancy.isPresent() && vacancy.get() != ProfessionType.MINER, "Regra 233: o mineiro que sobra ganhou vaga: " + vacancy);
     }
 
+    /** Regra 491 (autor, jogo da 0.4.244): "todo arco de mina deve receber um aldeão da profissão mineiro". */
+    @Test
+    void everyMineArchGetsItsMinerEvenWithStoneToSpare() {
+        Worker candidate = Worker.register(UUID.randomUUID(), COLONY);
+        ProfessionDemand.setSurplus(COLONY, List.of(ProfessionType.MINER));
+        ProfessionDemand.set(COLONY, List.of(ProfessionType.CARPENTER));
+        ProfessionDemand.setFloor(COLONY, ProfessionType.MINER, 2);
+
+        assertEquals(Optional.of(ProfessionType.MINER),
+                ProfessionAssigner.vacancyFor(candidate, colonyWith(candidate), 16),
+                "Regra 491: o segundo arco ficou sem mineiro");
+
+        ProfessionDemand.setFloor(COLONY, ProfessionType.MINER, 1);
+        assertEquals(Optional.of(ProfessionType.CARPENTER),
+                ProfessionAssigner.vacancyFor(candidate, colonyWith(candidate), 16),
+                "Regra 491: com um mineiro por arco, a obra volta a decidir");
+    }
+
     @Test
     void theFlockCapsTheShepherds() {
         Worker candidate = Worker.register(UUID.randomUUID(), COLONY);

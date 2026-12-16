@@ -205,6 +205,45 @@ final class TreeShape {
         return state != null && state.isOf(block);
     }
 
+    /**
+     * Se este tronco está pendurado no ar: nenhuma tora dele encosta em chão nem em bloco que não seja tora da espécie,
+     * folha, planta ou ar, e o grupo maior que {@link TreeHarvester#BARE_TRUNK_LIMIT} é mais alto que largo (Regra 498).
+     * É a sobra do corte que parou no meio; o pilar e a viga de uma obra se apoiam em alguma coisa, e a parede é larga.
+     */
+    static boolean isHanging(ServerWorld world, BlockPos log) {
+        TreeSpecies species = TreeSpecies.ofLog(stateAt(world, log)).orElse(null);
+
+        if (species == null) {
+            return false;
+        }
+
+        List<BlockPos> trunk = connectedLogs(world, species, log, TreeHarvester.CANOPY_SEARCH_LOGS);
+
+        if (trunk.size() >= TreeHarvester.CANOPY_SEARCH_LOGS
+                || (trunk.size() > TreeHarvester.BARE_TRUNK_LIMIT && !isTallerThanWide(trunk))) {
+            return false;
+        }
+
+        for (BlockPos at : trunk) {
+            for (net.minecraft.util.math.Direction side : net.minecraft.util.math.Direction.values()) {
+                BlockState touching = stateAt(world, at.offset(side));
+
+                if (touching == null || !(touching.isOf(species.log()) || touching.isReplaceable()
+                        || isAnyNaturalLeaf(touching))) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static boolean isTallerThanWide(List<BlockPos> trunk) {
+        net.minecraft.util.math.BlockBox box = net.minecraft.util.math.BlockBox.encompassPositions(trunk).orElseThrow();
+
+        return box.getBlockCountY() > Math.max(box.getBlockCountX(), box.getBlockCountZ());
+    }
+
     static boolean mayHarvest(ServerWorld world, BlockPos pos) {
         BlockState state = stateAt(world, pos);
 

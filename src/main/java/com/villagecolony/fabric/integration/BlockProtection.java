@@ -138,7 +138,8 @@ public final class BlockProtection {
     public static boolean isColonyBuilt(BlockPos pos) {
         ColonyPos at = MinecraftTypeAdapter.toColonyPos(pos);
 
-        if (VillageColonyMod.BUILDINGS.isColonyInfrastructure(at)) {
+        // O degrau da mina que passa por dentro da caixa do canteiro dela é da mina (Regra 489).
+        if (VillageColonyMod.BUILDINGS.at(at).filter(building -> !MineCamp.isItsStair(building, pos)).isPresent()) {
             return true;
         }
 

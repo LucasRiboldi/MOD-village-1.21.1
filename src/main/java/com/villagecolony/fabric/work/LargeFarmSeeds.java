@@ -29,8 +29,10 @@ import java.util.UUID;
  * A plantação grande trabalha — Regra 289:
  *
  * <ul>
- *   <li>Ao fechar a obra da plantação grande, todo canteiro do molde sai arado e semeado, cada um com a lavoura que a
- *   vila tem menos (Regra 325; cultivo moldado no local, Regra 69).</li>
+ *   <li>Ao fechar a obra da plantação grande, todo canteiro do molde sai arado e semeado (Regra 325; cultivo moldado no
+ *   local, Regra 69), um quarto da plantação para cada lavoura: trigo, cenoura, batata e beterraba (Regra 496).</li>
+ *   <li>O fazendeiro replanta cada quarto com a lavoura dele enquanto a vila tiver a semente ({@link #plannedSeed}); sem
+ *   ela, com a que a vila tem menos, para o canteiro não ficar vazio.</li>
  *   <li>Sem semente em baú nenhum, e com canteiro vazio na roça do fazendeiro, {@link #SURGE} sementes da lavoura que a
  *   vila tem menos surgem no baú dele ({@code SEED_FOR_THE_FARM}); de novo, só depois de {@link #AGAIN}.</li>
  *   <li>A plantação grande tem {@link #FARMERS} vagas de dono ({@link FarmOwners#slots}).</li>
@@ -123,51 +125,34 @@ final class LargeFarmSeeds {
     /** Ara e semeia a plantação grande que acabou de fechar e declara o cultivo moldado (Regra 69). */
     static void sowAtCompletion(ServerWorld world, ConstructionProject project) {
         BlockBox box = ColonyFarms.boxOf(com.villagecolony.core.construction.model.Building.of(project, true));
-        Map<Item, Integer> have = new HashMap<>();
-        List<ColonyPos> chests = ColonyChests.nearestFirst(world, project.colonyId(), project.origin());
-
-        for (Item seed : SEEDS) {
-            have.put(seed, ColonyChests.countIn(world, chests, FarmerChores.cropOf(seed)));
-        }
-
-        int sown = sowAtCompletion(world, project.blueprint().id(), box, have);
+        int sown = sowAtCompletion(world, project.blueprint().id(), box);
 
         if (sown > 0) {
             Supplies.record(SupplyException.SHAPED_GROUND, project.colonyId(), "crop", sown);
-            VillageColonyMod.LOGGER.info("Colony {} handed the large farm at {} sown — {} plots (Regras 289 e 325)",
+            VillageColonyMod.LOGGER.info("Colony {} handed the large farm at {} sown — {} plots (Regras 289 e 496)",
                     project.colonyId().toString().substring(0, 8), project.origin(), sown);
         }
     }
 
-    /** Como {@link #sowAtCompletion(ServerWorld, ResourceId, BlockBox, Map)}, com os baús da vila vazios. */
-    static int sowAtCompletion(ServerWorld world, ResourceId blueprint, BlockBox box) {
-        return sowAtCompletion(world, blueprint, box, new HashMap<>());
-    }
-
     /**
-     * Ara todo canteiro do molde e planta em todo canteiro vazio de {@code box}, se a obra é a plantação grande — Regra
-     * 325: cada canteiro recebe a lavoura que a vila tem menos, contando o que já está nos baús ({@code have}, por
-     * semente) e o que esta mesma plantação já recebeu; no empate, a primeira de {@link #SEEDS}.
+     * Ara todo canteiro do molde e planta em todo canteiro vazio de {@code box}, se a obra é a plantação grande: cada
+     * quarto da plantação com a lavoura dele (Regra 496).
      *
      * @return quantos canteiros foram semeados
      */
-    static int sowAtCompletion(ServerWorld world, ResourceId blueprint, BlockBox box, Map<Item, Integer> have) {
+    static int sowAtCompletion(ServerWorld world, ResourceId blueprint, BlockBox box) {
         if (!LargeFarmPlans.MODEL.equals(blueprint)) {
             return 0;
         }
 
         LargeFarmBeds.tillAll(world, box);
 
-        Map<Item, Integer> count = new HashMap<>(have);
         int sown = 0;
 
         for (BlockPos at : BlockPos.iterate(box.getMinX(), box.getMinY() - 1, box.getMinZ(),
                 box.getMaxX(), box.getMaxY(), box.getMaxZ())) {
             if (CropPatch.isEmptyPlot(world, at)) {
-                int pick = scarcestIndex(count);
-
-                world.setBlockState(at.up(), CROPS.get(pick).getDefaultState(), Block.NOTIFY_ALL);
-                count.merge(SEEDS.get(pick), 1, Integer::sum);
+                world.setBlockState(at.up(), CROPS.get(quarterOf(box, at)).getDefaultState(), Block.NOTIFY_ALL);
                 sown++;
             }
         }
@@ -175,16 +160,16 @@ final class LargeFarmSeeds {
         return sown;
     }
 
-    /** A posição em {@link #SEEDS} da semente com a menor conta; no empate, a primeira. */
-    private static int scarcestIndex(Map<Item, Integer> count) {
-        int best = 0;
+    /** A semente do quarto da plantação grande em que este canteiro está; vazio fora de plantação grande (Regra 496). */
+    static Optional<Item> plannedSeed(BlockPos plot) {
+        return LargeFarmBeds.farmAt(plot).map(box -> SEEDS.get(quarterOf(box, plot)));
+    }
 
-        for (int index = 1; index < SEEDS.size(); index++) {
-            if (count.getOrDefault(SEEDS.get(index), 0) < count.getOrDefault(SEEDS.get(best), 0)) {
-                best = index;
-            }
-        }
+    /** O quarto da caixa em que esta coluna está, de 0 a 3, na ordem de {@link #SEEDS}. */
+    private static int quarterOf(BlockBox box, BlockPos at) {
+        int east = 2 * (at.getX() - box.getMinX()) < box.getBlockCountX() ? 0 : 1;
+        int south = 2 * (at.getZ() - box.getMinZ()) < box.getBlockCountZ() ? 0 : 1;
 
-        return best;
+        return east + 2 * south;
     }
 }

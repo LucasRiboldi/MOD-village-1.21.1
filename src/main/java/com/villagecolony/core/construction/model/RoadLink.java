@@ -38,6 +38,19 @@ public record RoadLink(List<ColonyPos> columns, RoadEdgeState state, int sameRea
                 : state, reads, "");
     }
 
+    /** A mesma ligação com a altura de cada coluna trocada; fica como estava se um passo passaria de um bloco (Regra 494). */
+    RoadLink relevelled(java.util.function.UnaryOperator<ColonyPos> ground) {
+        List<ColonyPos> levelled = columns.stream().map(ground).toList();
+
+        for (int i = 1; i < levelled.size(); i++) {
+            if (Math.abs(levelled.get(i).y() - levelled.get(i - 1).y()) > 1) {
+                return this;
+            }
+        }
+
+        return levelled.equals(columns) ? this : new RoadLink(levelled, state, sameReads, reason);
+    }
+
     /** O estado pelo mundo: calçada quando toda coluna é caminho; a calçada que perdeu caminho volta a travada. */
     RoadLink paved(boolean everyColumnIsPath) {
         if (state == RoadEdgeState.LOCKED && everyColumnIsPath) {

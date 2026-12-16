@@ -241,7 +241,16 @@ public final class TreeFelling {
             LumberjackNursery.plantIfItIsTime(world, job.task.colonyId(), job.center);
         }
 
+        // O pedaço de chunk descarregado segura o resto do tronco: a vila lembra dele (Regra 498).
+        remember(job);
         TreeClaims.unclaim(job.plan);
+    }
+
+    /** Guarda a próxima tora de um tronco cortado pela metade entre as árvores conhecidas da vila (Regra 498). */
+    static void remember(LumberjackWork.Job job) {
+        if (job.plan != null && job.index > 0 && job.index < job.plan.logs()) {
+            com.villagecolony.fabric.integration.VillageTrees.rememberTree(job.task.colonyId(), job.currentBlock());
+        }
     }
 
     /**
@@ -304,7 +313,7 @@ public final class TreeFelling {
      * itens continua em aberto (E38). Se não houver espaço, o drop fica
      * no mundo em vez de ser transferido para outro ofício.
      */
-    private static void deposit(
+    static void deposit(
             ServerWorld world, WorkerStorage storage,
             BlockPos position, List<ItemStack> drops) {
 

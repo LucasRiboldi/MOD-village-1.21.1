@@ -156,6 +156,11 @@ public final class TreeHarvester {
     private TreeHarvester() {
     }
 
+    /** Se este tronco ficou pendurado no ar, sem chão nem obra (Regra 498). */
+    public static boolean isHanging(ServerWorld world, BlockPos log) {
+        return TreeShape.isHanging(world, log);
+    }
+
     /**
      * O que uma colheita rendeu.
      *
@@ -251,7 +256,9 @@ public final class TreeHarvester {
         // construção, e continua intocado. Note que o `mayHarvest` acima
         // já correu sobre o tronco, então vila-original e obra da colônia
         // não chegam aqui.
-        if (canopy.isEmpty() && trunk.size() > BARE_TRUNK_LIMIT) {
+        //
+        // O tronco pendurado no ar é árvore em qualquer tamanho: sobra de corte que parou no meio (Regra 498).
+        if (canopy.isEmpty() && trunk.size() > BARE_TRUNK_LIMIT && !TreeShape.isHanging(world, anyLog)) {
             return Plan.nothing();
         }
 

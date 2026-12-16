@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.GradePlan;
+import com.villagecolony.core.construction.model.RoadGraph;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -24,6 +25,79 @@ import java.util.UUID;
  * a pegada fica fora, o caminho é caminho, o paredão conta como coluna a mexer, e nenhum bloco muda.
  */
 public class GradeSurveyGameTest implements FabricGameTest {
+
+    /**
+     * Regras 492 e 493 (jogo da 0.4.244: a vila passou de 400 blocos de lado no dia 94, o plano parou, e a rua ficou com
+     * subidas e descidas de um bloco ao lado das fazendas): a vila de 600 blocos tem plano, e a faixa da construção não põe
+     * calombo na linha do grafo.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_survey_wide", tickLimit = 40)
+    public void aWideVillageHasAPlanAndItsStreetStaysLevelBesideABuilding(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        UUID farmId = UUID.randomUUID();
+        BlockPos base = context.getAbsolutePos(BlockPos.ORIGIN).add(2_650_000, 20, 2_600_000);
+
+        force(world, base, true);
+
+        for (int x = 0; x <= 23; x++) {
+            for (int z = 0; z <= 23; z++) {
+                world.setBlockState(base.add(x, 0, z), Blocks.STONE.getDefaultState());
+                world.setBlockState(base.add(x, 1, z), Blocks.GRASS_BLOCK.getDefaultState());
+                world.setBlockState(base.add(x, 2, z), Blocks.AIR.getDefaultState());
+            }
+        }
+
+        // A fazenda fica um bloco acima do chão, de x 8 a 12; a rua passa encostada nela, em z 6, e sai dos dois lados.
+        Colony colony = Colony.create(colonyId, MinecraftTypeAdapter.toColonyPos(base.add(10, 1, 10)));
+        colony.restoreBounds(new VillageBounds(base.getX() - 300, base.getY(), base.getZ() + 2, base.getX() + 299,
+                base.getY() + 4, base.getZ() + 21));
+        VillageColonyMod.BUILDINGS.register(new Building(farmId, colonyId, ResourceId.vanilla("farm"),
+                MinecraftTypeAdapter.toColonyPos(base.add(8, 2, 7)), MinecraftTypeAdapter.toColonyPos(base.add(11, 3, 12))));
+        java.util.List<com.villagecolony.core.type.ColonyPos> street = java.util.stream.IntStream.rangeClosed(3, 18)
+                .mapToObj(x -> MinecraftTypeAdapter.toColonyPos(base.add(x, 1, 6))).toList();
+        com.villagecolony.data.save.ColonySavedData.get(world.getServer()).roadGraphs().update(colonyId,
+                new RoadGraph(java.util.List.of(new RoadGraph.Node(street.getFirst(), java.util.Set.of(RoadGraph.Role.HUB)),
+                        new RoadGraph.Node(street.getLast(), java.util.Set.of(RoadGraph.Role.ENDPOINT))),
+                        java.util.List.of(new RoadGraph.Edge(street.getFirst(), street.getLast(), street,
+                                RoadGraph.RoadClass.PRIMARY))));
+
+        context.waitAndRun(2, () -> {
+            try {
+                var survey = GradeSurvey.read(world, colony);
+
+                context.assertTrue(survey.isPresent(), "Regra 493: a vila de 600 blocos ficou sem plano");
+
+                GradeSurvey.Survey read = survey.get();
+
+                for (int x = 3; x <= 18; x++) {
+                    BlockPos at = base.add(x, 1, 6);
+                    int target = read.targets()[at.getX() - read.minX()][at.getZ() - read.minZ()];
+
+                    context.assertTrue(target == at.getY(), "Regra 492: a rua sobe para " + (target - base.getY())
+                            + " em x " + x + ", ao lado da fazenda");
+                }
+                context.assertTrue(read.anchor(base.getX() + 7, base.getZ() + 9) == base.getY() + 2,
+                        "a faixa da fazenda fora da rua perdeu a altura dela");
+            } catch (RuntimeException failed) {
+                VillageColonyMod.LOGGER.error("VC_TEST_FAIL GradeSurveyGameTest: {}", failed.getMessage());
+                throw failed;
+            } finally {
+                VillageColonyMod.BUILDINGS.remove(farmId);
+                force(world, base, false);
+            }
+
+            context.complete();
+        });
+    }
+
+    private static void force(ServerWorld world, BlockPos base, boolean forced) {
+        for (int cx = (base.getX() >> 4) - 1; cx <= ((base.getX() + 23) >> 4) + 1; cx++) {
+            for (int cz = (base.getZ() >> 4) - 1; cz <= ((base.getZ() + 23) >> 4) + 1; cz++) {
+                world.setChunkForced(cx, cz, forced);
+            }
+        }
+    }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_survey", tickLimit = 40)
     public void theSurveyReadsAnchorsPathsAndWhatIsOut(TestContext context) {

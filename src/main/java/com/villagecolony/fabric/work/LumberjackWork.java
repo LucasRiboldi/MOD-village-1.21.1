@@ -236,7 +236,7 @@ public final class LumberjackWork {
             open++;
         }
 
-        dropClosedJobs();
+        dropClosedJobs(world);
 
         if (open == 0) {
             // Sem árvore a cortar, o lenhador recompõe o viveiro da borda.
@@ -420,13 +420,18 @@ public final class LumberjackWork {
     }
 
     /** Esquece o trabalho de quem já não tem tarefa aberta. */
-    private static void dropClosedJobs() {
+    private static void dropClosedJobs(ServerWorld world) {
         JOBS.entrySet().removeIf(entry -> {
             if (isOngoing(entry.getValue().task)) {
                 return false;
             }
 
-            TreeClaims.unclaim(entry.getValue().plan);
+            // Árvore pela metade não pode, venha o fim da tarefa de onde vier (Regra 498).
+            if (entry.getValue().index > 0) {
+                TreeFelling.closePlan(world, entry.getKey(), entry.getValue());
+            } else {
+                TreeClaims.unclaim(entry.getValue().plan);
+            }
 
                 // O destino morre com a tarefa — ver WorkTargets.clear.
                 WorkTargets.clear(entry.getKey());
@@ -446,6 +451,7 @@ public final class LumberjackWork {
         Job job = JOBS.remove(workerId);
 
         if (job != null) {
+            TreeFelling.remember(job);
             TreeClaims.unclaim(job.plan);
         }
     }

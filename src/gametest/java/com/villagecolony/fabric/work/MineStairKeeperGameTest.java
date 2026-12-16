@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
@@ -76,6 +77,51 @@ public class MineStairKeeperGameTest implements FabricGameTest {
             fill(world, start, Blocks.AIR);
         }
         context.complete();
+    }
+
+    /**
+     * Regra 490 (jogo da 0.4.244: a vedação secou o mesmo degrau mais de 19 mil vezes e a água voltou pelos degraus
+     * vizinhos): a escada que atravessa uma caverna alagada seca inteira, de uma vez, e continua seca.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stair_flood", tickLimit = 100)
+    public void aFloodedStairDriesWholeAndStaysDry(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos start = context.getAbsolutePos(new BlockPos(0, HEIGHT, 0)).add(60_000, -60, 0);
+        MineShaft shaft = MineShaft.from(MinecraftTypeAdapter.toColonyPos(start), Side.EAST);
+        UUID colonyId = UUID.randomUUID();
+        Mine mine = Mine.restore(colonyId, shaft, 27);
+        VillageColonyMod.MINES.restore(mine);
+        world.setChunkForced(start.getX() >> 4, start.getZ() >> 4, true);
+        fill(world, start, Blocks.STONE);
+        cut(world, shaft, 0, 27);
+        java.util.List<BlockPos> wet = new java.util.ArrayList<>();
+        for (int index = 27; index < 54; index++) {
+            wet.add(MinecraftTypeAdapter.toBlockPos(shaft.positionAt(index)));
+        }
+        for (BlockPos cell : wet) {
+            // A caverna passa da escada: um bloco de água para cada lado dela.
+            for (net.minecraft.util.math.Direction face : net.minecraft.util.math.Direction.Type.HORIZONTAL) {
+                if (cell.offset(face).getY() < start.getY() - 2) {
+                    world.setBlockState(cell.offset(face), Blocks.WATER.getDefaultState());
+                }
+            }
+            world.setBlockState(cell, Blocks.WATER.getDefaultState());
+        }
+
+        context.assertTrue(MineStairSeal.dryUp(world, mine, wet.getFirst()), "o primeiro degrau alagado não secou");
+        context.runAtTick(60, () -> {
+            try {
+                for (BlockPos cell : wet) {
+                    context.assertTrue(world.getFluidState(cell).isEmpty(),
+                            "a água voltou ao degrau " + cell.toShortString());
+                }
+            } finally {
+                VillageColonyMod.MINES.removeOfColony(colonyId);
+                fill(world, start, Blocks.AIR);
+                world.setChunkForced(start.getX() >> 4, start.getZ() >> 4, false);
+            }
+            context.complete();
+        });
     }
 
     private static void cut(ServerWorld world, MineShaft shaft, int from, int to) {

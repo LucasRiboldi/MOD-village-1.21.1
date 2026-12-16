@@ -322,6 +322,7 @@
       "com.villagecolony.fabric.work.VillageExpansionGameTest",
       "com.villagecolony.fabric.work.GrowingPiecesGameTest",
       "com.villagecolony.fabric.work.PublicChestsGameTest",
+      "com.villagecolony.fabric.work.LeftTrunksGameTest",
       "com.villagecolony.fabric.work.TreeFellingGameTest",
       "com.villagecolony.fabric.work.PublicChestPlacementGameTest",
       "com.villagecolony.fabric.work.LotTypeRefusalsGameTest",

@@ -9,6 +9,14 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-16 — correções do jogo da 0.4.244, 0.4.245
+
+- Claude Code com Opus 5.5, na `fix/jogo-0244`, a partir da `main` (`3c213ac4`). O autor escolheu a opção B ("Tudo, mais as causas"). Decisão e evidência na ADR-083; Regras 488 a 498.
+- Classes novas: `FillRoom` (aterro com gente na coluna), `LineNetwork` (alturas da rede, no lugar de `LineProfile`), `LeftTrunks` (tronco pendurado). `PathTrim` reparte as colunas entre o Zelador e o turno de nivelamento. `scripts/gen_large_farm.py` gera o molde da fazenda.
+- Sentinela `fast` `20261216T130349Z`: unitários e 1.494 GameTests, sem falha.
+- Um commit por correção, locais. Push e PR esperam o pedido do autor.
+- Próximo passo: playtest da 0.4.245 em mundo novo e os critérios do `TODO.md`.
+
 ## Sessão 2026-12-15 — oficinas sem espera, 0.4.244
 
 - Claude Code com Opus 5.5, na `feat/oficinas-sem-espera`, a partir da `main` (`bae42529`). Opção C do P4 autorizada. Decisão e evidência na ADR-082; Regras 483 a 487.

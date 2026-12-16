@@ -39,7 +39,9 @@ public final class PlayerGround {
 
     /** O bloco em {@code pos} mudou de {@code before} para {@code after} pela mão do jogador. */
     public static void placed(BlockPos pos, BlockState before, BlockState after) {
-        if (SiteSurroundings.isNaturalGround(after) && !SiteSurroundings.isNaturalGround(before)) {
+        // O caminho que ele abriu ou pôs também é dele (Regra 495).
+        if ((SiteSurroundings.isNaturalGround(after) && !SiteSurroundings.isNaturalGround(before))
+                || (VillageRoad.isPathBlock(after) && !VillageRoad.isPathBlock(before))) {
             add(column(pos.getX(), pos.getZ()));
         }
     }

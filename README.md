@@ -879,6 +879,17 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 485 | **Um pedido por artesão** (ADR-082; emenda a Regra 232). Cada oficina mantém um pedido de estoque que dá para fazer por artesão, de itens diferentes, e o seguinte nasce quando um termina. A obra pede uma peça diferente por artesão. Candidata | `WorkshopFlowGameTest` |
 | 486 | **A tora não é serrada à toa** (ADR-082; emenda a Regra 192). Só o pedido de tábua serra tora, até a quantidade pedida. O carpinteiro sem peça a fazer fecha o pedido. Candidata | `WorkshopFlowGameTest` |
 | 487 | **Demanda é o pedido livre na fila** (ADR-082; emenda a DEC-103a). O pedido na mão do colega não conta como demanda para quem está livre. Havendo só pedido sem material, o ofício conta como bloqueado e continua na Regra 51. Candidata | `WorkshopFlowGameTest`, `WorkTimeSwingGameTest` |
+| 488 | **O aterro não soterra ninguém** (autor 16-12, jogo da 0.4.244; ADR-083: 21 aldeões morreram no nivelamento). A coluna ocupada por aldeão, animal ou jogador espera ele sair antes de receber terra. Candidata | `GroundSmoothingGameTest` |
+| 489 | **O aterro do acampamento não cobre a escada da mina** (autor 16-12, jogo da 0.4.244; ADR-083; emenda a Regra 427). A coluna da escada, da boca e do arco fica fora do aterro, e a escada coberta reabre. Candidata | `MineStairKeeperGameTest`, `SecondMineCampGameTest` |
+| 490 | **A escada alagada seca inteira** (autor 16-12, jogo da 0.4.244; ADR-083; emenda as Regras 421 e 427). A água que enche a escada sai de toda ela, e não só do degrau à frente do mineiro. `VC_MINE_STAIR_SEAL` traz `drained=`. Candidata | `MineStairKeeperGameTest` |
+| 491 | **Todo arco tem o seu mineiro** (autor 16-12, jogo da 0.4.244; ADR-083: "todo arco de mina deve receber um aldeão da profissão mineiro"; emenda a Regra 233). Cada mina aberta recebe um mineiro dela, e a vaga do arco sem mineiro existe mesmo com pedra sobrando. Candidata | `SecondMineCampGameTest` |
+| 492 | **A rua do grafo não sobe e desce à toa** (autor 16-12, jogo da 0.4.244; ADR-083: "linhas de grafos que sobem e descem de volta ao mesmo nível"). O plano de alturas alisa a rede inteira, com nós e cruzamentos. A subida que volta ao mesmo nível em até 4 blocos sai. Só a frente das portas é fixa. Candidata | `LineNetworkTest`, `GradeSurveyGameTest` |
+| 493 | **A vila grande também é nivelada** (autor 16-12, jogo da 0.4.244; ADR-083). Na vila com mais de 512 blocos de lado, o plano de alturas cobre a área em volta do centro, em vez de não ser feito. Candidata | `GradeSurveyGameTest` |
+| 494 | **A linha do grafo acompanha o chão** (autor 16-12, jogo da 0.4.244; ADR-083: "para que o grafo atualize e permaneça reto"). A linha guardada passa à altura de hoje quando o chão mudou até 4 blocos e os degraus ficam de no máximo um. Candidata | `NeighborhoodRoadsTest` |
+| 495 | **Caminho fora da linha volta ao solo do bioma** (autor 16-12, jogo da 0.4.244; ADR-083; emenda as Regras 186, 242, 316, 390, 440 e 481 e o item 6 da ADR-043). Depois de dois dias fora de toda linha, o bloco de caminho vira relva, ou areia e arenito no deserto, também o da vila gerada. Fica o que o jogador pôs. O Zelador e quem está no turno de nivelamento trocam, cada um na sua coluna. Candidata | `PathTrimKeeperGameTest` |
+| 496 | **A fazenda grande em quatro lavouras** (autor 16-12, jogo da 0.4.244; ADR-083; emenda as Regras 241, 289 e 325). O molde tem composteira na borda e duas tochas em quinas opostas. Cada quarto da roça tem uma lavoura: trigo, cenoura, batata e beterraba, 48 canteiros de cada. O replantio mantém a lavoura do quarto. Candidata | `LargeFarmGameTest`, `FarmRoundGameTest` |
+| 497 | **A tora de qualquer baú da vila vira tábua** (autor 16-12, jogo da 0.4.244; ADR-083: 844 toras em armazéns, carpinteiro sem tora e lenhador sem pedido). O carpinteiro procura tora nos mesmos baús que a meta de madeira conta, o mais perto primeiro. Candidata | `CraftingGameTest` |
+| 498 | **Árvore nenhuma fica pela metade** (autor 16-12, jogo da 0.4.244; ADR-083: "troncos de árvores soltos não cortados"; emenda a Regra 256). A tarefa que fecha termina a árvore começada. O lenhador sem tarefa derruba o tronco pendurado no ar dentro da vila, de qualquer tamanho, mesmo com madeira sobrando. Pilar no chão, viga encostada em obra e parede ficam. Candidata | `LeftTrunksGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -970,6 +981,19 @@ Regras que o autor declarou **temporárias** e vão sair.
 | 329 | Emenda de 10-12 (Regra 461) | No curral grande, a ronda colhe, replanta e dá a comida do dia ao filhote e a um par abaixo da meta |
 | 26 | Emenda de 10-12 (Regra 462) | Fornalha, alto-forno e cortador de pedra passam ao fundidor; o defumador, ao carpinteiro |
 | 195 | Emenda de 10-12 (Regra 435) | O mineiro só vai à reunião no dia de folga |
+| 186 | Emenda de 16-12 (Regra 495) | A sobra ao lado da linha volta ao solo também quando é rua da vila gerada; só o caminho do jogador fica |
+| 242 | Emenda de 16-12 (Regra 495) | Quem está no turno de nivelamento também limpa, cada um na sua coluna |
+| 316 | Emenda de 16-12 (Regra 495) | Revogada em parte: a rua da vila gerada fora de toda linha volta ao solo do bioma depois de dois dias |
+| 390 | Emenda de 16-12 (Regra 495) | Sai também o caminho que a colônia não pôs, menos o do jogador |
+| 440 | Emenda de 16-12 (Regra 495) | O caminho de areia fora da linha volta a areia ou arenito |
+| 481 | Emenda de 16-12 (Regra 495) | O turno de nivelamento também troca o caminho fora da linha |
+| 241 | Emenda de 16-12 (Regra 496) | O molde ganha composteira na borda e duas tochas em quinas opostas |
+| 289 | Emenda de 16-12 (Regra 496) | Cada canteiro recebe a lavoura do seu quarto, e não a que a vila tem menos |
+| 325 | Emenda de 16-12 (Regra 496) | Cada canteiro recebe a lavoura do seu quarto; sem semente dela em baú, entra a que a vila tem menos |
+| 233 | Emenda de 16-12 (Regra 491) | A vaga do arco sem mineiro existe mesmo com pedra sobrando |
+| 421 | Emenda de 16-12 (Regra 490) | A escada alagada seca inteira antes de o mineiro seguir |
+| 427 | Emenda de 16-12 (Regra 489) | A casca da escada também vale contra o aterro do acampamento |
+| 256 | Emenda de 16-12 (Regra 498) | O tronco sem folha que não encosta em nada é sobra de corte, e cai |
 **As emendas nasceram do mesmo defeito:** a conta e o construtor
 discordavam. A conta aceitava o substituto, a parede exigia o exato.
 Duas correções foram feitas em 08-22 (a conta deixou de aceitar) e em

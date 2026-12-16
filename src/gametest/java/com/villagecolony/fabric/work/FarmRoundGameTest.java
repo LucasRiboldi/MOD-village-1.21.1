@@ -226,6 +226,64 @@ public class FarmRoundGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 496: na plantação grande, o quarto da batata volta a receber batata, mesmo com o trigo em falta na vila. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "farm_quarter_seed", tickLimit = 20)
+    public void theFarmerReplantsEachQuarterWithItsCrop(TestContext context) throws Exception {
+        var world = context.getWorld();
+        BlockPos corner = context.getAbsolutePos(new BlockPos(2, 120, 2));
+        BlockPos plot = corner.add(2, 0, 13);
+        BlockPos chest = corner.add(1, 0, 15);
+        var fixture = ColonyFixture.colonyAtWorld(corner);
+        var colony = fixture.colony();
+        colony.measure(new VillageBounds(corner.getX() - 4, corner.getY() - 2, corner.getZ() - 4,
+                corner.getX() + 20, corner.getY() + 4, corner.getZ() + 20));
+        var farmer = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, corner.up());
+        VillageColonyMod.WORKERS.register(farmer.getUuid(), colony.id()).assign(ProfessionType.FARMER);
+        fixture.owning(farmer.getUuid());
+        var storage = WorkerStorage.of(farmer.getUuid(), MinecraftTypeAdapter.toColonyPos(chest));
+        VillageColonyMod.STORAGES.register(storage);
+        world.setBlockState(chest, Blocks.CHEST.getDefaultState());
+        var inventory = (Inventory) world.getBlockEntity(chest);
+        inventory.setStack(0, new ItemStack(Items.WHEAT_SEEDS, 8));
+        inventory.setStack(1, new ItemStack(Items.POTATO, 8));
+        var farmId = UUID.randomUUID();
+        VillageColonyMod.BUILDINGS.register(new com.villagecolony.core.construction.model.Building(
+                farmId, colony.id(), LargeFarmPlans.MODEL, MinecraftTypeAdapter.toColonyPos(corner),
+                MinecraftTypeAdapter.toColonyPos(corner.add(15, 1, 15))));
+        FarmOwners.assign(world, colony);
+
+        try {
+            var constructor = FarmerWork.Job.class.getDeclaredConstructor(Task.class, BlockPos.class);
+            constructor.setAccessible(true);
+            var job = constructor.newInstance(Task.create(colony.id(), TaskType.COLLECT_FOOD, TaskPriority.PRODUCTION,
+                    ResourceType.WHEAT, 1), plot);
+
+            world.setBlockState(plot, Blocks.FARMLAND.getDefaultState());
+            job.target = plot;
+            FarmerChores.sow(world, farmer, job, storage);
+            context.assertTrue(world.getBlockState(plot.up()).isOf(Blocks.POTATOES) && inventory.count(Items.POTATO) == 7,
+                    "Regra 496: o quarto da batata recebeu " + world.getBlockState(plot.up()));
+
+            // Sem batata em baú nenhum, o canteiro não fica vazio.
+            world.removeBlock(plot.up(), false);
+            inventory.setStack(1, ItemStack.EMPTY);
+            job.target = plot;
+            FarmerChores.sow(world, farmer, job, storage);
+            context.assertTrue(world.getBlockState(plot.up()).isOf(Blocks.WHEAT),
+                    "sem batata, o canteiro ficou com " + world.getBlockState(plot.up()));
+        } finally {
+            VillageColonyMod.BUILDINGS.remove(farmId);
+            LargeFarmBeds.clearAll();
+            for (BlockPos at : new BlockPos[] {plot.up(), plot, chest}) {
+                world.removeBlock(at, false);
+            }
+            farmer.discard();
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
+
     /** Regra 332: o trigo maduro dentro do curral não é colheita do fazendeiro; o de fora é. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "farm_round_pen", tickLimit = 20)
     public void theWheatInsideAPenIsNotTheFarmersCrop(TestContext context) {

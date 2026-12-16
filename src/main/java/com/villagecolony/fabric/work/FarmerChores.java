@@ -300,6 +300,15 @@ final class FarmerChores {
         boolean allowStem = canSowStem(world, villager.getUuid(), job.target);
         Optional<ColonyPos> chest = seedChest(world, job.task.colonyId(), storage.chestPosition(), allowStem);
         Optional<Item> seed = chest.flatMap(at -> scarcestSeed(world, job.task.colonyId(), at, allowStem));
+        // Regra 496: na plantação grande, cada quarto volta a receber a lavoura dele, do baú mais perto que a tem.
+        Optional<Item> planned = LargeFarmSeeds.plannedSeed(job.target);
+        Optional<ColonyPos> plannedChest = planned.flatMap(item -> ColonyChests.ownFirst(world, job.task.colonyId(),
+                storage.chestPosition()).stream().filter(at -> ColonyChests.countIn(world, List.of(at), item) > 0).findFirst());
+
+        if (plannedChest.isPresent()) {
+            chest = plannedChest;
+            seed = planned;
+        }
 
         if (seed.isEmpty() || !ChestWithdrawer.takeSeed(world, chest.get(), seed.get())) {
 

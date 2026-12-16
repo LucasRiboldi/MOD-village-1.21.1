@@ -21,8 +21,8 @@ import java.util.Set;
 /**
  * Os canteiros da plantação grande — Regra 325: são as colunas de terra arada do molde {@code colony/large_farm}, e não
  * só a terra arada que está no mundo. Canteiro do molde que virou terra ou grama, mesmo com mato em cima, volta a ser
- * arado. O molde é simétrico em quarto de volta (borda de tora, água nas quatro casas de (4, 4)), então o canto mínimo da
- * caixa da obra basta para pôr as colunas no mundo.
+ * arado. Os canteiros são simétricos em quarto de volta (borda de tora, água nas quatro casas de (4, 4)), então o canto
+ * mínimo da caixa da obra basta para pôr as colunas no mundo.
  */
 final class LargeFarmBeds {
 
@@ -45,6 +45,11 @@ final class LargeFarmBeds {
 
     /** Se esta coluna é canteiro do molde numa plantação grande lembrada. */
     static boolean isBed(BlockPos at) {
+        return farmAt(at).isPresent();
+    }
+
+    /** A plantação grande lembrada em que esta coluna é canteiro do molde. */
+    static Optional<BlockBox> farmAt(BlockPos at) {
         long column = BlockPos.asLong(at.getX(), 0, at.getZ());
 
         for (Map.Entry<BlockBox, Set<Long>> farm : BEDS.entrySet()) {
@@ -52,11 +57,11 @@ final class LargeFarmBeds {
 
             if (at.getX() >= box.getMinX() && at.getX() <= box.getMaxX() && at.getZ() >= box.getMinZ()
                     && at.getZ() <= box.getMaxZ() && farm.getValue().contains(column)) {
-                return true;
+                return Optional.of(box);
             }
         }
 
-        return false;
+        return Optional.empty();
     }
 
     /** Terra ou grama de canteiro do molde, com nada ou só mato em cima. */

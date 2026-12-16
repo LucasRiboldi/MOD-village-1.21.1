@@ -47,6 +47,32 @@ class NeighborhoodRoadsTest {
         return RoadRegions.columnsOf(result.graph().orElseThrow());
     }
 
+    /** Regra 494 (jogo da 0.4.244): o Zelador tirou o calombo, e a linha guardada desce com o chão, sem refazer o traçado. */
+    @Test
+    void theStoredLineFollowsTheLevelledGround() {
+        PathTerrain bumpy = new PathTerrain() {
+            @Override
+            public OptionalInt groundY(int x, int z, int nearY) {
+                return OptionalInt.of(x == 5 || x == 6 ? Y + 1 : Y);
+            }
+
+            @Override
+            public boolean blocked(int x, int z) {
+                return z != 0;
+            }
+        };
+        NeighborhoodRoutes routes = new NeighborhoodRoutes();
+        Set<ColonyPos> fronts = Set.of(at(12, 0));
+
+        assertTrue(columnsOf(NeighborhoodRoads.build(Set.of(), at(0, 0), fronts, bumpy, routes, Set.of(), NO_GROWTH, 0))
+                .contains(new ColonyPos(5, Y + 1, 0)), "o teste precisa de uma linha que suba no calombo");
+
+        Set<ColonyPos> after = columnsOf(NeighborhoodRoads.build(Set.of(), at(0, 0), fronts, FLAT, routes, Set.of(),
+                NO_GROWTH, 0));
+
+        assertTrue(after.contains(at(5, 0)) && after.contains(at(6, 0)), "a linha ficou no ar onde o chão desceu: " + after);
+    }
+
     @Test
     void everyEntranceGetsLinkedToTheCenter() {
         RoadLines.Result result = NeighborhoodRoads.build(Set.of(), at(0, 0), Set.of(at(12, 0), at(0, 15), at(-10, -6)), FLAT,

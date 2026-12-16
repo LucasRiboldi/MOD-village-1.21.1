@@ -5,6 +5,8 @@ borda de tora de carvalho e terra arada por dentro. Aqui o miolo é 14x14 e a á
 (4, 4), (4, 11), (11, 4) e (11, 11): a água molha a terra arada a até 4 blocos, e cada coluna do miolo fica a no
 máximo 4 de um buraco, então toda terra arada fica molhada.
 
+Regra 496 (autor, jogo da 0.4.244): uma composteira em cima de uma das bordas e duas tochas em quinas opostas.
+
 Uso: python scripts/gen_large_farm.py
 Requer nbtlib. Atualiza somente colony/large_farm.nbt.
 """
@@ -15,6 +17,8 @@ from nbtlib import Compound, File, Int, List, String
 
 DATA_VERSION = 3955
 SIZE = (16, 2, 16)
+COMPOSTER = (7, 1, 0)
+TORCHES = ((0, 1, 0), (15, 1, 15))
 WATER = {(4, 4), (4, 11), (11, 4), (11, 11)}
 HYDRATION = 4
 OUT = Path(__file__).resolve().parent.parent / "src/main/resources/data/villagecolony/structure/colony/large_farm.nbt"
@@ -36,6 +40,9 @@ def blocks():
                 placed.append((x, 0, z, "water", {"level": "0"}))
             else:
                 placed.append((x, 0, z, "farmland", {"moisture": "7"}))
+
+    placed.append((*COMPOSTER, "composter", {"level": "0"}))
+    placed.extend((*corner, "torch", {}) for corner in TORCHES)
 
     return placed
 

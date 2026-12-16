@@ -1,6 +1,9 @@
 package com.villagecolony.fabric.integration;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.construction.model.MineArm;
+import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.minecraft.block.BlockState;
@@ -8,6 +11,13 @@ import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A picareta abriu um veio de água — 2026-09-03.
@@ -79,18 +89,77 @@ public final class MineFlooding {
         return java.util.Optional.empty();
     }
 
+    /** As passagens de uma mina e a forma dela de quando foram contadas: as células só mudam quando a mina muda. */
+    private record Passages(List<MineShaft> shafts, long revision, Set<ColonyPos> cells) {
+    }
+
+    private static final Map<UUID, Passages> PASSAGES = new ConcurrentHashMap<>();
+
+    static {
+        com.villagecolony.core.type.ServerMemory.register(MineFlooding.class, PASSAGES::clear);
+    }
+
+    /** As células planejadas da mina: o nível atual e os de cima, por onde se volta à superfície (Regra 490). */
+    public static Set<ColonyPos> passagesOf(Mine mine) {
+        List<MineShaft> shafts = mine.arms().stream().map(MineArm::shaft).toList();
+        Passages known = PASSAGES.get(mine.id());
+
+        if (known != null && known.revision() == mine.graph().revision() && known.shafts().equals(shafts)) {
+            return known.cells();
+        }
+
+        Set<ColonyPos> cells = new HashSet<>(mine.plannedCells());
+        mine.graph().previousStages().forEach(stage -> cells.addAll(stage.plannedCells()));
+        PASSAGES.put(mine.id(), new Passages(shafts, mine.graph().revision(), cells));
+
+        return cells;
+    }
+
     /** Se esta posição é célula planejada de alguma mina: escada, salão ou ramal, aberta ou por abrir. */
     public static boolean isPassage(BlockPos at) {
         ColonyPos cell = MinecraftTypeAdapter.toColonyPos(at);
 
-        for (com.villagecolony.core.construction.model.Mine mine : VillageColonyMod.MINES.all()) {
-            if (mine.plannedCells().contains(cell)
+        for (Mine mine : VillageColonyMod.MINES.all()) {
+            if (passagesOf(mine).contains(cell)
                     || mine.graph().rounds().stream().anyMatch(round -> round.contains(cell))) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * Seca as passagens abertas desta mina de uma vez (Regra 490): secar um degrau por vez deixava a água voltar pelos
+     * vizinhos. A célula com líquido esvazia, e cada face dela que dá para fora da mina com líquido vira parede; o líquido
+     * da vila e da colônia fica (Regra 3).
+     *
+     * @return quantas células secaram
+     */
+    public static int drain(ServerWorld world, Mine mine) {
+        List<BlockPos> wet = passagesOf(mine).stream().map(MinecraftTypeAdapter::toBlockPos)
+                .filter(at -> world.isInBuildLimit(at) && world.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4)
+                        && world.getBlockState(at).getBlock() instanceof net.minecraft.block.FluidBlock && mayDry(world, at))
+                .toList();
+
+        for (BlockPos at : wet) {
+            for (Direction face : Direction.values()) {
+                BlockPos side = at.offset(face);
+
+                if (world.isInBuildLimit(side) && world.isChunkLoaded(side.getX() >> 4, side.getZ() >> 4)
+                        && !world.getFluidState(side).isEmpty() && !isPassage(side) && mayDry(world, side)) {
+                    world.setBlockState(side, com.villagecolony.fabric.world.MineFill.fillAt(world, side));
+                }
+            }
+        }
+
+        wet.forEach(at -> world.setBlockState(at, Blocks.AIR.getDefaultState()));
+
+        return wet.size();
+    }
+
+    private static boolean mayDry(ServerWorld world, BlockPos at) {
+        return !BlockProtection.isVillageOriginal(world, at) && !BlockProtection.isColonyBuilt(at);
     }
 
     /**
