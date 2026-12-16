@@ -12,10 +12,12 @@ import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -23,7 +25,8 @@ import java.util.UUID;
  * um ofício fixo:
  * <ul>
  *   <li><b>o lenhador cuida do bosque</b>: vai até ele e repõe a muda que falta e põe farinha de osso,
- *       sem esperar o relógio do bosque, no máximo uma vez a cada {@link #GROVE_EVERY}.</li>
+ *       sem esperar o relógio do bosque, no máximo uma vez a cada {@link #GROVE_EVERY}; antes disso, derruba o tronco
+ *       que ficou pendurado no ar ({@link LeftTrunks}).</li>
  * </ul>
  */
 public final class IdleHelps {
@@ -35,17 +38,23 @@ public final class IdleHelps {
     /** Quanto ele anda até a lavoura antes de largar. */
     static final int GIVE_UP_AFTER = 600;
 
+    /** Quanto o lenhador anda até o tronco pendurado antes de largar: ele pode estar do outro lado da vila. */
+    static final int TRUNK_GIVE_UP_AFTER = 2_400;
+
     /** Ajuda comum só começa depois de um turno sem tarefa do ofício. */
     static final long HELP_AFTER_IDLE = 1_200;
 
     private static final class Help {
         final UUID worker;
         final BlockPos target;
+        /** O tronco pendurado que ele vai derrubar, ou nulo quando a ajuda é o bosque. */
+        final @Nullable BlockPos trunk;
         int walked;
 
-        Help(UUID worker, BlockPos target) {
+        Help(UUID worker, BlockPos target, @Nullable BlockPos trunk) {
             this.worker = worker;
             this.target = target;
+            this.trunk = trunk;
         }
     }
 
@@ -87,7 +96,7 @@ public final class IdleHelps {
         }
     }
 
-    /** O lenhador sem tarefa vai ao bosque e cuida dele. */
+    /** O lenhador sem tarefa derruba o tronco que ficou pendurado (Regra 498); sem nenhum, vai ao bosque e cuida dele. */
     static void lumberjackInTheGrove(ServerWorld world, Colony colony) {
         long now = world.getTime();
         Help help = GROVE.get(colony.id());
@@ -102,14 +111,11 @@ public final class IdleHelps {
                 return;
             }
 
-            List<BlockPos> grove = VillageGrove.of(colony.id());
-            BlockPos target = grove.isEmpty() ? MinecraftTypeAdapter.toBlockPos(colony.center()) : grove.getFirst();
-
             for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
                 if (worker.profession().filter(ProfessionType.LUMBERJACK::equals).isPresent()
                         && world.getEntity(worker.villagerId()) instanceof VillagerEntity lumberjack
                         && isFree(world, lumberjack, IdleWorkers.Help.GROVE)) {
-                    help = new Help(lumberjack.getUuid(), target);
+                    help = newHelp(world, colony, lumberjack);
                     GROVE.put(colony.id(), help);
                     break;
                 }
@@ -123,23 +129,54 @@ public final class IdleHelps {
         if (!lumberjack.getBlockPos().isWithinDistance(help.target, 4)) {
             help.walked += 10;
 
-            if (help.walked > GIVE_UP_AFTER) {
+            if (help.walked > (help.trunk == null ? GIVE_UP_AFTER : TRUNK_GIVE_UP_AFTER)) {
+                if (help.trunk != null) {
+                    TreeMarks.markUnreachable(world, help.trunk);
+                }
                 stopGrove(colony.id());
                 GROVE_DONE.put(colony.id(), now);
                 return;
             }
 
-            WorkTargets.set(lumberjack.getUuid(), help.target.up(), 2);
+            WorkTargets.set(lumberjack.getUuid(), help.trunk == null ? help.target.up()
+                    : WalkLegs.towards(world, lumberjack.getBlockPos(), help.target.up()).orElse(help.target.up()), 2);
             return;
         }
 
         lumberjack.swingHand(Hand.MAIN_HAND);
+
+        if (help.trunk != null) {
+            LeftTrunks.fell(world, lumberjack, help.trunk);
+            stopGrove(colony.id());
+            return; // sem esperar meio minuto: o tronco seguinte, se houver
+        }
+
         int planted = VillageGrove.tendNow(world, colony);
 
         VillageColonyMod.LOGGER.info("Lumberjack {} tended the grove — {} sapling(s) planted, bone meal on the rest",
                 lumberjack.getUuid().toString().substring(0, 8), planted);
         stopGrove(colony.id());
         GROVE_DONE.put(colony.id(), now);
+    }
+
+    /** O tronco pendurado primeiro, com o chão embaixo dele como destino; sem nenhum, o bosque. */
+    private static Help newHelp(ServerWorld world, Colony colony, VillagerEntity lumberjack) {
+        Optional<BlockPos> trunk = LeftTrunks.find(world, colony);
+
+        if (trunk.isPresent()) {
+            BlockPos ground = trunk.get().down();
+
+            while (ground.getY() > world.getBottomY() && world.getBlockState(ground).isReplaceable()) {
+                ground = ground.down();
+            }
+
+            return new Help(lumberjack.getUuid(), ground, trunk.get());
+        }
+
+        List<BlockPos> grove = VillageGrove.of(colony.id());
+
+        return new Help(lumberjack.getUuid(),
+                grove.isEmpty() ? MinecraftTypeAdapter.toBlockPos(colony.center()) : grove.getFirst(), null);
     }
 
     private static void stopGrove(UUID colonyId) {

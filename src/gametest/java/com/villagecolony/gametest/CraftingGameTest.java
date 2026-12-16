@@ -294,6 +294,40 @@ public class CraftingGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * Regra 497 (jogo da 0.4.244: 844 toras em armazéns e casas, 161 tarefas encerradas com "no logs left in the colony
+     * chests", e o lenhador sem pedido porque a conta da vila via as toras): a tora do baú que não é de ninguém serve.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "craft_warehouse",
+            tickLimit = 300)
+    public void logsInAChestOfNobodyStillBecomePlanks(TestContext context) {
+        context.setBlockState(OTHER_CHEST, Blocks.CHEST.getDefaultState());
+
+        ColonyPos warehouse = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(OTHER_CHEST));
+
+        ChestDepositor.deposit(context.getWorld(), warehouse, Items.OAK_LOG, 4);
+
+        Fixture fixture = setUp(context, 0);
+
+        // A vila medida: fora dela, baú ao ar livre não é da vila.
+        fixture.colony.restoreBounds(new com.villagecolony.core.colony.model.VillageBounds(warehouse.x() - 4,
+                warehouse.y() - 1, warehouse.z() - 4, warehouse.x() + 4, warehouse.y() + 3, warehouse.z() + 4));
+
+        context.runAtTick(90, () -> {
+            int planks = planksIn(context, fixture.chest);
+            int logs = logsIn(context, warehouse);
+
+            try {
+                context.assertTrue(planks > 0 && logs < 4,
+                        "Regra 497: o carpinteiro não usou a tora do armazém: " + planks + " tábuas, " + logs + " toras");
+            } finally {
+                fixture.owned.cleanUp();
+            }
+
+            context.complete();
+        });
+    }
+
     /** Sem tronco no baú, a tarefa se encerra em vez de girar. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "craft_no_logs",
             tickLimit = 300)

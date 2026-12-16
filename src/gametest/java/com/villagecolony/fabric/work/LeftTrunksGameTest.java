@@ -1,0 +1,164 @@
+package com.villagecolony.fabric.work;
+
+import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.colony.model.VillageBounds;
+import com.villagecolony.core.storage.model.WorkerStorage;
+import com.villagecolony.core.task.model.Task;
+import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskType;
+import com.villagecolony.core.type.ResourceType;
+import com.villagecolony.core.worker.model.ProfessionType;
+import com.villagecolony.core.worker.model.Worker;
+import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.ChestWithdrawer;
+import com.villagecolony.fabric.integration.TreeHarvester;
+import com.villagecolony.gametest.ColonyFixture;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.item.Items;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
+
+/**
+ * Regra 498 (autor, jogo da 0.4.244: "foi visto troncos de árvores soltos não cortados"; no mundo salvo, 12 toras de selva
+ * no ar, sem folha, com as 3 de baixo cortadas): a árvore cortada pela metade não fica, e o tronco que sobrou no ar cai.
+ */
+public class LeftTrunksGameTest implements FabricGameTest {
+
+    private static final int SIZE = 16;
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "left_trunks_idle", tickLimit = 120)
+    public void theIdleLumberjackFellsTheTrunkLeftInTheAir(TestContext context) {
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 100, 1)).add(2_900_000, 0, 2_850_000);
+
+        platform(context.getWorld(), origin, true);
+        // O pedaço forçado só passa a enxergar o aldeão alguns tiques depois.
+        context.runAtTick(60, () -> fellsTheHangingTrunk(context, origin));
+    }
+
+    private static void fellsTheHangingTrunk(TestContext context, BlockPos origin) {
+        ServerWorld world = context.getWorld();
+        BlockPos ground = origin.add(10, 0, 10);
+        BlockPos hanging = ground.up(4);
+        // Doze toras de pé, com um bloco de obra encostado: é construção, e fica.
+        BlockPos beam = origin.add(3, 4, 10);
+
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(8, 1, 8));
+        Colony colony = fixture.colony();
+        Worker worker = fixture.emptyHandedWorker(context, ProfessionType.LUMBERJACK, new BlockPos(1, 2, 1));
+        BlockPos chest = origin.add(1, 1, 1);
+        long clock = world.getTimeOfDay();
+
+        try {
+            colony.restoreBounds(new VillageBounds(origin.getX(), origin.getY(), origin.getZ(), origin.getX() + SIZE,
+                    origin.getY() + 20, origin.getZ() + SIZE));
+            world.setBlockState(chest, Blocks.CHEST.getDefaultState());
+            VillageColonyMod.STORAGES.register(WorkerStorage.of(worker.villagerId(), MinecraftTypeAdapter.toColonyPos(chest)));
+
+            for (int y = 0; y < 12; y++) {
+                world.setBlockState(hanging.up(y), Blocks.JUNGLE_LOG.getDefaultState(), 18);
+                world.setBlockState(beam.up(y), Blocks.JUNGLE_LOG.getDefaultState(), 18);
+            }
+            world.setBlockState(beam.up(11).north(), Blocks.OAK_PLANKS.getDefaultState(), 18);
+
+            context.assertTrue(TreeHarvester.plan(world, beam).isEmpty(), "a viga encostada numa obra virou árvore");
+
+            VillagerEntity lumberjack = (VillagerEntity) world.getEntity(worker.villagerId());
+
+            if (lumberjack == null) {
+                throw new AssertionError("o lenhador do teste não existe");
+            }
+
+            lumberjack.setAiDisabled(true);
+            lumberjack.refreshPositionAndAngles(ground.add(1, 1, 0), 0, 0);
+            world.setTimeOfDay(Math.floorDiv(clock, 24_000L) * 24_000L + 3_000L);
+            IdleHelps.idleSince(lumberjack.getUuid(), world.getTime() - IdleHelps.HELP_AFTER_IDLE);
+            IdleHelps.lumberjackInTheGrove(world, colony);
+
+            context.assertFalse(world.getBlockState(hanging).isIn(BlockTags.LOGS)
+                    || world.getBlockState(hanging.up(11)).isIn(BlockTags.LOGS), "Regra 498: o tronco ficou pendurado no ar");
+            context.assertTrue(ChestWithdrawer.countIn(world, MinecraftTypeAdapter.toColonyPos(chest), Items.JUNGLE_LOG) == 12,
+                    "as 12 toras não foram para o baú do lenhador");
+            context.assertTrue(world.getBlockState(beam.up(5)).isOf(Blocks.JUNGLE_LOG), "o lenhador desfez a viga da obra");
+        } finally {
+            world.setTimeOfDay(clock);
+            world.removeBlock(chest, false);
+            fixture.cleanUp();
+            platform(world, origin, false);
+        }
+
+        context.complete();
+    }
+
+    /** A tarefa que fecha fora do tique do lenhador também termina a árvore que ele começou. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "left_trunks", tickLimit = 20)
+    public void aTaskCancelledMidTreeStillFellsTheRest(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 100, 1)).add(2_900_000, 0, 2_850_100);
+        BlockPos tree = origin.add(10, 1, 10);
+
+        platform(world, origin, true);
+
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(8, 1, 8));
+        Worker worker = fixture.emptyHandedWorker(context, ProfessionType.LUMBERJACK, new BlockPos(1, 2, 1));
+        Task task = VillageColonyMod.TASKS.create(fixture.colony().id(), TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION,
+                ResourceType.OAK_LOG, 64);
+
+        try {
+            for (int y = 0; y < 6; y++) {
+                world.setBlockState(tree.up(y), Blocks.OAK_LOG.getDefaultState(), 18);
+            }
+
+            LumberjackWork.Job job = new LumberjackWork.Job(task, tree);
+
+            job.plan = TreeHarvester.plan(world, tree);
+            TreeHarvester.breakOne(world, job.plan, job.currentBlock());
+            job.index = 1;
+            LumberjackWork.JOBS.put(worker.villagerId(), job);
+            task.cancel();
+            LumberjackWork.run(world, fixture.colony());
+
+            for (int y = 0; y < 6; y++) {
+                context.assertFalse(world.getBlockState(tree.up(y)).isIn(BlockTags.LOGS),
+                        "Regra 498: a tarefa fechou e a árvore ficou pela metade, com tora a " + y + " da base");
+            }
+        } finally {
+            LumberjackWork.JOBS.remove(worker.villagerId());
+            VillageColonyMod.TASKS.remove(task.id());
+            fixture.cleanUp();
+            platform(world, origin, false);
+        }
+
+        context.complete();
+    }
+
+    /** O chão do cenário, com o pedaço carregado; ou o cenário de volta a ar. */
+    private static void platform(ServerWorld world, BlockPos origin, boolean build) {
+        for (int cx = (origin.getX() >> 4) - 1; cx <= ((origin.getX() + SIZE) >> 4) + 1; cx++) {
+            for (int cz = (origin.getZ() >> 4) - 1; cz <= ((origin.getZ() + SIZE) >> 4) + 1; cz++) {
+                if (build) {
+                    world.setChunkForced(cx, cz, true);
+                }
+                world.getChunk(cx, cz);
+            }
+        }
+
+        for (BlockPos at : BlockPos.iterate(origin, origin.add(SIZE, 17, SIZE))) {
+            world.setBlockState(at, build && at.getY() == origin.getY() ? Blocks.GRASS_BLOCK.getDefaultState()
+                    : Blocks.AIR.getDefaultState(), 18);
+        }
+
+        if (!build) {
+            for (int cx = (origin.getX() >> 4) - 1; cx <= ((origin.getX() + SIZE) >> 4) + 1; cx++) {
+                for (int cz = (origin.getZ() >> 4) - 1; cz <= ((origin.getZ() + SIZE) >> 4) + 1; cz++) {
+                    world.setChunkForced(cx, cz, false);
+                }
+            }
+        }
+    }
+}

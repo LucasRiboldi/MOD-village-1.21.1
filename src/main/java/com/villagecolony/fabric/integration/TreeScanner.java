@@ -220,7 +220,7 @@ public final class TreeScanner {
             BlockPos pos = new BlockPos(x, y, z);
 
             if (TreeSpecies.isLog(chunk.getBlockState(pos))) {
-                return hasNaturalLeaves(world, pos) ? Optional.of(pos) : Optional.empty();
+                return hasNaturalLeaves(world, pos) || TreeShape.isHanging(world, pos) ? Optional.of(pos) : Optional.empty();
             }
         }
 
@@ -236,6 +236,7 @@ public final class TreeScanner {
     /**
      * Se este tronco é de árvore: há folha natural (que não foi posta) perto do alto dele — Regra 256. O tronco sem folha
      * é peça de obra, como o topo do portão da mina que o lenhador derrubou no jogo da 0.4.57 ("1 logs and 0 leaves").
+     * O tronco pendurado no ar também é (Regra 498).
      */
     static boolean hasNaturalLeaves(ServerWorld world, BlockPos log) {
         BlockPos.Mutable top = log.mutableCopy();

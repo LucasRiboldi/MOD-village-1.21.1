@@ -396,15 +396,8 @@ final class CraftingSteps {
         ColonyPos chest = null;
         List<ItemStack> logs = List.of();
 
-        for (Worker worker : VillageColonyMod.WORKERS.ofColony(job.task.colonyId())) {
-            Optional<WorkerStorage> owned = VillageColonyMod.STORAGES.of(worker.villagerId());
-
-            if (owned.isEmpty()) {
-                continue;
-            }
-
-            ColonyPos candidate = owned.get().chestPosition();
-
+        // Regra 497: a tora de qualquer baú da vila, também a do armazém — os mesmos baús que a meta de madeira conta.
+        for (ColonyPos candidate : ColonyChests.nearestFirst(world, job.task.colonyId(), output.get())) {
             logs = ChestWithdrawer.withdrawGroup(world, candidate, ResourceGroup.WOOD, 1);
 
             if (!logs.isEmpty()) {
