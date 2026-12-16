@@ -109,8 +109,10 @@ graphify-out/
 /downloads/
 
 # Relatórios locais do Sentinela de Testes. Cada execução é descartável.
-reports/test-runs/
-reports/sentinel-analysis/
+/reports/
+
+# Estado local do Serena (cache e configuração da máquina).
+/.serena/
 
 # Checkpoints locais de alternância entre agentes; podem conter contexto privado.
 /.handoff/

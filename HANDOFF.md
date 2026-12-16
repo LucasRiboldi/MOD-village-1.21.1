@@ -13,14 +13,15 @@
 
 - Claude Code com Opus 5.5, na mesma `feat/clerigo-cura`, porque a 0.4.246 ainda não está na `main`. Pedido direto do autor; Regra 500 em `GolemMoves`, com o `WaterRescue` e o `VillagerMoves` do aldeão.
 - Sentinela `fast` `20261216T212932Z`: unitários e 1.501 GameTests, sem falha. A rodada `20261216T212321Z` caiu em um teste de aterro sem golem; está no `TODO.md`.
-- Commits locais. Push e PR esperam o pedido do autor.
+- Entrega autorizada pelo autor: PR para a `main` e pré-lançamento [v0.4.247-alpha](docs/releases/v0.4.247.md), com a série 0.4.244 a 0.4.247.
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`.
 
 ## Sessão 2026-12-16 — clérigo que cura, 0.4.246
 
 - Claude Code com Opus 5.5, na `feat/clerigo-cura`, a partir da `main` (`8bd3815f`). Pedido direto do autor; Regra 499 em `ClericHealing`. Só a habilidade passiva: rotina do clérigo fica para quando o autor pedir.
 - Sentinela `fast` `20261216T205510Z`: unitários e 1.497 GameTests, sem falha.
 - Antes dela, na mesma data, o PR #157 levou a mutação do núcleo a 86,43% na `main`.
-- Commits locais. Push e PR esperam o pedido do autor.
+- Vai para a `main` no mesmo PR da 0.4.247.
 
 ## Sessão 2026-12-16 — correções do jogo da 0.4.244, 0.4.245
 

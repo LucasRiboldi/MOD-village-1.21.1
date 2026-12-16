@@ -10,11 +10,11 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão desta linha](https://img.shields.io/badge/Vers%C3%A3o-0.4.243%20alpha-orange)
+![Versão desta linha](https://img.shields.io/badge/Vers%C3%A3o-0.4.247%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Baixe o JAR da [0.4.243 alpha](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.243-alpha).
+Baixe o JAR da [0.4.247 alpha](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.247-alpha).
 A descrição da versão informa o SHA-256. [Todas as versões](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases)
 
 ## 🧭 Comece por aqui
@@ -76,10 +76,18 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Abra um mundo novo na **0.4.243 alpha**. Confira a travessia pelo marcador, a descida e a subida do
-mineiro, o calçamento até o arco e o depósito direto no baú. Na Savana e no Deserto, revise também
-o ciclo do bosque e a retomada das peças adiadas na obra. Use `/vc salvar` antes de sair e guarde
+Abra um mundo novo na **0.4.247 alpha**. Leve um golem a um lago fundo: ele deve sair sozinho em cerca
+de 20 segundos. Veja se ele sobe um degrau de 2 blocos e se continua preso quando você o cerca. Fique ferido
+e com fome perto de um clérigo. Confira também o nivelamento sem soterrar ninguém, um mineiro em cada arco,
+a rua reta e as oficinas sem espera. Use `/vc salvar` antes de sair e guarde
 as notas junto dos registros da sessão. [Lista de verificações](TODO.md)
+
+### Golem e clérigo
+
+- **Golem de ferro:** sobe degrau de 2 blocos pulando. Na água, sobe à tona e vai à margem; se não sair em 20
+  segundos, põe gelo embaixo dele e pula para fora. O gelo fica. Ele não pula cerca (Regra 500).
+- **Clérigo do jogo:** a até 5 blocos dele, o jogador ganha um coração e um ponto de fome por segundo, e golens e
+  animais ficam com a vida cheia (Regra 499).
 
 ### Marcador de Entrada da Vila
 
@@ -91,8 +99,9 @@ tabuleiro na rota longa. [Regra 482 e decisão de projeto](docs/decisions/ADR-06
 
 ### Versões anteriores
 
-Os detalhes da série 0.4.231 a 0.4.243 estão no [CHANGELOG](CHANGELOG.md) e no
-[registro da 0.4.243 alpha](docs/releases/v0.4.243.md).
+Os detalhes de cada versão estão no [CHANGELOG](CHANGELOG.md). Registros das entregas:
+[0.4.247 alpha](docs/releases/v0.4.247.md) (série 0.4.244 a 0.4.247) e
+[0.4.243 alpha](docs/releases/v0.4.243.md) (série 0.4.231 a 0.4.243).
 
 **Versão 0.4.183 alpha.** O grafo guarda os degraus da mina e abre uma ronda lateral a cada 20 blocos de descida. Use `/vc mina grafo ligar` para ver o traçado. Na entrada, o mineiro usa a passagem acima do piso. Cada animal em coleta fica reservado para um pastor, que usa um poste externo quando precisa amarrá-lo.
 
