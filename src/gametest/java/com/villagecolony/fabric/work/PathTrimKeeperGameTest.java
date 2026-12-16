@@ -101,7 +101,7 @@ public class PathTrimKeeperGameTest implements FabricGameTest {
      * Regra 495 (jogo da 0.4.244: 1.022 caminhos fora da linha, 1 a 16 trocados por dia): quem está no turno de nivelamento
      * também limpa, cada um na sua coluna, e a coluna de um não é a do outro.
      */
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "path_trim_keeper", tickLimit = 20)
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "path_trim_shift", tickLimit = 20)
     public void whoeverIsOnTheLevelingShiftTrimsToo(TestContext context) {
         ServerWorld world = context.getWorld();
         BlockPos origin = context.getAbsolutePos(new BlockPos(1, 100, 1)).add(2_850_000, 0, 2_850_200);
