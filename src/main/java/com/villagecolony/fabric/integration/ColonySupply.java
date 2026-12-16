@@ -160,6 +160,11 @@ public final class ColonySupply {
         return ColonyChests.countIn(world, chests, item) > 0 || enoughFor(world, chests, item);
     }
 
+    /** Se os baús pagam mais uma receita deste item, mesmo já havendo peça guardada (Regra 484). */
+    public static boolean canCraft(ServerWorld world, List<ColonyPos> chests, Item item) {
+        return enoughFor(world, chests, item);
+    }
+
     /**
      * Fabrica o item com o que os baús têm.
      *

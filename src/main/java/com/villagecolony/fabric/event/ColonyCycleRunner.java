@@ -16,9 +16,7 @@ import com.villagecolony.core.coordination.ReservationGate;
 import com.villagecolony.core.coordination.WorkDemand;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceGroup;
-import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.task.model.Task;
-import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.worker.model.Worker;
 import org.jspecify.annotations.Nullable;
 import com.villagecolony.core.worker.service.HiringLog;
@@ -46,7 +44,6 @@ import com.villagecolony.fabric.work.CraftsmanRequest;
 import com.villagecolony.fabric.work.LumberjackWork;
 import com.villagecolony.fabric.work.BuilderWork;
 import com.villagecolony.fabric.work.BuildSiteGate;
-import com.villagecolony.fabric.work.EmptySweeps;
 import com.villagecolony.fabric.work.ConstructionSupplyDispatches;
 import com.villagecolony.fabric.work.LevelingShift;
 import com.villagecolony.fabric.work.StockExchange;
@@ -407,6 +404,7 @@ final class ColonyCycleRunner {
         ShepherdWork.run(world, colony);
         FarmerWork.run(world, colony);
         BuilderWork.run(world, colony);
+        CraftingWork.open(colony); // a oficina também começa na hora (Regra 483)
     }
 
     /**
@@ -432,27 +430,14 @@ final class ColonyCycleRunner {
             return false;
         }
 
-        return switch (ReservationGate.of(task.type())) {
-            case NONE -> !com.villagecolony.fabric.integration.IronRest.blocks(colonyId, task, world.getTime());
-            case EMPTY_SWEEP -> !EmptySweeps.isWaiting(colonyId, task.targetResource(), world.getTime())
-                    && !crusherCovers(world, colonyId, task);
-            case BUILD_SITE -> VillageColonyMod.CONSTRUCTIONS.openOf(colonyId)
-                    .map(project -> (worker == null
-                            || com.villagecolony.fabric.work.HelperReach.mayStart(world, worker, project))
-                            && BuildSiteGate.admits(world, project))
-                    .orElse(false);
-            case SMELT_INPUT -> com.villagecolony.fabric.work.SmeltInput.inChests(
-                    world, colonyId, task.targetResource());
-            case WOOL_ON_A_SHEEP -> !EmptySweeps.isWaiting(colonyId, task.targetResource(), world.getTime())
-                    && com.villagecolony.fabric.work.WoolGate.open(world, colonyId, task.targetResource());
-        };
-    }
+        if (ReservationGate.of(task.type()) != ReservationGate.BUILD_SITE) {
+            return com.villagecolony.fabric.work.OrderGate.open(world, colonyId, task);
+        }
 
-    /** Areia da natureza fica parada enquanto o britador dá conta — regra do autor, 2026-10-11. */
-    private static boolean crusherCovers(ServerWorld world, UUID colonyId, Task task) {
-        return task.type() == TaskType.COLLECT_SURFACE_RESOURCE && task.targetResource() == ResourceType.SAND
-                && VillageColonyMod.COLONIES.find(colonyId)
-                        .map(colony -> com.villagecolony.fabric.work.Crusher.covers(world, colony))
-                        .orElse(false);
+        return VillageColonyMod.CONSTRUCTIONS.openOf(colonyId)
+                .map(project -> (worker == null
+                        || com.villagecolony.fabric.work.HelperReach.mayStart(world, worker, project))
+                        && BuildSiteGate.admits(world, project))
+                .orElse(false);
     }
 }

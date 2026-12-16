@@ -16,6 +16,7 @@ import com.villagecolony.fabric.integration.ColonySupply;
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.server.world.ServerWorld;
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -65,7 +66,7 @@ public final class CraftsmanRequest {
      * fabrica nada: só se abre o pedido, e quem lavra é
      * {@code CraftingWork}, que já sabe achar a peça pela obra.
      *
-     * <p><b>Uma tarefa por vez, e não uma por ciclo.</b> A obra fica em
+     * <p><b>Uma tarefa por artesão e por peça diferente, e não uma por ciclo</b> (Regra 485). A obra fica em
      * espera por muitos ciclos, e abrir um pedido a cada um encheria a
      * fila com a mesma peça — que é o defeito da fila que não esvaziava
      * (§17, E1), por outra porta.
@@ -73,8 +74,7 @@ public final class CraftsmanRequest {
     public static void askForWhatTheWorkIsWaitingOn(ServerWorld world, Colony colony) {
         VillageColonyMod.CONSTRUCTIONS.openOf(colony.id())
                 .filter(project -> project.state() == ConstructionState.WAITING_RESOURCES)
-                .ifPresent(project -> project.remainingMaterials()  // a lista inteira (A-3, 10-02)
-                        .forEach((wanted, remaining) -> askTheCraftsmanFor(world, project, wanted, remaining)));
+                .ifPresent(project -> askForAll(world, project)); // a lista inteira (A-3, 10-02)
     }
 
     /**
@@ -87,11 +87,20 @@ public final class CraftsmanRequest {
             return;
         }
 
-        project.remainingMaterials().forEach((wanted, remaining) -> askTheCraftsmanFor(world, project, wanted, remaining)); // A-3
+        askForAll(world, project);
+    }
+
+    /** Um pedido por peça diferente que falta, até um por artesão do ofício (Regra 485). */
+    private static void askForAll(ServerWorld world, ConstructionProject project) {
+        Map<TaskType, Integer> pieces = new EnumMap<>(TaskType.class);
+
+        project.remainingMaterials().forEach(
+                (wanted, remaining) -> askTheCraftsmanFor(world, project, wanted, remaining, pieces));
     }
 
     private static boolean askTheCraftsmanFor(
-            ServerWorld world, ConstructionProject project, ResourceId wanted, int remaining) {
+            ServerWorld world, ConstructionProject project, ResourceId wanted, int remaining,
+            Map<TaskType, Integer> pieces) {
 
         Optional<Item> piece = MinecraftTypeAdapter.toBlock(wanted).map(Block::asItem);
 
@@ -107,13 +116,17 @@ public final class CraftsmanRequest {
 
         TaskType type = com.villagecolony.core.coordination.CraftFamily.of(wanted.path());
 
-        // Só um pedido de peça de obra por vez — o marcado com o alvo nominal.
+        // Conta só o pedido de peça de obra, marcado com o alvo nominal.
         // Tarefa de estoque do mesmo ofício (ADR-036 item 8) não conta: ela
         // fazia a peça da obra nunca ser pedida.
-        for (Task task : VillageColonyMod.TASKS.ofColony(project.colonyId())) {
-            if (task.type() == type && task.isOpen() && task.targetResource() == NOMINAL) {
-                return false;
-            }
+        long asked = VillageColonyMod.TASKS.ofColony(project.colonyId()).stream()
+                .filter(task -> task.type() == type && task.isOpen() && task.targetResource() == NOMINAL)
+                .count();
+        int hands = WorkAssignment.countCapableOf(project.colonyId(), type.required(), VillageColonyMod.WORKERS);
+
+        // Sem quem saiba lavrar, a tarefa ficaria na fila para sempre — mesma razão do ColonyCycle.requestMissing.
+        if (asked >= hands) {
+            return false;
         }
 
         // O baú já cobre o que a obra ainda vai pôr: não há o que pedir (Regra 188). A mesma conta do
@@ -123,21 +136,16 @@ public final class CraftsmanRequest {
             return false;
         }
 
-        if (WorkAssignment.countCapableOf(
-                project.colonyId(), type.required(), VillageColonyMod.WORKERS) == 0) {
-
-            // Ninguém sabe lavrar isto. Abrir a tarefa a deixaria na fila
-            // para sempre, sem executor possível — mesma razão do
-            // ColonyCycle.requestMissing.
-            return false;
-        }
-
         if (!ColonySupply.canProvide(
                 world, project.colonyId(), project.origin(), piece.get())) {
 
             // A colônia não tem como fazer: falta ingrediente, e quem o
             // traz é o pedido de recurso, não o fabricante.
             return false;
+        }
+
+        if (pieces.merge(type, 1, Integer::sum) <= asked) {
+            return false; // as peças contadas até aqui já têm pedido aberto
         }
 
         VillageColonyMod.TASKS.create(

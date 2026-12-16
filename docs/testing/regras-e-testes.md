@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 370
+- **Cita a regra:** 375
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 6
 - **Fora de vigor:** 14
@@ -61,7 +61,7 @@ classe prova menos ainda.
 | 48 | Todo aldeão da colônia recolhe qualquer item caído a até 5 blocos ao passar e o guarda em… | cita | GroundPickupGameTest, MinerOverflowGameTest |
 | 49 | A ordem das obras (consolida 55 e 60, 1A de 13-10): faltando cama, casa; senão a oficina… | cita | ConstructionOrderTest, ConstructionPriorityTest, TradeHouseModelsTest |
 | 50 | Toda verificação mede o tempo dos aldeões — trabalhando, andando, bloqueado, ocioso, enca… | cita | WorkTimeTest |
-| 51 | Peça que falta aparece na 4ª tentativa sem sucesso, no baú da profissão que tentou (colet… | cita | BuilderMaterialsGameTest, test_state_report, test_time_ledger |
+| 51 | Peça que falta aparece na 4ª tentativa sem sucesso, no baú da profissão que tentou (colet… | cita | BuilderMaterialsGameTest, WorkshopFlowGameTest, test_state_report |
 | 52 | ~~Uma roça por fazendeiro~~ | fora de vigor |  |
 | 53 | A boca da mina só nasce na faixa da borda da caixa da vila (até 8 blocos da linha, dentro… | classe | MineEdgeGameTest, MineFluidGameTest, MineLeaseGameTest |
 | 54 | Mina em rede (ADR-042): passada a escadaria e o salão, cada nível é uma grade de nós a ca… | classe | MineAccessGameTest, MineReturnGameTest, MineReturnTest |
@@ -490,3 +490,8 @@ classe prova menos ainda.
 | 480 | Troca de estoque 1:1. Quando faltar material à obra ou à fila de produção, um bloco de te… | cita | IdleSupportGameTest |
 | 481 | Turno de nivelamento. Um profissional livre por dois minutos pode ajudar no plano de altu… | cita | IdleSupportGameTest |
 | 482 | Marcador de Rua. Dentro da vila, o marcador registra uma entrada no piso já existente. O… | cita | SingleRoadGraphGameTest |
+| 483 | A oficina começa na hora (autor 15-12, P4, opção C; ADR-082). O pedido de oficina entregu… | cita | WorkshopFlowGameTest |
+| 484 | Pedido sem material espera na fila (ADR-082; emenda a Regra 191). O pedido de oficina só… | cita | IdleHandoutsTest, ReservationGateTest, WorkAssignmentBetweenCyclesTest |
+| 485 | Um pedido por artesão (ADR-082; emenda a Regra 232). Cada oficina mantém um pedido de est… | cita | WorkshopFlowGameTest |
+| 486 | A tora não é serrada à toa (ADR-082; emenda a Regra 192). Só o pedido de tábua serra tora… | cita | WorkshopFlowGameTest |
+| 487 | Demanda é o pedido livre na fila (ADR-082; emenda a DEC-103a). O pedido na mão do colega… | cita | WorkTimeSwingGameTest, WorkshopFlowGameTest |

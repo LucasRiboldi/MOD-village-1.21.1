@@ -9,6 +9,16 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-15 — oficinas sem espera, 0.4.244
+
+- Claude Code com Opus 5.5, na `feat/oficinas-sem-espera`, a partir da `main` (`bae42529`). Opção C do P4 autorizada. Decisão e evidência na ADR-082; Regras 483 a 487.
+- `IdleHands` entregava o pedido e `runOngoingWork` não abria o trabalho da oficina. Agora abre. `OrderGate` reúne as travas dos pedidos, `CraftInput` diz se os baús têm o material e `TradeDemand` mede a demanda.
+- Os nove casos de `WorkshopFlowGameTest` cobrem as regras. Oito falharam antes da correção. O do ferro foi reescrito e cai com a regra desligada.
+- Sentinela `fast` `20261216T024648Z`: unitários e 1.483 GameTests, sem falha. Depois dele só mudaram um import repetido e o teste do marcador, conferidos com `gradlew.bat build` e seis rodadas focadas.
+- `aMarkerConnectsADryElevatedDeckAndDropsAnUnsafeLink` falhava às vezes, também na `main`: o aldeão chegava ao marcador no tique 50 e podia sair a passeio antes da conferência no tique 95. O teste agora anota a chegada.
+- O autor jogou a 0.4.243 em 14-12 e 15-12, sem auditoria. A worktree do Codex `codex/base-sem-neve` tem mudanças não commitadas na fundação: não mexer nesse sistema sem perguntar ao autor.
+- Próximo passo: playtest da 0.4.244 em mundo novo e os critérios do `TODO.md`.
+
 ## Sessão 2026-12-14 — Marcador de Rua, 0.4.243
 
 - Codex na `codex/mina-04233`, com GPT-6.2 Astra e esforço alto recomendados. Opção B autorizada. Commit `03ccbb64` do marcador. A versão inclui a correção de bosque e construção do commit `1b914e46`.

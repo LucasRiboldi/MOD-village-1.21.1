@@ -1,4 +1,4 @@
-# STATE — 2026-12-14
+# STATE — 2026-12-15
 
 > Arquivo de estado vivo. **Sobrescreve, não acumula; teto de 150 linhas.** Consulte o [STATE de 13-11, candidatas 0.3.58–0.4.74](docs/archive/technical/Historico-2026-11.md) e os históricos de [outubro](docs/archive/technical/Historico-2026-10.md) e [setembro](docs/archive/technical/Historico-2026-09.md).
 >
@@ -6,14 +6,11 @@
 
 ## Onde o projeto está
 
-- **0.4.243 alpha, referência para o próximo playtest.** O Marcador de Entrada da Vila liga um piso do jogador ao grafo por até 32 passos secos. O ramal perde a ligação com piso interrompido ou água sob o tabuleiro. Inclui bosque e construção da 0.4.242. Sentinela local aprovou 2.030 unitários, 4 testes de propriedades e os 1.473 GameTests na repetição. [Registro da entrega](docs/releases/v0.4.243.md)
-
+- **Candidata 0.4.244, oficinas sem espera (P4, opção C do autor; ADR-082, Regras 483–487).** O artesão esperava em geral um ciclo inteiro para começar o pedido. Agora começa na hora, o pedido sem material não segura a fila, cada artesão tem o seu pedido e a tora não é serrada à toa. A medição de demanda mudou. Sentinela `fast` `20261216T024648Z`: unitários e 1.483 GameTests, sem falha. Depois dele só mudaram um import repetido e o teste do marcador, conferidos com `gradlew.bat build` e seis rodadas focadas. Conferir em mundo novo, nesta versão: ócio de carpinteiro, pedreiro e fundidor, espaço dos baús e estoque de ferro.
+- **0.4.243 alpha, última publicada.** Jogada em 14-12 (01:38, planície nevada, uma nota) e em 15-12 (00:24), sem auditoria completa. O Marcador de Entrada da Vila liga um piso do jogador ao grafo por até 32 passos secos. O ramal perde a ligação com piso interrompido ou água sob o tabuleiro. Inclui bosque e construção da 0.4.242. Sentinela local aprovou 2.030 unitários, 4 testes de propriedades e os 1.473 GameTests na repetição. [Registro da entrega](docs/releases/v0.4.243.md)
 - **Candidata 0.4.242, bosque e construção.** O bosque parcial recebe mudas nas vagas seguras. O lenhador tenta outro acesso ao tronco. A obra prioriza as rotas das peças adiadas, procura outra entrada da zona e dá baixa nas peças já assentadas. Confirmar em mundo novo da savana e do deserto.
-
 - **Candidata 0.4.241, guia, estoque e nivelamento.** A guia do pastor puxa além de dois blocos antes da travessia. O salto busca um pouso seguro no curral. Pedidos sem material admitem troca 1:1; depois de dois minutos livres, profissionais podem assumir 12 minutos de nivelamento. Conferir as Regras 479–481 em mundo novo.
-
 - **Incluído da 0.4.240, subida e calçamento.** O trabalho de superfície usa a escadaria circular para sair. O Zelador inicia o calçamento pelas colunas próximas. Passaram 2.030 testes unitários, 4 de propriedades e 1.465 GameTests. Em mundo novo, verificar a saída sem resgate e o pavimento da rua até o arco.
-
 - **Candidata 0.4.239 auditada no deserto.** Chegada à boca, descida a Y=53, uma subida normal e depósito direto de 17 carvões confirmados. Uma volta exigiu resgate e a mina terminou sem patamar. A rua segue fisicamente desconectada do arco. O log atribuiu o baú do mineiro também ao Zelador. [Auditoria da mina](docs/testing/relatorios/jogo-20261213-185544-mina.md).
 - **Incluído da 0.4.237, terreno e fazenda.** [Cinco biomas auditados](docs/testing/relatorios/jogo-20261213-144121-5-biomas-auditoria.md). A Savana ficou sem grafo publicado. Os outros quatro mundos registraram quatro pontas no plano. Conferir a ligação física, a seleção de ressaltos e a sequência de colheita, depósito e plantio dos frutos. A Nevada ficou sem patamar de mina.
 - **Incluído da 0.4.236, desvio da mina (ADR-025).** O mineiro replaneja dos pés atuais quando um passo fica bloqueado e mantém o pedido se houver rota segura. Conferir `VC_MINE_DETOUR_REPLAN`, voltas e entregas no próximo mundo novo.
@@ -21,15 +18,10 @@
 - **Incluído da 0.4.234, bunker (Regra 434, ADR-077).** A planta orientada fecha todo o contorno e deixa uma porta. A reserva de mineração abrange a sala e a vedação. Conferir o bunker no próximo mundo novo.
 - **Incluído da 0.4.233, mina (ADR-080, Regras 434–435 e 475–477).** Primeiro vínculo, quatro camas, proteção infantil e refúgio. A descida mantém um titular. Os demais podem recolher minério exposto em trechos abertos. O crédito por pedido dura enquanto a tarefa existir em memória. Medir espera, entregas e conclusões no próximo jogo.
 - **Incluído da 0.4.232, Regra 297.** Ao abrir uma obra, `SiteSmoothing` preserva as colunas de aterro ocupadas por entidades vivas. Conferir no próximo jogo se os aldeões conseguem sair da depressão e se há novas mortes por `inWall` perto das obras.
-- **P4, jogo da 0.4.231.** `VC_ARTISAN_STOCK` registrou receitas no teto de estoque e sem insumo. A relação dessas recusas com o tempo ocioso continua em investigação.
-
+- **P4, jogo da 0.4.231.** Causas achadas em 15-12 no jogo da 0.4.243 e corrigidas na candidata 0.4.244; o efeito espera o jogo.
 - **Jogo da 0.4.230 jogado em 12-12 (deserto, ~1 h), triado, nada corrigido.** Mineiros esperam o único ramal (57% parados), bosque do lenhador quase vazio, 4 ofícios com mais de 80% parados. Plano de pesquisa em [`docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md`](docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md); a escolha (A/B/C) e o desenvolvimento ficam com outro agente de IA (decisão do autor, 12-12).
-
 - **Histórico da série 0.4.209–0.4.230.** A 0.4.230 foi publicada em 11-12. Consulte o [histórico de dezembro](docs/archive/technical/Historico-2026-12.md) e o [CHANGELOG](CHANGELOG.md).
 - **Último playtest auditado:** 0.4.241, Planície em 13-12. A nota do tabuleiro motivou o marcador da 0.4.243. [Auditoria](docs/testing/relatorios/jogo-20261213-210654-auditoria.md)
-- **Verificação local da 0.4.239.** `fast` passou 2.030 testes unitários, 4 de propriedades e 1.464 GameTests (`reports/test-runs/20261213T191950Z`). `remapJar check` passou. O SHA-256 confere em `build/libs`, `downloads` e `mods`.
-- **Verificação local da 0.4.238.** Passaram 2.030 testes unitários e 4 de propriedades (`reports/test-runs/20261213T182144Z`) e 1.462 GameTests na repetição (`reports/test-runs/20261213T182712Z`). O SHA-256 do JAR instalado confere com o build e `downloads/`.
-- **Verificação local da 0.4.237.** O Sentinela `fast` passou com 1.461 GameTests, 2.030 testes unitários e 4 de propriedades (`reports/test-runs/20261213T160519Z`). Das 475 regras, seis seguem sem teste (33, 47, 300, 367, 387 e 419).
 - **Em curso:** programa C das profissões travadas (`TODO.md`, uma versão por item; análise em `docs/testing/relatorios/levantamento-profissoes-20261211.md`) e a mina circular da ADR-079 (falta a Regra 466 e a etapa 4).
 
 ## Candidatas que esperam jogo

@@ -76,13 +76,13 @@ final class IdleHands {
                 VillageColonyMod.WORKERS,
                 VillageColonyMod.TASKS,
                 VillageColonyMod.STORAGES::hasStorage,
-                (worker, task) -> HANDOUTS.mayHand(worker.villagerId(), task.id(), now)
+                (worker, task) -> HANDOUTS.mayHand(worker.villagerId(), task, now)
                         && ColonyCycleRunner.canReserveTask(world, colony.id(), worker, task));
 
         if (handed > 0) {
             for (Worker worker : idle) {
                 for (Task task : VillageColonyMod.TASKS.assignedTo(worker.villagerId())) {
-                    HANDOUTS.handed(worker.villagerId(), task.id(), now);
+                    HANDOUTS.handed(worker.villagerId(), task, now);
                 }
             }
 

@@ -140,6 +140,8 @@ final class CraftingSteps {
             }
 
             if (strip(world, colony.get(), wanted, workerId)) {
+                job.delivered++;
+
                 return true;
             }
 
@@ -208,11 +210,6 @@ final class CraftingSteps {
         ColonySupply.StockResult result = stockFor(world, colony.get(), workerId, item.get(), job.goalTarget);
 
         if (!result.successful()) {
-            // O carpinteiro ainda pode usar a conversão de toras da Regra 192.
-            if (job.task.type() == TaskType.CRAFT_WOOD_MATERIAL) {
-                return Optional.empty();
-            }
-
             CraftingWork.finish(job, workerId, "could not make the requested item", ActionJournal.idOf(item.get()),
                     result.status().name());
 
@@ -381,6 +378,12 @@ final class CraftingSteps {
      * mesma resposta.
      */
     static boolean convertOne(ServerWorld world, Job job, UUID workerId) {
+        if (job.planks >= job.task.amount()) {
+            CraftingWork.finish(job, workerId, "stock reached the requested amount", "planks", "GOAL_MET");
+
+            return false;
+        }
+
         Optional<ColonyPos> output = VillageColonyMod.STORAGES.of(workerId)
                 .map(WorkerStorage::chestPosition);
 
@@ -444,6 +447,7 @@ final class CraftingSteps {
 
         ChestDepositor.deposit(world, output.get(), result.getItem(), result.getCount());
 
+        job.planks += result.getCount();
         job.crafted++;
 
         return true;

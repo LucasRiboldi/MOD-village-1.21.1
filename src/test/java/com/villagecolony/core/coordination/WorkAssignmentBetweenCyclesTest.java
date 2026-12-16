@@ -74,4 +74,20 @@ class WorkAssignmentBetweenCyclesTest {
                 "a distribuição entre ciclos gastou o descanso, que é contado em ciclos");
         assertEquals(TaskState.AVAILABLE, task.state());
     }
+
+    /** Regra 484: em todo ofício, o pedido travado não segura o de trás. */
+    @Test
+    void aBlockedOrderDoesNotHoldTheOneBehindIt() {
+        Worker miner = workers.register(UUID.randomUUID(), colony);
+        miner.assign(ProfessionType.MINER);
+        Task iron = tasks.create(colony, TaskType.COLLECT_STONE, TaskPriority.CONSTRUCTION_MATERIAL,
+                ResourceType.RAW_IRON, 8);
+        Task stone = tasks.create(colony, TaskType.COLLECT_STONE, TaskPriority.PRODUCTION,
+                ResourceType.COBBLESTONE, 8);
+
+        WorkAssignment.assignWithoutAClock(colony, workers, tasks, id -> true, (w, t) -> t != iron);
+
+        assertEquals(TaskState.AVAILABLE, iron.state());
+        assertEquals(TaskState.RESERVED, stone.state());
+    }
 }
