@@ -1,11 +1,9 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
-import com.villagecolony.core.type.Capability;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
-import com.villagecolony.core.worker.service.ProfessionRegistry;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.SnapshotHistory;
@@ -152,7 +150,7 @@ public final class WorkTime {
     /** Uma amostra: chamada uma vez por segundo. */
     static void sample(ServerWorld world) {
         long now = world.getTime();
-        Map<UUID, Set<Capability>> demandByColony = new HashMap<>();
+        Map<UUID, TradeDemand> demandByColony = new HashMap<>();
 
         if (windowStart == Long.MIN_VALUE) {
             windowStart = now;
@@ -218,7 +216,7 @@ public final class WorkTime {
     }
 
     private static MeasuredState measure(Worker worker, ProfessionType profession, VillagerEntity villager, State state,
-            long now, Map<UUID, Set<Capability>> demandByColony) {
+            long now, Map<UUID, TradeDemand> demandByColony) {
         UUID id = worker.villagerId();
         boolean blocked = BuildWait.isWaiting(id) || VillageColonyMod.TASKS.assignedTo(id).stream()
                 .anyMatch(task -> SmelterFallback.isWaitingForInput(task.id()));
@@ -229,26 +227,24 @@ public final class WorkTime {
         boolean repeating = walker.route.sample(working || blocked || state == State.STRANDED ? null : target,
                 villager.getBlockPos(), now);
         WorkTargets.Purpose travel = target != null && walker.still == 0 ? WorkTargets.purposeOf(id) : null;
-        boolean noDemand = target == null && !working && !walker.hasTask && DEMAND_DRIVEN.contains(profession)
-                && !hasDemand(worker.colonyId(), profession, demandByColony);
+        boolean free = target == null && !working && !walker.hasTask && DEMAND_DRIVEN.contains(profession);
+        TradeDemand.Level demand = free
+                ? demandFor((ServerWorld) villager.getWorld(), worker.colonyId(), profession, demandByColony)
+                : TradeDemand.Level.OPEN;
 
-        return classifyMeasured(state == State.STRANDED, working, travel, blocked, repeating, noDemand);
+        return classifyMeasured(state == State.STRANDED, working, travel,
+                blocked || demand == TradeDemand.Level.BLOCKED, repeating, demand == TradeDemand.Level.NONE);
     }
 
-    private static boolean hasDemand(UUID colonyId, ProfessionType profession,
-            Map<UUID, Set<Capability>> demandByColony) {
+    /** O serviço que existe para quem está livre agora (Regra 487). */
+    private static TradeDemand.Level demandFor(ServerWorld world, UUID colonyId, ProfessionType profession,
+            Map<UUID, TradeDemand> demandByColony) {
         if (profession == ProfessionType.GROUNDSKEEPER
                 && (GroundKeeper.hasRoadDemand(colonyId) || GradeWork.hasPending(colonyId))) {
-            return true;
+            return TradeDemand.Level.OPEN;
         }
 
-        Set<Capability> wanted = demandByColony.computeIfAbsent(colonyId, id -> {
-            Set<Capability> capabilities = EnumSet.noneOf(Capability.class);
-            VillageColonyMod.TASKS.ofColony(id).stream().filter(task -> task.isOpen())
-                    .forEach(task -> capabilities.add(task.requiredCapability()));
-            return capabilities;
-        });
-        return wanted.stream().anyMatch(ProfessionRegistry.of(profession)::canPerform);
+        return demandByColony.computeIfAbsent(colonyId, id -> TradeDemand.of(world, id)).levelFor(profession);
     }
 
     static MeasuredState classifyMeasured(boolean stranded, boolean working, WorkTargets.Purpose travel,

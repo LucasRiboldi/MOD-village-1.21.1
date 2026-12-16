@@ -17,6 +17,9 @@ class ReservationGateTest {
     private static final Set<TaskType> SWEPT =
             EnumSet.of(TaskType.COLLECT_SURFACE_RESOURCE, TaskType.COLLECT_SOIL);
 
+    private static final Set<TaskType> WORKSHOPS = EnumSet.of(
+            TaskType.CRAFT_WOOD_MATERIAL, TaskType.CRAFT_STONE_MATERIAL, TaskType.CRAFT_METAL_MATERIAL);
+
     @Test
     void woolWaitsForASheepWithWool() {
         assertEquals(ReservationGate.WOOL_ON_A_SHEEP, ReservationGate.of(TaskType.COLLECT_WOOL));
@@ -39,11 +42,19 @@ class ReservationGateTest {
         assertEquals(ReservationGate.SMELT_INPUT, ReservationGate.of(TaskType.SMELT_MATERIAL));
     }
 
+    /** Regra 484: a oficina só recebe o pedido com o material nos baús. */
+    @Test
+    void theWorkshopWaitsForTheMaterialInAChest() {
+        for (TaskType type : WORKSHOPS) {
+            assertEquals(ReservationGate.CRAFT_INPUT, ReservationGate.of(type), type.name());
+        }
+    }
+
     @Test
     void everyOtherTaskHasNoGate() {
         for (TaskType type : TaskType.values()) {
             if (type != TaskType.BUILD && type != TaskType.SMELT_MATERIAL && type != TaskType.COLLECT_WOOL
-                    && !SWEPT.contains(type)) {
+                    && !SWEPT.contains(type) && !WORKSHOPS.contains(type)) {
                 assertEquals(ReservationGate.NONE, ReservationGate.of(type), type.name());
             }
         }

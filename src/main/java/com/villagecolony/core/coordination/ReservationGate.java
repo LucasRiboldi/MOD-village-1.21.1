@@ -29,6 +29,9 @@ public enum ReservationGate {
      */
     SMELT_INPUT,
 
+    /** Fabricar só é reservado com o material da receita nos baús (Regra 484). */
+    CRAFT_INPUT,
+
     /**
      * Tosquiar só com ovelha lanuda no alcance do pastor e menos de 64 da lã pedida nos baús — escolha do
      * autor, 2026-10-28 (jogo da 0.3.99: 28 tarefas de lã sem ovelha com lã, 102 lãs no baú). Também espera
@@ -42,6 +45,7 @@ public enum ReservationGate {
             case COLLECT_WOOL -> WOOL_ON_A_SHEEP;
             case BUILD -> BUILD_SITE;
             case SMELT_MATERIAL -> SMELT_INPUT;
+            case CRAFT_WOOD_MATERIAL, CRAFT_STONE_MATERIAL, CRAFT_METAL_MATERIAL -> CRAFT_INPUT;
             default -> NONE;
         };
     }

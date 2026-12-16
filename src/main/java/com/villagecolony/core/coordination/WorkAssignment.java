@@ -318,10 +318,11 @@ public final class WorkAssignment {
             BiPredicate<Worker, Task> canReserveTask,
             Capability capability) {
 
-        // Um pedido de fundição sem saldo livre fica na fila sem bloquear os demais (Regra 191).
-        boolean checkSmeltInput = capability == Capability.SMELT_ITEMS;
+        // O pedido travado fica na fila sem bloquear os de trás, em todo ofício (Regras 191 e 484). A obra fica de
+        // fora: a trava dela prepara a fundação, e só a da frente pode ser consultada.
+        boolean skipBlocked = capability != TaskType.BUILD.required();
         Optional<Task> task = tasks.nextFor(colonyId, capability, candidate -> !TaskLoopGuard.isHeld(candidate)
-                && (!checkSmeltInput || canReserveTask.test(worker, candidate)));
+                && (!skipBlocked || canReserveTask.test(worker, candidate)));
 
         if (task.isEmpty()) {
             return false;
@@ -331,7 +332,7 @@ public final class WorkAssignment {
             return false;
         }
 
-        if (!checkSmeltInput && !canReserveTask.test(worker, task.get())) {
+        if (!skipBlocked && !canReserveTask.test(worker, task.get())) {
             return false;
         }
 

@@ -1,6 +1,8 @@
 package com.villagecolony.fabric.event;
 
 import com.villagecolony.core.colony.service.VillageDetector;
+import com.villagecolony.core.task.model.Task;
+import com.villagecolony.core.task.model.TaskState;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,9 +19,8 @@ import java.util.UUID;
  * ciclo, a cada 30 s — e é essa cadência que este registro devolve.
  *
  * <p><b>Só o par se lembra.</b> A mesma tarefa vai a outro aldeão livre na
- * hora, que é para isso que o F10 existe; e a fila só oferece a tarefa da
- * frente de cada capacidade, de modo que quem tem a dele bloqueada espera o
- * ciclo, como antes do F10. Não é descanso nem castigo — não passa pelo
+ * hora, que é para isso que o F10 existe; e quem soltou recebe outro pedido do
+ * ofício, se houver um diferente (Regra 484). Não é descanso nem castigo — não passa pelo
  * {@code Worker.rest}, que conta desistência e tira o ofício.
  */
 final class IdleHandouts {
@@ -27,33 +28,38 @@ final class IdleHandouts {
     /** Quanto o par espera: um ciclo da colônia. */
     static final long WINDOW_TICKS = VillageDetector.CYCLE_TICKS;
 
-    private record Handout(UUID taskId, long tick) {
+    private record Handout(Task task, long tick) {
     }
 
-    /** Uma entrada por trabalhador: só a última entrega importa. */
-    private final Map<UUID, Handout> last = new HashMap<>();
+    /** As entregas de cada trabalhador no último ciclo. */
+    private final Map<UUID, Map<UUID, Handout>> last = new HashMap<>();
 
-    /** Se a entrega entre ciclos pode dar esta tarefa a este trabalhador agora. */
-    boolean mayHand(UUID workerId, UUID taskId, long now) {
-        Handout handout = last.get(workerId);
-
-        return handout == null
-                || !handout.taskId().equals(taskId)
-                || !isRecent(handout, now);
+    /**
+     * Se a entrega entre ciclos pode dar esta tarefa a este trabalhador agora. Nem a que ele soltou, nem outra igual a
+     * ela: a fila passa do pedido travado para o de trás (Regra 484), e dois pedidos iguais virariam a mesma volta.
+     */
+    boolean mayHand(UUID workerId, Task task, long now) {
+        return last.getOrDefault(workerId, Map.of()).values().stream()
+                .filter(handout -> isRecent(handout, now))
+                .noneMatch(handout -> handout.task().id().equals(task.id())
+                        || (handout.task().state() == TaskState.AVAILABLE
+                                && handout.task().type() == task.type()
+                                && handout.task().targetResource() == task.targetResource()));
     }
 
     /** A entrega entre ciclos deu esta tarefa a este trabalhador. */
-    void handed(UUID workerId, UUID taskId, long now) {
-        last.put(workerId, new Handout(taskId, now));
+    void handed(UUID workerId, Task task, long now) {
+        last.computeIfAbsent(workerId, ignored -> new HashMap<>()).put(task.id(), new Handout(task, now));
     }
 
     /** Esquece as entregas de mais de um ciclo: o registro fica do tamanho da vila. */
     void forgetExpired(long now) {
-        last.values().removeIf(handout -> !isRecent(handout, now));
+        last.values().forEach(handouts -> handouts.values().removeIf(handout -> !isRecent(handout, now)));
+        last.values().removeIf(Map::isEmpty);
     }
 
     int size() {
-        return last.size();
+        return last.values().stream().mapToInt(Map::size).sum();
     }
 
     void clear() {

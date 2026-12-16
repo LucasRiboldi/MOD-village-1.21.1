@@ -138,6 +138,9 @@ public final class CraftingWork {
         int crafted;
         int delivered;
 
+        /** Quantas tábuas este pedido já serrou (Regra 486). */
+        int planks;
+
         /** Até quanto a peça da tarefa vai, fixado na primeira passagem; -1 antes dela. */
         int goalTarget = -1;
 
@@ -183,6 +186,25 @@ public final class CraftingWork {
         return open;
     }
 
+    /** Abre o trabalho de todo pedido já entregue, sem relatório: vale também entre dois ciclos (Regra 483). */
+    public static void open(Colony colony) {
+        com.villagecolony.core.coordination.CraftFamily.TYPES.forEach(type -> open(colony, type));
+    }
+
+    private static int open(Colony colony, TaskType type) {
+        int open = 0;
+
+        for (Task task : VillageColonyMod.TASKS.ofColony(colony.id())) {
+            if (task.type() == type && isOngoing(task) && task.executor().isPresent()) {
+                JOBS.compute(task.executor().get(),
+                        (worker, job) -> job != null && isOngoing(job.task) ? job : new Job(task));
+                open++;
+            }
+        }
+
+        return open;
+    }
+
     /**
      * O mesmo, para uma das duas oficinas.
      *
@@ -196,23 +218,7 @@ public final class CraftingWork {
      * @param type uma das oficinas de {@code CraftFamily.TYPES}
      */
     public static int run(ServerWorld world, Colony colony, TaskType type) {
-        int open = 0;
-
-        for (Task task : VillageColonyMod.TASKS.ofColony(colony.id())) {
-            if (task.type() != type || !isOngoing(task)) {
-                continue;
-            }
-
-            Optional<UUID> executor = task.executor();
-
-            if (executor.isEmpty()) {
-                continue;
-            }
-
-            JOBS.computeIfAbsent(executor.get(), worker -> new Job(task));
-
-            open++;
-        }
+        int open = open(colony, type);
 
         JOBS.entrySet().removeIf(entry -> {
             if (isOngoing(entry.getValue().task)) {
@@ -259,6 +265,7 @@ public final class CraftingWork {
 
             if (!step(world, entry.getKey(), entry.getValue())) {
                 entries.remove();
+                ItemStock.refill(world, entry.getValue().task); // o próximo pedido nasce na hora (Regra 485)
             }
         }
     }
@@ -392,8 +399,8 @@ public final class CraftingWork {
             return forGoal.get();
         }
 
-        // Tora em tábua é do carpinteiro; os outros ofícios fecham e ficam livres (Regra 192).
-        if (job.task.type() != TaskType.CRAFT_WOOD_MATERIAL) {
+        // Só o pedido de tábua serra tora, e só até a quantidade pedida; os outros fecham (Regras 192 e 486).
+        if (job.task.targetResource().group() != com.villagecolony.core.type.ResourceGroup.PLANKS) {
             finish(job, villager.getUuid(), "nothing this workshop can make now");
 
             return false;
@@ -429,9 +436,9 @@ public final class CraftingWork {
         // mesmo lugar. Conta para o guarda de laço e não se reabre na hora.
         boolean barred = CraftBarrier.stopped(why);
 
-        if (job.crafted > 0 && !barred) {
+        if ((job.crafted > 0 || job.delivered > 0) && !barred) {
             TaskOutcome.fruitful(job.task);
-        } else {
+        } else if (!ItemStock.isStockOrder(job.task)) { // o item de estoque já tem a espera dele (Regra 232)
             TaskOutcome.fruitless(job.task, why);
         }
 

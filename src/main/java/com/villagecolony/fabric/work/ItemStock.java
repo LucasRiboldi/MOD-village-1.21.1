@@ -4,6 +4,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.Blueprint;
 import com.villagecolony.core.coordination.CraftFamily;
+import com.villagecolony.core.coordination.TaskLoopGuard;
 import com.villagecolony.core.coordination.WorkAssignment;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskPriority;
@@ -32,6 +33,7 @@ import net.minecraft.server.world.ServerWorld;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -89,6 +91,9 @@ public final class ItemStock {
 
     private static final Map<Item, Long> SKIPPED = new HashMap<>();
 
+    /** As oficinas que não acharam nada a estocar: só o ciclo volta a procurar. */
+    private static final Set<String> DRY = new HashSet<>();
+
     private ItemStock() {
     }
 
@@ -98,6 +103,7 @@ public final class ItemStock {
         ORDERS.clear();
         CURSORS.clear();
         SKIPPED.clear();
+        DRY.clear();
     }
 
     /** Se a obra aberta da colônia está parada esperando material: aí o estoque de enfeite espera (Regra 232). */
@@ -112,7 +118,7 @@ public final class ItemStock {
         return ITEMS.getOrDefault(colonyId, Map.of()).getOrDefault(family, List.of());
     }
 
-    /** Uma vez por ciclo: abre a ordem de estoque da oficina que está sem tarefa. */
+    /** Uma vez por ciclo: abre as ordens de estoque das oficinas com artesão sem pedido (Regra 485). */
     public static void openOrders(ServerWorld world, Colony colony) {
         long now = world.getTime();
 
@@ -124,24 +130,75 @@ public final class ItemStock {
         }
 
         for (TaskType family : FAMILIES) {
-            boolean busy = VillageColonyMod.TASKS.ofColony(colony.id()).stream()
-                    .anyMatch(task -> task.type() == family && task.isOpen());
+            DRY.remove(keyOf(colony.id(), family));
+            refill(world, colony, family);
+        }
+    }
 
-            if (busy || buildWaits(colony.id())
-                    || WorkAssignment.countCapableOf(colony.id(), family.required(), VillageColonyMod.WORKERS) == 0) {
-                continue;
+    /** O artesão acabou de fechar {@code done}: a ordem seguinte nasce agora, e não no próximo ciclo (Regra 485). */
+    static void refill(ServerWorld world, Task done) {
+        if (FAMILIES.contains(done.type())) {
+            VillageColonyMod.COLONIES.find(done.colonyId()).ifPresent(colony -> refill(world, colony, done.type()));
+        }
+    }
+
+    /** Completa um pedido que dá para fazer por artesão do ofício. O pedido sem material não ocupa vaga (Regra 484). */
+    private static void refill(ServerWorld world, Colony colony, TaskType family) {
+        if (itemsOf(colony.id(), family).isEmpty() || DRY.contains(keyOf(colony.id(), family))
+                || buildWaits(colony.id())) {
+            return;
+        }
+
+        int hands = WorkAssignment.countCapableOf(colony.id(), family.required(), VillageColonyMod.WORKERS);
+        long ready = VillageColonyMod.TASKS.ofColony(colony.id()).stream()
+                .filter(task -> task.type() == family && task.isOpen())
+                .filter(task -> task.isHeld() || (!TaskLoopGuard.isHeld(task) && CraftInput.ready(world, task)))
+                .count();
+
+        for (; ready < hands; ready++) {
+            Optional<Item> item = next(world, colony, family, world.getTime());
+
+            if (item.isEmpty()) {
+                DRY.add(keyOf(colony.id(), family));
+
+                return;
             }
 
-            next(world, colony, family, now).ifPresent(item -> {
-                Task order = VillageColonyMod.TASKS.create(colony.id(), family, TaskPriority.PRODUCTION, NOMINAL,
-                        StockReserve.of(item));
+            Task order = VillageColonyMod.TASKS.create(colony.id(), family, TaskPriority.PRODUCTION, NOMINAL,
+                    StockReserve.of(item.get()));
 
-                ORDERS.put(order.id(), item);
-                VillageColonyMod.LOGGER.info("Colony {} asks the {} to stock {} of {}",
-                        colony.id().toString().substring(0, 8), CraftFamily.subjectOf(family), StockReserve.of(item),
-                        pathOf(item));
-            });
+            ORDERS.put(order.id(), item.get());
+            VillageColonyMod.LOGGER.info("Colony {} asks the {} to stock {} of {}",
+                    colony.id().toString().substring(0, 8), CraftFamily.subjectOf(family), StockReserve.of(item.get()),
+                    pathOf(item.get()));
         }
+    }
+
+    private static String keyOf(UUID colonyId, TaskType family) {
+        return colonyId + "|" + family;
+    }
+
+    /** Se o pedido é ordem de estoque: o item que falha sai do rodízio sozinho ({@link #SKIP_FOR}). */
+    static boolean isStockOrder(Task task) {
+        return FAMILIES.contains(task.type()) && task.targetResource() == NOMINAL;
+    }
+
+    /** Se fazer este item tira material da obra aberta ou de um pedido que está esperando por ele (Regra 484). */
+    private static boolean takesWhatOthersNeed(
+            ServerWorld world, Colony colony, List<ColonyPos> chests, Item item, Set<Item> awaited) {
+        return BuildReserve.takenFromTheBuild(world, colony, chests, item).isPresent()
+                || (!awaited.isEmpty() && spendsAwaited(world, chests, item, awaited, DEPTH));
+    }
+
+    /** Desce a receita pelos degraus que a oficina faria: a corrente gasta lingote também na pepita. */
+    private static boolean spendsAwaited(
+            ServerWorld world, List<ColonyPos> chests, Item item, Set<Item> awaited, int depth) {
+        return CraftingLookup.billFor(world, item, ingredient -> ColonyChests.countIn(world, chests, ingredient) > 0)
+                .or(() -> CraftingLookup.billFor(world, item, any -> true))
+                .filter(bill -> bill.ingredients().entrySet().stream().anyMatch(part -> awaited.contains(part.getKey())
+                        || (depth > 0 && ColonyChests.countIn(world, chests, part.getKey()) < part.getValue()
+                                && spendsAwaited(world, chests, part.getKey(), awaited, depth - 1))))
+                .isPresent();
     }
 
     /**
@@ -177,6 +234,14 @@ public final class ItemStock {
             return Optional.of(false);
         }
 
+        if (takesWhatOthersNeed(world, colony.get(), chests, item, CraftInput.awaited(world, colony.get().id()))) {
+            ORDERS.remove(job.task.id());
+            CraftingWork.finish(job, workerId, "another order needs the material of " + pathOf(item), pathOf(item),
+                    "RESERVED_FOR_ORDER");
+
+            return Optional.of(false);
+        }
+
         Optional<ColonyPos> own = VillageColonyMod.STORAGES.of(workerId).map(WorkerStorage::chestPosition);
         ColonySupply.StockResult result =
                 ColonySupply.stockResult(world, colony.get().id(), colony.get().center(), item, reserve, own);
@@ -204,18 +269,24 @@ public final class ItemStock {
             return Optional.empty();
         }
 
-        String key = colony.id() + "|" + family;
+        String key = keyOf(colony.id(), family);
         int start = CURSORS.getOrDefault(key, 0);
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
+
+        Set<Item> awaited = CraftInput.awaited(world, colony.id());
+        Set<Item> ordered = VillageColonyMod.TASKS.ofColony(colony.id()).stream()
+                .filter(Task::isOpen).map(task -> ORDERS.get(task.id())).filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
 
         for (int step = 0; step < items.size(); step++) {
             int index = Math.floorMod(start + step, items.size());
             Item item = items.get(index);
             Long skipped = SKIPPED.get(item);
 
-            if ((skipped != null && now - skipped < SKIP_FOR)
+            if ((skipped != null && now - skipped < SKIP_FOR) || ordered.contains(item)
                     || ColonyChests.countIn(world, chests, item) >= StockReserve.of(item)
-                    || !ColonySupply.canProvide(world, colony.id(), colony.center(), item)) {
+                    || !ColonySupply.canCraft(world, chests, item)
+                    || takesWhatOthersNeed(world, colony, chests, item, awaited)) {
                 continue;
             }
 

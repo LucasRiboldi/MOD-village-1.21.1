@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 15-12-2026 — 0.4.244, oficinas sem espera (P4, opção C)
+
+No jogo da 0.4.243, 322 de 358 pedidos de oficina começaram no mesmo tique do ciclo: a entrega entre ciclos dava o pedido ao artesão e não abria o trabalho dele. A correção abre o trabalho na entrega, mantém na fila o pedido sem material, dá um pedido por artesão e encadeia a ordem de estoque. Duas causas apareceram no caminho: o carpinteiro serrava toda a tora depois da peça da obra, e a peça entregue à obra contava como pedido sem resultado. A primeira versão da reserva de material olhava um degrau da receita e deixava a corrente gastar o lingote pela pepita; agora desce a receita. A medida de demanda deixou de contar o pedido do colega.
+
 ## 14-12-2026 — 0.4.243, marcador no caminho elevado (opção B)
 
 A nota da 0.4.241 apontou um tabuleiro elevado com degraus que aparecia fisicamente no mapa com apenas a entrada do curral registrada. O Marcador de Rua lê o piso existente e liga sua ponta à rede transitável até o centro. A passagem sai da rede quando o piso abre um vão ou aparece água sob ele. A Regra 482 e a ADR-065 §11 registram a decisão.

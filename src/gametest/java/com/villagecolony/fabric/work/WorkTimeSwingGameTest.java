@@ -86,7 +86,7 @@ public class WorkTimeSwingGameTest implements FabricGameTest {
                 TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.GLASS, 1);
         try {
             world.setTimeOfDay(2_000);
-            WorkTime.sample(world);
+            WorkTime.sample(world); // Livre, com o vidro na fila e sem areia: bloqueado (Regra 487).
             task.reserveFor(id);
             task.start();
             WorkTargets.set(id, villager.getBlockPos().east(10));
@@ -104,7 +104,7 @@ public class WorkTimeSwingGameTest implements FabricGameTest {
 
             String line = WorkTime.currentLine(colonyId, world.getTime()).orElseThrow();
             context.assertTrue(line.contains("SMELTER[s=6 work=1 professional_travel=1 logistics_travel=1 "
-                    + "productive_blocked=1 idle=2 navigation_failure=0 behavior_failure=0 no_demand=0]"), line);
+                    + "productive_blocked=2 idle=1 navigation_failure=0 behavior_failure=0 no_demand=0]"), line);
         } finally {
             WorkTargets.clear(id);
             SmelterFallback.found(task.id());

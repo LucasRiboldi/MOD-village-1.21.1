@@ -18,6 +18,14 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.244] — candidata local, 2026-12-15
+
+- A oficina começa o pedido na hora em que o artesão o recebe, sem esperar o ciclo de 30 s (Regra 483, ADR-082).
+- O pedido sem material espera na fila, deixa passar o de trás em todo ofício menos na obra, e volta quando o material chega. O estoque não gasta o material que outro pedido espera. A peça entregue à obra conta como pedido com resultado (Regra 484).
+- Cada oficina mantém um pedido de estoque por artesão, e o seguinte nasce quando um termina (Regra 485).
+- Só o pedido de tábua serra tora, até a quantidade pedida (Regra 486).
+- `VC_TIME`: o pedido na mão do colega não conta como demanda; havendo só pedido sem material, o ofício conta como bloqueado (Regra 487). As porcentagens não se comparam diretamente com as das versões anteriores.
+
 ## [0.4.243] — alpha, 2026-12-14
 
 - O Marcador de Entrada da Vila registra a extremidade de uma passagem feita pelo jogador. A vila liga a entrada ao grafo quando encontra piso seco e transitável em até 32 passos. A ligação acompanha o estado do piso (Regra 482, ADR-065).

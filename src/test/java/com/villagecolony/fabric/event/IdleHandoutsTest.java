@@ -1,6 +1,10 @@
 package com.villagecolony.fabric.event;
 
 import com.villagecolony.core.colony.service.VillageDetector;
+import com.villagecolony.core.task.model.Task;
+import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskType;
+import com.villagecolony.core.type.ResourceType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +29,30 @@ class IdleHandoutsTest {
 
     private final IdleHandouts handouts = new IdleHandouts();
     private final UUID worker = UUID.randomUUID();
-    private final UUID task = UUID.randomUUID();
+    private final Task task = order(ResourceType.OAK_LOG);
+
+    private static Task order(ResourceType target) {
+        return Task.create(UUID.randomUUID(), TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION, target, 8);
+    }
+
+    /** Dois pedidos iguais não viram a volta que o E49 fechou (Regra 484). */
+    @Test
+    void anEqualOrderDoesNotReplaceTheReleasedOne() {
+        handouts.handed(worker, task, 1_000);
+
+        assertFalse(handouts.mayHand(worker, order(ResourceType.OAK_LOG), 1_020));
+    }
+
+    /** Concluído o pedido, o seguinte igual é dele na hora (F-2). */
+    @Test
+    void anEqualOrderIsHandedWhenTheFirstOneWasDone() {
+        handouts.handed(worker, task, 1_000);
+        task.reserveFor(worker);
+        task.start();
+        task.complete();
+
+        assertTrue(handouts.mayHand(worker, order(ResourceType.OAK_LOG), 1_020));
+    }
 
     @BeforeEach
     void setUp() {
@@ -57,7 +84,7 @@ class IdleHandoutsTest {
     void anotherTaskStillGoesToHimAtOnce() {
         handouts.handed(worker, task, 1_000);
 
-        assertTrue(handouts.mayHand(worker, UUID.randomUUID(), 1_020),
+        assertTrue(handouts.mayHand(worker, order(ResourceType.BIRCH_LOG), 1_020),
                 "quem terminou uma tarefa tem de receber a próxima sem esperar o ciclo");
     }
 
@@ -79,7 +106,7 @@ class IdleHandoutsTest {
     @Test
     void oldHandoutsAreForgottenSoTheMemoryHasACeiling() {
         for (int i = 0; i < 100; i++) {
-            handouts.handed(UUID.randomUUID(), UUID.randomUUID(), 1_000);
+            handouts.handed(UUID.randomUUID(), order(ResourceType.OAK_LOG), 1_000);
         }
         handouts.handed(worker, task, 1_000 + WINDOW);
 

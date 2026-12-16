@@ -102,11 +102,20 @@ final class CraftStation {
 
     private static final Map<UUID, Choice> CHOSEN = new HashMap<>();
 
+    /** Por quanto tempo a bancada achada vale para os pedidos seguintes do mesmo artesão (Regra 483). */
+    static final int BENCH_FOR = 600;
+
+    private record Bench(Optional<BlockPos> spot, BlockPos chest, long at) {
+    }
+
+    private static final Map<UUID, Bench> BENCHES = new HashMap<>();
+
     private CraftStation() {
     }
 
     static void clearAll() {
         CHOSEN.clear();
+        BENCHES.clear();
     }
 
     /** Onde este artesão fica para trabalhar; {@code chest} é o baú da profissão dele. */
@@ -194,11 +203,23 @@ final class CraftStation {
      * normal). É o {@code mod → vanilla → normal} do fluxo de bancada (regra do autor, 2026-10-15).
      *
      * <p><b>Cara</b>: uma consulta de POI de raio 64 e, para o carpinteiro sem bancada do mod, uma
-     * varredura de ~9.800 blocos. Chamar uma vez por tarefa, pelo {@link Approach} — nunca por tique.
+     * varredura de ~9.800 blocos. Chamar uma vez por tarefa, pelo {@link Approach} — nunca por tique. A resposta vale
+     * {@value #BENCH_FOR} tiques, porque os pedidos se encadeiam sem esperar o ciclo.
      */
     static Optional<BlockPos> benchFor(ServerWorld world, UUID workerId, BlockPos chest) {
+        Bench known = BENCHES.get(workerId);
+
+        if (known != null && known.chest().equals(chest) && world.getTime() >= known.at()
+                && world.getTime() - known.at() < BENCH_FOR) {
+            return known.spot();
+        }
+
         Optional<ProfessionType> profession = VillageColonyMod.WORKERS.find(workerId).flatMap(Worker::profession);
 
-        return bench(world, profession.orElse(null), chest);
+        Optional<BlockPos> spot = bench(world, profession.orElse(null), chest).map(BlockPos::toImmutable);
+
+        BENCHES.put(workerId, new Bench(spot, chest.toImmutable(), world.getTime()));
+
+        return spot;
     }
 }
