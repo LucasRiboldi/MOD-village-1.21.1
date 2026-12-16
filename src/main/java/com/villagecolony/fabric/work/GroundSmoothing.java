@@ -203,6 +203,10 @@ final class GroundSmoothing {
                 return false;
             }
         }
+        if (com.villagecolony.fabric.integration.FillRoom.isOccupied(world, surface.getX(), surface.getY() - gap,
+                surface.getY() - 1, surface.getZ())) {
+            return false; // Regra 488
+        }
         // Sob areia, arenito; terra só fora do deserto (Regra 363).
         BlockState fill = com.villagecolony.fabric.integration.BiomeSoil.fillUnder(world, surface,
                 world.getBlockState(surface), world.getBlockState(below));
@@ -325,6 +329,11 @@ final class GroundSmoothing {
         // Só o chão natural sobe ou desce: a rua e o caminho ficam no bloco e na altura deles (Regra 364), fora da linha
         // do grafo, que fica lisa (Regra 443).
         if (!movable(surface, line)) {
+            return false;
+        }
+
+        // Quem está na coluna sobe com ela; sem altura livre, o aterro espera (Regra 488).
+        if (target > top && !com.villagecolony.fabric.integration.FillRoom.lift(world, x, top + 1, target, z)) {
             return false;
         }
 

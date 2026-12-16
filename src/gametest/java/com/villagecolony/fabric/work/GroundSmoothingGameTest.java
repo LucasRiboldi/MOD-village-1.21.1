@@ -2,6 +2,8 @@ package com.villagecolony.fabric.work;
 
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -38,6 +40,61 @@ public class GroundSmoothingGameTest implements FabricGameTest {
         BlockPos deep = context.getAbsolutePos(new BlockPos(4, 4, 2));
         context.assertFalse(GroundSmoothing.repairShallowSupport(context.getWorld(), deep), "caverna profunda foi preenchida");
         context.complete();
+    }
+
+    /** Regra 488 (jogo da 0.4.244: 21 aldeões sufocados pelo aterro): quem está na coluna sobe com ela. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "ground_smoothing_burial", tickLimit = 40)
+    public void raisingGroundLiftsWhoStandsOnIt(TestContext context) {
+        ServerWorld world = context.getWorld();
+        VillagerEntity villager = standingOnAColumn(context);
+        BlockPos top = context.getAbsolutePos(new BlockPos(2, 2, 2));
+
+        context.assertTrue(GroundSmoothing.column(world, top.getX(), top.getZ(), top.getY(), top.getY() + 3),
+                "a coluna ocupada devia subir com quem está nela");
+        context.assertTrue(villager.getY() >= top.getY() + 4, "o aldeão ficou em y " + villager.getY() + ", dentro do aterro");
+        context.assertFalse(villager.isInsideWall(), "o aldeão ficou dentro do bloco");
+        villager.discard();
+        context.complete();
+    }
+
+    /** Regra 488: sem altura livre para subir quem está ali, a coluna espera. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "ground_smoothing_burial", tickLimit = 40)
+    public void raisingGroundWaitsWhenNobodyFitsAbove(TestContext context) {
+        ServerWorld world = context.getWorld();
+        VillagerEntity villager = standingOnAColumn(context);
+        BlockPos top = context.getAbsolutePos(new BlockPos(2, 2, 2));
+        context.setBlockState(new BlockPos(2, 6, 2), Blocks.OAK_PLANKS);
+
+        context.assertFalse(GroundSmoothing.column(world, top.getX(), top.getZ(), top.getY(), top.getY() + 3),
+                "o aterro fechou a coluna em cima do aldeão");
+        context.assertTrue(world.getBlockState(top.up()).isAir(), "a coluna recusada foi alterada");
+        villager.discard();
+        context.complete();
+    }
+
+    /** Regra 488: o vão raso com alguém dentro não é preenchido. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "ground_smoothing_burial", tickLimit = 40)
+    public void theShallowVoidWithSomeoneInsideStays(TestContext context) {
+        VillagerEntity villager = standingOnAColumn(context);
+        context.setBlockState(new BlockPos(2, 6, 2), Blocks.GRASS_BLOCK);
+        BlockPos surface = context.getAbsolutePos(new BlockPos(2, 6, 2));
+
+        context.assertFalse(GroundSmoothing.repairShallowSupport(context.getWorld(), surface),
+                "o vão foi preenchido com o aldeão dentro");
+        context.assertTrue(context.getWorld().getBlockState(surface.down(2)).isAir(), "o vão ocupado foi alterado");
+        villager.discard();
+        context.complete();
+    }
+
+    private static VillagerEntity standingOnAColumn(TestContext context) {
+        context.setBlockState(new BlockPos(2, 1, 2), Blocks.STONE);
+        context.setBlockState(new BlockPos(2, 2, 2), Blocks.GRASS_BLOCK);
+        for (int y = 3; y <= 8; y++) {
+            context.setBlockState(new BlockPos(2, y, 2), Blocks.AIR);
+        }
+        VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 3, 2));
+        villager.setAiDisabled(true);
+        return villager;
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "ground_smoothing_safety", tickLimit = 20)
