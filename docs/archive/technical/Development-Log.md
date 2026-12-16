@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 16-12-2026 — 0.4.247, o golem pula 2 blocos e sai da água
+
+No jogo o golem não tem o objetivo de nado: afunda e anda no fundo. `GolemMoves` guarda os golens carregados (eventos de carga da Fabric) e faz por tique o que o `SwimGoal` faria, sem mexer nos objetivos dele. O golem boia sem tirar os pés da água, então o gelo nunca entrava: o `WaterRescue` agora dá o pulo à tona antes de pôr o bloco. Do gelo ele recebe a margem como destino, com o chão de gelo fora da busca. O construtor de caminho do jogo só confere um bloco acima da cabeça do bicho largo; `ColonyPathing.golemJump` confere o resto do pulo de 2. Nenhum mixin novo. Três dos quatro GameTests caem sem a habilidade ou sem a conferência do teto; o da cerca é controle.
+
+## 16-12-2026 — 0.4.246, o clérigo cura quem está perto
+
+`ClericHealing` roda uma vez por segundo no evento de tique da Fabric, sem mixin e sem tocar no cérebro do aldeão. O jogo classifica o shulker como golem e o hoglin como animal; os dois são monstros e ficam fora. A cura do jogador é aos poucos (um coração e um ponto de fome por segundo); a de golens e animais é inteira. Dois dos três GameTests caem com a cura desligada. No jogo da 0.4.244 o mod negou duas vezes o ofício de clérigo a trabalhadores da colônia (`VC_VANILLA_JOB`), então só o adulto sem ofício do mod pode ser clérigo na vila.
+
 ## 16-12-2026 — testes do núcleo, mutação de volta acima de 85% (opção A)
 
 A mutação saiu da CI dos PRs em 03-12 e a nota caiu sem aviso: de 85,31% em 04-12 para 80% na `main` depois do PR #156. Pesaram as classes novas da mina e da água com poucos testes e os testes de rua removidos em 09-12. O autor escolheu só escrever testes, sem mexer na CI nem no limite. A busca de lote é conferida contra uma conta coluna a coluna em terrenos sorteados com semente fixa; a mina, a margem, as ruas e os quarteirões têm posições calculadas à mão. O `pitest` local deu 86,49% (4.685 de 5.417) e 146 mutantes sem cobertura. O mod não mudou.
