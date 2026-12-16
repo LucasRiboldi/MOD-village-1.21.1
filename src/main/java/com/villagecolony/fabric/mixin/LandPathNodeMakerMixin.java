@@ -34,6 +34,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *
  * <p>E o teto do pulo — Regra 181: o jogo só confere a cabeça de quem pula para nó {@code OPEN} ou {@code WALKABLE}, e o
  * nó fora da rua ({@link ColonyPathing#OFF_STREET}) escapava da conferência: o caminho subia 2 blocos embaixo de um teto.
+ * Do golem, largo, o jogo só confere 1 bloco acima da cabeça ({@link ColonyPathing#golemJump}, Regra 500).
  */
 @Mixin(LandPathNodeMaker.class)
 public abstract class LandPathNodeMakerMixin extends PathNodeMaker {
@@ -69,6 +70,12 @@ public abstract class LandPathNodeMakerMixin extends PathNodeMaker {
                                                  PathNodeType nodeType, BlockPos.Mutable mutablePos,
                                                  CallbackInfoReturnable<PathNode> returned) {
         PathNode node = returned.getReturnValue();
+
+        // Regra 500: o golem que pula 2 blocos não bate a cabeça no teto de onde sai.
+        if (node != null && ColonyPathing.golemJump(this.entity, x, y, z, direction, node).filter(this::checkBoxCollision).isPresent()) {
+            returned.setReturnValue(null);
+            return;
+        }
 
         if (node == null || node.type != ColonyPathing.OFF_STREET || this.entity.getWidth() >= 1.0F) {
             return;

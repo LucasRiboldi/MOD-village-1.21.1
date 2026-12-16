@@ -7,6 +7,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
@@ -105,8 +106,9 @@ public final class VillagerMoves {
         return true;
     }
 
-    private static void setJump(VillagerEntity villager, boolean high) {
-        set(villager.getAttributeInstance(EntityAttributes.GENERIC_JUMP_STRENGTH), JUMP_ID, JUMP_GAIN, high);
+    /** O pulo maior ligado ou desligado; vale também para o golem ({@link GolemMoves}). */
+    static void setJump(MobEntity mob, boolean high) {
+        set(mob.getAttributeInstance(EntityAttributes.GENERIC_JUMP_STRENGTH), JUMP_ID, JUMP_GAIN, high);
     }
 
     private static void setWater(VillagerEntity villager, boolean fast) {

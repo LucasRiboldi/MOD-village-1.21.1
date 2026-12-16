@@ -9,12 +9,15 @@ import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.brain.WorkTargets;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.PillarBlock;
+import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 
@@ -275,11 +278,32 @@ public final class ColonyPathing {
     /**
      * A altura de passo que o construtor de caminho do jogo usa para este bicho: {@link #STEP} para o aldeão da
      * colônia (o caminho aceita subir 2 blocos e o topo da cerca; o controle de movimento do jogo pula sempre que o
-     * próximo nó fica acima do passo do corpo, que não muda); a do jogo para os outros.
+     * próximo nó fica acima do passo do corpo, que não muda) e para o golem de ferro (Regra 500; a cerca segue fechada
+     * para ele); a do jogo para os outros.
      */
     public static float stepFor(MobEntity mob, float vanilla) {
-        return mob instanceof VillagerEntity && VillageColonyMod.WORKERS.find(mob.getUuid()).isPresent()
+        return mob instanceof IronGolemEntity
+                || (mob instanceof VillagerEntity && VillageColonyMod.WORKERS.find(mob.getUuid()).isPresent())
                 ? Math.max(vanilla, STEP) : vanilla;
+    }
+
+    /**
+     * O espaço que o golem varre ao pular de {@code fromY} para um nó 2 blocos acima, na coluna de onde ele sai; vazio
+     * quando não é pulo de golem. Do bicho largo o jogo só confere 1 bloco acima da cabeça (Regra 500).
+     *
+     * @param toX e {@code toZ} a coluna do nó de chegada, vizinha da de saída no rumo {@code direction}
+     */
+    public static Optional<Box> golemJump(MobEntity mob, int toX, int fromY, int toZ, Direction direction, PathNode to) {
+        if (!(mob instanceof IronGolemEntity) || to.y - fromY < STEP) {
+            return Optional.empty();
+        }
+
+        // O corpo de 1,4 fica no centro de 2 × 2 colunas, e o nó é a de menor x e z.
+        double x = toX - direction.getOffsetX() + 1.0;
+        double z = toZ - direction.getOffsetZ() + 1.0;
+        double half = mob.getWidth() / 2.0;
+
+        return Optional.of(new Box(x - half, fromY + 1.0, z - half, x + half, to.y + mob.getHeight(), z + half));
     }
 
     private static boolean insideTheVillage(Worker worker, int x, int z) {
