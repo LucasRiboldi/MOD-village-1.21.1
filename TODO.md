@@ -8,6 +8,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🟠 **Playtest da 0.4.246, clérigo que cura (Regra 499)** — em mundo novo, ficar ferido e com fome a até 5 blocos de um clérigo com a roupa do ofício, e levar um golem ou animal ferido até ele. Conferir se a vila tem clérigo: o aldeão contratado pela colônia perde o ofício do jogo (Regra 44).
 - [ ] 🔴 **Playtest da 0.4.245, correções do jogo da 0.4.244 (ADR-083)** — em mundo novo, conferir: nenhuma morte `inWall` perto do nivelamento (`VC_VILLAGER_DEATH`); os dois arcos com mineiro e a escada aberta e seca (`VC_MINE_STAIR_SEAL`, `drained=`); rua sem subida que volta ao mesmo nível; queda diária dos caminhos fora da linha no `VC_KEEPER`; fazenda grande com composteira, duas tochas e quatro lavouras, inclusive depois do replantio; `no logs left in the colony chests` só com os baús sem tora; `VC_LEFT_TRUNK` e nenhum tronco no ar. Vigiar `VC_COST` do plano de alturas em vila larga.
 - [ ] 🔴 **Playtest da 0.4.244, oficinas sem espera (P4)** — em mundo novo, rodar `time_ledger.py` e `action_report.py`. Esperado: mediana entre receber e começar o pedido de oficina perto de 20 tiques (era 517 a 597); sem série de `INPUT_MISSING` para o mesmo item; carpinteiro sem zerar a tora. Vigiar: baús cheios de peças de estoque, ferro disponível e `VC_COST`. O que sobrar como `no_demand` é decisão nova do autor (Regras 483–487, ADR-082).
 - [ ] 🟠 **Auditar os dois jogos da 0.4.243** — 14-12 01:38 (`deeaf5a3`, planície nevada) e 15-12 00:24 (`57d46a2f`). Nota do autor em `301,84,108`: construção no gelo deve trocar a neve do chão por pedra ou grama. Há trabalho não commitado sobre isso na worktree do Codex `codex/base-sem-neve`.
@@ -471,8 +472,6 @@ Nenhum crítico. A VF-004 (jogar a 0.4.68) foi feita.
   `planner` por colônia — falta ler no próximo jogo (P)
 - [ ] 🟠 VF-002: `workerCollectsWhileWalkingPast` — a colônia de teste deixou de ser dada como abandonada (722f7ec5), mas o
   teste ainda caiu em baterias de 14-11 (P)
-- [ ] 🟠 VF-003: a mutação do núcleo caiu a 80% na `main` e voltou a 86,49% no `pitest` local com os testes de 16-12
-  (branch `test/nucleo-85`, limiar de 85%) — falta a CI confirmar depois do merge (P)
 - [ ] 🟡 `RoadLines.components` e `RoadLines.groundOf` não têm quem os chame no mod — decidir se saem (P)
 - [ ] 🟠 GameTests de aldeão e animal interferem entre si porque os lotes rodam juntos num mundo só (KF-011 a KF-015 e os
   oito casos corrigidos em 14-11: relógio, raio estático, vila gerada, arena vizinha, ponto de partida do A*, IA da vaca,

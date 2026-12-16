@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 385
+- **Cita a regra:** 386
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -239,7 +239,7 @@ classe prova menos ainda.
 | 226 | Socorro da vila inteira, em bairro (autor 11-10, ADR-051): só a volta sem lote da casa co… | cita | LotTypeRefusalsGameTest, MaeFinishGameTest, MaePatienceGameTest |
 | 227 | Água interna sob a obra pedida (autor 11-10, ADR-051): a obra do jogador aterra a água da… | cita | MaeFinishGameTest |
 | 228 | Ruína de save antigo sai (autor 11-10, ADR-051): a obra MAE que uma versão anterior deixo… | cita | MaeFinishGameTest |
-| 229 | As pontas levam a vila para fora (autor 11-10, ADR-052): uma ponta azul por lado da caixa… | cita | RoadRulesGameTest |
+| 229 | As pontas levam a vila para fora (autor 11-10, ADR-052): uma ponta azul por lado da caixa… | cita | RoadRulesGameTest, RoadSidesTest |
 | 230 | A zona alcança a ponta (autor 11-10, ADR-052): a ponta calçada que sai 7 blocos ou mais d… | cita | RoadRulesGameTest |
 | 231 | Caminho sob laje e ponta na extremidade (autor 11-10, sobre o jogo da 0.4.47): o grafo lê… | cita | RoadRulesGameTest |
 | 232 | A obra manda no artesão (autor 11-10, sobre a análise docs/audit/2026-11-10-qualidade-das… | cita | ProfessionBalanceGameTest |
@@ -363,7 +363,7 @@ classe prova menos ainda.
 | 350 | A terra excedente fica no chão (autor 21-11, análise A7, exceção à Regra 48): ao passar p… | cita | GroundPickupGameTest |
 | 351 | Grama e caminho na telemetria (autor 21-11, análise A9, emenda à Regra 345): sem autor de… | cita | EditLedgerGameTest, MineFloorGameTest, SiteSurroundingsGameTest |
 | 352 | Tijolos de pedra quando falta argila (autor 21-11, análise A6, emenda à Regra 88): sem ar… | cita | BiomeBlueprintsGameTest, ItemStockGameTest |
-| 353 | Tochas da colônia na mina (autor 21-11, análise A2, exceção à Regra 212): o mineiro insta… | cita | ArchitectureRulesTest, MineLandingGameTest |
+| 353 | Tochas da colônia na mina (autor 21-11, análise A2, exceção à Regra 212): o mineiro insta… | cita | ArchitectureRulesTest, MineLandingGameTest, MineShaftLightsTest |
 | 354 | Cinco mudas por lenhador no bosque perto da vila (autor 21-11, análise A3a): o lenhador u… | cita | VillageGroveGameTest |
 | 355 | O pastor que tosquia dentro do cercado está trabalhando (autor 25-11, escolha C do N05):… | cita | ShepherdPenGraceGameTest |
 | 356 | O chão que o Zelador mexe não estraga a vila (autor 25-11, jogo da 0.4.136 no deserto, es… | cita | FallingSandGuardGameTest, MineCircleGameTest, MineOpeningGameTest |
@@ -396,9 +396,9 @@ classe prova menos ainda.
 | 383 | O ofício não troca, e a troca é dita (autor 26-11, K3 🅲 do jogo da 0.4.148: "nenhum aldeã… | cita | BuilderMaterialsGameTest, ProfessionLockTest, ProfessionShunTest |
 | 384 | O diário dos blocos (autor 26-11, K3 do jogo da 0.4.148: "uma função para registrar cada… | cita | BlockJournalTest, test_block_report |
 | 385 | Muda com espaço (autor 26-11, K4 🅱️ do jogo da 0.4.148: "rebentos não devem ser plantados… | cita | NurserySkyGameTest, TreeNurseryGameTest |
-| 386 | O caminho da mina à casa do mineiro (nota do jogo da 0.4.148, K5 🅱️: "o caminho do arco d… | cita | MineHomeWayGameTest, MineHomeWayTest, PlannedGraphEdgesTest |
+| 386 | O caminho da mina à casa do mineiro (nota do jogo da 0.4.148, K5 🅱️: "o caminho do arco d… | cita | CityBlocksTest, MineHomeWayGameTest, MineHomeWayTest |
 | 387 | A casa do lenhador na borda (autor 26-11, J4 🅱️ do jogo da 0.4.145 e K7 🅱️ do jogo da 0.4… | nenhum |  |
-| 388 | A ligação planejada tem estado e fica no save (ADR-065 §6 e §8, etapa 1, no modo vizinhan… | cita | EmptyGraphQueueGameTest, PlannedGraphEdgesTest, PlannedGraphReopenGameTest |
+| 388 | A ligação planejada tem estado e fica no save (ADR-065 §6 e §8, etapa 1, no modo vizinhan… | cita | CityBlocksTest, EmptyGraphQueueGameTest, PlannedGraphEdgesTest |
 | 389 | A malha de cidade (ADR-065, emenda de 27-11, M1 🅲 do jogo da 0.4.151: "deixar todos em li… | cita | CityStreetsTest, NeighborhoodRoadsTest, PlannedGraphEdgesTest |
 | 390 | Só se calça o travado, e só sai o que a colônia pôs (ADR-065 etapa 2; jogo da 0.4.150: de… | cita | EntrancesAtTheDoorGameTest, LockedStepsTest, PathTrimKeeperGameTest |
 | 391 | O plano de alturas é a única régua, e o Zelador nivela ao lado da coluna (L3 🅱️ do jogo d… | cita | BuildingGapsGameTest, GradeWorkGameTest, GroundSmoothingGameTest |
@@ -425,34 +425,34 @@ classe prova menos ainda.
 | 412 | O arco da mina e a casa do mineiro nascem juntos (autor 03-12, jogo da 0.4.165: "a estrut… | cita | MinerHomeFoundationGameTest, test_compose_mine_camp |
 | 413 | A área da vila contém toda estrutura que nasceu nela (autor 03-12: "a área da vila deve i… | cita | VillageAreaGameTest, VillageGrowthTest, VillageMeasureGameTest |
 | 414 | A casa grande nasce perto das casas da vila (autor 03-12, jogo da 0.4.166: a casa nasceu… | cita | BigHouseLevelGameTest, FoundationLotSearchTest |
-| 415 | O mapa de zonas livres escolhe o lote (autor 04-12, jogo da 0.4.167: "se o quadrado possu… | cita | FreeGroundTest, FreeZoneMapGameTest |
+| 415 | O mapa de zonas livres escolhe o lote (autor 04-12, jogo da 0.4.167: "se o quadrado possu… | cita | FreeGroundSearchTest, FreeGroundTest, FreeZoneMapGameTest |
 | 416 | A cerca do curral fica inteira (autor 04-12, jogo da 0.4.155: o curral grande fechou com… | cita | PenFenceGameTest |
 | 417 | Porteira fechada no pulo e rebanho parado na entrega: o pastor pula a cerca com a porteir… | cita | PenGateGameTest, PenTetherGameTest |
 | 418 | O animal preso na corda salta (autor 04-12, jogo da 0.4.166: a ovelha ficou 17 minutos na… | cita | HerdHopGameTest |
 | 419 | A segunda mina tem casa na divisa (autor 04-12, opção 1, ADR-068). A partir de 26 constru… | nenhum |  |
-| 420 | O lote livre abre a própria rua (autor 08-12, jogo da 0.4.184: a vila parou depois da 1ª… | cita | FreeGroundFarTest, FreeZoneFarLotGameTest |
+| 420 | O lote livre abre a própria rua (autor 08-12, jogo da 0.4.184: a vila parou depois da 1ª… | cita | FreeGroundFarTest, FreeGroundSearchTest, FreeZoneFarLotGameTest |
 | 421 | O mineiro nunca para de minerar (autor 08-12, jogo da 0.4.184: os 5 mineiros ficaram 98,8… | cita | MineFluidGameTest, MineWaitingRoundGameTest |
 | 422 | Todo caminho da mina tem 3 de largura desde a boca (autor 08-12, ao escolher a opção C: "… | cita | MineRoundGameTest, MineStairPointsTest, MineWaitingRoundGameTest |
 | 423 | A escada da mina é contínua e nunca é destruída (autor 08-12, jogo da 0.4.184: "as escada… | cita | MineFluidGameTest, MineRoundGameTest, MineStairKeeperGameTest |
 | 424 | Lava não nasce na área da vila (autor 08-12, jogo da 0.4.184: "na area de nascimento da v… | cita | VillageLavaGameTest |
-| 425 | A mina é uma rede planejada e salva (autor 09-12, M2 do jogo da 0.4.184: "caminhos da min… | cita | MineOpeningGameTest, MineRoundGameTest, MineSaveTest |
+| 425 | A mina é uma rede planejada e salva (autor 09-12, M2 do jogo da 0.4.184: "caminhos da min… | cita | MineGraphTest, MineOpeningGameTest, MineRoundGameTest |
 | 426 | A boca da mina desce por escada reta (autor 09-12, M2: "a primeira descida da mina deve t… | cita | MineOpeningGameTest, MineOpeningLevelTest, MineOpeningStairTest |
 | 427 | A mina tem casca (autor 09-12, M2: "são adicionados/substituídos automaticamente ao redor… | cita | MineShellGameTest, MineShellTest |
 | 428 | A guarda cobre a rede da mina (autor 09-12, M2: "todo caminho fica salvo de conhecimento… | cita | MineNetworkKeeperGameTest |
 | 429 | Conversa só na reunião, cada povo com o seu (autor 09-12: "impedir a interação de aldeões… | cita | WorkHoursGameTest, WorkHoursSocialTest |
 | 430 | Um comando liga todos os grafos (autor 09-12: "criar um único comando que liga a visibili… | cita | GraphsCommandGameTest |
 | 431 | A folha protegida não segura o tronco (autor, V2 do jogo da 0.4.184 na taiga: "troncos co… | cita | OpenSiteRingGameTest, TreeProtectedLeafGameTest |
-| 434 | O bunker da mina (autor 09-12, M4 opção C, e 10-12, ADR-077): no salão principal de cada… | cita | MineBunkerGameTest, MineBunkerTest |
+| 434 | O bunker da mina (autor 09-12, M4 opção C, e 10-12, ADR-077): no salão principal de cada… | cita | MineBunkerGameTest, MineBunkerTest, MineGraphTest |
 | 435 | O bunker acompanha a frente e o mineiro folga (autor 09-12, M4 opção C, ADR-077): vale o… | cita | DayOffTest, MineBunkerGameTest, MineCircleGameTest |
-| 436 | Um grafo só (autor 09-12, L4 9🅰️ e opção B da etapa 4, ADR-065): o grafo de ruas é sempre… | cita | CityStreetsTest, TestHouse |
-| 437 | Andar não é calçar (autor 09-12, opção C do deserto sem grafo, ADR-065): o terreno do tra… | cita | CityStreetsTest, DesertGraphGroundGameTest, VillageSquareGroundGameTest |
+| 436 | Um grafo só (autor 09-12, L4 9🅰️ e opção B da etapa 4, ADR-065): o grafo de ruas é sempre… | cita | CityStreetsTest, StreetHubTest, TestHouse |
+| 437 | Andar não é calçar (autor 09-12, opção C do deserto sem grafo, ADR-065): o terreno do tra… | cita | CityStreetsTest, DesertGraphGroundGameTest, RoadLinesGraphTest |
 | 438 | A rua do deserto nasce em caminho de areia (autor 09-12, opção B da pesquisa docs/researc… | cita | DesertStreetPathGameTest, VillageSquareGroundGameTest |
 | 439 | O Zelador é da primeira leva (autor 09-12, opção C do Zelador no deserto: a bancada do de… | cita | HiringGapsTest, ProfessionAssignerTest, ProfessionFloorTest |
 | 440 | No deserto a linha inteira vira caminho de areia (autor 09-12, opção C com "ele troca os… | cita | DesertGraphGroundGameTest, PathTrimKeeperGameTest |
 | 441 | O Zelador nivela entre as vezes de calçar, e no deserto a linha é nivelada antes da calça… | cita | KeeperShiftGameTest, RoadRulesGameTest |
 | 442 | Ruas paralelas em quarteirões e a ponta de cada lado andando 1 bloco por dia (autor 09-12… | cita | CityStreetsTest, GraphStabilityGameTest, PlannedGraphEdgesTest |
 | 443 | A rua do grafo fica lisa, e a linha fora da altura espera o nivelamento em todo bioma (au… | cita | KeeperShiftGameTest, LineNetworkTest |
-| 444 | A ponta azul de cada lado fica no extremo da vila (autor 09-12, notas do jogo da 0.4.199… | cita | CityStreetsTest, GraphStabilityGameTest |
+| 444 | A ponta azul de cada lado fica no extremo da vila (autor 09-12, notas do jogo da 0.4.199… | cita | CityBlocksTest, CityStreetsTest, GraphStabilityGameTest |
 | 445 | O mineiro que chega depois desce pela escada já aberta (autor 09-12, A1 do jogo da 0.4.19… | cita | MineStepDownGameTest |
 | 446 | Longe da obra, o construtor vai primeiro à zona dela (autor 09-12, A9 do jogo da 0.4.199… | cita | UnreachablePiecesGameTest |
 | 447 | No deserto o aterro em volta da obra não ganha grama (autor 09-12, nota do jogo da 0.4.19… | cita | SiteSurroundingsGameTest |
@@ -462,7 +462,7 @@ classe prova menos ainda.
 | 451 | Vila grande, dois Zeladores (autor 10-12, escolha 6C sobre a calçada mais lenta com o rev… | cita | GradeCrewTest |
 | 452 | Curral ligado à rua e salto do animal parado (autor 10-12, escolha 2C sobre o A4 do jogo… | cita | PenJumpGameTest, PenStreetTest |
 | 453 | O grafo não encolhe (autor 10-12, nota D1 do jogo da 0.4.209 no deserto: "grafos já conec… | cita | DoorLinkStaysTest, RoadGraphHoldTest |
-| 454 | Só a ponta de crescimento é fim de braço (autor 10-12, nota T5 do jogo da 0.4.209 na taig… | cita | ArmEndsAtTheTipTest, PlannedGraphEdgesTest |
+| 454 | Só a ponta de crescimento é fim de braço (autor 10-12, nota T5 do jogo da 0.4.209 na taig… | cita | ArmEndsAtTheTipTest, PlannedGraphEdgesTest, StreetHubTest |
 | 455 | O mineiro na beira da escada aberta desce por ela (G2 B do jogo da 0.4.209 no deserto: mi… | cita | MineStepDownGameTest |
 | 456 | A distância do sino decide antes da rua (autor 10-12, nota D2 do jogo da 0.4.209 no deser… | cita | FreeZoneOrderTest |
 | 457 | As árvores de dentro da vila saem primeiro e inteiras (autor 10-12, notas T2–T4 do jogo d… | cita | NeighborTreeLeavesGameTest, TreeNearestGameTest |
@@ -506,3 +506,4 @@ classe prova menos ainda.
 | 496 | A fazenda grande em quatro lavouras (autor 16-12, jogo da 0.4.244; ADR-083; emenda as Reg… | cita | FarmRoundGameTest, LargeFarmBedsGameTest, LargeFarmGameTest |
 | 497 | A tora de qualquer baú da vila vira tábua (autor 16-12, jogo da 0.4.244; ADR-083: 844 tor… | cita | CraftingGameTest |
 | 498 | Árvore nenhuma fica pela metade (autor 16-12, jogo da 0.4.244; ADR-083: "troncos de árvor… | cita | LeftTrunksGameTest |
+| 499 | O clérigo cura quem está perto (autor 16-12: "cura a vida e a fome do jogador que estiver… | cita | ClericHealingGameTest |
