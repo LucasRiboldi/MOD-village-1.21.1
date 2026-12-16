@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 16-12-2026 — 0.4.245, correções do jogo da 0.4.244 (opção B)
+
+O log de 101 dias e o mundo salvo deram as causas. O aterro não olhava quem estava na coluna. O aterro do acampamento cobria a escada da mina, e a vedação secava só o degrau à frente. O plano de alturas alisava trecho por trecho, com os nós fixos, e desistia da vila com mais de 400 blocos. A limpeza do caminho protegia a rua da vila gerada e andava uma coluna por vez. A madeira parou por duas listas de baús diferentes: a meta contava o armazém e o carpinteiro não o abria. O tronco solto vinha de `dropClosedJobs`, que esquecia a tarefa fechada antes de o tique do lenhador terminar a árvore. Cada correção teve teste que falha sem ela.
+
 ## 15-12-2026 — 0.4.244, oficinas sem espera (P4, opção C)
 
 No jogo da 0.4.243, 322 de 358 pedidos de oficina começaram no mesmo tique do ciclo: a entrega entre ciclos dava o pedido ao artesão e não abria o trabalho dele. A correção abre o trabalho na entrega, mantém na fila o pedido sem material, dá um pedido por artesão e encadeia a ordem de estoque. Duas causas apareceram no caminho: o carpinteiro serrava toda a tora depois da peça da obra, e a peça entregue à obra contava como pedido sem resultado. A primeira versão da reserva de material olhava um degrau da receita e deixava a corrente gastar o lingote pela pepita; agora desce a receita. A medida de demanda deixou de contar o pedido do colega.

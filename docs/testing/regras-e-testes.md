@@ -4,9 +4,9 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 375
+- **Cita a regra:** 385
 - **Só usa a classe indicada:** 89
-- **Sem nenhum teste:** 6
+- **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
 
 | # | regra | grau | testes |
@@ -326,7 +326,7 @@ classe prova menos ainda.
 | 313 | Depois do degrau da porta, a entrada fica no chão (autor 17-11, jogo da 0.4.91, opção 1A:… | cita | DoorFrontsGameTest, VillagePiecesGameTest |
 | 314 | A casa do mod nasce com caminho na porta (autor 17-11, jogo da 0.4.91, opção 2A: a porta… | cita | DoorPathsGameTest |
 | 315 | O fazendeiro semeia a terra comum até o fim, e o alvo recusado fica de lado (autor 18-11,… | cita | FarmerSetAsideTest, FarmerTillLoopGameTest |
-| 316 | A rua da vila gerada não é sobra (autor 18-11, estudo do grafo §3.4, corte do laço: a pas… | cita | RoadRulesGameTest |
+| 316 | A rua da vila gerada não é sobra (autor 18-11, estudo do grafo §3.4, corte do laço: a pas… | nenhum |  |
 | 317 | O log conta as mudanças do grafo no dia (autor 18-11, estudo do grafo §8 e §9 passo 2): a… | cita | RoadGraphChangesTest |
 | 318 | Três modos do grafo, um ligado por vez (autor 18-11, ADR-057): o grafo de ruas é montado… | cita | RoadMapRunsTest |
 | 319 | Modo regioes: o grafo refeito só onde mudou (autor 18-11, ADR-057, modo 2; emendada no me… | cita | RoadRegionEventsGameTest, RoadRegionsTest |
@@ -451,7 +451,7 @@ classe prova menos ainda.
 | 440 | No deserto a linha inteira vira caminho de areia (autor 09-12, opção C com "ele troca os… | cita | DesertGraphGroundGameTest, PathTrimKeeperGameTest |
 | 441 | O Zelador nivela entre as vezes de calçar, e no deserto a linha é nivelada antes da calça… | cita | KeeperShiftGameTest, RoadRulesGameTest |
 | 442 | Ruas paralelas em quarteirões e a ponta de cada lado andando 1 bloco por dia (autor 09-12… | cita | CityStreetsTest, GraphStabilityGameTest, PlannedGraphEdgesTest |
-| 443 | A rua do grafo fica lisa, e a linha fora da altura espera o nivelamento em todo bioma (au… | cita | KeeperShiftGameTest, LineProfileTest |
+| 443 | A rua do grafo fica lisa, e a linha fora da altura espera o nivelamento em todo bioma (au… | cita | KeeperShiftGameTest, LineNetworkTest |
 | 444 | A ponta azul de cada lado fica no extremo da vila (autor 09-12, notas do jogo da 0.4.199… | cita | CityStreetsTest, GraphStabilityGameTest |
 | 445 | O mineiro que chega depois desce pela escada já aberta (autor 09-12, A1 do jogo da 0.4.19… | cita | MineStepDownGameTest |
 | 446 | Longe da obra, o construtor vai primeiro à zona dela (autor 09-12, A9 do jogo da 0.4.199… | cita | UnreachablePiecesGameTest |
@@ -495,3 +495,14 @@ classe prova menos ainda.
 | 485 | Um pedido por artesão (ADR-082; emenda a Regra 232). Cada oficina mantém um pedido de est… | cita | WorkshopFlowGameTest |
 | 486 | A tora não é serrada à toa (ADR-082; emenda a Regra 192). Só o pedido de tábua serra tora… | cita | WorkshopFlowGameTest |
 | 487 | Demanda é o pedido livre na fila (ADR-082; emenda a DEC-103a). O pedido na mão do colega… | cita | WorkTimeSwingGameTest, WorkshopFlowGameTest |
+| 488 | O aterro não soterra ninguém (autor 16-12, jogo da 0.4.244; ADR-083: 21 aldeões morreram… | cita | GroundSmoothingGameTest |
+| 489 | O aterro do acampamento não cobre a escada da mina (autor 16-12, jogo da 0.4.244; ADR-083… | cita | SecondMineCampGameTest |
+| 490 | A escada alagada seca inteira (autor 16-12, jogo da 0.4.244; ADR-083; emenda as Regras 42… | cita | MineSealGameTest, MineStairKeeperGameTest |
+| 491 | Todo arco tem o seu mineiro (autor 16-12, jogo da 0.4.244; ADR-083: "todo arco de mina de… | cita | ProfessionDemandTest |
+| 492 | A rua do grafo não sobe e desce à toa (autor 16-12, jogo da 0.4.244; ADR-083: "linhas de… | cita | GradeSurveyGameTest, LineNetworkTest |
+| 493 | A vila grande também é nivelada (autor 16-12, jogo da 0.4.244; ADR-083). Na vila com mais… | cita | GradeSurveyGameTest |
+| 494 | A linha do grafo acompanha o chão (autor 16-12, jogo da 0.4.244; ADR-083: "para que o gra… | cita | NeighborhoodRoadsTest |
+| 495 | Caminho fora da linha volta ao solo do bioma (autor 16-12, jogo da 0.4.244; ADR-083; emen… | cita | PathTrimKeeperGameTest, RoadRulesGameTest |
+| 496 | A fazenda grande em quatro lavouras (autor 16-12, jogo da 0.4.244; ADR-083; emenda as Reg… | cita | FarmRoundGameTest, LargeFarmBedsGameTest, LargeFarmGameTest |
+| 497 | A tora de qualquer baú da vila vira tábua (autor 16-12, jogo da 0.4.244; ADR-083: 844 tor… | cita | CraftingGameTest |
+| 498 | Árvore nenhuma fica pela metade (autor 16-12, jogo da 0.4.244; ADR-083: "troncos de árvor… | cita | LeftTrunksGameTest |

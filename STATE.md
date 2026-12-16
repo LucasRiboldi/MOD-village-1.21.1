@@ -1,4 +1,4 @@
-# STATE — 2026-12-15
+# STATE — 2026-12-16
 
 > Arquivo de estado vivo. **Sobrescreve, não acumula; teto de 150 linhas.** Consulte o [STATE de 13-11, candidatas 0.3.58–0.4.74](docs/archive/technical/Historico-2026-11.md) e os históricos de [outubro](docs/archive/technical/Historico-2026-10.md) e [setembro](docs/archive/technical/Historico-2026-09.md).
 >
@@ -6,6 +6,7 @@
 
 ## Onde o projeto está
 
+- **Candidata 0.4.245, correções do jogo da 0.4.244 (opção B do autor; ADR-083, Regras 488–498).** O nivelamento não soterra ninguém; as duas minas abrem e cada arco tem mineiro; a rua do grafo fica reta e a vila grande é nivelada; o caminho fora da linha vira solo do bioma; a fazenda grande tem composteira, duas tochas e quatro lavouras; a tora do armazém é usada e o tronco pendurado cai. Sentinela `fast` `20261216T130349Z`: unitários e 1.494 GameTests, sem falha.
 - **Candidata 0.4.244, oficinas sem espera (P4, opção C do autor; ADR-082, Regras 483–487).** O artesão esperava em geral um ciclo inteiro para começar o pedido. Agora começa na hora, o pedido sem material não segura a fila, cada artesão tem o seu pedido e a tora não é serrada à toa. A medição de demanda mudou. Sentinela `fast` `20261216T024648Z`: unitários e 1.483 GameTests, sem falha. Depois dele só mudaram um import repetido e o teste do marcador, conferidos com `gradlew.bat build` e seis rodadas focadas. Conferir em mundo novo, nesta versão: ócio de carpinteiro, pedreiro e fundidor, espaço dos baús e estoque de ferro.
 - **0.4.243 alpha, última publicada.** Jogada em 14-12 (01:38, planície nevada, uma nota) e em 15-12 (00:24), sem auditoria completa. O Marcador de Entrada da Vila liga um piso do jogador ao grafo por até 32 passos secos. O ramal perde a ligação com piso interrompido ou água sob o tabuleiro. Inclui bosque e construção da 0.4.242. Sentinela local aprovou 2.030 unitários, 4 testes de propriedades e os 1.473 GameTests na repetição. [Registro da entrega](docs/releases/v0.4.243.md)
 - **Candidata 0.4.242, bosque e construção.** O bosque parcial recebe mudas nas vagas seguras. O lenhador tenta outro acesso ao tronco. A obra prioriza as rotas das peças adiadas, procura outra entrada da zona e dá baixa nas peças já assentadas. Confirmar em mundo novo da savana e do deserto.
