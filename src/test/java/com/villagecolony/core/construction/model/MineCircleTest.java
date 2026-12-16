@@ -121,4 +121,85 @@ class MineCircleTest {
         assertTrue(MineGraph.isStairCut(deep, deep.carved() - 1));
         assertFalse(MineGraph.isStairCut(deep, deep.shared()));
     }
+
+    @Test
+    void theRunOpensTheMiddleLaneFirstAndGoesDownOneBlockAStep() {
+        MineShaft level = MineShaft.opening(new ColonyPos(0, 70, 0), Side.SOUTH);
+
+        assertEquals(new ColonyPos(0, 69, 1), level.positionAt(0));
+        assertEquals(new ColonyPos(0, 71, 1), level.positionAt(2));
+        assertEquals(new ColonyPos(1, 69, 1), level.positionAt(3));
+        assertEquals(new ColonyPos(-1, 69, 1), level.positionAt(6));
+        assertEquals(new ColonyPos(0, 68, 2), level.positionAt(9));
+        assertEquals(new ColonyPos(-1, 64, 8), level.positionAt(71));
+    }
+
+    /** Doze degraus, um descanso, mais doze e o patamar: os pisos por onde se anda, com a boca ao norte. */
+    @Test
+    void theWalkGoesDownTheRunAndAroundTheMiddleOfTheRing() {
+        MineShaft level = MineShaft.opening(new ColonyPos(0, 70, 0), Side.SOUTH);
+        List<ColonyPos> ring = List.of(new ColonyPos(5, 55, 15), new ColonyPos(0, 49, 20), new ColonyPos(-5, 47, 15),
+                new ColonyPos(0, 41, 10), new ColonyPos(5, 37, 15), new ColonyPos(0, 37, 20), new ColonyPos(-5, 37, 15),
+                new ColonyPos(0, 37, 10), new ColonyPos(0, 37, 9));
+        List<ColonyPos> expected = new java.util.ArrayList<>(List.of(new ColonyPos(0, 65, 4), new ColonyPos(0, 61, 8)));
+
+        expected.addAll(ring);
+        assertEquals(expected, level.waypoints());
+        assertEquals(ring.size(), level.deepened().waypoints().size(), "o nível de baixo não tem descida reta");
+    }
+
+    @Test
+    void theWalkOfALongerRunEndsOnItsLastStep() {
+        MineShaft level = MineShaft.opening(new ColonyPos(0, 70, 0), Side.SOUTH, 10);
+
+        assertEquals(List.of(new ColonyPos(0, 65, 4), new ColonyPos(0, 61, 8), new ColonyPos(0, 59, 10)),
+                level.waypoints().subList(0, 3));
+        assertEquals(3 + 9, level.waypoints().size());
+    }
+
+    @Test
+    void theNextLevelStartsAtTheOuterEdgeOnTheMouthSide() {
+        assertEquals(new ColonyPos(0, 37, 9), MineShaft.opening(new ColonyPos(0, 70, 0), Side.SOUTH).deepened().entry());
+        assertEquals(new ColonyPos(9, 37, 0), MineShaft.opening(new ColonyPos(0, 70, 0), Side.EAST).deepened().entry());
+        assertEquals(new ColonyPos(-9, 37, 0), MineShaft.opening(new ColonyPos(0, 70, 0), Side.WEST).deepened().entry());
+        assertEquals(new ColonyPos(0, 37, -9), MineShaft.opening(new ColonyPos(0, 70, 0), Side.NORTH).deepened().entry());
+    }
+
+    @Test
+    void theStairTorchesAreWhereTheMinerExpectsThem() {
+        assertEquals(List.of(light(-1, 68, 3, Side.WEST), light(5, 60, 11, Side.EAST), light(4, 54, 20, Side.SOUTH),
+                        light(-5, 51, 19, Side.WEST), light(-4, 46, 10, Side.NORTH), light(5, 40, 11, Side.EAST),
+                        light(4, 39, 20, Side.SOUTH), light(-5, 39, 19, Side.WEST), light(-4, 39, 10, Side.NORTH)),
+                MineCircle.stairLights(MineShaft.opening(new ColonyPos(0, 70, 0), Side.SOUTH)));
+        assertEquals(light(-1, 62, 9, Side.WEST),
+                MineCircle.stairLights(MineShaft.opening(new ColonyPos(0, 70, 0), Side.SOUTH, 9)).get(1),
+                "a descida de 9 degraus ganha a segunda tocha no último");
+    }
+
+    private static MineShaft.WallLight light(int x, int y, int z, Side wall) {
+        return new MineShaft.WallLight(new ColonyPos(x, y, z), wall);
+    }
+
+    @Test
+    void theHallHasFourTorchesThreeBlocksFromItsMiddle() {
+        MineShaft level = MineShaft.opening(new ColonyPos(0, 70, 0), Side.SOUTH);
+
+        assertEquals(new ColonyPos(0, 37, 1), level.hallFloor());
+        assertEquals(Set.of(new ColonyPos(-3, 38, -2), new ColonyPos(-3, 38, 4), new ColonyPos(3, 38, -2),
+                new ColonyPos(3, 38, 4)), new HashSet<>(level.lightSpots()));
+        assertTrue(level.bare().lightSpots().isEmpty(), "o nível sem salão não tem tocha de chão");
+    }
+
+    @Test
+    void aQuarterTurnIsClockwise() {
+        assertEquals(List.of(-2, 1), turned(1));
+        assertEquals(List.of(-1, -2), turned(2));
+        assertEquals(List.of(2, -1), turned(3));
+    }
+
+    private static List<Integer> turned(int turns) {
+        int[] at = MineCircle.rotate(1, 2, turns);
+
+        return List.of(at[0], at[1]);
+    }
 }
