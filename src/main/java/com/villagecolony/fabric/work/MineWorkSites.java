@@ -9,6 +9,7 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
+import com.villagecolony.core.worker.service.ProfessionDemand;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.ChestMarker;
 import com.villagecolony.fabric.integration.ChestScanner;
@@ -65,6 +66,8 @@ final class MineWorkSites {
     static void update(ServerWorld world, Colony colony) {
         SecondMineCamp.activate(world, colony);
         List<Mine> mines = VillageColonyMod.MINES.inColony(colony.id());
+        // Cada arco de mina tem o mineiro dele (Regra 491).
+        ProfessionDemand.setFloor(colony.id(), ProfessionType.MINER, mines.size());
         if (mines.size() < 2) {
             assign(colony.id(), null, null);
             return;

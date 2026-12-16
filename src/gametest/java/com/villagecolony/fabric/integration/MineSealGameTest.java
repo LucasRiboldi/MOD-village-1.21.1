@@ -20,6 +20,27 @@ import java.util.UUID;
  */
 public class MineSealGameTest implements FabricGameTest {
 
+    /** Regra 490 (jogo da 0.4.244): a escada do nível de cima continua passagem depois que a mina desce. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_seal", tickLimit = 20)
+    public void theStairOfTheLevelAboveIsStillAPassage(TestContext context) {
+        BlockPos entry = context.getAbsolutePos(BlockPos.ORIGIN).add(4_310_000, 40, 4_300_000);
+        MineShaft above = MineShaft.from(MinecraftTypeAdapter.toColonyPos(entry), Side.EAST);
+        UUID colonyId = UUID.randomUUID();
+        Mine mine = Mine.restore(colonyId, above.deepened(), 1);
+        mine.graph().recordStage(above);
+        VillageColonyMod.MINES.restore(mine);
+
+        try {
+            BlockPos stair = MinecraftTypeAdapter.toBlockPos(above.positionAt(0));
+            context.assertTrue(MineFlooding.isPassage(stair),
+                    "a vedação trataria o degrau de cima como parede e fecharia o caminho de volta");
+        } finally {
+            VillageColonyMod.MINES.removeOfColony(colonyId);
+        }
+
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_seal", tickLimit = 20)
     public void waterInTheStairIsDrainedAndOnlyTheOutsideIsSealed(TestContext context) {
         ServerWorld world = context.getWorld();

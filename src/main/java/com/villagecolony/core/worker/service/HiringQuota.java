@@ -39,6 +39,15 @@ final class HiringQuota {
             return Optional.empty();
         }
 
+        // Arco de mina sem mineiro vem antes da cota e da sobra de pedra (Regra 491).
+        Optional<ProfessionType> missing = ProfessionDemand.belowFloor(candidate.colonyId(), counts)
+                .filter(type -> candidate.profession().isEmpty() && growthOrder.contains(type)
+                        && !atMaximum(type, counts, policies) && !candidate.isShunning(type));
+
+        if (missing.isPresent()) {
+            return missing;
+        }
+
         boolean anySlotOpen = false;
 
         for (ProfessionType type : growthOrder) {

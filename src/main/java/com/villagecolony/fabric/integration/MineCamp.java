@@ -70,6 +70,19 @@ public final class MineCamp {
         return Optional.empty();
     }
 
+    /** Se a posição é um degrau da mina que nasce no arco deste canteiro: a caixa da obra alcança o começo da escada. */
+    static boolean isItsStair(Building building, BlockPos at) {
+        if (descentOf(building.blueprint()).isEmpty()) {
+            return false;
+        }
+
+        return VillageColonyMod.MINES.inColony(building.colonyId()).stream()
+                .flatMap(mine -> mine.camp().stream())
+                .filter(camp -> camp.buildingId().equals(building.id()))
+                .anyMatch(camp -> MineMouths.stairCells(MinecraftTypeAdapter.toBlockPos(camp.mouth()),
+                        MinecraftTypeAdapter.toDirection(camp.descent())).contains(at));
+    }
+
     static ResourceId templateOf(ResourceId model, Direction descent) {
         return new ResourceId(model.namespace(), model.path().substring(0, model.path().length()
                 - descent.asString().length() - 1));

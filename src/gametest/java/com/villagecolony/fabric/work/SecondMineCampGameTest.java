@@ -12,7 +12,10 @@ import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.Side;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.MineCamp;
+import com.villagecolony.fabric.integration.MineMouths;
+import com.villagecolony.fabric.integration.UnderPieceFill;
 import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
@@ -70,6 +73,7 @@ public final class SecondMineCampGameTest implements FabricGameTest {
             context.assertTrue(MineCamp.hasArchFloor(world, mouth, descent), "a fileira sob o arco tem um buraco");
             context.assertTrue(world.getBlockState(mouth).getCollisionShape(world, mouth).isEmpty(),
                     "o vão do arco está fechado");
+            theCampNeverCoversItsStair(context, world, mouth, descent, site.buildingId(), id);
             Building home = VillageColonyMod.BUILDINGS.ofColony(id).stream()
                     .filter(building -> building.id().equals(site.buildingId())).findFirst().orElseThrow();
             context.assertTrue(BedChoice.homeOf(world, miner).map(MinecraftTypeAdapter::toColonyPos)
@@ -99,6 +103,36 @@ public final class SecondMineCampGameTest implements FabricGameTest {
         }
 
         context.complete();
+    }
+
+    /**
+     * Regra 489 (jogo da 0.4.244: o piso do canteiro tampou a escada e 32 tentativas pararam no mesmo degrau): o degrau
+     * que passa por dentro da caixa do canteiro é da mina, e o aterro sob a construção não o preenche.
+     */
+    private static void theCampNeverCoversItsStair(TestContext context, ServerWorld world, BlockPos mouth,
+                                                   Direction descent, UUID campId, UUID colonyId) {
+        Building camp = VillageColonyMod.BUILDINGS.ofColony(colonyId).stream()
+                .filter(building -> building.id().equals(campId)).findFirst().orElseThrow();
+        java.util.List<BlockPos> open = MineMouths.stairCells(mouth, descent).stream()
+                .filter(cell -> cell.getY() < mouth.getY() && cell.getY() >= mouth.getY() - 4
+                        && cell.getX() >= camp.min().x() && cell.getX() <= camp.max().x()
+                        && cell.getZ() >= camp.min().z() && cell.getZ() <= camp.max().z()).toList();
+
+        context.assertTrue(!open.isEmpty(), "o teste precisa de degraus dentro da caixa do canteiro");
+        for (BlockPos cell : open) {
+            context.assertFalse(BlockProtection.isColonyBuilt(cell),
+                    "o piso do canteiro protege o degrau " + cell.toShortString() + " contra a picareta");
+            world.setBlockState(cell.withY(mouth.getY() - 7), Blocks.STONE.getDefaultState());
+            for (int y = mouth.getY() - 6; y < mouth.getY() - 1; y++) {
+                world.setBlockState(cell.withY(y), Blocks.AIR.getDefaultState());
+            }
+        }
+        // O piso do canteiro ainda de pé em cima do degrau de baixo: era o que o aterro tomava por vão.
+        BlockPos lid = open.stream().filter(cell -> cell.getY() == mouth.getY() - 2).findFirst().orElseThrow().up();
+        world.setBlockState(lid, Blocks.SANDSTONE.getDefaultState());
+        UnderPieceFill.fillBuilding(world, camp, 512);
+        context.assertTrue(world.getBlockState(lid.down()).isAir(), "o aterro sob o canteiro fechou a escada da mina");
+        world.setBlockState(lid, Blocks.AIR.getDefaultState());
     }
 
     private static void registerBuilding(Colony colony, int offset, boolean finished) {
