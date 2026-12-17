@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 387
+- **Cita a regra:** 388
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -229,7 +229,7 @@ classe prova menos ainda.
 | 216 | A rede é o grafo (autor 11-06, ADR-048): quem pergunta por onde se anda, o que está perto… | cita | GraphOnlyPathsGameTest |
 | 217 | A ceia alimenta com o trigo de qualquer baú (autor 11-06): com fazendeiro na vila, a ceia… | cita | VillageMealsGameTest |
 | 218 | A vila continua construindo (autor 11-06, muda a decisão de 10-12 de não repetir): com um… | cita | ConstructionOrderTest, VillageKeepsBuildingGameTest |
-| 219 | Rotina à vista de quem está sem tarefa (autor 11-06): no expediente, depois de um minuto… | cita | IdleRoutineGameTest |
+| 219 | Rotina à vista de quem está sem tarefa (autor 11-06; a visita ao vizinho só com a trava d… | cita | IdleRoutineGameTest |
 | 220 | Quem não tem ofício trabalha na vila (autor 11-06, exceção à regra temporária de 11-02):… | cita | GraphOnlyPathsGameTest |
 | 221 | A vila gasta o que produz (autor 11-06): depois da ceia, cada adulto come 1 ponto de comi… | cita | VillageConsumesGameTest, VillageMealsGameTest |
 | 222 | O socorro do MAE (autor 11-06, ADR-049): depois de 2 voltas inteiras sem lote para a próx… | cita | MaePatienceGameTest, MaeRescueGameTest |
@@ -439,7 +439,7 @@ classe prova menos ainda.
 | 426 | A boca da mina desce por escada reta (autor 09-12, M2: "a primeira descida da mina deve t… | cita | MineOpeningGameTest, MineOpeningLevelTest, MineOpeningStairTest |
 | 427 | A mina tem casca (autor 09-12, M2: "são adicionados/substituídos automaticamente ao redor… | cita | MineShellGameTest, MineShellTest |
 | 428 | A guarda cobre a rede da mina (autor 09-12, M2: "todo caminho fica salvo de conhecimento… | cita | MineNetworkKeeperGameTest |
-| 429 | Conversa só na reunião, cada povo com o seu (autor 09-12: "impedir a interação de aldeões… | cita | WorkHoursGameTest, WorkHoursSocialTest |
+| 429 | Conversa só na reunião, cada povo com o seu (autor 09-12: "impedir a interação de aldeões… | cita | WorkFocusGameTest, WorkHoursGameTest, WorkHoursSocialTest |
 | 430 | Um comando liga todos os grafos (autor 09-12: "criar um único comando que liga a visibili… | cita | GraphsCommandGameTest |
 | 431 | A folha protegida não segura o tronco (autor, V2 do jogo da 0.4.184 na taiga: "troncos co… | cita | OpenSiteRingGameTest, TreeProtectedLeafGameTest |
 | 434 | O bunker da mina (autor 09-12, M4 opção C, e 10-12, ADR-077): no salão principal de cada… | cita | MineBunkerGameTest, MineBunkerTest, MineGraphTest |
@@ -508,3 +508,4 @@ classe prova menos ainda.
 | 498 | Árvore nenhuma fica pela metade (autor 16-12, jogo da 0.4.244; ADR-083: "troncos de árvor… | cita | LeftTrunksGameTest |
 | 499 | O clérigo cura quem está perto (autor 16-12: "cura a vida e a fome do jogador que estiver… | cita | ClericHealingGameTest |
 | 500 | O golem de ferro pula 2 blocos e sai da água com gelo (autor 16-12: "poder pular 2 blocos… | cita | GolemMovesGameTest |
+| 501 | No expediente, ninguém da colônia interage com outro aldeão (autor 16-12: "nenhum aldeão… | cita | IdleRoutineGameTest, WorkFocusGameTest |

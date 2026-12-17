@@ -115,11 +115,18 @@ public final class WorkHours {
 
     /**
      * Se o aldeão pode conversar agora (Regra 429): o da colônia só na reunião da praça, das {@value WorkClock#WORK_END}
-     * às {@value WorkClock#DUSK}; o que não é do mod, sempre (ADR-004).
+     * às {@value WorkClock#DUSK}; o que não é do mod, sempre (ADR-004). Com a trava desligada ({@link WorkFocus#isOn},
+     * Regra 501), a qualquer hora.
      */
     public static boolean canSocialize(LivingEntity entity) {
         return !(entity instanceof VillagerEntity villager && villager.getWorld() instanceof ServerWorld world)
-                || mayMeet(isOfColony(villager), isOfColony(villager), world.getTimeOfDay());
+                || mayMeetNow(world, isOfColony(villager), isOfColony(villager));
+    }
+
+    /** A {@link #mayMeet regra pura} com o interruptor da Regra 501: desligado, a hora não conta, o povo conta. */
+    private static boolean mayMeetNow(ServerWorld world, boolean seekerOfColony, boolean partnerOfColony) {
+        return mayMeet(seekerOfColony, partnerOfColony, world.getTimeOfDay())
+                || (seekerOfColony && partnerOfColony && !WorkFocus.isOn(world));
     }
 
     /**
@@ -151,7 +158,7 @@ public final class WorkHours {
     public static boolean canTalkToCurrentTarget(VillagerEntity villager) {
         var target = villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.INTERACTION_TARGET);
         if (target.orElse(null) instanceof VillagerEntity partner && villager.getWorld() instanceof ServerWorld world
-                && !mayMeet(isOfColony(villager), isOfColony(partner), world.getTimeOfDay())) {
+                && !mayMeetNow(world, isOfColony(villager), isOfColony(partner))) {
             dropSocialWalk(villager, partner);
             dropSocialWalk(partner, villager);
             return false;
@@ -161,11 +168,12 @@ public final class WorkHours {
 
     /**
      * Se o aldeão pode namorar agora (Regra 464): o da colônia não procura par nem é procurado no expediente
-     * ({@link WorkClock#isWorkTime}); o que não é do mod, sempre (ADR-004).
+     * ({@link WorkClock#isWorkTime}), salvo com a trava desligada ({@link WorkFocus#isOn}, Regra 501); o que não é do
+     * mod, sempre (ADR-004). Na mina, nunca (Regra 475).
      */
     public static boolean mayCourt(LivingEntity entity) {
         return !(entity instanceof VillagerEntity villager && villager.getWorld() instanceof ServerWorld world)
-                || (mayCourt(isOfColony(villager), world.getTimeOfDay())
+                || ((mayCourt(isOfColony(villager), world.getTimeOfDay()) || !WorkFocus.isOn(world))
                 && !MineArea.inside(villager));
     }
 

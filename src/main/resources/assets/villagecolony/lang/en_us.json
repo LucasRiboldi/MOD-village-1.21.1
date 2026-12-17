@@ -99,5 +99,7 @@
   "overlay.reason.idle": "idle, no task",
   "overlay.reason.stranded": "stranded",
   "overlay.reason.blocked_for": "blocked fetching %s",
-  "overlay.reason.day_off": "☀ day off"
+  "overlay.reason.day_off": "☀ day off",
+  "gamerule.villageColonyWorkFocus": "Colony villagers stay focused at work",
+  "gamerule.villageColonyWorkFocus.description": "When on, colony villagers do not look at, talk to, court or walk to other villagers during work hours. When off, they socialize at any time, as in the base game."
 }

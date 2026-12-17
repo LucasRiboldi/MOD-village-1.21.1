@@ -26,11 +26,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(VillagerEntity.class)
 public abstract class VillagerEntityMixin {
 
-    /** Regra 475. Interrompe o namoro iniciado fora antes de o cérebro reservar cama para o bebê. */
+    /**
+     * Antes de o cérebro decidir: na mina, interrompe o namoro iniciado fora antes de reservar cama para o bebê (Regra
+     * 475); no expediente, larga o que aponta para outro aldeão (Regra 501, ADR-084).
+     */
     @SuppressWarnings({"UnusedMethod", "UnusedVariable"})
     @Inject(method = "mobTick", at = @At("HEAD"))
-    private void villagecolony$mineSafety(CallbackInfo info) {
+    private void villagecolony$beforeBrain(CallbackInfo info) {
         com.villagecolony.fabric.brain.MineArea.beforeBrain((VillagerEntity) (Object) this);
+        com.villagecolony.fabric.brain.WorkFocus.beforeBrain((VillagerEntity) (Object) this);
     }
 
     // Chamado pelo Mixin por injeção de bytecode, e o CallbackInfo é

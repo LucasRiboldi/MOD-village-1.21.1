@@ -6,6 +6,7 @@ import com.villagecolony.core.construction.model.ColonyRoads;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.brain.WorkFocus;
 import com.villagecolony.fabric.integration.RoadNetwork;
 import com.villagecolony.fabric.integration.VillageFocus;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -28,8 +29,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * A rotina à vista de quem está sem tarefa — Regra 219: no expediente ele vai à bancada, confere o baú, procura um vizinho e anda
- * pela rua, uma coisa de cada vez, depois de um minuto sem tarefa ({@link IdleHelps#HELP_AFTER_IDLE}): quem acabou uma tarefa
+ * A rotina à vista de quem está sem tarefa — Regra 219: no expediente ele vai à bancada, confere o baú e anda
+ * pela rua, uma coisa de cada vez (o vizinho só entra na volta com a trava da Regra 501 desligada), depois de um minuto sem tarefa ({@link IdleHelps#HELP_AFTER_IDLE}): quem acabou uma tarefa
  * espera a próxima onde está. É aparência: o {@link WorkTime} continua contando esse tempo como ócio.
  *
  * <p>Só dá o destino: quem anda é o cérebro do jogo, como na {@link EveningGathering}.
@@ -114,7 +115,7 @@ public final class IdleRoutine {
         for (int step = 0; step < errands.length; step++) {
             int turn = start + step;
             Optional<VillagerEntity> neighbour = errands[turn % errands.length] == Errand.NEIGHBOUR
-                    ? neighbourOf(world, villager)
+                    ? neighbourOf(world, villager).filter(other -> !WorkFocus.keepsApart(world, villager, other))
                     : Optional.empty();
             Optional<BlockPos> spot = switch (errands[turn % errands.length]) {
                 case BENCH -> benchOf(villager);

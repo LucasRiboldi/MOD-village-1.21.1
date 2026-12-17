@@ -6,6 +6,7 @@
 
 ## Onde o projeto está
 
+- **Candidata 0.4.248, ninguém da colônia interage com outro aldeão no expediente (opção C do autor; ADR-084, Regra 501).** A regra de jogo `villageColonyWorkFocus` desliga a trava. Sentinela `fast` `20261217T010138Z`: unitários e 1.505 GameTests, sem falha. A rodada anterior teve uma queda antiga da fundação, sem relação com a trava (`TODO.md`).
 - **0.4.247 alpha, o golem de ferro pula 2 blocos e sai da água com gelo (pedido do autor; Regra 500).** Usa as técnicas do aldeão (Regras 159, 171 e 285). A cerca segue fechada para ele. Sentinela `fast` `20261216T212932Z`: unitários e 1.501 GameTests, sem falha. A rodada anterior teve uma queda no preparo do teste de aterro (`TODO.md`).
 - **Candidata 0.4.246, o clérigo cura quem está perto (Regra 499).** Sem rotina nova. A mutação do núcleo está em 86,43% na `main` (PR #157; mínimo de 85%).
 - **Candidata 0.4.245, correções do jogo da 0.4.244 (opção B do autor; ADR-083, Regras 488–498).** O nivelamento não soterra ninguém; as duas minas abrem e cada arco tem mineiro; a rua do grafo fica reta e a vila grande é nivelada; o caminho fora da linha vira solo do bioma; a fazenda grande tem composteira, duas tochas e quatro lavouras; a tora do armazém é usada e o tronco pendurado cai. Sentinela `fast` `20261216T130349Z`: unitários e 1.494 GameTests, sem falha.
