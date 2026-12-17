@@ -68,6 +68,29 @@ class CityStreetsTest {
         return false;
     }
 
+    /** A casa do lenhador do jogo da 0.4.248: a linha mais perto fica do outro lado do rio, e o caminho seco dá a volta. */
+    @Test
+    @DisplayName("Regra 508: a entrada atrás do rio se liga pela volta seca")
+    void theDoorBehindTheRiverGoesAroundIt() {
+        PathTerrain river = new PathTerrain() {
+            @Override
+            public OptionalInt groundY(int x, int z, int nearY) {
+                return z == 20 && x > -30 && x < 400 ? OptionalInt.empty() : OptionalInt.of(Y);
+            }
+
+            @Override
+            public boolean blocked(int x, int z) {
+                return false;
+            }
+        };
+        ColonyPos door = at(10, 40);
+        RoadLines.Result result = NeighborhoodRoads.build(Set.of(), at(0, 0), Set.of(at(30, 0), door), river,
+                new NeighborhoodRoutes(), Set.of(), WIDE, 0, none());
+
+        assertTrue(result.loose().isEmpty(), "Regra 508: a entrada ficou solta: " + result.loose());
+        assertTrue(columnsOf(result).stream().noneMatch(at -> at.z() == 20 && at.x() > -30), "a rua atravessou a água");
+    }
+
     @Test
     @DisplayName("Regra 389: casas vizinhas não abrem linhas lado a lado")
     void neighbouringHousesNeverGetTwoLinesSideBySide() {

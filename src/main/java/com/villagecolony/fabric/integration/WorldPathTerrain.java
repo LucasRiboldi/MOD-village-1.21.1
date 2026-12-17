@@ -281,6 +281,7 @@ public final class WorldPathTerrain implements PathTerrain {
         return (mine.filter(entry -> Math.abs(x - entry.x()) <= MINE_CLEARANCE
                 && Math.abs(z - entry.z()) <= MINE_CLEARANCE).isPresent() || MineMouths.isNear(colonyId, x, z))
                 && !MineYard.isYardColumn(world, x, z)
+                && !MineMouths.isApproach(world, colonyId, x, z)
                 && !(doorSides.contains(com.villagecolony.core.construction.model.ColonyRoads.column(x, z))
                         && !isStairColumn(x, z));
     }

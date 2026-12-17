@@ -288,6 +288,40 @@ public class EntrancesAtTheDoorGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * Regra 508: o ramal da mina chega ao chão sob o arco, também quando havia árvore no lugar do arco (Regra 503). No
+     * jogo da 0.4.248 uma peça do arco era folha, o arco não contava como de pé, e a rua acabou 9 blocos antes.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_branch_to_the_arch", tickLimit = 20)
+    public void theMineBranchReachesTheGroundUnderTheArch(TestContext context) {
+        run(context, 100, arena -> {
+            arena.path(2, 38, 2, 2);
+            BlockPos mouth = arena.origin.add(26, 1, 22);
+            UUID id = arena.colony.id();
+
+            for (BlockPos leaf : BlockPos.iterate(mouth.add(-4, 1, -1), mouth.add(4, 5, 1))) {
+                arena.world.setBlockState(leaf, Blocks.SPRUCE_LEAVES.getDefaultState(), 18);
+            }
+            VillageColonyMod.MINES.open(id, MineShaft.from(arena.cell(mouth), Side.SOUTH));
+            MineMouth.furnish(arena.world, mouth, Direction.SOUTH, false);
+            com.villagecolony.fabric.integration.MineYard.layOnce(arena.world, mouth, Direction.SOUTH);
+
+            ColonyPos arch = arena.cell(com.villagecolony.fabric.integration.MineYard.underTheArch(mouth, Direction.SOUTH));
+            Set<ColonyPos> gates = MineGates.fronts(arena.world, arena.colony, new WorldPathTerrain(arena.world, id));
+            context.assertTrue(gates.equals(Set.of(arch)), "a entrada da mina devia ficar sob o arco, em " + arch + ", e ficou em "
+                    + gates);
+
+            for (int read = 0; read < 3; read++) {
+                arena.read();
+            }
+            RoadGraph graph = arena.publish();
+            context.assertTrue(graph.edges().stream().anyMatch(edge -> edge.roadClass() == RoadGraph.RoadClass.PRIMARY
+                            && (edge.from().equals(arch) || edge.to().equals(arch))),
+                    "Regra 508: a rua não chegou ao arco: " + graph.edges().stream().map(edge -> edge.from() + " a "
+                            + edge.to() + " " + edge.roadClass()).toList());
+        });
+    }
+
     /** O caminho que já leva da porta à rua vale: há rua logo em frente à porta, e a linha não cruza em reta até ela. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "door_entrance_path", tickLimit = 20)
     public void theLineFollowsThePathThatAlreadyLeavesTheDoor(TestContext context) {

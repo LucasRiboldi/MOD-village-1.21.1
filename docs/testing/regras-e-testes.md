@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 394
+- **Cita a regra:** 396
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -374,7 +374,7 @@ classe prova menos ainda.
 | 361 | A foto do terreno da vila (autor 25-11, ADR-064, programa 🅲: medições profundas do estado… | cita | TerrainSnapshotGameTest |
 | 362 | Bloco de trabalho não é telhado, e a descida não vira laço (autor 25-11, nota do jogo da… | cita | RoofDescentGameTest |
 | 363 | O aterro usa o chão do bioma (autor 25-11, G1 🅲 do jogo da 0.4.136 e notas do jogo da 0.4… | cita | BiomeSoilGameTest |
-| 364 | Só o Zelador muda o terreno, e só o chão natural (autor 25-11, nota do jogo da 0.4.141, e… | cita | KeeperShiftGameTest, StreetKeptGameTest |
+| 364 | Só o Zelador muda o terreno, e só o chão natural (autor 25-11, nota do jogo da 0.4.141, e… | cita | KeeperShiftGameTest, StreetKeptGameTest, VillagePieceGroundGameTest |
 | 365 | O viveiro só nasce a céu aberto (autor 25-11, nota do jogo da 0.4.143, escolha H3 🅰️: "nã… | cita | NurserySkyGameTest |
 | 366 | A porta que olha para fora não leva o nó para trás da casa (autor 25-11, notas do jogo da… | cita | DoorFrontsGameTest |
 | 367 | Toda entrada de construção se liga ao grafo sem esperar a vez (autor 25-11, notas do jogo… | nenhum |  |
@@ -510,8 +510,10 @@ classe prova menos ainda.
 | 500 | O golem de ferro pula 2 blocos e sai da água com gelo (autor 16-12: "poder pular 2 blocos… | cita | GolemMovesGameTest |
 | 501 | No expediente, ninguém da colônia interage com outro aldeão (autor 16-12: "nenhum aldeão… | cita | IdleRoutineGameTest, WorkFocusGameTest |
 | 502 | A árvore dentro da praça ou da rua não é peça da vila (escolha C do autor, 17-12, jogo da… | cita | VillagePieceGroundGameTest |
-| 503 | O arco da mina sobe sem folhas (escolha C do autor, 17-12, jogo da 0.4.248: arco com folh… | cita | VillagePieceGroundGameTest |
+| 503 | O arco da mina sobe sem folhas (escolha C do autor, 17-12, jogo da 0.4.248: arco com folh… | cita | EntrancesAtTheDoorGameTest, VillagePieceGroundGameTest |
 | 504 | O tronco de pé sem copa também cai (escolha C do autor, 17-12, jogo da 0.4.248: 13 tronco… | cita | VillagePieceGroundGameTest |
 | 505 | Porta nenhuma fica fechada pelo chão (escolha C do autor, 17-12, jogo da 0.4.248: o fazen… | cita | VillagePieceGroundGameTest |
 | 506 | A casa do ofício é do titular (escolha C do autor, 17-12, jogo da 0.4.248: "a casa do len… | cita | BedChoiceGameTest, VillageFoundationGameTest |
 | 507 | O primeiro salão da mina já tem bunker (escolha C do autor, 17-12, jogo da 0.4.248: pedid… | cita | MineBunkerGameTest |
+| 508 | O ramal chega ao arco da mina e à casa atrás do rio (escolha C do autor, 17-12, jogo da 0… | cita | CityStreetsTest, EntrancesAtTheDoorGameTest |
+| 509 | A rua que nasceu com a vila também fica lisa (escolha C do autor, 17-12, jogo da 0.4.248:… | cita | VillagePieceGroundGameTest |

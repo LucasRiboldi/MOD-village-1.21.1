@@ -94,6 +94,7 @@ final class CityStreets {
         fronts.forEach(front -> city.frontColumns.add(ColonyRoads.column(front.x(), front.z())));
 
         routes.queued = 0;
+        routes.today = today;
         city.network.put(ColonyRoads.column(hub.x(), hub.z()), hub.y());
 
         int[] need = new int[SIDES.length];
@@ -423,6 +424,11 @@ final class CityStreets {
             // A saída pela caixa da construção só quando nenhuma busca achou o caminho que já existe (Regra 223).
             for (int i = 0; i < boxes.size() && traced.isEmpty() && terrain.insideABuilding(from.x(), from.z()); i++) {
                 traced = StreetRouter.route(from, to, physical, terrain, network, boxes.get(i), why, true);
+            }
+
+            // A entrada atrás de um rio dá a volta, longe da reta (Regra 508).
+            if (traced.isEmpty() && front != -1 && routes.takeWideSearch(pair)) {
+                traced = StreetRouter.wide(from, to, physical, terrain, network, why);
             }
 
             link = traced.map(path -> stored != null && path.equals(stored.columns()) ? stored.reused() : RoadLink.planned(path))

@@ -223,6 +223,15 @@ public final class BlockProtection {
     }
 
     /**
+     * Se o nivelamento pode mexer neste bloco: o mesmo que {@link #mayBuildOver}, e o caminho da rua que nasceu com a vila
+     * (Regra 509). A linha do grafo passa por ela e precisa ficar lisa (Regra 443).
+     */
+    public static boolean mayRegrade(ServerWorld world, BlockPos pos, BlockState state) {
+        return mayBuildOver(world, pos, state) || (state.isOf(net.minecraft.block.Blocks.DIRT_PATH) && !isColonyBuilt(pos)
+                && isVillageStreet(world, pos));
+    }
+
+    /**
      * Se este bloco é de uma peça de rua da vila gerada ({@code village/<estilo>/streets/...}) — deserto
      * jogado, 2026-10-20: a rua do deserto é de arenito liso, o mesmo bloco da parede das casas, e por
      * isso só contava como rua no índice; o índice só se enche de rua, e a vila ficou sem nenhuma.

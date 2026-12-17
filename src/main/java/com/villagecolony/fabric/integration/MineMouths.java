@@ -67,6 +67,29 @@ public final class MineMouths {
         return nearAny(colonyId, KNOWN.getOrDefault(colonyId, Map.of()), x, z);
     }
 
+    /**
+     * Se a coluna é da faixa de chegada de uma boca desta colônia: os 3 blocos do vão do arco, do lado oposto à descida,
+     * até sair da folga. A escada desce para o outro lado, e é por aqui que a rua chega ao arco (Regra 508). Só com o pátio
+     * assentado: antes dele a entrada fica fora da folga (Regra 210).
+     */
+    static boolean isApproach(net.minecraft.server.world.ServerWorld world, UUID colonyId, int x, int z) {
+        for (Map.Entry<BlockPos, Direction> mouth : KNOWN.getOrDefault(colonyId, Map.of()).entrySet()) {
+            BlockPos center = MineYard.centerOf(mouth.getKey(), mouth.getValue());
+            Direction out = mouth.getValue().getOpposite();
+            int dx = x - center.getX();
+            int dz = z - center.getZ();
+            int ahead = dx * out.getOffsetX() + dz * out.getOffsetZ();
+            int aside = dx * out.getOffsetZ() + dz * out.getOffsetX();
+
+            if (ahead > 0 && ahead <= WorldPathTerrain.MINE_CLEARANCE + 1 && Math.abs(aside) <= 1
+                    && MineYard.isYardColumn(world, center.getX() + 3 * out.getOffsetX(), center.getZ() + 3 * out.getOffsetZ())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static boolean nearAny(UUID colonyId, Map<BlockPos, Direction> mouths, int x, int z) {
         if (mouths.isEmpty() || VillageColonyMod.MINES.of(colonyId).isEmpty()) {
             return false;

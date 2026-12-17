@@ -104,6 +104,29 @@ public class VillagePieceGroundGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 509: o caminho da rua que nasceu com a vila também desce com o nivelamento; o caminho fora da linha fica. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_piece_ground", tickLimit = 5)
+    public void theBumpOfTheGeneratedStreetIsLevelled(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos bump = context.getAbsolutePos(new BlockPos(3, 3, 3));
+
+        inTheStreet(context, bump, BlockBox.create(bump.add(-2, -2, -2), bump.add(2, 2, 2)), () -> {
+            world.setBlockState(bump.down(2), Blocks.DIRT.getDefaultState());
+            world.setBlockState(bump.down(), Blocks.DIRT.getDefaultState());
+            world.setBlockState(bump, Blocks.DIRT_PATH.getDefaultState());
+            context.assertTrue(BlockProtection.isVillageOriginal(world, bump), "a fixture não registrou a rua da vila");
+
+            context.assertFalse(GroundSmoothing.column(world, bump.getX(), bump.getZ(), bump.getY(), bump.getY() - 1,
+                    "teste", false), "Regra 364: o caminho fora da linha do grafo desceu");
+            context.assertTrue(GroundSmoothing.column(world, bump.getX(), bump.getZ(), bump.getY(), bump.getY() - 1,
+                    "teste", true), "Regra 509: o nivelamento recusou a lomba da rua da vila: "
+                    + GroundSmoothing.refusal(world, bump.getX(), bump.getZ(), bump.getY(), bump.getY() - 1));
+            context.assertTrue(world.getBlockState(bump).isAir()
+                    && world.getBlockState(bump.down()).isOf(Blocks.DIRT_PATH), "Regra 509: a lomba não virou rua plana");
+        });
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_piece_ground", tickLimit = 5)
     public void theArchReplacesTheLeavesOfTheWorld(TestContext context) {
         ServerWorld world = context.getWorld();
@@ -176,9 +199,17 @@ public class VillagePieceGroundGameTest implements FabricGameTest {
 
     /** Registra a praça da taiga, com esta caixa, no chunk de {@code square} enquanto {@code body} roda. */
     private static void inTheSquare(TestContext context, BlockPos square, BlockBox box, Runnable body) {
+        inThePiece(context, SQUARE, square, box, body);
+    }
+
+    private static void inTheStreet(TestContext context, BlockPos street, BlockBox box, Runnable body) {
+        inThePiece(context, "village/taiga/streets/straight_01", street, box, body);
+    }
+
+    private static void inThePiece(TestContext context, String template, BlockPos square, BlockBox box, Runnable body) {
         ServerWorld world = context.getWorld();
         var village = world.getRegistryManager().get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_TAIGA);
-        var element = StructurePoolElement.ofSingle("minecraft:" + SQUARE).apply(StructurePool.Projection.RIGID);
+        var element = StructurePoolElement.ofSingle("minecraft:" + template).apply(StructurePool.Projection.RIGID);
         var piece = new PoolStructurePiece(world.getStructureTemplateManager(), element, square, 1, BlockRotation.NONE, box,
                 StructureLiquidSettings.APPLY_WATERLOGGING);
         var home = world.getChunk(square);

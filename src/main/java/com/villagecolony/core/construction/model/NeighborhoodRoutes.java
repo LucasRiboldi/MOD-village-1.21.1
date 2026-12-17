@@ -24,6 +24,18 @@ public final class NeighborhoodRoutes {
     /** Quantas ligações esperaram a vez na última montagem (ADR-065: fila não é falha). */
     int queued;
 
+    /** O dia em que cada ligação usou a busca larga: ela abre muito mais colunas, e vale uma vez por dia. */
+    private final Map<List<Long>, Long> wideDay = new HashMap<>();
+
+    long today;
+
+    /** Se a ligação desta entrada ainda pode usar a busca larga hoje; a pergunta já gasta a vez. */
+    boolean takeWideSearch(List<Long> pair) {
+        Long before = wideDay.put(pair, today);
+
+        return before == null || before != today;
+    }
+
     /** Até quantos blocos a altura guardada de uma coluna acompanha o chão que mudou embaixo dela (Regra 494). */
     static final int RELEVEL_REACH = 4;
 
