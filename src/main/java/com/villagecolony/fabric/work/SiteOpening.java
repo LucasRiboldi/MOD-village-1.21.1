@@ -252,6 +252,10 @@ final class SiteOpening {
                 world, colony, facingTheRoad, origin);
         ConstructionProject project = ConstructionProject.plan(colony.id(), materials, origin);
 
+        if (LotFelling.waits(world, colony, project, new LotFelling.Opening(site, project, builders, drawnFrom))) {
+            return ConstructionPlanner.silent(colony, IdleReason.ALREADY_OPEN, "the lumberjack fells the trees of the lot first");
+        }
+
         return openPlanned(world, colony, site, project, builders, drawnFrom);
     }
 

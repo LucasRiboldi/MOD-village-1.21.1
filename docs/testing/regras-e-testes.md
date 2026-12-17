@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 396
+- **Cita a regra:** 398
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -32,7 +32,7 @@ classe prova menos ainda.
 | 19 | O lote fica no nível da estrada | cita | BuildSiteGameTest, LotTerraformGameTest |
 | 20 | Cada vila constrói no estilo do bioma | cita | VillageBiomesGameTest, VillagePaletteTest |
 | 21 | Toda casa nasce com cama, baú e lampião — resolvida em 10-22 (C-02, autor): cama, porta e… | cita | BuilderGameTest, ConstructionSaveTest, HouseBillOfMaterialsGameTest |
-| 22 | O lote é livre no volume | cita | BuildSiteGameTest, VolumeSampleGameTest |
+| 22 | O lote é livre no volume | cita | BuildSiteGameTest, TreeOrdersGameTest, VolumeSampleGameTest |
 | 23 | O que já foi analisado se analisa de novo | cita | RingSweepResumeTest, TreeMarksTest |
 | 24 | A vila de planície levanta a casa do jogo | cita | ConstructionProjectTest, ConstructionResumeGameTest, MinerGameTest |
 | 25 | ~~A maior planta que couber no lote~~ | fora de vigor |  |
@@ -517,3 +517,5 @@ classe prova menos ainda.
 | 507 | O primeiro salão da mina já tem bunker (escolha C do autor, 17-12, jogo da 0.4.248: pedid… | cita | MineBunkerGameTest |
 | 508 | O ramal chega ao arco da mina e à casa atrás do rio (escolha C do autor, 17-12, jogo da 0… | cita | CityStreetsTest, EntrancesAtTheDoorGameTest |
 | 509 | A rua que nasceu com a vila também fica lisa (escolha C do autor, 17-12, jogo da 0.4.248:… | cita | VillagePieceGroundGameTest |
+| 510 | O lenhador sem pedido limpa a vila (escolha C do autor, 17-12, jogo da 0.4.248; ADR-085;… | cita | TreeOrdersGameTest |
+| 511 | O lenhador derruba as árvores do lote antes da obra (escolha C do autor, 17-12, jogo da 0… | cita | TreeOrdersGameTest |

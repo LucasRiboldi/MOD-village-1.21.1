@@ -141,7 +141,7 @@ public final class TreeFelling {
             LumberjackWork.Job job) {
         LumberjackNursery.plantBatchIfItIsTime(world, job.task.colonyId(), job.center);
 
-        if (job.collected > 0) {
+        if (job.collected > 0 || TreeOrders.isOrder(job.task)) {
             closeEmptied(job, villager.getUuid());
 
             return LumberjackWork.Outcome.DONE;
@@ -231,9 +231,7 @@ public final class TreeFelling {
             }
 
             // A muda da árvore longe vai para o bosque perto da vila — regra do autor, 2026-10-11.
-            if (!VillageGrove.takesTheSapling(world, job.task.colonyId(), job.plan.base())) {
-                TreeHarvester.finish(world, job.plan);
-            }
+            replant(world, job);
 
             // O viveiro da borda é dele desde 2026-09-30 — decisão do
             // autor, que o tirou do fazendeiro. Depois de cada árvore
@@ -348,6 +346,14 @@ public final class TreeFelling {
                     leftOver,
                     stack.getItem(),
                     position);
+        }
+    }
+
+    /** A muda volta para a base, a não ser que a árvore tenha saído de vez (Regras 510 e 511) ou a muda vá para o bosque. */
+    static void replant(ServerWorld world, LumberjackWork.Job job) {
+        if (!TreeOrders.keepsClear(job.task, job.plan.base())
+                && !VillageGrove.takesTheSapling(world, job.task.colonyId(), job.plan.base())) {
+            TreeHarvester.finish(world, job.plan);
         }
     }
 

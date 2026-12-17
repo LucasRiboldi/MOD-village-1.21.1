@@ -66,3 +66,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [064](ADR-064-medicao-do-terreno.md) | A medição do terreno da vila e o chão decidido pelo plano | Aceita, em etapas | |
 | [065](ADR-065-grafo-planejado.md) | O grafo planejado: um modo só, árvore que cresce, aresta com estado (substitui a ADR-057) | Aceita, em etapas | |
 | [066](ADR-066-centro-no-sino.md) | O centro da vila é o lugar do sino, e o telhado fica fora do alcance | Aceita, candidata | |
+| [085](ADR-085-arvores-do-lote-e-ordem-de-limpeza.md) | O lenhador derruba o lote antes da obra e limpa a vila sem pedido | Aceita, candidata | |

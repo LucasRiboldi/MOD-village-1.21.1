@@ -118,7 +118,7 @@ public final class TreeChoice {
             // A árvore anterior acabou de descer. Fechar antes de
             // procurar outra: é a ordem pedida pelo autor — derrubar,
             // recolher, e só então replantar.
-            TreeHarvester.finish(world, job.plan);
+            TreeFelling.replant(world, job);
 
             TreeClaims.unclaim(job.plan);
 
