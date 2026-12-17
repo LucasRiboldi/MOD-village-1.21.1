@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 392
+- **Cita a regra:** 394
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -442,7 +442,7 @@ classe prova menos ainda.
 | 429 | Conversa só na reunião, cada povo com o seu (autor 09-12: "impedir a interação de aldeões… | cita | WorkFocusGameTest, WorkHoursGameTest, WorkHoursSocialTest |
 | 430 | Um comando liga todos os grafos (autor 09-12: "criar um único comando que liga a visibili… | cita | GraphsCommandGameTest |
 | 431 | A folha protegida não segura o tronco (autor, V2 do jogo da 0.4.184 na taiga: "troncos co… | cita | OpenSiteRingGameTest, TreeProtectedLeafGameTest |
-| 434 | O bunker da mina (autor 09-12, M4 opção C, e 10-12, ADR-077): no salão principal de cada… | cita | MineBunkerGameTest, MineBunkerTest, MineGraphTest |
+| 434 | O bunker da mina (autor 09-12, M4 opção C, e 10-12, ADR-077): no salão principal do prime… | cita | MineBunkerGameTest, MineBunkerTest, MineGraphTest |
 | 435 | O bunker acompanha a frente e o mineiro folga (autor 09-12, M4 opção C, ADR-077): vale o… | cita | DayOffTest, MineBunkerGameTest, MineCircleGameTest |
 | 436 | Um grafo só (autor 09-12, L4 9🅰️ e opção B da etapa 4, ADR-065): o grafo de ruas é sempre… | cita | CityStreetsTest, StreetHubTest, TestHouse |
 | 437 | Andar não é calçar (autor 09-12, opção C do deserto sem grafo, ADR-065): o terreno do tra… | cita | CityStreetsTest, DesertGraphGroundGameTest, RoadLinesGraphTest |
@@ -513,3 +513,5 @@ classe prova menos ainda.
 | 503 | O arco da mina sobe sem folhas (escolha C do autor, 17-12, jogo da 0.4.248: arco com folh… | cita | VillagePieceGroundGameTest |
 | 504 | O tronco de pé sem copa também cai (escolha C do autor, 17-12, jogo da 0.4.248: 13 tronco… | cita | VillagePieceGroundGameTest |
 | 505 | Porta nenhuma fica fechada pelo chão (escolha C do autor, 17-12, jogo da 0.4.248: o fazen… | cita | VillagePieceGroundGameTest |
+| 506 | A casa do ofício é do titular (escolha C do autor, 17-12, jogo da 0.4.248: "a casa do len… | cita | BedChoiceGameTest, VillageFoundationGameTest |
+| 507 | O primeiro salão da mina já tem bunker (escolha C do autor, 17-12, jogo da 0.4.248: pedid… | cita | MineBunkerGameTest |

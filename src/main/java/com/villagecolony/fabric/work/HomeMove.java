@@ -112,7 +112,10 @@ final class HomeMove {
                 .map(GlobalPos::pos).orElse(null);
 
         // A cama de bunker é do mineiro na mina, fora das mudanças de casa da vila (ADR-077).
-        if (old != null && MineBunkers.isBunkerBed(old)) {
+        // O titular também não sai da casa do ofício (Regra 506).
+        if (old != null && (MineBunkers.isBunkerBed(old) || VillageColonyMod.WORKERS.find(villager.getUuid())
+                .filter(worker -> com.villagecolony.fabric.integration.TradeHomes.isOwn(worker.colonyId(),
+                        worker.profession(), old)).isPresent())) {
             return false;
         }
 

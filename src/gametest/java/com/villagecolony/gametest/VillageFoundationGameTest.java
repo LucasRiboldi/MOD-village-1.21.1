@@ -348,6 +348,56 @@ public class VillageFoundationGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * Regra 506: com cama vaga na casa grande, a passagem seguinte não tira da casa do ofício o titular que dorme nela.
+     * A casa é posta pelo teste, porque a do mineiro depende de o sorteio achar lugar para o arco.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE,
+            batchId = "aaa_village_foundation", tickLimit = 120)
+    public void theTradeHomeResidentStaysWhenABedOfTheBigHouseIsFree(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos anchor = context.getAbsolutePos(new BlockPos(1, 1, 1)).add(1000000, 0, 1012000);
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(anchor));
+        VillageColonyMod.COLONIES.register(colony);
+        prepareFoundationTerrain(world, anchor);
+
+        ColonyVillagers.afterHolding(context, anchor, () -> {
+            try {
+                VillageDetectionHandler.runFoundationNow(world, colony);
+
+                Building house = houseOf(colony);
+                VillagerEntity resident = residents(world, house).getFirst();
+                com.villagecolony.core.worker.model.ProfessionType trade = VillageColonyMod.WORKERS.find(resident.getUuid())
+                        .flatMap(Worker::profession).orElseThrow();
+                // A casa do ofício fica acima do chão, longe de qualquer casa posta pela fundação.
+                BlockPos foot = anchor.add(0, 40, 0);
+                net.minecraft.block.BlockState bed = net.minecraft.block.Blocks.RED_BED.getDefaultState()
+                        .with(BedBlock.FACING, net.minecraft.util.math.Direction.NORTH);
+                world.setBlockState(foot, bed.with(BedBlock.PART, net.minecraft.block.enums.BedPart.FOOT), 2);
+                world.setBlockState(foot.north(), bed.with(BedBlock.PART, net.minecraft.block.enums.BedPart.HEAD), 2);
+                VillageColonyMod.BUILDINGS.register(new Building(UUID.randomUUID(), colony.id(),
+                        new com.villagecolony.core.type.ResourceId("villagecolony", "colony/plains/majest_"
+                                + trade.name().toLowerCase(java.util.Locale.ROOT)),
+                        MinecraftTypeAdapter.toColonyPos(foot.add(-2, -1, -2)),
+                        MinecraftTypeAdapter.toColonyPos(foot.add(2, 3, 2)), true));
+                // Sobram camas na casa grande: a que ele deixa e as de três mortos, mais do que os moradores de fora dela.
+                VillageFoundation.giveHome(world, resident, foot);
+                residents(world, house).stream().limit(3).forEach(VillagerEntity::kill);
+
+                VillageDetectionHandler.runFoundationNow(world, colony);
+
+                BlockPos home = resident.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME).orElseThrow().pos();
+                context.assertTrue(home.equals(foot.north()), "Regra 506: o titular (" + trade
+                        + ") saiu da casa do ofício para " + home.toShortString());
+            } finally {
+                world.setBlockState(anchor.add(0, 40, -1), net.minecraft.block.Blocks.AIR.getDefaultState(), 2);
+                world.setBlockState(anchor.add(0, 40, 0), net.minecraft.block.Blocks.AIR.getDefaultState(), 2);
+                cleanUp(world, colony, anchor);
+            }
+            context.complete();
+        });
+    }
+
     private static Building houseOf(Colony colony) {
         return VillageColonyMod.BUILDINGS.ofColony(colony.id()).stream()
                 .filter(building -> building.blueprint().equals(

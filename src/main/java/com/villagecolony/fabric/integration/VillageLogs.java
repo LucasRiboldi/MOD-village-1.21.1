@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.integration;
 
+import com.villagecolony.core.type.ServerMemory;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.Registries;
@@ -27,6 +28,10 @@ import java.util.WeakHashMap;
  */
 final class VillageLogs {
 
+    static {
+        ServerMemory.register(VillageLogs.class, VillageLogs::clearAll);
+    }
+
     /** As toras do molde de cada peça, em posições do mundo. A peça sai da memória com o chunk dela. */
     private static final Map<StructurePiece, Set<BlockPos>> LOGS = new WeakHashMap<>();
 
@@ -43,6 +48,10 @@ final class VillageLogs {
         }
 
         return true;
+    }
+
+    private static synchronized void clearAll() {
+        LOGS.clear();
     }
 
     private static synchronized Set<BlockPos> logsOf(ServerWorld world, PoolStructurePiece piece) {

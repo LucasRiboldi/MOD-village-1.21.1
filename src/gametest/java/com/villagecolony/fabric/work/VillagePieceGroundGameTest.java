@@ -132,7 +132,7 @@ public class VillagePieceGroundGameTest implements FabricGameTest {
     }
 
     /** Três troncos de pé na terra: o sem copa cai; o do jogador e o que sustenta obra ficam. */
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_piece_ground", tickLimit = 5)
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_piece_bare_trunk", tickLimit = 5)
     public void theBareStandingTrunkIsALeftover(TestContext context) {
         ServerWorld world = context.getWorld();
         // Acima do teto de barreira da arena.

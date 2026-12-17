@@ -129,20 +129,16 @@ public class MineBunkerGameTest implements FabricGameTest {
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_bunker_generation", tickLimit = 30)
-    public void thirdCircularLevelBuildsTheBunkerOnAFreeWall(TestContext context) {
+    public void firstCircularLevelBuildsTheBunkerOnAFreeWall(TestContext context) {
         ServerWorld world = context.getWorld();
         UUID colony = UUID.randomUUID();
-        MineShaft sample = MineShaft.opening(new ColonyPos(0, 0, 0), Side.SOUTH).deepened().deepened();
+        MineShaft sample = MineShaft.opening(new ColonyPos(0, 0, 0), Side.SOUTH);
         ColonyPos offset = sample.hallFloor();
         BlockPos base = context.getAbsolutePos(new BlockPos(3, 8, 3));
         ColonyPos mouth = MinecraftTypeAdapter.toColonyPos(base.add(-offset.x(), -offset.y(), -offset.z()));
         MineShaft first = MineShaft.opening(mouth, Side.SOUTH);
-        MineShaft second = first.deepened();
-        MineShaft third = second.deepened();
-        Mine mine = VillageColonyMod.MINES.open(colony, third);
-        mine.graph().recordStage(first);
-        mine.graph().recordStage(second);
-        ColonyPos center = MineStairZone.hallCenter(third, third.shared(), third.armEnd());
+        Mine mine = VillageColonyMod.MINES.open(colony, first);
+        ColonyPos center = MineStairZone.hallCenter(first, first.shared(), first.armEnd());
         Map<BlockPos, BlockState> before = new HashMap<>();
         try {
             for (Side side : Side.values()) {
@@ -164,15 +160,15 @@ public class MineBunkerGameTest implements FabricGameTest {
                 before.putIfAbsent(at, world.getBlockState(at));
                 world.setBlockState(at, (y == -1 ? Blocks.STONE : Blocks.AIR).getDefaultState());
             }
-            while (mine.arm(0).cut() < third.armEnd()) {
+            while (mine.arm(0).cut() < first.armEnd()) {
                 mine.arm(0).nextPosition();
             }
-            context.assertTrue(MineEntrance.levelsDown(world, colony, mine) == 2, "o salão precisa estar no nível 3");
+            context.assertTrue(MineEntrance.levelsDown(world, colony, mine) == 0, "o salão precisa estar no primeiro nível");
             context.assertTrue(MineRounds.loaded(world, feet) && MineRounds.solid(world, feet.down())
                     && MineRounds.open(world, feet) && MineRounds.open(world, feet.up()) && MineRounds.open(world, feet.up(2)),
                     "o salão precisa estar carregado e transitável em " + feet + " piso=" + world.getBlockState(feet.down()));
             MineRounds.next(world, mine, mine.arm(0));
-            context.assertTrue(mine.graph().bunkers().size() == 1, "o salão real do terceiro nível ficou sem bunker");
+            context.assertTrue(mine.graph().bunkers().size() == 1, "Regra 507: o primeiro salão ficou sem bunker");
             MineBunker built = mine.graph().bunkers().iterator().next();
             context.assertTrue(built.side() != firstFit.side() && world.getBlockState(chest).isOf(Blocks.CHEST),
                     "o gerador precisa preservar o baú e usar outra parede");

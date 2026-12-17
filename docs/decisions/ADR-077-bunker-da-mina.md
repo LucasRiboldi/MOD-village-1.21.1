@@ -14,7 +14,7 @@ mina; o mineiro dentro da mina se vincula à cama livre mais perto dele; essa ca
 
 ## Decisão
 
-1. **Onde (Regra 434).** No salão principal (do ramal zero) de cada terceiro nível — o terceiro, o sexto, o nono… (36
+1. **Onde (Regra 434).** No salão principal (do ramal zero) do primeiro nível e de cada terceiro depois dele — 1º, 4º, 7º… (emenda de 17-12, Regra 507; era 3º, 6º, 9º; 36
    blocos de descida entre um e outro, mais que os 30 pedidos) —, numa das quatro paredes, no lugar da espinha da rede
    (`MineSpine`, ADR-076). A parede é a primeira, na ordem de `Side.values()`, ainda sem peça gravada e onde a sala cabe
    com a mesma folga da rede (longe da escada, fora das células planejadas deste nível e do seguinte). A parede do bunker

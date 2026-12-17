@@ -62,7 +62,7 @@ final class MineHomePlans {
     }
 
     static boolean isMinerHouse(com.villagecolony.core.type.ResourceId id) {
-        return "villagecolony".equals(id.namespace()) && id.path().endsWith("/" + MODEL);
+        return com.villagecolony.fabric.integration.TradeHomes.isMinerHouse(id);
     }
 
     static MineHomeSiteSearch.Result findSite(ServerWorld world, Colony colony, List<Blueprint> houses) {
