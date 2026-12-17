@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 388
+- **Cita a regra:** 392
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -165,7 +165,7 @@ classe prova menos ainda.
 | 152 | O solo da vila nasce suave na geração (autor 10-29: crateras e montanhas no meio das vila… | classe | ClearAbovePieceGameTest, VillageBlendTest, VillageCoreTest |
 | 153 | Mais ajudas de quem está sem tarefa (autor 10-28, O1/O3/O4/O8; pedido de novo em 10-29),… | classe | BuildFirstGoodsGameTest, GroundSmoothingGameTest, IdleFixesGameTest |
 | 154 | Lenhador, fundidor e fazendeiro: os ajustes do O5–O7 (autor 10-28; pedido de novo em 10-2… | cita | VillageGroveGameTest |
-| 155 | A boca da mina ganha o portão do autor (10-29, estrutura mine_entrance.nbt, 9×7×5): no lu… | classe | BiomeBlueprintsGameTest, EntrancesAtTheDoorGameTest, MineHomeWayGameTest |
+| 155 | A boca da mina ganha o portão do autor (10-29, estrutura mine_entrance.nbt, 9×7×5): no lu… | classe | BiomeBlueprintsGameTest, EntrancesAtTheDoorGameTest, MineGateTestAccess |
 | 156 | O pedreiro alisa o chão da vila (autor 10-29, 11-06): sem tarefa, uma vez por minuto ele… | classe | BiomeSoilGameTest, FallingSandGuardGameTest, GroundSmoothingGameTest |
 | 157 | O mineiro não quebra o que segura algo solto (autor 10-29, jogo da 0.3.108: o cascalho pe… | classe | MineBunkerGameTest, MineCircleRouteGameTest, MineGravityGameTest |
 | 158 | Sem cama no andar de baixo da casa de escada de mão (autor 10-29, jogo da 0.3.108: 9 de 2… | classe | BedChoiceGameTest, BedPlanTest, BiomeBlueprintsGameTest |
@@ -509,3 +509,7 @@ classe prova menos ainda.
 | 499 | O clérigo cura quem está perto (autor 16-12: "cura a vida e a fome do jogador que estiver… | cita | ClericHealingGameTest |
 | 500 | O golem de ferro pula 2 blocos e sai da água com gelo (autor 16-12: "poder pular 2 blocos… | cita | GolemMovesGameTest |
 | 501 | No expediente, ninguém da colônia interage com outro aldeão (autor 16-12: "nenhum aldeão… | cita | IdleRoutineGameTest, WorkFocusGameTest |
+| 502 | A árvore dentro da praça ou da rua não é peça da vila (escolha C do autor, 17-12, jogo da… | cita | VillagePieceGroundGameTest |
+| 503 | O arco da mina sobe sem folhas (escolha C do autor, 17-12, jogo da 0.4.248: arco com folh… | cita | VillagePieceGroundGameTest |
+| 504 | O tronco de pé sem copa também cai (escolha C do autor, 17-12, jogo da 0.4.248: 13 tronco… | cita | VillagePieceGroundGameTest |
+| 505 | Porta nenhuma fica fechada pelo chão (escolha C do autor, 17-12, jogo da 0.4.248: o fazen… | cita | VillagePieceGroundGameTest |

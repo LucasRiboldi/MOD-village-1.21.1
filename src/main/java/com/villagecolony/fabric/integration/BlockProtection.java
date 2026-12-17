@@ -206,13 +206,20 @@ public final class BlockProtection {
             return false;
         }
 
-        boolean inside = structures.structureContains(pos, village);
+        boolean inside = structures.structureContains(pos, village) && !isTreeInThePiece(world, pos, village);
 
         if (inside) {
             ProtectionSample.saw(world, pos);
         }
 
         return inside;
+    }
+
+    /** A árvore do mundo dentro da caixa da rua ou da praça não é peça da vila (Regra 502). */
+    private static boolean isTreeInThePiece(ServerWorld world, BlockPos pos, StructureStart village) {
+        BlockState state = TreeShape.stateAt(world, pos);
+
+        return state != null && state.isIn(net.minecraft.registry.tag.BlockTags.LOGS) && VillageLogs.isTree(world, pos, village);
     }
 
     /**

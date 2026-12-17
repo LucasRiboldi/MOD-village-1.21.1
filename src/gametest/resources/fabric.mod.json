@@ -113,6 +113,7 @@
       "com.villagecolony.fabric.work.SingleRoadGraphGameTest",
       "com.villagecolony.fabric.work.EmptyGraphQueueGameTest",
       "com.villagecolony.fabric.work.VillageSquareGroundGameTest",
+      "com.villagecolony.fabric.work.VillagePieceGroundGameTest",
       "com.villagecolony.fabric.content.DesertStreetPathGameTest",
       "com.villagecolony.fabric.work.DesertGraphGroundGameTest",
       "com.villagecolony.fabric.work.KeeperShiftGameTest",

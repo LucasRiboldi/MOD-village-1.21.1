@@ -153,7 +153,7 @@ final class DoorFronts {
     }
 
     /** O molde da peça, pelo {@code location} que o codec público dela expõe. */
-    private static Optional<StructureTemplate> templateOf(StructurePoolElement element, StructureTemplateManager templates,
+    static Optional<StructureTemplate> templateOf(StructurePoolElement element, StructureTemplateManager templates,
                                                           DynamicRegistryManager registries) {
         return StructurePoolElement.CODEC.encodeStart(registries.getOps(JsonOps.INSTANCE), element).result()
                 .filter(json -> json.isJsonObject() && json.getAsJsonObject().has("location"))

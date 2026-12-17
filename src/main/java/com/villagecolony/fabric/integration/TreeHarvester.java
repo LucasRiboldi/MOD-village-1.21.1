@@ -156,9 +156,9 @@ public final class TreeHarvester {
     private TreeHarvester() {
     }
 
-    /** Se este tronco ficou pendurado no ar, sem chão nem obra (Regra 498). */
-    public static boolean isHanging(ServerWorld world, BlockPos log) {
-        return TreeShape.isHanging(world, log);
+    /** Se este tronco é o resto de uma árvore: pendurado no ar (Regra 498) ou de pé e sem copa (Regra 504). */
+    public static boolean isLeftover(ServerWorld world, BlockPos log) {
+        return TreeShape.isLeftover(world, log);
     }
 
     /**
@@ -257,8 +257,8 @@ public final class TreeHarvester {
         // já correu sobre o tronco, então vila-original e obra da colônia
         // não chegam aqui.
         //
-        // O tronco pendurado no ar é árvore em qualquer tamanho: sobra de corte que parou no meio (Regra 498).
-        if (canopy.isEmpty() && trunk.size() > BARE_TRUNK_LIMIT && !TreeShape.isHanging(world, anyLog)) {
+        // A sobra de árvore é árvore em qualquer tamanho: pendurada no ar (Regra 498) ou de pé sem copa (Regra 504).
+        if (canopy.isEmpty() && trunk.size() > BARE_TRUNK_LIMIT && !TreeShape.isLeftover(world, anyLog)) {
             return Plan.nothing();
         }
 
