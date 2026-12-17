@@ -136,6 +136,9 @@ public final class ColonyMergeTriggerGameTest implements FabricGameTest {
         RoadNetwork.publish(east.id(), east.center(), eastRoad);
         BlockPos spawn = start.south(3);
         var villager = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, spawn);
+        // Sem procurar emprego: o atril que um teste vizinho deixa ao falhar o tirava da rota.
+        villager.setVillagerData(villager.getVillagerData().withProfession(net.minecraft.village.VillagerProfession.NITWIT));
+        villager.reinitializeBrain(context.getWorld());
         VillageColonyMod.WORKERS.register(villager.getUuid(), west.id());
         Runnable clean = () -> {
             WorkTargets.clear(villager.getUuid());

@@ -135,8 +135,8 @@ public final class Corridor {
         return plan(world, colonyId, start, out, maxLength, 0, SERPENTINE_TURNS, MAX_PLAN_NANOS, avoid, stopped);
     }
 
-    /** O mesmo, com o teto de tempo dado — o teste o zera para medir a parada sem depender da máquina. */
-    static Optional<List<BlockPos>> plan(
+    /** O mesmo, com o teto de tempo dado — o teste o zera para medir a parada, ou o abre para não depender da máquina. */
+    public static Optional<List<BlockPos>> plan(
             ServerWorld world, UUID colonyId, BlockPos start, Direction out, int maxLength, int maxCut,
             long maxNanos, Predicate<BlockPos> avoid, Consumer<String> stopped) {
 

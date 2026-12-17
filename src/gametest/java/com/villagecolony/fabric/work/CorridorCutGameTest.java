@@ -59,8 +59,9 @@ public class CorridorCutGameTest implements FabricGameTest {
         BlockPos door = context.getAbsolutePos(new BlockPos(2, Y + 6, 12));
         Direction north = context.getRotation().rotate(Direction.NORTH);
         Optional<List<BlockPos>> natural = Corridor.plan(world, UUID.randomUUID(), door, north, 32, at -> false);
+        // Sem o teto de 50 ms: a máquina lenta da CI passava dele, e a regra testada é o degrau, não o tempo.
         Optional<List<BlockPos>> cut = Corridor.plan(
-                world, UUID.randomUUID(), door, north, 32, Corridor.MAX_CUT, at -> false, why -> { });
+                world, UUID.randomUUID(), door, north, 32, Corridor.MAX_CUT, 60_000_000_000L, at -> false, why -> { });
 
         context.assertTrue(natural.isEmpty(), "sem cortar, a parede de três por bloco devia parar o corredor");
         context.assertTrue(cut.isPresent(), "cortando, o corredor não desceu a duna");
