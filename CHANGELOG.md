@@ -18,6 +18,19 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.249] — candidata, 2026-12-17
+
+Correções do jogo da 0.4.248 (opção C do autor, ADR-085).
+
+- A rua não fecha mais a porta de uma casa, e o Zelador desobstrui a que já estava fechada (Regra 505).
+- Os troncos que sobravam dentro da vila caem, também os de pé e sem copa (Regras 502 e 504).
+- O arco da mina sobe inteiro, sem folhas (Regra 503), e o primeiro salão da mina já tem bunker (Regra 507).
+- A casa do ofício é do titular (Regra 506).
+- O ramal chega ao arco da mina e à casa atrás do rio, e a rua que nasceu com a vila perde a lomba de um bloco (Regras 508 e 509).
+- O lenhador sem pedido limpa as árvores de dentro da vila, e derruba as do lote antes de a obra começar (Regras 510 e 511).
+- De noite, o aldeão procura o caminho inteiro até a cama e segue por ele (Regra 513).
+- Linha nova `VC_TIME_BLOCKED` no log: por ofício, o pedido que esperava e a trava que o segurava. A areia que o pedreiro mói não conta mais como bloqueio do fundidor (Regra 512).
+
 ## [0.4.248] — candidata, 2026-12-16
 
 - No expediente, o aldeão da colônia não olha, não conversa, não namora e não vai até outro aldeão. A visita do ocioso ao vizinho saiu (Regra 501, ADR-084).

@@ -88,6 +88,10 @@ jogo: ela precisa visitar cerca de 1.060 pontos. O aldeão comum do jogo só vis
 parado. A conferência da noite tem limite de 3.072 e também falhou; o motivo dessa segunda falha está em aberto e pede um
 teste com a mina real.
 
+**Depois, na 0.4.249:** a conferência da noite recebia de volta o meio caminho que o aldeão já seguia, em vez de procurar o
+inteiro, e mesmo com o inteiro na mão não o punha para andar. Os dois defeitos foram reproduzidos em teste de terreno plano e
+corrigidos (Regra 513). Falta ver na escada da mina.
+
 ### 5. 🟠 Primeiro bunker no primeiro salão — PEDIDO (nota 27)
 
 Hoje há bunker a cada três níveis (`MineBunker.EVERY_LEVELS`). Com 24 blocos entre salões, o primeiro ficaria perto de
@@ -126,6 +130,10 @@ Eles passam 64% e 55% do expediente em bloqueio produtivo, quase sem motivo regi
 falta é saber o que acontece entre um pedido e outro. Na taiga, a vila ainda pediu muro de arenito, que não tem como fazer
 (`VC_LOOP … SANDSTONE_WALL`, 3 vezes).
 
+**Depois, na 0.4.249:** parte do bloqueio do fundidor era conta errada: a areia que o pedreiro mói contava como serviço
+parado dele. O log não dizia qual pedido esperava; agora diz, em `VC_TIME_BLOCKED` (Regra 512). A causa do pedreiro fica para o
+próximo jogo.
+
 ### Sem defeito
 
 Os 370 arenitos de `solo_do_bioma` na taiga ficam entre y 59 e 61, debaixo da areia do fundo dos rios. É a Regra 363.
@@ -149,6 +157,8 @@ cartografia, baú e muda de cerejeira. A lista está no `TODO.md`.
 O jogador desfez 38 colunas do plano de alturas e 18 de calçamento, e refez uma em `-103, 62, 720`, dentro da mina.
 
 ## 6. Próxima decisão
+
+**O autor escolheu a opção C em 17-12.** Feita na candidata 0.4.249 (Regras 502 a 513, ADR-085).
 
 - 🅰️ **Só o que trava ou salta aos olhos.** Achados 1, 2 e 3. Porta livre, troncos e arco. Opus 5.5, esforço médio.
 - 🅱️ ⭐ **As causas de todas as notas.** O da opção A, mais: bunker no primeiro salão (5), casa do ofício reservada (7),

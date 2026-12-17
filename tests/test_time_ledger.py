@@ -98,3 +98,12 @@ class WaitReasonTest(unittest.TestCase):
         reasons = time_ledger.collect_waits(log)
         self.assertEqual(100, reasons["SMELTER"]["SMELT_MATERIAL:IRON_INGOT"])
         self.assertEqual(10, reasons["SMELTER"]["HELP"])
+
+    def test_blocked_reasons_have_their_own_line(self):
+        """Regra 512: o bloqueio diz o pedido que esperava e a trava que o segurava."""
+        log = [
+            "VC_TIME_BLOCKED version=1 colony=ab12cd34 window=300s MASON[s=30 CRAFT_STONE_MATERIAL:SANDSTONE_WALL:HELD=30]",
+        ]
+        self.assertEqual({}, dict(time_ledger.collect_waits(log)))
+        reasons = time_ledger.collect_waits(log, time_ledger.BLOCKED_LINE)
+        self.assertEqual(30, reasons["MASON"]["CRAFT_STONE_MATERIAL:SANDSTONE_WALL:HELD"])

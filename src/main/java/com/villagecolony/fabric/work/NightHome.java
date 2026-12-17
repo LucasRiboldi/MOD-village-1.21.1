@@ -46,6 +46,9 @@ final class NightHome {
     /** Quantas vezes os nós da busca do jogo a busca de casa pode visitar. */
     static final float NODE_MULTIPLIER = 4;
 
+    /** O passo do aldeão na caminhada comum do jogo. */
+    private static final double WALK_SPEED = 0.5;
+
     /** Andou ao menos isto desde a conferência anterior: está indo, não está preso. */
     static final int MOVED = 3;
 
@@ -117,7 +120,7 @@ final class NightHome {
             return false;
         }
 
-        if (hasPathHome(villager, bed.get())) {
+        if (walksHome(villager, bed.get())) {
             STILL.remove(workerId);
 
             return false;
@@ -139,10 +142,17 @@ final class NightHome {
         return BedTeleport.toBed(world, villager, workerId, "stuck with no path home at night");
     }
 
-    /** O caminho até a cama, buscado até {@link #HOME_RANGE} blocos; o atributo e os nós voltam ao normal. */
-    private static boolean hasPathHome(VillagerEntity villager, BlockPos bed) {
+    /**
+     * O caminho até a cama, buscado até {@link #HOME_RANGE} blocos; o atributo e os nós voltam ao normal. O aldeão segue por
+     * ele — Regra 513: a busca do jogo visita 768 nós, e a escada da mina pede mais de mil, então sozinho ele só acha meio
+     * caminho. Com meio caminho em curso, {@code findPathTo} devolve o próprio meio caminho; por isso ele para antes.
+     */
+    private static boolean walksHome(VillagerEntity villager, BlockPos bed) {
         EntityAttributeInstance follow = villager.getAttributeInstance(EntityAttributes.GENERIC_FOLLOW_RANGE);
         double usual = follow == null ? 0 : follow.getBaseValue();
+        Path before = villager.getNavigation().getCurrentPath();
+
+        villager.getNavigation().stop();
 
         try {
             if (follow != null) {
@@ -152,7 +162,11 @@ final class NightHome {
 
             Path path = villager.getNavigation().findPathTo(bed, 1);
 
-            return path != null && path.reachesTarget();
+            boolean home = path != null && path.reachesTarget();
+
+            villager.getNavigation().startMovingAlong(home ? path : before, WALK_SPEED);
+
+            return home;
         } finally {
             if (follow != null) {
                 follow.setBaseValue(usual);

@@ -22,6 +22,7 @@ from collections import defaultdict
 
 LINE = re.compile(r"VC_TIME version=(\d+) colony=\w+ window=\d+s(.*)")
 WAIT_LINE = re.compile(r"VC_TIME_WAIT version=1 colony=(\w+) window=(\d+)s(.*)")
+BLOCKED_LINE = re.compile(r"VC_TIME_BLOCKED version=1 colony=(\w+) window=(\d+)s(.*)")
 WAIT_ENTRY = re.compile(r"(\w+)\[s=\d+((?: [^\]=]+=\d+)*)\]")
 ENTRY = re.compile(r"(\w+)\[s=(\d+)(?: ([^\]]*))?\]")
 LEGACY_STATES = ("work", "walk", "wait", "blocked", "idle", "stranded")
@@ -141,12 +142,12 @@ def format_summary(profession, total, pct, said):
     return f"{profession} ({total:.0f} s) {states} | " + ("; ".join(said) or "ok")
 
 
-def collect_waits(text_lines):
-    """Segundos de espera por profissão e motivo (Regra 339): o pedido que o aldeão segurava parado, ou HELP."""
+def collect_waits(text_lines, pattern=WAIT_LINE):
+    """Segundos por profissão e motivo: a espera (Regra 339) ou, com BLOCKED_LINE, o bloqueio produtivo (Regra 512)."""
     reasons = defaultdict(lambda: defaultdict(int))
 
     for text in text_lines:
-        match = WAIT_LINE.search(text)
+        match = pattern.search(text)
         if not match:
             continue
         for profession, pairs in WAIT_ENTRY.findall(match.group(3)):
@@ -170,9 +171,11 @@ def main(paths):
         for row in rows:
             print(format_summary(*row))
 
-    waits = collect_waits(text)
-    if waits:
-        print("\nEspera por motivo (Regra 339), os 3 mais longos de cada ofício, em segundos:")
+    for title, pattern in (("Espera por motivo (Regra 339)", WAIT_LINE), ("Bloqueio por motivo (Regra 512)", BLOCKED_LINE)):
+        waits = collect_waits(text, pattern)
+        if not waits:
+            continue
+        print(f"\n{title}, os 3 mais longos de cada ofício, em segundos:")
         for profession in sorted(waits):
             top = sorted(waits[profession].items(), key=lambda kv: (-kv[1], kv[0]))[:3]
             print(f"  {profession:<12}" + "  ".join(f"{reason}={secs}" for reason, secs in top))

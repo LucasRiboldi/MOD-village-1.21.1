@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.coordination.ReservationGate;
 import com.villagecolony.core.coordination.TaskLoopGuard;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskState;
@@ -9,7 +10,10 @@ import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.service.ProfessionRegistry;
 import net.minecraft.server.world.ServerWorld;
 
+import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -30,7 +34,8 @@ final class TradeDemand {
 
     private final Set<Capability> open = EnumSet.noneOf(Capability.class);
 
-    private final Set<Capability> blocked = EnumSet.noneOf(Capability.class);
+    /** Os pedidos que esperam, por capacidade, com o motivo do primeiro de cada uma (Regra 512). */
+    private final Map<Capability, String> blocked = new EnumMap<>(Capability.class);
 
     private TradeDemand() {
     }
@@ -45,9 +50,18 @@ final class TradeDemand {
                 continue;
             }
 
-            boolean ready = !TaskLoopGuard.isHeld(task) && OrderGate.open(world, colonyId, task);
+            if (OrderGate.crusherCovers(world, colonyId, task)) {
+                continue; // a areia que o pedreiro mói não espera ninguém: não é serviço do fundidor (Regra 512)
+            }
 
-            (ready ? demand.open : demand.blocked).add(capability);
+            boolean held = TaskLoopGuard.isHeld(task);
+
+            if (!held && OrderGate.open(world, colonyId, task)) {
+                demand.open.add(capability);
+            } else {
+                demand.blocked.putIfAbsent(capability, task.type() + ":" + task.targetResource() + ":"
+                        + (held ? "HELD" : ReservationGate.of(task.type())));
+            }
         }
 
         return demand;
@@ -58,6 +72,12 @@ final class TradeDemand {
             return Level.OPEN;
         }
 
-        return blocked.stream().anyMatch(ProfessionRegistry.of(profession)::canPerform) ? Level.BLOCKED : Level.NONE;
+        return blockedOrder(profession).isPresent() ? Level.BLOCKED : Level.NONE;
+    }
+
+    /** O pedido do ofício que espera, e a trava que o segura: {@code CRAFT_STONE_MATERIAL:FLOWER_POT:CRAFT_INPUT} (Regra 512). */
+    Optional<String> blockedOrder(ProfessionType profession) {
+        return blocked.entrySet().stream().filter(entry -> ProfessionRegistry.of(profession).canPerform(entry.getKey()))
+                .map(Map.Entry::getValue).findFirst();
     }
 }

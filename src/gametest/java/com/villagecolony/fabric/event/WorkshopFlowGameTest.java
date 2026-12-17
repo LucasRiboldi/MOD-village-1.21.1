@@ -213,6 +213,21 @@ public final class WorkshopFlowGameTest implements FabricGameTest {
         }));
     }
 
+    /** Regra 512: a areia que o pedreiro dá conta de moer não deixa o fundidor como bloqueado. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "workshop_crusher_demand", tickLimit = 200)
+    public void theSandTheMasonCrushesDoesNotBlockTheSmelter(TestContext context) {
+        Shop shop = new Shop(context, ProfessionType.SMELTER, 1);
+        UUID mason = UUID.randomUUID();
+        VillageColonyMod.WORKERS.register(mason, shop.colony.id()).assign(ProfessionType.MASON);
+        shop.owned.owning(mason);
+        shop.stock(Items.GRAVEL, 16);
+        shop.order(TaskType.COLLECT_SURFACE_RESOURCE, ResourceType.SAND, 8);
+
+        context.runAtTick(150, () -> shop.finish(() -> context.assertTrue(
+                shop.seconds("productive_blocked") == 0 && shop.seconds("no_demand") > 0,
+                "Regra 512: a areia do britador contou como bloqueio do fundidor: " + shop.line())));
+    }
+
     /** Uma colônia com um baú e artesãos do mesmo ofício. */
     private static final class Shop {
 
