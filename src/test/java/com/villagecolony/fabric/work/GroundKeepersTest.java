@@ -42,9 +42,9 @@ class GroundKeepersTest {
         inside.add(at(9, 5));
 
         List<ColonyPos> back = PathTrim.unmarked(inside, graph, Set.of(com.villagecolony.core.construction.model.ColonyRoads.column(3, 2)),
-                List.of(), List.of(at(7, 3)));
+                List.of(new com.villagecolony.core.construction.model.PathStep(7, 64, 3, com.villagecolony.core.type.Side.EAST, 0, 0)));
 
-        assertEquals(Set.of(at(5, 4), at(9, 5)), new HashSet<>(back), "Regra 242: a linha, a porta ou o planejado voltou ao solo");
+        assertEquals(Set.of(at(5, 4), at(9, 5)), new HashSet<>(back), "Regra 514: a linha, a porta ou o que falta calçar voltou ao solo");
     }
 
     @Test

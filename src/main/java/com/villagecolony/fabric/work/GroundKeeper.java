@@ -25,7 +25,7 @@ import java.util.UUID;
  *   <li>a frente da porta e a escada da mina tapadas ({@link DoorClearing}, {@link MineStairClearing}, Regra 356);</li>
  *   <li>a linha do grafo a calçar, com o fardo de feno no caminho tirado para os baús ({@link PathPaving}, que tem a
  *       vez enquanto há trecho a calçar, sem parar o resto desta lista — Regra 358);</li>
- *   <li>o caminho fora da linha volta ao solo do bioma, para ficar uma linha só ({@link PathTrim});</li>
+ *   <li>o caminho sem o grafo por cima vira relva, ou arenito no deserto ({@link PathTrim}, só ele, Regra 514);</li>
  *   <li>entre as construções: o lote da obra aberta, o vão sob a peça da vila, o vão entre as bases e a volta das
  *       casas, na altura da rua da construção e com o excesso limpo;</li>
  *   <li>o plano de alturas da vila inteira, com degrau de até 1 ({@link GradeWork}, Regra 357, ADR-063);</li>
@@ -111,7 +111,6 @@ public final class GroundKeeper {
             if (done > 0) {
                 keeper.swingHand(Hand.MAIN_HAND);
                 WorkTime.groundWork(keeper.getUuid(), world.getTime());
-                KeeperShift.worked(colony.id());
             } else if (GradeWork.targetOf(colony.id(), keeper.getUuid()).isEmpty() && !PathTrim.isWalking(colony.id(), keeper.getUuid())
                     && !StrayBlocks.isTendingGround(keeper.getUuid())) {
                 // Nada a fazer no chão agora: a vez volta à calçada (Regra 441).
@@ -149,14 +148,20 @@ public final class GroundKeeper {
         }
 
         // O Zelador anda até a coluna e troca um bloco por passada (Regra 390); enquanto anda, o resto espera.
-        int trimmed = PathTrim.work(world, colony, keeper);
+        // A vez do chão entre as de calçar tem um tanto para isto e outro para nivelar (Regra 514).
+        if (!KeeperShift.mayTrim(colony.id())) {
+            PathTrim.release(colony.id(), keeper.getUuid());
+        }
+
+        int trimmed = KeeperShift.mayTrim(colony.id()) ? PathTrim.work(world, colony, keeper) : 0;
 
         if (trimmed < 0) {
             return 0;
         }
 
         if (trimmed > 0) {
-            ActionJournal.action(keeper.getUuid(), "LEVELLED", "minecraft:grass_block", trimmed, keeper.getBlockPos(),
+            ActionJournal.action(keeper.getUuid(), "LEVELLED", net.minecraft.registry.Registries.BLOCK.getId(
+                    PathTrim.groundAt(world, keeper.getBlockPos())).toString(), trimmed, keeper.getBlockPos(),
                     "the path beside the line");
             count(world, colony.id(), 2, trimmed);
             return trimmed;
@@ -256,6 +261,13 @@ public final class GroundKeeper {
         }
 
         day[slot] += amount;
+
+        // A janela do chão desconta o que ele fez nela; calçar é fora dela (Regras 441 e 514).
+        if (slot == 2) {
+            KeeperShift.trimmed(colonyId);
+        } else if (slot == 3) {
+            KeeperShift.worked(colonyId);
+        }
     }
 
     /**

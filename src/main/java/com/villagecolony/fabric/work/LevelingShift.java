@@ -14,8 +14,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Regra 481: quem ficou sem serviço pode assumir o nivelamento por pelo menos doze minutos; no turno, ele também devolve ao
- * solo o caminho fora da linha, antes de nivelar (Regra 495).
+ * Regra 481: quem ficou sem serviço pode assumir o nivelamento por pelo menos doze minutos. O caminho sem o grafo por cima
+ * não entra no turno: só o Zelador o troca (Regra 514).
  */
 public final class LevelingShift {
     static final int IDLE_BEFORE_SHIFT = 2 * 60 * 20;
@@ -61,32 +61,24 @@ public final class LevelingShift {
         if (tag != null && now >= deadline(tag)) {
             villager.removeCommandTag(tag);
             GradeWork.release(colony.id(), id);
-            PathTrim.release(colony.id(), id);
             VillageColonyMod.LOGGER.info("VC_LEVEL_SHIFT colony={} worker={} event=END rule=481", colony.id(), id);
             return;
         }
         if (!IdleWorkers.isFree(world, villager, IdleWorkers.Help.LEVELING)) {
             if (tag != null) {
                 GradeWork.release(colony.id(), id);
-                PathTrim.release(colony.id(), id);
             }
             return;
         }
         if (tag == null) {
             Idle idle = IDLE.get(id);
             if (!full || idle == null || now - idle.last() > 20 || now - idle.since() < IDLE_BEFORE_SHIFT
-                    || WorkTargets.of(id).isPresent() || (!GradeWork.hasPending(world, colony.id()) && !PathTrim.hasPending(world, colony))) return;
-        } else if (!full && !GradeWork.arrived(world, colony.id(), villager) && !PathTrim.arrived(colony.id(), villager)) {
+                    || WorkTargets.of(id).isPresent() || !GradeWork.hasPending(world, colony.id())) return;
+        } else if (!full && !GradeWork.arrived(world, colony.id(), villager)) {
             return;
         }
 
-        int result = GradeWork.targetOf(colony.id(), id).isPresent() ? 0 : PathTrim.work(world, colony, villager);
-        if (result > 0) {
-            ActionJournal.action(id, "LEVELLED", "minecraft:grass_block", result, villager.getBlockPos(), "the path beside the line");
-        }
-        if (result == 0) {
-            result = GradeWork.walk(world, colony, villager);
-        }
+        int result = GradeWork.walk(world, colony, villager);
         if (result == 0) return;
         if (tag == null) {
             long until = begin(villager, now);

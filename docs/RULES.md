@@ -556,6 +556,7 @@ regra que foi emendada. O corpo de cada regra vive em
 | 511 | **O lenhador derruba as árvores do lote antes da obra** (escolha C do autor, 17-12, jogo da 0.4.248; ADR-085; emenda a Regra 22). O lote escolhido fica guardado enquanto ele corta, e as árvores dele vêm antes de qualquer outra. Sem lenhador disponível, ou com 2.400 tiques de expediente sem tronco a menos, a obra abre como antes e a preparação limpa o lote. Candidata | `TreeOrdersGameTest` |
 | 512 | **O bloqueio diz qual pedido esperava** (escolha C do autor, 17-12, jogo da 0.4.248: pedreiro e fundidor com pedido e sem produzir; completa as Regras 339 e 487). A linha `VC_TIME_BLOCKED` traz, por ofício, os segundos de cada pedido que esperava e a trava que o segurava, e o `time_ledger.py` a mostra. A areia que o pedreiro dá conta de moer não conta como bloqueio do fundidor: não é serviço dele. Candidata | `WorkshopFlowGameTest`, `WorkTimeSwingGameTest`, `tests/test_time_ledger.py` |
 | 513 | **De noite, o aldeão segue o caminho inteiro até a cama** (escolha C do autor, 17-12, jogo da 0.4.248: o mineiro teleportado do salão para a cama; emenda a Regra 142). A busca do jogo para em 768 pontos e só acha meio caminho, e a conferência da noite recebia de volta esse meio caminho no lugar do inteiro. Agora ela esquece o meio caminho, procura até 128 blocos e põe o aldeão no caminho que achou. Candidata | `NightHomeRangeGameTest` |
+| 514 | **Caminho sem o grafo por cima vira relva, e arenito no deserto** (autor, 17-12: "todos os blocos de caminho da vila que não tiverem o grafo passando por cima deles, devem ser substituídos por blocos de relva em todos biomas, só no deserto que deve ser substituído por arenito, essa função de trocar deve ser do zelador inicialmente"; ADR-083; emenda as Regras 180, 242, 390, 481 e 495). Conta como do grafo a linha, o nó, a entrada e o que falta calçar; o caminho só planejado não conta. Só o Zelador troca, um bloco por vez e ao lado dele, até 16 entre duas vezes de calçar. O caminho da vila gerada sai logo, também fora da caixa; com entrada à espera de ligação, espera. O que a colônia calçou espera dois dias fora da linha, para a rua que muda de lugar não ser tirada e calçada de novo. Debaixo de bloco cheio ou de água fica terra, porque a relva morre ali. Fica o que o jogador pôs. Candidata | `PathTrimKeeperGameTest`, `KeeperShiftTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -653,6 +654,11 @@ Regras que o autor declarou **temporárias** e vão sair.
 | 390 | Emenda de 16-12 (Regra 495) | Sai também o caminho que a colônia não pôs, menos o do jogador |
 | 440 | Emenda de 16-12 (Regra 495) | O caminho de areia fora da linha volta a areia ou arenito |
 | 481 | Emenda de 16-12 (Regra 495) | O turno de nivelamento também troca o caminho fora da linha |
+| 180 | Emenda de 17-12 (Regra 514) | O caminho coberto vira relva, ou arenito no deserto; terra só debaixo de bloco cheio ou de água |
+| 242 | Emenda de 17-12 (Regra 514) | O caminho só planejado, sem o grafo por cima, também sai |
+| 390 | Emenda de 17-12 (Regra 514) | Só o caminho que a colônia calçou espera os dois dias; o da vila gerada sai logo |
+| 481 | Emenda de 17-12 (Regra 514) | O turno de nivelamento não troca mais caminho: isso é só do Zelador |
+| 495 | Emenda de 17-12 (Regra 514) | Relva em todo bioma, também na neve, e só pelo Zelador; a espera de dois dias vale só para o que a colônia calçou |
 | 241 | Emenda de 16-12 (Regra 496) | O molde ganha composteira na borda e duas tochas em quinas opostas |
 | 289 | Emenda de 16-12 (Regra 496) | Cada canteiro recebe a lavoura do seu quarto, e não a que a vila tem menos |
 | 325 | Emenda de 16-12 (Regra 496) | Cada canteiro recebe a lavoura do seu quarto; sem semente dela em baú, entra a que a vila tem menos |

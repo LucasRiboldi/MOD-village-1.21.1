@@ -38,3 +38,12 @@ Jogo da 0.4.244, 101 dias (`docs/testing/relatorios/jogo-20261216-0848.md`) e o 
   jogador deixar flutuando, mais alto que largo e sem outro bloco encostado, também cai.
 - O pilar no chão, a viga encostada numa obra e a parede continuam intocados (Regra 3).
 - O efeito em jogo só o próximo mundo novo mede.
+
+## Emenda de 2026-12-17 — Regra 514
+
+Pedido direto do autor, que muda o item 5. O caminho sem o grafo por cima vira relva em todo bioma, também na neve, e
+arenito no deserto. Só o Zelador troca, por enquanto: o turno de nivelamento deixa de ajudar nisso.
+
+No jogo da 0.4.248 a vila tinha 760 caminhos fora da linha no primeiro dia e nenhum foi trocado nos dois primeiros, por
+causa da espera de dois dias. Ela passa a valer só para o que a colônia calçou: sem ela, a rua que muda de lugar seria
+tirada e calçada de novo, como no jogo da 0.4.150. O caminho da vila gerada sai logo.

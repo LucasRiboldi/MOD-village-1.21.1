@@ -125,7 +125,7 @@ public class RoadRulesGameTest implements FabricGameTest {
             PathTrim.cover(colony.id(), low);
             trim(world, colony);
 
-            context.assertTrue(world.getBlockState(low).isOf(Blocks.DIRT), "Regra 180: quem arruma o chão não devolveu o coberto à terra");
+            context.assertTrue(world.getBlockState(low).isOf(Blocks.GRASS_BLOCK), "Regra 514: o coberto com ar em cima não virou relva");
             context.assertTrue(PathTrim.coveredOf(colony.id()).isEmpty(), "Regra 242: o coberto ficou na fila depois de feito");
             context.assertTrue(world.getBlockState(under).isOf(Blocks.DIRT_PATH), "Regra 231: o caminho com 2 livres virou terra");
         } finally {

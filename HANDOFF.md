@@ -9,6 +9,14 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-17 — caminho sem o grafo por cima, 0.4.250
+
+- Claude Code com Opus 5.5, na `feat/caminho-fora-do-grafo`, a partir da `main` (`660c0211`, com a 0.4.249 pelo PR #160). Pedido direto do autor; Regra 514 em `PathTrim` e `KeeperShift`, emenda na ADR-083.
+- Sentinela `full` `20261217T123933Z`: 1.519 GameTests, sem falha.
+- A CI do PR #160 caiu em dois testes sem relação com ele, corrigidos no mesmo PR: o teto de 50 ms do corredor e o atril que um teste que falha deixa no mundo.
+- "Inicialmente" do Zelador: se o autor quiser ajuda de outros, a volta é em `LevelingShift`.
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+
 ## Sessão 2026-12-17 — correções do jogo da 0.4.248, 0.4.249
 
 - Claude Code com Opus 5.5, na `feat/jogo-0248-causas`, a partir da `main` (`b507736e`). O autor escolheu a opção C da [auditoria](docs/testing/relatorios/jogo-20261217-0047-auditoria.md). Regras 502 a 513; decisão do lenhador na ADR-085.
