@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.integration;
 
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.colony.service.VillageDetector;
 import com.villagecolony.core.construction.model.Blueprint;
 import com.villagecolony.core.construction.model.BlueprintBlock;
 import com.villagecolony.core.type.ColonyPos;
@@ -19,6 +20,9 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.poi.PointOfInterest;
+import net.minecraft.world.poi.PointOfInterestStorage;
+import net.minecraft.world.poi.PointOfInterestTypes;
 
 import java.util.List;
 
@@ -94,6 +98,8 @@ public class BiomeBlueprintsGameTest implements FabricGameTest {
         village(context, mouth, "minecraft:desert");
 
         context.waitAndRun(3, () -> {
+            onlyOwnBeds(world, mouth);
+
             try {
                 desertArch(context, world, mouth);
             } finally {
@@ -140,6 +146,8 @@ public class BiomeBlueprintsGameTest implements FabricGameTest {
         village(context, center, "minecraft:taiga");
 
         context.waitAndRun(3, () -> {
+            onlyOwnBeds(world, center);
+
             ColonyFixture fixture = ColonyFixture.colonyAtWorld(center);
             Colony colony = fixture.colony();
             ColonyPos origin = MinecraftTypeAdapter.toColonyPos(center.add(4, 0, 4));
@@ -222,6 +230,21 @@ public class BiomeBlueprintsGameTest implements FabricGameTest {
         biome(world, center, biome);
     }
 
+    /**
+     * Só as camas do teste votam no estilo: o mundo de teste tem semente sorteada, e a vila gerada a até
+     * {@link VillageDetector#SEARCH_RADIUS} blocos, fora do centro, votaria planície com mais camas que as três daqui.
+     */
+    private static void onlyOwnBeds(ServerWorld world, BlockPos center) {
+        PointOfInterestStorage beds = world.getPointOfInterestStorage();
+
+        beds.getInSquare(type -> type.matchesKey(PointOfInterestTypes.HOME), center, VillageDetector.SEARCH_RADIUS,
+                        PointOfInterestStorage.OccupationStatus.ANY)
+                .map(PointOfInterest::getPos)
+                .filter(bed -> Math.abs(bed.getX() - center.getX()) > 24 || Math.abs(bed.getZ() - center.getZ()) > 24)
+                .toList()
+                .forEach(beds::remove);
+    }
+
     private static void forced(ServerWorld world, BlockPos center, boolean forced) {
         for (int cx = (center.getX() - 24) >> 4; cx <= (center.getX() + 24) >> 4; cx++) {
             for (int cz = (center.getZ() - 24) >> 4; cz <= (center.getZ() + 24) >> 4; cz++) {
@@ -232,9 +255,10 @@ public class BiomeBlueprintsGameTest implements FabricGameTest {
 
     /** O bioma pedido em volta do centro. */
     private static void biome(ServerWorld world, BlockPos center, String biome) {
-        // O /fillbiome recusa mais de 32.768 blocos: a área cobre as camas e o centro, que é o que o estilo lê.
-        BlockPos from = center.add(-16, -4, -16);
-        BlockPos to = center.add(16, 8, 16);
+        // O jogo embaralha a borda do bioma em alguns blocos, conforme a semente: as camas ficam a 9 blocos dela ou mais.
+        // Baixa porque o /fillbiome recusa mais de 32.768 blocos.
+        BlockPos from = center.add(-24, -4, -24);
+        BlockPos to = center.add(24, 4, 24);
 
         try {
             world.getServer().getCommandManager().getDispatcher().execute(
