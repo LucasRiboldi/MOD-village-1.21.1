@@ -6,7 +6,9 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.EditLedger;
+import com.villagecolony.fabric.integration.MineYard;
 import com.villagecolony.fabric.integration.PlayerGround;
 import com.villagecolony.fabric.integration.VillageBiomes;
 import com.villagecolony.fabric.integration.VillageRoad;
@@ -26,12 +28,12 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * A rua é uma linha de um bloco — Regras 186, 242, 390 e 495. O caminho de dentro da caixa sem nenhuma marca do grafo
- * (linha, nó, entrada, o que falta calçar e o que está planejado) volta a ser o solo do bioma, relva na maioria e arenito
- * no deserto, depois de {@value #WAIT_DAYS} dias de jogo fora de toda linha, também o da vila gerada (autor, jogo da
- * 0.4.244); só o que o jogador pôs fica ({@link PlayerGround}). O caminho coberto, sem 2 livres em cima, vira terra (Regra
- * 180). Quem troca é o Zelador e quem está no turno de nivelamento ({@link #work}): cada um anda até a coluna dele e troca
- * um bloco por passada, e cada troca vai para o diário dos blocos (Regra 384). Porta e construção ficam.
+ * A rua é uma linha de um bloco — Regras 186, 242, 390, 495 e 514. O caminho da vila sem o grafo por cima (linha, nó,
+ * entrada e o que falta calçar) vira relva em todo bioma, e arenito no deserto ({@link #groundAt}). O da vila gerada sai
+ * logo; o que a colônia calçou espera {@value #WAIT_DAYS} dias de jogo fora de toda linha, para a rua que muda de lugar não
+ * ser tirada e calçada de novo. O que o jogador pôs fica ({@link PlayerGround}), e porta e construção também. O caminho
+ * coberto, sem 2 livres em cima, sai do mesmo jeito (Regra 180). Só o Zelador troca ({@link #work}): ele anda até a coluna,
+ * troca um bloco por vez, e cada troca vai para o diário dos blocos (Regra 384).
  */
 final class PathTrim {
 
@@ -90,21 +92,46 @@ final class PathTrim {
         return java.util.Collections.unmodifiableSet(COVERED.getOrDefault(colonyId, new java.util.LinkedHashSet<>()));
     }
 
+    /** O que o caminho vira: arenito no deserto, relva em todo outro bioma (Regra 514). */
+    static Block groundAt(ServerWorld world, BlockPos at) {
+        return VillageBiomes.foundationGroundAt(world, at) == Blocks.SAND ? Blocks.SANDSTONE : Blocks.GRASS_BLOCK;
+    }
+
+    /** O mesmo com {@code top} em cima: a relva morre debaixo de bloco cheio ou de água, e ali fica terra (Regra 180). */
+    static BlockState groundUnder(ServerWorld world, BlockPos on, BlockState top) {
+        Block ground = groundAt(world, on.down());
+        boolean dark = top.isOpaqueFullCube(world, on) || !top.getFluidState().isEmpty();
+
+        return (dark && ground == Blocks.GRASS_BLOCK ? Blocks.DIRT : ground).getDefaultState();
+    }
+
     /**
-     * O caminho de dentro da caixa sem nenhuma marca do grafo: fora da linha e dos nós, fora da frente das portas, do que
-     * falta calçar e do que está planejado (Regra 242).
+     * O caminho que é da vila: o de dentro da caixa, e o de fora encostado nele que é rua da vila gerada ou que a colônia
+     * calçou (Regra 514).
      */
-    static List<ColonyPos> unmarked(java.util.Set<ColonyPos> inside, com.villagecolony.core.construction.model.RoadGraph graph,
-                                    java.util.Set<Long> atTheDoor, java.util.Collection<com.villagecolony.core.construction.model.PathStep> toPave,
-                                    java.util.Collection<ColonyPos> planned) {
+    static Set<ColonyPos> ofTheVillage(ServerWorld world, Set<ColonyPos> inside, Set<ColonyPos> found) {
+        Set<ColonyPos> village = new HashSet<>(inside);
+
+        found.stream().filter(at -> !inside.contains(at)).filter(at -> isLaid(world, at.x(), at.z())
+                || BlockProtection.isVillageStreet(world, MinecraftTypeAdapter.toBlockPos(at))).forEach(village::add);
+
+        return village;
+    }
+
+    private static boolean isLaid(ServerWorld world, int x, int z) {
+        return com.villagecolony.data.save.ColonySavedData.get(world.getServer()).roadGraphs().laidByAColony(x, z);
+    }
+
+    /** O caminho sem o grafo por cima: fora da linha e dos nós, da frente das portas e do que falta calçar (Regra 514). */
+    static List<ColonyPos> unmarked(java.util.Set<ColonyPos> paths, com.villagecolony.core.construction.model.RoadGraph graph,
+                                    java.util.Set<Long> atTheDoor, java.util.Collection<com.villagecolony.core.construction.model.PathStep> toPave) {
         java.util.Set<Long> marked = new java.util.HashSet<>(atTheDoor);
 
         graph.nodes().forEach(node -> marked.add(ColonyRoads.column(node.position().x(), node.position().z())));
         graph.edges().forEach(edge -> edge.columns().forEach(at -> marked.add(ColonyRoads.column(at.x(), at.z()))));
         toPave.forEach(step -> marked.add(ColonyRoads.column(step.x(), step.z())));
-        planned.forEach(at -> marked.add(ColonyRoads.column(at.x(), at.z())));
 
-        return inside.stream()
+        return paths.stream()
                 .filter(at -> !marked.contains(ColonyRoads.column(at.x(), at.z())))
                 .toList();
     }
@@ -134,7 +161,7 @@ final class PathTrim {
         int done = 0;
 
         while (done < BUDGET) {
-            Optional<Target> next = next(world, colony, null);
+            Optional<Target> next = next(world, colony, null, true);
 
             if (next.isEmpty()) {
                 break;
@@ -158,9 +185,9 @@ final class PathTrim {
         return target != null && beside(worker, target.at());
     }
 
-    /** Se há coluna a devolver ao solo agora, para quem está sem serviço assumir o turno (Regra 495). */
+    /** Se há coluna a trocar agora, para o Zelador ganhar a vez do chão entre as de calçar (Regra 514). */
     static boolean hasPending(ServerWorld world, Colony colony) {
-        return next(world, colony, null).isPresent();
+        return next(world, colony, null, false).isPresent();
     }
 
     /** Larga a coluna deste aldeão, se ele tinha uma. */
@@ -171,9 +198,9 @@ final class PathTrim {
     }
 
     /**
-     * Uma passada de quem limpa (Regras 390 e 495): anda até a coluna mais perto dele e, ao lado dela, troca um bloco; a
-     * seguinte, se estiver ao alcance, já fica marcada. Devolve 1 com a troca, -1 enquanto anda e 0 sem nada a fazer ou
-     * enquanto ele calça.
+     * Uma passada do Zelador (Regras 390 e 514): anda até a coluna mais perto dele e, ao lado dela, troca um bloco e já
+     * segue para a próxima, enquanto a vez do chão durar ({@link KeeperShift}). Devolve 1 com a troca,
+     * -1 enquanto anda e 0 sem nada a fazer ou enquanto ele calça.
      */
     static int work(ServerWorld world, Colony colony, VillagerEntity keeper) {
         if (PathPaving.isPaving(keeper.getUuid())) {
@@ -184,7 +211,7 @@ final class PathTrim {
         Target target = targets.get(keeper.getUuid());
 
         if (target == null || !stillDue(world, colony, target)) {
-            Optional<Target> next = next(world, colony, keeper);
+            Optional<Target> next = next(world, colony, keeper, true);
 
             if (next.isEmpty()) {
                 release(colony.id(), keeper.getUuid());
@@ -201,9 +228,7 @@ final class PathTrim {
                 return 0;
             }
 
-            targets.put(keeper.getUuid(), new Target(target.at(), target.covered(), target.walked() + GroundKeeper.EVERY));
-            WorkTargets.set(keeper.getUuid(), WalkLegs.towards(world, keeper.getBlockPos(), target.at().up())
-                    .orElse(target.at().up()), 2);
+            walkTo(world, colony, keeper, new Target(target.at(), target.covered(), target.walked() + GroundKeeper.EVERY));
             return -1;
         }
 
@@ -211,8 +236,10 @@ final class PathTrim {
         WorkTargets.clear(keeper.getUuid());
 
         if (apply(world, colony, target)) {
-            next(world, colony, keeper).filter(after -> beside(keeper, after.at()))
-                    .ifPresent(after -> targets.put(keeper.getUuid(), after));
+            if (KeeperShift.mayTrimAnother(colony.id())) {
+                next(world, colony, keeper, true).ifPresent(after -> walkTo(world, colony, keeper, after));
+            }
+
             return 1;
         }
 
@@ -222,21 +249,34 @@ final class PathTrim {
         return 0;
     }
 
+    /** Marca a coluna como a dele; longe dela, ele já sai andando. */
+    private static void walkTo(ServerWorld world, Colony colony, VillagerEntity keeper, Target target) {
+        TARGET.computeIfAbsent(colony.id(), ignored -> new HashMap<>()).put(keeper.getUuid(), target);
+
+        if (!beside(keeper, target.at())) {
+            WorkTargets.set(keeper.getUuid(), WalkLegs.towards(world, keeper.getBlockPos(), target.at().up())
+                    .orElse(target.at().up()), 2);
+        }
+    }
+
     private static boolean beside(VillagerEntity worker, BlockPos at) {
         return worker.getBlockPos().isWithinDistance(at, PathPaving.REACH + 1);
     }
 
     /**
      * A próxima coluna a trocar: o coberto primeiro, depois a sobra que já esperou os dias, a mais perto de quem limpa e
-     * que ninguém mais está limpando.
+     * que ninguém mais está limpando. Só quem vai trocar a coluna coberta a tira da fila ({@code take}).
      */
-    private static Optional<Target> next(ServerWorld world, Colony colony, @org.jspecify.annotations.Nullable VillagerEntity worker) {
+    private static Optional<Target> next(ServerWorld world, Colony colony, @org.jspecify.annotations.Nullable VillagerEntity worker,
+                                         boolean take) {
         java.util.Iterator<BlockPos> covered = COVERED.getOrDefault(colony.id(), new java.util.LinkedHashSet<>()).iterator();
 
         while (covered.hasNext()) {
             BlockPos at = covered.next();
 
-            covered.remove();
+            if (take) {
+                covered.remove();
+            }
 
             if (world.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) && VillageRoad.isPathBlock(world.getBlockState(at))
                     && !GAVE_UP.getOrDefault(colony.id(), Set.of()).contains(at)) {
@@ -283,10 +323,11 @@ final class PathTrim {
         return target.covered() ? VillageRoad.isPathBlock(world.getBlockState(target.at())) : isDue(world, colony, target.at());
     }
 
-    /** A sobra que pode voltar ao solo agora: caminho ou rua da vila, fora de construção, que não é do jogador e já esperou. */
+    /** A sobra que pode sair agora: caminho ou rua da vila, fora de construção, que não é do jogador e já esperou o que devia. */
     private static boolean isDue(ServerWorld world, Colony colony, BlockPos at) {
         if (!world.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) || !isPath(world, at)
                 || BuildingGaps.insideABuilding(world, colony, at.getX(), at.getZ()) || keep.test(world, at)
+                || MineYard.isYard(at, world.getBlockState(at)) // o caminho sob o arco é da mina (Regra 302)
                 || GAVE_UP.getOrDefault(colony.id(), Set.of()).contains(at)) {
             return false;
         }
@@ -295,7 +336,10 @@ final class PathTrim {
         long since = SINCE.computeIfAbsent(colony.id(), ignored -> new HashMap<>())
                 .computeIfAbsent(ColonyRoads.column(at.getX(), at.getZ()), ignored -> today);
 
-        return today - since >= waitDays;
+        // Com entrada à espera de ligação (Regra 388), a linha ainda vai mudar: o caminho que está lá também espera.
+        boolean waits = isLaid(world, at.getX(), at.getZ()) || RoadGraphBuilds.lastQueued(colony.id()) > 0;
+
+        return !waits || today - since >= waitDays;
     }
 
     /** Troca a coluna e registra no diário dos blocos (Regra 384). */
@@ -305,10 +349,7 @@ final class PathTrim {
         if (target.covered()) {
             RoadGraphRefresh.coverPath(world, at.up(), world.getBlockState(at.up()));
         } else if (isDue(world, colony, at)) {
-            // No deserto a coluna volta como arenito firme, e não areia solta (Regra 440).
-            Block ground = VillageBiomes.foundationGroundAt(world, at);
-
-            world.setBlockState(at, (ground == Blocks.SAND ? Blocks.SANDSTONE : ground).getDefaultState());
+            world.setBlockState(at, groundUnder(world, at.up(), world.getBlockState(at.up())));
         }
 
         if (isPath(world, at)) {

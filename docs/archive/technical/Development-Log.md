@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 17-12-2026 — 0.4.250, caminho sem o grafo por cima
+
+A Regra 495 já tirava esse caminho, mas o jogo da 0.4.248 mostrou 760 fora da linha e nenhum trocado nos dois primeiros dias, por causa da espera. Ela existe contra a rua tirada e calçada de novo, e por isso ficou só para o que a colônia calçou. O que falta calçar é só a linha e as entradas, então tirar o caminho planejado não cria laço; o bloco sob o arco da mina criaria, e ficou protegido. Sem os ajudantes, as 4 colunas por janela eram pouco: a troca ganhou a conta dela, e o Zelador já sai andando para a próxima em vez de esperar a passada de dez segundos. `hasPending` consumia a fila do coberto só por perguntar.
+
 ## 17-12-2026 — 0.4.249, correções do jogo da 0.4.248
 
 A auditoria dizia que o alvo da lomba era desconhecido; a foto do terreno mostrou alvo 65 desde o dia 0, recusado como peça da vila. A primeira versão da faixa em frente ao arco quebrou a folga da escada (Regra 210) na bateria completa e passou a valer só com o pátio pronto. Na conferência da noite, `findPathTo` devolve o caminho em curso quando o destino é o mesmo, então a busca larga nunca rodava para quem já seguia meio caminho. O log não guardava o motivo do bloqueio produtivo; sem ele, a causa do pedreiro não se prova. Sentinela `fast` `20261217T065147Z`: unitários e 1.518 GameTests, sem falha.

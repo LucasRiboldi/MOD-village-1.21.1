@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 400
+- **Cita a regra:** 401
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -449,7 +449,7 @@ classe prova menos ainda.
 | 438 | A rua do deserto nasce em caminho de areia (autor 09-12, opção B da pesquisa docs/researc… | cita | DesertStreetPathGameTest, VillageSquareGroundGameTest |
 | 439 | O Zelador é da primeira leva (autor 09-12, opção C do Zelador no deserto: a bancada do de… | cita | HiringGapsTest, ProfessionAssignerTest, ProfessionFloorTest |
 | 440 | No deserto a linha inteira vira caminho de areia (autor 09-12, opção C com "ele troca os… | cita | DesertGraphGroundGameTest, PathTrimKeeperGameTest |
-| 441 | O Zelador nivela entre as vezes de calçar, e no deserto a linha é nivelada antes da calça… | cita | KeeperShiftGameTest, RoadRulesGameTest |
+| 441 | O Zelador nivela entre as vezes de calçar, e no deserto a linha é nivelada antes da calça… | cita | KeeperShiftGameTest, KeeperShiftTest, RoadRulesGameTest |
 | 442 | Ruas paralelas em quarteirões e a ponta de cada lado andando 1 bloco por dia (autor 09-12… | cita | CityStreetsTest, GraphStabilityGameTest, PlannedGraphEdgesTest |
 | 443 | A rua do grafo fica lisa, e a linha fora da altura espera o nivelamento em todo bioma (au… | cita | KeeperShiftGameTest, LineNetworkTest |
 | 444 | A ponta azul de cada lado fica no extremo da vila (autor 09-12, notas do jogo da 0.4.199… | cita | CityBlocksTest, CityStreetsTest, GraphStabilityGameTest |
@@ -459,7 +459,7 @@ classe prova menos ainda.
 | 448 | Tochas na rede da mina (autor 10-12, escolha 4B sobre a nota do jogo da 0.4.199 em -55,60… | cita | MineLandingGameTest, MineSpineTest |
 | 449 | O lenhador parado diz por que não pega o pedido de madeira (autor 10-12, escolha 3B sobre… | cita | LumberjackDetoursGameTest |
 | 450 | Capim baixo no pasto do curral (autor 10-12, escolha 1A sobre o A8b do jogo da 0.4.199: "… | cita | PenGrassGameTest |
-| 451 | Vila grande, dois Zeladores (autor 10-12, escolha 6C sobre a calçada mais lenta com o rev… | cita | GradeCrewTest |
+| 451 | Vila grande, dois Zeladores (autor 10-12, escolha 6C sobre a calçada mais lenta com o rev… | cita | GradeCrewTest, PathTrimKeeperGameTest |
 | 452 | Curral ligado à rua e salto do animal parado (autor 10-12, escolha 2C sobre o A4 do jogo… | cita | PenJumpGameTest, PenStreetTest |
 | 453 | O grafo não encolhe (autor 10-12, nota D1 do jogo da 0.4.209 no deserto: "grafos já conec… | cita | DoorLinkStaysTest, RoadGraphHoldTest |
 | 454 | Só a ponta de crescimento é fim de braço (autor 10-12, nota T5 do jogo da 0.4.209 na taig… | cita | ArmEndsAtTheTipTest, PlannedGraphEdgesTest, StreetHubTest |
@@ -521,3 +521,4 @@ classe prova menos ainda.
 | 511 | O lenhador derruba as árvores do lote antes da obra (escolha C do autor, 17-12, jogo da 0… | cita | TreeOrdersGameTest |
 | 512 | O bloqueio diz qual pedido esperava (escolha C do autor, 17-12, jogo da 0.4.248: pedreiro… | cita | WorkTimeSwingGameTest, WorkshopFlowGameTest, test_time_ledger |
 | 513 | De noite, o aldeão segue o caminho inteiro até a cama (escolha C do autor, 17-12, jogo da… | cita | NightHomeRangeGameTest |
+| 514 | Caminho sem o grafo por cima vira relva, e arenito no deserto (autor, 17-12: "todos os bl… | cita | GroundKeepersTest, KeeperShiftTest, PathTrimKeeperGameTest |

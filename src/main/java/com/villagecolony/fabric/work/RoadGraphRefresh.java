@@ -243,7 +243,7 @@ public final class RoadGraphRefresh {
         return true;
     }
 
-    /** Caminho sem 2 blocos livres em cima deixa de ser caminho — Regras 180 e 231: vira terra, ou areia no deserto. */
+    /** Caminho sem 2 blocos livres em cima deixa de ser caminho — Regras 180 e 231: vira o solo da Regra 514. */
     static void coverPath(ServerWorld world, BlockPos on, BlockState top) {
         BlockPos under = on.down();
         BlockState path = world.getBlockState(under);
@@ -251,7 +251,7 @@ public final class RoadGraphRefresh {
                 || !world.getBlockState(on.up()).getCollisionShape(world, on.up()).isEmpty();
 
         if (VillageRoad.isPathBlock(path) && blocked) {
-            world.setBlockState(under, path.isOf(Blocks.DIRT_PATH) ? Blocks.DIRT.getDefaultState() : Blocks.SAND.getDefaultState());
+            world.setBlockState(under, PathTrim.groundUnder(world, on, top));
             VillageColonyMod.LOGGER.info("VC_ROAD_COVERED path at {} under {} is ground again", under.toShortString(),
                     net.minecraft.registry.Registries.BLOCK.getId(top.getBlock()));
         }
@@ -411,10 +411,10 @@ public final class RoadGraphRefresh {
         fronts.forEach(at -> atTheDoor.add(ColonyRoads.column(at.x(), at.z())));
         reading.ways().forEach(at -> atTheDoor.add(ColonyRoads.column(at.x(), at.z())));
 
-        // E o caminho de dentro da caixa sem nenhuma marca do grafo volta ao solo (Regra 242).
+        // E todo caminho da vila sem o grafo por cima vira o solo do bioma (Regras 242 e 514).
         result.graph().ifPresent(graph -> {
             surplus.addAll(RetiredSpurs.of(cells, graph, retired));
-            surplus.addAll(PathTrim.unmarked(inside, graph, atTheDoor, result.toPave(), planned));
+            surplus.addAll(PathTrim.unmarked(PathTrim.ofTheVillage(world, inside, found), graph, atTheDoor, result.toPave()));
         });
         surplus.removeAll(marked);
         PathTrim.offer(id, List.copyOf(surplus));

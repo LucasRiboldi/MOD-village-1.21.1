@@ -20,8 +20,8 @@ import net.minecraft.util.math.BlockPos;
 import java.util.List;
 
 /**
- * Regras 390 e 495: o caminho fora de toda linha volta ao solo do bioma depois de 2 dias, quem o troca é o Zelador ou quem
- * está no turno de nivelamento, ao lado da coluna, um bloco por vez, e o caminho que o jogador pôs fica.
+ * Regras 390, 495 e 514: o caminho sem o grafo por cima vira relva, ou arenito no deserto; o da vila gerada sai logo, o que a
+ * colônia calçou espera 2 dias, só o Zelador troca, ao lado da coluna, um bloco por vez, e o caminho que o jogador pôs fica.
  */
 public class PathTrimKeeperGameTest implements FabricGameTest {
 
@@ -53,6 +53,8 @@ public class PathTrimKeeperGameTest implements FabricGameTest {
             world.setBlockState(playerPath, Blocks.DIRT_PATH.getDefaultState(), 18);
             PlayerGround.placed(playerPath, Blocks.GRASS_BLOCK.getDefaultState(), Blocks.DIRT_PATH.getDefaultState());
 
+            com.villagecolony.data.save.ColonySavedData.get(world.getServer()).roadGraphs()
+                    .markLaid(colony.id(), colonyPath.getX(), colonyPath.getZ());
             PathTrim.offer(colony.id(), surplus);
             context.assertTrue(PathTrim.pass(world, colony) == 0, "Regra 390: o caminho saiu antes dos 2 dias fora da linha");
             context.assertTrue(VillageRoad.isPathBlock(world.getBlockState(colonyPath)), "Regra 390: o caminho da colônia sumiu cedo");
@@ -98,11 +100,11 @@ public class PathTrimKeeperGameTest implements FabricGameTest {
     }
 
     /**
-     * Regra 495 (jogo da 0.4.244: 1.022 caminhos fora da linha, 1 a 16 trocados por dia): quem está no turno de nivelamento
-     * também limpa, cada um na sua coluna, e a coluna de um não é a do outro.
+     * Regra 514: só o Zelador troca o caminho. Quem está no turno de nivelamento não anda até ele nem o muda, e dois
+     * Zeladores (Regra 451) vão cada um para a sua coluna.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "path_trim_shift", tickLimit = 20)
-    public void whoeverIsOnTheLevelingShiftTrimsToo(TestContext context) {
+    public void onlyTheKeepersTrimAndEachHasHisColumn(TestContext context) {
         ServerWorld world = context.getWorld();
         BlockPos origin = context.getAbsolutePos(new BlockPos(1, 100, 1)).add(2_850_000, 0, 2_850_200);
 
@@ -117,47 +119,99 @@ public class PathTrimKeeperGameTest implements FabricGameTest {
         BlockPos near = origin.add(18, 0, 18);
         BlockPos far = origin.add(4, 0, 4);
         Worker keeperWorker = fixture.emptyHandedWorker(context, ProfessionType.GROUNDSKEEPER, new BlockPos(1, 2, 1));
+        Worker secondWorker = fixture.emptyHandedWorker(context, ProfessionType.GROUNDSKEEPER, new BlockPos(1, 2, 2));
         Worker helperWorker = fixture.emptyHandedWorker(context, ProfessionType.FARMER, new BlockPos(2, 2, 1));
         int wait = PathTrim.waitDays;
         long clock = world.getTimeOfDay();
 
         try {
             VillagerEntity keeper = (VillagerEntity) world.getEntity(keeperWorker.villagerId());
+            VillagerEntity second = (VillagerEntity) world.getEntity(secondWorker.villagerId());
             VillagerEntity helper = (VillagerEntity) world.getEntity(helperWorker.villagerId());
 
-            if (keeper == null || helper == null) {
+            if (keeper == null || second == null || helper == null) {
                 throw new AssertionError("os aldeões do teste não existem");
             }
 
             keeper.setAiDisabled(true);
+            second.setAiDisabled(true);
             helper.setAiDisabled(true);
             world.setBlockState(near, Blocks.DIRT_PATH.getDefaultState(), 18);
             world.setBlockState(far, Blocks.DIRT_PATH.getDefaultState(), 18);
             PathTrim.waitDays = 0;
             PathTrim.offer(colony.id(), List.of(MinecraftTypeAdapter.toColonyPos(far), MinecraftTypeAdapter.toColonyPos(near)));
 
-            // Os dois mais perto da mesma coluna: o Zelador a reserva, e o ajudante vai para a outra.
-            keeper.refreshPositionAndAngles(origin.add(12, 1, 12), 0, 0);
-            helper.refreshPositionAndAngles(origin.add(13, 1, 13), 0, 0);
+            helper.refreshPositionAndAngles(far.add(1, 1, 0), 0, 0);
             world.setTimeOfDay(Math.floorDiv(clock, 24_000L) * 24_000L + 3_000L);
             LevelingShift.begin(helper, world.getTime());
 
-            context.assertTrue(PathTrim.work(world, colony, keeper) == -1, "o Zelador longe não foi andar até a coluna");
             LevelingShift.pass(world, colony, helper, true);
-            context.assertTrue(PathTrim.isWalking(colony.id(), helper.getUuid()),
-                    "Regra 495: quem está no turno de nivelamento não foi limpar o caminho");
+            context.assertFalse(PathTrim.isWalking(colony.id(), helper.getUuid()),
+                    "Regra 514: quem está no turno de nivelamento foi limpar o caminho");
+            context.assertTrue(VillageRoad.isPathBlock(world.getBlockState(far)),
+                    "Regra 514: quem está no turno de nivelamento trocou o caminho");
 
-            helper.refreshPositionAndAngles(far.add(1, 1, 0), 0, 0);
-            LevelingShift.pass(world, colony, helper, true);
-            context.assertFalse(VillageRoad.isPathBlock(world.getBlockState(far)),
-                    "Regra 495: o ajudante ao lado não trocou a coluna dele, ou foi para a do Zelador");
+            // Os dois mais perto da mesma coluna: o primeiro a reserva, e o segundo vai para a outra.
+            keeper.refreshPositionAndAngles(origin.add(12, 1, 12), 0, 0);
+            second.refreshPositionAndAngles(origin.add(13, 1, 13), 0, 0);
+            context.assertTrue(PathTrim.work(world, colony, keeper) == -1, "o Zelador longe não foi andar até a coluna");
+            context.assertTrue(PathTrim.work(world, colony, second) == -1, "o segundo Zelador não ganhou coluna");
+            second.refreshPositionAndAngles(far.add(1, 1, 0), 0, 0);
+            context.assertTrue(PathTrim.work(world, colony, second) == 1,
+                    "Regra 495: o segundo Zelador não trocou a coluna dele, ou foi para a do primeiro");
             context.assertTrue(VillageRoad.isPathBlock(world.getBlockState(near)), "a coluna do Zelador mudou com ele longe");
         } finally {
             world.setTimeOfDay(clock);
             PathTrim.waitDays = wait;
             WorkTargets.clear(keeperWorker.villagerId());
+            WorkTargets.clear(secondWorker.villagerId());
             WorkTargets.clear(helperWorker.villagerId());
             fixture.cleanUp();
+
+            for (BlockPos at : BlockPos.iterate(origin, origin.add(SIZE, 2, SIZE))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), 18);
+            }
+
+            chunks(world, origin, false);
+        }
+
+        context.complete();
+    }
+
+    /**
+     * Regra 514 (jogo da 0.4.248: 760 caminhos fora da linha e nenhum trocado nos 2 primeiros dias): o caminho que a colônia
+     * não calçou sai sem esperar, e vira relva também no bioma de neve.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "path_trim_keeper", tickLimit = 20)
+    public void theVillagePathLeavesAtOnceAsGrass(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 100, 1)).add(2_850_000, 0, 2_850_300);
+
+        chunks(world, origin, true);
+
+        for (BlockPos at : BlockPos.iterate(origin, origin.add(SIZE, 0, SIZE))) {
+            world.setBlockState(at, Blocks.GRASS_BLOCK.getDefaultState(), 18);
+        }
+
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(12, 1, 12));
+        Colony colony = fixture.colony();
+        BlockPos plains = origin.add(3, 0, 3);
+        BlockPos snowy = origin.add(18, 0, 18);
+
+        try {
+            biome(world, snowy, "minecraft:snowy_plains");
+            world.setBlockState(plains, Blocks.DIRT_PATH.getDefaultState(), 18);
+            world.setBlockState(snowy, Blocks.DIRT_PATH.getDefaultState(), 18);
+            PathTrim.offer(colony.id(), List.of(MinecraftTypeAdapter.toColonyPos(plains), MinecraftTypeAdapter.toColonyPos(snowy)));
+
+            context.assertTrue(PathTrim.pass(world, colony) == 2, "Regra 514: o caminho da vila gerada esperou os 2 dias");
+            context.assertTrue(world.getBlockState(plains).isOf(Blocks.GRASS_BLOCK),
+                    "Regra 514: na planície virou " + world.getBlockState(plains));
+            context.assertTrue(world.getBlockState(snowy).isOf(Blocks.GRASS_BLOCK),
+                    "Regra 514: na neve virou " + world.getBlockState(snowy));
+        } finally {
+            fixture.cleanUp();
+            biome(world, snowy, "minecraft:plains");
 
             for (BlockPos at : BlockPos.iterate(origin, origin.add(SIZE, 2, SIZE))) {
                 world.setBlockState(at, Blocks.AIR.getDefaultState(), 18);

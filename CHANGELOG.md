@@ -18,6 +18,14 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.250] — candidata, 2026-12-17
+
+Pedido do autor sobre o caminho que sobra na vila (Regra 514).
+
+- Todo bloco de caminho da vila sem o grafo por cima vira relva, em todo bioma, e arenito no deserto. O da vila gerada sai logo; o que a colônia calçou espera dois dias fora da linha. O que o jogador pôs fica.
+- Só o Zelador faz a troca. Ele troca até 16 entre duas vezes de calçar e segue direto para o próximo, sem esperar dez segundos.
+- Testes: o corredor na duna não depende mais do teto de 50 ms, e o aldeão que anda entre duas vilas não vai mais atrás do atril deixado por um teste que falhou.
+
 ## [0.4.249] — candidata, 2026-12-17
 
 Correções do jogo da 0.4.248 (opção C do autor, ADR-085).
