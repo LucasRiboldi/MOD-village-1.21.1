@@ -378,11 +378,11 @@ public class VillageFoundationGameTest implements FabricGameTest {
         return feet;
     }
 
-    /** Todos os aldeões vivos em volta da casa, com cama ou sem. */
+    /** Todos os aldeões vivos em volta da casa, com cama ou sem, até a casa do ofício do mineiro (Regra 472), a uns 50 blocos. */
     private static List<VillagerEntity> allVillagers(ServerWorld world, Building house) {
         return world.getEntitiesByClass(VillagerEntity.class, new net.minecraft.util.math.Box(
                 MinecraftTypeAdapter.toBlockPos(house.min()).toCenterPos(),
-                MinecraftTypeAdapter.toBlockPos(house.max()).toCenterPos()).expand(40.0), VillagerEntity::isAlive);
+                MinecraftTypeAdapter.toBlockPos(house.max()).toCenterPos()).expand(80.0), VillagerEntity::isAlive);
     }
 
     /** Aldeões vivos cuja cama fica dentro da casa. */

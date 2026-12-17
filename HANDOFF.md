@@ -9,6 +9,13 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-16 — ninguém interage no expediente, 0.4.248
+
+- Claude Code com Opus 5.5, na `feat/sem-interacao-no-expediente`, a partir da `main` (`35dfd09a`). O autor escolheu a opção C, com um interruptor para o futuro. Regra 501 em `WorkFocus`; decisão na ADR-084.
+- O interruptor é a regra de jogo `villageColonyWorkFocus`. Quem criar um botão ou comando só muda essa regra; não leia o interruptor fora de `WorkFocus.isOn`.
+- Sentinela `fast` `20261217T010138Z`: unitários e 1.505 GameTests, sem falha. A rodada anterior teve uma queda antiga da fundação, sem relação com a trava (`TODO.md`).
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Enviada por PR; sem release.
+
 ## Sessão 2026-12-16 — golem que pula e sai da água, 0.4.247
 
 - Claude Code com Opus 5.5, na mesma `feat/clerigo-cura`, porque a 0.4.246 ainda não está na `main`. Pedido direto do autor; Regra 500 em `GolemMoves`, com o `WaterRescue` e o `VillagerMoves` do aldeão.

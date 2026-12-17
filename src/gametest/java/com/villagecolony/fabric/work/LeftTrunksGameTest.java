@@ -32,13 +32,18 @@ public class LeftTrunksGameTest implements FabricGameTest {
 
     private static final int SIZE = 16;
 
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "left_trunks_idle", tickLimit = 120)
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "left_trunks_idle", tickLimit = 1200)
     public void theIdleLumberjackFellsTheTrunkLeftInTheAir(TestContext context) {
         BlockPos origin = context.getAbsolutePos(new BlockPos(1, 100, 1)).add(2_900_000, 0, 2_850_000);
 
         platform(context.getWorld(), origin, true);
-        // O pedaço forçado só passa a enxergar o aldeão alguns tiques depois.
-        context.runAtTick(60, () -> fellsTheHangingTrunk(context, origin));
+        // O pedaço forçado só enxerga o aldeão quando o rastreio dele liga, fora do tique do servidor: espera-se por isso,
+        // e não por um número de tiques, que a máquina rápida gasta antes.
+        context.createTimedTaskRunner()
+                .createAndAdd(() -> context.assertTrue(context.getWorld().shouldTickEntity(origin.add(11, 1, 10)),
+                        "o pedaço do cenário não passou a rastrear o aldeão"))
+                .createAndAddReported(() -> fellsTheHangingTrunk(context, origin))
+                .completeIfSuccessful();
     }
 
     private static void fellsTheHangingTrunk(TestContext context, BlockPos origin) {
@@ -91,8 +96,6 @@ public class LeftTrunksGameTest implements FabricGameTest {
             fixture.cleanUp();
             platform(world, origin, false);
         }
-
-        context.complete();
     }
 
     /** A tarefa que fecha fora do tique do lenhador também termina a árvore que ele começou. */

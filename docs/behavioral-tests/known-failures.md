@@ -165,6 +165,9 @@ Hipótese, não medida: o mesmo mecanismo do KF-001 (`MinerWork.SEARCHES_PER_TIC
 servidor inteiro, dividido entre os cenários de mineiro da bateria). Medir: contar as buscas que o
 mineiro do teste recebe numa queda e numa passada.
 
+17-12, código da 0.4.248: nova queda na bateria `20261217T044050Z`, com outra mensagem ("só veio um carvão"): desta vez o
+mineiro pegou alvo e o prazo de 320 tiques venceu no meio da veia. As baterias vizinhas passaram.
+
 ---
 
 ## KF-004 — `LumberjackGameTest.theStallGuardReturnsTheTaskAndForgetsTheTree` caiu uma vez

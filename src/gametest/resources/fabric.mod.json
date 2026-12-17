@@ -89,6 +89,7 @@
       "com.villagecolony.fabric.work.PenFeedingGameTest",
       "com.villagecolony.fabric.work.StateOverlayGameTest",
       "com.villagecolony.fabric.brain.CourtshipGameTest",
+      "com.villagecolony.fabric.brain.WorkFocusGameTest",
       "com.villagecolony.fabric.work.MineBunkerGameTest",
       "com.villagecolony.fabric.work.MineShiftGameTest",
       "com.villagecolony.fabric.work.ShepherdRoundGameTest",

@@ -99,5 +99,7 @@
   "overlay.reason.idle": "à toa, sem tarefa",
   "overlay.reason.stranded": "encalhado",
   "overlay.reason.blocked_for": "bloqueado indo buscar %s",
-  "overlay.reason.day_off": "☀ de folga"
+  "overlay.reason.day_off": "☀ de folga",
+  "gamerule.villageColonyWorkFocus": "Aldeões da colônia focados no trabalho",
+  "gamerule.villageColonyWorkFocus.description": "Ligada, no expediente os aldeões da colônia não olham, não conversam, não namoram e não vão até outro aldeão. Desligada, eles se relacionam a qualquer hora, como no jogo original."
 }

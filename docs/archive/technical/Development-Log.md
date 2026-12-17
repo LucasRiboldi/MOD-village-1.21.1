@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 16-12-2026 — 0.4.248, ninguém interage no expediente
+
+Uma limpeza das memórias no começo do `mobTick` substituiu o mixin por tarefa que estava previsto: cobre o jogo, este mod e outros, no `@Inject` que já existia. A conversa e o namoro continuam barrados na busca; a trava cuida do que restar. Primeira versão do teste do tique passou sem a trava, porque o `CompositeTask` do jogo apaga `INTERACTION_TARGET` e `BREED_TARGET` no mesmo tique; ele agora pergunta ao `LookControl`, com o colega em `VISIBLE_MOBS`. Os três testes da trava e o do passeio caem sem ela; o da reunião e dos de fora é controle.
+
 ## 16-12-2026 — 0.4.247, o golem pula 2 blocos e sai da água
 
 No jogo o golem não tem o objetivo de nado: afunda e anda no fundo. `GolemMoves` guarda os golens carregados (eventos de carga da Fabric) e faz por tique o que o `SwimGoal` faria, sem mexer nos objetivos dele. O golem boia sem tirar os pés da água, então o gelo nunca entrava: o `WaterRescue` agora dá o pulo à tona antes de pôr o bloco. Do gelo ele recebe a margem como destino, com o chão de gelo fora da busca. O construtor de caminho do jogo só confere um bloco acima da cabeça do bicho largo; `ColonyPathing.golemJump` confere o resto do pulo de 2. Nenhum mixin novo. Três dos quatro GameTests caem sem a habilidade ou sem a conferência do teto; o da cerca é controle.

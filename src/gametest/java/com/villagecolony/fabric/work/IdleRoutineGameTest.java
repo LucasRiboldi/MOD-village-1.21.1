@@ -7,6 +7,7 @@ import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.brain.WorkFocus;
 import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.ai.brain.WalkTarget;
@@ -28,7 +29,7 @@ public class IdleRoutineGameTest implements FabricGameTest {
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "idle_routine", tickLimit = 20)
-    public void anIdleWorkerWalksToHisChestThenToANeighbour(TestContext context) {
+    public void anIdleWorkerWalksToHisChestAndSeesTheNeighbourOnlyWithTheLockOff(TestContext context) {
         ServerWorld world = context.getWorld();
         ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(1, 1, 1));
         Colony colony = fixture.colony();
@@ -65,11 +66,22 @@ public class IdleRoutineGameTest implements FabricGameTest {
             IdleRoutine.forgetWaits();
             IdleRoutine.pass(world, colony);
 
-            context.assertTrue(neighbour.getBlockPos().equals(target(villager)), "depois do baú vem o vizinho, e foi a " + target(villager));
+            context.assertFalse(neighbour.getBlockPos().equals(target(villager)), "Regra 501: no expediente ele foi ver o vizinho");
+
+            // Com a trava desligada, o vizinho volta à rotina (Regra 219). As voltas: bancada, baú, vizinho, rua.
+            world.getGameRules().get(WorkFocus.RULE).set(false, world.getServer());
+            for (int turn = 0; turn < 4 && !neighbour.getBlockPos().equals(target(villager)); turn++) {
+                villager.getBrain().forget(MemoryModuleType.WALK_TARGET);
+                IdleRoutine.forgetWaits();
+                IdleRoutine.pass(world, colony);
+            }
+
+            context.assertTrue(neighbour.getBlockPos().equals(target(villager)), "com a trava desligada ele devia ver o vizinho, e foi a " + target(villager));
             context.assertTrue(
                     WorkTime.classify(false, false, false, true, true, 0) == WorkTime.State.IDLE,
                     "o passeio de quem está sem tarefa continua sendo ócio");
         } finally {
+            world.getGameRules().get(WorkFocus.RULE).set(true, world.getServer());
             world.setTimeOfDay(before);
             fixture.cleanUp();
         }

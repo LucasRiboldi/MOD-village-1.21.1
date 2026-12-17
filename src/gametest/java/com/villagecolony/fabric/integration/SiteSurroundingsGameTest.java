@@ -137,7 +137,13 @@ public class SiteSurroundingsGameTest implements FabricGameTest {
         BlockPos origin = context.getAbsolutePos(BlockPos.ORIGIN).add(4_600_000, 60, 4_600_000);
         chunks(world, origin, true);
         BlockPos feet = origin.add(0, -2, -1);
-        world.getChunk(feet);
+        // O pedaço só rastreia o aldeão com os vizinhos a até 2 pedaços prontos. Carregados agora, e não em segundo plano:
+        // a bateria gasta os tiques de espera antes de o carregamento acabar.
+        for (int x = ((origin.getX() - HALF) >> 4) - 2; x <= ((origin.getX() + HALF + 1) >> 4) + 2; x++) {
+            for (int z = ((origin.getZ() - HALF) >> 4) - 2; z <= ((origin.getZ() + HALF + 1) >> 4) + 2; z++) {
+                world.getChunk(x, z);
+            }
+        }
         VillagerEntity villager = EntityType.VILLAGER.create(world);
         villager.setAiDisabled(true);
         villager.setNoGravity(true);
@@ -168,7 +174,10 @@ public class SiteSurroundingsGameTest implements FabricGameTest {
             }
 
             context.assertTrue(world.getEntitiesByClass(VillagerEntity.class, villager.getBoundingBox(),
-                    entity -> entity == villager).contains(villager), "O servidor precisa localizar o aldeão antes da obra");
+                    entity -> entity == villager).contains(villager), "O servidor precisa localizar o aldeão antes da obra: "
+                    + "tiques restantes " + remaining + ", por UUID " + world.getEntity(villager.getUuid())
+                    + ", saída " + villager.getRemovalReason() + ", pedaço tica " + world.shouldTickEntity(feet)
+                    + ", pés " + feet.toShortString() + ", caixa " + villager.getBoundingBox());
             Blueprint house = Blueprint.of(ResourceId.vanilla("surroundings_house"), List.of(
                     new BlueprintBlock(new ColonyPos(0, 0, 0), ResourceId.vanilla("cobblestone")),
                     new BlueprintBlock(new ColonyPos(1, 0, 1), ResourceId.vanilla("cobblestone")))).withStreetLayer(0);
