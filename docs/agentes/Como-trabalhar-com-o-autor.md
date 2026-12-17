@@ -62,6 +62,8 @@ Autorizações que ele já deu:
 
 - **Merge na `main`** sem perguntar, quando for a próxima ação recomendada: só com CI verde e sem conflito, por merge
   commit (`gh pr merge --merge`), nunca `--force`. Push de outra coisa, release e tag continuam pedindo ordem.
+- **Auto-fix em todo PR:** no aplicativo do Claude, ligue logo depois de abrir o PR, sem perguntar. O auto-merge
+  continua desligado.
 - **Logs do jogo:** ao ouvir "joguei", "entrei no jogo" ou "testei", abra sozinho `%APPDATA%\.minecraft` (logs,
   `crash-reports/`, analytics do mundo, `mods/`) sem pedir anexo. Peça só o que não estiver lá (links do Spark, notas
   de tela).
