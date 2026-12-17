@@ -33,7 +33,7 @@ public final class OrderGate {
     }
 
     /** Areia da natureza fica parada enquanto o britador dá conta — regra do autor, 2026-10-11. */
-    private static boolean crusherCovers(ServerWorld world, UUID colonyId, Task task) {
+    static boolean crusherCovers(ServerWorld world, UUID colonyId, Task task) {
         return task.type() == TaskType.COLLECT_SURFACE_RESOURCE && task.targetResource() == ResourceType.SAND
                 && VillageColonyMod.COLONIES.find(colonyId)
                         .map(colony -> Crusher.covers(world, colony))

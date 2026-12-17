@@ -54,6 +54,11 @@ final class LotSeeking {
     }
 
     static Optional<ConstructionProject> seek(ServerWorld world, Colony colony, int builders) {
+        // O lote escolhido espera o lenhador; nenhum outro se procura enquanto isso (Regra 511).
+        if (LotFelling.isWaiting(world, colony.id())) {
+            return LotFelling.resume(world, colony);
+        }
+
         if (MineHomePlans.isOwed(world, colony)) {
             List<Blueprint> houses = MineHomePlans.planFor(world, colony);
             if (!houses.isEmpty()) {

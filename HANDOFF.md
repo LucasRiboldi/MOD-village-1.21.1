@@ -9,6 +9,13 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-17 — correções do jogo da 0.4.248, 0.4.249
+
+- Claude Code com Opus 5.5, na `feat/jogo-0248-causas`, a partir da `main` (`b507736e`). O autor escolheu a opção C da [auditoria](docs/testing/relatorios/jogo-20261217-0047-auditoria.md). Regras 502 a 513; decisão do lenhador na ADR-085.
+- Sentinela `fast` `20261217T065147Z`: unitários e 1.518 GameTests, sem falha. O commit `72974046` sozinho tem duas guardas de unidade quebradas, corrigidas no seguinte.
+- Em aberto: qual pedido travava o pedreiro. Ler `VC_TIME_BLOCKED` pelo `time_ledger.py` no próximo jogo.
+- Próximo passo: playtest em mundo novo de taiga com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+
 ## Sessão 2026-12-16 — ninguém interage no expediente, 0.4.248
 
 - Claude Code com Opus 5.5, na `feat/sem-interacao-no-expediente`, a partir da `main` (`35dfd09a`). O autor escolheu a opção C, com um interruptor para o futuro. Regra 501 em `WorkFocus`; decisão na ADR-084.

@@ -132,6 +132,19 @@ final class MineWorkSites {
         }
 
         VillagerEntity miner = candidate.get();
+
+        if (!bringHome(world, colony.id(), home, miner, ProfessionType.MINER, workers)) {
+            return Optional.empty();
+        }
+        VillageColonyMod.LOGGER.info("VC_SECOND_MINE_RESIDENT colony={} mine={} miner={}",
+                colony.id(), mine.id(), miner.getUuid());
+        return candidate;
+    }
+
+    /** Dá a este aldeão a cama e o baú desta casa: os livres, ou os de quem dorme nela, que fica com os dele. */
+    static boolean bringHome(ServerWorld world, UUID colonyId, Building home, VillagerEntity villager,
+                             ProfessionType trade, List<Worker> workers) {
+        BlockPos anchor = MinecraftTypeAdapter.toBlockPos(home.min());
         PointOfInterestStorage pois = world.getPointOfInterestStorage();
         int range = Math.max(home.max().x() - home.min().x(), home.max().z() - home.min().z()) + 1;
         Optional<BlockPos> bed = pois.getInSquare(type -> type.matchesKey(PointOfInterestTypes.HOME), anchor, range,
@@ -141,29 +154,24 @@ final class MineWorkSites {
                 .filter(world::isChunkLoaded)
                 .filter(pos -> world.getBlockState(pos).getBlock() instanceof BedBlock)
                 .findFirst();
-        boolean moved = bed.map(pos -> move(world, colony.id(), home, miner, pos)).orElseGet(
-                () -> swap(world, colony.id(), home, miner, workers));
-        if (!moved) {
-            return Optional.empty();
-        }
-        VillageColonyMod.LOGGER.info("VC_SECOND_MINE_RESIDENT colony={} mine={} miner={}",
-                colony.id(), mine.id(), miner.getUuid());
-        return candidate;
+        return bed.map(pos -> move(world, colonyId, home, villager, trade, pos)).orElseGet(
+                () -> swap(world, colonyId, home, villager, trade, workers));
     }
 
-    private static boolean move(ServerWorld world, UUID colonyId, Building home, VillagerEntity miner, BlockPos bed) {
-        return ChestScanner.freeChestBeside(world, bed, VillageColonyMod.STORAGES, Optional.of(ProfessionType.MINER))
+    private static boolean move(ServerWorld world, UUID colonyId, Building home, VillagerEntity miner, ProfessionType trade,
+                                BlockPos bed) {
+        return ChestScanner.freeChestBeside(world, bed, VillageColonyMod.STORAGES, Optional.of(trade))
                 .filter(chest -> home.contains(MinecraftTypeAdapter.toColonyPos(chest)))
                 .map(chest -> {
                     VillageFoundation.giveHome(world, miner, bed);
-                    setChest(world, colonyId, miner, Optional.of(ProfessionType.MINER),
+                    setChest(world, colonyId, miner, Optional.of(trade),
                             MinecraftTypeAdapter.toColonyPos(chest));
                     return true;
                 }).orElse(false);
     }
 
     /** Se o Vanilla já deu a cama, troca com o próprio mineiro para conservar as duas moradias. */
-    private static boolean swap(ServerWorld world, UUID colonyId, Building home, VillagerEntity miner,
+    private static boolean swap(ServerWorld world, UUID colonyId, Building home, VillagerEntity miner, ProfessionType trade,
                                 List<Worker> workers) {
         Optional<BlockPos> oldBed = BedChoice.homeOf(world, miner)
                 .filter(world::isChunkLoaded)
@@ -192,7 +200,7 @@ final class MineWorkSites {
             VillageFoundation.giveHome(world, other, oldBed.get());
             VillageFoundation.giveHome(world, miner, bed.get());
             setChest(world, colonyId, other, worker.profession(), oldStorage.get().chestPosition());
-            setChest(world, colonyId, miner, Optional.of(ProfessionType.MINER), storage.get().chestPosition());
+            setChest(world, colonyId, miner, Optional.of(trade), storage.get().chestPosition());
             return true;
         }
         return false;

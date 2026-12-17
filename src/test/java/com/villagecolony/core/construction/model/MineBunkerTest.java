@@ -17,13 +17,13 @@ class MineBunkerTest {
     private static final MineBunker BUNKER = new MineBunker(new ColonyPos(10, 20, 30), Side.SOUTH);
 
     @Test
-    void everyThirdLevelHasABunker() {
-        assertFalse(MineBunker.atLevel(0));
+    void theFirstLevelAndEveryThirdAfterItHaveABunker() {
+        assertTrue(MineBunker.atLevel(0));
         assertFalse(MineBunker.atLevel(1));
-        assertTrue(MineBunker.atLevel(2));
-        assertFalse(MineBunker.atLevel(3));
-        assertTrue(MineBunker.atLevel(5));
-        assertTrue(MineBunker.atLevel(8));
+        assertFalse(MineBunker.atLevel(2));
+        assertTrue(MineBunker.atLevel(3));
+        assertFalse(MineBunker.atLevel(5));
+        assertTrue(MineBunker.atLevel(6));
     }
 
     @Test

@@ -9,11 +9,13 @@ import com.villagecolony.fabric.integration.EditLedger;
 import com.villagecolony.fabric.integration.PlayerGround;
 import com.villagecolony.fabric.integration.SiteSurroundings;
 import com.villagecolony.fabric.integration.VillageBiomes;
+import com.villagecolony.fabric.integration.VillageRoad;
 import com.villagecolony.fabric.world.GeneratedVillages;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
@@ -25,7 +27,8 @@ import java.util.List;
  * A frente da porta fica livre — Regra 356 (autor, 2026-11-25, jogo da 0.4.136: "no mínimo os aldeões devem limpar a
  * entrada da casa"). O Zelador tira o chão natural que tapa a porta térrea, na altura dela e da cabeça, nas
  * {@value #STEPS} colunas de fora em linha reta. A areia de cima sai junto, para não cair de novo; o piso que faltar
- * embaixo vira chão do bioma. O que é peça da vila, obra da colônia ou chão do jogador fica.
+ * embaixo vira chão do bioma. O caminho alto demais sai também, e a caixa da praça ou da rua não protege o chão do
+ * mundo (Regra 505). O que é peça da vila, obra da colônia ou chão do jogador fica.
  */
 final class DoorClearing {
 
@@ -148,9 +151,12 @@ final class DoorClearing {
     private static boolean mayClear(ServerWorld world, BlockPos at) {
         BlockState state = world.getBlockState(at);
 
-        return !state.isAir() && SiteSurroundings.isNaturalGround(state) && world.getBlockEntity(at) == null
-                && !BlockProtection.isColonyBuilt(at) && !BlockProtection.isVillageOriginal(world, at)
-                && BlockProtection.mayBreak(world, at, state);
+        // O chão do mundo e o caminho na altura dos pés saem mesmo dentro da caixa da praça ou da rua da vila (Regra 505).
+        // Pedra e arenito ali podem ser parede de uma casa, e ficam.
+        boolean loose = VillageRoad.isPathBlock(state) || state.isIn(BlockTags.DIRT) || state.isIn(BlockTags.SAND);
+
+        return (loose || (SiteSurroundings.isNaturalGround(state) && !BlockProtection.isVillageOriginal(world, at)))
+                && world.getBlockEntity(at) == null && !BlockProtection.isColonyBuilt(at);
     }
 
     private static boolean isInside(BlockPos column, BlockPos min, BlockPos max) {

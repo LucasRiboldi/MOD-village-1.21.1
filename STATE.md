@@ -1,4 +1,4 @@
-# STATE — 2026-12-16
+# STATE — 2026-12-17
 
 > Arquivo de estado vivo. **Sobrescreve, não acumula; teto de 150 linhas.** Consulte o [STATE de 13-11, candidatas 0.3.58–0.4.74](docs/archive/technical/Historico-2026-11.md) e os históricos de [outubro](docs/archive/technical/Historico-2026-10.md) e [setembro](docs/archive/technical/Historico-2026-09.md).
 >
@@ -6,6 +6,7 @@
 
 ## Onde o projeto está
 
+- **Candidata 0.4.249, correções do jogo da 0.4.248 (opção C do autor; ADR-085, Regras 502–513).** Porta livre, arco sem folhas e troncos que sobravam; casa do ofício reservada; bunker no primeiro salão; rua sem lomba e ligada ao arco; o lenhador limpa a vila sem pedido e derruba o lote antes da obra; o aldeão segue o caminho inteiro até a cama; o log diz qual pedido travava o ofício. A causa do pedreiro parado espera o jogo. Sentinela `fast` `20261217T065147Z`: unitários e 1.518 GameTests, sem falha.
 - **Candidata 0.4.248, ninguém da colônia interage com outro aldeão no expediente (opção C do autor; ADR-084, Regra 501).** A regra de jogo `villageColonyWorkFocus` desliga a trava. Sentinela `fast` `20261217T010138Z`: unitários e 1.505 GameTests, sem falha. A rodada anterior teve uma queda antiga da fundação, sem relação com a trava (`TODO.md`).
 - **0.4.247 alpha, o golem de ferro pula 2 blocos e sai da água com gelo (pedido do autor; Regra 500).** Usa as técnicas do aldeão (Regras 159, 171 e 285). A cerca segue fechada para ele. Sentinela `fast` `20261216T212932Z`: unitários e 1.501 GameTests, sem falha. A rodada anterior teve uma queda no preparo do teste de aterro (`TODO.md`).
 - **Candidata 0.4.246, o clérigo cura quem está perto (Regra 499).** Sem rotina nova. A mutação do núcleo está em 86,43% na `main` (PR #157; mínimo de 85%).
@@ -21,7 +22,6 @@
 - **Incluído da 0.4.235, despacho da obra (Regra 51, ADR-040).** A produção e a prioridade consideram rotas de peças equivalentes aceitas pelo construtor. O registro da contingência do ciclo identifica o projeto e a dependência sem rota ou as tarefas abertas. Conferir `VC_SUPPLY_ERROR` e `supply-gaps.jsonl` no próximo mundo novo.
 - **Incluído da 0.4.234, bunker (Regra 434, ADR-077).** A planta orientada fecha todo o contorno e deixa uma porta. A reserva de mineração abrange a sala e a vedação. Conferir o bunker no próximo mundo novo.
 - **Incluído da 0.4.233, mina (ADR-080, Regras 434–435 e 475–477).** Primeiro vínculo, quatro camas, proteção infantil e refúgio. A descida mantém um titular. Os demais podem recolher minério exposto em trechos abertos. O crédito por pedido dura enquanto a tarefa existir em memória. Medir espera, entregas e conclusões no próximo jogo.
-- **Incluído da 0.4.232, Regra 297.** Ao abrir uma obra, `SiteSmoothing` preserva as colunas de aterro ocupadas por entidades vivas. Conferir no próximo jogo se os aldeões conseguem sair da depressão e se há novas mortes por `inWall` perto das obras.
 - **P4, jogo da 0.4.231.** Causas achadas em 15-12 no jogo da 0.4.243 e corrigidas na candidata 0.4.244; o efeito espera o jogo.
 - **Jogo da 0.4.230 jogado em 12-12 (deserto, ~1 h), triado, nada corrigido.** Mineiros esperam o único ramal (57% parados), bosque do lenhador quase vazio, 4 ofícios com mais de 80% parados. Plano de pesquisa em [`docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md`](docs/research/2026-12-12-jogo-0230-plano-de-pesquisa.md); a escolha (A/B/C) e o desenvolvimento ficam com outro agente de IA (decisão do autor, 12-12).
 - **Histórico da série 0.4.209–0.4.230.** A 0.4.230 foi publicada em 11-12. Consulte o [histórico de dezembro](docs/archive/technical/Historico-2026-12.md) e o [CHANGELOG](CHANGELOG.md).

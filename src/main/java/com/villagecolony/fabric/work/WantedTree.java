@@ -29,6 +29,14 @@ final class WantedTree {
     static Optional<BlockPos> find(ServerWorld world, LumberjackWork.Job job, VillagerEntity villager,
             ResourceSearches.Plan search, Optional<com.villagecolony.core.colony.model.VillageBounds> zoned,
             java.util.function.Predicate<BlockPos> usable, java.util.function.Predicate<BlockPos> species) {
+        // As árvores do lote que espera a obra vêm antes de todas (Regra 511); a ordem de limpeza fica nelas e na vila.
+        Optional<BlockPos> lot = LotFelling.treeFor(world, job.task.colonyId(), villager.getBlockPos());
+
+        if (lot.isPresent() || TreeOrders.isOrder(job.task)) {
+            return lot.isPresent() ? lot : com.villagecolony.VillageColonyMod.COLONIES.find(job.task.colonyId())
+                    .flatMap(colony -> TreeOrders.treeFor(world, colony, villager.getBlockPos()));
+        }
+
         java.util.function.Predicate<BlockPos> wanted = usable.and(species);
         java.util.function.Predicate<BlockPos> groveTree = log -> species.test(log) && !TreeClaims.isTaken(log)
                 && !TreeMarks.isRejected(world, log) && !TreeMarks.isOutOfReach(world, log);

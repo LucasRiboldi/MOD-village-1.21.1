@@ -182,7 +182,7 @@ public final class MineGate {
     }
 
     /**
-     * Ergue o arco onde couber: cada bloco só sobre ar, planta ou chão natural, e nunca sobre casa da vila ou obra da
+     * Ergue o arco onde couber: cada bloco só sobre ar, planta, árvore do mundo (Regra 503) ou chão natural, e nunca sobre casa da vila ou obra da
      * colônia. Sem atualizar os vizinhos, para o lampião pendurado não cair antes do degrau. A madeira é a da vila em volta
      * da boca (Regra 262).
      *
@@ -197,7 +197,8 @@ public final class MineGate {
         for (Piece piece : ARCH.pieces) {
             BlockPos target = at(mouth, descent, piece.x(), piece.y(), piece.z());
             BlockState there = world.getBlockState(target);
-            boolean free = there.isReplaceable()
+            // A folha e o tronco do mundo saem do lugar do arco (Regra 503).
+            boolean free = there.isReplaceable() || LotGrowth.isClearableOnSite(world, target, there)
                     || (LotGround.isNaturalGround(there) && !BlockProtection.isVillageOriginal(world, target)
                     && !BlockProtection.isColonyBuilt(target));
 
@@ -210,7 +211,24 @@ public final class MineGate {
             anyFirm |= !world.getBlockState(target).isReplaceable();
         }
 
+        clearLeaves(world, mouth, descent);
+
         return anyFirm;
+    }
+
+    /** O vão e a moldura do arco ficam sem folha do mundo, para a entrada aparecer inteira (Regra 503). */
+    private static void clearLeaves(ServerWorld world, BlockPos mouth, Direction descent) {
+        List<BlockPos> arch = positions(mouth, descent);
+        net.minecraft.util.math.BlockBox box = net.minecraft.util.math.BlockBox.encompassPositions(arch).orElseThrow();
+
+        for (BlockPos at : BlockPos.iterate(box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(),
+                box.getMaxZ())) {
+            BlockState state = world.getBlockState(at);
+
+            if (state.isIn(net.minecraft.registry.tag.BlockTags.LEAVES) && LotGrowth.isClearableOnSite(world, at, state)) {
+                world.setBlockState(at, net.minecraft.block.Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+            }
+        }
     }
 
     /**

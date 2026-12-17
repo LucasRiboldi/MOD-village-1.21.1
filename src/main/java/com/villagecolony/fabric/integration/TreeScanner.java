@@ -220,7 +220,7 @@ public final class TreeScanner {
             BlockPos pos = new BlockPos(x, y, z);
 
             if (TreeSpecies.isLog(chunk.getBlockState(pos))) {
-                return hasNaturalLeaves(world, pos) || TreeShape.isHanging(world, pos) ? Optional.of(pos) : Optional.empty();
+                return hasNaturalLeaves(world, pos) || TreeShape.isLeftover(world, pos) ? Optional.of(pos) : Optional.empty();
             }
         }
 

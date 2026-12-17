@@ -15,8 +15,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
- * O tronco que ficou pendurado no ar — Regra 498 (autor, jogo da 0.4.244: "foi visto troncos de árvores soltos não
- * cortados"). O corte parou no meio, a copa apodreceu e sobrou o alto do tronco. O lenhador sem tarefa vai até ele e o
+ * O tronco que sobrou de uma árvore, pendurado no ar (Regra 498) ou de pé e sem copa (Regra 504). O lenhador sem tarefa vai até ele e o
  * derruba, mesmo com madeira de sobra na vila; as toras vão para o baú dele.
  */
 final class LeftTrunks {
@@ -27,12 +26,12 @@ final class LeftTrunks {
     private LeftTrunks() {
     }
 
-    /** Um tronco pendurado dentro da vila: um conhecido, ou o que esta passada da varredura achar. */
+    /** Uma sobra de árvore dentro da vila: um conhecido, ou o que esta passada da varredura achar. */
     static Optional<BlockPos> find(ServerWorld world, Colony colony) {
         BlockPos center = MinecraftTypeAdapter.toBlockPos(colony.center());
         Optional<VillageBounds> box = colony.bounds();
         Predicate<BlockPos> left = log -> box.map(bounds -> bounds.containsColumn(log.getX(), log.getZ())).orElse(true)
-                && !TreeClaims.isTaken(log) && !TreeMarks.isOutOfReach(world, log) && TreeHarvester.isHanging(world, log)
+                && !TreeClaims.isTaken(log) && !TreeMarks.isOutOfReach(world, log) && TreeHarvester.isLeftover(world, log)
                 && !TreeHarvester.plan(world, log).isEmpty();
         Optional<BlockPos> known = VillageTrees.nearest(world, colony.id(), center, left);
 
@@ -46,7 +45,7 @@ final class LeftTrunks {
 
     /** O lenhador ao lado derruba o tronco inteiro e guarda as toras; devolve quantas. */
     static int fell(ServerWorld world, VillagerEntity lumberjack, BlockPos log) {
-        if (!TreeHarvester.isHanging(world, log)) {
+        if (!TreeHarvester.isLeftover(world, log)) {
             return 0;
         }
 
@@ -56,8 +55,8 @@ final class LeftTrunks {
                 .ifPresent(storage -> TreeFelling.deposit(world, storage, lumberjack.getBlockPos(), harvest.drops()));
 
         if (!harvest.isEmpty()) {
-            ActionJournal.action(lumberjack.getUuid(), "FELLED", "log", harvest.logs(), log, "a trunk left hanging");
-            VillageColonyMod.LOGGER.info("VC_LEFT_TRUNK worker={} at={} logs={} rule=498",
+            ActionJournal.action(lumberjack.getUuid(), "FELLED", "log", harvest.logs(), log, "a trunk left behind");
+            VillageColonyMod.LOGGER.info("VC_LEFT_TRUNK worker={} at={} logs={} rule=504",
                     lumberjack.getUuid().toString().substring(0, 8), log.toShortString(), harvest.logs());
         }
 

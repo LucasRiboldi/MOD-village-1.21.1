@@ -229,6 +229,12 @@ public final class VillageFoundation {
                     .filter(value -> value.dimension().equals(world.getRegistryKey()))
                     .filter(value -> isBed(world, value.pos()));
 
+            // A cama na casa do próprio ofício e a do bunker já são a casa dele (Regra 506 e ADR-077).
+            if (home.filter(value -> TradeHomes.isOwn(colonyId, worker.profession(), value.pos())
+                    || com.villagecolony.fabric.brain.MineArea.isBunkerBed(value.pos())).isPresent()) {
+                continue;
+            }
+
             if (home.isPresent()
                     && foundationHouse.contains(
                             MinecraftTypeAdapter.toColonyPos(canonicalBed(world, home.get().pos())))

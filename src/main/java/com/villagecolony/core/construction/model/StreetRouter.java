@@ -35,6 +35,11 @@ final class StreetRouter {
     /** O teto de colunas abertas por ligação. */
     static final int MAX_EXPANSIONS = 8_000;
 
+    /** A folga e o teto de colunas da busca larga, que dá a volta num rio (Regra 508). */
+    static final int WIDE_MARGIN = 48;
+
+    static final int WIDE_EXPANSIONS = 24_000;
+
     private static final int[][] STEPS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
     private StreetRouter() {
@@ -71,10 +76,22 @@ final class StreetRouter {
         return found;
     }
 
+    /** A busca larga da entrada que nenhuma outra ligou: abre muito mais colunas, e por isso vale uma vez por dia (Regra 508). */
+    static Optional<List<ColonyPos>> wide(ColonyPos from, ColonyPos to, Map<Long, Integer> physical, PathTerrain terrain,
+                                          Map<Long, Integer> network, String[] why) {
+        return route(from, to, physical, terrain, network, Box.around(from, to, WIDE_MARGIN), why, false, WIDE_EXPANSIONS);
+    }
+
     /** A mesma busca; com {@code leave}, a partida dentro da caixa de uma construção sai por ela (Regra 223). */
     static Optional<List<ColonyPos>> route(ColonyPos from, ColonyPos to, Map<Long, Integer> physical,
                                            PathTerrain terrain, Map<Long, Integer> network, Box box, String[] why,
                                            boolean leave) {
+        return route(from, to, physical, terrain, network, box, why, leave, MAX_EXPANSIONS);
+    }
+
+    private static Optional<List<ColonyPos>> route(ColonyPos from, ColonyPos to, Map<Long, Integer> physical,
+                                                   PathTerrain terrain, Map<Long, Integer> network, Box box, String[] why,
+                                                   boolean leave, int ceiling) {
         long goal = ColonyRoads.column(to.x(), to.z());
         long start = ColonyRoads.column(from.x(), from.z());
         Map<Long, Double> cost = new HashMap<>();
@@ -93,7 +110,7 @@ final class StreetRouter {
 
         int expanded = 0;
 
-        while (!open.isEmpty() && expanded < MAX_EXPANSIONS) {
+        while (!open.isEmpty() && expanded < ceiling) {
             long here = open.poll().column();
 
             if (here == goal) {
@@ -146,7 +163,7 @@ final class StreetRouter {
             }
         }
 
-        why[0] = expanded >= MAX_EXPANSIONS ? "exhausted" : "closed";
+        why[0] = expanded >= ceiling ? "exhausted" : "closed";
 
         return Optional.empty();
     }

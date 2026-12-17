@@ -13,6 +13,7 @@ import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.ChestMarker;
 import com.villagecolony.fabric.integration.ChestScanner;
+import com.villagecolony.fabric.integration.TradeHomes;
 import com.villagecolony.fabric.integration.VillageFoundation;
 import com.villagecolony.fabric.world.GeneratedVillages;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
@@ -166,6 +167,8 @@ final class BedChoice {
      * @return quantos aldeões mudaram de cama
      */
     static int reassign(ServerWorld world, Colony colony, VillageBounds box) {
+        int returned = TradeHomeArrival.claim(world, colony); // Regra 506
+
         Map<UUID, VillagerEntity> villagers = new HashMap<>();
         Map<UUID, Optional<ProfessionType>> professions = new HashMap<>();
         List<BedPlan.Sleeper> sleepers = new ArrayList<>();
@@ -182,7 +185,9 @@ final class BedChoice {
             Optional<BlockPos> home = homeOf(world, villager).filter(pos -> inside(box, pos))
                     .filter(pos -> !MineBunkers.isBunkerBed(pos))
                     .filter(pos -> mineCamps.stream().noneMatch(
-                            camp -> camp.contains(MinecraftTypeAdapter.toColonyPos(pos))));
+                            camp -> camp.contains(MinecraftTypeAdapter.toColonyPos(pos))))
+                    // A casa do ofício é do titular, e ele não sai dela (Regra 506).
+                    .filter(pos -> !TradeHomes.isOwn(colony.id(), worker.profession(), pos));
 
             if (home.isEmpty()) {
                 continue;
@@ -203,7 +208,7 @@ final class BedChoice {
         boolean anyWork = sleepers.stream().anyMatch(sleeper -> sleeper.work() != null);
 
         if (!anyWork && sleepers.stream().noneMatch(sleeper -> banned.contains(sleeper.bed()))) {
-            return 0;
+            return returned;
         }
 
         Set<BlockPos> reachable = ReachMap.reachableCells(world, colony);
@@ -235,7 +240,7 @@ final class BedChoice {
             moves.addAll(BedPlan.plan(after, rest, walks::between));
         }
 
-        return apply(world, colony.id(), villagers, professions, sleepers, moves);
+        return returned + apply(world, colony.id(), villagers, professions, sleepers, moves);
     }
 
     /** As camas no andar de baixo das casas de escada de mão da vila ({@link GeneratedVillages#ladderLowerFloorsAt}). */

@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 388
+- **Cita a regra:** 400
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -32,7 +32,7 @@ classe prova menos ainda.
 | 19 | O lote fica no nível da estrada | cita | BuildSiteGameTest, LotTerraformGameTest |
 | 20 | Cada vila constrói no estilo do bioma | cita | VillageBiomesGameTest, VillagePaletteTest |
 | 21 | Toda casa nasce com cama, baú e lampião — resolvida em 10-22 (C-02, autor): cama, porta e… | cita | BuilderGameTest, ConstructionSaveTest, HouseBillOfMaterialsGameTest |
-| 22 | O lote é livre no volume | cita | BuildSiteGameTest, VolumeSampleGameTest |
+| 22 | O lote é livre no volume | cita | BuildSiteGameTest, TreeOrdersGameTest, VolumeSampleGameTest |
 | 23 | O que já foi analisado se analisa de novo | cita | RingSweepResumeTest, TreeMarksTest |
 | 24 | A vila de planície levanta a casa do jogo | cita | ConstructionProjectTest, ConstructionResumeGameTest, MinerGameTest |
 | 25 | ~~A maior planta que couber no lote~~ | fora de vigor |  |
@@ -165,7 +165,7 @@ classe prova menos ainda.
 | 152 | O solo da vila nasce suave na geração (autor 10-29: crateras e montanhas no meio das vila… | classe | ClearAbovePieceGameTest, VillageBlendTest, VillageCoreTest |
 | 153 | Mais ajudas de quem está sem tarefa (autor 10-28, O1/O3/O4/O8; pedido de novo em 10-29),… | classe | BuildFirstGoodsGameTest, GroundSmoothingGameTest, IdleFixesGameTest |
 | 154 | Lenhador, fundidor e fazendeiro: os ajustes do O5–O7 (autor 10-28; pedido de novo em 10-2… | cita | VillageGroveGameTest |
-| 155 | A boca da mina ganha o portão do autor (10-29, estrutura mine_entrance.nbt, 9×7×5): no lu… | classe | BiomeBlueprintsGameTest, EntrancesAtTheDoorGameTest, MineHomeWayGameTest |
+| 155 | A boca da mina ganha o portão do autor (10-29, estrutura mine_entrance.nbt, 9×7×5): no lu… | classe | BiomeBlueprintsGameTest, EntrancesAtTheDoorGameTest, MineGateTestAccess |
 | 156 | O pedreiro alisa o chão da vila (autor 10-29, 11-06): sem tarefa, uma vez por minuto ele… | classe | BiomeSoilGameTest, FallingSandGuardGameTest, GroundSmoothingGameTest |
 | 157 | O mineiro não quebra o que segura algo solto (autor 10-29, jogo da 0.3.108: o cascalho pe… | classe | MineBunkerGameTest, MineCircleRouteGameTest, MineGravityGameTest |
 | 158 | Sem cama no andar de baixo da casa de escada de mão (autor 10-29, jogo da 0.3.108: 9 de 2… | classe | BedChoiceGameTest, BedPlanTest, BiomeBlueprintsGameTest |
@@ -374,7 +374,7 @@ classe prova menos ainda.
 | 361 | A foto do terreno da vila (autor 25-11, ADR-064, programa 🅲: medições profundas do estado… | cita | TerrainSnapshotGameTest |
 | 362 | Bloco de trabalho não é telhado, e a descida não vira laço (autor 25-11, nota do jogo da… | cita | RoofDescentGameTest |
 | 363 | O aterro usa o chão do bioma (autor 25-11, G1 🅲 do jogo da 0.4.136 e notas do jogo da 0.4… | cita | BiomeSoilGameTest |
-| 364 | Só o Zelador muda o terreno, e só o chão natural (autor 25-11, nota do jogo da 0.4.141, e… | cita | KeeperShiftGameTest, StreetKeptGameTest |
+| 364 | Só o Zelador muda o terreno, e só o chão natural (autor 25-11, nota do jogo da 0.4.141, e… | cita | KeeperShiftGameTest, StreetKeptGameTest, VillagePieceGroundGameTest |
 | 365 | O viveiro só nasce a céu aberto (autor 25-11, nota do jogo da 0.4.143, escolha H3 🅰️: "nã… | cita | NurserySkyGameTest |
 | 366 | A porta que olha para fora não leva o nó para trás da casa (autor 25-11, notas do jogo da… | cita | DoorFrontsGameTest |
 | 367 | Toda entrada de construção se liga ao grafo sem esperar a vez (autor 25-11, notas do jogo… | nenhum |  |
@@ -442,7 +442,7 @@ classe prova menos ainda.
 | 429 | Conversa só na reunião, cada povo com o seu (autor 09-12: "impedir a interação de aldeões… | cita | WorkFocusGameTest, WorkHoursGameTest, WorkHoursSocialTest |
 | 430 | Um comando liga todos os grafos (autor 09-12: "criar um único comando que liga a visibili… | cita | GraphsCommandGameTest |
 | 431 | A folha protegida não segura o tronco (autor, V2 do jogo da 0.4.184 na taiga: "troncos co… | cita | OpenSiteRingGameTest, TreeProtectedLeafGameTest |
-| 434 | O bunker da mina (autor 09-12, M4 opção C, e 10-12, ADR-077): no salão principal de cada… | cita | MineBunkerGameTest, MineBunkerTest, MineGraphTest |
+| 434 | O bunker da mina (autor 09-12, M4 opção C, e 10-12, ADR-077): no salão principal do prime… | cita | MineBunkerGameTest, MineBunkerTest, MineGraphTest |
 | 435 | O bunker acompanha a frente e o mineiro folga (autor 09-12, M4 opção C, ADR-077): vale o… | cita | DayOffTest, MineBunkerGameTest, MineCircleGameTest |
 | 436 | Um grafo só (autor 09-12, L4 9🅰️ e opção B da etapa 4, ADR-065): o grafo de ruas é sempre… | cita | CityStreetsTest, StreetHubTest, TestHouse |
 | 437 | Andar não é calçar (autor 09-12, opção C do deserto sem grafo, ADR-065): o terreno do tra… | cita | CityStreetsTest, DesertGraphGroundGameTest, RoadLinesGraphTest |
@@ -509,3 +509,15 @@ classe prova menos ainda.
 | 499 | O clérigo cura quem está perto (autor 16-12: "cura a vida e a fome do jogador que estiver… | cita | ClericHealingGameTest |
 | 500 | O golem de ferro pula 2 blocos e sai da água com gelo (autor 16-12: "poder pular 2 blocos… | cita | GolemMovesGameTest |
 | 501 | No expediente, ninguém da colônia interage com outro aldeão (autor 16-12: "nenhum aldeão… | cita | IdleRoutineGameTest, WorkFocusGameTest |
+| 502 | A árvore dentro da praça ou da rua não é peça da vila (escolha C do autor, 17-12, jogo da… | cita | VillagePieceGroundGameTest |
+| 503 | O arco da mina sobe sem folhas (escolha C do autor, 17-12, jogo da 0.4.248: arco com folh… | cita | EntrancesAtTheDoorGameTest, VillagePieceGroundGameTest |
+| 504 | O tronco de pé sem copa também cai (escolha C do autor, 17-12, jogo da 0.4.248: 13 tronco… | cita | VillagePieceGroundGameTest |
+| 505 | Porta nenhuma fica fechada pelo chão (escolha C do autor, 17-12, jogo da 0.4.248: o fazen… | cita | VillagePieceGroundGameTest |
+| 506 | A casa do ofício é do titular (escolha C do autor, 17-12, jogo da 0.4.248: "a casa do len… | cita | BedChoiceGameTest, VillageFoundationGameTest |
+| 507 | O primeiro salão da mina já tem bunker (escolha C do autor, 17-12, jogo da 0.4.248: pedid… | cita | MineBunkerGameTest |
+| 508 | O ramal chega ao arco da mina e à casa atrás do rio (escolha C do autor, 17-12, jogo da 0… | cita | CityStreetsTest, EntrancesAtTheDoorGameTest |
+| 509 | A rua que nasceu com a vila também fica lisa (escolha C do autor, 17-12, jogo da 0.4.248:… | cita | VillagePieceGroundGameTest |
+| 510 | O lenhador sem pedido limpa a vila (escolha C do autor, 17-12, jogo da 0.4.248; ADR-085;… | cita | TreeOrdersGameTest |
+| 511 | O lenhador derruba as árvores do lote antes da obra (escolha C do autor, 17-12, jogo da 0… | cita | TreeOrdersGameTest |
+| 512 | O bloqueio diz qual pedido esperava (escolha C do autor, 17-12, jogo da 0.4.248: pedreiro… | cita | WorkTimeSwingGameTest, WorkshopFlowGameTest, test_time_ledger |
+| 513 | De noite, o aldeão segue o caminho inteiro até a cama (escolha C do autor, 17-12, jogo da… | cita | NightHomeRangeGameTest |

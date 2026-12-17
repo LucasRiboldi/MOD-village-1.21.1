@@ -80,6 +80,51 @@ public class BedChoiceGameTest implements FabricGameTest {
         });
     }
 
+    /** Regra 506: o lenhador volta à casa do ofício, quem dormia nela fica com a cama dele, e o trabalho longe não o tira. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bed_choice_trade_home", tickLimit = 40)
+    public void theTradeHomeBelongsToItsTrade(TestContext context) {
+        floorAndBeds(context, WEST, EAST);
+
+        Colony colony = colonyOver(context);
+        VillagerEntity lumberjack = worker(context, colony, ProfessionType.LUMBERJACK, new BlockPos(8, Y + 1, 4));
+        VillagerEntity farmer = worker(context, colony, ProfessionType.FARMER, new BlockPos(2, Y + 1, 4));
+        BlockPos west = context.getAbsolutePos(WEST);
+        BlockPos east = context.getAbsolutePos(EAST);
+        BlockPos low = context.getAbsolutePos(WEST.add(-1, 0, -1));
+        BlockPos high = context.getAbsolutePos(WEST.add(1, 3, 3));
+        VillageColonyMod.BUILDINGS.register(new com.villagecolony.core.construction.model.Building(UUID.randomUUID(),
+                colony.id(), new com.villagecolony.core.type.ResourceId("villagecolony", "colony/taiga/majest_lumberjack"),
+                new com.villagecolony.core.type.ColonyPos(Math.min(low.getX(), high.getX()), low.getY(),
+                        Math.min(low.getZ(), high.getZ())),
+                new com.villagecolony.core.type.ColonyPos(Math.max(low.getX(), high.getX()), high.getY(),
+                        Math.max(low.getZ(), high.getZ())), true));
+
+        context.waitAndRun(5, () -> {
+            try {
+                VillageFoundation.giveHome(context.getWorld(), lumberjack, east);
+                VillageFoundation.giveHome(context.getWorld(), farmer, west);
+
+                BedChoice.reassign(context.getWorld(), colony, colony.bounds().orElseThrow());
+                context.assertTrue(isHome(lumberjack, west) && isHome(farmer, east),
+                        "Regra 506: a casa do lenhador ficou com outro: lenhador em " + homeOf(lumberjack) + ", fazendeiro em "
+                                + homeOf(farmer));
+
+                worksAt(lumberjack, east.west());
+                worksAt(farmer, west.east());
+                BedChoice.reassign(context.getWorld(), colony, colony.bounds().orElseThrow());
+                context.assertTrue(isHome(lumberjack, west),
+                        "Regra 506: o trabalho longe tirou o lenhador da casa do ofício, para " + homeOf(lumberjack));
+            } finally {
+                VillageColonyMod.BUILDINGS.ofColony(colony.id()).forEach(
+                        building -> VillageColonyMod.BUILDINGS.remove(building.id()));
+                cleanUp(colony, lumberjack, farmer);
+                clearScenario(context);
+            }
+
+            context.complete();
+        });
+    }
+
     /** Uma cama livre ao lado do trabalho: o mineiro vai para ela, mas só quando já se sabe onde ele trabalha. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bed_choice_free", tickLimit = 40)
     public void aWorkerTakesTheFreeBedByHisWorkOnlyOnceHisWorkIsKnown(TestContext context) {

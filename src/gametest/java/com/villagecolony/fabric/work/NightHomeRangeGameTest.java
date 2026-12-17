@@ -32,9 +32,22 @@ public class NightHomeRangeGameTest implements FabricGameTest {
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "night_home_range", tickLimit = 40)
     public void aVillagerFarFromItsBedWalksHomeInsteadOfTeleporting(TestContext context) {
+        walksHome(context, 32, false);
+    }
+
+    /**
+     * Regra 513: o jogo só achou meio caminho até a cama e o aldeão anda por ele. A conferência tem de procurar o caminho
+     * inteiro, e não aceitar o meio caminho de volta, e o aldeão segue pelo inteiro.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "night_home_half_path", tickLimit = 40)
+    public void theHalfPathOfTheGameDoesNotHideTheWayHome(TestContext context) {
+        walksHome(context, 48, true);
+    }
+
+    private static void walksHome(TestContext context, int row, boolean halfPath) {
         ServerWorld world = context.getWorld();
         int offset = (int) (Math.abs(context.getAbsolutePos(BlockPos.ORIGIN).asLong()) % 64) * 8;
-        ChunkPos start = new ChunkPos(FAR + offset, FAR + 32);
+        ChunkPos start = new ChunkPos(FAR + offset, FAR + row);
 
         for (int chunk = 0; chunk <= (BED_AWAY + 20) / 16 + 1; chunk++) {
             world.getChunk(start.x + chunk, start.z);
@@ -60,6 +73,13 @@ public class NightHomeRangeGameTest implements FabricGameTest {
         try {
             BlockPos before = villager.getBlockPos();
 
+            if (halfPath) {
+                var half = villager.getNavigation().findPathTo(foot.east(), 1);
+
+                context.assertTrue(half != null && !half.reachesTarget()
+                        && villager.getNavigation().startMovingAlong(half, 0.5), "o cenário não deu meio caminho: " + half);
+            }
+
             // A regra teleporta na segunda conferência parado sem caminho; com caminho, nenhuma teleporta.
             boolean first = NightHome.check(world, villager, villager.getUuid());
             boolean second = NightHome.check(world, villager, villager.getUuid());
@@ -67,6 +87,9 @@ public class NightHomeRangeGameTest implements FabricGameTest {
             context.assertTrue(!first && !second && villager.getBlockPos().equals(before),
                     "havia caminho até a cama a " + BED_AWAY + " blocos e o aldeão foi teleportado de "
                             + before.toShortString() + " para " + villager.getBlockPos().toShortString());
+            context.assertTrue(villager.getNavigation().getCurrentPath() != null
+                    && villager.getNavigation().getCurrentPath().reachesTarget(),
+                    "Regra 513: havia caminho inteiro até a cama e o aldeão não saiu por ele");
         } finally {
             villager.discard();
         }

@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * O chão que o jogador mexeu fica como ele deixou — Regra 334. A coluna em que o jogador quebrou chão natural (terra,
- * grama, pedra, areia e afins) ou pôs chão natural fica marcada para sempre. O Zelador e todo nivelamento da vila (a
+ * grama, pedra, areia e afins), pôs chão natural ou pôs tora fica marcada para sempre. O Zelador e todo nivelamento da vila (a
  * fila do terreno, o vão entre construções, o solo sob a peça da vila, a volta das casas e o apoio da calçada) não
  * cortam nem aterram essa coluna, e a calçada passa por ela no nível em que está. A marca vai ao save
  * ({@code WorkMarksSavedData}), como a da planta que o jogador tirou (Regra 104, {@link PlayerClearedPlants}).
@@ -40,7 +40,9 @@ public final class PlayerGround {
     /** O bloco em {@code pos} mudou de {@code before} para {@code after} pela mão do jogador. */
     public static void placed(BlockPos pos, BlockState before, BlockState after) {
         // O caminho que ele abriu ou pôs também é dele (Regra 495).
+        // A tora de pé que ele pôs não vira sobra de árvore (Regra 504).
         if ((SiteSurroundings.isNaturalGround(after) && !SiteSurroundings.isNaturalGround(before))
+                || (after.isIn(net.minecraft.registry.tag.BlockTags.LOGS) && !before.isIn(net.minecraft.registry.tag.BlockTags.LOGS))
                 || (VillageRoad.isPathBlock(after) && !VillageRoad.isPathBlock(before))) {
             add(column(pos.getX(), pos.getZ()));
         }

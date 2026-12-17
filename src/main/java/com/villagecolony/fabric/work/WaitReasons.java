@@ -27,8 +27,14 @@ final class WaitReasons {
     /** Segundos de espera por motivo, por ofício, por colônia, na janela atual. */
     private static final Map<UUID, Map<String, Map<String, Integer>>> WINDOW = new HashMap<>();
 
+    /** O mesmo para o bloqueio produtivo: o pedido que espera e a trava que o segura (Regra 512). */
+    private static final Map<UUID, Map<String, Map<String, Integer>>> BLOCKED = new HashMap<>();
+
     static {
-        ServerMemory.register(WaitReasons.class, WINDOW::clear);
+        ServerMemory.register(WaitReasons.class, () -> {
+            WINDOW.clear();
+            BLOCKED.clear();
+        });
     }
 
     private WaitReasons() {
@@ -36,9 +42,24 @@ final class WaitReasons {
 
     /** Um segundo de espera deste aldeão. */
     static void sample(UUID colonyId, String profession, UUID id) {
-        WINDOW.computeIfAbsent(colonyId, ignored -> new TreeMap<>())
+        count(WINDOW, colonyId, profession, reasonOf(id));
+    }
+
+    /** Um segundo de bloqueio produtivo deste ofício, com o motivo (Regra 512). */
+    static void sampleBlocked(UUID colonyId, String profession, String reason) {
+        count(BLOCKED, colonyId, profession, reason);
+    }
+
+    /** Os motivos de bloqueio da janela aberta, para o teste. */
+    static Map<String, Integer> blockedNow(UUID colonyId, String profession) {
+        return BLOCKED.getOrDefault(colonyId, Map.of()).getOrDefault(profession, Map.of());
+    }
+
+    private static void count(Map<UUID, Map<String, Map<String, Integer>>> window, UUID colonyId, String profession,
+            String reason) {
+        window.computeIfAbsent(colonyId, ignored -> new TreeMap<>())
                 .computeIfAbsent(profession, ignored -> new HashMap<>())
-                .merge(reasonOf(id), 1, Integer::sum);
+                .merge(reason, 1, Integer::sum);
     }
 
     /** O pedido que ele segura, ou {@code HELP}. */
@@ -88,16 +109,21 @@ final class WaitReasons {
 
     /** Fecha a janela: a linha de cada colônia, e a conta recomeça. */
     static void report(long ticks) {
-        for (Map.Entry<UUID, Map<String, Map<String, Integer>>> colony : WINDOW.entrySet()) {
+        report("VC_TIME_WAIT", WINDOW, ticks);
+        report("VC_TIME_BLOCKED", BLOCKED, ticks);
+    }
+
+    private static void report(String name, Map<UUID, Map<String, Map<String, Integer>>> window, long ticks) {
+        for (Map.Entry<UUID, Map<String, Map<String, Integer>>> colony : window.entrySet()) {
             StringBuilder line = new StringBuilder();
 
             colony.getValue().forEach((profession, reasons) -> line.append(' ').append(describe(profession, reasons)));
 
-            VillageColonyMod.LOGGER.info("VC_TIME_WAIT version=1 colony={} window={}s{}",
+            VillageColonyMod.LOGGER.info("{} version=1 colony={} window={}s{}", name,
                     colony.getKey().toString().substring(0, 8), ticks / 20, line);
         }
 
-        WINDOW.clear();
+        window.clear();
     }
 
     /** {@code SMELTER[s=88 SMELT_MATERIAL:IRON_INGOT=80 SMELT_MATERIAL:GLASS=5 HELP=2]}: segundos, os mais longos. */

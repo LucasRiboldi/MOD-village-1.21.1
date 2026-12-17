@@ -2,6 +2,10 @@
 
 # Development-Log.md
 
+## 17-12-2026 — 0.4.249, correções do jogo da 0.4.248
+
+A auditoria dizia que o alvo da lomba era desconhecido; a foto do terreno mostrou alvo 65 desde o dia 0, recusado como peça da vila. A primeira versão da faixa em frente ao arco quebrou a folga da escada (Regra 210) na bateria completa e passou a valer só com o pátio pronto. Na conferência da noite, `findPathTo` devolve o caminho em curso quando o destino é o mesmo, então a busca larga nunca rodava para quem já seguia meio caminho. O log não guardava o motivo do bloqueio produtivo; sem ele, a causa do pedreiro não se prova. Sentinela `fast` `20261217T065147Z`: unitários e 1.518 GameTests, sem falha.
+
 ## 16-12-2026 — 0.4.248, ninguém interage no expediente
 
 Uma limpeza das memórias no começo do `mobTick` substituiu o mixin por tarefa que estava previsto: cobre o jogo, este mod e outros, no `@Inject` que já existia. A conversa e o namoro continuam barrados na busca; a trava cuida do que restar. Primeira versão do teste do tique passou sem a trava, porque o `CompositeTask` do jogo apaga `INTERACTION_TARGET` e `BREED_TARGET` no mesmo tique; ele agora pergunta ao `LookControl`, com o colega em `VISIBLE_MOBS`. Os três testes da trava e o do passeio caem sem ela; o da reunião e dos de fora é controle.

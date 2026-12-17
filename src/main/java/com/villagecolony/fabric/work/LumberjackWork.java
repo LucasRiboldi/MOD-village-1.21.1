@@ -220,6 +220,8 @@ public final class LumberjackWork {
         BlockPos center = MinecraftTypeAdapter.toBlockPos(colony.center());
         int open = 0;
 
+        TreeOrders.dispatch(world, colony);
+
         for (Task task : VillageColonyMod.TASKS.ofColony(colony.id())) {
             if (!isWoodTask(task) || !isOngoing(task)) {
                 continue;

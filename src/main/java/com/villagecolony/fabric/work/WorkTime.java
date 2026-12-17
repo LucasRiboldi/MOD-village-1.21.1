@@ -231,8 +231,15 @@ public final class WorkTime {
                 ? demandFor((ServerWorld) villager.getWorld(), worker.colonyId(), profession, demandByColony)
                 : TradeDemand.Level.OPEN;
 
-        return classifyMeasured(state == State.STRANDED, working, travel,
+        MeasuredState measured = classifyMeasured(state == State.STRANDED, working, travel,
                 blocked || demand == TradeDemand.Level.BLOCKED, repeating, demand == TradeDemand.Level.NONE);
+
+        if (measured == MeasuredState.PRODUCTIVE_BLOCKED) {
+            WaitReasons.sampleBlocked(worker.colonyId(), profession.name(), blocked ? WaitReasons.reasonOf(id)
+                    : demandByColony.get(worker.colonyId()).blockedOrder(profession).orElse("UNKNOWN"));
+        }
+
+        return measured;
     }
 
     /** O serviço que existe para quem está livre agora (Regra 487). */

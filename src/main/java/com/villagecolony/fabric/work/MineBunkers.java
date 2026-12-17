@@ -37,7 +37,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * O bunker da mina — Regras 434 e 435, ADR-077. No salão principal de cada terceiro nível, uma parede ganha a sala
+ * O bunker da mina — Regras 434 e 435, ADR-077. No salão principal do primeiro nível e de cada terceiro depois dele (Regra 507), uma parede ganha a sala
  * escondida em vez da espinha da rede; a sala é aberta e mobiliada de uma vez, com itens que aparecem (como o arco da
  * boca). Vale o bunker mais fundo: as camas dos de cima são levadas para ele. O mineiro dentro da mina se vincula à
  * cama livre dele, fora das regras das camas da vila; no dia de folga, sobe ({@link MinerDayOff}).

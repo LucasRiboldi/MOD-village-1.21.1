@@ -100,6 +100,10 @@ final class MaeRequestedWork {
         ConstructionProject project = ConstructionProject.plan(colony.id(), blueprint, origin);
         Direction door = blueprint.doorSide().map(MinecraftTypeAdapter::toDirection).orElse(Direction.SOUTH);
         BuildSiteScanner.Site site = new BuildSiteScanner.Site(MinecraftTypeAdapter.toColonyPos(request.floor()), door, blueprint.size());
+        if (LotFelling.waits(world, colony, project, null)) {
+            return Optional.empty(); // as árvores do lote caem antes, pelo lenhador (Regra 511)
+        }
+
         Optional<ConstructionProject> opened = SiteOpening.openPlanned(world, colony, site, project, builders, "a request");
 
         if (opened.isPresent()) {

@@ -238,6 +238,59 @@ final class TreeShape {
         return true;
     }
 
+    /**
+     * Se este tronco é o resto de uma árvore: pendurado no ar ({@link #isHanging}) ou de pé e sem copa (Regra 504). O de
+     * pé tem todas as toras na vertical, nasce de terra, não encosta em nada além de planta e folha do mundo, é mais alto
+     * que largo quando passa de {@link TreeHarvester#BARE_TRUNK_LIMIT}, e o jogador não mexeu na coluna dele.
+     */
+    static boolean isLeftover(ServerWorld world, BlockPos log) {
+        return isHanging(world, log) || isStandingBare(world, log);
+    }
+
+    private static boolean isStandingBare(ServerWorld world, BlockPos log) {
+        TreeSpecies species = TreeSpecies.ofLog(stateAt(world, log)).orElse(null);
+
+        if (species == null) {
+            return false;
+        }
+
+        List<BlockPos> trunk = connectedLogs(world, species, log, TreeHarvester.CANOPY_SEARCH_LOGS);
+
+        if (trunk.size() >= TreeHarvester.CANOPY_SEARCH_LOGS
+                || (trunk.size() > TreeHarvester.BARE_TRUNK_LIMIT && !isTallerThanWide(trunk))) {
+            return false;
+        }
+
+        boolean rooted = false;
+
+        for (BlockPos at : trunk) {
+            BlockState here = stateAt(world, at);
+
+            if (here == null || !here.contains(net.minecraft.state.property.Properties.AXIS)
+                    || here.get(net.minecraft.state.property.Properties.AXIS) != net.minecraft.util.math.Direction.Axis.Y
+                    || PlayerGround.isMarked(at.getX(), at.getZ())) {
+                return false;
+            }
+
+            for (net.minecraft.util.math.Direction side : net.minecraft.util.math.Direction.values()) {
+                BlockState touching = stateAt(world, at.offset(side));
+
+                if (touching == null) {
+                    return false;
+                }
+
+                if (side == net.minecraft.util.math.Direction.DOWN
+                        && touching.isIn(net.minecraft.registry.tag.BlockTags.DIRT)) {
+                    rooted = true;
+                } else if (!(touching.isOf(species.log()) || touching.isReplaceable() || isAnyNaturalLeaf(touching))) {
+                    return false;
+                }
+            }
+        }
+
+        return rooted;
+    }
+
     private static boolean isTallerThanWide(List<BlockPos> trunk) {
         net.minecraft.util.math.BlockBox box = net.minecraft.util.math.BlockBox.encompassPositions(trunk).orElseThrow();
 

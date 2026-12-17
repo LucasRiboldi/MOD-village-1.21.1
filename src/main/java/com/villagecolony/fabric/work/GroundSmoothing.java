@@ -298,7 +298,7 @@ final class GroundSmoothing {
         boolean villagePiece = BlockProtection.isVillageOriginal(world, at) && !BlockProtection.isVillageStreet(world, at);
 
         return (soil || path) && !villagePiece && !BlockProtection.isColonyBuilt(at)
-                && BlockProtection.mayBuildOver(world, at, state);
+                && BlockProtection.mayRegrade(world, at, state);
     }
 
     /**
@@ -421,7 +421,7 @@ final class GroundSmoothing {
             if (BlockProtection.isColonyBuilt(at)) {
                 return "colony_built:" + name(state);
             }
-            String protection = protection(empty, BlockProtection.mayBuildOver(world, at, state), state);
+            String protection = protection(empty, BlockProtection.mayRegrade(world, at, state), state);
             if (protection != null) {
                 return protection;
             }

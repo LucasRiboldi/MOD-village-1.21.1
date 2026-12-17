@@ -105,6 +105,9 @@ public class WorkTimeSwingGameTest implements FabricGameTest {
             String line = WorkTime.currentLine(colonyId, world.getTime()).orElseThrow();
             context.assertTrue(line.contains("SMELTER[s=6 work=1 professional_travel=1 logistics_travel=1 "
                     + "productive_blocked=2 idle=1 navigation_failure=0 behavior_failure=0 no_demand=0]"), line);
+            context.assertTrue(WaitReasons.blockedNow(colonyId, "SMELTER").getOrDefault("SMELT_MATERIAL:GLASS:SMELT_INPUT", 0)
+                    == 1, "Regra 512: o bloqueio saiu sem o pedido que esperava: "
+                    + WaitReasons.blockedNow(colonyId, "SMELTER"));
         } finally {
             WorkTargets.clear(id);
             SmelterFallback.found(task.id());
