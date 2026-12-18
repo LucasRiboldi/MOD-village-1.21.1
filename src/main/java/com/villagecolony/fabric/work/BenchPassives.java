@@ -38,9 +38,11 @@ import java.util.Set;
  * <ul>
  *   <li><b>carpinteiro e fundidor:</b> repara, a até {@link #REPAIR_REACH}, a ferramenta (carpinteiro) e a
  *       armadura (fundidor) de quem da vila está perto, um ponto por segundo; a do jogador não;</li>
- *   <li><b>lenhador:</b> mudas a até {@link #GROVE_REACH} recebem um passo de crescimento;</li>
- *   <li><b>fazendeiro:</b> a roça a até {@link #FIELD_REACH} cresce um passo a mais; a sobra dos baús
- *       (semente acima da reserva, mudas e folhas) vira farinha de osso, {@link #COMPOST_PER_MEAL} por uma;</li>
+ *   <li><b>lenhador:</b> as mudas do bosque dele crescem e a folha sem tronco perto da bancada cai
+ *       ({@link BenchGrowth}, Regra 533);</li>
+ *   <li><b>fazendeiro:</b> a roça a até {@link #FIELD_REACH} e toda plantação da vila crescem um passo a mais; a
+ *       sobra dos baús (semente acima da reserva, mudas e folhas) vira farinha de osso, {@link #COMPOST_PER_MEAL} por
+ *       uma, que vai direto à plantação ({@link BenchGrowth}, Regra 534);</li>
  *   <li><b>pastor:</b> a ovelha tosquiada recupera a lã mais depressa e o que os animais derrubam
  *       vai aos baús; alimentar e abater exigem o pastor perto do animal (Regras 43 e 68);</li>
  *   <li><b>construtor:</b> a obra a até {@link #BUILD_REACH} assenta um bloco a mais por minuto
@@ -50,7 +52,6 @@ import java.util.Set;
 public final class BenchPassives {
 
     static final int REPAIR_REACH = 8;
-    static final int GROVE_REACH = 32;
     static final int FIELD_REACH = 24;
     static final int FLOCK_REACH = 36;
     static final int BUILD_REACH = 48;
@@ -100,9 +101,14 @@ public final class BenchPassives {
         repair(world, colony, ProfessionType.SMELTER, true);
 
         if (now % 600 == 0) {
-            grow(world, colony, ProfessionType.LUMBERJACK, GROVE_REACH, true);
+            BenchGrowth.growGrove(world, colony);
             grow(world, colony, ProfessionType.FARMER, FIELD_REACH, false);
+            BenchGrowth.growFarms(world, colony);
             woolBack(world, colony);
+        }
+
+        if (now % 200 == 0) {
+            BenchGrowth.dropLooseLeaves(world, colony);
         }
 
         if (now % 100 == 0) {
@@ -209,10 +215,15 @@ public final class BenchPassives {
 
         int meal = spare / COMPOST_PER_MEAL;
 
-        if (meal > 0 && !chests.isEmpty()) {
-            ChestDepositor.deposit(world, chests.getFirst(), Items.BONE_MEAL, meal);
-            VillageColonyMod.LOGGER.info("Colony {} composted {} spare items into {} bone meal (Regra 132)",
-                    colony.id().toString().substring(0, 8), spare, meal);
+        int spread = meal > 0 ? BenchGrowth.fertilize(world, colony, meal) : 0;
+
+        if (meal > spread && !chests.isEmpty()) {
+            ChestDepositor.deposit(world, chests.getFirst(), Items.BONE_MEAL, meal - spread);
+        }
+
+        if (meal > 0) {
+            VillageColonyMod.LOGGER.info("Colony {} composted {} spare items into {} bone meal, {} spread on the farms"
+                    + " (Regras 132 e 534)", colony.id().toString().substring(0, 8), spare, meal, spread);
         }
 
         return meal;

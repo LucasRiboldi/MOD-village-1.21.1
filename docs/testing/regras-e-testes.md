@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 419
+- **Cita a regra:** 421
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -75,7 +75,7 @@ classe prova menos ainda.
 | 62 | A vila trabalha com o jogador dentro da caixa ou a até 48 blocos dela (VillageFocus.PERIM… | classe | AbandonedColonyGameTest, ColonyBoundsTest, DrawnFromTest |
 | 63 | Socorro contra parada com prazo único: o ofício que anda sem chegar ao alvo há 1 minuto d… | classe | WorkRescueTest |
 | 64 | As ruas da vila são medidas como rede de caminhos conectados a partir do centro (de bloco… | classe | BuildSiteGameTest, ColonyMergeTriggerGameTest, FreeZoneFarLotGameTest |
-| 65 | Bancadas exclusivas do mod: três blocos próprios (carpenter_bench, mason_cutter, blacksmi… | classe | BenchApproachTest, BenchForTheVillageGameTest, BenchPassivesGameTest |
+| 65 | Bancadas exclusivas do mod: três blocos próprios (carpenter_bench, mason_cutter, blacksmi… | classe | BenchApproachTest, BenchForTheVillageGameTest, BenchGrowthGameTest |
 | 66 | Cercado no nível da rua: estrutura cuja camada y=0 é só solo natural (grama, terra, areia… | classe | StreetLayerTest |
 | 67 | Plantação por população: uma roça a cada 15 adultos, no mínimo uma desde a fundação; ao p… | cita | ConstructionPriorityTest, FarmOwnersTest, FarmPlanGameTest |
 | 68 | O pastor aproveita o rebanho: somente um pastor vivo a até 5 blocos abate um adulto exced… | cita | FlockHarvestTest |
@@ -83,7 +83,7 @@ classe prova menos ainda.
 | 70 | Forma do caminho: um bloco de largura, reto a partir da porta, virando só em ângulo reto.… | fora de vigor |  |
 | 71 | O mineiro não constrói para fora da montanha: o desvio dele não põe bloco ao céu aberto (… | cita | DetourCostsTest, MinerCautionGameTest |
 | 72 | Destino e contagem do rebanho: o curral grande misto tem prioridade e aceita todas as esp… | cita | PenModelGameTest, ShepherdRoundGameTest |
-| 73 | Caminho de areia: a vila do deserto tem caminho próprio — cópia do caminho de terra do Va… | classe | BenchForTheVillageGameTest, BenchPassivesGameTest, BenchUseGameTest |
+| 73 | Caminho de areia: a vila do deserto tem caminho próprio — cópia do caminho de terra do Va… | classe | BenchForTheVillageGameTest, BenchGrowthGameTest, BenchPassivesGameTest |
 | 74 | A cama mais perto do trabalho: cada aldeão dorme na cama da vila mais perto de onde traba… | cita | BedChoiceGameTest, BedPlanTest, WalksTest |
 | 75 | Movimentação natural: só o mineiro remodela o terreno para subir (degrau, túnel); ninguém… | classe | ClimbReshapeTest |
 | 76 | O encalhado nunca desiste: larga o ofício e sobe até a superfície; a escada da fuga é tam… | classe | ClimbOutGameTest, ClimbOutwardGameTest, ClimbReshapeTest |
@@ -540,3 +540,5 @@ classe prova menos ainda.
 | 530 | O artesão fica na bancada (autor 18-12, revisão das bancadas, carpinteiro A e pedreiro A)… | cita | BenchApproachTest, BenchPassivesGameTest |
 | 531 | O cortador corta o que a obra espera (autor 18-12, revisão das bancadas, pedreiro B): com… | cita | BenchForTheVillageGameTest |
 | 532 | O fundidor funde na forja (autor 18-12, revisão das bancadas, fundidor A e B): havendo a… | cita | SmelterForgeGameTest |
+| 533 | O lenhador cuida do bosque dele (autor 18-12, revisão das bancadas, lenhador A e C): com… | cita | BenchGrowthGameTest |
+| 534 | A bancada do fazendeiro cuida de toda plantação (autor 18-12, revisão das bancadas, fazen… | cita | BenchGrowthGameTest |

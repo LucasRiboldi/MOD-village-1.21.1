@@ -18,6 +18,11 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.265] — candidata, 2026-12-18
+
+- A bancada do lenhador faz crescer só as mudas do bosque dele, onde quer que fique, com dois passos por muda; a folha sem tronco perto da bancada cai na hora (Regra 533).
+- A bancada do fazendeiro faz crescer toda plantação da vila, onde quer que esteja, e a farinha de osso da compostagem vai direto às plantas; só a sobra vai ao baú (Regra 534).
+
 ## [0.4.264] — candidata, 2026-12-18
 
 - O fundidor anda até a forja e funde ao lado dela, com o fogo aceso. A fornalha da vila parada com o que fundir e sem combustível pega um carvão dos baús (Regra 532).
