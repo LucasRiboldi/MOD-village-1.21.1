@@ -21,6 +21,19 @@ class RoadMapRunsTest {
                 lines.stream().map(RoadMapPayload.Line::color).toList());
     }
 
+    /** Regra 523 (autor, 18-12): o grafo, aresta e cruzamento, é amarelo no mapa. */
+    @Test
+    void theGraphIsYellow() {
+        for (int color : new int[] {RoadMapSync.PLANNED_EDGE, RoadMapSync.JUNCTION}) {
+            int red = color >> 16 & 0xFF;
+            int green = color >> 8 & 0xFF;
+            int blue = color & 0xFF;
+
+            org.junit.jupiter.api.Assertions.assertTrue(red >= 0xE0 && green >= 0xC0 && blue <= 0x40,
+                    "Regra 523: a cor " + Integer.toHexString(color) + " não é amarela");
+        }
+    }
+
     @Test
     void withoutAModeTheEdgeStaysYellow() {
         List<RoadMapPayload.Line> lines = new ArrayList<>();

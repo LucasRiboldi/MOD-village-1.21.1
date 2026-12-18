@@ -96,6 +96,11 @@ public final class NeighborhoodRoads {
         keep.addAll(grid.tips());
         withoutLooseEnds(columns, keep, ColonyRoads.column(hub.x(), hub.z()));
 
+        // A rede simples: ramal pela linha mais perto, sem rua paralela colada nem quadrado cheio (Regra 522).
+        if (RoadSimplify.apply(columns, keep, ColonyRoads.column(hub.x(), hub.z()), physical, terrain) > 0) {
+            withoutLooseEnds(columns, keep, ColonyRoads.column(hub.x(), hub.z()));
+        }
+
         List<String> loose = new ArrayList<>();
 
         for (ColonyPos front : fronts) {

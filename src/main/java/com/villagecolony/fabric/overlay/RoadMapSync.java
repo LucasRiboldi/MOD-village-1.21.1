@@ -43,8 +43,8 @@ public final class RoadMapSync {
 
     private static final int EVERY_TICKS = 40;
 
-    /** A cor da aresta do grafo planejado no overlay das ruas, em RGB (ADR-065). */
-    static final int PLANNED_EDGE = 0xA040FF;
+    /** A cor da aresta do grafo planejado no overlay das ruas, em RGB: amarelo (ADR-065, Regra 523). */
+    static final int PLANNED_EDGE = 0xFFFF00;
 
     /** Até onde em volta do jogador o desenho vai. */
     static final int RANGE = 192;
@@ -59,7 +59,8 @@ public final class RoadMapSync {
     static final int INDEX = 0x888888;
     static final int HUB = 0xFF3030;
     static final int ENTRANCE = 0xFFFFFF;
-    static final int JUNCTION = 0xFF30FF;
+    /** O cruzamento do grafo: amarelo-ouro, para se ver sobre a aresta amarela (Regra 523). */
+    static final int JUNCTION = 0xFFC000;
     static final int OTHER = 0x80C0FF;
 
     private static final Map<UUID, RoadMapPayload> WATCHERS = new HashMap<>();
@@ -184,7 +185,7 @@ public final class RoadMapSync {
         addRuns(points, held, lines, LINE);
     }
 
-    /** O mesmo, com a cor da aresta do modo do grafo (ADR-057): amarelo, laranja ou roxo. */
+    /** O mesmo, com a cor da aresta do grafo (ADR-057, Regra 523). */
     static void addRuns(List<Long> points, List<Boolean> held, List<RoadMapPayload.Line> lines, int line) {
         if (points.size() < 2) {
             return;
