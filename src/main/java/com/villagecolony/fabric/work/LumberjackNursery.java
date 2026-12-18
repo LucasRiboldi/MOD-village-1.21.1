@@ -269,7 +269,9 @@ public final class LumberjackNursery {
                 int x = chest.getX() + (int) Math.round(radius * Math.cos(angle));
                 int z = chest.getZ() + (int) Math.round(radius * Math.sin(angle));
 
+                // Nenhuma muda a até 20 blocos do centro: ele seria limpo de novo (Regra 524).
                 if (x < box.get().minX() || x > box.get().maxX() || z < box.get().minZ() || z > box.get().maxZ()
+                        || TreeOrders.isCentral(colonyId, new BlockPos(x, chest.getY(), z))
                         || world.getChunkManager().getWorldChunk(x >> 4, z >> 4) == null) {
                     continue;
                 }

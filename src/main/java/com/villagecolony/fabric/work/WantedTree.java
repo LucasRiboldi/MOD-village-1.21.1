@@ -43,9 +43,11 @@ final class WantedTree {
 
         boolean buildAsks = buildAsksForLogs(job.task.colonyId());
         // A árvore natural de dentro da vila primeiro, do centro para fora; com a obra pedindo tora, a mais perto dele
-        // (Regras 457 e 404). O bosque da casa do lenhador não conta como dentro: é dele (Regra 410).
+        // (Regras 457 e 404). O bosque da casa do lenhador não conta como dentro: é dele (Regra 410), menos no centro
+        // (Regra 524).
         Optional<BlockPos> inside = zoned.flatMap(box -> insideVillage(world, job, villager.getBlockPos(), box,
-                wanted.and(log -> !inHisGrove(job.task.colonyId(), log)), buildAsks));
+                wanted.and(log -> TreeOrders.isCentral(job.task.colonyId(), log) || !inHisGrove(job.task.colonyId(), log)),
+                buildAsks));
 
         if (inside.isPresent()) {
             return inside;

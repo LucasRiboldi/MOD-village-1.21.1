@@ -81,7 +81,10 @@ public final class LumberjackGroveSapling {
         return planted.isPresent();
     }
 
-    /** Uma muda num lugar sorteado do bosque em que a árvore adulta cabe; a posição da muda, ou vazio. */
+    /**
+     * Uma muda num lugar sorteado do bosque em que a árvore adulta cabe, fora do centro da vila (Regra 524: o que cresce
+     * ali é cortado de novo); a posição da muda, ou vazio.
+     */
     static Optional<BlockPos> plantOne(ServerWorld world, Colony colony, Building house, Random random) {
         List<TreeSpecies> species = VillageBiomes.forestSpeciesAt(world, colony.center()).orElse(List.of());
 
@@ -90,8 +93,10 @@ public final class LumberjackGroveSapling {
         }
 
         int canopy = LumberjackGrove.canopyOf(species);
-        return plantInVacancies(world, colony, species, LumberjackHomeFoundation.grovePlaces(house, canopy),
-                1, canopy, random).stream().findFirst();
+        List<BlockPos> places = LumberjackHomeFoundation.grovePlaces(house, canopy).stream()
+                .filter(at -> !TreeOrders.isCentral(colony.id(), at)).toList();
+
+        return plantInVacancies(world, colony, species, places, 1, canopy, random).stream().findFirst();
     }
 
     /** Completa o bosque parcial com mudas nos mesmos lugares seguros do plantio semanal (Regra 473). */

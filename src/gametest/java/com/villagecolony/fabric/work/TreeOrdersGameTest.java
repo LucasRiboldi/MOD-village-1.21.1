@@ -66,6 +66,29 @@ public class TreeOrdersGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 524 (autor, jogo da 0.4.252 na taiga): a árvore a até 20 blocos do centro cai mesmo dentro do viveiro do baú
+     * do lenhador, e a muda não volta para lá.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "tree_orders_center", tickLimit = 5)
+    public void theCentralTreeFallsEvenBesideTheLumberjackChest(TestContext context) {
+        scene(context, true, (world, colony, lumberjack) -> {
+            BlockPos tree = context.getAbsolutePos(TREE);
+            BlockPos chest = tree.east(8);
+
+            // O baú a 8 blocos da árvore: o viveiro dele cobre a árvore do centro.
+            VillageColonyMod.STORAGES.register(WorkerStorage.of(lumberjack.villagerId(), MinecraftTypeAdapter.toColonyPos(chest)));
+
+            context.assertFalse(TreeOrders.isKept(colony.id(), tree), "Regra 524: o viveiro segurou a árvore do centro");
+            context.assertTrue(TreeOrders.treeFor(world, colony, tree.west(2)).filter(at -> at.getX() == tree.getX()
+                    && at.getZ() == tree.getZ()).isPresent(), "Regra 524: a ordem não achou a árvore do centro");
+            context.assertFalse(LumberjackNursery.spotNearTheChest(world, colony.id(), chest)
+                    .filter(spot -> TreeOrders.isCentral(colony.id(), spot)).isPresent(),
+                    "Regra 524: o viveiro plantaria no centro");
+        });
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "tree_orders_lot", tickLimit = 5)
     public void theLumberjackFellsTheLotBeforeTheWorkOpens(TestContext context) {
         scene(context, true, (world, colony, lumberjack) -> {
