@@ -9,6 +9,15 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-18 — nivelamento do Zelador, 0.4.258 a 0.4.260
+
+- Claude Code com Opus 5.5, na `feat/nivelamento-plano`, a partir da `main` (`31b6324a`, com a 0.4.257 pelo PR #162). Pedido do autor: terreno inteiro nivelado, degrau de no máximo 1, vão reto entre estruturas da mesma altura, nenhuma porta tapada. Opção B. Regras 525 a 528; emendas nas Regras 357 e 391 e na ADR-063.
+- Causa da lentidão no jogo da 0.4.252: uma coluna por passada (o alvo era solto e o Zelador esperava até 10 s pela próxima), a coluna mais perto procurada só entre 32 da fila, e até 60 s andando para coluna fora de alcance. No deserto foram 455 escolhas e 16.718 blocos andados, p90 de 96 blocos por escolha.
+- O "Zelador preso num buraco" era água: o resgate (`VC_WATER_RESCUE`) o tirou em 220 tiques. O item virou "larga a coluna sem progresso em 20 s" (`GradePick.stalled`).
+- `GradeLevels` (patamar) e `GradeCorridors` (corredor) mudam só a altura que o corte persegue; envelope, âncoras e degrau 1 ficam. `GradeSpread` saiu do `GradePlan` para caber em 500 linhas. O plano mexe mais colunas: no planalto de 3 do `TerrainQueueGameTest`, 157 em vez de cerca de 72.
+- Sentinela `full` `20261218T145403Z`: unitários, propriedades e 1.527 GameTests sem falha; a mutação caiu duas vezes numa quebra da JVM (C2 em `RoadSimplify::inFullSquare`, código da 0.4.256). Com esse método fora do C2, só no teste, o PIT dá 85,42% (mínimo 85%).
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+
 ## Sessão 2026-12-18 — correções do jogo da 0.4.252, 0.4.253 a 0.4.257
 
 - Claude Code com Opus 5.5, na `feat/grafo-simples`, empilhada sobre a `feat/grafo-robusto` (0.4.252). O autor escolheu a opção B da [auditoria](docs/testing/relatorios/jogo-20261218-taiga-deserto-auditoria.md). Regras 519 a 524; emenda na ADR-065.
