@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * As ligações do grafo planejado, por par de nós (colunas empacotadas, a menor primeiro), com o traçado e o estado de cada
@@ -28,6 +29,59 @@ public final class NeighborhoodRoutes {
     private final Map<List<Long>, Long> wideDay = new HashMap<>();
 
     long today;
+
+    /** Onde a rua nasceu na última montagem, quando o chão mais perto do centro era ilha (Regra 516); senão nulo. */
+    @org.jspecify.annotations.Nullable ColonyPos movedHub;
+
+    /** O teto da vez de traçar por montagem, quando a fila não anda (Regra 517). */
+    static final int MAX_ROUTES_PER_BUILD = 48;
+
+    /** Quantas ligações esta montagem pode traçar (Regra 517). */
+    private int budget = NeighborhoodRoads.ROUTES_PER_BUILD;
+
+    /** Quantas ligações a tentativa em curso já traçou. */
+    private int routed;
+
+    /**
+     * A vez desta montagem — Regra 517: a montagem que deixou ligação na fila dobra a vez da seguinte, até
+     * {@value #MAX_ROUTES_PER_BUILD}; sem fila, a vez volta a {@value NeighborhoodRoads#ROUTES_PER_BUILD}. Lê a fila da
+     * montagem anterior, então vem antes de {@link #startAttempt}.
+     */
+    void planBudget() {
+        budget = queued > 0 ? Math.min(budget * 2, MAX_ROUTES_PER_BUILD) : NeighborhoodRoads.ROUTES_PER_BUILD;
+    }
+
+    /** Começa uma tentativa de montar a malha: a fila e a vez gasta voltam a zero. */
+    void startAttempt(long day) {
+        queued = 0;
+        routed = 0;
+        today = day;
+    }
+
+    /** Se ainda há vez para traçar uma ligação nesta tentativa; a pergunta gasta a vez. */
+    boolean takeRoute() {
+        if (routed >= budget) {
+            return false;
+        }
+        routed++;
+
+        return true;
+    }
+
+    /** A vez da última montagem (Regra 517). */
+    public int budget() {
+        return budget;
+    }
+
+    /** Onde a rua nasceu fora da ilha do centro na última montagem, ou vazio (Regra 516). */
+    public Optional<ColonyPos> movedHub() {
+        return Optional.ofNullable(movedHub);
+    }
+
+    /** Quantas ligações a última tentativa traçou. */
+    public int routed() {
+        return routed;
+    }
 
     /** Se a ligação desta entrada ainda pode usar a busca larga hoje; a pergunta já gasta a vez. */
     boolean takeWideSearch(List<Long> pair) {

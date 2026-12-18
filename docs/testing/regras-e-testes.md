@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 402
+- **Cita a regra:** 405
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -523,3 +523,6 @@ classe prova menos ainda.
 | 513 | De noite, o aldeão segue o caminho inteiro até a cama (escolha C do autor, 17-12, jogo da… | cita | NightHomeRangeGameTest |
 | 514 | Caminho sem o grafo por cima vira relva, e arenito no deserto (autor, 17-12: "todos os bl… | cita | GroundKeepersTest, KeeperShiftTest, PathTrimKeeperGameTest |
 | 515 | O centro da vila a pé é o chão livre mais perto do sino, nunca o telhado sobre ele (escol… | cita | WalkCenterGameTest |
+| 516 | A rua não nasce numa ilha ao lado do centro (opção B do autor, 17-12, sobre a avaliação d… | cita | RoadGraphRobustnessTest |
+| 517 | A fila de ligações anda mais depressa quando há entrada esperando (opção B do autor, 17-1… | cita | RoadGraphRobustnessTest |
+| 518 | O A* das ruas guarda a direção de chegada, e a rua principal fica reta até onde der (opçã… | cita | RoadGraphRobustnessTest |

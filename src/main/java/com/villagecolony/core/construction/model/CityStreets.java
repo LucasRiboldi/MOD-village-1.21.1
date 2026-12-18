@@ -73,8 +73,6 @@ final class CityStreets {
     /** As entradas em que um braço desta montagem acabou de falhar: o ramal delas traça de novo com a busca larga. */
     private final Set<Long> armFailures = new HashSet<>();
 
-    private int routed;
-
     private CityStreets(NeighborhoodRoutes routes, Map<Long, Integer> physical, PathTerrain terrain, Set<Long> dirty) {
         this.routes = routes;
         this.physical = physical;
@@ -93,8 +91,7 @@ final class CityStreets {
 
         fronts.forEach(front -> city.frontColumns.add(ColonyRoads.column(front.x(), front.z())));
 
-        routes.queued = 0;
-        routes.today = today;
+        routes.startAttempt(today);
         city.network.put(ColonyRoads.column(hub.x(), hub.z()), hub.y());
 
         int[] need = new int[SIDES.length];
@@ -243,7 +240,7 @@ final class CityStreets {
                     box.minZ() - (axis == 0 ? CORRIDOR : 0), box.maxX() + (axis == 1 ? CORRIDOR : 0),
                     box.maxZ() + (axis == 0 ? CORRIDOR : 0));
 
-            link(cross, tip, List.of(corridor), -1);
+            link(cross, tip, List.of(box, corridor), -1);
         }
     }
 
@@ -325,10 +322,11 @@ final class CityStreets {
         return null;
     }
 
-    /** Antes de encurtar, o braço contorna o que fecha o corredor (Regras 177, 264 e 454). */
+    /** A reta exata primeiro (Regra 518); antes de encurtar, o braço contorna o que fecha o corredor (Regras 177, 264 e 454). */
     private boolean linkArm(ColonyPos hub, ColonyPos end, StreetRouter.Box box) {
         return StreetRouter.groundOf(physical, network, terrain, end.x(), end.z(), hub.y()).isPresent()
-                && link(hub, end, List.of(box, StreetRouter.Box.around(hub, end, SEARCH_MARGIN)), -1);
+                && link(hub, end, List.of(StreetRouter.Box.around(hub, end, 0), box,
+                        StreetRouter.Box.around(hub, end, SEARCH_MARGIN)), -1);
     }
 
     /** Do centro até a borda da caixa {minX, minZ, maxX, maxZ} deste lado. */
@@ -358,8 +356,9 @@ final class CityStreets {
 
         Optional<ColonyPos> straight = straightTarget(front);
 
-        // A reta no corredor primeiro; se ela não passa, o desvio largo até o mesmo ponto, antes de dar a falha.
-        if (straight.isPresent() && link(front, straight.get(), List.of(StreetRouter.Box.around(front, straight.get(), CORRIDOR),
+        // A reta exata, depois o corredor (Regra 518); se nada passa, o desvio largo até o mesmo ponto, antes de dar a falha.
+        if (straight.isPresent() && link(front, straight.get(), List.of(StreetRouter.Box.around(front, straight.get(), 0),
+                StreetRouter.Box.around(front, straight.get(), CORRIDOR),
                 StreetRouter.Box.around(front, straight.get(), SEARCH_MARGIN)), column)) {
             return;
         }
@@ -411,19 +410,17 @@ final class CityStreets {
                 : stored.columns().stream().anyMatch(at -> dirty.contains(RoadRegions.regionOf(at.x(), at.z()))));
         RoadLink link;
 
-        if (stale && routed < NeighborhoodRoads.ROUTES_PER_BUILD) {
-            routed++;
-
+        if (stale && routes.takeRoute()) {
             String[] why = {""};
             Optional<List<ColonyPos>> traced = Optional.empty();
 
             for (int i = 0; i < boxes.size() && traced.isEmpty(); i++) {
-                traced = StreetRouter.route(from, to, physical, terrain, network, boxes.get(i), why, false);
+                traced = StreetRouter.route(from, to, physical, terrain, network, boxes.get(i), why, false, front == -1);
             }
 
             // A saída pela caixa da construção só quando nenhuma busca achou o caminho que já existe (Regra 223).
             for (int i = 0; i < boxes.size() && traced.isEmpty() && terrain.insideABuilding(from.x(), from.z()); i++) {
-                traced = StreetRouter.route(from, to, physical, terrain, network, boxes.get(i), why, true);
+                traced = StreetRouter.route(from, to, physical, terrain, network, boxes.get(i), why, true, front == -1);
             }
 
             // A entrada atrás de um rio dá a volta, longe da reta (Regra 508).

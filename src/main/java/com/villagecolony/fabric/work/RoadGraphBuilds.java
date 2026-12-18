@@ -9,6 +9,7 @@ import com.villagecolony.core.construction.model.RoadRegions;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.integration.RoadRegionEvents;
+import com.villagecolony.fabric.integration.SnapshotHistory;
 
 import java.util.HashMap;
 import java.util.List;
@@ -39,6 +40,9 @@ final class RoadGraphBuilds {
     /** Quantas ligações esperaram a vez na última montagem, por colônia. */
     private static final Map<UUID, Integer> LAST_QUEUED = new HashMap<>();
 
+    /** Onde a rua nasceu fora da ilha do centro na última montagem, por colônia (Regra 516). */
+    private static final Map<UUID, Optional<ColonyPos>> LAST_HUB = new HashMap<>();
+
     /** Quantos quadrados a última montagem refez, por colônia; -1 antes da primeira. */
     private static final Map<UUID, Integer> LAST_DIRTY = new HashMap<>();
 
@@ -62,15 +66,33 @@ final class RoadGraphBuilds {
         // As ligações vêm do save na primeira montagem depois de abrir o mundo, e voltam para ele (Regra 388, ADR-065 §8).
         com.villagecolony.core.construction.model.NeighborhoodRoutes routes = ROUTES.computeIfAbsent(in.colonyId(),
                 ignored -> in.store().routes(in.colonyId()));
+        long began = System.nanoTime();
         RoadLines.Result result = com.villagecolony.core.construction.model.NeighborhoodRoads.build(in.cells(), in.center(),
                 in.fronts(), in.terrain(), routes, dirty, in.limit().stream().mapToInt(Integer::intValue).toArray(), in.today(),
                 com.villagecolony.fabric.integration.StreetGrowth.take(in.colonyId()),
                 in.edge().isEmpty() ? null : in.edge().stream().mapToInt(Integer::intValue).toArray(), in.mineHome());
 
+        long micros = (System.nanoTime() - began) / 1_000L;
+
         in.store().keepRoutes(in.colonyId(), routes);
         LAST_QUEUED.put(in.colonyId(), routes.queued());
+        // O custo de cada montagem do grafo, fora do ciclo da colônia que o VC_COST mede (ADR-035 §5).
+        SnapshotHistory.info(in.colonyId(), "VC_COST_ROADS version=1 colony={} build_us={} routed={} budget={} queued={} links={}",
+                in.colonyId().toString().substring(0, 8), micros, routes.routed(), routes.budget(), routes.queued(),
+                routes.size());
+        logMovedHub(in.colonyId(), routes.movedHub());
 
         return result;
+    }
+
+    /** Diz no log quando a rua passa a nascer fora da ilha do centro, ou volta a ele (Regra 516); só na troca. */
+    private static void logMovedHub(UUID colonyId, Optional<ColonyPos> moved) {
+        if (moved.equals(LAST_HUB.getOrDefault(colonyId, Optional.empty()))) {
+            return;
+        }
+        LAST_HUB.put(colonyId, moved);
+        SnapshotHistory.info(colonyId, "VC_ROAD_HUB_MOVED colony={} hub={} rule=516", colonyId.toString().substring(0, 8),
+                moved.map(at -> at.x() + "," + at.y() + "," + at.z()).orElse("center"));
     }
 
     /** A área da vila (Regra 413), onde fica a ponta de cada lado (Regra 444); vazia sem área medida. */
@@ -159,6 +181,7 @@ final class RoadGraphBuilds {
         PRINTS.clear();
         LAST_DIRTY.clear();
         LAST_QUEUED.clear();
+        LAST_HUB.clear();
         ROUTES.clear();
     }
 

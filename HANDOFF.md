@@ -9,6 +9,13 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-17 — grafo sem ponto único de falha, 0.4.252
+
+- Claude Code com Opus 5.5, na `feat/grafo-robusto`, empilhada sobre a `fix/centro-a-pe` (0.4.251), porque as duas mexem na semente da rua. O autor escolheu a opção B da [avaliação do grafo](docs/audit/2026-12-17-avaliacao-grafo.md). Regras 516 a 518; emenda na ADR-065.
+- Achado ao corrigir o A*: o antigo fazia ruas retas por acidente, porque guardava só a primeira direção de cada coluna. Com a direção no estado, o braço seguia o caminho a 1 bloco do eixo. Resolvido com a reta exata primeiro, e com o braço e a paralela partindo já na direção da ponta. Não volte a partida sem direção nas ruas principais.
+- Sentinela `full` `20261218T015834Z`: 1.520 GameTests, sem falha. A rodada anterior, `20261218T014258Z`, caiu em dois testes: `EmptyGraphQueueGameTest`, cujo cenário a Regra 516 desfaz de propósito, e a propriedade nova, que achou um defeito antigo (no `TODO.md`).
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+
 ## Sessão 2026-12-17 — centro a pé, 0.4.251
 
 - Claude Code com Opus 5.5, na `fix/centro-a-pe`, a partir da `main` (`9c1f0bb7`, com a 0.4.250 pelo PR #161). Jogo da 0.4.250 na taiga: o grafo não se formou. O autor pediu comparar com o jogo de ontem e escolheu a opção B.

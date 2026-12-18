@@ -18,6 +18,16 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.252] — candidata, 2026-12-17
+
+Opção B da avaliação do grafo (`docs/audit/2026-12-17-avaliacao-grafo.md`): medir o grafo e tirar o "tudo ou nada" (Regras 516 a 518).
+
+- A rua não nasce mais numa ilha ao lado do centro, como um telhado ou a tampa de um poço. Ela nasce no chão mais perto de onde se anda a pé pelo menos 32 blocos. A linha `VC_ROAD_HUB_MOVED` avisa quando isso acontece.
+- Quando ligações ficam na fila, a montagem seguinte traça o dobro, até 48. No jogo da 0.4.244, 38% das montagens ficavam seguradas esperando a fila.
+- O A* das ruas guarda a direção de chegada, então a curva é cobrada certa. A rua principal tenta primeiro a reta exata e só sai do eixo quando precisa. O ramal da porta continua aproveitando o caminho que já existe ao lado.
+- Nova linha `VC_COST_ROADS` com o tempo de cada montagem do grafo, e o `cost_ledger.py` passa a resumi-la.
+- Novo teste de propriedade do contrato da ADR-065, com 300 terrenos aleatórios: toda entrada ligada ou com motivo, nada sobre água ou construção, degrau de no máximo 1 e uma peça só.
+
 ## [0.4.251] — candidata, 2026-12-17
 
 Escolha B do autor no jogo da 0.4.250 na taiga, em que o grafo da vila não se formou (Regra 515).

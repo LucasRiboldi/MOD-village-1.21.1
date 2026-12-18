@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 17-12-2026 — 0.4.252, grafo sem ponto único de falha
+
+- Avaliação técnica e matemática do grafo (`docs/audit/2026-12-17-avaliacao-grafo.md`, nota 5,6). O autor escolheu a opção B: medir e tirar o "tudo ou nada".
+- Regra 516: `NeighborhoodRoads.hubOf` pula a coluna que é ilha (menos de 32 colunas a pé); `VC_ROAD_HUB_MOVED` na troca. Regra 517: `NeighborhoodRoutes.planBudget` dobra a vez de 16 até 48 com fila. Regra 518: `StreetRouter` com estado (coluna, direção) e teto por coluna aberta; reta exata primeiro em `CityStreets`, e partida com direção só no braço e na paralela.
+- `VC_COST_ROADS` em `RoadGraphBuilds`, resumido pelo `cost_ledger.py`. `RoadGraphContractProperties` testa o contrato da ADR-065 em terrenos aleatórios; a mutação "degrau de 2" o derruba.
+- Unidade e propriedades: 2.166 testes; Python: 241. Sentinela `full` `20261218T015834Z` PASS, 1.520 GameTests.
+
 ## 17-12-2026 — 0.4.251, centro a pé
 
 - Jogo da 0.4.250 na taiga (colônia `2c48b10c`): 8× `VC_ROAD_GRAPH_EMPTY` com toda porta `closed`, `VC_REACH reached=0` de 18 e boca da mina `walkable=25`. O centro estava no sino do poço `taiga_meeting_point_2`, sob um telhado de toras 1 bloco acima do sino; a rua e o alcance procuravam chão a ±2 do sino e achavam o telhado. No jogo de ontem (0.4.248, `6cd10dfe`) o sino estava no chão e o grafo se formou; o código do centro não mudou desde 09-12.
