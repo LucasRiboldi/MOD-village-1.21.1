@@ -14,7 +14,8 @@
 - Claude Code com Opus 5.5, na `feat/visual-profissoes`, a partir da `feat/bancadas-passivas`. Opção B da [pesquisa](docs/research/2026-12-18-visual-das-profissoes.md). Regra 537, ADR-086, emenda na ADR-004 §3.
 - `ProfessionClothingLayer` (camada), `ProfessionClothing` (textura de cada ofício), `BiomeHatMixin` (chapéu do bioma). A profissão vem do painel, sem pacote novo. Arte em `scripts/make_profession_clothes.py`; prévia em `scripts/preview_profession_clothes.py`.
 - O GameTest não vê desenho. A conferência foi com um roteiro temporário, fora do repositório, no `runClient` e num cliente de produção em pasta isolada. O Iris não abre no `runClient` (falha na tradução de nomes dele); use o cliente de produção.
-- Próximo passo: o autor aprova a arte em jogo. Sem push, sem PR e sem release.
+- Sentinela `full` `20261218T181658Z` PASS. JAR 0.4.268 `71940B0C…` instalado. O autor autorizou o PR para a `main` com as 0.4.258–0.4.268 e a junção com a CI verde.
+- Próximo passo: o autor aprova a arte em jogo. Sem release.
 
 ## Sessão 2026-12-18 — bancadas que servem à vila, 0.4.261 a 0.4.267
 
