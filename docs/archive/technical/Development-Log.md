@@ -2,6 +2,12 @@
 
 # Development-Log.md
 
+## 17-12-2026 — 0.4.251, centro a pé
+
+- Jogo da 0.4.250 na taiga (colônia `2c48b10c`): 8× `VC_ROAD_GRAPH_EMPTY` com toda porta `closed`, `VC_REACH reached=0` de 18 e boca da mina `walkable=25`. O centro estava no sino do poço `taiga_meeting_point_2`, sob um telhado de toras 1 bloco acima do sino; a rua e o alcance procuravam chão a ±2 do sino e achavam o telhado. No jogo de ontem (0.4.248, `6cd10dfe`) o sino estava no chão e o grafo se formou; o código do centro não mudou desde 09-12.
+- Regra 515: `WalkCenter` acha a célula de pé mais perto do sino, de 0 a 6 abaixo e 1 acima por último; `ReachMap.startOf` e a semente da rua em `RoadGraphRefresh` partem dela. Linha `VC_WALK_CENTER`.
+- Testes: `WalkCenterGameTest` (16 peças de centro Vanilla; vermelho antes em 4) e os vizinhos de alcance, sino, cama, boca da mina e grafo, 43 casos verdes. Sentinela `full` `20261218T004336Z`: 2.156 unitários e 1.520 GameTests, sem falha.
+
 ## 17-12-2026 — 0.4.250, caminho sem o grafo por cima
 
 A Regra 495 já tirava esse caminho, mas o jogo da 0.4.248 mostrou 760 fora da linha e nenhum trocado nos dois primeiros dias, por causa da espera. Ela existe contra a rua tirada e calçada de novo, e por isso ficou só para o que a colônia calçou. O que falta calçar é só a linha e as entradas, então tirar o caminho planejado não cria laço; o bloco sob o arco da mina criaria, e ficou protegido. Sem os ajudantes, as 4 colunas por janela eram pouco: a troca ganhou a conta dela, e o Zelador já sai andando para a próxima em vez de esperar a passada de dez segundos. `hasPending` consumia a fila do coberto só por perguntar.

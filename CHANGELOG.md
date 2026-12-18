@@ -18,6 +18,14 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.251] — candidata, 2026-12-17
+
+Escolha B do autor no jogo da 0.4.250 na taiga, em que o grafo da vila não se formou (Regra 515).
+
+- O sino do poço da taiga fica pendurado sob um telhado de toras, e a rua e o mapa de alcance nasciam em cima do telhado, sem descida: o grafo ficou vazio a sessão toda e o alcance deu 0 de 18 lugares. Agora os dois partem do chão livre mais perto do sino, até 6 blocos abaixo dele, e só sobem 1 bloco por último.
+- O mesmo telhado pegava dois centros da savana e um da neve. O teste novo põe as 16 peças de centro das vilas Vanilla num gramado e exige a partida no chão em todas.
+- A linha `VC_WALK_CENTER` diz onde a partida ficou.
+
 ## [0.4.250] — candidata, 2026-12-17
 
 Pedido do autor sobre o caminho que sobra na vila (Regra 514).

@@ -9,6 +9,13 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-17 — centro a pé, 0.4.251
+
+- Claude Code com Opus 5.5, na `fix/centro-a-pe`, a partir da `main` (`9c1f0bb7`, com a 0.4.250 pelo PR #161). Jogo da 0.4.250 na taiga: o grafo não se formou. O autor pediu comparar com o jogo de ontem e escolheu a opção B.
+- Causa: o código do centro não mudou desde 09-12; mudou a peça do centro. O sino do `taiga_meeting_point_2` fica sob um telhado, e a busca de chão (±2 blocos) achava o telhado. Regra 515 em `WalkCenter`, usada pelo `ReachMap.startOf` e pela semente da rua em `RoadGraphRefresh`.
+- `WalkCenterGameTest` falhou antes com 4 peças partindo de cima (taiga 2, savana 3 e 4, neve 3) e passa depois. Sentinela `full` da `main` antes da mudança: `20261218T002337Z`, 1.519 GameTests, sem falha. Com a Regra 515: `20261218T004336Z`, 2.156 unitários e 1.520 GameTests, sem falha.
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+
 ## Sessão 2026-12-17 — caminho sem o grafo por cima, 0.4.250
 
 - Claude Code com Opus 5.5, na `feat/caminho-fora-do-grafo`, a partir da `main` (`660c0211`, com a 0.4.249 pelo PR #160). Pedido direto do autor; Regra 514 em `PathTrim` e `KeeperShift`, emenda na ADR-083.

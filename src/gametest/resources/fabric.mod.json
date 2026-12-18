@@ -309,6 +309,7 @@
       "com.villagecolony.fabric.work.WalkLegsGameTest",
       "com.villagecolony.fabric.work.VillageGroveGameTest",
       "com.villagecolony.fabric.work.ReachMapGameTest",
+      "com.villagecolony.fabric.work.WalkCenterGameTest",
       "com.villagecolony.fabric.work.MineEntranceGameTest",
       "com.villagecolony.fabric.work.MineOpeningGameTest",
       "com.villagecolony.fabric.work.MineCircleGameTest",
