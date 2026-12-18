@@ -35,8 +35,9 @@ import java.util.UUID;
 /**
  * As passivas de manutenção — Regra 132 (autor, 2026-10-27), só com a bancada do ofício na vila:
  * <ul>
- *   <li><b>fundidor:</b> fornalhas, alto-fornos e defumadores a até {@link #FURNACE_REACH} da bancada,
- *       inclusive os do jogador, ganham um tique a mais: o dobro da velocidade;</li>
+ *   <li><b>fundidor:</b> fornalhas, alto-fornos e defumadores da vila a até {@link #FURNACE_REACH} da bancada
+ *       ganham um tique a mais: o dobro da velocidade. Da vila é a forja, a que está numa casa da colônia e a da vila
+ *       original; a solta, posta pelo jogador, não (Regra 529);</li>
  *   <li><b>pedreiro:</b> um buraco de rua a até {@link #ROAD_REACH} por minuto é tapado com o chão das
  *       ruas vizinhas, sem gastar material;</li>
  *   <li><b>construtor:</b> o material da obra aberta guardado em outros baús da vila passa para o baú do
@@ -67,7 +68,7 @@ public final class BenchUpkeep {
             long now = world.getTime();
 
             for (Colony colony : List.copyOf(VillageColonyMod.COLONIES.all())) {
-                if (!colony.isActive() || !colony.isAttended(now)) {
+                if (!BenchPassives.runs(world, colony, now)) {
                     continue;
                 }
 
@@ -85,7 +86,7 @@ public final class BenchUpkeep {
         });
     }
 
-    /** As fornalhas a até {@link #FURNACE_REACH} das bancadas do fundidor. */
+    /** As fornalhas da vila a até {@link #FURNACE_REACH} das bancadas do fundidor (Regra 529). */
     static List<BlockPos> furnacesNear(ServerWorld world, Colony colony) {
         List<BlockPos> found = new ArrayList<>();
 
@@ -102,6 +103,7 @@ public final class BenchUpkeep {
                     for (BlockEntity entity : world.getChunk(cx, cz).getBlockEntities().values()) {
                         if (entity instanceof AbstractFurnaceBlockEntity
                                 && entity.getPos().isWithinDistance(bench, FURNACE_REACH)
+                                && isTheVillages(world, entity)
                                 && !found.contains(entity.getPos())) {
                             found.add(entity.getPos().toImmutable());
                         }
@@ -111,6 +113,13 @@ public final class BenchUpkeep {
         }
 
         return found;
+    }
+
+    /** Se esta fornalha é da vila: a forja, a de uma casa da colônia ou a da vila original (Regra 529). */
+    static boolean isTheVillages(ServerWorld world, BlockEntity furnace) {
+        return furnace instanceof com.villagecolony.fabric.content.BenchForgeBlockEntity
+                || com.villagecolony.fabric.integration.BlockProtection.isColonyBuilt(furnace.getPos())
+                || com.villagecolony.fabric.integration.BlockProtection.isVillageOriginal(world, furnace.getPos());
     }
 
     /** Um tique a mais em cada fornalha: o dobro da velocidade. */

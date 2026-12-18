@@ -33,10 +33,11 @@ import java.util.Set;
 
 /**
  * As passivas que a bancada faz só por estar na vila — Regra 132 (autor, 2026-10-27). Uma passagem por
- * segundo, cada efeito no seu ritmo, só nas vilas ativas com jogador perto:
+ * segundo, cada efeito no seu ritmo, nas vilas ativas e carregadas, com ou sem jogador perto, e só para a vila
+ * ({@link #runs}, Regra 529):
  * <ul>
  *   <li><b>carpinteiro e fundidor:</b> repara, a até {@link #REPAIR_REACH}, a ferramenta (carpinteiro) e a
- *       armadura (fundidor) de quem está perto, um ponto por segundo;</li>
+ *       armadura (fundidor) de quem da vila está perto, um ponto por segundo; a do jogador não;</li>
  *   <li><b>lenhador:</b> mudas a até {@link #GROVE_REACH} recebem um passo de crescimento;</li>
  *   <li><b>fazendeiro:</b> a roça a até {@link #FIELD_REACH} cresce um passo a mais; a sobra dos baús
  *       (semente acima da reserva, mudas e folhas) vira farinha de osso, {@link #COMPOST_PER_MEAL} por uma;</li>
@@ -76,11 +77,22 @@ public final class BenchPassives {
             }
 
             for (Colony colony : List.copyOf(VillageColonyMod.COLONIES.all())) {
-                if (colony.isActive() && colony.isAttended(now)) {
+                if (runs(world, colony, now)) {
                     pass(world, colony, now);
                 }
             }
         });
+    }
+
+    /**
+     * Se as passivas desta vila agem agora — Regra 529: com a vila ativa e o pedaço do centro carregado, sem esperar o
+     * jogador dentro dela (exceção ao ADR-036 item 11). O pedaço carregado limita o custo: a busca de bancada lê o POI
+     * do disco quando ele não está em memória.
+     */
+    static boolean runs(ServerWorld world, Colony colony, long now) {
+        BlockPos center = MinecraftTypeAdapter.toBlockPos(colony.center());
+
+        return colony.isActive() && world.isChunkLoaded(center.getX() >> 4, center.getZ() >> 4);
     }
 
     static void pass(ServerWorld world, Colony colony, long now) {
@@ -104,19 +116,13 @@ public final class BenchPassives {
 
     }
 
-    /** Um ponto por segundo na ferramenta (ou na armadura) de quem está perto da bancada. */
+    /** Um ponto por segundo na ferramenta (ou na armadura) de quem da vila está perto da bancada; o jogador não (Regra 529). */
     static void repair(ServerWorld world, Colony colony, ProfessionType profession, boolean armor) {
         for (BlockPos bench : BenchPresence.of(world, colony, profession)) {
             for (LivingEntity living : world.getEntitiesByClass(LivingEntity.class, new Box(bench).expand(REPAIR_REACH),
-                    LivingEntity::isAlive)) {
+                    living -> living.isAlive() && !(living instanceof net.minecraft.entity.player.PlayerEntity))) {
                 for (EquipmentSlot slot : EquipmentSlot.values()) {
                     mend(living.getEquippedStack(slot), armor);
-                }
-
-                if (living instanceof net.minecraft.entity.player.PlayerEntity player) {
-                    for (int i = 0; i < player.getInventory().size(); i++) {
-                        mend(player.getInventory().getStack(i), armor);
-                    }
                 }
             }
         }

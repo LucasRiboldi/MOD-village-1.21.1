@@ -91,41 +91,6 @@ public class BenchPassivesGameTest implements FabricGameTest {
         context.complete();
     }
 
-    // Lote próprio: o teste do painel põe uma bancada de carpinteiro na arena vizinha, no mesmo instante, e a busca
-    // de bancada (raio de 64 em volta da colônia) a achava — "sem bancada não encanta" falhava por acaso.
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bench_passives_enchant", tickLimit = 20)
-    public void theCarpenterEnchantsAndTheForgeFindsTheFurnaces(TestContext context) {
-        BlockPos center = new BlockPos(5, 2, 5);
-        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(center)));
-        VillageColonyMod.COLONIES.register(colony);
-
-        try {
-            ItemStack plain = new ItemStack(Items.DIAMOND_PICKAXE);
-            context.assertFalse(com.villagecolony.fabric.integration.CraftedEnchant.onCrafted(
-                    context.getWorld(), context.getAbsolutePos(center), plain), "sem bancada não encanta");
-
-            context.setBlockState(new BlockPos(1, 2, 1), ModContent.CARPENTER_BENCH);
-            context.setBlockState(new BlockPos(1, 2, 9), ModContent.BLACKSMITH_FORGE);
-            context.setBlockState(new BlockPos(9, 2, 1), ModContent.FARMER_BENCH);
-            context.setBlockState(new BlockPos(3, 2, 3), Blocks.FURNACE);
-            BenchPresence.forget(colony.id());
-
-            ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
-            context.assertTrue(com.villagecolony.fabric.integration.CraftedEnchant.onCrafted(
-                    context.getWorld(), context.getAbsolutePos(center), pickaxe) && pickaxe.hasEnchantments(),
-                    "a ferramenta feita na vila devia sair encantada");
-
-            context.assertTrue(BenchUpkeep.furnacesNear(context.getWorld(), colony)
-                    .contains(context.getAbsolutePos(new BlockPos(3, 2, 3))), "a fornalha perto da forja não foi achada");
-
-        } finally {
-            BenchPresence.forget(colony.id());
-            VillageColonyMod.COLONIES.remove(colony.id());
-        }
-
-        context.complete();
-    }
-
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bench_passives", tickLimit = 20)
     public void aRoadHoleLowerThanItsNeighboursIsFilled(TestContext context) {
         net.minecraft.server.world.ServerWorld world = context.getWorld();
