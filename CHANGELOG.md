@@ -47,6 +47,18 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 
 - As passivas das bancadas valem com a vila carregada, mesmo sem o jogador dentro dela, e servem só à vila: o conserto pula o jogador, a forja acelera só as fornalhas da vila (ela mesma, as das casas da colônia e as da vila original) e o que o jogador fabrica na vila não sai mais encantado (Regra 529).
 
+## [0.4.260] — candidata, 2026-12-18
+
+- A linha diária `VC_GRADE` conta as portas térreas tapadas, `blocked=` (Regra 528).
+
+## [0.4.259] — candidata, 2026-12-18
+
+- O chão livre vai ao patamar em volta quando a diferença é de até 2 blocos, e o vão entre estruturas da mesma altura fica reto (Regras 526 e 527).
+
+## [0.4.258] — candidata, 2026-12-18
+
+- O Zelador nivela o que está ao alcance da mão, uma coluna atrás da outra, e larga em 20 s a coluna de que não se aproxima (Regra 525).
+
 ## [0.4.257] — candidata, 2026-12-18
 
 - O lenhador corta primeiro as árvores a até 20 blocos do centro da vila, mesmo perto do baú ou do bosque dele, e não planta muda ali. Na taiga da 0.4.252 o bosque da casa do lenhador alcançava o centro e protegia essas árvores (Regra 524).

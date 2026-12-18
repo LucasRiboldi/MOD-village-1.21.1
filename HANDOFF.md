@@ -9,6 +9,14 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-18 — bancadas que servem à vila, 0.4.261 a 0.4.267
+
+- Claude Code com Opus 5.5, na `feat/bancadas-passivas`, a partir da `feat/nivelamento-plano` (`ed6f05a6`). Pedido do autor: rever as bancadas, uma passiva útil à vila em cada uma, e os artesãos trabalhando nela. Escolhas: base A, carpinteiro A, pedreiro A e B, fundidor A e B, lenhador A e C, fazendeiro A e C, pastor B e C, construtor A, mineiro B e C. Regras 529 a 536; emendas nas Regras 132 e no ADR-036 (item 11).
+- Mineiro B já existia (`MineCuts`, `MineVein`, `MineProspecting`): nada mudou.
+- Classes novas: `SmelterForge` (ida à forja), `BenchGrowth` (bosque, folha, plantação, adubo), `ShepherdBench` (volta ao curral, lã tingida). `CraftStation.Approach` desiste só sem progresso.
+- Teste que depende de bancada ausente precisa ficar longe das outras arenas: a busca de bancada alcança as vizinhas (ver `BenchGrowthGameTest.leavesWithoutATrunkFallNearTheBench` e `BenchForTheVillageGameTest.theMineStoneGoesToTheMasonChest`).
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+
 ## Sessão 2026-12-18 — nivelamento do Zelador, 0.4.258 a 0.4.260
 
 - Claude Code com Opus 5.5, na `feat/nivelamento-plano`, a partir da `main` (`31b6324a`, com a 0.4.257 pelo PR #162). Pedido do autor: terreno inteiro nivelado, degrau de no máximo 1, vão reto entre estruturas da mesma altura, nenhuma porta tapada. Opção B. Regras 525 a 528; emendas nas Regras 357 e 391 e na ADR-063.
