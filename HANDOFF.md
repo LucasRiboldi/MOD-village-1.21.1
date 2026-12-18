@@ -1,8 +1,14 @@
 # Handoff — Village Colony
 
+## Retomada — série 0.4.248 a 0.4.268
+
+- Parta da `main`. A versão de referência para o próximo playtest é a **0.4.268 alpha**: [registro de entrega](docs/releases/v0.4.268.md) e [pré-lançamento](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.268-alpha), com o commit e o SHA-256 do JAR de distribuição.
+- O autor sempre começa com mundo novo. As versões 0.4.253 a 0.4.268 esperam o primeiro jogo. Quando ele disser que entrou no jogo, use `vc-log-driven-fix` e confirme a versão carregada. [Critérios](TODO.md)
+- Confirme primeiro as roupas, as bancadas, o nivelamento e as portas livres. Falta o print do `/vc lotes` na ilha do deserto.
+
 ## Retomada — série 0.4.231 a 0.4.243
 
-- Parta da `main` atualizada após o PR desta série. A versão de referência para o próximo playtest é a **0.4.243 alpha**. O [registro de entrega](docs/releases/v0.4.243.md) reúne mudanças, verificação e limites. O [pré-lançamento](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.243-alpha) identifica o commit e o SHA-256 do JAR de distribuição.
+- Registro anterior, mantido pelas pendências que cita. A versão de referência desta série foi a **0.4.243 alpha**. O [registro de entrega](docs/releases/v0.4.243.md) reúne mudanças, verificação e limites. O [pré-lançamento](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.243-alpha) identifica o commit e o SHA-256 do JAR de distribuição.
 - O autor sempre começa com mundo novo. Aguarde o playtest dele. Quando ele informar que entrou no jogo, use `vc-log-driven-fix`, confirme a versão carregada e cruze o log inteiro da sessão com as notas, imagens e registros locais. [Roteiro pós-playtest](docs/testing/prompt-auditoria-pos-playtest.md)
 - Primeiro confirme o Marcador de Entrada da Vila, a escada e a ligação física da rua ao arco, além do depósito direto no baú do mineiro. Depois compare bosque e obra na Savana e no Deserto. Separe as ocorrências observadas nas versões anteriores das verificações da 0.4.243. [Critérios e pendências](TODO.md)
 - Para retomar P4, siga um pedido de carpinteiro, pedreiro e fundidor do insumo ao depósito. Compare tempo com demanda, reserva para obra, falta de insumo e retomada do próprio ofício. Para retomar a mina, preserve o escopo da ADR-079 e confira casca, patamar e atribuição exclusiva do baú. [Auditoria dos cinco biomas](docs/testing/relatorios/jogo-20261213-144121-5-biomas-auditoria.md)
@@ -15,7 +21,7 @@
 - `ProfessionClothingLayer` (camada), `ProfessionClothing` (textura de cada ofício), `BiomeHatMixin` (chapéu do bioma). A profissão vem do painel, sem pacote novo. Arte em `scripts/make_profession_clothes.py`; prévia em `scripts/preview_profession_clothes.py`.
 - O GameTest não vê desenho. A conferência foi com um roteiro temporário, fora do repositório, no `runClient` e num cliente de produção em pasta isolada. O Iris não abre no `runClient` (falha na tradução de nomes dele); use o cliente de produção.
 - Sentinela `full` `20261218T181658Z` PASS. JAR 0.4.268 `71940B0C…` instalado. O autor autorizou o PR para a `main` com as 0.4.258–0.4.268 e a junção com a CI verde.
-- Próximo passo: o autor aprova a arte em jogo. Sem release.
+- Próximo passo: o autor aprova a arte em jogo. Na `main` (PR #163) e na 0.4.268 alpha.
 
 ## Sessão 2026-12-18 — bancadas que servem à vila, 0.4.261 a 0.4.267
 
@@ -23,7 +29,7 @@
 - Mineiro B já existia (`MineCuts`, `MineVein`, `MineProspecting`): nada mudou.
 - Classes novas: `SmelterForge` (ida à forja), `BenchGrowth` (bosque, folha, plantação, adubo), `ShepherdBench` (volta ao curral, lã tingida). `CraftStation.Approach` desiste só sem progresso.
 - Teste que depende de bancada ausente precisa ficar longe das outras arenas: a busca de bancada alcança as vizinhas (ver `BenchGrowthGameTest.leavesWithoutATrunkFallNearTheBench` e `BenchForTheVillageGameTest.theMineStoneGoesToTheMasonChest`).
-- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Na `main` (PR #163) e na 0.4.268 alpha.
 
 ## Sessão 2026-12-18 — nivelamento do Zelador, 0.4.258 a 0.4.260
 
@@ -32,7 +38,7 @@
 - O "Zelador preso num buraco" era água: o resgate (`VC_WATER_RESCUE`) o tirou em 220 tiques. O item virou "larga a coluna sem progresso em 20 s" (`GradePick.stalled`).
 - `GradeLevels` (patamar) e `GradeCorridors` (corredor) mudam só a altura que o corte persegue; envelope, âncoras e degrau 1 ficam. `GradeSpread` saiu do `GradePlan` para caber em 500 linhas. O plano mexe mais colunas: no planalto de 3 do `TerrainQueueGameTest`, 157 em vez de cerca de 72.
 - Sentinela `full` `20261218T145403Z`: unitários, propriedades e 1.527 GameTests sem falha; a mutação caiu duas vezes numa quebra da JVM (C2 em `RoadSimplify::inFullSquare`, código da 0.4.256). Opção C do autor: o PIT roda só com o C1 (`build.gradle`), sem a lista de exclusões; rodada completa em 483 s (496 s antes), 4.961 de 5.810 mutantes mortos. Sentinela `full` `20261218T154024Z`: PASS nas 5 suítes.
-- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Na `main` (PR #163) e na 0.4.268 alpha.
 
 ## Sessão 2026-12-18 — correções do jogo da 0.4.252, 0.4.253 a 0.4.257
 
@@ -40,21 +46,21 @@
 - Uma versão por item: casa seca (0.4.253), A* podado (0.4.254), Zelador troca caminho mesmo limpando a escada da mina (0.4.255), rede simples e amarela (0.4.256), centro sem árvore (0.4.257).
 - `RoadSimplify` é medido sobre a rede real salva da taiga (`src/test/resources/roads/taiga-0252.txt`). Para outro jogo com nós colados, grave a rede do save do mesmo jeito e meça antes de mexer.
 - Sentinela `full` `20261218T123630Z`: 2.169 unitários, 5 propriedades e 1.523 GameTests, sem falha.
-- Em aberto: as recusas de lote na ilha do deserto, à espera do print do `/vc lotes`. Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+- Em aberto: as recusas de lote na ilha do deserto, à espera do print do `/vc lotes`. Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Na `main` (PR #162) e na 0.4.268 alpha.
 
 ## Sessão 2026-12-17 — grafo sem ponto único de falha, 0.4.252
 
 - Claude Code com Opus 5.5, na `feat/grafo-robusto`, empilhada sobre a `fix/centro-a-pe` (0.4.251), porque as duas mexem na semente da rua. O autor escolheu a opção B da [avaliação do grafo](docs/audit/2026-12-17-avaliacao-grafo.md). Regras 516 a 518; emenda na ADR-065.
 - Achado ao corrigir o A*: o antigo fazia ruas retas por acidente, porque guardava só a primeira direção de cada coluna. Com a direção no estado, o braço seguia o caminho a 1 bloco do eixo. Resolvido com a reta exata primeiro, e com o braço e a paralela partindo já na direção da ponta. Não volte a partida sem direção nas ruas principais.
 - Sentinela `full` `20261218T015834Z`: 1.520 GameTests, sem falha. A rodada anterior, `20261218T014258Z`, caiu em dois testes: `EmptyGraphQueueGameTest`, cujo cenário a Regra 516 desfaz de propósito, e a propriedade nova, que achou um defeito antigo (no `TODO.md`).
-- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Na `main` (PR #162) e na 0.4.268 alpha.
 
 ## Sessão 2026-12-17 — centro a pé, 0.4.251
 
 - Claude Code com Opus 5.5, na `fix/centro-a-pe`, a partir da `main` (`9c1f0bb7`, com a 0.4.250 pelo PR #161). Jogo da 0.4.250 na taiga: o grafo não se formou. O autor pediu comparar com o jogo de ontem e escolheu a opção B.
 - Causa: o código do centro não mudou desde 09-12; mudou a peça do centro. O sino do `taiga_meeting_point_2` fica sob um telhado, e a busca de chão (±2 blocos) achava o telhado. Regra 515 em `WalkCenter`, usada pelo `ReachMap.startOf` e pela semente da rua em `RoadGraphRefresh`.
 - `WalkCenterGameTest` falhou antes com 4 peças partindo de cima (taiga 2, savana 3 e 4, neve 3) e passa depois. Sentinela `full` da `main` antes da mudança: `20261218T002337Z`, 1.519 GameTests, sem falha. Com a Regra 515: `20261218T004336Z`, 2.156 unitários e 1.520 GameTests, sem falha.
-- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Na `main` (PR #162) e na 0.4.268 alpha.
 
 ## Sessão 2026-12-17 — caminho sem o grafo por cima, 0.4.250
 
@@ -62,14 +68,14 @@
 - Sentinela `full` `20261217T123933Z`: 1.519 GameTests, sem falha.
 - A CI do PR #160 caiu em dois testes sem relação com ele, corrigidos no mesmo PR: o teto de 50 ms do corredor e o atril que um teste que falha deixa no mundo.
 - "Inicialmente" do Zelador: se o autor quiser ajuda de outros, a volta é em `LevelingShift`.
-- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Na `main` (PR #161) e na 0.4.268 alpha.
 
 ## Sessão 2026-12-17 — correções do jogo da 0.4.248, 0.4.249
 
 - Claude Code com Opus 5.5, na `feat/jogo-0248-causas`, a partir da `main` (`b507736e`). O autor escolheu a opção C da [auditoria](docs/testing/relatorios/jogo-20261217-0047-auditoria.md). Regras 502 a 513; decisão do lenhador na ADR-085.
 - Sentinela `fast` `20261217T065147Z`: unitários e 1.518 GameTests, sem falha. O commit `72974046` sozinho tem duas guardas de unidade quebradas, corrigidas no seguinte.
 - Em aberto: qual pedido travava o pedreiro. Ler `VC_TIME_BLOCKED` pelo `time_ledger.py` no próximo jogo.
-- Próximo passo: playtest em mundo novo de taiga com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+- Próximo passo: playtest em mundo novo de taiga com os critérios do `TODO.md`. Na `main` (PR #160) e na 0.4.268 alpha.
 
 ## Sessão 2026-12-16 — ninguém interage no expediente, 0.4.248
 
@@ -305,7 +311,7 @@
 
 ## Sessão 2026-12-11 — mina circular, ADR-079 (0.4.224 e 0.4.225)
 
-- **Retomar aqui.** Branch `feat/mina-circular`, enviada ao GitHub em 11-12; **sem PR e sem merge** (só com pedido do autor). Último commit de código `97f3e5d9` (0.4.225). JAR 0.4.225 instalado no TLauncher, SHA-256 `4115CF7DC4DEA567E1E88AA36926A13C2FB1F17A3AB748672FA7BF2B35C94458` (três cópias iguais; a 0.4.224 ficou `.disabled`).
+- **Registro de 11-12.** Branch `feat/mina-circular`, já na `main` pelo PR #149. Último commit de código `97f3e5d9` (0.4.225). JAR 0.4.225 instalado no TLauncher, SHA-256 `4115CF7DC4DEA567E1E88AA36926A13C2FB1F17A3AB748672FA7BF2B35C94458` (três cópias iguais; a 0.4.224 ficou `.disabled`).
 - **Próximo passo:** o autor joga a 0.4.225 em mundo novo. Ao receber o relato, use a skill `vc-log-driven-fix`; o que conferir está no README (Pendências para o próximo teste). Depois: etapa 3 da ADR-079 (preenchimento com `MineMix`, luz fora da mina, Regras 466 e 467) e etapa 4 (minas antigas replanejadas, bunker a cada 2 níveis). Vigas de madeira nos corredores (opção C do autor) não foram feitas.
 - **0.4.226 (11-12, escolha A: fechar a mina antes da F1a):** etapa 3 parte 1, Regra 467 — `MineVolume` (core), `MineVolumes` (fabric), anel de luz fora da mina, `MineStepDown` tira bloco de luz. Próximo: preenchimento (Regra 466, `MineMix`, por chunk, `VC_MINE_FILL`, exceção `MINE_FILL` da ADR-028).
 - **0.4.230 (11-12, pedido do autor):** Regras 472–474 — `TradeHomeArrival` (titular vai à cama da casa do ofício na fundação), bosque depois do lote com 17 árvores sorteadas (`LumberjackGrove.TREES`), `LumberjackGroveSapling` (1 muda a cada 7 dias, ligado no `ColonyCycleRunner`).

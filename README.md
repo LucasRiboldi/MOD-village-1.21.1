@@ -10,11 +10,11 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão desta linha](https://img.shields.io/badge/Vers%C3%A3o-0.4.247%20alpha-orange)
+![Versão desta linha](https://img.shields.io/badge/Vers%C3%A3o-0.4.268%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Baixe o JAR da [0.4.247 alpha](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.247-alpha).
+Baixe o JAR da [0.4.268 alpha](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.268-alpha).
 A descrição da versão informa o SHA-256. [Todas as versões](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases)
 
 ## 🧭 Comece por aqui
@@ -63,7 +63,7 @@ flowchart LR
 
 ### 🔍 Acompanhe a vila
 
-A partir da 0.4.248, ainda não publicada, os aldeões da colônia não interagem entre si no expediente; `/gamerule villageColonyWorkFocus false` desliga isso no mundo.
+Os aldeões da colônia não interagem entre si no expediente; `/gamerule villageColonyWorkFocus false` desliga isso no mundo.
 
 Use `/vc lotes ligar` para visualizar a busca de terrenos e `/vc lotes desligar` para ocultá-la. Antes de sair do mundo, use `/vc salvar` para registrar os dados da sessão.
 
@@ -78,11 +78,24 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Abra um mundo novo na **0.4.247 alpha**. Leve um golem a um lago fundo: ele deve sair sozinho em cerca
-de 20 segundos. Veja se ele sobe um degrau de 2 blocos e se continua preso quando você o cerca. Fique ferido
-e com fome perto de um clérigo. Confira também o nivelamento sem soterrar ninguém, um mineiro em cada arco,
-a rua reta e as oficinas sem espera. Use `/vc salvar` antes de sair e guarde
-as notas junto dos registros da sessão. [Lista de verificações](TODO.md)
+Abra um mundo novo na **0.4.268 alpha**. Veja se cada profissão se reconhece pela roupa e diga que cor ou peça
+mudar. Ponha as oito bancadas e confira se o carpinteiro, o pedreiro e o fundidor trabalham ao lado delas. Observe
+também o chão nivelado, as ruas ligadas e nenhuma porta tapada. Use `/vc salvar` antes de sair e guarde as notas
+junto dos registros da sessão. [Lista de verificações](TODO.md)
+
+### 👕 Roupa das profissões
+
+Cada profissão veste a sua roupa por cima da roupa do bioma, com algo na cabeça (Regra 537). Sem profissão, bebês e
+clérigos ficam como no jogo. A roupa só aparece para quem tem o mod instalado.
+
+![Aldeões com a roupa de cada profissão](docs/research/2026-12-18-visual-das-profissoes.png)
+
+### Bancadas, chão e ruas
+
+- **Bancadas:** ajudam a vila mesmo sem o jogador perto; veja a [tabela de passivas](#bancadas-de-ofício).
+- **Chão:** o Zelador nivela uma coluna atrás da outra, e o vão entre estruturas da mesma altura fica reto (Regras 525 a 527).
+- **Ruas:** o grafo nasce no chão ao lado do sino, e o caminho sem o grafo por cima vira relva, ou arenito no deserto
+  (Regras 514, 515 e 522).
 
 ### Golem e clérigo
 
@@ -102,6 +115,7 @@ tabuleiro na rota longa. [Regra 482 e decisão de projeto](docs/decisions/ADR-06
 ### Versões anteriores
 
 Os detalhes de cada versão estão no [CHANGELOG](CHANGELOG.md). Registros das entregas:
+[0.4.268 alpha](docs/releases/v0.4.268.md) (série 0.4.248 a 0.4.268),
 [0.4.247 alpha](docs/releases/v0.4.247.md) (série 0.4.244 a 0.4.247) e
 [0.4.243 alpha](docs/releases/v0.4.243.md) (série 0.4.231 a 0.4.243).
 
