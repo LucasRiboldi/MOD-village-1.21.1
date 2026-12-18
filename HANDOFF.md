@@ -15,7 +15,7 @@
 - Causa da lentidão no jogo da 0.4.252: uma coluna por passada (o alvo era solto e o Zelador esperava até 10 s pela próxima), a coluna mais perto procurada só entre 32 da fila, e até 60 s andando para coluna fora de alcance. No deserto foram 455 escolhas e 16.718 blocos andados, p90 de 96 blocos por escolha.
 - O "Zelador preso num buraco" era água: o resgate (`VC_WATER_RESCUE`) o tirou em 220 tiques. O item virou "larga a coluna sem progresso em 20 s" (`GradePick.stalled`).
 - `GradeLevels` (patamar) e `GradeCorridors` (corredor) mudam só a altura que o corte persegue; envelope, âncoras e degrau 1 ficam. `GradeSpread` saiu do `GradePlan` para caber em 500 linhas. O plano mexe mais colunas: no planalto de 3 do `TerrainQueueGameTest`, 157 em vez de cerca de 72.
-- Sentinela `full` `20261218T145403Z`: unitários, propriedades e 1.527 GameTests sem falha; a mutação caiu duas vezes numa quebra da JVM (C2 em `RoadSimplify::inFullSquare`, código da 0.4.256). Com esse método fora do C2, só no teste, o PIT dá 85,42% (mínimo 85%).
+- Sentinela `full` `20261218T145403Z`: unitários, propriedades e 1.527 GameTests sem falha; a mutação caiu duas vezes numa quebra da JVM (C2 em `RoadSimplify::inFullSquare`, código da 0.4.256). Opção C do autor: o PIT roda só com o C1 (`build.gradle`), sem a lista de exclusões; rodada completa em 483 s (496 s antes), 4.961 de 5.810 mutantes mortos. Sentinela `full` `20261218T154024Z`: PASS nas 5 suítes.
 - Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
 
 ## Sessão 2026-12-18 — correções do jogo da 0.4.252, 0.4.253 a 0.4.257
