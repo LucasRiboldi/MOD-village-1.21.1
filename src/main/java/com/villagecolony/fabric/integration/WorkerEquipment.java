@@ -37,18 +37,9 @@ import java.util.UUID;
  * com a de ferro e troca por uma melhor que esteja no baú dele
  * ({@code ToolUpgrade}); o tempo de quebra vem de {@code ActionTool.speedOf}.
  *
- * <p><b>O que o jogador vê: nada, hoje.</b> Verificado no jarro mapeado
- * da 1.21.1 — {@code VillagerResemblingModel} implementa apenas
- * {@code ModelWithHead} e {@code ModelWithHat}, nunca
- * {@code ModelWithArms}, e {@code VillagerEntityRenderer} não monta
- * {@code HeldItemFeatureRenderer}. O modelo de aldeão do Vanilla não tem
- * onde pendurar um item. Quem mostra a profissão continua sendo o nome
- * sobre a cabeça e o quadro no baú.
- *
- * <p>Fica registrado assim mesmo porque é o que o documento pede, porque
- * persiste no NBT do aldeão e porque é o lugar de onde a Fase 10 vai
- * puxar a ferramenta do construtor. Um zumbi-aldeão, esse sim, mostra o
- * que tem na mão.
+ * <p><b>O que o jogador vê:</b> a ferramenta nos braços cruzados do aldeão, desenhada por
+ * {@code VillagerHeldItemFeatureRenderer}, que {@code VillagerEntityRenderer} monta. Com a roupa do ofício
+ * (Regra 537) e o painel sobre a cabeça, ela mostra a profissão.
  */
 public final class WorkerEquipment {
 

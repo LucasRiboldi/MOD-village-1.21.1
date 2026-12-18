@@ -4,6 +4,7 @@
   "package": "com.villagecolony.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "BiomeHatMixin",
     "WorkerNameplateMixin"
   ],
   "injectors": {

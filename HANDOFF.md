@@ -9,6 +9,13 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-18 — roupa das profissões, 0.4.268
+
+- Claude Code com Opus 5.5, na `feat/visual-profissoes`, a partir da `feat/bancadas-passivas`. Opção B da [pesquisa](docs/research/2026-12-18-visual-das-profissoes.md). Regra 537, ADR-086, emenda na ADR-004 §3.
+- `ProfessionClothingLayer` (camada), `ProfessionClothing` (textura de cada ofício), `BiomeHatMixin` (chapéu do bioma). A profissão vem do painel, sem pacote novo. Arte em `scripts/make_profession_clothes.py`; prévia em `scripts/preview_profession_clothes.py`.
+- O GameTest não vê desenho. A conferência foi com um roteiro temporário, fora do repositório, no `runClient` e num cliente de produção em pasta isolada. O Iris não abre no `runClient` (falha na tradução de nomes dele); use o cliente de produção.
+- Próximo passo: o autor aprova a arte em jogo. Sem push, sem PR e sem release.
+
 ## Sessão 2026-12-18 — bancadas que servem à vila, 0.4.261 a 0.4.267
 
 - Claude Code com Opus 5.5, na `feat/bancadas-passivas`, a partir da `feat/nivelamento-plano` (`ed6f05a6`). Pedido do autor: rever as bancadas, uma passiva útil à vila em cada uma, e os artesãos trabalhando nela. Escolhas: base A, carpinteiro A, pedreiro A e B, fundidor A e B, lenhador A e C, fazendeiro A e C, pastor B e C, construtor A, mineiro B e C. Regras 529 a 536; emendas nas Regras 132 e no ADR-036 (item 11).

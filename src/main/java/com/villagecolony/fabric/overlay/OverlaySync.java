@@ -28,7 +28,17 @@ public final class OverlaySync {
             return;
         }
         ticks = 0;
-        OverlaySnapshotPayload snapshot = new OverlaySnapshotPayload(VillageColonyMod.WORKERS.all().stream()
+        OverlaySnapshotPayload snapshot = snapshot();
+        server.getPlayerManager().getPlayerList().forEach(player -> {
+            if (ServerPlayNetworking.canSend(player, OverlaySnapshotPayload.ID)) {
+                ServerPlayNetworking.send(player, snapshot);
+            }
+        });
+    }
+
+    /** O que o cliente recebe: os trabalhadores com profissão (painel e roupa, Regra 537) e as obras abertas. */
+    public static OverlaySnapshotPayload snapshot() {
+        return new OverlaySnapshotPayload(VillageColonyMod.WORKERS.all().stream()
                 .flatMap(worker -> worker.profession().stream()
                         .map(profession -> new OverlaySnapshotPayload.WorkerEntry(
                                 worker.villagerId(), profession.name(),
@@ -38,11 +48,6 @@ public final class OverlaySync {
                 .filter(project -> project.state().isOpen())
                 .map(OverlaySync::constructionEntry)
                 .toList());
-        server.getPlayerManager().getPlayerList().forEach(player -> {
-            if (ServerPlayNetworking.canSend(player, OverlaySnapshotPayload.ID)) {
-                ServerPlayNetworking.send(player, snapshot);
-            }
-        });
     }
 
     private static OverlaySnapshotPayload.ConstructionEntry constructionEntry(
