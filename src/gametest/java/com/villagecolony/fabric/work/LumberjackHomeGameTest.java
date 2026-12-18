@@ -136,6 +136,57 @@ public class LumberjackHomeGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 519: a borda debaixo d'água não é lote. A areia do fundo é chão natural e a água é substituível, e a casa
+     * nascia dentro do lago (jogo da 0.4.252 no deserto).
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
+    public void theLumberjackHomeNeverStandsInWater(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos middle = new BlockPos(2_001_000, FLOOR, 2_000_000);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle);
+        Colony colony = fixture.colony();
+        VillageBounds box = boxAround(middle);
+
+        try {
+            platform(world, middle);
+            pave(world, middle, true);
+            lake(world, middle);
+            colony.restoreBounds(box);
+
+            if (LumberjackHomeFoundation.ensure(world, colony)) {
+                Building house = LumberjackGrove.homeOf(colony.id()).orElseThrow();
+
+                for (BlockPos at : BlockPos.iterate(house.min().x(), house.min().y() - 1, house.min().z(),
+                        house.max().x(), house.max().y(), house.max().z())) {
+                    context.assertTrue(world.getFluidState(at).isEmpty(), "Regra 519: a casa do lenhador nasceu na água, "
+                            + "com água em " + at.toShortString() + " (casa " + house.min() + " a " + house.max() + ")");
+                }
+            }
+        } finally {
+            VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
+            clear(world, middle);
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
+
+    /** O lado de fora da caixa vira lago raso: areia no fundo, água em cima, e vidro na beira para a água não cair. */
+    private static void lake(ServerWorld world, BlockPos middle) {
+        for (int x = -HALF; x <= HALF; x++) {
+            for (int z = -HALF; z <= HALF; z++) {
+                if (Math.abs(x) <= BOX_HALF && Math.abs(z) <= BOX_HALF) {
+                    continue;
+                }
+                boolean rim = Math.abs(x) == HALF || Math.abs(z) == HALF;
+                world.setBlockState(middle.add(x, -1, z), Blocks.SAND.getDefaultState(), Block.NOTIFY_LISTENERS);
+                world.setBlockState(middle.add(x, 0, z), rim ? Blocks.GLASS.getDefaultState()
+                        : Blocks.WATER.getDefaultState(), Block.NOTIFY_LISTENERS);
+            }
+        }
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
     public void withoutTheEdgeBandTheLumberjackHomeGoesInwardButNeverToTheCenter(TestContext context) {
         ServerWorld world = context.getWorld();
