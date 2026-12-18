@@ -72,10 +72,11 @@ public final class GradeSurvey {
         private final boolean[][] line;
         private final GradePlan.Result result;
         private final int doors;
+        private final int blocked;
         private final long millis;
 
         Survey(int minX, int minZ, GradePlan.Kind[][] kinds, int[][] anchors, int[][] natural, boolean[][] fronts,
-               boolean[][] line, GradePlan.Result result, int doors, long millis) {
+               boolean[][] line, GradePlan.Result result, int doors, int blocked, long millis) {
             this.minX = minX;
             this.minZ = minZ;
             this.kinds = kinds;
@@ -85,6 +86,7 @@ public final class GradeSurvey {
             this.line = line;
             this.result = result;
             this.doors = doors;
+            this.blocked = blocked;
             this.millis = millis;
         }
 
@@ -187,7 +189,7 @@ public final class GradeSurvey {
             return steps;
         }
 
-        /** A linha diária {@code VC_GRADE}. */
+        /** A linha diária {@code VC_GRADE}; {@code blocked} são as portas térreas de frente tapada (Regra 528). */
         public String line(UUID colonyId, long day) {
             java.util.Map<GradePlan.Kind, Integer> count = new java.util.EnumMap<>(GradePlan.Kind.class);
 
@@ -199,10 +201,10 @@ public final class GradeSurvey {
 
             return String.format(java.util.Locale.ROOT,
                     "VC_GRADE version=1 colony=%s day=%d columns=%d anchors=%d doors=%d out=%d path=%d steps=%d "
-                            + "pending=%d conflicts=%d ms=%d",
+                            + "pending=%d conflicts=%d ms=%d blocked=%d",
                     colonyId.toString().substring(0, 8), day, kinds.length * kinds[0].length,
                     count.getOrDefault(GradePlan.Kind.ANCHOR, 0), doors, count.getOrDefault(GradePlan.Kind.OUT, 0),
-                    count.getOrDefault(GradePlan.Kind.PATH, 0), steps(), pending(), conflicts().size(), millis);
+                    count.getOrDefault(GradePlan.Kind.PATH, 0), steps(), pending(), conflicts().size(), millis, blocked);
         }
 
         private boolean inside(int x, int z) {
@@ -238,11 +240,15 @@ public final class GradeSurvey {
         readColumns(world, colony, minX, minZ, kinds, natural, structures);
 
         int doors = 0;
+        int blocked = 0;
         boolean[][] fronts = new boolean[width][depth];
         List<GradeCorridors.Room> rooms = new ArrayList<>();
 
         for (Structure structure : structures) {
             doors += anchorStructure(world, structure, minX, minZ, kinds, anchors, natural, fronts, rooms);
+            blocked += DoorFronts.blocked(world, new BlockPos(structure.box().getMinX(), structure.box().getMinY(),
+                    structure.box().getMinZ()), new BlockPos(structure.box().getMaxX(), structure.box().getMaxY(),
+                    structure.box().getMaxZ()));
         }
 
         GradeHoles.fill(kinds, anchors, natural, minX, minZ,
@@ -278,7 +284,7 @@ public final class GradeSurvey {
         GradeCorridors.mark(plan, width, depth, rooms);
 
         return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, line, plan.plan(), doors,
-                (System.nanoTime() - began) / 1_000_000));
+                blocked, (System.nanoTime() - began) / 1_000_000));
     }
 
     /**

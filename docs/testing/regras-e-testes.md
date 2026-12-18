@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 414
+- **Cita a regra:** 415
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -366,7 +366,7 @@ classe prova menos ainda.
 | 353 | Tochas da colônia na mina (autor 21-11, análise A2, exceção à Regra 212): o mineiro insta… | cita | ArchitectureRulesTest, MineLandingGameTest, MineShaftLightsTest |
 | 354 | Cinco mudas por lenhador no bosque perto da vila (autor 21-11, análise A3a): o lenhador u… | cita | VillageGroveGameTest |
 | 355 | O pastor que tosquia dentro do cercado está trabalhando (autor 25-11, escolha C do N05):… | cita | ShepherdPenGraceGameTest |
-| 356 | O chão que o Zelador mexe não estraga a vila (autor 25-11, jogo da 0.4.136 no deserto, es… | cita | FallingSandGuardGameTest, MineCircleGameTest, MineOpeningGameTest |
+| 356 | O chão que o Zelador mexe não estraga a vila (autor 25-11, jogo da 0.4.136 no deserto, es… | cita | BlockedDoorsGameTest, FallingSandGuardGameTest, MineCircleGameTest |
 | 357 | O plano de alturas da vila (autor 25-11, ADR-063, G5 do jogo da 0.4.136, decisões 🅲: "a v… | cita | GradeCorridorGameTest, GradeWorkGameTest, ProfessionAssignerTest |
 | 358 | Calçar não tira a vez do resto do chão (autor 25-11, jogo da 0.4.139, escolha E1 🅰️: o Ze… | cita | GroundKeeperPavingGameTest |
 | 359 | A boca da mina nasce no chão aberto e alcançado a pé (autor 25-11, jogo da 0.4.139 no des… | cita | MineMouthInsideGameTest, MineMouthSurfaceGameTest |
@@ -512,7 +512,7 @@ classe prova menos ainda.
 | 502 | A árvore dentro da praça ou da rua não é peça da vila (escolha C do autor, 17-12, jogo da… | cita | VillagePieceGroundGameTest |
 | 503 | O arco da mina sobe sem folhas (escolha C do autor, 17-12, jogo da 0.4.248: arco com folh… | cita | EntrancesAtTheDoorGameTest, VillagePieceGroundGameTest |
 | 504 | O tronco de pé sem copa também cai (escolha C do autor, 17-12, jogo da 0.4.248: 13 tronco… | cita | VillagePieceGroundGameTest |
-| 505 | Porta nenhuma fica fechada pelo chão (escolha C do autor, 17-12, jogo da 0.4.248: o fazen… | cita | VillagePieceGroundGameTest |
+| 505 | Porta nenhuma fica fechada pelo chão (escolha C do autor, 17-12, jogo da 0.4.248: o fazen… | cita | BlockedDoorsGameTest, VillagePieceGroundGameTest |
 | 506 | A casa do ofício é do titular (escolha C do autor, 17-12, jogo da 0.4.248: "a casa do len… | cita | BedChoiceGameTest, VillageFoundationGameTest |
 | 507 | O primeiro salão da mina já tem bunker (escolha C do autor, 17-12, jogo da 0.4.248: pedid… | cita | MineBunkerGameTest |
 | 508 | O ramal chega ao arco da mina e à casa atrás do rio (escolha C do autor, 17-12, jogo da 0… | cita | CityStreetsTest, EntrancesAtTheDoorGameTest |
@@ -535,3 +535,4 @@ classe prova menos ainda.
 | 525 | O Zelador nivela o que está ao alcance da mão, sem andar à toa (autor 18-12, opção B do p… | cita | GradeChainGameTest |
 | 526 | O chão vai ao patamar em volta (autor 18-12, opção B do nivelamento: "o terreno fique o m… | cita | GradeLevelsTest, GradePlanProperties, TerrainQueueGameTest |
 | 527 | Corredor reto entre estruturas da mesma altura (autor 18-12, opção B do nivelamento: "esp… | cita | GradeCorridorGameTest, GradeLevelsTest |
+| 528 | O relatório conta as portas tapadas (autor 18-12, opção B do nivelamento: "nenhuma porta… | cita | BlockedDoorsGameTest, test_game_report |

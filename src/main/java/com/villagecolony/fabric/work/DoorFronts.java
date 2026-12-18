@@ -95,6 +95,24 @@ final class DoorFronts {
         return doors;
     }
 
+    /**
+     * Quantas portas térreas da caixa têm a frente tapada (Regra 528): um bloco com corpo nos pés ou na cabeça de quem
+     * sai, na primeira coluna de fora. Degrau nos pés não tapa (Regra 366).
+     */
+    static int blocked(ServerWorld world, BlockPos min, BlockPos max) {
+        int count = 0;
+
+        for (GroundDoor door : groundDoors(world, min, max)) {
+            BlockPos feet = door.at().offset(door.out());
+            BlockState below = world.getBlockState(feet);
+            boolean feetBlocked = !below.getCollisionShape(world, feet).isEmpty() && !isStep(below);
+
+            count += feetBlocked || !world.getBlockState(feet.up()).getCollisionShape(world, feet.up()).isEmpty() ? 1 : 0;
+        }
+
+        return count;
+    }
+
     static List<Entrance> entrances(ServerWorld world, BlockPos min, BlockPos max) {
         List<Entrance> fronts = new ArrayList<>();
         List<Entrance> blocked = new ArrayList<>();

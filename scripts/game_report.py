@@ -85,6 +85,14 @@ def findings(log_lines, records):
         death = DEATH.search(text)
         if death:
             found.append((2, f"aldeão {death.group(1)} ({death.group(2)}) morreu: {death.group(3)} em {death.group(4)}"))
+    # A porta tapada no último dia de cada colônia: alguém pode ficar preso em casa (Regras 505 e 528).
+    last_grade = {}
+    for match in map(GRADE_LINE.search, log_lines):
+        if match:
+            last_grade[match.group(1)] = (match.group(2), int(match.group(12) or 0))
+    for colony, (day, blocked) in sorted(last_grade.items()):
+        if blocked > 0:
+            found.append((2, f"colônia {colony}: {blocked} porta(s) tapada(s) no dia {day}"))
     for worker, row in sorted(villager_days(log_lines).items()):
         if row["no_bed"] > 0:
             found.append((2, f"aldeão {worker} ({row['prof']}) ficou {row['no_bed']} s sem cama"))
@@ -174,7 +182,7 @@ def time_ledger_print(log_lines):
 
 
 GRADE_LINE = re.compile(r"VC_GRADE version=1 colony=(\w+) day=(\d+) columns=(\d+) anchors=(\d+) doors=(\d+) "
-                        r"out=(\d+) path=(\d+) steps=(\d+) pending=(\d+) conflicts=(\d+) ms=(\d+)")
+                        r"out=(\d+) path=(\d+) steps=(\d+) pending=(\d+) conflicts=(\d+) ms=(\d+)(?: blocked=(\d+))?")
 
 
 def grade_print(log_lines):
@@ -184,11 +192,11 @@ def grade_print(log_lines):
         print("Sem linha VC_GRADE.")
         return
     print(f"{'colônia':<9} {'dia':>4} {'colunas':>8} {'âncoras':>8} {'portas':>6} {'fora':>6} {'caminho':>8} "
-          f"{'degraus':>8} {'a mexer':>8} {'conflitos':>9} {'ms':>5}")
+          f"{'degraus':>8} {'a mexer':>8} {'conflitos':>9} {'ms':>5} {'tapadas':>7}")
     for colony, *numbers in rows:
-        day, columns, anchors, doors, out, path, steps, pending, conflicts, millis = numbers
+        day, columns, anchors, doors, out, path, steps, pending, conflicts, millis, blocked = numbers
         print(f"{colony:<9} {day:>4} {columns:>8} {anchors:>8} {doors:>6} {out:>6} {path:>8} {steps:>8} {pending:>8} "
-              f"{conflicts:>9} {millis:>5}")
+              f"{conflicts:>9} {millis:>5} {blocked or '-':>7}")
 
 
 def stock_print(log_lines):

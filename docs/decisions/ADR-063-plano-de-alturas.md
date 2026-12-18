@@ -114,3 +114,5 @@ blocos entre estruturas de mesmo nível são retirados para que o acesso seja re
 - **O que fica:** âncoras, envelope, degrau de no máximo 1, a ordem da fila e o caminho da Regra 364.
 - **Custo:** mais colunas mexidas por vila (no teste do planalto de 3, 157 em vez de cerca de 72). O orçamento do dia e
   o Zelador que trabalha o que está ao alcance (Regra 525) seguram o atraso; `VC_GRADE pending=` mostra a curva.
+- **Porta tapada no relatório (Regra 528).** A linha `VC_GRADE` ganha `blocked=` no fim: as portas térreas com bloco
+  de corpo nos pés ou na cabeça de quem sai. O campo novo vai no fim, e o leitor antigo continua lendo a linha.
