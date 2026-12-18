@@ -534,5 +534,5 @@ classe prova menos ainda.
 | 524 | O centro da vila fica sem árvore (autor, jogo da 0.4.252 na taiga; ADR-085; emenda as Reg… | cita | LumberjackGameTest, TreeOrdersGameTest |
 | 525 | O Zelador nivela o que está ao alcance da mão, sem andar à toa (autor 18-12, opção B do p… | cita | GradeChainGameTest |
 | 526 | O chão vai ao patamar em volta (autor 18-12, opção B do nivelamento: "o terreno fique o m… | cita | GradeLevelsTest, GradePlanProperties, TerrainQueueGameTest |
-| 527 | Corredor reto entre estruturas da mesma altura (autor 18-12, opção B do nivelamento: "esp… | cita | GradeCorridorGameTest, GradeLevelsTest |
+| 527 | Corredor reto entre estruturas da mesma altura (autor 18-12, opção B do nivelamento: "esp… | cita | GradeCorridorGameTest, GradeCorridorsTest, GradeLevelsTest |
 | 528 | O relatório conta as portas tapadas (autor 18-12, opção B do nivelamento: "nenhuma porta… | cita | BlockedDoorsGameTest, test_game_report |
