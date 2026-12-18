@@ -18,7 +18,7 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
-## [0.4.268] — candidata, 2026-12-18
+## [0.4.268] — alpha, 2026-12-18
 
 - Cada profissão do mod tem a sua roupa, com algo na cabeça, por cima da roupa do bioma; o chapéu do bioma some debaixo dela (Regra 537, ADR-086). As texturas saem de `scripts/make_profession_clothes.py`.
 - Ao sair do mundo, o cliente esquece o painel e a roupa dos aldeões daquele mundo.
