@@ -11,9 +11,12 @@ import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ChestWithdrawer;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.ProfessionChestOverflow;
+import com.villagecolony.fabric.integration.BenchPresence;
+import com.villagecolony.core.worker.model.ProfessionType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -137,6 +140,16 @@ final class MinerHaul {
             boolean isAsked = wanted != null && drop.isOf(wanted);
             int before = stored;
 
+            if (!isAsked && colonyId.isPresent()) {
+                int mined = drop.getCount();
+                drop = toTheMason(world, colonyId.get(), drop);
+                stored += mined - drop.getCount();
+
+                if (drop.isEmpty()) {
+                    continue;
+                }
+            }
+
             if (!isAsked) {
                 // Teto por tipo (TYPE_CAP) no baú do mineiro: o que passa dele vai para os
                 // baús públicos — pedra crua pode passar dos limites (autor, 2026-10-12).
@@ -219,6 +232,55 @@ final class MinerHaul {
             BlockPos dropPosition,
             Item wanted) {
         return deposit(world, Optional.empty(), storage, drops, dropPosition, wanted);
+    }
+
+    /** A pedra da mina que a bancada do mineiro manda direto ao pedreiro (Regra 536). */
+    static final Set<Item> MASON_STONE = Set.of(Items.COBBLESTONE, Items.STONE, Items.COBBLED_DEEPSLATE,
+            Items.DEEPSLATE, Items.ANDESITE, Items.DIORITE, Items.GRANITE, Items.TUFF);
+
+    /**
+     * Regra 536: com a bancada do mineiro na vila, a pedra que o mineiro não pediu vai ao baú do pedreiro, até o teto
+     * por tipo ({@link #TYPE_CAP}) de cada baú; o resto segue o caminho do baú do mineiro.
+     *
+     * @return o que sobra para o baú do mineiro
+     */
+    static ItemStack toTheMason(ServerWorld world, UUID colonyId, ItemStack drop) {
+        if (!MASON_STONE.contains(drop.getItem())) {
+            return drop;
+        }
+
+        Optional<com.villagecolony.core.colony.model.Colony> colony = VillageColonyMod.COLONIES.find(colonyId);
+
+        if (colony.isEmpty() || !BenchPresence.has(world, colony.get(), ProfessionType.MINER)) {
+            return drop;
+        }
+
+        int left = drop.getCount();
+
+        for (var worker : VillageColonyMod.WORKERS.ofColony(colonyId)) {
+            if (left <= 0 || worker.profession().filter(ProfessionType.MASON::equals).isEmpty()) {
+                continue;
+            }
+
+            Optional<ColonyPos> chest = VillageColonyMod.STORAGES.of(worker.villagerId()).map(WorkerStorage::chestPosition);
+
+            if (chest.isEmpty()) {
+                continue;
+            }
+
+            int room = Math.min(left, Math.max(0, TYPE_CAP - ChestWithdrawer.countIn(world, chest.get(), drop.getItem())));
+
+            if (room > 0) {
+                left -= room - ChestDepositor.deposit(world, chest.get(), drop.getItem(), room);
+            }
+        }
+
+        if (left < drop.getCount()) {
+            VillageColonyMod.LOGGER.info("Miner bench sent {} {} from the mine to the mason (Regra 536)",
+                    drop.getCount() - left, drop.getItem());
+        }
+
+        return left <= 0 ? ItemStack.EMPTY : new ItemStack(drop.getItem(), left);
     }
 
     /** Baús reservados não são destino do transbordo de outro profissional. */

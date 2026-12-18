@@ -131,4 +131,55 @@ public class BenchForTheVillageGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bench_village_builder", tickLimit = 20)
+    public void theBuilderBenchHurriesEveryTwentySeconds(TestContext context) {
+        context.assertTrue(BenchPassives.hurriesAt(400) && BenchPassives.hurriesAt(800) && BenchPassives.hurriesAt(1200),
+                "a obra devia ganhar um bloco a mais a cada 20 s (Regra 536)");
+        context.assertFalse(BenchPassives.hurriesAt(600), "fora do ritmo de 20 s não apressa");
+
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bench_village_mason_stone", tickLimit = 20)
+    public void theMineStoneGoesToTheMasonChest(TestContext context) {
+        // Longe das outras arenas: a busca de bancada alcança as vizinhas.
+        var world = context.getWorld();
+        BlockPos chestAt = context.getAbsolutePos(BlockPos.ORIGIN).add(-4_600_000, 100, 4_600_000);
+        BlockPos benchAt = chestAt.add(5, 0, 5);
+        world.getChunk(chestAt);
+        world.setBlockState(chestAt, Blocks.CHEST.getDefaultState());
+        com.villagecolony.core.type.ColonyPos chest = MinecraftTypeAdapter.toColonyPos(chestAt);
+        Colony colony = Colony.create(UUID.randomUUID(), chest);
+        UUID mason = UUID.randomUUID();
+        VillageColonyMod.COLONIES.register(colony);
+        VillageColonyMod.WORKERS.register(mason, colony.id()).assign(ProfessionType.MASON);
+        VillageColonyMod.STORAGES.register(com.villagecolony.core.storage.model.WorkerStorage.of(mason, chest));
+        BenchPresence.forget(colony.id());
+
+        try {
+            ItemStack before = MinerHaul.toTheMason(context.getWorld(), colony.id(), new ItemStack(Items.COBBLESTONE, 10));
+            context.assertTrue(before.getCount() == 10, "sem a bancada do mineiro a pedra fica com ele");
+
+            world.setBlockState(benchAt, ModContent.MINER_BENCH.getDefaultState());
+            BenchPresence.forget(colony.id());
+
+            ItemStack ore = MinerHaul.toTheMason(context.getWorld(), colony.id(), new ItemStack(Items.RAW_IRON, 3));
+            ItemStack stone = MinerHaul.toTheMason(context.getWorld(), colony.id(), new ItemStack(Items.COBBLESTONE, 10));
+
+            context.assertTrue(ore.getCount() == 3, "minério não é pedra: fica com o mineiro");
+            context.assertTrue(stone.isEmpty() && com.villagecolony.fabric.integration.ColonyChests.countIn(
+                            context.getWorld(), List.of(chest), Items.COBBLESTONE) == 10,
+                    "a pedra da mina devia ir ao baú do pedreiro (Regra 536)");
+        } finally {
+            world.setBlockState(benchAt, Blocks.AIR.getDefaultState());
+            world.setBlockState(chestAt, Blocks.AIR.getDefaultState());
+            BenchPresence.forget(colony.id());
+            VillageColonyMod.STORAGES.remove(mason);
+            VillageColonyMod.WORKERS.remove(mason);
+            VillageColonyMod.COLONIES.remove(colony.id());
+        }
+
+        context.complete();
+    }
 }

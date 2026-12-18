@@ -47,7 +47,7 @@ import java.util.Set;
  *   <li><b>pastor:</b> a ovelha tosquiada recupera a lã mais depressa e o que os animais derrubam
  *       vai aos baús, a lã branca já na cor que falta à obra; o animal solto volta andando ao curral
  *       ({@link ShepherdBench}, Regra 535); alimentar e abater exigem o pastor perto do animal (Regras 43 e 68);</li>
- *   <li><b>construtor:</b> a obra a até {@link #BUILD_REACH} assenta um bloco a mais por minuto
+ *   <li><b>construtor:</b> a obra a até {@link #BUILD_REACH} assenta um bloco a mais a cada 20 s (Regra 536)
  *       ({@link #hurry}).</li>
  * </ul>
  */
@@ -98,6 +98,11 @@ public final class BenchPassives {
         return colony.isActive() && world.isChunkLoaded(center.getX() >> 4, center.getZ() >> 4);
     }
 
+    /** A obra perto da bancada do construtor ganha um bloco a mais a cada 20 s (Regra 536). */
+    static boolean hurriesAt(long now) {
+        return now % 400 == 0;
+    }
+
     static void pass(ServerWorld world, Colony colony, long now) {
         repair(world, colony, ProfessionType.CARPENTER, false);
         repair(world, colony, ProfessionType.SMELTER, true);
@@ -123,6 +128,9 @@ public final class BenchPassives {
 
         if (now % 1200 == 0) {
             compost(world, colony);
+        }
+
+        if (hurriesAt(now)) {
             hurryTheBuild(world, colony);
         }
 
@@ -324,7 +332,7 @@ public final class BenchPassives {
         return false;
     }
 
-    /** A obra a até {@link #BUILD_REACH} da bancada do construtor assenta um bloco a mais por minuto. */
+    /** A obra a até {@link #BUILD_REACH} da bancada do construtor assenta um bloco a mais a cada 20 s (Regra 536). */
     static void hurryTheBuild(ServerWorld world, Colony colony) {
         VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).ifPresent(project -> {
             BlockPos origin = MinecraftTypeAdapter.toBlockPos(project.origin());
