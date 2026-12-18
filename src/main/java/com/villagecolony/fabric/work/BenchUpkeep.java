@@ -39,7 +39,7 @@ import java.util.UUID;
  *       ganham um tique a mais: o dobro da velocidade. Da vila é a forja, a que está numa casa da colônia e a da vila
  *       original; a solta, posta pelo jogador, não (Regra 529);</li>
  *   <li><b>pedreiro:</b> um buraco de rua a até {@link #ROAD_REACH} por minuto é tapado com o chão das
- *       ruas vizinhas, sem gastar material;</li>
+ *       ruas vizinhas, gastando um pedregulho do baú da vila (Regra 530);</li>
  *   <li><b>construtor:</b> o material da obra aberta guardado em outros baús da vila passa para o baú do
  *       construtor, até {@link #MOVE_PER_ITEM} de cada por minuto.</li>
  * </ul>
@@ -150,7 +150,9 @@ public final class BenchUpkeep {
                 continue;
             }
 
-            Optional<BlockPos> fixed = fillIfHole(world, roads, top);
+            Optional<BlockPos> fixed = fillIfHole(world, roads, top, () -> ColonyChests.withdraw(
+                    world, ColonyChests.nearestFirst(world, colony.id(), colony.center()),
+                    net.minecraft.item.Items.COBBLESTONE, 1) == 1);
 
             if (fixed.isPresent()) {
                 VillageColonyMod.LOGGER.info("Colony {} — the mason bench filled a road hole at {} (Regra 132)",
@@ -162,8 +164,12 @@ public final class BenchUpkeep {
         return Optional.empty();
     }
 
-    /** Se esta coluna de rua está abaixo de todas as ruas vizinhas (ao menos duas), sobe um bloco com o chão delas. */
-    static Optional<BlockPos> fillIfHole(ServerWorld world, List<Long> roads, BlockPos top) {
+    /**
+     * Se esta coluna de rua está abaixo de todas as ruas vizinhas (ao menos duas), sobe um bloco com o chão delas,
+     * pago por {@code pay}: um pedregulho do baú da vila (Regra 530). Sem pagamento, o buraco fica.
+     */
+    static Optional<BlockPos> fillIfHole(ServerWorld world, List<Long> roads, BlockPos top,
+            java.util.function.BooleanSupplier pay) {
         BlockState ground = null;
         int neighbours = 0;
 
@@ -188,7 +194,7 @@ public final class BenchUpkeep {
         BlockPos hole = top.up();
 
         if (neighbours < 2 || ground == null || !LotGround.isNothing(world.getBlockState(hole))
-                || !world.getBlockState(hole).getFluidState().isEmpty()) {
+                || !world.getBlockState(hole).getFluidState().isEmpty() || !pay.getAsBoolean()) {
             return Optional.empty();
         }
 

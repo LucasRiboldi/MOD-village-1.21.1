@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 416
+- **Cita a regra:** 417
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -537,3 +537,4 @@ classe prova menos ainda.
 | 527 | Corredor reto entre estruturas da mesma altura (autor 18-12, opção B do nivelamento: "esp… | cita | GradeCorridorGameTest, GradeCorridorsTest, GradeLevelsTest |
 | 528 | O relatório conta as portas tapadas (autor 18-12, opção B do nivelamento: "nenhuma porta… | cita | BlockedDoorsGameTest, test_game_report |
 | 529 | As bancadas servem à vila, com ou sem o jogador (autor 18-12, decisão de base A da revisã… | cita | BenchForTheVillageGameTest |
+| 530 | O artesão fica na bancada (autor 18-12, revisão das bancadas, carpinteiro A e pedreiro A)… | cita | BenchApproachTest, BenchPassivesGameTest |

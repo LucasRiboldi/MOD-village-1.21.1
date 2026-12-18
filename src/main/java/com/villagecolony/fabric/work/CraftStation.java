@@ -41,21 +41,22 @@ final class CraftStation {
     static final int POI_RADIUS = 64;
 
     /**
-     * Ticks de expediente que o artesão insiste em caminhar até a bancada antes de desistir e fabricar
-     * onde está — a salvaguarda da regra de 2026-10-15. Reconcilia com a de 2026-10-11 ("fabrica onde
-     * está; a caminhada até a bancada soltava a tarefa 'stuck on the way'"): agora ele vai até a
-     * bancada, mas uma bancada inalcançável (ex.: do outro lado de um desnível na montanha) deixa de
-     * travar — passado o prazo, fabrica no lugar até o fim da tarefa. 10 s a 20 tps.
+     * Ticks de expediente sem chegar mais perto da bancada antes de desistir dela e fabricar onde está — Regra 530.
+     * Enquanto se aproxima, ele segue, por mais longe que a bancada esteja; a bancada inalcançável (ex.: do outro lado
+     * de um desnível na montanha) não trava, porque ele para de se aproximar. 10 s a 20 tps.
      */
     static final int APPROACH_BUDGET = 200;
+
+    /** Quanto ele precisa chegar mais perto, em blocos, para o prazo recomeçar. */
+    static final double PROGRESS = 0.05;
 
     /**
      * A ida até a bancada numa tarefa — regra do autor, 2026-10-15.
      *
      * <p>A bancada é procurada <b>uma vez</b>, quando o artesão pega a tarefa ({@link #benchFor}
      * custa uma consulta de POI de raio 64 e, para o carpinteiro, uma varredura de ~9.800 blocos;
-     * fazê-la a cada tique era o defeito G2 da varredura de 2026-10-20). Se ele não chega dentro do
-     * {@link #APPROACH_BUDGET}, desiste da bancada e fabrica onde está <b>até o fim da tarefa</b> — o
+     * fazê-la a cada tique era o defeito G2 da varredura de 2026-10-20). Se ele passa o {@link #APPROACH_BUDGET}
+     * sem chegar mais perto (Regra 530), desiste da bancada e fabrica onde está <b>até o fim da tarefa</b> — o
      * defeito G1 era voltar a caminhar a cada prazo, o que derrubava a produção. Na tarefa seguinte, com
      * um {@code Approach} novo, ele tenta a bancada de novo.
      */
@@ -64,6 +65,8 @@ final class CraftStation {
         private final @Nullable BlockPos bench;
 
         private int ticks;
+
+        private double closest = Double.MAX_VALUE;
 
         private boolean gaveUp;
 
@@ -81,10 +84,18 @@ final class CraftStation {
          * Um tique de expediente: se ele fabrica onde está agora.
          *
          * @param atBench se ele já está ao lado da bancada
+         * @param distance quanto falta até a bancada, em blocos; chegar mais perto recomeça o prazo (Regra 530)
          */
-        boolean craftHere(boolean atBench) {
+        boolean craftHere(boolean atBench, double distance) {
             if (bench == null || gaveUp || atBench) {
                 return true;
+            }
+
+            if (distance < closest - PROGRESS) {
+                closest = distance;
+                ticks = 0;
+
+                return false;
             }
 
             if (++ticks >= APPROACH_BUDGET) {

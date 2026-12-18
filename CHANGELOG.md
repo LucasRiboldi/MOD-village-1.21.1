@@ -18,6 +18,10 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.262] — candidata, 2026-12-18
+
+- O carpinteiro e o pedreiro vão até a bancada enquanto chegam mais perto dela; só fabricam fora dela depois de 10 s sem se aproximar. Antes desistiam aos 10 s de caminhada. O buraco de rua tapado pela bancada do pedreiro gasta um pedregulho do baú (Regra 530).
+
 ## [0.4.261] — candidata, 2026-12-18
 
 - As passivas das bancadas valem com a vila carregada, mesmo sem o jogador dentro dela, e servem só à vila: o conserto pula o jogador, a forja acelera só as fornalhas da vila (ela mesma, as das casas da colônia e as da vila original) e o que o jogador fabrica na vila não sai mais encantado (Regra 529).

@@ -106,11 +106,14 @@ public class BenchPassivesGameTest implements FabricGameTest {
             world.setBlockState(base, Blocks.AIR.getDefaultState());
             world.setBlockState(base.down(), Blocks.DIRT.getDefaultState());
 
-            var filled = BenchUpkeep.fillIfHole(world, roads, base.down());
+            context.assertTrue(BenchUpkeep.fillIfHole(world, roads, base.down(), () -> false).isEmpty()
+                    && world.getBlockState(base).isAir(), "sem pedregulho no baú o buraco fica (Regra 530)");
+
+            var filled = BenchUpkeep.fillIfHole(world, roads, base.down(), () -> true);
 
             context.assertTrue(filled.isPresent() && world.getBlockState(base).isOf(Blocks.DIRT_PATH),
                     "o buraco entre duas ruas devia ser tapado com o chão delas, veio " + world.getBlockState(base));
-            context.assertTrue(BenchUpkeep.fillIfHole(world, roads, base).isEmpty(), "rua no nível não é buraco");
+            context.assertTrue(BenchUpkeep.fillIfHole(world, roads, base, () -> true).isEmpty(), "rua no nível não é buraco");
         } finally {
             for (BlockPos at : BlockPos.iterate(base.add(-1, -1, 0), base.add(1, 1, 0))) {
                 world.setBlockState(at, Blocks.AIR.getDefaultState());
