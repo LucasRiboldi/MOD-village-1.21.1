@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 412
+- **Cita a regra:** 414
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -367,7 +367,7 @@ classe prova menos ainda.
 | 354 | Cinco mudas por lenhador no bosque perto da vila (autor 21-11, análise A3a): o lenhador u… | cita | VillageGroveGameTest |
 | 355 | O pastor que tosquia dentro do cercado está trabalhando (autor 25-11, escolha C do N05):… | cita | ShepherdPenGraceGameTest |
 | 356 | O chão que o Zelador mexe não estraga a vila (autor 25-11, jogo da 0.4.136 no deserto, es… | cita | FallingSandGuardGameTest, MineCircleGameTest, MineOpeningGameTest |
-| 357 | O plano de alturas da vila (autor 25-11, ADR-063, G5 do jogo da 0.4.136, decisões 🅲: "a v… | cita | GradeWorkGameTest, ProfessionAssignerTest |
+| 357 | O plano de alturas da vila (autor 25-11, ADR-063, G5 do jogo da 0.4.136, decisões 🅲: "a v… | cita | GradeCorridorGameTest, GradeWorkGameTest, ProfessionAssignerTest |
 | 358 | Calçar não tira a vez do resto do chão (autor 25-11, jogo da 0.4.139, escolha E1 🅰️: o Ze… | cita | GroundKeeperPavingGameTest |
 | 359 | A boca da mina nasce no chão aberto e alcançado a pé (autor 25-11, jogo da 0.4.139 no des… | cita | MineMouthInsideGameTest, MineMouthSurfaceGameTest |
 | 360 | O nó de entrada fica na frente da porta, e o da plantação no meio do lado (autor 25-11, n… | cita | DoorFrontsGameTest, EntrancesAtTheDoorGameTest, FallingSandGuardGameTest |
@@ -533,3 +533,5 @@ classe prova menos ainda.
 | 523 | O grafo é amarelo no mapa (autor, jogo da 0.4.252; ADR-065): a aresta do grafo sai em ama… | cita | RoadMapRunsTest |
 | 524 | O centro da vila fica sem árvore (autor, jogo da 0.4.252 na taiga; ADR-085; emenda as Reg… | cita | LumberjackGameTest, TreeOrdersGameTest |
 | 525 | O Zelador nivela o que está ao alcance da mão, sem andar à toa (autor 18-12, opção B do p… | cita | GradeChainGameTest |
+| 526 | O chão vai ao patamar em volta (autor 18-12, opção B do nivelamento: "o terreno fique o m… | cita | GradeLevelsTest, GradePlanProperties, TerrainQueueGameTest |
+| 527 | Corredor reto entre estruturas da mesma altura (autor 18-12, opção B do nivelamento: "esp… | cita | GradeCorridorGameTest, GradeLevelsTest |

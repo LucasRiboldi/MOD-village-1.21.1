@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
-import java.util.PriorityQueue;
 
 /**
  * O plano de alturas da vila — ADR-063 (autor, 2026-11-25, G5 do jogo da 0.4.136): a altura-alvo de cada coluna, calculada
@@ -18,7 +17,9 @@ import java.util.PriorityQueue;
  *   em passos: é um {@link Conflict}, para a rampa ou a escada.</li>
  *   <li><b>Calombo e buraco pequenos:</b> o grupo de até {@link VillageSurface#SMALL_BUMP} colunas que se destaca do
  *   terreno em volta, para cima ou para baixo, vai ao nível em volta (Regra 323: nada de buraco ou bloco isolado).</li>
- *   <li><b>Partida:</b> a coluna livre fica nesse chão se ele cabe no envelope; senão vai à borda dele.</li>
+ *   <li><b>Patamar e corredor:</b> a coluna livre persegue o patamar do chão em volta, e o corredor entre estruturas da
+ *   mesma altura persegue essa altura ({@link GradeLevels}, Regras 526 e 527), no lugar do próprio chão.</li>
+ *   <li><b>Partida:</b> a coluna livre fica nessa altura se ela cabe no envelope; senão vai à borda dele.</li>
  *   <li><b>Degrau 1:</b> a média entre o maior relevo de degrau 1 abaixo da partida (o corte) e o menor acima dela (o
  *   aterro). Os dois têm degrau 1, então a média também tem.</li>
  *   <li><b>Corte mínimo:</b> partindo da média, cada coluna anda até o chão sem sair de vizinha mais alta − 1 e mais
@@ -91,7 +92,7 @@ public final class GradePlan {
     /** Quantas passadas o corte mínimo faz, no máximo. */
     static final int DESCENT_PASSES = 64;
 
-    private static final int FAR = 1 << 24;
+    private static final int FAR = GradeSpread.FAR;
 
     private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
@@ -100,6 +101,7 @@ public final class GradePlan {
     private final int[][] natural;
     private final Kind[][] kinds;
     private final int[][] anchors;
+    private final int[][] preferred;
 
     public GradePlan(int width, int depth) {
         if (width < 1 || depth < 1) {
@@ -111,6 +113,11 @@ public final class GradePlan {
         natural = new int[width][depth];
         kinds = new Kind[width][depth];
         anchors = new int[width][depth];
+        preferred = new int[width][depth];
+
+        for (int[] row : preferred) {
+            Arrays.fill(row, GradeLevels.NONE);
+        }
 
         for (Kind[] row : kinds) {
             Arrays.fill(row, Kind.FREE);
@@ -129,6 +136,12 @@ public final class GradePlan {
         return this;
     }
 
+    /** A altura que a coluna livre prefere, no lugar do patamar em volta: o corredor reto (Regra 527). */
+    public GradePlan prefer(int x, int z, int y) {
+        preferred[x][z] = y;
+        return this;
+    }
+
     public GradePlan path(int x, int z) {
         kinds[x][z] = Kind.PATH;
         return this;
@@ -140,20 +153,34 @@ public final class GradePlan {
     }
 
     public Result plan() {
+        // O corredor reto vira âncora enquanto o plano é feito, e a coluna volta a ser livre depois (Regra 527).
+        List<int[]> corridor = GradeCorridors.anchor(kinds, anchors, preferred);
+
+        try {
+            return planned();
+        } finally {
+            for (int[] cell : corridor) {
+                kinds[cell[0]][cell[1]] = Kind.FREE;
+            }
+        }
+    }
+
+    private Result planned() {
         int[][] base = withoutSmallFeatures();
-        int[][] low = spread(seedAnchors(-FAR), -1);
-        int[][] high = spread(seedAnchors(FAR), 1);
+        int[][] want = GradeLevels.wanted(base, kinds);
+        int[][] low = GradeSpread.spread(GradeSpread.seed(kinds, anchors, -FAR), kinds, -1);
+        int[][] high = GradeSpread.spread(GradeSpread.seed(kinds, anchors, FAR), kinds, 1);
         List<Conflict> conflicts = new ArrayList<>();
         int[][] start = new int[width][depth];
 
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < depth; z++) {
-                start[x][z] = startOf(x, z, base[x][z], low[x][z], high[x][z], conflicts);
+                start[x][z] = startOf(x, z, want[x][z], low[x][z], high[x][z], conflicts);
             }
         }
 
-        int[][] cut = spread(start, 1);
-        int[][] fill = spread(start, -1);
+        int[][] cut = GradeSpread.spread(start, kinds, 1);
+        int[][] fill = GradeSpread.spread(start, kinds, -1);
         int[][] target = new int[width][depth];
         boolean[][] small = new boolean[width][depth];
 
@@ -168,7 +195,7 @@ public final class GradePlan {
             }
         }
 
-        descend(target, base, low, high);
+        descend(target, want, low, high);
         flattenPaths(target, low, high);
 
         return new Result(target, small, conflicts, pending(target));
@@ -319,66 +346,6 @@ public final class GradePlan {
         }
 
         return Math.max(low, Math.min(high, ground));
-    }
-
-    /** A altura das âncoras, e {@code empty} no resto. */
-    private int[][] seedAnchors(int empty) {
-        int[][] seed = new int[width][depth];
-
-        for (int x = 0; x < width; x++) {
-            for (int z = 0; z < depth; z++) {
-                seed[x][z] = kinds[x][z] == Kind.ANCHOR ? anchors[x][z] : empty;
-            }
-        }
-
-        return seed;
-    }
-
-    /**
-     * Espalha {@code seed} pelos passos dentro do plano: com {@code step = 1}, o menor de {@code seed + passos} (o maior
-     * relevo de degrau 1 abaixo da semente); com {@code step = -1}, o maior de {@code seed − passos}. Dijkstra de passo
-     * unitário, que contorna o que fica fora.
-     */
-    private int[][] spread(int[][] seed, int step) {
-        int[][] value = new int[width][depth];
-        PriorityQueue<int[]> open = new PriorityQueue<>((a, b) -> step > 0 ? Integer.compare(a[2], b[2])
-                : Integer.compare(b[2], a[2]));
-
-        for (int x = 0; x < width; x++) {
-            for (int z = 0; z < depth; z++) {
-                value[x][z] = seed[x][z];
-
-                if (kinds[x][z] != Kind.OUT && Math.abs(seed[x][z]) < FAR) {
-                    open.add(new int[] {x, z, seed[x][z]});
-                }
-            }
-        }
-
-        while (!open.isEmpty()) {
-            int[] cell = open.poll();
-
-            if (cell[2] != value[cell[0]][cell[1]]) {
-                continue;
-            }
-
-            for (int[] side : SIDES) {
-                int x = cell[0] + side[0];
-                int z = cell[1] + side[1];
-
-                if (x < 0 || z < 0 || x >= width || z >= depth || kinds[x][z] == Kind.OUT) {
-                    continue;
-                }
-
-                int next = cell[2] + step;
-
-                if (step > 0 ? next < value[x][z] : next > value[x][z]) {
-                    value[x][z] = next;
-                    open.add(new int[] {x, z, next});
-                }
-            }
-        }
-
-        return value;
     }
 
     /** O caminho plano onde couber (ADR-063 §1): a partir das âncoras e do caminho, em ondas. */

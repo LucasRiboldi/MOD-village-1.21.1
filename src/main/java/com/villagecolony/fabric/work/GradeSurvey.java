@@ -4,6 +4,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.Building;
+import com.villagecolony.core.construction.model.GradeCorridors;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.core.construction.model.LineNetwork;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
@@ -35,6 +36,9 @@ import java.util.UUID;
  *   cada estrutura ({@value #LARGE_PEN_RING} no curral grande), na altura da entrada dela;</li>
  *   <li><b>caminho:</b> o bloco de caminho e o material de rua no topo da coluna.</li>
  * </ul>
+ *
+ * O vão entre duas estruturas da mesma altura, frente a frente, vira corredor nessa altura ({@link GradeCorridors},
+ * Regra 527), e o chão livre vai ao patamar em volta (Regra 526).
  *
  * A coluna da linha do grafo, de chão livre ou de caminho, tem por alvo o perfil liso da rua ({@link LineProfile},
  * Regra 443): o calombo e o buraco curtos ao longo dela somem, em todo bioma.
@@ -235,9 +239,10 @@ public final class GradeSurvey {
 
         int doors = 0;
         boolean[][] fronts = new boolean[width][depth];
+        List<GradeCorridors.Room> rooms = new ArrayList<>();
 
         for (Structure structure : structures) {
-            doors += anchorStructure(world, structure, minX, minZ, kinds, anchors, natural, fronts);
+            doors += anchorStructure(world, structure, minX, minZ, kinds, anchors, natural, fronts, rooms);
         }
 
         GradeHoles.fill(kinds, anchors, natural, minX, minZ,
@@ -268,6 +273,9 @@ public final class GradeSurvey {
                 }
             }
         }
+
+        // O vão entre estruturas da mesma altura fica reto (Regra 527).
+        GradeCorridors.mark(plan, width, depth, rooms);
 
         return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, line, plan.plan(), doors,
                 (System.nanoTime() - began) / 1_000_000));
@@ -422,7 +430,7 @@ public final class GradeSurvey {
      * @return quantas portas a estrutura tem
      */
     private static int anchorStructure(ServerWorld world, Structure structure, int minX, int minZ, GradePlan.Kind[][] kinds,
-                                       int[][] anchors, int[][] natural, boolean[][] fronts) {
+                                       int[][] anchors, int[][] natural, boolean[][] fronts, List<GradeCorridors.Room> rooms) {
         BlockBox box = structure.box();
         List<DoorFronts.Entrance> entrances = DoorFronts.entrances(world, new BlockPos(box.getMinX(), box.getMinY(),
                 box.getMinZ()), new BlockPos(box.getMaxX(), box.getMaxY(), box.getMaxZ()));
@@ -449,6 +457,9 @@ public final class GradeSurvey {
             kinds[cell[0]][cell[1]] = GradePlan.Kind.ANCHOR;
             anchors[cell[0]][cell[1]] = level;
         }
+
+        rooms.add(new GradeCorridors.Room(box.getMinX() - minX, box.getMinZ() - minZ, box.getMaxX() - minX,
+                box.getMaxZ() - minZ, level));
 
         for (DoorFronts.Entrance entrance : entrances) {
             int dx = entrance.front().getX() - minX;
