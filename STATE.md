@@ -1,4 +1,4 @@
-# STATE — 2026-12-17
+# STATE — 2026-12-18
 
 > Arquivo de estado vivo. **Sobrescreve, não acumula; teto de 150 linhas.** Consulte o [STATE de 13-11, candidatas 0.3.58–0.4.74](docs/archive/technical/Historico-2026-11.md) e os históricos de [outubro](docs/archive/technical/Historico-2026-10.md) e [setembro](docs/archive/technical/Historico-2026-09.md).
 >
@@ -6,6 +6,7 @@
 
 ## Onde o projeto está
 
+- **Candidatas 0.4.253–0.4.257, correções do jogo da 0.4.252 na taiga e no deserto (opção B do autor; Regras 519–524).** Casa de ofício só em chão seco; o A* das ruas poda a chegada vencida e volta ao custo da 0.4.251; a limpeza da escada da mina não gasta a vez do Zelador trocar caminho; a rede de ruas fica simples (canto da imagem de 7 para 2 nós) e amarela; o lenhador limpa o centro da vila (20 blocos). [Auditoria](docs/testing/relatorios/jogo-20261218-taiga-deserto-auditoria.md). Sentinela `full` `20261218T123630Z`: 1.523 GameTests, sem falha. Pendente: por que a ilha do deserto recusa lotes (falta o print do `/vc lotes`). Empilhadas sobre a 0.4.252, sem push.
 - **Candidata 0.4.252, grafo sem ponto único de falha (opção B da [avaliação do grafo](docs/audit/2026-12-17-avaliacao-grafo.md); Regras 516–518).** A rua não nasce numa ilha ao lado do centro; a fila de ligações dobra quando há entrada esperando; o A* guarda a direção, e a rua principal tenta a reta exata primeiro. Linha nova `VC_COST_ROADS`. Sentinela `full` `20261218T015834Z`: 1.520 GameTests, sem falha. Empilhada sobre a 0.4.251, sem push.
 - **Candidata 0.4.251, o centro a pé sai do telhado do sino (escolha B do autor; Regra 515).** No jogo da 0.4.250 na taiga o sino ficava sob o telhado de um poço, a rua e o alcance nasceram em cima dele e o grafo ficou vazio. Agora partem do chão livre mais perto do sino, nas 16 peças de centro Vanilla.
 - **Candidata 0.4.250, caminho sem o grafo por cima vira relva, ou arenito no deserto (pedido do autor; Regra 514, ADR-083).** Só o Zelador troca. O da vila gerada sai logo, o da colônia espera dois dias. Sentinela `full` `20261217T123933Z`: 1.519 GameTests, sem falha. A 0.4.249 está na `main` (PR #160).
@@ -22,10 +23,9 @@
 - **Candidata 0.4.239 auditada no deserto.** Chegada à boca, descida a Y=53, uma subida normal e depósito direto de 17 carvões confirmados. Uma volta exigiu resgate e a mina terminou sem patamar. A rua segue fisicamente desconectada do arco. O log atribuiu o baú do mineiro também ao Zelador. [Auditoria da mina](docs/testing/relatorios/jogo-20261213-185544-mina.md).
 - **Incluído da 0.4.237, terreno e fazenda.** [Cinco biomas auditados](docs/testing/relatorios/jogo-20261213-144121-5-biomas-auditoria.md). A Savana ficou sem grafo publicado. Os outros quatro mundos registraram quatro pontas no plano. Conferir a ligação física, a seleção de ressaltos e a sequência de colheita, depósito e plantio dos frutos. A Nevada ficou sem patamar de mina.
 - **Incluído da 0.4.235, despacho da obra (Regra 51, ADR-040).** A produção e a prioridade consideram rotas de peças equivalentes aceitas pelo construtor. O registro da contingência do ciclo identifica o projeto e a dependência sem rota ou as tarefas abertas. Conferir `VC_SUPPLY_ERROR` e `supply-gaps.jsonl` no próximo mundo novo.
-- **Incluído da 0.4.234, bunker (Regra 434, ADR-077).** A planta orientada fecha todo o contorno e deixa uma porta. A reserva de mineração abrange a sala e a vedação. Conferir o bunker no próximo mundo novo.
 - **P4, jogo da 0.4.231.** Causas achadas em 15-12 no jogo da 0.4.243 e corrigidas na candidata 0.4.244; o efeito espera o jogo.
 - **Histórico da série 0.4.209–0.4.230.** A 0.4.230 foi publicada em 11-12. Consulte o [histórico de dezembro](docs/archive/technical/Historico-2026-12.md) e o [CHANGELOG](CHANGELOG.md).
-- **Último playtest auditado:** 0.4.241, Planície em 13-12. A nota do tabuleiro motivou o marcador da 0.4.243. [Auditoria](docs/testing/relatorios/jogo-20261213-210654-auditoria.md)
+- **Último playtest auditado:** 0.4.252, taiga e deserto em 18-12. [Auditoria](docs/testing/relatorios/jogo-20261218-taiga-deserto-auditoria.md)
 - **Em curso:** programa C das profissões travadas (`TODO.md`, uma versão por item; análise em `docs/testing/relatorios/levantamento-profissoes-20261211.md`) e a mina circular da ADR-079 (falta a Regra 466 e a etapa 4).
 
 ## Candidatas que esperam jogo

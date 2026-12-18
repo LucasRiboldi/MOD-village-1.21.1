@@ -9,6 +9,14 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-18 — correções do jogo da 0.4.252, 0.4.253 a 0.4.257
+
+- Claude Code com Opus 5.5, na `feat/grafo-simples`, empilhada sobre a `feat/grafo-robusto` (0.4.252). O autor escolheu a opção B da [auditoria](docs/testing/relatorios/jogo-20261218-taiga-deserto-auditoria.md). Regras 519 a 524; emenda na ADR-065.
+- Uma versão por item: casa seca (0.4.253), A* podado (0.4.254), Zelador troca caminho mesmo limpando a escada da mina (0.4.255), rede simples e amarela (0.4.256), centro sem árvore (0.4.257).
+- `RoadSimplify` é medido sobre a rede real salva da taiga (`src/test/resources/roads/taiga-0252.txt`). Para outro jogo com nós colados, grave a rede do save do mesmo jeito e meça antes de mexer.
+- Sentinela `full` `20261218T123630Z`: 2.169 unitários, 5 propriedades e 1.523 GameTests, sem falha.
+- Em aberto: as recusas de lote na ilha do deserto, à espera do print do `/vc lotes`. Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+
 ## Sessão 2026-12-17 — grafo sem ponto único de falha, 0.4.252
 
 - Claude Code com Opus 5.5, na `feat/grafo-robusto`, empilhada sobre a `fix/centro-a-pe` (0.4.251), porque as duas mexem na semente da rua. O autor escolheu a opção B da [avaliação do grafo](docs/audit/2026-12-17-avaliacao-grafo.md). Regras 516 a 518; emenda na ADR-065.
