@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 411
+- **Cita a regra:** 412
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -401,7 +401,7 @@ classe prova menos ainda.
 | 388 | A ligação planejada tem estado e fica no save (ADR-065 §6 e §8, etapa 1, no modo vizinhan… | cita | CityBlocksTest, EmptyGraphQueueGameTest, PlannedGraphEdgesTest |
 | 389 | A malha de cidade (ADR-065, emenda de 27-11, M1 🅲 do jogo da 0.4.151: "deixar todos em li… | cita | CityStreetsTest, NeighborhoodRoadsTest, PlannedGraphEdgesTest |
 | 390 | Só se calça o travado, e só sai o que a colônia pôs (ADR-065 etapa 2; jogo da 0.4.150: de… | cita | EntrancesAtTheDoorGameTest, LockedStepsTest, PathTrimKeeperGameTest |
-| 391 | O plano de alturas é a única régua, e o Zelador nivela ao lado da coluna (L3 🅱️ do jogo d… | cita | BuildingGapsGameTest, GradeWorkGameTest, GroundSmoothingGameTest |
+| 391 | O plano de alturas é a única régua, e o Zelador nivela ao lado da coluna (L3 🅱️ do jogo d… | cita | BuildingGapsGameTest, GradeChainGameTest, GradeWorkGameTest |
 | 392 | A casa de ofício, por enquanto igual à do mineiro (H5, item 6, autor 27-11: "faça todas a… | cita | TradeHouseModelsTest, TradeHouseSignGameTest |
 | 393 | O centro da vila é o lugar do sino, e não muda mais (G1 🅳 do jogo de 12-02 na 0.4.155, AD… | cita | BellCenterGameTest, ColonyBellCenterTest, ReachMapGameTest |
 | 394 | O telhado não é ponto de interesse (autor 02-12: "por que os aldeões tentam subir nos tel… | cita | ReachMapGameTest |
@@ -532,3 +532,4 @@ classe prova menos ainda.
 | 522 | A rede é simples, como as ruas de uma cidade (autor, jogo da 0.4.252 na taiga: sete nós c… | cita | RoadSimplifyTest |
 | 523 | O grafo é amarelo no mapa (autor, jogo da 0.4.252; ADR-065): a aresta do grafo sai em ama… | cita | RoadMapRunsTest |
 | 524 | O centro da vila fica sem árvore (autor, jogo da 0.4.252 na taiga; ADR-085; emenda as Reg… | cita | LumberjackGameTest, TreeOrdersGameTest |
+| 525 | O Zelador nivela o que está ao alcance da mão, sem andar à toa (autor 18-12, opção B do p… | cita | GradeChainGameTest |

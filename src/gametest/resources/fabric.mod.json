@@ -102,6 +102,7 @@
       "com.villagecolony.fabric.work.MineStairKeeperGameTest",
       "com.villagecolony.fabric.work.GradeSurveyGameTest",
       "com.villagecolony.fabric.work.GradeWorkGameTest",
+      "com.villagecolony.fabric.work.GradeChainGameTest",
       "com.villagecolony.fabric.work.GroundKeeperPavingGameTest",
       "com.villagecolony.fabric.work.MineMouthSurfaceGameTest",
       "com.villagecolony.fabric.work.TerrainSnapshotGameTest",

@@ -927,6 +927,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 522 | **A rede é simples, como as ruas de uma cidade** (autor, jogo da 0.4.252 na taiga: sete nós colados num canto de 13 blocos; ADR-065): antes de virar nós, a rede passa por quatro limpezas. O ramal da porta liga à linha a até 4 blocos quando encurta 2; o trecho com outra volta quase tão curta sai; o trecho colado a outra linha sai dela por uma reta, sem alongar a volta; o quadrado cheio de 2 por 2 perde uma coluna. Entrada, ponta e centro nunca saem, e a mudança que partiria a rede é desfeita. Candidata | `RoadSimplifyTest` |
 | 523 | **O grafo é amarelo no mapa** (autor, jogo da 0.4.252; ADR-065): a aresta do grafo sai em amarelo `0xFFFF00` e o cruzamento em amarelo-ouro `0xFFC000`; o trecho travado segue verde. Candidata | `RoadMapRunsTest` |
 | 524 | **O centro da vila fica sem árvore** (autor, jogo da 0.4.252 na taiga; ADR-085; emenda as Regras 410, 474 e 510): a árvore a até 20 blocos do centro sai primeiro na ordem de limpeza do lenhador, depois do lote, e nenhum bosque ou viveiro a segura. A muda não volta para lá: o corte não replanta, o viveiro do baú e o replantio diário do bosque plantam fora do círculo. O bosque que nasce com a casa do lenhador continua inteiro; o que dele cair no centro é cortado e não volta. Candidata | `TreeOrdersGameTest` |
+| 525 | **O Zelador nivela o que está ao alcance da mão, sem andar à toa** (autor 18-12, opção B do pedido de nivelamento; jogo da 0.4.252: o Zelador trabalhou 4,6% do tempo e andou 54%, com 455 escolhas de coluna e 16.718 blocos andados no deserto; emenda a Regra 391): feita uma coluna do plano de alturas, o Zelador já pega a próxima da fila que está ao alcance da mão (até 4 blocos), a de maior prioridade e, entre essas, a mais perto, e a nivela em até 1 s, uma de cada vez, sem andar nem esperar a passada de 10 s. Sem coluna ao alcance, ele escolhe a mais perto entre todas as colunas da fila com a prioridade da primeira, e não mais só entre as próximas 32. A coluna da qual ele não chega mais perto em 20 s fica para o dia seguinte (antes, só depois de 1 minuto). Candidata | `GradeChainGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1038,6 +1039,7 @@ Regras que o autor declarou **temporárias** e vão sair.
 | 421 | Emenda de 16-12 (Regra 490) | A escada alagada seca inteira antes de o mineiro seguir |
 | 427 | Emenda de 16-12 (Regra 489) | A casca da escada também vale contra o aterro do acampamento |
 | 256 | Emenda de 16-12 (Regra 498) | O tronco sem folha que não encosta em nada é sobra de corte, e cai |
+| 391 | Emenda de 18-12 (Regra 525) | Feita a coluna, a próxima ao alcance da mão vem já; a escolha olha a fila inteira da mesma prioridade, e a coluna sem progresso em 20 s fica para o dia seguinte |
 **As emendas nasceram do mesmo defeito:** a conta e o construtor
 discordavam. A conta aceitava o substituto, a parede exigia o exato.
 Duas correções foram feitas em 08-22 (a conta deixou de aceitar) e em
