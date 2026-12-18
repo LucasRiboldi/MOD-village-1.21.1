@@ -29,6 +29,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -44,7 +45,8 @@ import java.util.Set;
  *       sobra dos baús (semente acima da reserva, mudas e folhas) vira farinha de osso, {@link #COMPOST_PER_MEAL} por
  *       uma, que vai direto à plantação ({@link BenchGrowth}, Regra 534);</li>
  *   <li><b>pastor:</b> a ovelha tosquiada recupera a lã mais depressa e o que os animais derrubam
- *       vai aos baús; alimentar e abater exigem o pastor perto do animal (Regras 43 e 68);</li>
+ *       vai aos baús, a lã branca já na cor que falta à obra; o animal solto volta andando ao curral
+ *       ({@link ShepherdBench}, Regra 535); alimentar e abater exigem o pastor perto do animal (Regras 43 e 68);</li>
  *   <li><b>construtor:</b> a obra a até {@link #BUILD_REACH} assenta um bloco a mais por minuto
  *       ({@link #hurry}).</li>
  * </ul>
@@ -113,6 +115,10 @@ public final class BenchPassives {
 
         if (now % 100 == 0) {
             gatherDrops(world, colony);
+        }
+
+        if (now % 40 == 0) {
+            ShepherdBench.guide(world, colony);
         }
 
         if (now % 1200 == 0) {
@@ -250,12 +256,22 @@ public final class BenchPassives {
         }
 
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
+        Map<Item, Integer> wool = null;
 
         for (BlockPos bench : benches) {
             for (ItemEntity drop : world.getEntitiesByClass(ItemEntity.class, new Box(bench).expand(FLOCK_REACH),
                     entity -> entity.isAlive() && isAnimalDrop(entity.getStack()))) {
                 ItemStack stack = drop.getStack();
                 int left = stack.getCount();
+
+                if (stack.isOf(Items.WHITE_WOOL)) {
+                    // A lã branca sai na cor que falta à obra, com o corante do baú (Regra 535).
+                    if (wool == null) {
+                        wool = ShepherdBench.missingWool(world, colony, chests);
+                    }
+
+                    left = ShepherdBench.dyeInto(world, chests, wool, left);
+                }
 
                 for (ColonyPos chest : chests) {
                     if (left <= 0) {

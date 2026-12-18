@@ -90,7 +90,7 @@
   "text.villagecolony.passives.mason": "Passives: fills holes in the streets within 32 blocks with a cobblestone from the chests; cuts a stone piece the build lacks every minute; stone yields +1 every 4.",
   "text.villagecolony.passives.smelter": "Passives: the smelter works at the forge; village furnaces within 32 blocks 2× faster and fed coal from the chests; restores the armor of villagers within 8 blocks.",
   "text.villagecolony.passives.farmer": "Passives: crops within 24 blocks and on every village farm grow faster; spare items in the chests become bone meal, spread on the farms.",
-  "text.villagecolony.passives.shepherd": "Passives: a pair breeds by itself every 10 min; wool grows back faster; animal drops go to the chests; butchering yields double.",
+  "text.villagecolony.passives.shepherd": "Passives: loose animals walk back into their pen; wool grows back faster; animal drops go to the chests, white wool dyed for the build; butchering yields double.",
   "text.villagecolony.passives.builder": "Passives: the build within 48 blocks lays 1 block a minute by itself; build material comes to the builder chest.",
   "text.villagecolony.passives.miner": "Passives: no monsters within 64 blocks of the mine mouth; ore yields double (gems +1); 1% chance of a tool.",
   "overlay.reason.wait": "waiting for %s",

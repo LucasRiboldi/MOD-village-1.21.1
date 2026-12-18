@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 421
+- **Cita a regra:** 422
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -542,3 +542,4 @@ classe prova menos ainda.
 | 532 | O fundidor funde na forja (autor 18-12, revisão das bancadas, fundidor A e B): havendo a… | cita | SmelterForgeGameTest |
 | 533 | O lenhador cuida do bosque dele (autor 18-12, revisão das bancadas, lenhador A e C): com… | cita | BenchGrowthGameTest |
 | 534 | A bancada do fazendeiro cuida de toda plantação (autor 18-12, revisão das bancadas, fazen… | cita | BenchGrowthGameTest |
+| 535 | O rebanho volta ao curral e a lã sai na cor da obra (autor 18-12, revisão das bancadas, p… | cita | ShepherdBenchGameTest |
