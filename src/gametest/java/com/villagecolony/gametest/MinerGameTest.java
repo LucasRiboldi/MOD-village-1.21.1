@@ -823,6 +823,10 @@ public class MinerGameTest implements FabricGameTest {
     public void theCoalInTheGalleryReachesTheChestAndTheVeinIsFollowed(TestContext context) {
         ServerWorld world = context.getWorld();
 
+        // Fora do expediente o mineiro larga a picareta, e o relógio é de toda a bateria.
+        long before = world.getTimeOfDay();
+        world.setTimeOfDay(2_000);
+
         ground(context);
 
         context.setBlockState(CHEST, Blocks.CHEST.getDefaultState());
@@ -833,6 +837,11 @@ public class MinerGameTest implements FabricGameTest {
 
         // E o vizinho dele, que a escada nunca visita.
         context.setBlockState(new BlockPos(5, 2, 2), Blocks.COAL_ORE.getDefaultState());
+
+        // Rocha de dois blocos sobre o vizinho: o piso que o mineiro pisou não se cava (Regra 119), e sem
+        // ela ele subia no carvão e às vezes o rastro passava por ali.
+        context.setBlockState(new BlockPos(5, 3, 2), Blocks.STONE.getDefaultState());
+        context.setBlockState(new BlockPos(5, 4, 2), Blocks.STONE.getDefaultState());
 
         ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));
 
@@ -895,7 +904,7 @@ public class MinerGameTest implements FabricGameTest {
                         "só veio um carvão — o mineiro voltou ao túnel e deixou a veia pela metade");
             } finally {
                 owned.cleanUp();
-
+                world.setTimeOfDay(before);
             }
 
             context.complete();
