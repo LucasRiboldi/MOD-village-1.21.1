@@ -163,9 +163,10 @@ pitest {
     // core: o que ele guarda roda no `gradle test`.
     excludedTestClasses = ['com.villagecolony.core.type.ServerMemoryRegistrationTest']
     threads = 4
-    // O C2 do Java 21.0.12 trava ao compilar dois métodos instrumentados pelo PIT, e a rodada cai antes de mutar;
-    // a lista e o motivo ficam no arquivo. Um arquivo, e não -XX:CompileCommand: o plugin corta os argumentos na vírgula.
-    jvmArgs = ["-XX:CompileCommandFile=${file('config/pitest/compile-commands.txt').absolutePath}"]
+    // O C2 do Java 21.0.12 quebra a JVM (EXCEPTION_ACCESS_VIOLATION) ao compilar métodos instrumentados pelo PIT, e a
+    // rodada cai antes de mutar: RoadSquares.inASquare, VillagePathPlanner.section e RoadSimplify.inFullSquare, cada
+    // um a seu tempo. O PIT roda só com o C1; o resultado dos testes não muda.
+    jvmArgs = ["-XX:TieredStopAtLevel=1"]
     outputFormats = ['HTML', 'XML']
     timestampedReports = false
     mutationThreshold = 85
