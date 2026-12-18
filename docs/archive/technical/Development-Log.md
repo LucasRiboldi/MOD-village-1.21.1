@@ -2,6 +2,19 @@
 
 # Development-Log.md
 
+## 17-12-2026 — 0.4.252, grafo sem ponto único de falha
+
+- Avaliação técnica e matemática do grafo (`docs/audit/2026-12-17-avaliacao-grafo.md`, nota 5,6). O autor escolheu a opção B: medir e tirar o "tudo ou nada".
+- Regra 516: `NeighborhoodRoads.hubOf` pula a coluna que é ilha (menos de 32 colunas a pé); `VC_ROAD_HUB_MOVED` na troca. Regra 517: `NeighborhoodRoutes.planBudget` dobra a vez de 16 até 48 com fila. Regra 518: `StreetRouter` com estado (coluna, direção) e teto por coluna aberta; reta exata primeiro em `CityStreets`, e partida com direção só no braço e na paralela.
+- `VC_COST_ROADS` em `RoadGraphBuilds`, resumido pelo `cost_ledger.py`. `RoadGraphContractProperties` testa o contrato da ADR-065 em terrenos aleatórios; a mutação "degrau de 2" o derruba.
+- Unidade e propriedades: 2.166 testes; Python: 241. Sentinela `full` `20261218T015834Z` PASS, 1.520 GameTests.
+
+## 17-12-2026 — 0.4.251, centro a pé
+
+- Jogo da 0.4.250 na taiga (colônia `2c48b10c`): 8× `VC_ROAD_GRAPH_EMPTY` com toda porta `closed`, `VC_REACH reached=0` de 18 e boca da mina `walkable=25`. O centro estava no sino do poço `taiga_meeting_point_2`, sob um telhado de toras 1 bloco acima do sino; a rua e o alcance procuravam chão a ±2 do sino e achavam o telhado. No jogo de ontem (0.4.248, `6cd10dfe`) o sino estava no chão e o grafo se formou; o código do centro não mudou desde 09-12.
+- Regra 515: `WalkCenter` acha a célula de pé mais perto do sino, de 0 a 6 abaixo e 1 acima por último; `ReachMap.startOf` e a semente da rua em `RoadGraphRefresh` partem dela. Linha `VC_WALK_CENTER`.
+- Testes: `WalkCenterGameTest` (16 peças de centro Vanilla; vermelho antes em 4) e os vizinhos de alcance, sino, cama, boca da mina e grafo, 43 casos verdes. Sentinela `full` `20261218T004336Z`: 2.156 unitários e 1.520 GameTests, sem falha.
+
 ## 17-12-2026 — 0.4.250, caminho sem o grafo por cima
 
 A Regra 495 já tirava esse caminho, mas o jogo da 0.4.248 mostrou 760 fora da linha e nenhum trocado nos dois primeiros dias, por causa da espera. Ela existe contra a rua tirada e calçada de novo, e por isso ficou só para o que a colônia calçou. O que falta calçar é só a linha e as entradas, então tirar o caminho planejado não cria laço; o bloco sob o arco da mina criaria, e ficou protegido. Sem os ajudantes, as 4 colunas por janela eram pouco: a troca ganhou a conta dela, e o Zelador já sai andando para a próxima em vez de esperar a passada de dez segundos. `hasPending` consumia a fila do coberto só por perguntar.
@@ -13380,3 +13393,7 @@ Programa C, item da base recusada (12–30% do tempo do construtor em 4 de 10 pa
 ## 2026-12-11 — 0.4.228: a obra antes do produto de valor (Regras 469 e 470)
 
 Análise estatística das 10 partidas de 06-12 a 11-12 (`docs/testing/relatorios/levantamento-profissoes-20261211.md`). A hipótese inicial (construtor esperando tábua com o carpinteiro parado) caiu: `BUILD:OAK_PLANKS` é o rótulo da tarefa. A espera cruzada real é de cru: a obra pôs 624 peças de lado por falta de pedregulho (mineiro parado em 58% dessas vezes, 336 pedras nos baús na 0.4.223) e 654 por falta de tora, enquanto pedreiro, fundidor, carpinteiro e lenhador gastavam esse cru em produto de valor (só o fundidor guardava a necessidade da obra). Escolha do autor: o pedreiro quebra pedra no pedregulho que falta à obra (Regra 469, `ValueGoods.cobbleForTheBuild`); todo ofício guarda o cru que a obra vai pôr (Regra 470, `ValueGoods.recipeForBuild`); a reserva geral de cru sobe de 16 para 32 (emenda da 349). `BuildFirstGoodsGameTest` (3 vermelhos antes, 4 verdes depois); `IdleFixesGameTest` passou a ler a reserva pela constante.
+
+## 2026-12-18 — 0.4.253 a 0.4.257: correções do jogo da 0.4.252 na taiga e no deserto (Regras 519 a 524)
+
+Opção B do autor depois do jogo de 18-12 ([auditoria](../../testing/relatorios/jogo-20261218-taiga-deserto-auditoria.md)). 0.4.253: `EdgeLotSearch` recusava só o chão molhado da borda e aceitava casa com água dentro; agora confere fluido do pé ao teto (`LumberjackHomeGameTest`, vermelho com a casa em água). 0.4.254: o A* com direção no estado (Regra 518) abria até 4 estados por coluna; a chegada vencida por mais de uma curva é podada (`RoadGraphRobustnessTest`, 25.528 leituras sem a poda e 9.611 com ela; banco de 3 cenas voltou a 20–39 ms, a 0.4.251 fazia 15–40 ms). 0.4.255: no deserto o Zelador limpou o céu da boca da mina 49 vezes e trocou 2 caminhos, porque a limpeza encerrava a passada e gastava a janela do chão; agora ela não gasta a janela, e a troca segue na mesma passada (`PathTrimKeeperGameTest`, vermelho por mutação). 0.4.256: `RoadSimplify` limpa a rede antes de virar nós (ramal pela linha mais perto, volta curta sobrando, trecho colado religado em reta sem alongar a volta, quadrado cheio); a rede salva do jogo virou dado de teste (`roads/taiga-0252.txt`): canto da imagem de 7 para 2 nós, pares de nós a até 4 blocos de 29 para 15; grafo amarelo. 0.4.257: a casa do lenhador ficou a 22 blocos do centro e o bosque dela (24 blocos) poupava o meio da vila; a árvore a até 20 blocos do centro sai primeiro, sem bosque ou viveiro que a segure e sem muda de volta (`TreeOrdersGameTest`); dois testes de replantio ganharam uma colônia sem centro limpo (`TreeOrdersTestHooks`), porque deslocar o centro levava o lenhador à árvore do teste vizinho. Pendente: as recusas de lote na ilha do deserto, à espera do print do `/vc lotes`.

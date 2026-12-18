@@ -28,6 +28,12 @@ public final class NeighborhoodRoads {
     /** Até onde do centro se procura o chão livre em que a rua nasce. */
     static final int HUB_REACH = 8;
 
+    /** Quantas colunas a pé o chão em que a rua nasce precisa alcançar para não ser ilha (Regra 516). */
+    static final int ISLAND = 32;
+
+    /** Quantas colunas com chão, das mais perto do centro, se conferem antes de ficar com a mais perto (Regra 516). */
+    static final int HUB_TRIES = 48;
+
     private NeighborhoodRoads() {
     }
 
@@ -67,8 +73,12 @@ public final class NeighborhoodRoads {
         cells.forEach(at -> physical.putIfAbsent(ColonyRoads.column(at.x(), at.z()), at.y()));
 
         routes.relevel(physical, terrain); // Regra 494
+        routes.planBudget(); // Regra 517
 
         ColonyPos hub = hubOf(center, physical, terrain);
+        List<ColonyPos> near = groundNear(center, physical, terrain);
+
+        routes.movedHub = near.isEmpty() || near.getFirst().equals(hub) ? null : hub; // Regra 516
         CityStreets.Grid grid = CityStreets.build(hub, fronts, physical, terrain, routes, dirty, limit, today, grow, edge,
                 mineHome.filter(ends -> fronts.contains(ends.house()) && fronts.contains(ends.gate())));
         Map<Long, Integer> columns = grid.columns();
@@ -85,6 +95,11 @@ public final class NeighborhoodRoads {
         Set<Long> keep = new HashSet<>(doors);
         keep.addAll(grid.tips());
         withoutLooseEnds(columns, keep, ColonyRoads.column(hub.x(), hub.z()));
+
+        // A rede simples: ramal pela linha mais perto, sem rua paralela colada nem quadrado cheio (Regra 522).
+        if (RoadSimplify.apply(columns, keep, ColonyRoads.column(hub.x(), hub.z()), physical, terrain) > 0) {
+            withoutLooseEnds(columns, keep, ColonyRoads.column(hub.x(), hub.z()));
+        }
 
         List<String> loose = new ArrayList<>();
 
@@ -145,11 +160,32 @@ public final class NeighborhoodRoads {
 
     /**
      * Onde a rua nasce: o centro, se ele tem chão e está livre; senão a coluna livre com chão mais perto dele, até
-     * {@value #HUB_REACH} blocos (Regra 436: o centro é o sino, e a coluna do sino não tem chão).
+     * {@value #HUB_REACH} blocos (Regra 436: o centro é o sino, e a coluna do sino não tem chão). Regra 516: a coluna que é
+     * ilha (telhado, tampa de poço, laje) fica de fora; vale a mais perto que alcança a pé {@value #ISLAND} colunas. Sem
+     * nenhuma assim entre as {@value #HUB_TRIES} mais perto, fica a mais perto, como antes.
      */
     static ColonyPos hubOf(ColonyPos center, Map<Long, Integer> physical, PathTerrain terrain) {
+        List<ColonyPos> near = groundNear(center, physical, terrain);
+
+        if (near.isEmpty()) {
+            return center;
+        }
+
+        for (int i = 0; i < Math.min(HUB_TRIES, near.size()); i++) {
+            if (reachesOnFoot(near.get(i), physical, terrain)) {
+                return near.get(i);
+            }
+        }
+
+        return near.getFirst();
+    }
+
+    /** As colunas livres com chão até {@value #HUB_REACH} blocos, anel por anel; no anel, a mais perto primeiro. */
+    private static List<ColonyPos> groundNear(ColonyPos center, Map<Long, Integer> physical, PathTerrain terrain) {
+        List<ColonyPos> near = new ArrayList<>();
+
         for (int reach = 0; reach <= HUB_REACH; reach++) {
-            ColonyPos best = null;
+            List<ColonyPos> ring = new ArrayList<>();
 
             for (int dx = -reach; dx <= reach; dx++) {
                 for (int dz = -reach; dz <= reach; dz++) {
@@ -161,19 +197,45 @@ public final class NeighborhoodRoads {
                     int z = center.z() + dz;
                     java.util.OptionalInt ground = StreetRouter.groundOf(physical, Map.of(), terrain, x, z, center.y());
 
-                    if (ground.isPresent() && (best == null
-                            || Math.abs(dx) + Math.abs(dz) < Math.abs(best.x() - center.x()) + Math.abs(best.z() - center.z()))) {
-                        best = new ColonyPos(x, ground.getAsInt(), z);
-                    }
+                    ground.ifPresent(y -> ring.add(new ColonyPos(x, y, z)));
                 }
             }
 
-            if (best != null) {
-                return best;
+            ring.sort(java.util.Comparator.comparingInt(at -> Math.abs(at.x() - center.x()) + Math.abs(at.z() - center.z())));
+            near.addAll(ring);
+        }
+
+        return near;
+    }
+
+    /** Se desta coluna se andam {@value #ISLAND} colunas, degrau de 1 bloco no máximo (Regra 516). */
+    static boolean reachesOnFoot(ColonyPos from, Map<Long, Integer> physical, PathTerrain terrain) {
+        Map<Long, Integer> seen = new HashMap<>();
+        java.util.ArrayDeque<Long> pending = new java.util.ArrayDeque<>();
+        long first = ColonyRoads.column(from.x(), from.z());
+
+        seen.put(first, from.y());
+        pending.add(first);
+
+        while (!pending.isEmpty() && seen.size() < ISLAND) {
+            long at = pending.poll();
+            int y = java.util.Objects.requireNonNull(seen.get(at));
+
+            for (int[] side : CityStreets.SIDES) {
+                int x = ColonyRoads.xOf(at) + side[0];
+                int z = ColonyRoads.zOf(at) + side[1];
+                long next = ColonyRoads.column(x, z);
+                java.util.OptionalInt ground = seen.containsKey(next) ? java.util.OptionalInt.empty()
+                        : StreetRouter.groundOf(physical, Map.of(), terrain, x, z, y);
+
+                if (ground.isPresent() && Math.abs(ground.getAsInt() - y) <= 1) {
+                    seen.put(next, ground.getAsInt());
+                    pending.add(next);
+                }
             }
         }
 
-        return center;
+        return seen.size() >= ISLAND;
     }
 
     /** O lado do eixo mais perto deste deslocamento do centro: 0 leste, 1 oeste, 2 sul, 3 norte; -1 no centro (Regra 389). */

@@ -100,6 +100,72 @@ public class PathTrimKeeperGameTest implements FabricGameTest {
     }
 
     /**
+     * Regra 521 (jogo da 0.4.252 no deserto: o Zelador abriu o céu da boca da mina numa duna em 49 passadas e trocou só 2
+     * caminhos no jogo todo): a limpeza da porta e da escada da mina não gasta a janela do chão. Na mesma passada ele
+     * segue para a troca do caminho.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "path_trim_keeper", tickLimit = 20)
+    public void clearingTheMineStairDoesNotStarveTheTrim(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 100, 1)).add(2_850_200, 0, 2_850_000);
+
+        chunks(world, origin, true);
+
+        for (BlockPos at : BlockPos.iterate(origin, origin.add(SIZE, 0, SIZE))) {
+            world.setBlockState(at, Blocks.GRASS_BLOCK.getDefaultState(), 18);
+        }
+
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(12, 1, 12));
+        Colony colony = fixture.colony();
+        BlockPos colonyPath = origin.add(20, 0, 20);
+        Worker worker = fixture.emptyHandedWorker(context, ProfessionType.GROUNDSKEEPER, new BlockPos(1, 2, 1));
+        int wait = PathTrim.waitDays;
+        var clearings = GroundKeeper.clearings;
+
+        try {
+            world.setBlockState(colonyPath, Blocks.DIRT_PATH.getDefaultState(), 18);
+            com.villagecolony.data.save.ColonySavedData.get(world.getServer()).roadGraphs()
+                    .markLaid(colony.id(), colonyPath.getX(), colonyPath.getZ());
+            PathTrim.waitDays = 0;
+            PathTrim.offer(colony.id(), List.of(MinecraftTypeAdapter.toColonyPos(colonyPath)));
+
+            VillagerEntity keeper = (VillagerEntity) world.getEntity(worker.villagerId());
+
+            if (keeper == null) {
+                throw new AssertionError("o Zelador do teste não existe");
+            }
+
+            keeper.setAiDisabled(true);
+            keeper.refreshPositionAndAngles(colonyPath.add(-1, 1, 0), 0, 0);
+            // A boca da mina tem sempre 16 blocos a tirar, como a duna do deserto.
+            GroundKeeper.clearings = (on, of) -> 16;
+            KeeperShift.open(colony.id(), true);
+
+            for (int pass = 0; pass < KeeperShift.COLUMNS_PER_SHIFT && VillageRoad.isPathBlock(world.getBlockState(colonyPath));
+                    pass++) {
+                GroundKeeper.day(world, colony, keeper);
+            }
+
+            context.assertFalse(VillageRoad.isPathBlock(world.getBlockState(colonyPath)),
+                    "Regra 521: com a escada da mina a limpar, o Zelador não trocou o caminho ao lado dele");
+        } finally {
+            GroundKeeper.clearings = clearings;
+            PathTrim.waitDays = wait;
+            KeeperShift.nothingLeft(colony.id());
+            WorkTargets.clear(worker.villagerId());
+            fixture.cleanUp();
+
+            for (BlockPos at : BlockPos.iterate(origin, origin.add(SIZE, 2, SIZE))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), 18);
+            }
+
+            chunks(world, origin, false);
+        }
+
+        context.complete();
+    }
+
+    /**
      * Regra 514: só o Zelador troca o caminho. Quem está no turno de nivelamento não anda até ele nem o muda, e dois
      * Zeladores (Regra 451) vão cada um para a sua coluna.
      */

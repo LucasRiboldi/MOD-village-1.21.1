@@ -7,6 +7,10 @@ em milissegundos. É a medida que precede qualquer otimização: a fase com o
 maior p95 é por onde começar, e a diferença entre as faixas diz o que cresce
 com as colônias.
 
+O grafo de ruas roda fora do ciclo e tem a linha própria, ``VC_COST_ROADS``
+(uma por montagem, Regra 517): tempo da montagem, ligações traçadas e a vez
+que a montagem tinha.
+
 Uso:
     python scripts/cost_ledger.py [log ...]
 
@@ -23,6 +27,7 @@ from collections import defaultdict
 LINE = re.compile(r"VC_COST version=1 colonies=(\d+)((?: \w+_us=\d+)+)")
 FIELD = re.compile(r"(\w+)_us=(\d+)")
 PHASES = ("detect", "lifecycle", "population", "chests", "planner", "assign", "workers", "other", "total")
+ROADS = re.compile(r"VC_COST_ROADS version=1 colony=\S+ build_us=(\d+) routed=(\d+) budget=(\d+) queued=(\d+)")
 BANDS = ((1, 1, "1 colônia"), (2, 3, "2-3 colônias"), (4, 10**9, "4+ colônias"))
 
 
@@ -41,6 +46,26 @@ def parse(text_lines):
             phases = {name: int(value) for name, value in FIELD.findall(match.group(2))}
             samples.append((int(match.group(1)), phases))
     return samples
+
+
+def parse_roads(text_lines):
+    """Cada montagem do grafo vira {build_ms, routed, budget, queued}."""
+    builds = []
+    for text in text_lines:
+        match = ROADS.search(text)
+        if match:
+            build_us, routed, budget, queued = (int(value) for value in match.groups())
+            builds.append({"build_ms": build_us / 1000, "routed": routed, "budget": budget, "queued": queued})
+    return builds
+
+
+def summarize_roads(builds):
+    """{campo: (média, p95, máximo)} das montagens do grafo."""
+    return {
+        field: (sum(b[field] for b in builds) / len(builds), percentile([b[field] for b in builds], 0.95),
+                max(b[field] for b in builds))
+        for field in ("build_ms", "routed", "budget", "queued")
+    }
 
 
 def band_of(colonies):
@@ -78,8 +103,16 @@ def summarize(samples):
 
 def main(paths):
     samples = []
+    builds = []
     for path in paths:
-        samples.extend(parse(lines(path)))
+        text = list(lines(path))
+        samples.extend(parse(text))
+        builds.extend(parse_roads(text))
+
+    if builds:
+        print(f"\nGrafo de ruas — {len(builds)} montagens (média / p95 / máximo)")
+        for field, (mean, p95, peak) in summarize_roads(builds).items():
+            print(f"  {field:<11} {mean:8.2f} {p95:8.2f} {peak:8.2f}")
 
     if not samples:
         print("Nenhuma linha VC_COST — o JAR é anterior à ADR-035, ou nenhum ciclo rodou 10 vezes.")

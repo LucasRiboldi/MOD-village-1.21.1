@@ -148,8 +148,10 @@ public final class EdgeLotSearch {
                                              List<Footprint> footprints, Predicate<Site> accepts) {
         Optional<BlockPos> ground = LotGround.groundInColumn(world, column.x(), column.z(), column.y());
 
+        // A água é substituível e a areia do fundo é chão natural: sem esta pergunta, a casa nascia no lago (Regra 519).
         if (ground.isEmpty() || !LotGround.isNaturalGround(world.getBlockState(ground.get()))
-                || !world.getBlockState(ground.get().up()).isReplaceable()) {
+                || !world.getBlockState(ground.get().up()).isReplaceable()
+                || !world.getFluidState(ground.get().up()).isEmpty()) {
             return Optional.empty();
         }
 
@@ -161,6 +163,7 @@ public final class EdgeLotSearch {
                     .filter(found -> withinReach(box, found.origin(), found.size()))
                     .filter(found -> !inCenter(box, found.origin(), found.size()))
                     .filter(found -> clearOfTheVillage(world, found))
+                    .filter(found -> isDry(world, found))
                     .filter(accepts);
 
             if (site.isPresent()) {
@@ -169,6 +172,18 @@ public final class EdgeLotSearch {
         }
 
         return Optional.empty();
+    }
+
+    /** Se nenhuma coluna da pegada tem água no chão ou logo acima dele (Regra 519). */
+    static boolean isDry(ServerWorld world, Site site) {
+        for (BlockPos at : BlockPos.iterate(site.origin().x(), site.origin().y() - 1, site.origin().z(),
+                site.origin().x() + site.size().x() - 1, site.origin().y() + 1, site.origin().z() + site.size().z() - 1)) {
+            if (!world.getFluidState(at).isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /** Se a pegada, crescida de {@value #GAP} blocos para os lados, não toca nenhuma peça da vila. */

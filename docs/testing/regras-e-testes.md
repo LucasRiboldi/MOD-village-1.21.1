@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 401
+- **Cita a regra:** 411
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -522,3 +522,13 @@ classe prova menos ainda.
 | 512 | O bloqueio diz qual pedido esperava (escolha C do autor, 17-12, jogo da 0.4.248: pedreiro… | cita | WorkTimeSwingGameTest, WorkshopFlowGameTest, test_time_ledger |
 | 513 | De noite, o aldeão segue o caminho inteiro até a cama (escolha C do autor, 17-12, jogo da… | cita | NightHomeRangeGameTest |
 | 514 | Caminho sem o grafo por cima vira relva, e arenito no deserto (autor, 17-12: "todos os bl… | cita | GroundKeepersTest, KeeperShiftTest, PathTrimKeeperGameTest |
+| 515 | O centro da vila a pé é o chão livre mais perto do sino, nunca o telhado sobre ele (escol… | cita | WalkCenterGameTest |
+| 516 | A rua não nasce numa ilha ao lado do centro (opção B do autor, 17-12, sobre a avaliação d… | cita | EmptyGraphQueueGameTest, RoadGraphRobustnessTest |
+| 517 | A fila de ligações anda mais depressa quando há entrada esperando (opção B do autor, 17-1… | cita | RoadGraphRobustnessTest |
+| 518 | O A* das ruas guarda a direção de chegada, e a rua principal fica reta até onde der (opçã… | cita | RoadGraphRobustnessTest |
+| 519 | Casa de ofício só em chão seco (jogo da 0.4.252, nota do autor no deserto: "estrutura nas… | cita | LumberjackHomeGameTest |
+| 520 | O A* das ruas poda a chegada vencida (jogo da 0.4.252: a montagem do grafo levava 486 ms… | cita | RoadGraphRobustnessTest |
+| 521 | A limpeza da porta e da escada da mina não gasta a vez do chão do Zelador (jogo da 0.4.25… | cita | PathTrimKeeperGameTest |
+| 522 | A rede é simples, como as ruas de uma cidade (autor, jogo da 0.4.252 na taiga: sete nós c… | cita | RoadSimplifyTest |
+| 523 | O grafo é amarelo no mapa (autor, jogo da 0.4.252; ADR-065): a aresta do grafo sai em ama… | cita | RoadMapRunsTest |
+| 524 | O centro da vila fica sem árvore (autor, jogo da 0.4.252 na taiga; ADR-085; emenda as Reg… | cita | LumberjackGameTest, TreeOrdersGameTest |

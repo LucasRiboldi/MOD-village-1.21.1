@@ -18,6 +18,47 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.257] — candidata, 2026-12-18
+
+- O lenhador corta primeiro as árvores a até 20 blocos do centro da vila, mesmo perto do baú ou do bosque dele, e não planta muda ali. Na taiga da 0.4.252 o bosque da casa do lenhador alcançava o centro e protegia essas árvores (Regra 524).
+
+## [0.4.256] — candidata, 2026-12-18
+
+- A rede de ruas fica simples: a porta liga à linha mais perto, a rua colada a outra vira uma só, a volta curta sobrando sai e o quadrado cheio vira canto. Na rede do jogo da taiga, o canto da imagem foi de 7 para 2 nós (Regra 522).
+- O grafo aparece amarelo no mapa: aresta amarela e cruzamento amarelo-ouro (Regra 523).
+
+## [0.4.255] — candidata, 2026-12-18
+
+- O Zelador troca o caminho sem o grafo por cima (arenito no deserto, relva no resto) também enquanto abre a escada da mina. Antes, cada passada de limpeza da boca da mina gastava a vez do chão; no deserto da 0.4.252 foram 49 passadas e só 2 trocas (Regra 521).
+
+## [0.4.254] — candidata, 2026-12-18
+
+- A montagem do grafo volta ao custo da 0.4.251. O A* com direção relia o terreno de cada coluna até quatro vezes; agora a chegada que já perdeu por uma curva é descartada sem mudar o caminho achado (Regra 520). No jogo da 0.4.252 cada montagem levava meio segundo de mediana.
+
+## [0.4.253] — candidata, 2026-12-18
+
+Opção B do jogo da 0.4.252 na taiga e no deserto ([auditoria](docs/testing/relatorios/jogo-20261218-taiga-deserto-auditoria.md)).
+
+- A casa do lenhador não nasce mais dentro d'água. A busca de lote na borda aceitava o fundo de areia do lago, porque a água conta como espaço livre (Regra 519).
+
+## [0.4.252] — candidata, 2026-12-17
+
+Opção B da avaliação do grafo (`docs/audit/2026-12-17-avaliacao-grafo.md`): medir o grafo e tirar o "tudo ou nada" (Regras 516 a 518).
+
+- A rua não nasce mais numa ilha ao lado do centro, como um telhado ou a tampa de um poço. Ela nasce no chão mais perto de onde se anda a pé pelo menos 32 blocos. A linha `VC_ROAD_HUB_MOVED` avisa quando isso acontece.
+- Quando ligações ficam na fila, a montagem seguinte traça o dobro, até 48. No jogo da 0.4.244, 38% das montagens ficavam seguradas esperando a fila.
+- O A* das ruas guarda a direção de chegada, então a curva é cobrada certa. A rua principal tenta primeiro a reta exata e só sai do eixo quando precisa. O ramal da porta continua aproveitando o caminho que já existe ao lado.
+- Nova linha `VC_COST_ROADS` com o tempo de cada montagem do grafo, e o `cost_ledger.py` passa a resumi-la.
+- Novo teste de propriedade do contrato da ADR-065, com 300 terrenos aleatórios: toda entrada ligada ou com motivo, nada sobre água ou construção, degrau de no máximo 1 e uma peça só.
+
+## [0.4.251] — candidata, 2026-12-17
+
+Escolha B do autor no jogo da 0.4.250 na taiga, em que o grafo da vila não se formou (Regra 515).
+
+- O sino do poço da taiga fica pendurado sob um telhado de toras, e a rua e o mapa de alcance nasciam em cima do telhado, sem descida: o grafo ficou vazio a sessão toda e o alcance deu 0 de 18 lugares. Agora os dois partem do chão livre mais perto do sino, até 6 blocos abaixo dele, e só sobem 1 bloco por último.
+- O mesmo telhado pegava dois centros da savana e um da neve. O teste novo põe as 16 peças de centro das vilas Vanilla num gramado e exige a partida no chão em todas.
+- A linha `VC_WALK_CENTER` diz onde a partida ficou.
+
 ## [0.4.250] — candidata, 2026-12-17
 
 Pedido do autor sobre o caminho que sobra na vila (Regra 514).

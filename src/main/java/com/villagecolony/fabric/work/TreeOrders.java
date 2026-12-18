@@ -33,7 +33,8 @@ import java.util.UUID;
 /**
  * A ordem de limpeza — Regra 510, ADR-085: o lenhador sem pedido derruba as árvores e os troncos de dentro da vila, mesmo
  * com o teto de madeira cheio, e a tarefa fecha quando não sobra nenhuma. O bosque, o viveiro em volta do baú dele e as
- * árvores da casa do ofício ficam. As mudas do que ele limpa não voltam para o lugar.
+ * árvores da casa do ofício ficam, menos a até {@value #CENTER_RADIUS} blocos do centro, que sai primeiro (Regra 524). As
+ * mudas do que ele limpa não voltam para o lugar.
  */
 final class TreeOrders {
 
@@ -51,6 +52,7 @@ final class TreeOrders {
 
     static void clearAll() {
         ORDERS.clear();
+        WITHOUT_CENTER.clear();
     }
 
     /** Se esta tarefa é uma ordem de limpeza: só corta no lote guardado e dentro da vila. */
@@ -58,9 +60,29 @@ final class TreeOrders {
         return ORDERS.contains(task.id());
     }
 
-    /** Se a árvore desta tarefa sai de vez, sem muda no lugar. */
+    /** Regra 524: o raio em volta do centro da vila onde nenhuma árvore fica. */
+    static final int CENTER_RADIUS = 20;
+
+    /** As colônias de teste sem centro limpo, para provar o replantio na árvore do meio do cenário. */
+    static final Set<UUID> WITHOUT_CENTER = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Se o lugar fica a até {@value #CENTER_RADIUS} blocos do centro da colônia, na horizontal (Regra 524). */
+    static boolean isCentral(UUID colonyId, BlockPos at) {
+        if (WITHOUT_CENTER.contains(colonyId)) {
+            return false;
+        }
+
+        return VillageColonyMod.COLONIES.find(colonyId).map(Colony::center).filter(center -> {
+            long dx = (long) at.getX() - center.x();
+            long dz = (long) at.getZ() - center.z();
+
+            return dx * dx + dz * dz <= (long) CENTER_RADIUS * CENTER_RADIUS;
+        }).isPresent();
+    }
+
+    /** Se a árvore desta tarefa sai de vez, sem muda no lugar: a da ordem, a do lote e a do centro (Regra 524). */
     static boolean keepsClear(Task task, BlockPos base) {
-        return isOrder(task) || LotFelling.isOnTheLot(task.colonyId(), base);
+        return isOrder(task) || LotFelling.isOnTheLot(task.colonyId(), base) || isCentral(task.colonyId(), base);
     }
 
     /** Dá a ordem a cada lenhador livre, uma por ciclo da colônia, quando há árvore a limpar. */
@@ -98,16 +120,30 @@ final class TreeOrders {
         }
     }
 
-    /** A árvore da ordem: a do lote guardado primeiro, e depois a de dentro da vila mais perto do lenhador. */
+    /**
+     * A árvore da ordem: a do lote guardado primeiro, depois a do centro (Regra 524) e então a de dentro da vila mais
+     * perto do lenhador.
+     */
     static Optional<BlockPos> treeFor(ServerWorld world, Colony colony, BlockPos here) {
         Optional<BlockPos> lot = LotFelling.treeFor(world, colony.id(), here);
 
-        return lot.isPresent() ? lot : colony.bounds().flatMap(box -> insideTree(world, colony, box, here));
+        if (lot.isPresent()) {
+            return lot;
+        }
+
+        Optional<BlockPos> central = TreeScanner.findNearestLog(world, MinecraftTypeAdapter.toBlockPos(colony.center()),
+                CENTER_RADIUS, log -> isCentral(colony.id(), log) && colony.bounds().filter(box -> box.containsColumn(log.getX(),
+                        log.getZ())).isPresent() && free(world, log) && !TreeHarvester.plan(world, log).isEmpty());
+
+        return central.isPresent() ? central : colony.bounds().flatMap(box -> insideTree(world, colony, box, here));
+    }
+
+    private static boolean free(ServerWorld world, BlockPos log) {
+        return !TreeClaims.isTaken(log) && !TreeMarks.isRejected(world, log) && !TreeMarks.isOutOfReach(world, log);
     }
 
     private static Optional<BlockPos> insideTree(ServerWorld world, Colony colony, VillageBounds box, BlockPos here) {
-        java.util.function.Predicate<BlockPos> wanted = log -> box.containsColumn(log.getX(), log.getZ())
-                && !TreeClaims.isTaken(log) && !TreeMarks.isRejected(world, log) && !TreeMarks.isOutOfReach(world, log)
+        java.util.function.Predicate<BlockPos> wanted = log -> box.containsColumn(log.getX(), log.getZ()) && free(world, log)
                 && !isKept(colony.id(), log);
 
         TreeScanner.findNearestLog(world, MinecraftTypeAdapter.toBlockPos(colony.center()),
@@ -117,8 +153,15 @@ final class TreeOrders {
         return VillageTrees.nearest(world, colony.id(), here, wanted.and(log -> !TreeHarvester.plan(world, log).isEmpty()));
     }
 
-    /** O que a limpeza deixa: o bosque da vila, as árvores da casa do lenhador e o viveiro em volta do baú dele. */
+    /**
+     * O que a limpeza deixa: o bosque da vila, as árvores da casa do lenhador e o viveiro em volta do baú dele. Nada fica
+     * a até {@value #CENTER_RADIUS} blocos do centro (Regra 524).
+     */
     static boolean isKept(UUID colonyId, BlockPos log) {
+        if (isCentral(colonyId, log)) {
+            return false;
+        }
+
         boolean grove = VillageGrove.of(colonyId).stream()
                 .anyMatch(ground -> Math.abs(ground.getX() - log.getX()) <= 1 && Math.abs(ground.getZ() - log.getZ()) <= 1);
 

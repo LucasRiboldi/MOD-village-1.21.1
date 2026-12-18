@@ -176,3 +176,37 @@ longas, como as de uma cidade real. Em duas versões:
    blocos (meio quarteirão) de toda rua, e só vai do braço que a cruza até a entrada mais distante que fica com ela; a
    malha inteira de 24 em 24 dobraria o calçamento de um Zelador só. A ponta é a do braço: anda 1 bloco por dia com
    entrada na colônia, e o impulso de 16 da volta sem lote (emenda de 27-11) continua somado a ela.
+
+## Emenda de 2026-12-17 — robustez e medida (opção B da avaliação)
+
+A avaliação de 17-12 (`docs/audit/2026-12-17-avaliacao-grafo.md`, nota 5,6) achou três fraquezas: o grafo é tudo ou nada
+no centro, a fila de 16 ligações por montagem não acompanha vila grande (38% das montagens seguradas no jogo da 0.4.244),
+e o A* guardava só a coluna, embora a curva dependa da direção de chegada. Escolha do autor: opção B, em uma versão
+(0.4.252).
+
+1. **Centro fora da ilha (Regra 516).** A rua nasce na coluna com chão mais perto do centro de onde se andam a pé pelo
+   menos 32 colunas. Sem nenhuma assim, fica a mais perto, como antes.
+2. **Fila que acelera (Regra 517).** A montagem que deixou fila dobra a vez da seguinte, até 48.
+3. **A* com direção (Regra 518).** O estado é a coluna com a direção de chegada, e o teto conta colunas abertas. Com o
+   custo cobrado certo, a rua que já existe a 1 bloco do eixo puxava o braço para fora dele. Por isso o item 4 da decisão
+   ganha uma ordem: a reta exata primeiro, depois o corredor e o desvio largo, e o braço e a paralela partem já andando
+   rumo à ponta. O ramal da porta mantém a curva de graça na partida (item 3: o caminho que já existe entra como chão
+   barato).
+4. **Medida.** A linha `VC_COST_ROADS` dá o custo de cada montagem. O contrato (§ Consequências, itens 1 e 2, mais a peça
+   única) vira o teste de propriedade `RoadGraphContractProperties`. O contrato 3 (mudanças por dia) segue no `sim_gate.py`.
+
+
+## Emenda de 2026-12-18 — a rede simples (opção B do jogo da 0.4.252)
+
+Pedido do autor depois do jogo na taiga: os nós colados de um canto da vila (sete num quadrado de 13 blocos) deviam ser no
+máximo dois, sem ruas paralelas a poucos blocos, cada porta ligada à linha mais perto e as ruas o mais retas possível.
+
+- **Regra 522:** depois da malha e antes de as colunas virarem nós, `RoadSimplify` passa quatro vezes sobre a rede: o
+  ramal da porta liga à linha a até 4 blocos se encurta 2; o trecho com outra volta quase tão curta sai; o trecho que
+  corre colado a outra linha sai dela por uma reta, sem alongar a volta entre as pontas; o quadrado cheio de 2 por 2
+  perde uma coluna. A entrada, a ponta do braço e o centro nunca saem; a mudança que soltaria uma parte da rede é
+  desfeita. Medido na rede salva do jogo: o canto da imagem foi de 7 para 2 nós, e os pares de nós a até 4 blocos de 29
+  para 15 (os que sobram são porta ao lado de cruzamento, porque toda porta é nó pela Regra 214).
+- **Regra 523:** o grafo é amarelo no mapa: a aresta em `0xFFFF00` e o cruzamento em amarelo-ouro `0xFFC000`.
+- A distância mínima entre ruas paralelas de 12 blocos (meia quadra) que o autor citou continua só na malha nova
+  (`CityStreets`); a simplificação age até 4 blocos, para não apagar quadra de verdade.

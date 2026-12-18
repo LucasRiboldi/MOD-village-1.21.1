@@ -1809,6 +1809,8 @@ public class LumberjackGameTest implements FabricGameTest {
                 MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(base)));
 
         VillageColonyMod.COLONIES.register(colony);
+        // Este teste prova o replantio, que não vale no centro da vila (Regra 524): a colônia dele não tem centro limpo.
+        com.villagecolony.fabric.work.TreeOrdersTestHooks.withoutCenter(colony.id());
 
         ColonyFixture owned = ColonyFixture.create()
                 .owning(colony)
@@ -1878,6 +1880,8 @@ public class LumberjackGameTest implements FabricGameTest {
                 MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(base)));
 
         VillageColonyMod.COLONIES.register(colony);
+        // Este teste prova o replantio, que não vale no centro da vila (Regra 524): a colônia dele não tem centro limpo.
+        com.villagecolony.fabric.work.TreeOrdersTestHooks.withoutCenter(colony.id());
 
         ColonyFixture owned = ColonyFixture.create()
                 .owning(colony)

@@ -22,7 +22,10 @@ public class EmptyGraphQueueGameTest implements FabricGameTest {
 
     private static final int Y = 64;
 
-    /** O centro cercado: nenhuma ligação passa, e o grafo nunca nasce. */
+    /**
+     * O centro cercado, sem chão livre até 9 blocos em volta: nenhuma ligação passa, a rua não acha chão fora da ilha
+     * (Regra 516), e o grafo nunca nasce.
+     */
     private static final PathTerrain ENCLOSED = new PathTerrain() {
         @Override
         public OptionalInt groundY(int x, int z, int nearY) {
@@ -31,7 +34,9 @@ public class EmptyGraphQueueGameTest implements FabricGameTest {
 
         @Override
         public boolean blocked(int x, int z) {
-            return Math.max(Math.abs(x), Math.abs(z)) == 1;
+            int ring = Math.max(Math.abs(x), Math.abs(z));
+
+            return ring >= 1 && ring <= 9;
         }
     };
 

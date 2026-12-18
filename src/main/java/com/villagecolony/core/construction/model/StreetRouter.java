@@ -12,7 +12,7 @@ import java.util.OptionalInt;
 import java.util.PriorityQueue;
 
 /**
- * O A* das ruas do grafo planejado — Regras 320 e 389, ADR-065. Passo plano {@value #STEP}, degrau de 1 bloco
+ * O A* das ruas do grafo planejado — Regras 320, 389, 518 e 520, ADR-065. Passo plano {@value #STEP}, degrau de 1 bloco
  * +{@value #CLIMB}, curva +{@value #TURN}; caminho que já existe ×{@value #ON_PATH}; coluna que já é da rede nesta montagem
  * ×{@value #ON_NETWORK}, para as ligações se juntarem; coluna encostada de lado numa linha da rede, sem estar nela,
  * +{@value #BESIDE}, para nunca haver duas linhas lado a lado. Água, construção e degrau de mais de 1 bloco não passam. A
@@ -79,48 +79,72 @@ final class StreetRouter {
     /** A busca larga da entrada que nenhuma outra ligou: abre muito mais colunas, e por isso vale uma vez por dia (Regra 508). */
     static Optional<List<ColonyPos>> wide(ColonyPos from, ColonyPos to, Map<Long, Integer> physical, PathTerrain terrain,
                                           Map<Long, Integer> network, String[] why) {
-        return route(from, to, physical, terrain, network, Box.around(from, to, WIDE_MARGIN), why, false, WIDE_EXPANSIONS);
+        return route(from, to, physical, terrain, network, Box.around(from, to, WIDE_MARGIN), why, false, WIDE_EXPANSIONS, false);
     }
 
     /** A mesma busca; com {@code leave}, a partida dentro da caixa de uma construção sai por ela (Regra 223). */
     static Optional<List<ColonyPos>> route(ColonyPos from, ColonyPos to, Map<Long, Integer> physical,
                                            PathTerrain terrain, Map<Long, Integer> network, Box box, String[] why,
                                            boolean leave) {
-        return route(from, to, physical, terrain, network, box, why, leave, MAX_EXPANSIONS);
+        return route(from, to, physical, terrain, network, box, why, leave, false);
     }
 
+    /** A mesma busca; com {@code along}, a rua principal parte já andando rumo à ponta (Regra 518). */
+    static Optional<List<ColonyPos>> route(ColonyPos from, ColonyPos to, Map<Long, Integer> physical,
+                                           PathTerrain terrain, Map<Long, Integer> network, Box box, String[] why,
+                                           boolean leave, boolean along) {
+        return route(from, to, physical, terrain, network, box, why, leave, MAX_EXPANSIONS, along);
+    }
+
+    /**
+     * O A* sobre o par (coluna, direção de chegada) — Regra 518: a curva custa conforme a direção de chegada, então a
+     * direção faz parte do estado, e a chegada mais cara com a direção certa não se perde. Com {@code along} (braço e rua
+     * paralela), a partida já anda rumo à ponta: sair do eixo logo ali custa uma curva, como em qualquer ponto, e a rua
+     * principal fica reta até onde der; o ramal da porta vira de graça na partida para aproveitar o caminho ao lado. O teto
+     * conta colunas abertas, não estados; a entrada velha da fila (já vencida por um custo menor) sai sem abrir nada.
+     */
     private static Optional<List<ColonyPos>> route(ColonyPos from, ColonyPos to, Map<Long, Integer> physical,
                                                    PathTerrain terrain, Map<Long, Integer> network, Box box, String[] why,
-                                                   boolean leave, int ceiling) {
+                                                   boolean leave, int ceiling, boolean along) {
         long goal = ColonyRoads.column(to.x(), to.z());
         long start = ColonyRoads.column(from.x(), from.z());
-        Map<Long, Double> cost = new HashMap<>();
-        Map<Long, Long> cameFrom = new HashMap<>();
-        Map<Long, Integer> height = new HashMap<>();
-        Map<Long, Integer> heading = new HashMap<>();
-        java.util.Set<Long> leaving = new java.util.HashSet<>();
+        State first = new State(start, along ? headingTo(from, to) : -1);
+        Map<State, Double> cost = new HashMap<>();
+        Map<State, State> cameFrom = new HashMap<>();
+        Map<State, Integer> height = new HashMap<>();
+        java.util.Set<State> leaving = new java.util.HashSet<>();
         PriorityQueue<Open> open = new PriorityQueue<>(Comparator.comparingDouble(Open::estimate));
 
-        cost.put(start, 0.0);
+        cost.put(first, 0.0);
         if (leave) {
-            leaving.add(start);
+            leaving.add(first);
         }
-        height.put(start, from.y());
-        open.add(new Open(estimate(from.x(), from.z(), to), start));
+        height.put(first, from.y());
+        open.add(new Open(estimate(from.x(), from.z(), to), 0.0, first));
 
-        int expanded = 0;
+        java.util.Set<Long> opened = new java.util.HashSet<>();
+        // O menor custo de chegada a cada coluna, em cada altura: a chegada por outra direção que custa uma curva a mais
+        // não ganha nunca, porque virar da melhor custa no máximo isso (Regra 520).
+        Map<Level, Double> best = new HashMap<>();
 
-        while (!open.isEmpty() && expanded < ceiling) {
-            long here = open.poll().column();
+        best.put(new Level(start, from.y()), 0.0);
 
-            if (here == goal) {
+        while (!open.isEmpty() && opened.size() < ceiling) {
+            Open entry = open.poll();
+            State here = entry.state();
+
+            if (entry.cost() > cost.getOrDefault(here, Double.MAX_VALUE)) {
+                continue;
+            }
+
+            if (here.column() == goal) {
                 return Optional.of(path(cameFrom, height, here));
             }
 
-            expanded++;
+            opened.add(here.column());
 
-            int x = ColonyRoads.xOf(here);
-            int z = ColonyRoads.zOf(here);
+            int x = ColonyRoads.xOf(here.column());
+            int z = ColonyRoads.zOf(here.column());
             int y = height.getOrDefault(here, from.y());
 
             for (int s = 0; s < STEPS.length; s++) {
@@ -131,8 +155,8 @@ final class StreetRouter {
                     continue;
                 }
 
-                long next = ColonyRoads.column(nx, nz);
-                OptionalInt ground = next == goal ? OptionalInt.of(to.y()) : groundOf(physical, network, terrain, nx, nz, y);
+                long column = ColonyRoads.column(nx, nz);
+                OptionalInt ground = column == goal ? OptionalInt.of(to.y()) : groundOf(physical, network, terrain, nx, nz, y);
                 boolean inTheBox = ground.isEmpty() && leaving.contains(here) && terrain.insideABuilding(nx, nz);
 
                 if (inTheBox) {
@@ -143,27 +167,38 @@ final class StreetRouter {
                     continue;
                 }
 
-                double total = cost.getOrDefault(here, 0.0)
-                        + step(next, nx, nz, ground.getAsInt() != y, physical, network, goal, start)
-                        + (heading.containsKey(here) && heading.get(here) != s ? TURN : 0);
+                State next = new State(column, s);
+                double total = entry.cost()
+                        + step(column, nx, nz, ground.getAsInt() != y, physical, network, goal, start)
+                        + (here.heading() >= 0 && here.heading() != s ? TURN : 0);
+
+                Level level = new Level(column, ground.getAsInt());
+                double bestHere = best.getOrDefault(level, Double.MAX_VALUE);
+
+                if (!inTheBox && total >= bestHere + TURN) {
+                    continue;
+                }
+
+                if (total < bestHere) {
+                    best.put(level, total);
+                }
 
                 if (total < cost.getOrDefault(next, Double.MAX_VALUE)) {
                     cost.put(next, total);
                     cameFrom.put(next, here);
                     height.put(next, ground.getAsInt());
-                    heading.put(next, s);
 
                     if (inTheBox) {
                         leaving.add(next);
                     } else {
                         leaving.remove(next);
                     }
-                    open.add(new Open(total + estimate(nx, nz, to), next));
+                    open.add(new Open(total + estimate(nx, nz, to), total, next));
                 }
             }
         }
 
-        why[0] = expanded >= ceiling ? "exhausted" : "closed";
+        why[0] = opened.size() >= ceiling ? "exhausted" : "closed";
 
         return Optional.empty();
     }
@@ -203,8 +238,28 @@ final class StreetRouter {
         return Math.abs(ColonyRoads.xOf(column) - x) + Math.abs(ColonyRoads.zOf(column) - z) <= 1;
     }
 
-    /** Uma coluna na fila do A*: o custo estimado até o fim e a coluna empacotada (o long não cabe num double). */
-    private record Open(double estimate, long column) {
+    /** A direção do eixo mais longo de {@code from} a {@code to}: 0 leste, 1 oeste, 2 sul, 3 norte; -1 no mesmo ponto. */
+    static int headingTo(ColonyPos from, ColonyPos to) {
+        int dx = to.x() - from.x();
+        int dz = to.z() - from.z();
+
+        if (dx == 0 && dz == 0) {
+            return -1;
+        }
+
+        return Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? 0 : 1) : (dz > 0 ? 2 : 3);
+    }
+
+    /** Um estado do A*: a coluna empacotada e a direção de chegada (Regra 518). */
+    private record State(long column, int heading) {
+    }
+
+    /** Uma coluna numa altura, para a poda das chegadas vencidas (Regra 520). */
+    private record Level(long column, int y) {
+    }
+
+    /** Um estado na fila do A*: o custo estimado até o fim e o custo até aqui. */
+    private record Open(double estimate, double cost, State state) {
     }
 
     static OptionalInt groundOf(Map<Long, Integer> physical, Map<Long, Integer> network, PathTerrain terrain, int x,
@@ -223,11 +278,11 @@ final class StreetRouter {
         return (Math.abs(to.x() - x) + Math.abs(to.z() - z)) * STEP * ON_NETWORK;
     }
 
-    private static List<ColonyPos> path(Map<Long, Long> cameFrom, Map<Long, Integer> height, long end) {
+    private static List<ColonyPos> path(Map<State, State> cameFrom, Map<State, Integer> height, State end) {
         List<ColonyPos> path = new ArrayList<>();
 
-        for (Long at = end; at != null; at = cameFrom.get(at)) {
-            path.add(new ColonyPos(ColonyRoads.xOf(at), height.getOrDefault(at, 0), ColonyRoads.zOf(at)));
+        for (State at = end; at != null; at = cameFrom.get(at)) {
+            path.add(new ColonyPos(ColonyRoads.xOf(at.column()), height.getOrDefault(at, 0), ColonyRoads.zOf(at.column())));
         }
 
         return path.reversed();

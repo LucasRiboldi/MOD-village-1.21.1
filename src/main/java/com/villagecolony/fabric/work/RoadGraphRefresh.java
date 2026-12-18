@@ -374,7 +374,7 @@ public final class RoadGraphRefresh {
             SnapshotHistory.info(id, "VC_ROAD_GRAPH_ADOPTED colony={} keptPaved={}", id.toString().substring(0, 8), kept);
         }
 
-        RoadLines.Result result = RoadGraphBuilds.build(new RoadGraphBuilds.Input(id, cells, planned, colony.center(),
+        RoadLines.Result result = RoadGraphBuilds.build(new RoadGraphBuilds.Input(id, cells, planned, WalkCenter.roadSeed(world, colony),
                 fronts, RoadShape.farmRings(world, colony, terrain), terrain, LINKS_PER_READ, turn, fixed, retired,
                 previous, RoadGraphBuilds.growthLimit(colony), today, reading.far(), store, RoadGraphBuilds.villageEdge(colony),
                 reading.mineHome()));

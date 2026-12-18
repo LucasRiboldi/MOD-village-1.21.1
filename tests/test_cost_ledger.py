@@ -34,6 +34,17 @@ class CostLedgerTest(unittest.TestCase):
     def test_a_log_without_samples_is_reported_not_silent(self):
         self.assertEqual([], cost_ledger.parse(["[12:00:00] nada aqui"]))
 
+    def test_reads_the_road_graph_cost_line(self):
+        line = ("[12:00:00] [Server thread/INFO] (villagecolony) VC_COST_ROADS version=1 colony=6cd10dfe build_us=4200"
+                " routed=16 budget=32 queued=3 links=40")
+        builds = cost_ledger.parse_roads([line, "linha qualquer", line.replace("build_us=4200", "build_us=800")])
+        summary = cost_ledger.summarize_roads(builds)
+
+        self.assertEqual(2, len(builds))
+        self.assertEqual(32, builds[0]["budget"])
+        self.assertAlmostEqual(4.2, summary["build_ms"][2])
+        self.assertAlmostEqual(2.5, summary["build_ms"][0])
+
 
 if __name__ == "__main__":
     unittest.main()
