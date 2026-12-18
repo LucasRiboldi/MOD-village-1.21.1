@@ -25,7 +25,7 @@
 - **Incluído da 0.4.235, despacho da obra (Regra 51, ADR-040).** A produção e a prioridade consideram rotas de peças equivalentes aceitas pelo construtor. O registro da contingência do ciclo identifica o projeto e a dependência sem rota ou as tarefas abertas. Conferir `VC_SUPPLY_ERROR` e `supply-gaps.jsonl` no próximo mundo novo.
 - **P4, jogo da 0.4.231.** Causas achadas em 15-12 no jogo da 0.4.243 e corrigidas na candidata 0.4.244; o efeito espera o jogo.
 - **Histórico da série 0.4.209–0.4.230.** A 0.4.230 foi publicada em 11-12. Consulte o [histórico de dezembro](docs/archive/technical/Historico-2026-12.md) e o [CHANGELOG](CHANGELOG.md).
-- **Último playtest auditado:** 0.4.252, taiga e deserto em 18-12. [Auditoria](docs/testing/relatorios/jogo-20261218-taiga-deserto-auditoria.md)
+- **Último playtest auditado:** 0.4.268, taiga em 18-12: 22 achados abertos, esperando a escolha do autor. [Auditoria](docs/testing/relatorios/jogo-20261218-1930-auditoria.md)
 - **Em curso:** programa C das profissões travadas (`TODO.md`, uma versão por item; análise em `docs/testing/relatorios/levantamento-profissoes-20261211.md`) e a mina circular da ADR-079 (falta a Regra 466 e a etapa 4).
 
 ## Candidatas que esperam jogo

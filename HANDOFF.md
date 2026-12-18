@@ -3,7 +3,8 @@
 ## Retomada — série 0.4.248 a 0.4.268
 
 - Parta da `main`. A versão de referência para o próximo playtest é a **0.4.268 alpha**: [registro de entrega](docs/releases/v0.4.268.md) e [pré-lançamento](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.268-alpha), com o commit e o SHA-256 do JAR de distribuição.
-- O autor sempre começa com mundo novo. As versões 0.4.253 a 0.4.268 esperam o primeiro jogo. Quando ele disser que entrou no jogo, use `vc-log-driven-fix` e confirme a versão carregada. [Critérios](TODO.md)
+- A 0.4.268 foi jogada em 18-12 na taiga: [22 achados](docs/testing/relatorios/jogo-20261218-1930-auditoria.md), com a correção esperando a escolha do autor.
+- O autor sempre começa com mundo novo. As versões 0.4.253 a 0.4.267 foram jogadas só dentro da 0.4.268. Quando ele disser que entrou no jogo, use `vc-log-driven-fix` e confirme a versão carregada. [Critérios](TODO.md)
 - Confirme primeiro as roupas, as bancadas, o nivelamento e as portas livres. Falta o print do `/vc lotes` na ilha do deserto.
 
 ## Retomada — série 0.4.231 a 0.4.243
