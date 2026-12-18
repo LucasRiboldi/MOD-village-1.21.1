@@ -18,6 +18,10 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.263] — candidata, 2026-12-18
+
+- A bancada do pedreiro corta, uma vez por minuto, uma peça de pedra que falta à obra (escada, laje, tijolo) com a pedra dos baús, pela receita do cortador (Regra 531).
+
 ## [0.4.262] — candidata, 2026-12-18
 
 - O carpinteiro e o pedreiro vão até a bancada enquanto chegam mais perto dela; só fabricam fora dela depois de 10 s sem se aproximar. Antes desistiam aos 10 s de caminhada. O buraco de rua tapado pela bancada do pedreiro gasta um pedregulho do baú (Regra 530).

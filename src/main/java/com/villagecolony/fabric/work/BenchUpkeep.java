@@ -12,6 +12,7 @@ import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.BenchPresence;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.integration.CraftingLookup;
 import com.villagecolony.fabric.integration.LotGround;
 import com.villagecolony.fabric.integration.RoadIndex;
 import com.villagecolony.fabric.integration.RoadNetwork;
@@ -39,7 +40,8 @@ import java.util.UUID;
  *       ganham um tique a mais: o dobro da velocidade. Da vila é a forja, a que está numa casa da colônia e a da vila
  *       original; a solta, posta pelo jogador, não (Regra 529);</li>
  *   <li><b>pedreiro:</b> um buraco de rua a até {@link #ROAD_REACH} por minuto é tapado com o chão das
- *       ruas vizinhas, gastando um pedregulho do baú da vila (Regra 530);</li>
+ *       ruas vizinhas, gastando um pedregulho do baú da vila (Regra 530); e uma peça de pedra que falta à obra
+ *       aberta sai do cortador por minuto, com a pedra dos baús ({@link #cutForTheBuild}, Regra 531);</li>
  *   <li><b>construtor:</b> o material da obra aberta guardado em outros baús da vila passa para o baú do
  *       construtor, até {@link #MOVE_PER_ITEM} de cada por minuto.</li>
  * </ul>
@@ -80,6 +82,7 @@ public final class BenchUpkeep {
 
                 if (now % 1200 == 600) {
                     fillARoadHole(world, colony);
+                    cutForTheBuild(world, colony);
                     bringBuildMaterial(world, colony);
                 }
             }
@@ -258,6 +261,74 @@ public final class BenchUpkeep {
         }
 
         return moved;
+    }
+
+    /** A bancada do pedreiro corta uma peça de pedra que falta à obra aberta, uma por minuto (Regra 531). */
+    static boolean cutForTheBuild(ServerWorld world, Colony colony) {
+        var project = VillageColonyMod.CONSTRUCTIONS.openOf(colony.id());
+
+        if (project.isEmpty() || !BenchPresence.has(world, colony, ProfessionType.MASON)) {
+            return false;
+        }
+
+        List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), project.get().origin());
+        Map<Item, Integer> missing = new java.util.LinkedHashMap<>();
+
+        for (Map.Entry<ResourceId, Integer> need : project.get().remainingMaterials().entrySet()) {
+            Optional<Item> item = MinecraftTypeAdapter.toBlock(need.getKey()).map(net.minecraft.block.Block::asItem)
+                    .filter(found -> found != net.minecraft.item.Items.AIR);
+
+            if (item.isEmpty() || AppearingPieces.needsNoStock(need.getKey())) {
+                continue;
+            }
+
+            int lacking = need.getValue() - ColonyChests.countIn(world, chests, item.get());
+
+            if (lacking > 0) {
+                missing.put(item.get(), lacking);
+            }
+        }
+
+        boolean cut = cutOne(world, chests, missing);
+
+        if (cut) {
+            VillageColonyMod.LOGGER.info("Colony {} — the mason bench cut a stone piece for the build (Regra 531)",
+                    colony.id().toString().substring(0, 8));
+        }
+
+        return cut;
+    }
+
+    /**
+     * Corta, com um item dos baús, uma receita do cortador de pedra de uma das peças que faltam (Regra 531). O produto
+     * vai aos mesmos baús; sem lugar para ele, a entrada volta.
+     */
+    static boolean cutOne(ServerWorld world, List<ColonyPos> chests, Map<Item, Integer> missing) {
+        for (Item wanted : missing.keySet()) {
+            Optional<CraftingLookup.Bill> bill = CraftingLookup.stonecutFor(
+                    world, wanted, item -> ColonyChests.countIn(world, chests, item) > 0);
+
+            if (bill.isEmpty() || bill.get().ingredients().isEmpty()) {
+                continue;
+            }
+
+            Item input = bill.get().ingredients().keySet().iterator().next();
+
+            if (ColonyChests.withdraw(world, chests, input, 1) != 1) {
+                continue;
+            }
+
+            int left = ColonyChests.deposit(world, chests, wanted, bill.get().resultCount());
+
+            if (left == bill.get().resultCount()) {
+                ColonyChests.deposit(world, chests, input, 1);
+                continue;
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
     static void clearAll() {

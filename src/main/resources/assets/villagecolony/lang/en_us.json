@@ -87,7 +87,7 @@
   "text.villagecolony.badge.off": "off duty",
   "text.villagecolony.passives.carpenter": "Passives: repairs the tools of villagers within 8 blocks.",
   "text.villagecolony.passives.lumberjack": "Passives: trees within 32 blocks grow faster.",
-  "text.villagecolony.passives.mason": "Passives: fills holes in the streets within 32 blocks with a cobblestone from the chests; stone yields +1 every 4.",
+  "text.villagecolony.passives.mason": "Passives: fills holes in the streets within 32 blocks with a cobblestone from the chests; cuts a stone piece the build lacks every minute; stone yields +1 every 4.",
   "text.villagecolony.passives.smelter": "Passives: village furnaces within 32 blocks 2× faster; restores the armor of villagers within 8 blocks.",
   "text.villagecolony.passives.farmer": "Passives: crops within 24 blocks grow faster; spare items in the chests become bone meal.",
   "text.villagecolony.passives.shepherd": "Passives: a pair breeds by itself every 10 min; wool grows back faster; animal drops go to the chests; butchering yields double.",

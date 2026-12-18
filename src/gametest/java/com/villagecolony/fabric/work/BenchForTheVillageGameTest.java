@@ -111,4 +111,24 @@ public class BenchForTheVillageGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bench_village_cut", tickLimit = 20)
+    public void theMasonBenchCutsTheStoneTheBuildWaitsFor(TestContext context) {
+        BlockPos chestAt = new BlockPos(2, 2, 2);
+        context.setBlockState(chestAt, Blocks.CHEST);
+        var world = context.getWorld();
+        List<com.villagecolony.core.type.ColonyPos> chests =
+                List.of(MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(chestAt)));
+        com.villagecolony.fabric.integration.ChestDepositor.deposit(world, chests.getFirst(), Items.COBBLESTONE, 3);
+
+        context.assertFalse(BenchUpkeep.cutOne(world, chests, java.util.Map.of(Items.OAK_PLANKS, 4)),
+                "tábua não sai do cortador");
+        context.assertTrue(BenchUpkeep.cutOne(world, chests, java.util.Map.of(Items.COBBLESTONE_STAIRS, 4)),
+                "a escada de pedregulho que a obra espera devia sair do cortador (Regra 531)");
+        context.assertTrue(com.villagecolony.fabric.integration.ColonyChests.countIn(world, chests, Items.COBBLESTONE_STAIRS) == 1
+                        && com.villagecolony.fabric.integration.ColonyChests.countIn(world, chests, Items.COBBLESTONE) == 2,
+                "um pedregulho vira uma escada por passagem");
+
+        context.complete();
+    }
 }
