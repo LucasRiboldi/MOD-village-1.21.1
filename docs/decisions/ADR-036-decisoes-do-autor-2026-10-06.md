@@ -119,3 +119,7 @@ Achados ao aplicar os itens; cada um ficou como descrito, até o autor dizer o c
 | C7 | Item 20 não deu limiares | o agente escolheu (12/4 pontos de comida, 2 camas, 1 obra; soma ≥2 / ≤−1) — revisar |
 | C8 | Item 26 × nada desta branch visto em jogo | a versão `v0.3.1-alpha` foi publicada como pré-lançamento, a pedido do autor ("merge total") |
 | C9 | Itens 1 e 2 (merge do PR #9, apagar branches) | feitos: ver a tabela Estado |
+
+## Emendas
+
+- **2026-12-18, item 11 (Regra 529):** as passivas das bancadas do mod não esperam o jogador. Valem com a vila ativa e o pedaço do centro carregado. O resto da vila continua parando quando o jogador sai.

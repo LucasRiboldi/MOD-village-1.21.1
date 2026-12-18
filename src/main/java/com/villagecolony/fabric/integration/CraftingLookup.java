@@ -300,6 +300,11 @@ public final class CraftingLookup {
         return bill.resultCount() <= 0 ? total : (double) total / bill.resultCount();
     }
 
+    /** A receita do cortador de pedra que faz {@code target} com um item que {@code available} aceita (Regra 531). */
+    public static Optional<Bill> stonecutFor(ServerWorld world, Item target, Predicate<Item> available) {
+        return cutFor(world, target, available);
+    }
+
     /**
      * A mesma peça, no cortador de pedra — 2026-09-17.
      *

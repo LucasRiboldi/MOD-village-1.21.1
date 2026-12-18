@@ -316,7 +316,7 @@ public final class CraftingWork {
 
     /**
      * Leva o artesão até a bancada e diz se ele já pode fabricar ali — {@code mod → Vanilla → nenhuma},
-     * com a salvaguarda do {@link CraftStation#APPROACH_BUDGET} (regra do autor, 2026-10-15).
+     * com a salvaguarda do {@link CraftStation#APPROACH_BUDGET} sem chegar mais perto (Regra 530).
      *
      * @return {@code true} quando ele deve fabricar onde está (chegou, não há bancada, ou o prazo de
      *     ida estourou); {@code false} enquanto ainda caminha até ela
@@ -333,7 +333,7 @@ public final class CraftingWork {
                 && villager.getBlockPos().isWithinDistance(bench.toCenterPos(), WorkTargets.DEFAULT_ARRIVAL + 1.0);
 
         // Sem bancada, chegou, ou desistiu dela (prazo estourado): fabrica onde está até o fim da tarefa.
-        if (bench == null || job.approach.craftHere(here)) {
+        if (bench == null || job.approach.craftHere(here, Math.sqrt(villager.getBlockPos().getSquaredDistance(bench)))) {
             return true;
         }
 

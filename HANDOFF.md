@@ -9,6 +9,31 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-18 — roupa das profissões, 0.4.268
+
+- Claude Code com Opus 5.5, na `feat/visual-profissoes`, a partir da `feat/bancadas-passivas`. Opção B da [pesquisa](docs/research/2026-12-18-visual-das-profissoes.md). Regra 537, ADR-086, emenda na ADR-004 §3.
+- `ProfessionClothingLayer` (camada), `ProfessionClothing` (textura de cada ofício), `BiomeHatMixin` (chapéu do bioma). A profissão vem do painel, sem pacote novo. Arte em `scripts/make_profession_clothes.py`; prévia em `scripts/preview_profession_clothes.py`.
+- O GameTest não vê desenho. A conferência foi com um roteiro temporário, fora do repositório, no `runClient` e num cliente de produção em pasta isolada. O Iris não abre no `runClient` (falha na tradução de nomes dele); use o cliente de produção.
+- Sentinela `full` `20261218T181658Z` PASS. JAR 0.4.268 `71940B0C…` instalado. O autor autorizou o PR para a `main` com as 0.4.258–0.4.268 e a junção com a CI verde.
+- Próximo passo: o autor aprova a arte em jogo. Sem release.
+
+## Sessão 2026-12-18 — bancadas que servem à vila, 0.4.261 a 0.4.267
+
+- Claude Code com Opus 5.5, na `feat/bancadas-passivas`, a partir da `feat/nivelamento-plano` (`ed6f05a6`). Pedido do autor: rever as bancadas, uma passiva útil à vila em cada uma, e os artesãos trabalhando nela. Escolhas: base A, carpinteiro A, pedreiro A e B, fundidor A e B, lenhador A e C, fazendeiro A e C, pastor B e C, construtor A, mineiro B e C. Regras 529 a 536; emendas nas Regras 132 e no ADR-036 (item 11).
+- Mineiro B já existia (`MineCuts`, `MineVein`, `MineProspecting`): nada mudou.
+- Classes novas: `SmelterForge` (ida à forja), `BenchGrowth` (bosque, folha, plantação, adubo), `ShepherdBench` (volta ao curral, lã tingida). `CraftStation.Approach` desiste só sem progresso.
+- Teste que depende de bancada ausente precisa ficar longe das outras arenas: a busca de bancada alcança as vizinhas (ver `BenchGrowthGameTest.leavesWithoutATrunkFallNearTheBench` e `BenchForTheVillageGameTest.theMineStoneGoesToTheMasonChest`).
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+
+## Sessão 2026-12-18 — nivelamento do Zelador, 0.4.258 a 0.4.260
+
+- Claude Code com Opus 5.5, na `feat/nivelamento-plano`, a partir da `main` (`31b6324a`, com a 0.4.257 pelo PR #162). Pedido do autor: terreno inteiro nivelado, degrau de no máximo 1, vão reto entre estruturas da mesma altura, nenhuma porta tapada. Opção B. Regras 525 a 528; emendas nas Regras 357 e 391 e na ADR-063.
+- Causa da lentidão no jogo da 0.4.252: uma coluna por passada (o alvo era solto e o Zelador esperava até 10 s pela próxima), a coluna mais perto procurada só entre 32 da fila, e até 60 s andando para coluna fora de alcance. No deserto foram 455 escolhas e 16.718 blocos andados, p90 de 96 blocos por escolha.
+- O "Zelador preso num buraco" era água: o resgate (`VC_WATER_RESCUE`) o tirou em 220 tiques. O item virou "larga a coluna sem progresso em 20 s" (`GradePick.stalled`).
+- `GradeLevels` (patamar) e `GradeCorridors` (corredor) mudam só a altura que o corte persegue; envelope, âncoras e degrau 1 ficam. `GradeSpread` saiu do `GradePlan` para caber em 500 linhas. O plano mexe mais colunas: no planalto de 3 do `TerrainQueueGameTest`, 157 em vez de cerca de 72.
+- Sentinela `full` `20261218T145403Z`: unitários, propriedades e 1.527 GameTests sem falha; a mutação caiu duas vezes numa quebra da JVM (C2 em `RoadSimplify::inFullSquare`, código da 0.4.256). Opção C do autor: o PIT roda só com o C1 (`build.gradle`), sem a lista de exclusões; rodada completa em 483 s (496 s antes), 4.961 de 5.810 mutantes mortos. Sentinela `full` `20261218T154024Z`: PASS nas 5 suítes.
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push, sem PR e sem release.
+
 ## Sessão 2026-12-18 — correções do jogo da 0.4.252, 0.4.253 a 0.4.257
 
 - Claude Code com Opus 5.5, na `feat/grafo-simples`, empilhada sobre a `feat/grafo-robusto` (0.4.252). O autor escolheu a opção B da [auditoria](docs/testing/relatorios/jogo-20261218-taiga-deserto-auditoria.md). Regras 519 a 524; emenda na ADR-065.

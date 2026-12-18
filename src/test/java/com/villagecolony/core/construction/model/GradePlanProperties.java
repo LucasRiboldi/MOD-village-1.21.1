@@ -104,7 +104,10 @@ class GradePlanProperties {
         }
     }
 
-    /** O chão de degrau 1, com as âncoras nele e sem caminho, não se mexe. */
+    /**
+     * O chão de degrau 1, com as âncoras nele e sem caminho, não se mexe. O calombo largo de chão livre vai ao patamar em
+     * volta (Regra 526, {@code GradeLevelsTest}); na grade pequena daqui, com âncoras e buracos, ele não cabe.
+     */
     @Property(tries = 300)
     void gentleGroundWithItsOwnAnchorsDoesNotMove(@ForAll("gentleGround") Grid grid) {
         GradePlan.Result result = grid.toPlan().plan();

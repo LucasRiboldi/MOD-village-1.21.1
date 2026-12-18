@@ -12,6 +12,7 @@ import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.BenchPresence;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.integration.CraftingLookup;
 import com.villagecolony.fabric.integration.LotGround;
 import com.villagecolony.fabric.integration.RoadIndex;
 import com.villagecolony.fabric.integration.RoadNetwork;
@@ -35,10 +36,13 @@ import java.util.UUID;
 /**
  * As passivas de manutenção — Regra 132 (autor, 2026-10-27), só com a bancada do ofício na vila:
  * <ul>
- *   <li><b>fundidor:</b> fornalhas, alto-fornos e defumadores a até {@link #FURNACE_REACH} da bancada,
- *       inclusive os do jogador, ganham um tique a mais: o dobro da velocidade;</li>
+ *   <li><b>fundidor:</b> fornalhas, alto-fornos e defumadores da vila a até {@link #FURNACE_REACH} da bancada
+ *       ganham um tique a mais: o dobro da velocidade. Da vila é a forja, a que está numa casa da colônia e a da vila
+ *       original; a solta, posta pelo jogador, não (Regra 529). A da vila parada com o que fundir e sem
+ *       combustível recebe um carvão dos baús ({@link #fuel}, Regra 532);</li>
  *   <li><b>pedreiro:</b> um buraco de rua a até {@link #ROAD_REACH} por minuto é tapado com o chão das
- *       ruas vizinhas, sem gastar material;</li>
+ *       ruas vizinhas, gastando um pedregulho do baú da vila (Regra 530); e uma peça de pedra que falta à obra
+ *       aberta sai do cortador por minuto, com a pedra dos baús ({@link #cutForTheBuild}, Regra 531);</li>
  *   <li><b>construtor:</b> o material da obra aberta guardado em outros baús da vila passa para o baú do
  *       construtor, até {@link #MOVE_PER_ITEM} de cada por minuto.</li>
  * </ul>
@@ -67,25 +71,28 @@ public final class BenchUpkeep {
             long now = world.getTime();
 
             for (Colony colony : List.copyOf(VillageColonyMod.COLONIES.all())) {
-                if (!colony.isActive() || !colony.isAttended(now)) {
+                if (!BenchPassives.runs(world, colony, now)) {
                     continue;
                 }
 
                 if (now % 200 == 0) {
                     FURNACES.put(colony.id(), furnacesNear(world, colony));
+                    fuel(world, ColonyChests.nearestFirst(world, colony.id(), colony.center()),
+                            FURNACES.get(colony.id()));
                 }
 
                 speedUp(world, FURNACES.getOrDefault(colony.id(), List.of()));
 
                 if (now % 1200 == 600) {
                     fillARoadHole(world, colony);
+                    cutForTheBuild(world, colony);
                     bringBuildMaterial(world, colony);
                 }
             }
         });
     }
 
-    /** As fornalhas a até {@link #FURNACE_REACH} das bancadas do fundidor. */
+    /** As fornalhas da vila a até {@link #FURNACE_REACH} das bancadas do fundidor (Regra 529). */
     static List<BlockPos> furnacesNear(ServerWorld world, Colony colony) {
         List<BlockPos> found = new ArrayList<>();
 
@@ -102,6 +109,7 @@ public final class BenchUpkeep {
                     for (BlockEntity entity : world.getChunk(cx, cz).getBlockEntities().values()) {
                         if (entity instanceof AbstractFurnaceBlockEntity
                                 && entity.getPos().isWithinDistance(bench, FURNACE_REACH)
+                                && isTheVillages(world, entity)
                                 && !found.contains(entity.getPos())) {
                             found.add(entity.getPos().toImmutable());
                         }
@@ -111,6 +119,40 @@ public final class BenchUpkeep {
         }
 
         return found;
+    }
+
+    /** Se esta fornalha é da vila: a forja, a de uma casa da colônia ou a da vila original (Regra 529). */
+    static boolean isTheVillages(ServerWorld world, BlockEntity furnace) {
+        return furnace instanceof com.villagecolony.fabric.content.BenchForgeBlockEntity
+                || com.villagecolony.fabric.integration.BlockProtection.isColonyBuilt(furnace.getPos())
+                || com.villagecolony.fabric.integration.BlockProtection.isVillageOriginal(world, furnace.getPos());
+    }
+
+    /**
+     * A fornalha da vila parada com o que fundir e sem combustível recebe um carvão dos baús (Regra 532).
+     *
+     * @return quantas receberam
+     */
+    static int fuel(ServerWorld world, List<ColonyPos> chests, List<BlockPos> furnaces) {
+        int fed = 0;
+
+        for (BlockPos at : furnaces) {
+            if (!world.isChunkLoaded(at) || !(world.getBlockEntity(at) instanceof AbstractFurnaceBlockEntity furnace)
+                    || furnace.getStack(0).isEmpty() || !furnace.getStack(1).isEmpty()
+                    || world.getBlockState(at).get(net.minecraft.block.AbstractFurnaceBlock.LIT)) {
+                continue;
+            }
+
+            for (Item coal : List.of(net.minecraft.item.Items.COAL, net.minecraft.item.Items.CHARCOAL)) {
+                if (ColonyChests.withdraw(world, chests, coal, 1) == 1) {
+                    furnace.setStack(1, new net.minecraft.item.ItemStack(coal));
+                    fed++;
+                    break;
+                }
+            }
+        }
+
+        return fed;
     }
 
     /** Um tique a mais em cada fornalha: o dobro da velocidade. */
@@ -141,7 +183,9 @@ public final class BenchUpkeep {
                 continue;
             }
 
-            Optional<BlockPos> fixed = fillIfHole(world, roads, top);
+            Optional<BlockPos> fixed = fillIfHole(world, roads, top, () -> ColonyChests.withdraw(
+                    world, ColonyChests.nearestFirst(world, colony.id(), colony.center()),
+                    net.minecraft.item.Items.COBBLESTONE, 1) == 1);
 
             if (fixed.isPresent()) {
                 VillageColonyMod.LOGGER.info("Colony {} — the mason bench filled a road hole at {} (Regra 132)",
@@ -153,8 +197,12 @@ public final class BenchUpkeep {
         return Optional.empty();
     }
 
-    /** Se esta coluna de rua está abaixo de todas as ruas vizinhas (ao menos duas), sobe um bloco com o chão delas. */
-    static Optional<BlockPos> fillIfHole(ServerWorld world, List<Long> roads, BlockPos top) {
+    /**
+     * Se esta coluna de rua está abaixo de todas as ruas vizinhas (ao menos duas), sobe um bloco com o chão delas,
+     * pago por {@code pay}: um pedregulho do baú da vila (Regra 530). Sem pagamento, o buraco fica.
+     */
+    static Optional<BlockPos> fillIfHole(ServerWorld world, List<Long> roads, BlockPos top,
+            java.util.function.BooleanSupplier pay) {
         BlockState ground = null;
         int neighbours = 0;
 
@@ -179,7 +227,7 @@ public final class BenchUpkeep {
         BlockPos hole = top.up();
 
         if (neighbours < 2 || ground == null || !LotGround.isNothing(world.getBlockState(hole))
-                || !world.getBlockState(hole).getFluidState().isEmpty()) {
+                || !world.getBlockState(hole).getFluidState().isEmpty() || !pay.getAsBoolean()) {
             return Optional.empty();
         }
 
@@ -243,6 +291,74 @@ public final class BenchUpkeep {
         }
 
         return moved;
+    }
+
+    /** A bancada do pedreiro corta uma peça de pedra que falta à obra aberta, uma por minuto (Regra 531). */
+    static boolean cutForTheBuild(ServerWorld world, Colony colony) {
+        var project = VillageColonyMod.CONSTRUCTIONS.openOf(colony.id());
+
+        if (project.isEmpty() || !BenchPresence.has(world, colony, ProfessionType.MASON)) {
+            return false;
+        }
+
+        List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), project.get().origin());
+        Map<Item, Integer> missing = new java.util.LinkedHashMap<>();
+
+        for (Map.Entry<ResourceId, Integer> need : project.get().remainingMaterials().entrySet()) {
+            Optional<Item> item = MinecraftTypeAdapter.toBlock(need.getKey()).map(net.minecraft.block.Block::asItem)
+                    .filter(found -> found != net.minecraft.item.Items.AIR);
+
+            if (item.isEmpty() || AppearingPieces.needsNoStock(need.getKey())) {
+                continue;
+            }
+
+            int lacking = need.getValue() - ColonyChests.countIn(world, chests, item.get());
+
+            if (lacking > 0) {
+                missing.put(item.get(), lacking);
+            }
+        }
+
+        boolean cut = cutOne(world, chests, missing);
+
+        if (cut) {
+            VillageColonyMod.LOGGER.info("Colony {} — the mason bench cut a stone piece for the build (Regra 531)",
+                    colony.id().toString().substring(0, 8));
+        }
+
+        return cut;
+    }
+
+    /**
+     * Corta, com um item dos baús, uma receita do cortador de pedra de uma das peças que faltam (Regra 531). O produto
+     * vai aos mesmos baús; sem lugar para ele, a entrada volta.
+     */
+    static boolean cutOne(ServerWorld world, List<ColonyPos> chests, Map<Item, Integer> missing) {
+        for (Item wanted : missing.keySet()) {
+            Optional<CraftingLookup.Bill> bill = CraftingLookup.stonecutFor(
+                    world, wanted, item -> ColonyChests.countIn(world, chests, item) > 0);
+
+            if (bill.isEmpty() || bill.get().ingredients().isEmpty()) {
+                continue;
+            }
+
+            Item input = bill.get().ingredients().keySet().iterator().next();
+
+            if (ColonyChests.withdraw(world, chests, input, 1) != 1) {
+                continue;
+            }
+
+            int left = ColonyChests.deposit(world, chests, wanted, bill.get().resultCount());
+
+            if (left == bill.get().resultCount()) {
+                ColonyChests.deposit(world, chests, input, 1);
+                continue;
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
     static void clearAll() {

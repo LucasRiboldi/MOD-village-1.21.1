@@ -98,3 +98,21 @@ compare vista aérea e ao nível da água de uma vila recém-gerada.
   colunas) é feita uma vez por recálculo; o `VC_COST` mede antes de qualquer otimização.
 - Risco: a faixa em volta das peças da vila gerada muda o chão em volta de casas que o jogo pôs. Os blocos das casas
   ficam; o chão em volta é o pedido do autor.
+
+## Emenda de 2026-12-18: patamar local e corredor reto (Regras 526 e 527)
+
+Pedido do autor, opção B do nivelamento: "o terreno fique o mais plano possível com desníveis mínimos" e "espaços de
+blocos entre estruturas de mesmo nível são retirados para que o acesso seja reto entre as estruturas".
+
+- **O corte deixa de mirar o chão natural.** A coluna livre persegue o patamar do chão em volta: a média do chão num
+  quadrado simétrico de até 4 colunas para cada lado, que não passa da borda da caixa nem do que fica fora do plano,
+  aplicada quando fica a até 2 blocos do chão, três vezes (`GradeLevels`). A rampa reta fica, porque a média simétrica
+  dela é a própria altura; o calombo e a cova largos, maiores que o calombo pequeno, somem; o paredão vira rampa larga.
+- **Corredor reto.** Duas estruturas com a entrada na mesma altura, frente a frente a até 16 colunas, viram âncora nessa
+  altura nas colunas livres entre as pegadas, na faixa em que se encaram, enquanto o plano é feito (`GradeCorridors`).
+  A altura fica no envelope das outras âncoras; se os corredores abrem conflito novo, nenhum vale.
+- **O que fica:** âncoras, envelope, degrau de no máximo 1, a ordem da fila e o caminho da Regra 364.
+- **Custo:** mais colunas mexidas por vila (no teste do planalto de 3, 157 em vez de cerca de 72). O orçamento do dia e
+  o Zelador que trabalha o que está ao alcance (Regra 525) seguram o atraso; `VC_GRADE pending=` mostra a curva.
+- **Porta tapada no relatório (Regra 528).** A linha `VC_GRADE` ganha `blocked=` no fim: as portas térreas com bloco
+  de corpo nos pés ou na cabeça de quem sai. O campo novo vai no fim, e o leitor antigo continua lendo a linha.

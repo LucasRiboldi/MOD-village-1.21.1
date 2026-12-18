@@ -55,13 +55,13 @@ final class GradeWork {
 
     private static final Map<UUID, State> STATES = new HashMap<>();
 
-    /** Quantas colunas à frente na fila o Zelador olha para escolher a mais perto dele (Regra 391). */
-    static final int LOOKAHEAD = 32;
-
     /** Quanto o Zelador anda até uma coluna antes de desistir dela, em tiques. */
     static final int GIVE_UP_AFTER = 1_200;
 
-    /** Colônia → Zelador → a coluna em que ele trabalha agora: {x, z, alvo, tiques andados} (Regras 391 e 458). */
+    /** Quanto o Zelador anda sem chegar mais perto da coluna antes de largá-la, em tiques (Regra 525). */
+    static final int STALL_AFTER = 400;
+
+    /** Colônia → Zelador → a coluna dele agora: {x, z, alvo, tiques, linha, menor distância², parado} (Regras 391, 458, 525). */
     private static final Map<UUID, Map<UUID, int[]>> TARGETS = new HashMap<>();
 
     /** Colônia → as colunas da linha do grafo que esperam o nivelamento para serem calçadas, primeiras da fila (Regra 441). */
@@ -110,10 +110,10 @@ final class GradeWork {
 
     /**
      * Uma passada do Zelador ao lado do bloco — Regra 391 (L3 do jogo da 0.4.150, com o pedido do K3: "o Zelador fica ao lado
-     * do bloco e põe ou tira um por um"): entre as próximas {@value #LOOKAHEAD} colunas da fila, da mesma prioridade da
-     * primeira, a mais perto dele; ele anda
-     * até ela e leva uma coluna ao alvo por passada, dentro do orçamento do dia, só quando não está calçando. Devolve 1 com a
-     * coluna feita, -1 enquanto anda e 0 sem nada a fazer.
+     * do bloco e põe ou tira um por um"): entre as colunas da fila da mesma prioridade da primeira, a mais perto dele; ele
+     * anda até ela e leva uma coluna ao alvo por passada, dentro do orçamento do dia, só quando não está calçando. Feita a
+     * coluna, ele já fica com a próxima ao alcance da mão, e larga a que não fica mais perto em 20 s (Regra 525). Devolve 1
+     * com a coluna feita, -1 enquanto anda e 0 sem nada a fazer.
      */
     static int walk(ServerWorld world, Colony colony, net.minecraft.entity.passive.VillagerEntity keeper) {
         Optional<State> found = PathPaving.isPaving(keeper.getUuid()) ? Optional.empty() : stateOf(world, colony);
@@ -164,7 +164,8 @@ final class GradeWork {
         if (!beside(keeper.getBlockPos(), at)) {
             target[3] += GroundKeeper.EVERY;
 
-            if (target[3] > GIVE_UP_AFTER) {
+            if (target[3] > GIVE_UP_AFTER
+                    || GradePick.stalled(target, keeper.getBlockX(), keeper.getBlockZ(), GroundKeeper.EVERY, STALL_AFTER)) {
                 GAVE_UP.compute(colony.id(), (id, refusals) -> {
                     Refusals current = refusals != null && refusals.day() == today ? refusals : new Refusals(today, new HashSet<>());
                     current.columns().add(column(at.getX(), at.getZ()));
@@ -183,6 +184,7 @@ final class GradeWork {
 
         if (GroundSmoothing.column(world, target[0], target[1], at.getY(), target[2], "plano_alturas", onLine(target))) {
             state.doneToday++;
+            atHand(world, colony.id(), state, keeper);
             return 1;
         }
 
@@ -321,11 +323,32 @@ final class GradeWork {
         return world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
     }
 
-    /** A coluna mais perto de {@code from} entre as próximas {@value #LOOKAHEAD} da fila, tirada da fila; nula no fim dela. */
+    /**
+     * Feita a coluna, a próxima ao alcance da mão já fica com ele (Regra 525, escolha em {@link GradePick#atHand}): o
+     * Zelador trabalha de novo em até 1 s (Regra 458), sem andar nem esperar a passada de 10 s.
+     */
+    private static void atHand(ServerWorld world, UUID colonyId, State state, net.minecraft.entity.passive.VillagerEntity keeper) {
+        if (state.doneToday >= state.budget || PathPaving.isPaving(keeper.getUuid())) {
+            return;
+        }
+
+        Set<Long> skipped = taken(colonyId, state);
+        net.minecraft.util.math.BlockPos from = keeper.getBlockPos();
+        int best = GradePick.atHand(state.queue, state.next, from.getX(), from.getZ(), PathPaving.REACH + 1,
+                item -> canTake(world, item, skipped)
+                        && beside(from, new net.minecraft.util.math.BlockPos(item[0], topOf(world, item[0], item[1]), item[1])));
+
+        if (best >= 0) {
+            int[] target = take(state, best);
+            TARGETS.computeIfAbsent(colonyId, ignored -> new HashMap<>()).put(keeper.getUuid(), target);
+            KeeperLog.picked(colonyId, keeper, "grade", target[0], target[1], state.queue.size() - state.next);
+        }
+    }
+
+    /** A coluna mais perto de {@code from} na fila ({@link GradePick#nearest}), tirada da fila; nula no fim dela. */
     private static int @org.jspecify.annotations.Nullable [] nearest(ServerWorld world, UUID colonyId, State state,
                                                                       net.minecraft.util.math.BlockPos from) {
-        Set<Long> skipped = new HashSet<>(refusalsOn(colonyId, state.day));
-        TARGETS.getOrDefault(colonyId, Map.of()).values().forEach(item -> skipped.add(column(item[0], item[1])));
+        Set<Long> skipped = taken(colonyId, state);
 
         while (state.next < state.queue.size() && !canTake(world, state.queue.get(state.next), skipped)) {
             state.next++;
@@ -335,44 +358,26 @@ final class GradeWork {
             return null;
         }
 
-        int best = state.next;
-        long bestDistance = Long.MAX_VALUE;
-        // Só entre as colunas da mesma prioridade da primeira da fila: a ordem do plano fica (ADR-063 §3).
-        int rank = state.queue.get(state.next)[3];
         java.util.Set<Long> line = LINE.getOrDefault(colonyId, java.util.Set.of());
 
-        // Depois da frente de porta, a coluna da linha que espera a calçada, em toda a fila (Regra 441).
-        if (rank > 0 && !line.isEmpty()) {
-            for (int i = state.next; i < state.queue.size(); i++) {
-                int[] item = state.queue.get(i);
-                long dx = (long) item[0] - from.getX();
-                long dz = (long) item[1] - from.getZ();
+        return take(state, GradePick.nearest(state.queue, state.next, from.getX(), from.getZ(),
+                item -> line.contains(column(item[0], item[1])), item -> canTake(world, item, skipped)));
+    }
 
-                if (line.contains(column(item[0], item[1])) && dx * dx + dz * dz < bestDistance && canTake(world, item, skipped)) {
-                    best = i;
-                    bestDistance = dx * dx + dz * dz;
-                }
-            }
-        }
+    /** As colunas que ninguém deve pegar agora: as largadas hoje e as dos outros Zeladores. */
+    private static Set<Long> taken(UUID colonyId, State state) {
+        Set<Long> skipped = new HashSet<>(refusalsOn(colonyId, state.day));
+        TARGETS.getOrDefault(colonyId, Map.of()).values().forEach(item -> skipped.add(column(item[0], item[1])));
+        return skipped;
+    }
 
-        if (bestDistance == Long.MAX_VALUE) {
-            for (int i = state.next; i < Math.min(state.queue.size(), state.next + LOOKAHEAD); i++) {
-                int[] item = state.queue.get(i);
-                long dx = (long) item[0] - from.getX();
-                long dz = (long) item[1] - from.getZ();
-
-                if (item[3] == rank && dx * dx + dz * dz < bestDistance && canTake(world, item, skipped)) {
-                    best = i;
-                    bestDistance = dx * dx + dz * dz;
-                }
-            }
-        }
-
-        java.util.Collections.swap(state.queue, best, state.next);
+    /** Tira da fila a coluna escolhida e devolve o alvo do Zelador: {x, z, alvo, tiques, linha, menor distância, parado}. */
+    private static int[] take(State state, int index) {
+        java.util.Collections.swap(state.queue, index, state.next);
 
         int[] item = state.queue.get(state.next++);
 
-        return new int[] {item[0], item[1], item[2], 0, onLine(item) ? 1 : 0};
+        return new int[] {item[0], item[1], item[2], 0, onLine(item) ? 1 : 0, Integer.MAX_VALUE, 0};
     }
 
     /** Leva até {@code columns} colunas ao alvo, sem orçamento: a passada do Zelador e a bateria. */

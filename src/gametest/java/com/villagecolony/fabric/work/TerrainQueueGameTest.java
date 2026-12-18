@@ -29,7 +29,9 @@ public class TerrainQueueGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_queue_hole", tickLimit = 20)
     public void theMasonFillsAnIsolatedHoleBeforeTheBigSteps(TestContext context) {
         Colony colony = flatVillage(context);
-        BlockPos hole = new BlockPos(20, FLOOR, 20);
+        // No miolo da arena: a caixa da vila pega o chão do mundo de teste em volta, 3 blocos abaixo, e o patamar local
+        // desce a beirada da arena em rampa (Regra 526); o buraco perto dela vira parte da rampa.
+        BlockPos hole = new BlockPos(16, FLOOR, 14);
 
         // Um planalto de 3 blocos: degraus que pedem mais colunas do que cabem numa passada.
         for (int x = 0; x <= 8; x++) {
@@ -49,8 +51,8 @@ public class TerrainQueueGameTest implements FabricGameTest {
                     "Regra 330: o pedreiro ainda nivela");
             levelOnce(context.getWorld(), colony, mason);
 
-            context.assertTrue(top(context, 20, 20) == context.getAbsolutePos(hole).getY(),
-                    "o buraco isolado ficou atrás dos degraus do planalto: topo em " + top(context, 20, 20));
+            context.assertTrue(top(context, 16, 14) == context.getAbsolutePos(hole).getY(),
+                    "o buraco isolado ficou atrás dos degraus do planalto: topo em " + top(context, 16, 14));
         } finally {
             mason.discard();
             GradeWork.clearAll();

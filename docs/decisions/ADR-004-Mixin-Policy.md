@@ -161,6 +161,15 @@ Trabalhador da colônia com profissão não recebe ofício Vanilla. Delega a
 
 ---
 
+## BiomeHatMixin (só cliente) — ADR-086, 2026-12-18
+
+Alvo: `VillagerClothingFeatureRenderer.render`, com `@ModifyExpressionValue` na segunda chamada de `getHatType`.
+
+Objetivo: o chapéu do bioma não aparece debaixo do chapéu da profissão do mod (Regra 537). Delega a
+`ProfessionClothing.dresses`; nada é cancelado.
+
+---
+
 # 4. Regras de Mixin
 
 ---

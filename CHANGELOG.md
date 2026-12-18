@@ -14,9 +14,55 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 
 ## Não publicado — verificação
 
-- O PIT tira `RoadSquares.inASquare` e `VillagePathPlanner.section` do compilador C2 (`config/pitest/compile-commands.txt`): com o agente de cobertura, o C2 do Java 21.0.12 travava ao compilá-los e a rodada de mutações caía antes de mutar.
+- O PIT roda só com o compilador C1 (`-XX:TieredStopAtLevel=1`, `build.gradle`): com o agente de cobertura, o C2 do Java 21.0.12 quebrava a JVM ao compilar `RoadSquares.inASquare`, `VillagePathPlanner.section` e, desde a 0.4.256, `RoadSimplify.inFullSquare`, e a rodada de mutações caía antes de mutar. Sai a lista `config/pitest/compile-commands.txt`. Rodada completa local: 483 s com o C1, 496 s com o C2 e a lista, 4.961 de 5.810 mutantes mortos nas duas.
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
+
+## [0.4.268] — candidata, 2026-12-18
+
+- Cada profissão do mod tem a sua roupa, com algo na cabeça, por cima da roupa do bioma; o chapéu do bioma some debaixo dela (Regra 537, ADR-086). As texturas saem de `scripts/make_profession_clothes.py`.
+- Ao sair do mundo, o cliente esquece o painel e a roupa dos aldeões daquele mundo.
+
+## [0.4.267] — candidata, 2026-12-18
+
+- A bancada do construtor apressa a obra a cada 20 s, no lugar de um minuto. Com a bancada do mineiro, a pedra que sobra da mina vai direto ao baú do pedreiro (Regra 536).
+
+## [0.4.266] — candidata, 2026-12-18
+
+- O animal do rebanho solto perto da bancada do pastor anda de volta ao curral da espécie dele, e o portão abre só com ele na frente. A lã branca recolhida sai na cor que falta à obra, com o corante do baú (Regra 535).
+
+## [0.4.265] — candidata, 2026-12-18
+
+- A bancada do lenhador faz crescer só as mudas do bosque dele, onde quer que fique, com dois passos por muda; a folha sem tronco perto da bancada cai na hora (Regra 533).
+- A bancada do fazendeiro faz crescer toda plantação da vila, onde quer que esteja, e a farinha de osso da compostagem vai direto às plantas; só a sobra vai ao baú (Regra 534).
+
+## [0.4.264] — candidata, 2026-12-18
+
+- O fundidor anda até a forja e funde ao lado dela, com o fogo aceso. A fornalha da vila parada com o que fundir e sem combustível pega um carvão dos baús (Regra 532).
+
+## [0.4.263] — candidata, 2026-12-18
+
+- A bancada do pedreiro corta, uma vez por minuto, uma peça de pedra que falta à obra (escada, laje, tijolo) com a pedra dos baús, pela receita do cortador (Regra 531).
+
+## [0.4.262] — candidata, 2026-12-18
+
+- O carpinteiro e o pedreiro vão até a bancada enquanto chegam mais perto dela; só fabricam fora dela depois de 10 s sem se aproximar. Antes desistiam aos 10 s de caminhada. O buraco de rua tapado pela bancada do pedreiro gasta um pedregulho do baú (Regra 530).
+
+## [0.4.261] — candidata, 2026-12-18
+
+- As passivas das bancadas valem com a vila carregada, mesmo sem o jogador dentro dela, e servem só à vila: o conserto pula o jogador, a forja acelera só as fornalhas da vila (ela mesma, as das casas da colônia e as da vila original) e o que o jogador fabrica na vila não sai mais encantado (Regra 529).
+
+## [0.4.260] — candidata, 2026-12-18
+
+- A linha diária `VC_GRADE` conta as portas térreas tapadas, `blocked=` (Regra 528).
+
+## [0.4.259] — candidata, 2026-12-18
+
+- O chão livre vai ao patamar em volta quando a diferença é de até 2 blocos, e o vão entre estruturas da mesma altura fica reto (Regras 526 e 527).
+
+## [0.4.258] — candidata, 2026-12-18
+
+- O Zelador nivela o que está ao alcance da mão, uma coluna atrás da outra, e larga em 20 s a coluna de que não se aproxima (Regra 525).
 
 ## [0.4.257] — candidata, 2026-12-18
 
