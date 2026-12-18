@@ -105,7 +105,10 @@ public final class SmelterWork {
                 continue;
             }
 
-            JOBS.computeIfAbsent(executor.get(), worker -> new Job(task));
+            JOBS.computeIfAbsent(executor.get(), worker -> {
+                SmelterForge.start(worker);
+                return new Job(task);
+            });
 
             open++;
         }
@@ -139,6 +142,8 @@ public final class SmelterWork {
 
     /** Um tique de fundição para cada fundidor com trabalho aberto. */
     public static void tick(ServerWorld world) {
+        SmelterForge.dim(world);
+
         if (JOBS.isEmpty()) {
             return;
         }
@@ -154,8 +159,9 @@ public final class SmelterWork {
                 return true;
             }
 
-            // Funde onde está (Regra 263): baú em casa da vila Vanilla original, fora do registro, não segura a fornalha.
-            if (++job.progress < TICKS_PER_PIECE) {
+            // Funde ao lado da forja, se houver (Regra 532); sem ela, onde está (Regra 263).
+            if (!atForge(world, entry.getKey(), job)
+                    || ++job.progress < TICKS_PER_PIECE) {
                 return false;
             }
 
@@ -163,6 +169,14 @@ public final class SmelterWork {
 
             return !smeltOne(world, entry.getKey(), job);
         });
+    }
+
+    /** Se ele funde agora: ao lado da forja procurada do baú dele, ou do centro da colônia (Regra 532). */
+    private static boolean atForge(ServerWorld world, UUID workerId, Job job) {
+        return VillageColonyMod.STORAGES.of(workerId).map(WorkerStorage::chestPosition)
+                .or(() -> VillageColonyMod.COLONIES.find(job.task.colonyId()).map(Colony::center))
+                .map(near -> SmelterForge.atForge(world, workerId, MinecraftTypeAdapter.toBlockPos(near)))
+                .orElse(true);
     }
 
     /**

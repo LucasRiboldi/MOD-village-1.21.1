@@ -38,7 +38,8 @@ import java.util.UUID;
  * <ul>
  *   <li><b>fundidor:</b> fornalhas, alto-fornos e defumadores da vila a até {@link #FURNACE_REACH} da bancada
  *       ganham um tique a mais: o dobro da velocidade. Da vila é a forja, a que está numa casa da colônia e a da vila
- *       original; a solta, posta pelo jogador, não (Regra 529);</li>
+ *       original; a solta, posta pelo jogador, não (Regra 529). A da vila parada com o que fundir e sem
+ *       combustível recebe um carvão dos baús ({@link #fuel}, Regra 532);</li>
  *   <li><b>pedreiro:</b> um buraco de rua a até {@link #ROAD_REACH} por minuto é tapado com o chão das
  *       ruas vizinhas, gastando um pedregulho do baú da vila (Regra 530); e uma peça de pedra que falta à obra
  *       aberta sai do cortador por minuto, com a pedra dos baús ({@link #cutForTheBuild}, Regra 531);</li>
@@ -76,6 +77,8 @@ public final class BenchUpkeep {
 
                 if (now % 200 == 0) {
                     FURNACES.put(colony.id(), furnacesNear(world, colony));
+                    fuel(world, ColonyChests.nearestFirst(world, colony.id(), colony.center()),
+                            FURNACES.get(colony.id()));
                 }
 
                 speedUp(world, FURNACES.getOrDefault(colony.id(), List.of()));
@@ -123,6 +126,33 @@ public final class BenchUpkeep {
         return furnace instanceof com.villagecolony.fabric.content.BenchForgeBlockEntity
                 || com.villagecolony.fabric.integration.BlockProtection.isColonyBuilt(furnace.getPos())
                 || com.villagecolony.fabric.integration.BlockProtection.isVillageOriginal(world, furnace.getPos());
+    }
+
+    /**
+     * A fornalha da vila parada com o que fundir e sem combustível recebe um carvão dos baús (Regra 532).
+     *
+     * @return quantas receberam
+     */
+    static int fuel(ServerWorld world, List<ColonyPos> chests, List<BlockPos> furnaces) {
+        int fed = 0;
+
+        for (BlockPos at : furnaces) {
+            if (!world.isChunkLoaded(at) || !(world.getBlockEntity(at) instanceof AbstractFurnaceBlockEntity furnace)
+                    || furnace.getStack(0).isEmpty() || !furnace.getStack(1).isEmpty()
+                    || world.getBlockState(at).get(net.minecraft.block.AbstractFurnaceBlock.LIT)) {
+                continue;
+            }
+
+            for (Item coal : List.of(net.minecraft.item.Items.COAL, net.minecraft.item.Items.CHARCOAL)) {
+                if (ColonyChests.withdraw(world, chests, coal, 1) == 1) {
+                    furnace.setStack(1, new net.minecraft.item.ItemStack(coal));
+                    fed++;
+                    break;
+                }
+            }
+        }
+
+        return fed;
     }
 
     /** Um tique a mais em cada fornalha: o dobro da velocidade. */

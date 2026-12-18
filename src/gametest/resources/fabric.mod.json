@@ -277,6 +277,7 @@
       "com.villagecolony.fabric.integration.SiteSurroundingsGameTest",
       "com.villagecolony.fabric.work.BenchPassivesGameTest",
       "com.villagecolony.fabric.work.BenchForTheVillageGameTest",
+      "com.villagecolony.fabric.work.SmelterForgeGameTest",
       "com.villagecolony.fabric.work.IdleFixesGameTest",
       "com.villagecolony.fabric.work.LargeFarmSeedsGameTest",
       "com.villagecolony.fabric.work.ColonyStateGameTest",
