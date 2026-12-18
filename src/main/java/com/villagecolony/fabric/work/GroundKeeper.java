@@ -127,14 +127,25 @@ public final class GroundKeeper {
      * @return quanto ele fez
      */
     static int day(ServerWorld world, Colony colony, VillagerEntity keeper) {
-        // A porta tapada e a escada da mina tapada vêm antes de tudo: sem elas ninguém entra (Regra 356).
-        int doors = DoorClearing.pass(world, colony) + MineStairClearing.pass(world, colony);
+        // A porta tapada e a escada da mina tapada vêm antes de tudo: sem elas ninguém entra (Regra 356). A limpeza é feita
+        // de onde ele está e não gasta a janela do chão: na mesma passada ele segue para a troca do caminho (Regra 521).
+        int doors = clearings.applyAsInt(world, colony);
 
         if (doors > 0) {
             ActionJournal.action(keeper.getUuid(), "LEVELLED", "minecraft:air", doors, keeper.getBlockPos(),
                     "the front of a door or the mine stair");
-            count(world, colony.id(), 3, doors);
-            return doors;
+            tally(world, colony.id(), 3, doors);
+
+            int trimmed = KeeperShift.mayTrim(colony.id()) ? PathTrim.work(world, colony, keeper) : 0;
+
+            if (trimmed > 0) {
+                ActionJournal.action(keeper.getUuid(), "LEVELLED", net.minecraft.registry.Registries.BLOCK.getId(
+                        PathTrim.groundAt(world, keeper.getBlockPos())).toString(), trimmed, keeper.getBlockPos(),
+                        "the path beside the line");
+                count(world, colony.id(), 2, trimmed);
+            }
+
+            return doors + Math.max(0, trimmed);
         }
 
         // A terra no chão de areia volta ao bloco do bioma (Regra 363).
@@ -249,6 +260,22 @@ public final class GroundKeeper {
     static boolean hasRoadDemand(UUID colonyId) {
         long[] graph = GRAPH.get(colonyId);
         return graph != null && (graph[0] > 0 || graph[1] > 0);
+    }
+
+    /** A limpeza de porta e de escada: entra na linha do dia e fica fora da janela do chão (Regra 521). */
+    static java.util.function.ToIntBiFunction<ServerWorld, Colony> clearings =
+            (world, colony) -> DoorClearing.pass(world, colony) + MineStairClearing.pass(world, colony);
+
+    private static void tally(ServerWorld world, UUID colonyId, int slot, int amount) {
+        long today = Math.floorDiv(world.getTimeOfDay(), WorkClock.DAY);
+        long[] day = DAY.computeIfAbsent(colonyId, ignored -> new long[4]);
+
+        if (day[0] != today) {
+            java.util.Arrays.fill(day, 0);
+            day[0] = today;
+        }
+
+        day[slot] += amount;
     }
 
     private static void count(ServerWorld world, UUID colonyId, int slot, int amount) {

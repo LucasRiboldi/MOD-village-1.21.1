@@ -18,6 +18,10 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.255] — candidata, 2026-12-18
+
+- O Zelador troca o caminho sem o grafo por cima (arenito no deserto, relva no resto) também enquanto abre a escada da mina. Antes, cada passada de limpeza da boca da mina gastava a vez do chão; no deserto da 0.4.252 foram 49 passadas e só 2 trocas (Regra 521).
+
 ## [0.4.254] — candidata, 2026-12-18
 
 - A montagem do grafo volta ao custo da 0.4.251. O A* com direção relia o terreno de cada coluna até quatro vezes; agora a chegada que já perdeu por uma curva é descartada sem mudar o caminho achado (Regra 520). No jogo da 0.4.252 cada montagem levava meio segundo de mediana.
