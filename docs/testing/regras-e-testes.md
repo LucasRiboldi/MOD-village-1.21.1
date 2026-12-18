@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 406
+- **Cita a regra:** 407
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -527,3 +527,4 @@ classe prova menos ainda.
 | 517 | A fila de ligações anda mais depressa quando há entrada esperando (opção B do autor, 17-1… | cita | RoadGraphRobustnessTest |
 | 518 | O A* das ruas guarda a direção de chegada, e a rua principal fica reta até onde der (opçã… | cita | RoadGraphRobustnessTest |
 | 519 | Casa de ofício só em chão seco (jogo da 0.4.252, nota do autor no deserto: "estrutura nas… | cita | LumberjackHomeGameTest |
+| 520 | O A* das ruas poda a chegada vencida (jogo da 0.4.252: a montagem do grafo levava 486 ms… | cita | RoadGraphRobustnessTest |

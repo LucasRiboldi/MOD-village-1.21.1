@@ -12,7 +12,7 @@ import java.util.OptionalInt;
 import java.util.PriorityQueue;
 
 /**
- * O A* das ruas do grafo planejado — Regras 320, 389 e 518, ADR-065. Passo plano {@value #STEP}, degrau de 1 bloco
+ * O A* das ruas do grafo planejado — Regras 320, 389, 518 e 520, ADR-065. Passo plano {@value #STEP}, degrau de 1 bloco
  * +{@value #CLIMB}, curva +{@value #TURN}; caminho que já existe ×{@value #ON_PATH}; coluna que já é da rede nesta montagem
  * ×{@value #ON_NETWORK}, para as ligações se juntarem; coluna encostada de lado numa linha da rede, sem estar nela,
  * +{@value #BESIDE}, para nunca haver duas linhas lado a lado. Água, construção e degrau de mais de 1 bloco não passam. A
@@ -123,6 +123,11 @@ final class StreetRouter {
         open.add(new Open(estimate(from.x(), from.z(), to), 0.0, first));
 
         java.util.Set<Long> opened = new java.util.HashSet<>();
+        // O menor custo de chegada a cada coluna, em cada altura: a chegada por outra direção que custa uma curva a mais
+        // não ganha nunca, porque virar da melhor custa no máximo isso (Regra 520).
+        Map<Level, Double> best = new HashMap<>();
+
+        best.put(new Level(start, from.y()), 0.0);
 
         while (!open.isEmpty() && opened.size() < ceiling) {
             Open entry = open.poll();
@@ -166,6 +171,17 @@ final class StreetRouter {
                 double total = entry.cost()
                         + step(column, nx, nz, ground.getAsInt() != y, physical, network, goal, start)
                         + (here.heading() >= 0 && here.heading() != s ? TURN : 0);
+
+                Level level = new Level(column, ground.getAsInt());
+                double bestHere = best.getOrDefault(level, Double.MAX_VALUE);
+
+                if (!inTheBox && total >= bestHere + TURN) {
+                    continue;
+                }
+
+                if (total < bestHere) {
+                    best.put(level, total);
+                }
 
                 if (total < cost.getOrDefault(next, Double.MAX_VALUE)) {
                     cost.put(next, total);
@@ -236,6 +252,10 @@ final class StreetRouter {
 
     /** Um estado do A*: a coluna empacotada e a direção de chegada (Regra 518). */
     private record State(long column, int heading) {
+    }
+
+    /** Uma coluna numa altura, para a poda das chegadas vencidas (Regra 520). */
+    private record Level(long column, int y) {
     }
 
     /** Um estado na fila do A*: o custo estimado até o fim e o custo até aqui. */

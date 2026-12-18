@@ -151,4 +151,32 @@ class RoadGraphRobustnessTest {
         assertEquals(Optional.of(List.of(new ColonyPos(0, 64, 0), new ColonyPos(1, 65, 0), new ColonyPos(2, 64, 0),
                 new ColonyPos(3, 64, 0), new ColonyPos(4, 64, 0))), path);
     }
+
+    /**
+     * Regra 520: a chegada por outra direção que custa uma curva a mais que a melhor não abre nada. Numa busca que
+     * fecha sem achar o fim, num campo plano de 41 por 41, cada coluna se lê poucas vezes, e não uma vez por direção.
+     */
+    @Test
+    void theDirectionalSearchReadsEachColumnFewTimes() {
+        int[] reads = {0};
+        PathTerrain terrain = new PathTerrain() {
+            @Override
+            public OptionalInt groundY(int x, int z, int nearY) {
+                reads[0]++;
+                return OptionalInt.of(64);
+            }
+
+            @Override
+            public boolean blocked(int x, int z) {
+                return Math.max(Math.abs(x - 15), Math.abs(z - 15)) == 1;
+            }
+        };
+        String[] why = {""};
+
+        Optional<List<ColonyPos>> path = StreetRouter.route(new ColonyPos(-15, 64, -15), new ColonyPos(15, 64, 15),
+                Map.of(), terrain, Map.of(), new StreetRouter.Box(-20, -20, 20, 20), why, false, true);
+
+        assertTrue(path.isEmpty(), "o fim cercado não tem caminho");
+        assertTrue(reads[0] <= 2 * 4 * 41 * 41, "Regra 520: a busca leu " + reads[0] + " vezes, mais que duas por vizinho");
+    }
 }
