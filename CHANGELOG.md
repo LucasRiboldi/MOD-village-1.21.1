@@ -18,6 +18,12 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.276] — candidata, 2026-12-19
+
+- **A mina absorve as estruturas que encontra (Regra 558, ADR-087).** Mina abandonada, masmorra, fortaleza e câmara entram no mapa da mina. O mineiro desmonta tudo ali e leva para os baús da vila: madeira, trilho, teia, grade, carrinho, baú e conteúdo. O gerador de monstros sai primeiro.
+- A tábua que servia de chão vira pedra, e a saída para caverna é fechada. Pedregulho comum, o que o jogador pôs e o bunker ficam.
+- Linha nova no log, `VC_MINE_ANNEX`, a cada trecho de estrutura que a mina ganha; cada bloco recolhido sai no diário como `SALVAGE`.
+
 ## [0.4.275] — candidata, 2026-12-19
 
 - **O bunker da mina fica livre (Regra 557).** O mineiro sai pela porta fechada em vez de ser dado como preso. Nenhum aldeão põe bloco no bunker nem na frente de uma porta. A terra e a pedra que já entupiam a sala saem para os baús, e a porta que sumiu volta.

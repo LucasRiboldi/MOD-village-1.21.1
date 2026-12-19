@@ -152,7 +152,7 @@ public final class MineLighting {
      * A tocha no chão em {@code at}: só com o salão aberto em volta (pés e cabeça livres) e chão firme
      * embaixo. Salão ainda por cavar não recebe nada; a passagem volta aqui quando ele abrir.
      */
-    static boolean placeTorch(ServerWorld world, BlockPos at) {
+    public static boolean placeTorch(ServerWorld world, BlockPos at) {
         if (!world.getBlockState(at).isAir() || !world.getBlockState(at.up()).isAir()) {
             return false;
         }

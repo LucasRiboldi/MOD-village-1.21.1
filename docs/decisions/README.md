@@ -68,3 +68,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [066](ADR-066-centro-no-sino.md) | O centro da vila é o lugar do sino, e o telhado fica fora do alcance | Aceita, candidata | |
 | [085](ADR-085-arvores-do-lote-e-ordem-de-limpeza.md) | O lenhador derruba o lote antes da obra e limpa a vila sem pedido | Aceita, candidata | |
 | [086](ADR-086-roupa-das-profissoes.md) | A roupa de cada profissão é uma camada do cliente | Aceita, candidata | |
+| [087](ADR-087-mina-absorve-estruturas.md) | A mina absorve a estrutura que ela toca | Aceita, candidata | |

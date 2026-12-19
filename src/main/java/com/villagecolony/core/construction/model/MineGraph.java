@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -35,6 +36,7 @@ public final class MineGraph {
     private final Set<ColonyPos> shiftedCells = new HashSet<>();
     private @Nullable MineShaft rampSource;
     private final Map<ColonyPos, MineBunker> bunkers = new LinkedHashMap<>();
+    private final Set<MineAnnex> annexes = new LinkedHashSet<>();
 
     /** Deslocamento lateral de um painel 3 × 3, sem mudar a altura do degrau (ADR-042 D1/D9). */
     public record StairShift(ColonyPos first, Side lanes, int offset) {
@@ -189,5 +191,33 @@ public final class MineGraph {
     public void recordBunker(MineBunker bunker) {
         revision++;
         bunkers.put(bunker.wall(), bunker);
+    }
+
+    /** Os trechos de estrutura que a mina absorveu (Regra 558, ADR-087), na ordem em que ela os tocou. */
+    public Collection<MineAnnex> annexes() {
+        return Collections.unmodifiableCollection(annexes);
+    }
+
+    /** Se a célula é vão de um trecho absorvido, ou está a até {@code margin} blocos dele. */
+    public boolean annexed(int x, int y, int z, int margin) {
+        for (MineAnnex annex : annexes) {
+            if (annex.reaches(x, y, z, margin)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Guarda um trecho de estrutura absorvido (Regra 558).
+     *
+     * @return se o trecho é novo
+     */
+    public boolean recordAnnex(MineAnnex annex) {
+        if (!annexes.add(annex)) {
+            return false;
+        }
+        revision++;
+        return true;
     }
 }

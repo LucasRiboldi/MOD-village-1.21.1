@@ -16,12 +16,20 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-19 — bunker livre e mina que recolhe tudo, 0.4.275 e 0.4.276
+
+- Claude Code com Opus 5.5 (Alto), na mesma `fix/limite-de-corte`. Opção B do autor: "Bunker + recolher tudo", sobre o [jogo da 0.4.274](docs/testing/relatorios/jogo-20261219-0101-bunker-e-estruturas.md).
+- 0.4.275 (557): `DoorPassages` e `MineBunkerCare`. 0.4.276 (558, [ADR-087](docs/decisions/ADR-087-mina-absorve-estruturas.md)): `MineAnnex` no núcleo, `MineAnnexes` acha e absorve, `MineFinds` diz o que é achado, `MineSalvage` escolhe e quebra, `MineLoot` guarda.
+- Um teste tem o mineiro com cérebro andando e recolhendo sozinho. Câmara de provação e fortaleza não têm cenário próprio: passam pelo mesmo caminho da mina abandonada.
+- Sentinela `full` `20261219T053754Z` PASS: 1.563 GameTests. JAR 0.4.276 `344F4F57…` instalado; não jogada.
+- Próximo passo: playtest com os critérios do topo do `TODO.md`. O PR espera o pedido do autor.
+
 ## Sessão 2026-12-19 — crateras do nivelamento, 0.4.274
 
 - Claude Code com Opus 5.5 (Alto), na `fix/limite-de-corte`, a partir da `main` (`f8962585`, já com o PR #165). Opção A do autor: "Só limitar o corte".
 - `CutLimit` (núcleo, puro) levanta o corte que passa do chão em volta. É chamado por `GradeSurvey`, `GroundSmoothing.smoothWindow` e `SiteSmoothing.smooth`. A geração da vila (`VillageBlend`) não usa o limite.
 - A primeira versão usava só a mediana e deixava parede no paredão (Regra 297). O terreno baixo e largo voltou a puxar rampa; o buraco estreito, não.
-- Sentinela `full` `20261219T034410Z` PASS: 1.555 GameTests. JAR 0.4.274 `FD400E9D…` instalado; não jogada.
+- Sentinela `full` `20261219T034410Z` PASS: 1.555 GameTests. JAR 0.4.274 `FD400E9D…`; jogada em 19-12, sem crateras.
 - Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. O PR espera o pedido do autor.
 
 ## Sessão 2026-12-18 — a causa de cada nota do jogo da 0.4.268, 0.4.269 a 0.4.273

@@ -144,6 +144,16 @@ public final class MineVolume {
         return cells.contains(at);
     }
 
+    /** O canto de baixo da área da mina: a caixa de todas as células do plano (Regra 558). */
+    public ColonyPos low() {
+        return new ColonyPos(minX, minY, minZ);
+    }
+
+    /** O canto de cima da área da mina. */
+    public ColonyPos high() {
+        return new ColonyPos(maxX, maxY, maxZ);
+    }
+
     /** Quantas células o plano tem, sem a casca. */
     public int size() {
         return cells.size();

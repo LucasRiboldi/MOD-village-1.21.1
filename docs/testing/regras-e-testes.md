@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 444
+- **Cita a regra:** 445
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -90,7 +90,7 @@ classe prova menos ainda.
 | 77 | Cama como último recurso: preso 5 vezes no mesmo lugar, ou sem caminho para casa à noite,… | classe | BedTeleportGameTest, ClimbOutwardGameTest, NightHomeRangeGameTest |
 | 78 | Caminhada longa por etapas: um trajeto de 50 a 130 blocos vira etapas na superfície | classe | WalkLegsGameTest |
 | 79 | A pedra é emprestada: o alvo do mineiro vale por um prazo curto, e só o progresso renova | classe | MineDescentLeaseGameTest, MineLeaseGameTest, MineLeaseTest |
-| 80 | Só vira alvo o bloco com posição de trabalho válida e alcançável | classe | MinerPicksTest, MinerRerouteTest, MiningTargetGameTest |
+| 80 | Só vira alvo o bloco com posição de trabalho válida e alcançável | classe | MineSalvageGameTest, MinerPicksTest, MinerRerouteTest |
 | 81 | Ramal com dono: cada ramal da mina é reservado a um mineiro, com o estado dito pelo nome | classe | MineBranchTest, MineRegistryTest, MineRoundGameTest |
 | 82 | O mineiro memoriza a entrada da mina e chega por ela, por etapas, até o nível de agora | classe | IdleFixesGameTest, MineAccessGameTest, MineApproachProgressTest |
 | 83 | Espera a areia assentar antes de voltar a cavar | classe | MineGravityGameTest, MineLooseGameTest, MineSettlingGameTest |
@@ -565,3 +565,4 @@ classe prova menos ainda.
 | 555 | Estante, atril e mesa de cartografia pedem cana ao fazendeiro (opção B do autor 18-12, jo… | cita | SurfaceIngredientNeedsGameTest |
 | 556 | Nenhum nivelamento cava abaixo do chão em volta (opção A do autor 19-12, jogo da 0.4.273:… | cita | CutLimitGameTest, CutLimitTest, SiteSurroundingsGameTest |
 | 557 | O bunker fica livre e nenhum bloco tapa uma porta (opção B do autor 19-12, jogo da 0.4.27… | cita | MineBunkerFreeGameTest |
+| 558 | A mina absorve a estrutura que ela toca e o mineiro recolhe tudo (opção B do autor 19-12,… | cita | MineAnnexTest, MineSalvageGameTest, MineSaveTest |

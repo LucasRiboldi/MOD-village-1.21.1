@@ -123,6 +123,11 @@ final class MineShell {
 
         boolean open = state.isAir() || state.isReplaceable() || !state.getFluidState().isEmpty();
 
+        // O achado de uma estrutura não vira parede: o mineiro o recolhe (Regra 558).
+        if (!open && MineFinds.isFind(world, at, state)) {
+            return Optional.empty();
+        }
+
         // Tocha, escada de mão e trilho não são caverna nem pedra: ficam.
         if (!open && !state.isOpaqueFullCube(world, at)) {
             return Optional.empty();

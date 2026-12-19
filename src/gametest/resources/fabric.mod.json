@@ -413,7 +413,8 @@
       "com.villagecolony.gametest.FarmerTillLoopGameTest",
       "com.villagecolony.fabric.integration.RoadRegionEventsGameTest",
       "com.villagecolony.fabric.work.PlayerDoorsGameTest",
-      "com.villagecolony.fabric.work.MineBunkerFreeGameTest"
+      "com.villagecolony.fabric.work.MineBunkerFreeGameTest",
+      "com.villagecolony.fabric.work.MineSalvageGameTest"
     ]
   },
   "depends": {

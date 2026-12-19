@@ -8,8 +8,11 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **Bunker da mina tapado pela fuga do mineiro (nota 1 do jogo da 0.4.274)** — [jogo da 0.4.274](docs/testing/relatorios/jogo-20261219-0101-bunker-e-estruturas.md). A porta fechada é parede para `MineWalk`, o mineiro é dado como preso e `ClimbOutward` põe bloco na sala. Espera a escolha do autor.
-- [ ] 🔴 **A mina absorve estruturas do jogo e o mineiro recolhe tudo (notas 2 a 4 do jogo da 0.4.274)** — madeira, trilho, carrinho, baú e conteúdo, masmorra e fortaleza. Hoje `MineRock.isRock` passa por cima deles. Espera a escolha do autor.
+- [ ] 🔴 **Playtest das 0.4.275 e 0.4.276, bunker livre e mina que recolhe tudo (opção B, Regras 557 e 558)** — [jogo da 0.4.274](docs/testing/relatorios/jogo-20261219-0101-bunker-e-estruturas.md). Em mundo novo com mina abandonada ou masmorra perto da mina, conferir:
+  - o mineiro acorda, abre a porta do bunker e sai; nenhum bloco novo na sala nem na frente de porta alguma;
+  - linhas `VC_MINE_ANNEX` no log e ações `SALVAGE` do mineiro; madeira, trilho, teia, carrinho, baú e conteúdo nos baús da vila;
+  - o gerador de monstros sai primeiro, o chão continua inteiro e nenhuma caverna fica aberta para a mina;
+  - o mineiro não fica parado tentando um bloco que não alcança, e a pedra da vila continua chegando.
 - [ ] 🟠 **Pastor preso em cercado** — 22 vezes no jogo da 0.4.274, quase sempre o mesmo pastor.
 - [ ] 🟡 **Blocos que surgiram no jogo da 0.4.274** — buscar fluxo: farinha de osso 3.440, bola de argila 80, argila 48, lã branca 43, areia 32, tronco descascado 16, corantes 41.
 - [ ] 🔴 **Playtest da 0.4.274, sem crateras (opção A, Regra 556)** — [jogo da 0.4.273](docs/testing/relatorios/jogo-20261218-2349-crateras.md). Em mundo novo com ravina ou gruta perto da vila: nenhum buraco aberto por `nivelamento`, `plano_alturas` ou `entorno_obra`; morro pequeno, paredão e entrada de casa na encosta ainda nivelados.

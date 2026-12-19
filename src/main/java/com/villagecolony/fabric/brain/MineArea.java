@@ -76,7 +76,8 @@ public final class MineArea {
     }
 
     public static boolean inside(Mine mine, BlockPos at) {
-        return layout(mine).cells().contains(at);
+        return layout(mine).cells().contains(at)
+                || mine.graph().annexed(at.getX(), at.getY(), at.getZ(), 0); // Regra 558: o trecho absorvido é mina
     }
 
     public static boolean inRoom(Mine mine, BlockPos at) {
