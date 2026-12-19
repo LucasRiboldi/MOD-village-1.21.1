@@ -8,15 +8,14 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🟡 **Playtest das 0.4.277 a 0.4.279 (opção B, Regras 559 a 571)** — [causas do jogo da 0.4.276](docs/testing/relatorios/jogo-20261219-0329-causas.md). Em mundo novo, com distância de renderização 16:
-  - cavalo solto, caminho enterrado deixado em paz, nenhuma obra sob o arco da mina (559 a 563);
-  - pedido de pedregulho que fecha e fundidor que trabalha; mineiro que volta da caverna (564 a 566);
-  - nenhum `approach timeout` na borda da área ativa (567); pastor sem `fenced in` no próprio curral (568);
-  - distância entre árvores abaixo dos 35 blocos de mediana (569);
-  - ler `VC_KEEPER_IDLE` (motivo e `passes`) e `VC_ROAD_TRACES` antes de mexer no Zelador e nas ruas (570 e 571).
+- [ ] 🔴 **Aldeão sem cama não é resgatado** — sete presos de 2,6 a 11,7 dias no deserto e um na taiga; o pastor com animal na corda também não tem prazo. Causas 1 e 2 do [jogo da 0.4.279](docs/testing/relatorios/jogo-20261219-1320-causas.md). Espera a escolha do autor.
+- [ ] 🔴 **Mineiro em laço entre dois prazos, e mina do alto sem rua** — causas 3 e 4 do mesmo jogo; um só mineiro trava os outros. Espera a escolha do autor.
+- [ ] 🟠 **Rua que falha é tentada em toda montagem** — 95% dos traçados no deserto e 86% na taiga; causa 5 do mesmo jogo. Espera a escolha do autor.
+- [ ] 🟡 **Lenhador do deserto e pedreiro sem serviço** — árvores a 82 blocos do centro; pedreiro com 6,5% e 25,6% de trabalho. Causas 6 e 7 do mesmo jogo.
+- [ ] 🟡 **Blocos que surgiram nos jogos da 0.4.279** — buscar fluxo: farinha de osso 10.768, terra arada 396, plantação 334, relva 226, trigo 204, ferro bruto 128, carvão 64, lã branca 37, areia 32, bambu 29, caminho 23, botão de selva 16, água 9, granito 7, corantes 59.
+- [ ] 🟡 **Falta ver das 0.4.277 a 0.4.279** — os dois jogos de 19-12 confirmaram a maior parte. Sem caso ainda: cavalo solto (559), caminho tirado pelo jogador (563) e volta da fenda (565); teto da caverna parcial (566).
 - [ ] 🟡 **Lugar próprio para os cavalos** — o autor vai definir depois (nota 1 do jogo da 0.4.276).
 - [ ] 🟡 **Blocos que surgiram no jogo da 0.4.276** — buscar fluxo: farinha de osso 6.304, terra arada 192, plantação 171, tijolo de pedra 76, areia 64, bambu 28, tronco descascado 16, corantes 45.
-- [ ] 🟡 **Montagem das ruas cara** — 286 ms em média e 645 ms no pior caso, 261 vezes no jogo da 0.4.276. A 0.4.279 mede quais ligações se repetem (`VC_ROAD_TRACES`); escolher a otimização com esse número.
 - [ ] 🟠 **Pastor preso em cercado** — 22 vezes no jogo da 0.4.274 e 31 no da 0.4.276; 20 das 31 no próprio curral, tratadas pela Regra 568. Conferir no próximo jogo as que sobram.
 - [ ] 🟡 **Blocos que surgiram no jogo da 0.4.274** — buscar fluxo: farinha de osso 3.440, bola de argila 80, argila 48, lã branca 43, areia 32, tronco descascado 16, corantes 41.
 - [ ] 🟡 **Playtest da 0.4.274, sem crateras (opção A, Regra 556)** — [jogo da 0.4.273](docs/testing/relatorios/jogo-20261218-2349-crateras.md). Em mundo novo com ravina ou gruta perto da vila: nenhum buraco aberto por `nivelamento`, `plano_alturas` ou `entorno_obra`; morro pequeno, paredão e entrada de casa na encosta ainda nivelados. Sem cratera nova nos jogos da 0.4.274 e da 0.4.276, ambos no mundo antigo; falta um mundo novo.

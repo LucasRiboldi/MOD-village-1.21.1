@@ -26,7 +26,7 @@
 - **Candidata 0.4.239 auditada no deserto.** Chegada à boca, descida a Y=53, uma subida normal e depósito direto de 17 carvões confirmados. Uma volta exigiu resgate e a mina terminou sem patamar. A rua segue fisicamente desconectada do arco. O log atribuiu o baú do mineiro também ao Zelador. [Auditoria da mina](docs/testing/relatorios/jogo-20261213-185544-mina.md).
 - **Incluído da 0.4.237, terreno e fazenda.** [Cinco biomas auditados](docs/testing/relatorios/jogo-20261213-144121-5-biomas-auditoria.md). A Savana ficou sem grafo publicado. Os outros quatro mundos registraram quatro pontas no plano. Conferir a ligação física, a seleção de ressaltos e a sequência de colheita, depósito e plantio dos frutos. A Nevada ficou sem patamar de mina.
 - **Histórico da série 0.4.209–0.4.230.** A 0.4.230 foi publicada em 11-12. Consulte o [histórico de dezembro](docs/archive/technical/Historico-2026-12.md) e o [CHANGELOG](CHANGELOG.md).
-- **Último playtest auditado:** 0.4.276 em 19-12: bunker livre e coleta de estruturas confirmados; cinco causas achadas, tratadas nas 0.4.277 a 0.4.279. [Causas](docs/testing/relatorios/jogo-20261219-0329-causas.md) A auditoria completa anterior é a da [0.4.268](docs/testing/relatorios/jogo-20261218-1930-auditoria.md).
+- **Último playtest auditado:** 0.4.279 em 19-12, dois mundos (deserto e taiga): Regras 560 a 562, 564 e 567 a 571 confirmadas; cinco causas principais achadas, à espera da escolha do autor. [Causas](docs/testing/relatorios/jogo-20261219-1320-causas.md)
 - **Em curso:** programa C das profissões travadas (`TODO.md`, uma versão por item; análise em `docs/testing/relatorios/levantamento-profissoes-20261211.md`) e a mina circular da ADR-079 (falta a Regra 466 e a etapa 4).
 
 ## Candidatas que esperam jogo

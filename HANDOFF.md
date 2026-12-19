@@ -23,7 +23,7 @@
 - Os testes das Regras 564 a 570 foram vistos falhando com a correção desligada. A 571 só mede, com teste de unidade.
 - A primeira bateria completa caiu em `ColonyMergeTriggerGameTest`: a colônia de um teste de mina vizinho engolia uma das vilas. Reproduzido com uma vizinha plantada e isolado no teste.
 - Sentinela `full` `20261219T121653Z` PASS: 1.574 GameTests. JAR 0.4.279 `9F0CF941…` instalado, três cópias iguais.
-- Próximo passo: o jogo do autor em mundo novo ([critérios](TODO.md)). Ler `VC_KEEPER_IDLE` e `VC_ROAD_TRACES` antes de propor mudança no Zelador e nas ruas. O PR espera o pedido dele.
+- A 0.4.279 foi jogada em dois mundos em 19-12: [causas](docs/testing/relatorios/jogo-20261219-1320-causas.md). Próximo passo: a escolha do autor entre as três opções (só resgate e laço; com mina ligada e ruas; guarda única de travamento). Nada implementado. O PR espera o pedido dele.
 
 ## Sessão 2026-12-19 — bunker livre e mina que recolhe tudo, 0.4.275 e 0.4.276
 
