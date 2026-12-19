@@ -44,8 +44,8 @@ public final class MineArea {
             mine.plannedCells().forEach(cell -> cells.add(MinecraftTypeAdapter.toBlockPos(cell)));
             for (MineShaft stage : mine.graph().previousStages()) {
                 cells.add(MinecraftTypeAdapter.toBlockPos(stage.entry()));
-                stage.plannedCells().forEach(cell -> cells.add(MinecraftTypeAdapter.toBlockPos(cell)));
             }
+            mine.graph().previousCells().forEach(cell -> cells.add(MinecraftTypeAdapter.toBlockPos(cell)));
             for (MineRound round : mine.graph().rounds()) {
                 cells.add(MinecraftTypeAdapter.toBlockPos(round.feet()));
                 for (MineRound.Gallery gallery : round.galleries()) {

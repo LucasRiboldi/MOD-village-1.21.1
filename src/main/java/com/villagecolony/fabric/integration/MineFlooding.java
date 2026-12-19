@@ -109,7 +109,7 @@ public final class MineFlooding {
         }
 
         Set<ColonyPos> cells = new HashSet<>(mine.plannedCells());
-        mine.graph().previousStages().forEach(stage -> cells.addAll(stage.plannedCells()));
+        cells.addAll(mine.graph().previousCells());
         PASSAGES.put(mine.id(), new Passages(shafts, mine.graph().revision(), cells));
 
         return cells;

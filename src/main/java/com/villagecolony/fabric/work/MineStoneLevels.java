@@ -1,0 +1,106 @@
+package com.villagecolony.fabric.work;
+
+import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.construction.model.MineGraph;
+import com.villagecolony.core.construction.model.MineShaft;
+import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.type.ResourceType;
+import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.MineLighting;
+
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.WeakHashMap;
+
+/**
+ * O pedregulho sai dos níveis de rocha comum — Regra 564: abaixo de y 0 a rocha é ardósia e não serve ao pedido. Com a
+ * mina já nessa altura, o mineiro que tem pedido de pedregulho cava os quatro salões e as redes dos níveis circulares
+ * de cima ({@link MineGraph#isStoneLevel}); o pedido de minério continua no nível de agora.
+ *
+ * <p>Cada salão é de um mineiro por vez. Acabados os salões, o pedido volta à ordem de cavar do nível de agora.
+ */
+final class MineStoneLevels {
+
+    /** O salão de cada mineiro, pelo piso do meio dele. Vale enquanto a tarefa de pedregulho dele está aberta. */
+    private static final Map<Mine, Map<UUID, ColonyPos>> HALLS = new WeakHashMap<>();
+
+    static {
+        ServerMemory.register(MineStoneLevels.class, HALLS::clear);
+    }
+
+    private MineStoneLevels() {
+    }
+
+    /** A próxima pedra dos níveis de rocha comum para este mineiro; vazio quando o pedido ou a mina não são desses. */
+    static Optional<BlockPos> next(ServerWorld world, Mine mine, UUID workerId) {
+        if (!asksForCobblestone(workerId) || mine.shaft().hallFloor().y() >= 0) {
+            return Optional.empty();
+        }
+
+        Map<UUID, ColonyPos> held = HALLS.computeIfAbsent(mine, key -> new HashMap<>());
+        held.keySet().removeIf(worker -> !asksForCobblestone(worker));
+
+        for (MineShaft stage : mine.graph().previousStages()) {
+            if (!MineGraph.isStoneLevel(stage)) {
+                continue;
+            }
+            MineShaft arm = stage;
+            for (int side = 0; side < Mine.ARMS; side++, arm = arm.turned()) {
+                ColonyPos hall = arm.hallFloor();
+                if (held.entrySet().stream().anyMatch(
+                        entry -> !entry.getKey().equals(workerId) && entry.getValue().equals(hall))) {
+                    continue;
+                }
+                Optional<BlockPos> stone = inHall(world, mine, arm)
+                        .or(() -> MineRounds.hallNetwork(world, mine, new ColonyPos(hall.x(), hall.y() + 1, hall.z())));
+                if (stone.isPresent()) {
+                    claim(mine, workerId, held, hall);
+                    MineStairKeeper.check(world, mine, mine.arm(0));
+                    return stone;
+                }
+            }
+        }
+
+        held.remove(workerId);
+        return Optional.empty();
+    }
+
+    /** O ramal do nível de agora fica livre para quem tem pedido de minério. */
+    private static void claim(Mine mine, UUID workerId, Map<UUID, ColonyPos> held, ColonyPos hall) {
+        MineClaims.release(workerId);
+        if (!hall.equals(held.put(workerId, hall))) {
+            VillageColonyMod.LOGGER.info("VC_MINE_STONE_LEVEL mine={} miner={} hall={} rule=564",
+                    mine.id().toString().substring(0, 8), workerId.toString().substring(0, 8), hall);
+        }
+    }
+
+    private static boolean asksForCobblestone(UUID workerId) {
+        MinerWork.Job job = MinerWork.JOBS.get(workerId);
+        return job != null && job.wanted == ResourceType.COBBLESTONE && MinerWork.isOngoing(job.task);
+    }
+
+    /** A passagem e o salão, da escada para fora; a tocha de chão do salão vai no que já está aberto (Regra 353). */
+    private static Optional<BlockPos> inHall(ServerWorld world, Mine mine, MineShaft arm) {
+        for (int index = arm.shared(); index < arm.armEnd(); index++) {
+            BlockPos at = MinecraftTypeAdapter.toBlockPos(arm.positionAt(index));
+            if (!world.isChunkLoaded(at)) {
+                return Optional.empty();
+            }
+            if (MineRock.isDiggableRock(world, mine, at) && !MineMarks.isOutOfReach(world, at)
+                    && !MineSettling.looseAbove(world, at) && !MineVein.nowhereToStand(world, at)) {
+                return Optional.of(at);
+            }
+        }
+        List<ColonyPos> spots = arm.lightSpots();
+        spots.forEach(spot -> MineLighting.placeTorch(world, MinecraftTypeAdapter.toBlockPos(spot)));
+        return Optional.empty();
+    }
+}

@@ -105,7 +105,7 @@ public final class MineVolume {
         }
 
         Set<ColonyPos> cells = new HashSet<>(mine.plannedCells());
-        mine.graph().previousStages().forEach(stage -> cells.addAll(stage.plannedCells()));
+        cells.addAll(mine.graph().previousCells());
 
         return new MineVolume(cells);
     }

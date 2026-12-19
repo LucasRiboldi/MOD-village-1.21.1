@@ -67,7 +67,7 @@ public final class MiningTarget {
     static final int SEARCH_BUDGET = 512;
 
     /** Quanto ele cai sem se machucar — a navegação do Vanilla desce até três. */
-    private static final int DROP = 3;
+    static final int DROP = 3;
 
     private MiningTarget() {
     }
@@ -201,7 +201,7 @@ public final class MiningTarget {
     }
 
     /** O espaço por onde o corpo passa no passo: em cima para subir, à frente para descer. */
-    private static boolean stepAllowed(ServerWorld world, BlockPos from, Direction way, int dy) {
+    static boolean stepAllowed(ServerWorld world, BlockPos from, Direction way, int dy) {
         BlockPos ahead = from.offset(way);
 
         if (dy > 0) {

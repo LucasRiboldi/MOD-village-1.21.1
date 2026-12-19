@@ -52,6 +52,12 @@ final class MineSideWork {
     private MineSideWork() {
     }
 
+    /** Sem ramal livre: o achado da mina (Regra 558), a pedra dos níveis de cima (Regra 564) e o alargamento do salão. */
+    static Optional<BlockPos> whileBarred(ServerWorld world, UUID workerId, UUID colonyId, Mine mine) {
+        return MineSalvage.next(world, mine, workerId).or(() -> MineStoneLevels.next(world, mine, workerId))
+                .or(() -> nextCut(world, workerId, colonyId, mine));
+    }
+
     static Optional<BlockPos> nextCut(ServerWorld world, UUID workerId, UUID colonyId, Mine mine) {
         MineShaft shaft = mine.shaft();
         long now = world.getTime();

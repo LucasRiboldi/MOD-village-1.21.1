@@ -125,6 +125,7 @@ final class MineStairKeeper {
             return;
         }
         CHECKED.put(mine.id(), now);
+        MineCeilings.close(world, mine); // Regra 566
 
         Set<ColonyPos> floors = new HashSet<>();
         for (MineShaft stage : mine.graph().previousStages()) {

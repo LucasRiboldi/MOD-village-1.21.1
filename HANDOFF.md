@@ -16,6 +16,13 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-19 — opção B do jogo da 0.4.276, em andamento
+
+- Claude Code com Opus 5.5 (Alto), na `fix/limite-de-corte`. Escolha do autor: pontos 1 a 10, o motivo da espera do Zelador e a medição do 11.
+- Commitadas, sem JAR instalado: 0.4.277 (Regras 559 a 563) e 0.4.278 (Regras 564 a 566). Passaram os testes focados e os de unidade; a bateria completa e o Sentinela não rodaram. Os testes da 0.4.278 não foram vistos falhando sem a correção.
+- Falta a 0.4.279: tarefa além da área ativa (ponto 7), alarme do pastor dentro do próprio curral (8), lenhador com a árvore mais perto dentro da zona (9), motivo real da espera do Zelador e registro dos trechos de rua refeitos (11).
+- Depois: emenda da ADR-079 para a Regra 564, bateria completa, Sentinela, `STATE.md`, `TODO.md`, diário, JAR e conferência dos três SHA-256.
+
 ## Sessão 2026-12-19 — bunker livre e mina que recolhe tudo, 0.4.275 e 0.4.276
 
 - Claude Code com Opus 5.5 (Alto), na mesma `fix/limite-de-corte`. Opção B do autor: "Bunker + recolher tudo", sobre o [jogo da 0.4.274](docs/testing/relatorios/jogo-20261219-0101-bunker-e-estruturas.md).

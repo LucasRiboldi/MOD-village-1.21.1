@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 450
+- **Cita a regra:** 453
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -571,3 +571,6 @@ classe prova menos ainda.
 | 561 | A coluna fora de alcance é largada em 200 tiques (opção B do autor 19-12, jogo da 0.4.276… | cita | PathTrimKeeperGameTest |
 | 562 | Nenhum lote no arco da mina (nota do autor 19-12, jogo da 0.4.276: "não deve nascer const… | cita | FreeZoneMapGameTest |
 | 563 | O caminho que o jogador tira também é chão dele (opção B do autor 19-12, jogo da 0.4.276:… | cita | PlayerGroundGameTest |
+| 564 | O pedregulho sai dos níveis de rocha comum (opção B do autor 19-12, jogo da 0.4.276: 2.97… | cita | MineStoneLevelsGameTest |
+| 565 | Quem saiu da mina debaixo da terra volta a ela (opção B do autor 19-12, jogo da 0.4.276:… | cita | MineStoneLevelsGameTest |
+| 566 | O teto e o chão da mina fecham onde ela cruzou uma caverna (opção B do autor 19-12, jogo… | cita | MineStoneLevelsGameTest |

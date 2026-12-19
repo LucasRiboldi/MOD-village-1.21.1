@@ -64,7 +64,7 @@ final class MineStairZone {
                 || index >= shaft.armEnd();
     }
 
-    /** As células de escada dos quatro ramais deste nível e do seguinte. */
+    /** As células de escada dos quatro ramais deste nível e do seguinte, e as dos níveis circulares de cima. */
     static Set<ColonyPos> stairCells(Mine mine) {
         List<MineShaft> shafts = new ArrayList<>();
         for (int arm = 0; arm < Mine.ARMS; arm++) {
@@ -75,6 +75,7 @@ final class MineStairZone {
             shafts.add(next);
             next = next.turned();
         }
+        mine.graph().previousStages().stream().filter(MineShaft::isCircle).forEach(shafts::add);
         Set<ColonyPos> cells = new HashSet<>();
         for (MineShaft shaft : shafts) {
             for (int index = 0; !shaft.beyondTheArm(index); index++) {
