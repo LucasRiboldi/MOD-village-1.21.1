@@ -17,7 +17,7 @@ import java.util.UUID;
 final class KeeperShift {
 
     /** Quantas colunas do chão o Zelador faz entre duas vezes de calçar. */
-    static final int COLUMNS_PER_SHIFT = 4;
+    static final int COLUMNS_PER_SHIFT = 16;
 
     /** Quantos caminhos sem o grafo por cima ele troca na mesma janela, o dobro do que calça numa vez (Regra 514). */
     static final int TRIMS_PER_SHIFT = 16;

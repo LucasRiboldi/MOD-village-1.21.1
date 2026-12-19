@@ -112,7 +112,7 @@ public class KeeperShiftGameTest implements FabricGameTest {
 
             world.setBlockState(bump.down(), Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
             world.setBlockState(bump, Blocks.DIRT_PATH.getDefaultState(), Block.NOTIFY_LISTENERS);
-            // Fora da linha, o caminho solto do jogador fica na altura dele (Regra 364).
+            // Fora da linha, o caminho acompanha o chão em volta (Regra 543).
             world.setBlockState(besideTheLine.down(), Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
             world.setBlockState(besideTheLine, Blocks.DIRT_PATH.getDefaultState(), Block.NOTIFY_LISTENERS);
             store.update(colony.id(), new com.villagecolony.core.construction.model.RoadGraph(List.of(
@@ -128,8 +128,9 @@ public class KeeperShiftGameTest implements FabricGameTest {
             context.assertTrue(top(world, bump.getX(), bump.getZ()) == origin.getY(),
                     "Regra 443: o calombo de caminho na linha ficou em " + top(world, bump.getX(), bump.getZ()));
             context.assertTrue(world.getBlockState(bump.down()).isOf(Blocks.DIRT_PATH), "a coluna nivelada perdeu o caminho");
-            context.assertTrue(top(world, besideTheLine.getX(), besideTheLine.getZ()) == origin.getY() + 1,
-                    "Regra 364: o caminho fora da linha foi mexido");
+            context.assertTrue(top(world, besideTheLine.getX(), besideTheLine.getZ()) == origin.getY(),
+                    "Regra 543: o calombo do caminho fora da linha ficou em "
+                            + top(world, besideTheLine.getX(), besideTheLine.getZ()));
         } finally {
             store.update(colony.id(), new com.villagecolony.core.construction.model.RoadGraph(List.of(), List.of()));
             cleanUp(world, origin, fixture);

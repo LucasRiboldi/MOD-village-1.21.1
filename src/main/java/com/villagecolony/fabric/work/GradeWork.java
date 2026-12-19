@@ -204,7 +204,7 @@ final class GradeWork {
     private static boolean matchesPlan(GradeSurvey.Survey survey, int[] target) {
         int x = target[0];
         int z = target[1];
-        return survey.kind(x, z) != GradePlan.Kind.OUT && survey.onLine(x, z) == onLine(target)
+        return survey.kind(x, z) != GradePlan.Kind.OUT && survey.carriesPath(x, z) == onLine(target)
                 && survey.targets()[x - survey.minX()][z - survey.minZ()] == target[2];
     }
 
@@ -264,7 +264,7 @@ final class GradeWork {
                 && GroundSmoothing.refusal(world, item[0], item[1], top, item[2]) == null;
     }
 
-    /** Se o item da fila é coluna da linha do grafo, que fica lisa com o caminho em cima (Regra 443). */
+    /** Se o item da fila é coluna de rua, que anda com o caminho em cima (Regras 443 e 543). */
     private static boolean onLine(int[] item) {
         return item.length > 4 && item[4] == 1;
     }
@@ -301,7 +301,7 @@ final class GradeWork {
         GradeSurvey.Survey survey = found.get().survey;
         int target = survey.targets()[x - survey.minX()][z - survey.minZ()];
 
-        if (!doable(world, new int[] {x, z, target, 0, survey.onLine(x, z) ? 1 : 0})) {
+        if (!doable(world, new int[] {x, z, target, 0, survey.carriesPath(x, z) ? 1 : 0})) {
             return false;
         }
 

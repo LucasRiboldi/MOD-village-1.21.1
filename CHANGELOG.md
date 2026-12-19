@@ -18,6 +18,12 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.271] — candidata, 2026-12-18
+
+- A rua inteira fica lisa: degrau, lombada e cova saem também fora da linha do grafo, com o caminho em cima (Regra 543).
+- A relva acima da base da casa do mineiro, colada na mina, é cortada (Regra 544), e a cova ao lado das construções é enchida rente ao chão (Regra 545).
+- O Zelador termina o que há em volta antes de atravessar a vila, e larga de uma vez o trecho de rua aonde não chega (Regra 546).
+
 ## [0.4.270] — candidata, 2026-12-18
 
 - Casa e curral não nascem mais em ilha nem na outra margem: o lote só vale quando se chega dele à vila a pé, sem água no meio (Regra 542).

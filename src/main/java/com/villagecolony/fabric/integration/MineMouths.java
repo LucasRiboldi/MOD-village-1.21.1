@@ -62,6 +62,15 @@ public final class MineMouths {
         return false;
     }
 
+    /**
+     * Se a coluna na folga da boca pode descer de {@code top} até {@code target}: só corte, e nunca abaixo do piso da boca.
+     * A casa do mineiro fica colada no arco, e o chão encostado nela acima da base sai (Regra 544).
+     */
+    public static boolean mayCut(int x, int z, int top, int target) {
+        return target < top && KNOWN.values().stream().flatMap(mouths -> mouths.keySet().stream())
+                .filter(mouth -> near(x, z, mouth.getX(), mouth.getZ())).allMatch(mouth -> target >= mouth.getY() - 1);
+    }
+
     /** O mesmo, só com as bocas desta colônia. */
     public static boolean isNear(UUID colonyId, int x, int z) {
         return nearAny(colonyId, KNOWN.getOrDefault(colonyId, Map.of()), x, z);

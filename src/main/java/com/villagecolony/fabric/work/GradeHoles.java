@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.core.construction.model.GradePits;
 import com.villagecolony.core.construction.model.GradePlan;
 import net.minecraft.util.math.BlockBox;
 
@@ -10,6 +11,9 @@ import java.util.List;
  * errado, não pode ter"). A coluna de chão natural com três ou quatro vizinhas pelo menos dois blocos acima vira âncora do
  * plano de alturas (ADR-063) um abaixo da mais baixa delas, e o Zelador a enche. Só a até {@value #NEAR} blocos de uma
  * estrutura: o resto do terreno fica como o plano decide.
+ *
+ * <p>A cova fechada mais larga, de até {@link GradePits#MAX_AREA} colunas, sobe até a saída mais baixa dela, rente ao chão
+ * em volta (Regra 545).
  */
 final class GradeHoles {
 
@@ -51,6 +55,31 @@ final class GradeHoles {
                 if (walls >= WALLS) {
                     kinds[x][z] = GradePlan.Kind.ANCHOR;
                     anchors[x][z] = lowest - 1;
+                }
+            }
+        }
+    }
+
+    /** Marca a cova fechada perto de uma estrutura como âncora na altura da saída mais baixa dela (Regra 545). */
+    static void fillPits(GradePlan.Kind[][] kinds, int[][] anchors, int[][] natural, int minX, int minZ,
+                         List<BlockBox> structures) {
+        int[][] height = new int[kinds.length][kinds[0].length];
+        boolean[][] mouldable = new boolean[kinds.length][kinds[0].length];
+
+        for (int x = 0; x < kinds.length; x++) {
+            for (int z = 0; z < kinds[0].length; z++) {
+                height[x][z] = kinds[x][z] == GradePlan.Kind.ANCHOR ? anchors[x][z] : natural[x][z];
+                mouldable[x][z] = kinds[x][z] == GradePlan.Kind.FREE || kinds[x][z] == GradePlan.Kind.PATH;
+            }
+        }
+
+        int[][] levels = GradePits.levels(height, mouldable);
+
+        for (int x = 0; x < kinds.length; x++) {
+            for (int z = 0; z < kinds[0].length; z++) {
+                if (levels[x][z] != GradePits.NONE && near(minX + x, minZ + z, structures)) {
+                    kinds[x][z] = GradePlan.Kind.ANCHOR;
+                    anchors[x][z] = levels[x][z];
                 }
             }
         }

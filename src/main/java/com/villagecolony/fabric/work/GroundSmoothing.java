@@ -303,7 +303,7 @@ final class GroundSmoothing {
 
     /**
      * Corta ou aterra a coluna de chão natural de {@code top} até {@code target}, com o bloco de cima que ela já tinha e o
-     * aterro do bioma (Regra 363); a coluna de rua ou caminho fica como está (Regra 364), fora da linha do grafo (Regra 443).
+     * aterro do bioma (Regra 363); a coluna de rua ou caminho só se mexe pelo plano de alturas (Regras 443 e 543).
      */
     static boolean column(ServerWorld world, int x, int z, int top, int target) {
         return column(world, x, z, top, target, "nivelamento");
@@ -315,8 +315,8 @@ final class GroundSmoothing {
     }
 
     /**
-     * O mesmo; com {@code line}, a coluna da linha do grafo, que sobe ou desce também com o caminho ou a rua no topo, para
-     * o perfil liso da rua (Regra 443).
+     * O mesmo; com {@code line}, a coluna de rua, que sobe ou desce com o caminho no topo, para a rua ficar lisa (Regras
+     * 443 e 543).
      */
     static boolean column(ServerWorld world, int x, int z, int top, int target, String system, boolean line) {
         if (top == target || !safeColumn(world, x, z, top, target)) {
@@ -326,8 +326,8 @@ final class GroundSmoothing {
         BlockPos.Mutable at = new BlockPos.Mutable(x, top, z);
         BlockState surface = world.getBlockState(at);
 
-        // Só o chão natural sobe ou desce: a rua e o caminho ficam no bloco e na altura deles (Regra 364), fora da linha
-        // do grafo, que fica lisa (Regra 443).
+        // Fora do plano de alturas só o chão natural sobe ou desce (Regra 364); a rua anda com o caminho em cima quando o
+        // plano a leva (Regras 443 e 543).
         if (!movable(surface, line)) {
             return false;
         }
@@ -365,7 +365,7 @@ final class GroundSmoothing {
         return true;
     }
 
-    /** O topo que o nivelamento move: chão natural, e na linha do grafo também caminho e rua (Regras 364 e 443). */
+    /** O topo que o nivelamento move: chão natural, e na coluna de rua do plano também o caminho (Regras 364, 443 e 543). */
     static boolean movable(BlockState surface, boolean line) {
         return SiteSurroundings.isNaturalGround(surface) || (line && (VillageRoad.isPathBlock(surface)
                 || com.villagecolony.fabric.integration.StreetSurface.isStreetMaterial(surface)));
@@ -388,7 +388,9 @@ final class GroundSmoothing {
         }
 
         // A boca da mina fica aberta: o buraco da escada é a coluna mais baixa da volta (Regra 356).
-        if (com.villagecolony.fabric.integration.MineMouths.isNear(x, z)) {
+        // Só o corte acima do piso da boca passa: ele não tapa nem abre a escada (Regra 544).
+        if (com.villagecolony.fabric.integration.MineMouths.isNear(x, z)
+                && !com.villagecolony.fabric.integration.MineMouths.mayCut(x, z, top, target)) {
             return "mine_mouth";
         }
 

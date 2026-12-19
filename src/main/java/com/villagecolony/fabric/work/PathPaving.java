@@ -57,6 +57,12 @@ public final class PathPaving {
     /** Quanto ele anda até um passo antes de largar a vez. */
     static final int GIVE_UP_AFTER = 600;
 
+    /** Quanto ele anda sem chegar mais perto do passo antes de largar o trecho (Regra 546). */
+    static final int STALL_AFTER = 200;
+
+    /** Até onde do passo inalcançável o resto do trecho também é largado (Regra 546). */
+    static final int STRETCH = 8;
+
     /** A altura livre em cima do piso. */
     static final int CLEAR = 2;
 
@@ -64,6 +70,8 @@ public final class PathPaving {
         final UUID worker;
         int laid;
         int walked;
+        double closest = Double.POSITIVE_INFINITY;
+        int stalled;
 
         Turn(UUID worker) {
             this.worker = worker;
@@ -105,6 +113,7 @@ public final class PathPaving {
 
     /** Uma passagem desta colônia: segue a vez em curso, ou dá a vez ao próximo do rodízio que está livre. */
     static void pass(ServerWorld world, Colony colony) {
+        RoadRegionEvents.expire(colony.id(), world.getTime());
         Optional<PathLinks.Plan> plan = PathLinks.planOf(colony.id());
 
         if (plan.isEmpty()) {
@@ -184,9 +193,10 @@ public final class PathPaving {
 
             turn.walked += 10;
 
-            if (turn.walked > GIVE_UP_AFTER) {
-                // Coluna inalcançável sai do trecho até uma mudança relevante no terreno (Regras 177 e 295).
-                skipStep(colonyId, turn, plan, step, "path unreachable");
+            if (turn.walked > GIVE_UP_AFTER || stalls(turn, paver.getBlockPos().getSquaredDistance(floor))) {
+                // Coluna inalcançável sai do trecho até uma mudança relevante no terreno (Regras 177 e 295), e as
+                // vizinhas dela também: uma tentativa por trecho, e não uma por coluna (Regra 546).
+                skipStretch(world, colonyId, turn, plan, step);
 
                 endTurn(colonyId);
                 return;
@@ -236,6 +246,32 @@ public final class PathPaving {
     static boolean isOverWater(ServerWorld world, BlockPos floor) {
         return !world.getFluidState(floor).isEmpty()
                 || (world.getBlockState(floor).isAir() && !world.getFluidState(floor.down()).isEmpty());
+    }
+
+    /** Se ele está há {@link #STALL_AFTER} tiques sem chegar mais perto do passo (Regra 546). */
+    private static boolean stalls(Turn turn, double distance) {
+        if (turn.walked <= 10 || distance < turn.closest) {
+            turn.closest = distance;
+            turn.stalled = 0;
+        } else {
+            turn.stalled += 10;
+        }
+
+        return turn.stalled >= STALL_AFTER;
+    }
+
+    /**
+     * Larga o passo inalcançável e, até o dia seguinte, os que faltam a até {@link #STRETCH} blocos dele (Regra 546).
+     */
+    private static void skipStretch(ServerWorld world, UUID colonyId, Turn turn, PathLinks.Plan plan, PathStep step) {
+        plan.gather(step, STRETCH);
+        skipStep(colonyId, turn, plan, step, "path unreachable");
+
+        while (!plan.done() && PathLinks.Plan.near(plan.steps.get(plan.next), step, STRETCH)) {
+            RoadRegionEvents.asideUntil(colonyId, plan.steps.get(plan.next),
+                    world.getTime() + com.villagecolony.core.coordination.WorkClock.DAY);
+            plan.next++;
+        }
     }
 
     private static void skipStep(UUID colonyId, Turn turn, PathLinks.Plan plan, PathStep step, String reason) {

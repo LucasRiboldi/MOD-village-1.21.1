@@ -36,7 +36,7 @@ final class GradeLevels {
     private GradeLevels() {
     }
 
-    /** A altura perseguida por coluna: {@code base} nas que o plano não molda, o patamar local nas livres. */
+    /** A altura perseguida por coluna: {@code base} nas que o plano não molda, o patamar local nas livres e no caminho (Regra 543). */
     static int[][] wanted(int[][] base, GradePlan.Kind[][] kinds) {
         int width = base.length;
         int depth = base[0].length;
@@ -51,7 +51,7 @@ final class GradeLevels {
                 for (int z = 0; z < depth; z++) {
                     int r = radius[x][z];
 
-                    if (kinds[x][z] != GradePlan.Kind.FREE || r < 1) {
+                    if ((kinds[x][z] != GradePlan.Kind.FREE && kinds[x][z] != GradePlan.Kind.PATH) || r < 1) {
                         continue;
                     }
 

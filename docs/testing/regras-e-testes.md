@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 429
+- **Cita a regra:** 433
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -374,7 +374,7 @@ classe prova menos ainda.
 | 361 | A foto do terreno da vila (autor 25-11, ADR-064, programa 🅲: medições profundas do estado… | cita | TerrainSnapshotGameTest |
 | 362 | Bloco de trabalho não é telhado, e a descida não vira laço (autor 25-11, nota do jogo da… | cita | RoofDescentGameTest |
 | 363 | O aterro usa o chão do bioma (autor 25-11, G1 🅲 do jogo da 0.4.136 e notas do jogo da 0.4… | cita | BiomeSoilGameTest |
-| 364 | Só o Zelador muda o terreno, e só o chão natural (autor 25-11, nota do jogo da 0.4.141, e… | cita | KeeperShiftGameTest, StreetKeptGameTest, VillagePieceGroundGameTest |
+| 364 | Só o Zelador muda o terreno, e só o chão natural (autor 25-11, nota do jogo da 0.4.141, e… | cita | StreetKeptGameTest, VillagePieceGroundGameTest |
 | 365 | O viveiro só nasce a céu aberto (autor 25-11, nota do jogo da 0.4.143, escolha H3 🅰️: "nã… | cita | NurserySkyGameTest |
 | 366 | A porta que olha para fora não leva o nó para trás da casa (autor 25-11, notas do jogo da… | cita | DoorFrontsGameTest |
 | 367 | Toda entrada de construção se liga ao grafo sem esperar a vez (autor 25-11, notas do jogo… | nenhum |  |
@@ -550,3 +550,7 @@ classe prova menos ainda.
 | 540 | Alçapão decorativo não prende ninguém (opção B do autor 18-12, jogo da 0.4.268: "tem estr… | cita | ShapeStatesTest, TemplateRepairsTest, VillagePiecesGameTest |
 | 541 | Sem água dentro das estruturas da vila (autor 18-12, jogo da 0.4.268: "nunca deve nascer… | cita | TemplateRepairsTest, VillagePiecesGameTest |
 | 542 | O lote só vale onde se chega a pé à vila (opção B do autor 18-12, jogo da 0.4.268 na taig… | cita | LumberjackHomeGameTest |
+| 543 | A rua inteira fica lisa, e não só a linha do grafo (opção B do autor 18-12, jogo da 0.4.2… | cita | GradePlanTest, KeeperShiftGameTest, StreetKeptGameTest |
+| 544 | Chão acima da base da casa colada na mina sai (opção B do autor 18-12, jogo da 0.4.268: "… | cita | StructureEdgeGameTest |
+| 545 | Cova ao lado das construções é enchida rente ao chão (opção B do autor 18-12, jogo da 0.4… | cita | GradePitsTest, OpenSiteRingGameTest, StructureEdgeGameTest |
+| 546 | O Zelador termina a volta dele antes de atravessar a vila (opção B do autor 18-12, jogo d… | cita | GradePickTest, PathPavingTest |
