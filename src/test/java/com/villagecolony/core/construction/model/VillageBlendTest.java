@@ -313,4 +313,33 @@ class VillageBlendTest {
         assertEquals(70, floors[0], "a casa não desceu ao chão plano");
         assertEquals(74, floors[1], "o aldeão do molde não andou junto com a casa");
     }
+
+    /**
+     * Regra 538: a casa que nasce da rua, com a pegada dentro da caixa da praça, pisa no chão da praça. No jogo da
+     * 0.4.268 ela herdou o deslocamento da praça e ficou 2 blocos acima do chão.
+     */
+    @Test
+    void aHouseFromTheStreetInsideTheSquareStandsOnTheSquareGround() {
+        int size = 40;
+        int[][] natural = new int[size][size];
+        VillageSurface.Kind[][] kinds = new VillageSurface.Kind[size][size];
+
+        for (int x = 0; x < size; x++) {
+            for (int z = 0; z < size; z++) {
+                natural[x][z] = 62;
+                kinds[x][z] = VillageSurface.Kind.FREE;
+            }
+        }
+
+        VillageBlend.Area core = new VillageBlend.Area(2, 2, size - 3, size - 3);
+        VillageBlend.Area reach = new VillageBlend.Area(0, 0, size - 1, size - 1);
+        java.util.List<VillageBlend.Area> pieces = java.util.List.of(new VillageBlend.Area(5, 5, 22, 26),
+                new VillageBlend.Area(8, 10, 16, 16), new VillageBlend.Area(10, 12, 10, 12));
+        int[] floors = VillageBlend.settle(natural, kinds, VillageCore.of(core, size, size), reach, pieces,
+                new int[] {64, 66, 67}, new boolean[] {false, false, true});
+
+        assertEquals(62, floors[0], "a praça no chão plano");
+        assertEquals(62, floors[1], "a casa da rua ficou fora do chão da praça");
+        assertEquals(63, floors[2], "o aldeão do molde não andou junto com a casa dele");
+    }
 }

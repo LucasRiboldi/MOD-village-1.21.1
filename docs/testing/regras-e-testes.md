@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 424
+- **Cita a regra:** 428
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -545,3 +545,7 @@ classe prova menos ainda.
 | 535 | O rebanho volta ao curral e a lã sai na cor da obra (autor 18-12, revisão das bancadas, p… | cita | ShepherdBenchGameTest |
 | 536 | Construtor mais rápido e pedra da mina ao pedreiro (autor 18-12, revisão das bancadas, co… | cita | BenchForTheVillageGameTest |
 | 537 | Cada profissão tem a sua roupa (autor 18-12, opção B da pesquisa docs/research/2026-12-18… | cita | ProfessionClothingTest, StateOverlayGameTest |
+| 538 | A casa que nasce da rua pisa no chão, mesmo dentro da caixa da praça (opção B do autor 18… | cita | VillageBlendTest, VillagePiecesGameTest |
+| 539 | A estrutura sem porta fica na altura da rua (opção B do autor 18-12, jogo da 0.4.268: "es… | cita | StreetLevelGameTest |
+| 540 | Alçapão decorativo não prende ninguém (opção B do autor 18-12, jogo da 0.4.268: "tem estr… | cita | ShapeStatesTest, TemplateRepairsTest, VillagePiecesGameTest |
+| 541 | Sem água dentro das estruturas da vila (autor 18-12, jogo da 0.4.268: "nunca deve nascer… | cita | TemplateRepairsTest, VillagePiecesGameTest |

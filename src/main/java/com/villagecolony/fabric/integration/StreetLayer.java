@@ -31,8 +31,9 @@ final class StreetLayer {
      * — o piso do templo fica abaixo da planta, e o templo continua como
      * sempre foi.
      *
-     * <p>Planta sem porta — roça, curral, praça — usa o encaixe de rua
-     * ({@code west_up}; os de decoração apontam para cima, {@code up_north}).
+     * <p>Planta sem porta — roça, curral, forja aberta — usa o encaixe de rua
+     * ({@code west_up}; os de decoração apontam para cima, {@code up_north}). Ele fica um acima do chão, no andar de
+     * quem entra, como a porta: a rua é a camada de baixo dele (Regra 539). Com o encaixe na camada 0, ela mesma.
      * Sem porta e sem encaixe, vale a {@link #sunkenBase camada 0 esparsa}.
      *
      * @return vazio quando não há camada da rua dentro da planta: sem porta,
@@ -52,7 +53,7 @@ final class StreetLayer {
         OptionalInt connector = streetConnectorLayerOf(template);
 
         if (connector.isPresent()) {
-            return connector;
+            return OptionalInt.of(Math.max(0, connector.getAsInt() - 1));
         }
 
         // A camada 0 que é só solo é o chão de pisar, não piso enterrado: ela vai no nível

@@ -155,12 +155,16 @@ final class DoorFronts {
     /** O molde da peça, pelo {@code location} que o codec público dela expõe. */
     static Optional<StructureTemplate> templateOf(StructurePoolElement element, StructureTemplateManager templates,
                                                           DynamicRegistryManager registries) {
+        return locationOf(element, registries).flatMap(templates::getTemplate);
+    }
+
+    /** O nome do molde da peça. */
+    static Optional<Identifier> locationOf(StructurePoolElement element, DynamicRegistryManager registries) {
         return StructurePoolElement.CODEC.encodeStart(registries.getOps(JsonOps.INSTANCE), element).result()
                 .filter(json -> json.isJsonObject() && json.getAsJsonObject().has("location"))
                 .map(json -> json.getAsJsonObject().get("location"))
                 .filter(location -> location.isJsonPrimitive())
-                .map(location -> Identifier.tryParse(location.getAsString()))
-                .flatMap(id -> id == null ? Optional.empty() : templates.getTemplate(id));
+                .map(location -> Identifier.tryParse(location.getAsString()));
     }
 
     /**
