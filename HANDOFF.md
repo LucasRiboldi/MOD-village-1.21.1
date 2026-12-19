@@ -16,6 +16,14 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
+## Sessão 2026-12-19 — crateras do nivelamento, 0.4.274
+
+- Claude Code com Opus 5.5 (Alto), na `fix/limite-de-corte`, a partir da `main` (`f8962585`, já com o PR #165). Opção A do autor: "Só limitar o corte".
+- `CutLimit` (núcleo, puro) levanta o corte que passa do chão em volta. É chamado por `GradeSurvey`, `GroundSmoothing.smoothWindow` e `SiteSmoothing.smooth`. A geração da vila (`VillageBlend`) não usa o limite.
+- A primeira versão usava só a mediana e deixava parede no paredão (Regra 297). O terreno baixo e largo voltou a puxar rampa; o buraco estreito, não.
+- Sentinela `full` `20261219T034410Z` PASS: 1.555 GameTests. JAR 0.4.274 `FD400E9D…` instalado; não jogada.
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. O PR espera o pedido do autor.
+
 ## Sessão 2026-12-18 — a causa de cada nota do jogo da 0.4.268, 0.4.269 a 0.4.273
 
 - Claude Code com Opus 5.5 (Alto), na `fix/jogo-0268`, a partir da `main` (`47147d00`). Opção B do autor, "Causa de todas as notas": itens 1 a 20 e 22 da [auditoria](docs/testing/relatorios/jogo-20261218-1930-auditoria.md). O item 21 se mede no próximo jogo.

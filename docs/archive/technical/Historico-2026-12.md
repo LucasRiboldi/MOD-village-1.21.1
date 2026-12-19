@@ -136,3 +136,5 @@ Vila nova com a 0.4.100; os itens 1 a 6 vêm da 0.4.74 e seguem sem medida. Depo
 - **Verificação local da 0.4.239.** `fast` passou 2.030 testes unitários, 4 de propriedades e 1.464 GameTests (`reports/test-runs/20261213T191950Z`). `remapJar check` passou. O SHA-256 confere em `build/libs`, `downloads` e `mods`.
 - **Verificação local da 0.4.238.** Passaram 2.030 testes unitários e 4 de propriedades (`reports/test-runs/20261213T182144Z`) e 1.462 GameTests na repetição (`reports/test-runs/20261213T182712Z`). O SHA-256 do JAR instalado confere com o build e `downloads/`.
 - **Verificação local da 0.4.237.** O Sentinela `fast` passou com 1.461 GameTests, 2.030 testes unitários e 4 de propriedades (`reports/test-runs/20261213T160519Z`). Das 475 regras, seis seguem sem teste (33, 47, 300, 367, 387 e 419).
+
+- **Incluído da 0.4.235, despacho da obra (Regra 51, ADR-040).** A produção e a prioridade consideram rotas de peças equivalentes aceitas pelo construtor. O registro da contingência do ciclo identifica o projeto e a dependência sem rota ou as tarefas abertas. Conferir `VC_SUPPLY_ERROR` e `supply-gaps.jsonl` no próximo mundo novo.

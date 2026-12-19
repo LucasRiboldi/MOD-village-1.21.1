@@ -2,6 +2,12 @@
 
 # Development-Log.md
 
+## 19-12-2026 — 0.4.274, o nivelamento não abre crateras
+
+- Jogo da 0.4.273 na planície: 5.096 blocos tirados por três sistemas, até 13 de fundo. Causa e medidas em `docs/testing/relatorios/jogo-20261218-2349-crateras.md`.
+- Regra 556, opção A do autor. `CutLimit` simulado sobre a foto do terreno antes de ir para o código: raio 12, corte de 3 ou mais de 2.012 colunas para 3.
+- Três GameTests vermelhos antes (plano, lote e preparo da obra), verdes depois. Sentinela `full` `20261219T034410Z` PASS, 1.555 GameTests.
+
 ## 17-12-2026 — 0.4.252, grafo sem ponto único de falha
 
 - Avaliação técnica e matemática do grafo (`docs/audit/2026-12-17-avaliacao-grafo.md`, nota 5,6). O autor escolheu a opção B: medir e tirar o "tudo ou nada".

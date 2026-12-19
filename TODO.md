@@ -8,6 +8,9 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **Playtest da 0.4.274, sem crateras (opção A, Regra 556)** — [jogo da 0.4.273](docs/testing/relatorios/jogo-20261218-2349-crateras.md). Em mundo novo com ravina ou gruta perto da vila: nenhum buraco aberto por `nivelamento`, `plano_alturas` ou `entorno_obra`; morro pequeno, paredão e entrada de casa na encosta ainda nivelados.
+- [ ] 🟠 **Juntar áreas isoladas com aterro (nota 2 do jogo da 0.4.273)** — o autor pediu mais blocos na altura do solo para expandir o terreno, e escolheu por ora só limitar o corte. Ravina, gruta e poço natural perto da vila continuam abertos. A cova dentro da ravina ainda é ancorada no fundo dela (`GradeHoles.fill`).
+- [ ] 🟠 **Zelador repete o lote recusado** — no jogo da 0.4.273, 95 passadas em duas janelas (105,181 e 86,180) sem mexer em nada, por falta de apoio embaixo.
 - [ ] 🔴 **Playtest das 0.4.269–0.4.273, a causa de cada nota do jogo da 0.4.268 (opção B, Regras 538–555)** — [auditoria](docs/testing/relatorios/jogo-20261218-1930-auditoria.md). Em mundo novo de taiga, conferir:
   - Nascimento: nenhuma casa voando na praça, canteiro sem alçapão que prende, forja sem relva, casa do pescador sem água (a água fica nos poços, fontes e fazendas).
   - Lotes: nenhum curral nem casa em ilha sem chegada a pé.
