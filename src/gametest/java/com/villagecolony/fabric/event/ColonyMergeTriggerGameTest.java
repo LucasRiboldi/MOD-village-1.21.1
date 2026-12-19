@@ -25,6 +25,7 @@ import net.minecraft.util.math.BlockPos;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /** O gatilho da fusão de colônias — ADR-007, 2026-09-30. */
 public final class ColonyMergeTriggerGameTest implements FabricGameTest {
@@ -82,13 +83,13 @@ public final class ColonyMergeTriggerGameTest implements FabricGameTest {
             VillageColonyMod.BUILDINGS.register(new Building(UUID.randomUUID(), east.id(),
                     ResourceId.vanilla("hut"), at(base, 4), at(base, 7)));
 
-            int unseen = ColonyMergeTrigger.mergeTouchingColonies(context.getWorld(), id -> false);
+            int unseen = mergeAlone(context, id -> false, west, east);
 
             context.assertTrue(unseen == 0 && VillageColonyMod.COLONIES.find(west.id()).isPresent()
                             && VillageColonyMod.COLONIES.find(east.id()).isPresent(),
                     "sem jogador, as colônias encostadas se juntaram");
 
-            int seen = ColonyMergeTrigger.mergeTouchingColonies(context.getWorld(), west.id()::equals);
+            int seen = mergeAlone(context, west.id()::equals, west, east);
 
             context.assertTrue(seen >= 1 && (VillageColonyMod.COLONIES.find(west.id()).isEmpty()
                             || VillageColonyMod.COLONIES.find(east.id()).isEmpty()),
@@ -150,7 +151,7 @@ public final class ColonyMergeTriggerGameTest implements FabricGameTest {
             Arena.forceChunks(context, low, high, false);
         };
         try {
-            context.assertTrue(ColonyMergeTrigger.mergeTouchingColonies(context.getWorld(), id -> id.equals(west.id()) || id.equals(east.id())) > 0
+            context.assertTrue(mergeAlone(context, id -> true, west, east) > 0
                             && (VillageColonyMod.COLONIES.find(west.id()).isEmpty()
                             || VillageColonyMod.COLONIES.find(east.id()).isEmpty()),
                     "as duas colônias do teste devem se unir");
@@ -227,6 +228,19 @@ public final class ColonyMergeTriggerGameTest implements FabricGameTest {
 
     private static ColonyPos at(BlockPos base, int dx) {
         return MinecraftTypeAdapter.toColonyPos(base.add(dx, 0, 0));
+    }
+
+    /** Só estas colônias no registro durante a chamada: a vila que um teste vizinho deixou encostada engolia uma delas. */
+    private static int mergeAlone(TestContext context, Predicate<UUID> attended, Colony... own) {
+        List<Colony> foreign = new ArrayList<>(VillageColonyMod.COLONIES.all());
+        foreign.removeAll(List.of(own));
+        foreign.forEach(colony -> VillageColonyMod.COLONIES.remove(colony.id()));
+
+        try {
+            return ColonyMergeTrigger.mergeTouchingColonies(context.getWorld(), attended);
+        } finally {
+            foreign.forEach(VillageColonyMod.COLONIES::register);
+        }
     }
 
     private static void cleanUp(Colony... colonies) {
