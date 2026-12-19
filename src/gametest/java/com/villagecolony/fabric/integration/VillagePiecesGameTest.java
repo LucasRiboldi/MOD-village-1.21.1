@@ -167,6 +167,90 @@ public class VillagePiecesGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 538: a casa que nasce da rua, dentro da caixa da praça, desce ao chão da praça. O encaixe com a rua é o que a
+     * separa do aldeão do molde, que segue a casa dele.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_pieces", tickLimit = 5)
+    public void aHouseFromTheStreetStandsOnTheSquare(TestContext context) {
+        StructureTemplateManager templates = context.getWorld().getStructureTemplateManager();
+        PoolStructurePiece square = piece(templates, "minecraft:village/taiga/town_centers/taiga_meeting_point_1",
+                new BlockPos(10, 70, 10), BlockRotation.NONE);
+        PoolStructurePiece house = piece(templates, "minecraft:village/taiga/houses/taiga_small_house_5",
+                new BlockPos(13, 73, 14), BlockRotation.NONE);
+        square.addJunction(new net.minecraft.structure.JigsawJunction(13, 71, 14, 0, StructurePool.Projection.TERRAIN_MATCHING));
+        house.addJunction(new net.minecraft.structure.JigsawJunction(13, 73, 14, 0, StructurePool.Projection.TERRAIN_MATCHING));
+        StructureStart start = new StructureStart(
+                context.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_TAIGA),
+                new ChunkPos(0, 0), 0, new StructurePiecesList(List.<StructurePiece>of(square, house)));
+        int size = 48;
+        int[][] natural = new int[size][size];
+        VillageSurface.Kind[][] kinds = new VillageSurface.Kind[size][size];
+
+        for (int x = 0; x < size; x++) {
+            java.util.Arrays.fill(natural[x], 64);
+            java.util.Arrays.fill(kinds[x], VillageSurface.Kind.FREE);
+        }
+
+        VillagePieces.settle(start, natural, kinds, new VillageBlend.Area(2, 2, size - 3, size - 3),
+                new VillageBlend.Area(0, 0, size - 1, size - 1), 0, 0);
+
+        context.assertTrue(square.getBoundingBox().getMinY() + square.getGroundLevelDelta() - 1 == 64,
+                "a praça não desceu ao chão: " + square.getBoundingBox());
+        context.assertTrue(house.getBoundingBox().getMinY() + house.getGroundLevelDelta() - 1 == 64,
+                "a casa ficou no ar sobre a praça: " + house.getBoundingBox());
+        context.complete();
+    }
+
+    /** Regras 540 e 541: posta no mundo, a casa do pescador fica sem água e os canteiros do pedreiro não prendem. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_pieces_repairs", tickLimit = 20)
+    public void thePiecesAreBornDryAndWithoutTrapdoorTraps(TestContext context) {
+        net.minecraft.server.world.ServerWorld world = context.getWorld();
+        StructureTemplateManager templates = world.getStructureTemplateManager();
+
+        for (BlockRotation rotation : List.of(BlockRotation.NONE, BlockRotation.CLOCKWISE_90)) {
+            BlockPos at = context.getAbsolutePos(new BlockPos(0, 120, 0));
+            PoolStructurePiece fisher = piece(templates, "minecraft:village/taiga/houses/taiga_fisher_cottage_1", at, rotation);
+            PoolStructurePiece mason = piece(templates, "minecraft:village/taiga/houses/taiga_masons_house_1",
+                    at.add(0, 30, 0), rotation);
+            StructureStart start = new StructureStart(
+                    world.getRegistryManager().get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_TAIGA),
+                    new ChunkPos(at), 0, new StructurePiecesList(List.<StructurePiece>of(fisher, mason)));
+            PieceRepairs repairs = PieceRepairs.of(start, templates, world.getRegistryManager());
+            List<BlockPos> touched = new java.util.ArrayList<>();
+
+            for (PoolStructurePiece piece : List.of(fisher, mason)) {
+                BlockBox box = piece.getBoundingBox();
+                piece.generate(world, world.getStructureAccessor(), world.getChunkManager().getChunkGenerator(),
+                        world.getRandom(), box, new ChunkPos(at), piece.getPos());
+                BlockPos.stream(box).forEach(pos -> touched.add(pos.toImmutable()));
+            }
+
+            long before = touched.stream().filter(pos -> !world.getFluidState(pos).isEmpty()).count();
+            touched.stream().map(ChunkPos::new).distinct().forEach(pos -> repairs.apply(world.getChunk(pos.x, pos.z)));
+            long water = touched.stream().filter(pos -> !world.getFluidState(pos).isEmpty()).count();
+            List<BlockPos> traps = touched.stream().filter(pos -> world.getBlockState(pos).isAir()
+                    && net.minecraft.util.math.Direction.Type.HORIZONTAL.stream().allMatch(side ->
+                    ColonyPathing.uprightTrapdoor(world, pos.getX() + side.getOffsetX(), pos.getY(),
+                            pos.getZ() + side.getOffsetZ()) == net.minecraft.entity.ai.pathing.PathNodeType.BLOCKED)).toList();
+            touched.forEach(pos -> world.setBlockState(pos, net.minecraft.block.Blocks.AIR.getDefaultState(),
+                    net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE));
+
+            context.assertTrue(before > 0, "a casa do pescador nasceu sem água: o teste não mede nada");
+            context.assertTrue(water == 0, "Regra 541: sobraram " + water + " blocos de água, giro " + rotation);
+            context.assertTrue(traps.isEmpty(), "Regra 540: canteiro que prende em " + traps + ", giro " + rotation);
+        }
+
+        context.complete();
+    }
+
+    private static PoolStructurePiece piece(StructureTemplateManager templates, String id, BlockPos pos, BlockRotation rotation) {
+        StructurePoolElement element = StructurePoolElement.ofLegacySingle(id).apply(StructurePool.Projection.RIGID);
+
+        return new PoolStructurePiece(templates, element, pos, 1, rotation, element.getBoundingBox(templates, pos, rotation),
+                StructureLiquidSettings.APPLY_WATERLOGGING);
+    }
+
     private static PoolStructurePiece house(StructureTemplateManager templates, BlockPos pos) {
         StructurePoolElement element = StructurePoolElement.ofSingle(HOUSE).apply(StructurePool.Projection.RIGID);
         BlockBox box = element.getBoundingBox(templates, pos, BlockRotation.NONE);

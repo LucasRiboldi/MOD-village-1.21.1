@@ -50,7 +50,8 @@ import java.util.UUID;
  *
  * <p>Na escada e no túnel ninguém põe bloco debaixo dos pés (o pilar saiu por decisão do autor, 2026-10-21).
  *
- * <p><b>Nunca desiste.</b> Esgotados os dois, recomeça pela escada. Só o que
+ * <p><b>Nunca desiste, e ninguém fica preso mais de um dia</b> ({@link #LONGEST}, Regra 548): vencido o dia, ele vai para
+ * o centro da vila. Esgotados os dois, recomeça pela escada. Só o que
  * a {@code BlockProtection} protege não é quebrado (Regra 3). Cada troca de
  * jeito é uma tentativa; {@link BedTeleport#STUCK_ATTEMPTS} tentativas sem sair
  * do lugar levam o aldeão para a cama dele (ADR-036 item 15), e o mineiro para a
@@ -97,6 +98,9 @@ final class ClimbOut {
     private static final double MOVE_SPEED = 0.6;
 
 
+    /** O tempo máximo de uma fuga: um dia do jogo (Regra 548). */
+    static final long LONGEST = com.villagecolony.core.coordination.WorkClock.DAY;
+
     /** Uma subida em andamento. */
     static final class Climb {
 
@@ -105,6 +109,8 @@ final class ClimbOut {
         int bestY;
 
         int startY;
+
+        final long since;
 
         int noGain;
 
@@ -135,7 +141,8 @@ final class ClimbOut {
         /** Quantos níveis cada jeito subiu, na ordem de {@link Mode}. */
         final Map<Mode, Integer> upBy = new EnumMap<>(Mode.class);
 
-        Climb(int y) {
+        Climb(int y, long now) {
+            this.since = now;
             this.bestY = y;
             this.startY = y;
         }
@@ -144,6 +151,11 @@ final class ClimbOut {
     private static final Map<UUID, Climb> CLIMBS = new HashMap<>();
 
     private ClimbOut() {
+    }
+
+    /** Se a fuga começada em {@code since} já passou de um dia (Regra 548). */
+    static boolean isOverdue(long since, long now) {
+        return now - since > LONGEST;
     }
 
     /** A cada tique: o passo para o degrau ou o túnel. */
@@ -178,10 +190,16 @@ final class ClimbOut {
     /** Uma passagem: escolhe e faz a próxima ação da subida. */
     static void pass(ServerWorld world, VillagerEntity villager, UUID workerId, BlockPos home, ColonyPos chest) {
         BlockPos feet = villager.getBlockPos();
-        Climb climb = CLIMBS.computeIfAbsent(workerId, id -> new Climb(feet.getY()));
         long now = world.getTime();
+        Climb climb = CLIMBS.computeIfAbsent(workerId, id -> new Climb(feet.getY(), now));
 
         climb.chest = chest;
+
+        if (isOverdue(climb.since, now)
+                && (BedTeleport.toVillage(world, villager, workerId, "a whole day stranded")
+                        || BedTeleport.toBed(world, villager, workerId, "a whole day stranded"))) {
+            return;
+        }
 
         if (climb.moveTo != null || !villager.isOnGround()) {
             return;

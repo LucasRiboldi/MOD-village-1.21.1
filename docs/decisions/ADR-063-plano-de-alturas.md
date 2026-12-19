@@ -116,3 +116,12 @@ blocos entre estruturas de mesmo nível são retirados para que o acesso seja re
   o Zelador que trabalha o que está ao alcance (Regra 525) seguram o atraso; `VC_GRADE pending=` mostra a curva.
 - **Porta tapada no relatório (Regra 528).** A linha `VC_GRADE` ganha `blocked=` no fim: as portas térreas com bloco
   de corpo nos pés ou na cabeça de quem sai. O campo novo vai no fim, e o leitor antigo continua lendo a linha.
+
+## Emenda de 2026-12-18 (Regras 543 a 546): a rua inteira entra no plano
+
+Decisão do autor: opção B do jogo da 0.4.268 na taiga ("causa de todas as notas").
+
+- O caminho e a rua fora da linha do grafo deixam de ser âncora na altura de hoje (Regra 364) e são moldados como o chão livre, com o caminho em cima. A frente de porta é âncora também sobre caminho. Continua preso o caminho que o nivelamento não pode mexer.
+- A cova fechada de até 64 colunas perto de uma estrutura é âncora na altura da saída mais baixa dela.
+- Na folga da boca da mina, a faixa de 1 bloco em volta da estrutura entra no plano só para o corte, até a base dela.
+- A ordem do plano vale dentro de 12 blocos do Zelador antes de valer para a vila inteira; a porta tapada e a linha que espera a calçada continuam na frente.

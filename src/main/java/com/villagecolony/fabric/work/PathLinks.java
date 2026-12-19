@@ -52,6 +52,15 @@ public final class PathLinks {
             }
             Collections.swap(steps, next, closest);
         }
+
+        /** Os passos que faltam a até {@code reach} blocos deste vêm logo depois do passo em curso (Regra 546). */
+        void gather(PathStep from, int reach) {
+            steps.subList(next + 1, steps.size()).sort(java.util.Comparator.comparing(step -> !near(step, from, reach)));
+        }
+
+        static boolean near(PathStep step, PathStep from, int reach) {
+            return Math.abs(step.x() - from.x()) <= reach && Math.abs(step.z() - from.z()) <= reach;
+        }
     }
 
     private static final Map<UUID, Plan> PLANS = new HashMap<>();

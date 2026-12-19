@@ -78,6 +78,24 @@ class GradePlanTest {
         }
     }
 
+    /** Regra 543: a lombada larga da rua fora da linha desce com o chão em volta (nota 7 do jogo da 0.4.268). */
+    @Test
+    void theWideBumpOfTheStreetComesDown() {
+        GradePlan plan = new GradePlan(24, 24);
+
+        for (int x = 0; x < 24; x++) {
+            for (int z = 0; z < 24; z++) {
+                boolean bump = x >= 8 && x <= 14 && z >= 10 && z <= 12;
+                plan.ground(x, z, bump ? 66 : 65);
+                if (z >= 10 && z <= 12) {
+                    plan.path(x, z);
+                }
+            }
+        }
+
+        assertEquals(65, plan.plan().target()[11][11], "Regra 543: a lombada de 7 por 3 da rua ficou");
+    }
+
     /** O que fica fora do plano (pegada de casa, boca da mina, chão do jogador) não muda. */
     @Test
     void whatIsOutOfThePlanKeepsItsHeight() {

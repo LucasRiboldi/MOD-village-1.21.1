@@ -18,6 +18,35 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.273] — candidata, 2026-12-18
+
+- A placa da casa fica acima da porta, e quem não tem ofício da colônia aparece com um nome brasileiro curto (Regra 552).
+- O lenhador sem tarefa acha de uma vez todo tronco sem copa da vila (Regra 553).
+- O lampião do teto fica pendurado na obra (Regra 554), e a estante, o atril e a mesa de cartografia pedem cana ao fazendeiro em vez de surgir no baú (Regra 555).
+
+## [0.4.272] — candidata, 2026-12-18
+
+- O aldeão debaixo da beirada de um lago sai da água, e quem fica sem ar é posto na margem (Regra 547).
+- O mineiro preso não é mais levado de volta ao fundo, não cava a vila quando já está na superfície e não fica preso mais de um dia (Regra 548). A boca nova da mina fica perto da vila (Regra 549).
+- O trabalhador não sobe mais no telhado atrás do alto-forno (Regra 550), e quem fica parado à noite vai para a cama (Regra 551).
+
+## [0.4.271] — candidata, 2026-12-18
+
+- A rua inteira fica lisa: degrau, lombada e cova saem também fora da linha do grafo, com o caminho em cima (Regra 543).
+- A relva acima da base da casa do mineiro, colada na mina, é cortada (Regra 544), e a cova ao lado das construções é enchida rente ao chão (Regra 545).
+- O Zelador termina o que há em volta antes de atravessar a vila, e larga de uma vez o trecho de rua aonde não chega (Regra 546).
+
+## [0.4.270] — candidata, 2026-12-18
+
+- Casa e curral não nascem mais em ilha nem na outra margem: o lote só vale quando se chega dele à vila a pé, sem água no meio (Regra 542).
+
+## [0.4.269] — candidata, 2026-12-18
+
+- A casa, o poste e a pilha que nascem da rua dentro da caixa da praça pisam no chão dela, e não flutuam mais (Regra 538).
+- A forja aberta, o curral e a roça sem porta ficam na altura da rua, sem relva nos vãos (Regra 539).
+- Os canteiros de alçapão da taiga nascem cheios e não prendem mais bicho nem aldeão; na obra da colônia, o alçapão em pé fica em pé (Regra 540).
+- Nenhuma estrutura da vila nasce com água dentro, fora a plantação, o poço e a fonte (Regra 541).
+
 ## [0.4.268] — alpha, 2026-12-18
 
 - Cada profissão do mod tem a sua roupa, com algo na cabeça, por cima da roupa do bioma; o chapéu do bioma some debaixo dela (Regra 537, ADR-086). As texturas saem de `scripts/make_profession_clothes.py`.

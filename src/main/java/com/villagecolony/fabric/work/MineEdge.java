@@ -41,6 +41,12 @@ final class MineEdge {
     /** Quanto pesa cada bloco natural que o Zelador terá de tirar de cima da boca (Regra 359). */
     static final int OVERHANG_COST = 8;
 
+    /** Até quantos blocos do centro a distância da boca não pesa (Regra 549). */
+    static final int NEAR_CENTER = 96;
+
+    /** Quanto pesa cada bloco além disso: a mina longe é um dia inteiro andando (Regra 549). */
+    static final int FAR_COST = 2;
+
     /** Até onde se procura água em volta de cada boca. */
     static final int WATER_LOOK = 16;
 
@@ -90,6 +96,13 @@ final class MineEdge {
     /** Longe da água pesa 4 por bloco, morro pesa 3 por bloco de altura (até {@link #HILL_CAP}). */
     static int score(int waterDistance, int hill) {
         return waterDistance * 4 + hill * 3;
+    }
+
+    /** O que a boca perde por ficar a mais de {@link #NEAR_CENTER} blocos do centro da vila (Regra 549). */
+    static int farCost(BlockPos center, BlockPos mouth) {
+        int away = Math.max(Math.abs(mouth.getX() - center.getX()), Math.abs(mouth.getZ() - center.getZ()));
+
+        return Math.max(0, away - NEAR_CENTER) * FAR_COST;
     }
 
     /**
@@ -213,7 +226,7 @@ final class MineEdge {
         int water = waterDistance(world, mouth.get());
         int hill = Math.max(0, Math.min(HILL_CAP, mouth.get().getY() - center.getY()));
         int overhang = MineSky.overhang(world, mouth.get());
-        int score = score(water, hill) - overhang * OVERHANG_COST;
+        int score = score(water, hill) - overhang * OVERHANG_COST - farCost(center, mouth.get());
         Scored target = reached ? best : fallback;
 
         if (score > target.score && fits.test(new Choice(mouth.get(), side))) {

@@ -153,7 +153,8 @@ public final class BlockShaping {
             outward = Direction.SOUTH;
         }
 
-        if (outward == null) {
+        // O alçapão da beira segue a planta: virado para dentro, ele fica em pé no lado errado (Regra 540).
+        if (outward == null || (block.facing().isPresent() && state.getBlock() instanceof net.minecraft.block.TrapdoorBlock)) {
             return state;
         }
 

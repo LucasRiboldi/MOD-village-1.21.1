@@ -110,6 +110,7 @@
       "com.villagecolony.fabric.work.TerrainSnapshotGameTest",
       "com.villagecolony.fabric.work.BiomeSoilGameTest",
       "com.villagecolony.fabric.work.StreetKeptGameTest",
+      "com.villagecolony.fabric.work.StructureEdgeGameTest",
       "com.villagecolony.fabric.work.NurserySkyGameTest",
       "com.villagecolony.fabric.work.MineHomeWayGameTest",
       "com.villagecolony.fabric.work.PlannedGraphReopenGameTest",

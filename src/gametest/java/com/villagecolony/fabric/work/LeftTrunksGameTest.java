@@ -140,6 +140,36 @@ public class LeftTrunksGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 553: o tronco pelado longe do centro, com relva encostada no pé, aparece já na primeira olhada. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "left_trunks", tickLimit = 20)
+    public void theBareTrunkAtTheEdgeIsFoundAtOnce(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 100, 1)).add(2_900_000, 0, 2_850_200);
+        BlockPos trunk = origin.add(12, 1, 12);
+        // O centro da vila fica a 40 blocos dali: mais de mil colunas antes dele na varredura em anéis.
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(-28, 1, -28));
+
+        platform(world, origin, true);
+
+        try {
+            fixture.colony().restoreBounds(new VillageBounds(origin.getX() - 72, origin.getY(), origin.getZ() - 72,
+                    origin.getX() + SIZE, origin.getY() + 20, origin.getZ() + SIZE));
+
+            for (int y = 0; y < 7; y++) {
+                world.setBlockState(trunk.up(y), Blocks.SPRUCE_LOG.getDefaultState(), 18);
+            }
+            world.setBlockState(trunk.east(), Blocks.GRASS_BLOCK.getDefaultState(), 18);
+
+            context.assertTrue(LeftTrunks.find(world, fixture.colony()).filter(trunk::equals).isPresent(),
+                    "Regra 553: o tronco sem copa ficou para outra passada, ou a relva do lado o salvou");
+        } finally {
+            fixture.cleanUp();
+            platform(world, origin, false);
+        }
+
+        context.complete();
+    }
+
     /** O chão do cenário, com o pedaço carregado; ou o cenário de volta a ar. */
     private static void platform(ServerWorld world, BlockPos origin, boolean build) {
         for (int cx = (origin.getX() >> 4) - 1; cx <= ((origin.getX() + SIZE) >> 4) + 1; cx++) {

@@ -39,4 +39,18 @@ public class SurfaceIngredientNeedsGameTest implements FabricGameTest {
                 "um gelo azul (9 gelos compactados de 9 gelos) devia pedir 81 gelos: " + wanted);
         context.complete();
     }
+
+    /** Regra 555: a estante e o atril pedem a cana do papel; sem isto ninguém a colhia e a peça surgia no baú. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "surface_needs")
+    public void aBookshelfAndALecternAskForSugarCane(TestContext context) {
+        for (var piece : java.util.List.of(Blocks.BOOKSHELF, Blocks.LECTERN, Blocks.CARTOGRAPHY_TABLE)) {
+            Map<ResourceType, Integer> wanted = new HashMap<>();
+
+            WorkMaterialRecipeNeeds.addSmeltedIngredients(context.getWorld(),
+                    MinecraftTypeAdapter.toResourceId(piece), 1, wanted);
+
+            context.assertTrue(wanted.getOrDefault(ResourceType.SUGAR_CANE, 0) > 0, piece + " não pediu cana: " + wanted);
+        }
+        context.complete();
+    }
 }

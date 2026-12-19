@@ -63,7 +63,9 @@ public class CraftingGameTest implements FabricGameTest {
     /** Colônia, fabricante, baú e tarefa reservada. */
     private static Fixture setUp(TestContext context, int logs) {
         context.setBlockState(CHEST, Blocks.CHEST.getDefaultState());
-        context.getWorld().setTimeOfDay(Schedule.WORK_TIME);
+        // Outro lote pode mudar a hora e soltar o pedaço do mapa: o teste segura os dois.
+        Arena.holdWorkTime(context, Schedule.WORK_TIME);
+        Arena.holdGround(context);
 
         ServerWorld world = context.getWorld();
         ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));
@@ -334,16 +336,22 @@ public class CraftingGameTest implements FabricGameTest {
     public void withoutLogsTheTaskEnds(TestContext context) {
         Fixture fixture = setUp(context, 0);
 
-        context.runAtTick(60, () -> {
-            try {
-                context.assertTrue(
-                        fixture.task.state() == TaskState.COMPLETED,
-                        "a tarefa devia ter se encerrado, está em " + fixture.task.state());
-            } finally {
-                fixture.owned.cleanUp();
+        boolean[] ended = {false};
+        context.runAtEveryTick(() -> {
+            if (ended[0]) {
+                return;
             }
-
-            context.complete();
+            if (fixture.task.state() == TaskState.COMPLETED) {
+                ended[0] = true;
+                fixture.owned.cleanUp();
+                context.complete();
+            }
+        });
+        context.runAtTick(290, () -> {
+            if (!ended[0]) {
+                fixture.owned.cleanUp();
+                context.assertTrue(false, "a tarefa devia ter se encerrado, está em " + fixture.task.state());
+            }
         });
     }
 
@@ -367,6 +375,7 @@ public class CraftingGameTest implements FabricGameTest {
 
         context.setBlockState(CHEST, Blocks.CHEST.getDefaultState());
         Arena.holdWorkTime(context, Schedule.WORK_TIME);
+        Arena.holdGround(context);
 
         ServerWorld world = context.getWorld();
         ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));
@@ -650,6 +659,7 @@ public class CraftingGameTest implements FabricGameTest {
     private static Fixture setUpStairDemand(TestContext context) {
         context.setBlockState(CHEST, Blocks.CHEST.getDefaultState());
         Arena.holdWorkTime(context, Schedule.WORK_TIME);
+        Arena.holdGround(context);
 
         ServerWorld world = context.getWorld();
         ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));
@@ -702,7 +712,8 @@ public class CraftingGameTest implements FabricGameTest {
     /** Colônia com lajes e uma obra que pede composteira. */
     private static Fixture setUpComposterWork(TestContext context) {
         context.setBlockState(CHEST, Blocks.CHEST.getDefaultState());
-        context.getWorld().setTimeOfDay(Schedule.WORK_TIME);
+        Arena.holdWorkTime(context, Schedule.WORK_TIME);
+        Arena.holdGround(context);
 
         ServerWorld world = context.getWorld();
         ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));
@@ -755,7 +766,8 @@ public class CraftingGameTest implements FabricGameTest {
     /** Colônia com tora de cerejeira e uma obra que pede viga de carvalho. */
     private static Fixture setUpStripping(TestContext context) {
         context.setBlockState(CHEST, Blocks.CHEST.getDefaultState());
-        context.getWorld().setTimeOfDay(Schedule.WORK_TIME);
+        Arena.holdWorkTime(context, Schedule.WORK_TIME);
+        Arena.holdGround(context);
 
         ServerWorld world = context.getWorld();
         ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));
@@ -971,7 +983,8 @@ public class CraftingGameTest implements FabricGameTest {
             TestContext context, ProfessionType profession, TaskType type) {
 
         context.setBlockState(CHEST, Blocks.CHEST.getDefaultState());
-        context.getWorld().setTimeOfDay(Schedule.WORK_TIME);
+        Arena.holdWorkTime(context, Schedule.WORK_TIME);
+        Arena.holdGround(context);
 
         ServerWorld world = context.getWorld();
         ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));
@@ -1050,7 +1063,8 @@ public class CraftingGameTest implements FabricGameTest {
         BlockPos stand = new BlockPos(3, 2, 2);
 
         context.setBlockState(CHEST, Blocks.CHEST.getDefaultState());
-        context.getWorld().setTimeOfDay(Schedule.WORK_TIME);
+        Arena.holdWorkTime(context, Schedule.WORK_TIME);
+        Arena.holdGround(context);
 
         ServerWorld world = context.getWorld();
         ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));
@@ -1134,7 +1148,8 @@ public class CraftingGameTest implements FabricGameTest {
             tickLimit = 100)
     public void theWorkAsksForItsUncataloguedPieceBeforeWaiting(TestContext context) {
         context.setBlockState(CHEST, Blocks.CHEST.getDefaultState());
-        context.getWorld().setTimeOfDay(Schedule.WORK_TIME);
+        Arena.holdWorkTime(context, Schedule.WORK_TIME);
+        Arena.holdGround(context);
 
         ServerWorld world = context.getWorld();
         ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));

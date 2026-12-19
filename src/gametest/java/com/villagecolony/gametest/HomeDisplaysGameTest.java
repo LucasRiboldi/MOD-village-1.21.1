@@ -4,6 +4,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.worker.model.ProfessionType;
+import com.villagecolony.core.worker.model.ShortNames;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.ChestMarker;
@@ -75,6 +76,15 @@ public class HomeDisplaysGameTest implements FabricGameTest {
             context.assertTrue(sign.getBlockPos().getZ() < door.getZ(), "a placa precisa ficar do lado de fora");
             context.assertTrue(sign.getText().getString().contains("Ana") && sign.getText().getString().contains("Beto"),
                     "a placa precisa listar os dois moradores");
+            context.assertTrue(sign.getBlockPos().getX() == door.getX() && sign.getY() >= door.getY() + 2,
+                    "Regra 552: a placa tapa a porta, em " + sign.getPos());
+            first.setCustomName(null);
+            HomeDisplays.reconcile(world, colony, door, visitors);
+            context.assertTrue(sign.getText().getString().contains(ShortNames.of(first.getUuid()))
+                            && !sign.getText().getString().contains("Morador"),
+                    "Regra 552: quem não tem ofício ficou sem nome de gente: " + sign.getText().getString());
+            first.setCustomName(Text.literal("Ana"));
+            HomeDisplays.reconcile(world, colony, door, visitors);
 
             BlockPos chest = min.add(4, 1, 1);
             world.setBlockState(chest, Blocks.CHEST.getDefaultState());

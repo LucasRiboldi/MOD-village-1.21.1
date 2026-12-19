@@ -39,6 +39,9 @@ public class DesertFixesGameTest implements FabricGameTest {
                     "a um da altura do caminho continuou preso");
             context.assertTrue(StrandedWorkers.wayOf(below).equals(Optional.of(feet.up(20))),
                     "a subida não mira o caminho dele");
+            context.assertTrue(StrandedWorkers.isFar(feet.add(StrandedWorkers.WAY_NEAR + 1, 12, 0), feet)
+                            && !StrandedWorkers.isFar(feet.up(20), feet),
+                    "Regra 548: a boca longe da mina ainda prende quem já está na superfície");
             context.assertTrue(StrandedWorkers.reachedTheWay(plain, feet),
                     "controle: o encalhado sem caminho deixou de sair como antes");
         } finally {

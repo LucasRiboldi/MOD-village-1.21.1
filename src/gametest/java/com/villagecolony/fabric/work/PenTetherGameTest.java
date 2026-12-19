@@ -139,7 +139,7 @@ public class PenTetherGameTest implements FabricGameTest {
         });
     }
 
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_lead_slope", tickLimit = 520)
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_lead_slope", tickLimit = 1_600)
     public void theAnimalWalksFromASideLedgeThroughTheGate(TestContext context) {
         int height = 160;
         com.villagecolony.gametest.Arena.forceChunks(context, BlockPos.ORIGIN, new BlockPos(10, 0, 9), true);
@@ -182,6 +182,15 @@ public class PenTetherGameTest implements FabricGameTest {
         StringBuilder history = new StringBuilder();
         int[] ticks = {0};
         context.runAtEveryTick(() -> {
+            if (ticks[0] >= 490) {
+                return;
+            }
+            // O fim de outro lote solta todo pedaço forçado do mundo: este segura o dele, e o relógio do cenário só
+            // anda com os dois bichos vivos.
+            Arena.forceChunks(context, BlockPos.ORIGIN, new BlockPos(10, 0, 9), true);
+            if (!Arena.alive(context, cow, shepherd)) {
+                return;
+            }
             if (!finished[0] && (ShepherdHerding.atGate(herd.phase) || context.getWorld().getTime() % 5 == 0)) {
                 if (shepherd.getY() > gate.getY() + 1.5) {
                     if (herd.phase == ShepherdHerding.Phase.JUMP_IN) jumped[0] = true;
@@ -226,8 +235,9 @@ public class PenTetherGameTest implements FabricGameTest {
                         .append(" parado=").append(cow.getNavigation().isIdle())
                         .append(" corda=").append(cow.getLeashHolder() == shepherd);
             }
-        });
-        context.runAtTick(490, () -> {
+            if (ticks[0] < 490) {
+                return;
+            }
             try {
                 context.assertTrue(cow.age > 100, "a arena não manteve a vaca ativa" + history);
                 context.assertTrue(finished[0] && pen.reach().contains(cow.getBlockPos()),

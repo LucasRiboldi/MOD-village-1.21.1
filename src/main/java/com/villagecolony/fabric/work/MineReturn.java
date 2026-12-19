@@ -15,7 +15,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -53,6 +52,9 @@ import java.util.UUID;
  *       retorno, nem na subida de reserva do {@link ClimbOut}.
  * </ol>
  *
+ * <p>A volta nunca leva para baixo: subindo por outro lado, ele procura o rastro só da altura dele para cima, e o rastro
+ * inteiro abaixo dos pés acaba. Depois de {@link #MAX_FAILS} falhas o retorno também acaba, e só a subida age (Regra 548).
+ *
  * <p>Se faltar o rastro desde a superfície, o mineiro usa as etapas registradas
  * do grafo (ADR-042 D7). Sem passagem, a subida de reserva mira a borda da vila.
  */
@@ -71,81 +73,24 @@ public final class MineReturn {
     /** Quantas pisadas do rastro cada trecho da volta cobre. */
     static final int SEGMENT = 10;
 
-    /** O tamanho máximo do rastro guardado. */
-    static final int MAX_TRAIL = 2_048;
-
     /** Passagens até tentar de novo um retorno que falhou. */
     static final int RETRY_PASSES = 30;
 
     /** Trechos seguidos sem avançar no rastro antes de dar o retorno como falho. */
     private static final int MAX_STALLS = 3;
 
+    /** Falhas do retorno nesta fuga antes de ele acabar de vez (Regra 548). */
+    static final int MAX_FAILS = 3;
+
+    /** Quanto a pisada do rastro pode ficar abaixo dos pés dele: o corredor ondula (Regra 548). */
+    static final int BELOW = 3;
+
     /** A margem fora da caixa para onde a subida de reserva mira. */
     private static final int OUTSIDE_MARGIN = 4;
 
-    private static final class Trail {
+    private static final Map<UUID, MineTrail.Trail> TRAILS = new HashMap<>();
 
-        final List<BlockPos> cells = new ArrayList<>();
-
-        final Map<BlockPos, Integer> index = new HashMap<>();
-
-        boolean fromSurface;
-        boolean fromGraph;
-
-        void reset(BlockPos entrance, boolean atTheSurface) {
-            fromSurface = atTheSurface;
-            cells.clear();
-            index.clear();
-            add(entrance);
-        }
-
-        void add(BlockPos cell) {
-            Integer seen = index.get(cell);
-
-            if (seen != null) {
-                // Voltou a um lugar já pisado: o laço some do rastro.
-                for (int i = cells.size() - 1; i > seen; i--) {
-                    index.remove(cells.remove(i));
-                }
-
-                return;
-            }
-
-            if (cells.size() < MAX_TRAIL) {
-                index.put(cell, cells.size());
-                cells.add(cell);
-            }
-        }
-    }
-
-    private static final class Retrace {
-
-        final List<BlockPos> cells;
-
-        final Map<BlockPos, Integer> index;
-
-        /** A pisada do rastro mais perto da boca já alcançada. */
-        int at;
-
-        final boolean fromGraph;
-
-        DetourWalker walker;
-
-        int stalls;
-
-        int cooldown;
-
-        Retrace(Trail trail) {
-            this.cells = List.copyOf(trail.cells);
-            this.index = Map.copyOf(trail.index);
-            this.at = cells.size() - 1;
-            this.fromGraph = trail.fromGraph;
-        }
-    }
-
-    private static final Map<UUID, Trail> TRAILS = new HashMap<>();
-
-    private static final Map<UUID, Retrace> RETRACES = new HashMap<>();
+    private static final Map<UUID, MineTrail.Retrace> RETRACES = new HashMap<>();
 
     private MineReturn() {
     }
@@ -166,7 +111,7 @@ public final class MineReturn {
 
     /** Uma pisada: na superfície, o rastro recomeça dela. */
     static void walked(UUID id, BlockPos feet, boolean atTheSurface) {
-        Trail trail = TRAILS.computeIfAbsent(id, ignored -> new Trail());
+        MineTrail.Trail trail = TRAILS.computeIfAbsent(id, ignored -> new MineTrail.Trail());
 
         if (atTheSurface || trail.cells.isEmpty()) {
             trail.reset(feet, atTheSurface);
@@ -182,7 +127,7 @@ public final class MineReturn {
     }
 
     /** Reabre o caminho pela escada arquivada, usando apenas apoios secos e carregados (ADR-042 D7). */
-    private static Optional<Trail> recordedTrail(ServerWorld world, UUID id, BlockPos feet) {
+    private static Optional<MineTrail.Trail> recordedTrail(ServerWorld world, UUID id, BlockPos feet) {
         return VillageColonyMod.WORKERS.find(id)
                 .filter(worker -> worker.profession().orElse(null) == ProfessionType.MINER)
                 .flatMap(worker -> MineWorkSites.forWorker(worker.colonyId(), id))
@@ -202,7 +147,7 @@ public final class MineReturn {
                             || !BuilderApproach.standable(world, at))) {
                         return Optional.empty();
                     }
-                    Trail graph = new Trail();
+                    MineTrail.Trail graph = new MineTrail.Trail();
                     graph.fromGraph = true;
                     prefix.forEach(graph::add);
                     graph.add(feet);
@@ -216,10 +161,10 @@ public final class MineReturn {
      * @return se o retorno cuida dele agora; falso deixa a subida de reserva agir
      */
     static boolean pass(ServerWorld world, VillagerEntity villager, UUID id) {
-        Retrace retrace = RETRACES.get(id);
+        MineTrail.Retrace retrace = RETRACES.get(id);
 
         if (retrace == null) {
-            Trail trail = TRAILS.get(id);
+            MineTrail.Trail trail = TRAILS.get(id);
             if (trail == null || !trail.fromSurface) {
                 trail = recordedTrail(world, id, villager.getBlockPos()).orElse(trail);
             }
@@ -228,13 +173,25 @@ public final class MineReturn {
                 return false;
             }
 
-            retrace = new Retrace(trail);
+            retrace = new MineTrail.Retrace(trail);
             RETRACES.put(id, retrace);
 
             VillageColonyMod.LOGGER.info(
                     "Stranded worker {} returns via {} ({} points), entrance at {}",
                     shortId(id), retrace.fromGraph ? "mine graph" : "trail", retrace.cells.size(),
                     retrace.cells.getFirst().toShortString());
+        }
+
+        if (retrace.over) {
+            return false;
+        }
+
+        if (retrace.walker == null && !keepAbove(retrace, villager.getBlockPos().getY())) {
+            retrace.over = true;
+            VillageColonyMod.LOGGER.info("Stranded worker {} leaves its trail — all of it is below {}, and it only climbs",
+                    shortId(id), villager.getBlockPos().toShortString());
+
+            return false;
         }
 
         if (retrace.cooldown > 0) {
@@ -277,9 +234,28 @@ public final class MineReturn {
         return true;
     }
 
+    /**
+     * Passa o retorno para a pisada mais funda que não fica abaixo dos pés dele (Regra 548).
+     *
+     * @return falso quando o rastro que falta está todo abaixo
+     */
+    private static boolean keepAbove(MineTrail.Retrace retrace, int feetY) {
+        int at = retrace.at;
+
+        while (at >= 0 && retrace.cells.get(at).getY() < feetY - BELOW) {
+            at--;
+        }
+
+        if (at >= 0) {
+            retrace.at = at;
+        }
+
+        return at >= 0;
+    }
+
     /** Um tique do trecho em curso. */
     static void drive(ServerWorld world, VillagerEntity villager, UUID id, ColonyPos chest) {
-        Retrace retrace = RETRACES.get(id);
+        MineTrail.Retrace retrace = RETRACES.get(id);
 
         if (retrace == null || retrace.walker == null) {
             return;
@@ -317,30 +293,32 @@ public final class MineReturn {
 
     /** Se um trecho do retorno está andando agora. */
     static boolean isDriving(UUID id) {
-        Retrace retrace = RETRACES.get(id);
+        MineTrail.Retrace retrace = RETRACES.get(id);
 
         return retrace != null && retrace.walker != null;
     }
 
     /** Em que pé está o retorno, para o teste dizer onde parou. */
     static String stateOf(UUID id) {
-        Retrace retrace = RETRACES.get(id);
+        MineTrail.Retrace retrace = RETRACES.get(id);
 
         return retrace == null ? "none"
                 : "at step " + retrace.at + " of " + retrace.cells.size()
+                        + (retrace.over ? ", over" : "")
                         + (retrace.walker != null ? ", walking" : "")
                         + (retrace.cooldown > 0 ? ", waiting " + retrace.cooldown : "");
     }
 
-    private static void fail(UUID id, Retrace retrace, String why) {
+    private static void fail(UUID id, MineTrail.Retrace retrace, String why) {
         retrace.walker = null;
         retrace.stalls = 0;
         retrace.cooldown = RETRY_PASSES;
+        retrace.over = ++retrace.fails >= MAX_FAILS;
 
         VillageColonyMod.LOGGER.info(
-                "Stranded worker {} cannot go back the way it came for now ({}) — climbing meanwhile,"
-                        + " trying again in {} s",
-                shortId(id), why, RETRY_PASSES);
+                "Stranded worker {} cannot go back the way it came for now ({}) — climbing meanwhile, {}",
+                shortId(id), why, retrace.over ? "and for good after " + MAX_FAILS + " tries"
+                        : "trying again in " + RETRY_PASSES + " s");
     }
 
     /**
@@ -448,7 +426,7 @@ public final class MineReturn {
     /** Os rastros que voltam do save, na ordem em que foram pisados. */
     public static void restore(Map<UUID, long[]> saved) {
         saved.forEach((id, cells) -> {
-            Trail trail = new Trail();
+            MineTrail.Trail trail = new MineTrail.Trail();
 
             for (long cell : cells) {
                 trail.add(BlockPos.fromLong(cell));

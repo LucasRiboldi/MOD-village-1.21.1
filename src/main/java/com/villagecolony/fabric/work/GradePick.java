@@ -9,6 +9,9 @@ import java.util.function.Predicate;
  */
 final class GradePick {
 
+    /** Até onde ele termina o que há em volta antes de atravessar a vila (Regra 546). */
+    static final int NEIGHBOURHOOD = 12;
+
     private GradePick() {
     }
 
@@ -40,8 +43,9 @@ final class GradePick {
 
     /**
      * A coluna mais perto de (x, z), sendo {@code start} uma que ele pode pegar. Depois da frente de porta vem a coluna da
-     * linha do grafo que espera a calçada, em toda a fila (Regra 441); senão, a mais perto entre todas as da fila com a
-     * prioridade da primeira, e a ordem do plano fica (ADR-063 §3, Regras 391 e 525).
+     * linha do grafo que espera a calçada, em toda a fila (Regra 441); depois, o que houver a até
+     * {@value #NEIGHBOURHOOD} blocos dele, pela ordem do plano, para ele terminar a volta antes de atravessar a vila (Regra
+     * 546); senão, a mais perto entre todas as da fila com a prioridade da primeira (ADR-063 §3, Regras 391 e 525).
      */
     static int nearest(List<int[]> queue, int start, int x, int z, Predicate<int[]> waitsForPaving, Predicate<int[]> takeable) {
         int rank = queue.get(start)[3];
@@ -57,6 +61,14 @@ final class GradePick {
                     best = i;
                     bestDistance = distance;
                 }
+            }
+        }
+
+        if (bestDistance == Long.MAX_VALUE && rank > 0) {
+            int around = atHand(queue, start, x, z, NEIGHBOURHOOD, takeable);
+
+            if (around >= 0) {
+                return around;
             }
         }
 

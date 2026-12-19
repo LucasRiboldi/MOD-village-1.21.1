@@ -3,7 +3,8 @@
 ## Retomada — série 0.4.248 a 0.4.268
 
 - Parta da `main`. A versão de referência para o próximo playtest é a **0.4.268 alpha**: [registro de entrega](docs/releases/v0.4.268.md) e [pré-lançamento](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.268-alpha), com o commit e o SHA-256 do JAR de distribuição.
-- O autor sempre começa com mundo novo. As versões 0.4.253 a 0.4.268 esperam o primeiro jogo. Quando ele disser que entrou no jogo, use `vc-log-driven-fix` e confirme a versão carregada. [Critérios](TODO.md)
+- A 0.4.268 foi jogada em 18-12 na taiga: [22 achados](docs/testing/relatorios/jogo-20261218-1930-auditoria.md), com as correções nas candidatas 0.4.269 a 0.4.273 (seção seguinte).
+- O autor sempre começa com mundo novo. As versões 0.4.253 a 0.4.267 foram jogadas só dentro da 0.4.268. Quando ele disser que entrou no jogo, use `vc-log-driven-fix` e confirme a versão carregada. [Critérios](TODO.md)
 - Confirme primeiro as roupas, as bancadas, o nivelamento e as portas livres. Falta o print do `/vc lotes` na ilha do deserto.
 
 ## Retomada — série 0.4.231 a 0.4.243
@@ -14,6 +15,15 @@
 - Para retomar P4, siga um pedido de carpinteiro, pedreiro e fundidor do insumo ao depósito. Compare tempo com demanda, reserva para obra, falta de insumo e retomada do próprio ofício. Para retomar a mina, preserve o escopo da ADR-079 e confira casca, patamar e atribuição exclusiva do baú. [Auditoria dos cinco biomas](docs/testing/relatorios/jogo-20261213-144121-5-biomas-auditoria.md)
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
+
+## Sessão 2026-12-18 — a causa de cada nota do jogo da 0.4.268, 0.4.269 a 0.4.273
+
+- Claude Code com Opus 5.5 (Alto), na `fix/jogo-0268`, a partir da `main` (`47147d00`). Opção B do autor, "Causa de todas as notas": itens 1 a 20 e 22 da [auditoria](docs/testing/relatorios/jogo-20261218-1930-auditoria.md). O item 21 se mede no próximo jogo.
+- 0.4.269 (538–541): `VillageBlend`, `TemplateRepairs`. 0.4.270 (542): chegada a pé no lote. 0.4.271 (543–546): `GradePits`, `GradePick`, rua fora da linha nivelada. 0.4.272 (547–551): `WaterRescue`, `MineReturn` e `MineTrail`, `MineEdge.farCost`, `VanillaProfessionGuard.tick`, `NightHome`. 0.4.273 (552–555): `HomeDisplays`, `ShortNames`, `BareTrunks`, `ShapeStates` (`hanging`), `WorkMaterialRecipeNeeds`.
+- Aceito pelo autor com a opção B: a rua fora do grafo também é nivelada; a água sai da casa do pescador e fica nas fazendas.
+- Sobre os troncos: nenhuma regra recusava três dos quatro. A varredura em anéis lia 1.024 colunas por passada e não chegava a eles. Essa causa é a mais provável, sem prova direta no log; a linha `VC_LEFT_TRUNK_KEPT` mostra o próximo caso.
+- Sentinela `full` `20261219T013533Z` PASS: 1.552 GameTests, sem falha (a primeira rodada teve uma queda do cenário do pastor, cujo pedaço do mapa era solto por outro lote; o teste agora o segura). JAR 0.4.273 `935FA926…` instalado; não jogada.
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. Sem push: o PR espera o pedido do autor.
 
 ## Sessão 2026-12-18 — roupa das profissões, 0.4.268
 

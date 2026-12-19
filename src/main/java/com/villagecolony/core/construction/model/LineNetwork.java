@@ -18,7 +18,7 @@ import java.util.Set;
 public final class LineNetwork {
 
     /** O calombo ou buraco mais comprido que some, em colunas. */
-    public static final int MAX_BUMP = 6;
+    public static final int MAX_BUMP = 12;
 
     /** O teto de passadas: cada uma mexe no máximo um bloco por trecho. */
     private static final int MAX_PASSES = 32;

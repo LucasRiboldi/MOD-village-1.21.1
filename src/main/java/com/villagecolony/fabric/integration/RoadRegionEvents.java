@@ -40,6 +40,9 @@ public final class RoadRegionEvents {
     private static final Map<UUID, Map<Long, Integer>> REFUSED = new HashMap<>();
     private static final Set<UUID> RESCAN_REQUESTS = new HashSet<>();
 
+    /** Colônia → coluna → até que tique ela fica fora da busca (Regra 546). */
+    private static final Map<UUID, Map<Long, Long>> ASIDE = new HashMap<>();
+
     private RoadRegionEvents() {
     }
 
@@ -60,7 +63,37 @@ public final class RoadRegionEvents {
     }
 
     public static Set<Long> refusedColumns(UUID colonyId) {
-        return REFUSED.getOrDefault(colonyId, Map.of()).keySet();
+        Set<Long> refused = REFUSED.getOrDefault(colonyId, Map.of()).keySet();
+        Set<Long> aside = ASIDE.getOrDefault(colonyId, Map.of()).keySet();
+
+        if (aside.isEmpty()) {
+            return refused;
+        }
+
+        Set<Long> both = new HashSet<>(refused);
+        both.addAll(aside);
+
+        return both;
+    }
+
+    /** O passo vizinho do inalcançável fica fora da busca até {@code until}, e depois volta a ser oferecido (Regra 546). */
+    public static void asideUntil(UUID colonyId, PathStep step, long until) {
+        ASIDE.computeIfAbsent(colonyId, ignored -> new HashMap<>()).put(ColonyRoads.column(step.x(), step.z()), until);
+    }
+
+    /** Devolve à busca os passos cujo prazo venceu (Regra 546). */
+    public static void expire(UUID colonyId, long now) {
+        Map<Long, Long> aside = ASIDE.get(colonyId);
+
+        if (aside != null && aside.entrySet().removeIf(entry -> {
+            if (entry.getValue() > now) {
+                return false;
+            }
+            mark(colonyId, ColonyRoads.xOf(entry.getKey()), ColonyRoads.zOf(entry.getKey()));
+            return true;
+        }) && aside.isEmpty()) {
+            ASIDE.remove(colonyId);
+        }
     }
 
     /**
@@ -146,6 +179,7 @@ public final class RoadRegionEvents {
     public static void clearAll() {
         MARKED.clear();
         REFUSED.clear();
+        ASIDE.clear();
         RESCAN_REQUESTS.clear();
     }
 }

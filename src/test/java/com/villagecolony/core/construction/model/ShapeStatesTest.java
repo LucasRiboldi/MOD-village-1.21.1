@@ -40,6 +40,21 @@ class ShapeStatesTest {
         assertEquals(Map.of(), ShapeStates.of(Map.of("shape", "ascending_east")), "trilho gira diferente");
     }
 
+    /** Regra 540: o alçapão em pé continua em pé na obra; a porta aberta do molde não passa. */
+    @Test
+    void theUprightTrapdoorPassesAndTheOpenDoorDoesNot() {
+        assertEquals(Map.of("half", "top", "open", "true"), ShapeStates.of(Map.of("half", "top", "open", "true")));
+        assertEquals(Map.of("half", "top"), ShapeStates.of(Map.of("half", "top", "open", "false")));
+        assertEquals(Map.of(), ShapeStates.of(Map.of("half", "lower", "open", "true")));
+    }
+
+    /** Regra 554: o lampião do teto continua pendurado na obra. */
+    @Test
+    void theHangingLanternPasses() {
+        assertEquals(Map.of("hanging", "true"), ShapeStates.of(Map.of("hanging", "true", "waterlogged", "false")));
+        assertEquals(Map.of(), ShapeStates.of(Map.of("hanging", "false")));
+    }
+
     @Test
     void theStateTextOfAJigsawIsRead() {
         assertEquals(Map.of("half", "top", "shape", "straight"),

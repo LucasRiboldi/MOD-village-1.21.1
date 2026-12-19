@@ -14,8 +14,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Regra 364 (nota do jogo da 0.4.141, N2 🅲: "blocos surgindo do nada"): o Zelador só sobe ou desce chão natural; a rua
- * e o caminho ficam na altura e no bloco em que estão.
+ * Regra 364 (nota do jogo da 0.4.141, N2 🅲: "blocos surgindo do nada"): fora do plano de alturas só o chão natural sobe
+ * ou desce. Regra 543 (jogo da 0.4.268, notas 7, 9, 14 e 15): no plano, a rua fora da linha do grafo acompanha o chão em
+ * volta, com o caminho em cima, sem bloco novo.
  */
 public class StreetKeptGameTest implements FabricGameTest {
 
@@ -48,9 +49,9 @@ public class StreetKeptGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** O plano de alturas não põe o caminho na fila do Zelador, nem quando ele fica um acima do chão em volta. */
+    /** Regra 543: o caminho fora da linha, um acima do chão em volta, desce com o caminho em cima. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "street_kept_plan", tickLimit = 20)
-    public void theHeightPlanLeavesThePathWhereItIs(TestContext context) {
+    public void theStreetOutsideTheLineFollowsTheGround(TestContext context) {
         ServerWorld world = context.getWorld();
         // Longe da arena: a barreira que a cerca seria o topo das colunas.
         BlockPos base = context.getAbsolutePos(BlockPos.ORIGIN).add(2_500_000, 20, 2_500_000);
@@ -79,9 +80,12 @@ public class StreetKeptGameTest implements FabricGameTest {
             Optional<GradeSurvey.Survey> survey = GradeSurvey.read(world, colony);
 
             context.assertTrue(survey.isPresent(), "o plano não foi lido");
-            context.assertTrue(survey.get().work().stream().noneMatch(item -> item[0] == path.getX() && item[1] == path.getZ()),
-                    "Regra 364: o caminho entrou na fila do Zelador para mudar de altura");
+            GradeWork.apply(world, colony, 100);
+            context.assertTrue(world.getBlockState(path).isAir() && world.getBlockState(path.down()).isOf(Blocks.DIRT_PATH),
+                    "Regra 543: a lombada da rua fora da linha ficou: " + world.getBlockState(path) + " sobre "
+                            + world.getBlockState(path.down()));
         } finally {
+            GradeWork.forget(colony.id());
             force(world, base, false);
         }
 

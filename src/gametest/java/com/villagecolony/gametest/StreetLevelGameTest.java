@@ -79,6 +79,23 @@ public class StreetLevelGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 539: sem porta, o encaixe da rua fica um acima do chão. Com a rua na camada dele, a forja aberta nascia um
+     * bloco enterrada, com relva nos vãos.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "street_level", tickLimit = 20)
+    public void aPlanWithoutADoorHasItsStreetOneBelowTheConnector(TestContext context) {
+        java.util.Map.of("taiga/houses/taiga_armorer_2", 0, "taiga/houses/taiga_weaponsmith_2", 0,
+                "plains/houses/plains_animal_pen_1", 0, "desert/houses/desert_large_farm_1", 1,
+                "savanna/houses/savanna_small_farm", 1, "plains/houses/plains_large_farm_1", 0).forEach((path, layer) -> {
+                    Blueprint plan = StructureBlueprintReader.read(context.getWorld(),
+                            ResourceId.vanilla("village/" + path)).orElseThrow();
+                    context.assertTrue(plan.streetLayer() == layer,
+                            path + ": rua em " + plan.streetLayer() + ", devia ser " + layer);
+                });
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "street_level", tickLimit = 20)
     public void theHouseOfTheSessionHasItsStreetOnLayerOne(TestContext context) {
         context.assertTrue(read(context, "plains_small_house_5").streetLayer() == 1,

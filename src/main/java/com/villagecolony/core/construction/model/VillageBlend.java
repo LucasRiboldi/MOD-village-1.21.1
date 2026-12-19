@@ -106,8 +106,9 @@ public final class VillageBlend {
      *
      * <p>As peças se assentam da maior para a menor, e cada uma fica na faixa que as já assentadas deixam: no máximo
      * o piso delas mais a distância por lado entre as pegadas (o degrau de 1 de {@link VillageSurface}). Sem a faixa,
-     * duas peças chatas numa encosta íngreme ficam mais longe em altura do que o caminho entre elas sobe. A peça cuja
-     * pegada cruza a de uma maior já assentada (o aldeão do molde dentro da casa) anda junto com ela.
+     * duas peças chatas numa encosta íngreme ficam mais longe em altura do que o caminho entre elas sobe. A peça presa a
+     * outra (o aldeão do molde dentro da casa) anda junto com a menor que a contém. A peça que nasce da rua com a pegada sobre a de uma
+     * maior (a casa dentro da caixa da praça) pisa no piso dessa maior, que é a altura do chão ali (Regra 538).
      *
      * @param footprints a pegada de cada peça, nas coordenadas da grade
      * @param floors o piso atual de cada peça, na ordem das pegadas
@@ -119,9 +120,22 @@ public final class VillageBlend {
                 floors);
     }
 
-    /** O mesmo, com o miolo feito das peças (Regra 347). */
+    /** O mesmo, com o miolo feito das peças (Regra 347) e toda peça sobre outra presa a ela. */
     public static int[] settle(int[][] natural, VillageSurface.Kind[][] kinds, VillageCore core, Area reach,
                                java.util.List<Area> footprints, int[] floors) {
+        boolean[] attached = new boolean[floors.length];
+        java.util.Arrays.fill(attached, true);
+
+        return settle(natural, kinds, core, reach, footprints, floors, attached);
+    }
+
+    /**
+     * O mesmo, sabendo quais peças são presas a outra peça rígida (Regra 538).
+     *
+     * @param attached se a peça nasce de outra peça rígida, e não da rua, na ordem das pegadas
+     */
+    public static int[] settle(int[][] natural, VillageSurface.Kind[][] kinds, VillageCore core, Area reach,
+                               java.util.List<Area> footprints, int[] floors, boolean[] attached) {
         VillageSurface.Kind[][] free = new VillageSurface.Kind[kinds.length][];
 
         for (int x = 0; x < kinds.length; x++) {
@@ -148,11 +162,19 @@ public final class VillageBlend {
 
         for (int i : order) {
             Area piece = footprints.get(i);
-            java.util.Optional<Integer> holder = settled.stream()
-                    .filter(j -> crosses(piece, footprints.get(j))).findFirst();
+            java.util.List<Integer> under = settled.stream().filter(j -> crosses(piece, footprints.get(j))).toList();
 
-            if (holder.isPresent()) {
-                settledFloors[i] = floors[i] + settledFloors[holder.get()] - floors[holder.get()];
+            if (!under.isEmpty()) {
+                // A última assentada é a menor: o aldeão da casa que está na praça segue a casa.
+                int holder = under.get(under.size() - 1);
+
+                if (attached[i]) {
+                    settledFloors[i] = floors[i] + settledFloors[holder] - floors[holder];
+                } else {
+                    settledFloors[i] = settledFloors[holder];
+                    settled.add(i);
+                }
+
                 continue;
             }
 

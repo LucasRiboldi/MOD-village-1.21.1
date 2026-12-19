@@ -3,6 +3,7 @@ package com.villagecolony.fabric.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.villagecolony.fabric.integration.PieceRepairs;
 import com.villagecolony.fabric.integration.VillageGround;
 import com.villagecolony.fabric.integration.VillageLava;
 import net.minecraft.structure.StructureStart;
@@ -29,7 +30,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * em volta dela precisa ser moldada. O envoltório é só da {@code addStructureReferences}; a caixa da vila
  * ({@code StructureStart.getBoundingBox}) continua a do jogo para todo o resto.
  *
- * <p>No fim da decoração, a lava que caiu na área da vila vira pedra — {@link VillageLava} (Regra 424, ADR-075).
+ * <p>No fim da decoração, a lava que caiu na área da vila vira pedra — {@link VillageLava} (Regra 424, ADR-075) —,
+ * e as peças da vila ficam sem água dentro e sem cova de alçapões (Regras 540 e 541).
  */
 @Mixin(ChunkGenerator.class)
 public abstract class ChunkGeneratorMixin {
@@ -48,6 +50,7 @@ public abstract class ChunkGeneratorMixin {
     @Inject(method = "generateFeatures", at = @At("TAIL"))
     private void villagecolony$sealTheVillageLava(StructureWorldAccess world, Chunk chunk,
                                                   StructureAccessor structures, CallbackInfo info) {
+        PieceRepairs.repair(world, chunk, structures);
         VillageLava.sealFeatures(world, chunk);
     }
 

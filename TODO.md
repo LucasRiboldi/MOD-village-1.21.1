@@ -8,6 +8,13 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **Playtest das 0.4.269–0.4.273, a causa de cada nota do jogo da 0.4.268 (opção B, Regras 538–555)** — [auditoria](docs/testing/relatorios/jogo-20261218-1930-auditoria.md). Em mundo novo de taiga, conferir:
+  - Nascimento: nenhuma casa voando na praça, canteiro sem alçapão que prende, forja sem relva, casa do pescador sem água (a água fica nos poços, fontes e fazendas).
+  - Lotes: nenhum curral nem casa em ilha sem chegada a pé.
+  - Ruas: rua torta sem lombada, cova nem degrau duplo; buraco largo enchido; Zelador acima dos 5,6% de trabalho (`time_ledger.py`).
+  - Aldeão perdido: nenhuma morte `drown` em `VC_VILLAGER_DEATH`; ninguém no telhado do armeiro; mineiro de volta à noite, e a boca nova a até uns 100 blocos do sino; todos na cama.
+  - Acabamento: placa acima da porta e nome brasileiro; nenhum tronco sem copa (`VC_LEFT_TRUNK_KEPT` diz o motivo do que ficar); dois lampiões no abrigo da mina; estante, atril e mesa de cartografia sem `VC_SUPPLY_ERROR` com cana por perto.
+  - Nota 21: comparar os tempos por profissão com o jogo da 0.4.268.
 - [ ] 🟠 **Playtest da 0.4.268, roupa das profissões (Regra 537)** — em mundo novo: os 9 ofícios se reconhecem de longe, sem dois chapéus; a ferramenta na mão combina com a roupa; o recém-contratado veste em cerca de 1 s e o dispensado tira; dizer que cores ou peças ajustar (arte em `scripts/make_profession_clothes.py`).
 - [ ] 🔴 **Playtest das 0.4.261–0.4.267, bancadas (Regras 529–536)** — em mundo novo, com as oito bancadas postas: carpinteiro, pedreiro e fundidor trabalham ao lado da bancada (a forja acende); muda do bosque do lenhador cresce e a fora dele não; folha solta perto da bancada cai; a plantação longe da bancada do fazendeiro cresce e o log de compostagem mostra `spread on the farms`; animal fora do curral volta pelo portão e o portão fecha; lã colorida no baú com corante; obra mais rápida; pedra da mina no baú do pedreiro (`Miner bench sent`). Conferir se a fornalha do jogador ficou fora e se o pedreiro não enche o baú dele de pedra.
 - [ ] 🔴 **Playtest das 0.4.258–0.4.260, nivelamento (opção B, Regras 525–528)** — em mundo novo: `pending=` do `VC_GRADE` caindo todo dia (no jogo da 0.4.252, o deserto foi de 1.463 a 869 em 9 dias e a taiga ficou parada em 2.385); `VC_KEEPER_PICK kind=grade` com `distance` mediana até 3 e várias colunas seguidas sem andar (era p50 10 e p90 96 no deserto); `blocked=0` no `VC_GRADE` desde o segundo dia; chão reto entre casas da mesma altura e nenhum degrau maior que 1 (`steps=`). Vigiar o trabalho do Zelador no `time_ledger.py` (era 4,6%) e o `VC_COST` do plano: o patamar mexe mais colunas.
@@ -163,7 +170,9 @@ pontas (0.4.199), Regra 432, Regra 433, bunker, e o resto.
 - [ ] 10B: o Zelador calça e nivela bloco a bloco.
 - [ ] 11B: pesquisa da montanha em pirâmide, depois do bunker.
 - [ ] 12B: fechar o item do portão do curral (Regra 417); o resto junta ao diagnóstico das fugas pela cerca do barranco.
-- [ ] `MineRoundGameTest` e `MinerGameTest` falham só na bateria inteira: diagnosticar.
+- [x] `MineRoundGameTest`, `PenTetherGameTest` e `CraftingGameTest` caíam só na bateria inteira: o fim de um lote solta os
+  pedaços forçados de todos, e o bicho fica até 200 tiques sem ser atualizado. `Arena.alive` e `Arena.holdGround` (19-12).
+- [ ] `MinerGameTest` falha só na bateria inteira: conferir se é a mesma causa.
 - [ ] Limpar as entradas que o grafo planejado não usa mais (`PlannedPaths`, `PathProposals`, `RoadShape.rings` e
   `pendingGrowth`, campos sem uso de `RoadGraphBuilds.Input`).
 

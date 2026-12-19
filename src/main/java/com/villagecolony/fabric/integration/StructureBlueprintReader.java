@@ -5,6 +5,7 @@ import com.villagecolony.core.construction.model.Blueprint;
 import com.villagecolony.core.construction.model.BuildOrder;
 import com.villagecolony.core.construction.model.BlueprintBlock;
 import com.villagecolony.core.construction.model.ShapeStates;
+import com.villagecolony.core.construction.model.TemplateRepairs;
 import com.villagecolony.core.construction.model.WhitePieces;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.Side;
@@ -273,11 +274,12 @@ public final class StructureBlueprintReader {
         // MESMA planta. Trocar mais adiante faria a colônia estocar areia
         // e o construtor assentar arenito, que é o defeito de 08-22.
         // E a peça colorida sai branca (WhitePieces, item 5 de 27-10), no mesmo ponto e pelo mesmo motivo.
-        Blueprint blueprint = Blueprint.of(structure, WhitePieces.baked(DesertSand.baked(structure, blocks)));
-
         // <b>E a altura da rua</b> — sessão de jogo de 2026-09-26. Ver
         // Blueprint.withStreetLayer e StreetLayer.of.
         OptionalInt street = StreetLayer.of(template.get(), blocks);
+        // Sem água dentro e sem cova de alçapões (Regras 540 e 541).
+        blocks = TemplateRepairs.applied(blocks, TemplateRepairs.of(source, blocks, street.orElse(0)));
+        Blueprint blueprint = Blueprint.of(structure, WhitePieces.baked(DesertSand.baked(structure, blocks)));
 
         // O modelo do mod sem porta (o armazém) pisa na camada 0: ela vai no nível do chão e a obra
         // sobe dele, com o lote nivelado — Regra 115. Sem isto ele não era nivelado e, em terreno
@@ -312,7 +314,7 @@ public final class StructureBlueprintReader {
      * A paleta é curta — uma casa inteira usa uma dúzia de blocos
      * distintos —, e é por isso que o formato existe.
      */
-    private static List<BlueprintBlock> blocksOf(StructureTemplate template) {
+    static List<BlueprintBlock> blocksOf(StructureTemplate template) {
         NbtCompound nbt = template.writeNbt(new NbtCompound());
 
         NbtList palette = nbt.getList(StructureTemplate.PALETTE_KEY, NbtElement.COMPOUND_TYPE);

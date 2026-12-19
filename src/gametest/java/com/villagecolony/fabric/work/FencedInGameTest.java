@@ -338,6 +338,14 @@ public final class FencedInGameTest implements FabricGameTest {
                         world, lying.getX(), lying.getY(), lying.getZ())
                         == net.minecraft.entity.ai.pathing.PathNodeType.TRAPDOOR,
                 "o alçapão fechado, deitado, deixou de ser andável");
+
+        BlockPos under = center.add(5, 0, 0);
+        world.setBlockState(under.up(), Blocks.SPRUCE_TRAPDOOR.getDefaultState());
+
+        context.assertTrue(com.villagecolony.fabric.integration.ColonyPathing.uprightTrapdoor(
+                        world, under.getX(), under.getY(), under.getZ())
+                        == net.minecraft.entity.ai.pathing.PathNodeType.BLOCKED,
+                "Regra 551: o caminho passa debaixo do alçapão fechado na altura da cabeça");
         context.complete();
     }
 }

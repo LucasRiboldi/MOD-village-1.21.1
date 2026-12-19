@@ -93,7 +93,7 @@ public class OpenSiteRingGameTest implements FabricGameTest {
 
     /**
      * Regra 368: a cova natural de 2 ou mais perto da obra, entre o chão e um barranco, entra na fila do Zelador para
-     * subir até um abaixo do vizinho mais baixo dos que a cercam.
+     * subir rente à saída mais baixa dela (emenda da Regra 545).
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "open_site_hole", tickLimit = 20)
     public void aDeepHoleNearTheSiteIsFilled(TestContext context) {
@@ -135,7 +135,7 @@ public class OpenSiteRingGameTest implements FabricGameTest {
 
             context.assertTrue(survey.isPresent(), "o plano não foi lido");
             context.assertTrue(survey.get().work().stream().anyMatch(item -> item[0] == base.getX() + 15
-                            && item[1] == base.getZ() + 13 && item[2] == base.getY() + 2),
+                            && item[1] == base.getZ() + 13 && item[2] == base.getY() + 3),
                     "Regra 368: a cova funda perto da obra ficou fora da fila do Zelador");
         } finally {
             VillageColonyMod.CONSTRUCTIONS.removeOfColony(colonyId);

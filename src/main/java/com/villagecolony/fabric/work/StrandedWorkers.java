@@ -187,11 +187,22 @@ public final class StrandedWorkers {
         return Optional.ofNullable(WAYS.get(workerId));
     }
 
-    /** Se já subiu até perto da altura para onde ia ({@code MinerSteps.CLIMB_OUT_BELOW}); sem destino, sim. */
+    /** Até onde do destino a altura dele ainda diz que falta subir (Regra 548). */
+    static final int WAY_NEAR = 32;
+
+    /** Se o destino está longe na horizontal: a pé ele chega a qualquer altura, e subir aqui não ajuda (Regra 548). */
+    static boolean isFar(BlockPos way, BlockPos feet) {
+        return Math.max(Math.abs(way.getX() - feet.getX()), Math.abs(way.getZ() - feet.getZ())) > WAY_NEAR;
+    }
+
+    /**
+     * Se já subiu até perto da altura para onde ia ({@code MinerSteps.CLIMB_OUT_BELOW}), ou se o destino está longe
+     * ({@link #isFar}); sem destino, sim.
+     */
     static boolean reachedTheWay(UUID workerId, BlockPos feet) {
         BlockPos way = WAYS.get(workerId);
 
-        return way == null || way.getY() - feet.getY() < MinerSteps.CLIMB_OUT_BELOW;
+        return way == null || isFar(way, feet) || way.getY() - feet.getY() < MinerSteps.CLIMB_OUT_BELOW;
     }
 
     /**

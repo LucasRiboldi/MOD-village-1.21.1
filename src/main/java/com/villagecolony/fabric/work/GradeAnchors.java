@@ -1,0 +1,118 @@
+package com.villagecolony.fabric.work;
+
+import com.villagecolony.core.construction.model.GradeCorridors;
+import com.villagecolony.core.construction.model.GradePlan;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** As âncoras que cada estrutura põe no plano de alturas ({@link GradeSurvey}): a faixa em volta e a frente de porta. */
+final class GradeAnchors {
+
+    /** A faixa em volta de cada estrutura. */
+    static final int RING = 1;
+
+    /** A faixa em volta do curral grande (autor, 2026-11-25). */
+    static final int LARGE_PEN_RING = 2;
+
+    /** Uma estrutura do plano: a caixa, se é da colônia e se é o curral grande. */
+    record Structure(BlockBox box, boolean colonyBuilt, boolean largePen, boolean open) {
+
+        Structure(BlockBox box, boolean colonyBuilt, boolean largePen) {
+            this(box, colonyBuilt, largePen, false);
+        }
+    }
+
+    private GradeAnchors() {
+    }
+
+    /**
+     * A faixa em volta da estrutura, na altura da entrada dela, e a frente de cada porta. A entrada é o piso mais baixo
+     * das portas; sem porta, a base da construção da colônia pronta, ou a mediana do chão da faixa na peça da vila gerada
+     * e na obra aberta, cuja base fica abaixo do chão com a fundação (Regra 368).
+     *
+     * @return quantas portas a estrutura tem
+     */
+    static int of(ServerWorld world, Structure structure, int minX, int minZ, GradePlan.Kind[][] kinds,
+                                       int[][] anchors, int[][] natural, boolean[][] fronts, boolean[][] guarded,
+                                       List<GradeCorridors.Room> rooms) {
+        BlockBox box = structure.box();
+        List<DoorFronts.Entrance> entrances = DoorFronts.entrances(world, new BlockPos(box.getMinX(), box.getMinY(),
+                box.getMinZ()), new BlockPos(box.getMaxX(), box.getMaxY(), box.getMaxZ()));
+        int ring = structure.largePen() ? LARGE_PEN_RING : RING;
+        List<int[]> band = new ArrayList<>();
+
+        for (int x = box.getMinX() - ring; x <= box.getMaxX() + ring; x++) {
+            for (int z = box.getMinZ() - ring; z <= box.getMaxZ() + ring; z++) {
+                int dx = x - minX;
+                int dz = z - minZ;
+
+                if (!covers(box, x, z, 0) && dx >= 0 && dz >= 0 && dx < kinds.length && dz < kinds[0].length
+                        && kinds[dx][dz] != GradePlan.Kind.OUT && kinds[dx][dz] != GradePlan.Kind.ANCHOR
+                        && kinds[dx][dz] != GradePlan.Kind.PATH) {
+                    band.add(new int[] {dx, dz});
+                }
+            }
+        }
+
+        int level = entrances.stream().mapToInt(entrance -> entrance.front().getY()).min()
+                .orElseGet(() -> structure.colonyBuilt() && !structure.open() ? box.getMinY() : median(band, natural));
+
+        for (int[] cell : band) {
+            kinds[cell[0]][cell[1]] = GradePlan.Kind.ANCHOR;
+            anchors[cell[0]][cell[1]] = level;
+        }
+
+        cutBesideTheMine(box, minX, minZ, level, kinds, anchors, natural, guarded);
+
+        rooms.add(new GradeCorridors.Room(box.getMinX() - minX, box.getMinZ() - minZ, box.getMaxX() - minX,
+                box.getMaxZ() - minZ, level));
+
+        for (DoorFronts.Entrance entrance : entrances) {
+            int dx = entrance.front().getX() - minX;
+            int dz = entrance.front().getZ() - minZ;
+
+            if (dx >= 0 && dz >= 0 && dx < kinds.length && dz < kinds[0].length) {
+                kinds[dx][dz] = GradePlan.Kind.ANCHOR;
+                anchors[dx][dz] = entrance.front().getY();
+                fronts[dx][dz] = true;
+            }
+        }
+
+        return entrances.size();
+    }
+
+    /**
+     * O chão acima da base da casa colada na mina desce até a base (Regra 544); o resto da folga da boca fica fora do
+     * plano, e nada ali é aterrado (Regra 356).
+     */
+    private static void cutBesideTheMine(BlockBox box, int minX, int minZ, int level, GradePlan.Kind[][] kinds,
+                                         int[][] anchors, int[][] natural, boolean[][] guarded) {
+        for (int x = box.getMinX() - RING; x <= box.getMaxX() + RING; x++) {
+            for (int z = box.getMinZ() - RING; z <= box.getMaxZ() + RING; z++) {
+                int dx = x - minX;
+                int dz = z - minZ;
+
+                if (dx >= 0 && dz >= 0 && dx < kinds.length && dz < kinds[0].length && guarded[dx][dz]
+                        && natural[dx][dz] > level) {
+                    kinds[dx][dz] = GradePlan.Kind.ANCHOR;
+                    anchors[dx][dz] = level;
+                }
+            }
+        }
+    }
+
+    private static int median(List<int[]> band, int[][] natural) {
+        int[] heights = band.stream().mapToInt(cell -> natural[cell[0]][cell[1]]).sorted().toArray();
+
+        return heights.length == 0 ? 0 : heights[heights.length / 2];
+    }
+
+    private static boolean covers(BlockBox box, int x, int z, int grow) {
+        return x >= box.getMinX() - grow && x <= box.getMaxX() + grow && z >= box.getMinZ() - grow
+                && z <= box.getMaxZ() + grow;
+    }
+}

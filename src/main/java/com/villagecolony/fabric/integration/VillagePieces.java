@@ -76,7 +76,7 @@ final class VillagePieces {
         }
 
         int[] floors = VillageBlend.settle(natural, kinds, core, reach, rigid.stream().map(Rigid::footprint).toList(),
-                rigid.stream().mapToInt(Rigid::floor).toArray());
+                rigid.stream().mapToInt(Rigid::floor).toArray(), attached(rigid));
         int moved = 0;
         int most = 0;
 
@@ -153,6 +153,21 @@ final class VillagePieces {
         }
 
         return "\"moved\":" + moved + ",\"most\":" + most + ",\"doors\":" + doors + ",\"fixed\":[" + fixed + "]";
+    }
+
+    /**
+     * Quais peças nascem de outra peça rígida (o aldeão e o bicho do molde): todos os encaixes delas são com peça
+     * rígida. A que nasce da rua tem um encaixe com peça que segue o terreno (Regra 538).
+     */
+    private static boolean[] attached(List<Rigid> rigid) {
+        boolean[] attached = new boolean[rigid.size()];
+
+        for (int i = 0; i < attached.length; i++) {
+            attached[i] = rigid.get(i).piece().getJunctions().stream()
+                    .noneMatch(junction -> junction.getDestProjection() == StructurePool.Projection.TERRAIN_MATCHING);
+        }
+
+        return attached;
     }
 
     /** Quantas colunas de patamar no piso a casa ganha em volta da caixa (Regra 305). */

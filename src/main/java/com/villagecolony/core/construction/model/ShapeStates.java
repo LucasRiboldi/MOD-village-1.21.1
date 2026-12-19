@@ -7,11 +7,12 @@ import java.util.TreeMap;
 /**
  * As posições de um bloco que a planta guarda além do {@code facing} —
  * ADR-036 item 19: eixo ({@code axis}), metade ({@code half} de escada e
- * alçapão; {@code type} de laje) e formato de escada ({@code shape}).
+ * alçapão; {@code type} de laje), formato de escada ({@code shape}),
+ * o alçapão em pé ({@code open}) e o lampião pendurado ({@code hanging}).
  *
  * <p>Ficam como texto, nome e valor do Minecraft: o Core não conhece blocos
  * (ADR-005), só carrega o que o arquivo disse até a colocação. Só passam os
- * valores destas quatro famílias — o {@code half} de porta ({@code upper/lower})
+ * valores destas famílias — o {@code half} de porta ({@code upper/lower})
  * e o {@code type} de baú ({@code left/right}) têm donos próprios.
  */
 public final class ShapeStates {
@@ -38,6 +39,8 @@ public final class ShapeStates {
                 case "half" -> HALVES.contains(value);
                 case "type" -> SLAB_TYPES.contains(value);
                 case "shape" -> STAIR_SHAPES.contains(value);
+                // Sem isto o lampião do teto procura chão embaixo, não acha e a obra o pula (Regra 554).
+                case "hanging" -> "true".equals(value);
                 default -> false;
             };
 
@@ -45,6 +48,11 @@ public final class ShapeStates {
                 kept.put(name, value);
             }
         });
+
+        // O alçapão em pé (só ele tem metade top/bottom e abre): deitado, ele taparia a janela e a passagem (Regra 540).
+        if (kept.containsKey("half") && "true".equals(properties.get("open"))) {
+            kept.put("open", "true");
+        }
 
         return Map.copyOf(kept);
     }
