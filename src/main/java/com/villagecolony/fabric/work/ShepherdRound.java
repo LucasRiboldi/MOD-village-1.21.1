@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.ColonyChests;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.FenceGateBlock;
@@ -95,7 +96,8 @@ final class ShepherdRound {
     static boolean start(ServerWorld world, Colony colony, VillagerEntity shepherd) {
         DONE.put(shepherd.getUuid(), dayOf(world));
         PenRepair.repairAll(world, colony, shepherd.getUuid()); // a cerca furada volta antes da contagem (Regra 416)
-        List<ShepherdPens.Pen> pens = ShepherdPens.pensOf(world, colony);
+        List<ShepherdPens.Pen> pens = ShepherdPens.pensOf(world, colony).stream()
+                .filter(pen -> ActiveArea.covers(world, pen.outside())).toList(); // Regra 567
 
         if (pens.isEmpty()) {
             return false;

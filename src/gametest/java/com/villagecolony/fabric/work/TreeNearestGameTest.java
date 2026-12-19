@@ -58,9 +58,9 @@ public class TreeNearestGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** Regra 198: a faixa de dentro vence a árvore que está ao lado dele. */
+    /** Regras 198 e 524: a árvore do centro vence a que está ao lado dele. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_grove", tickLimit = 20)
-    public void theInnerBandWinsOverTheTreeBesideHim(TestContext context) {
+    public void theCentreWinsOverTheTreeBesideHim(TestContext context) {
         ServerWorld world = context.getWorld();
         UUID colonyId = UUID.randomUUID();
         BlockPos centre = context.getAbsolutePos(new BlockPos(1, 48, 1));
@@ -81,7 +81,7 @@ public class TreeNearestGameTest implements FabricGameTest {
                     log -> log.equals(inner) || log.equals(beside));
 
             context.assertTrue(chosen.map(inner::equals).orElse(false),
-                    "a árvore da faixa de dentro devia vir antes da que está ao lado dele: " + chosen);
+                    "a árvore do centro devia vir antes da que está ao lado dele: " + chosen);
         } finally {
             world.setBlockState(inner, Blocks.AIR.getDefaultState());
             world.setBlockState(beside, Blocks.AIR.getDefaultState());
@@ -91,7 +91,42 @@ public class TreeNearestGameTest implements FabricGameTest {
     }
 
     /**
-     * Regra 404: com a obra aberta pedindo tora, o lenhador corta a árvore mais perto dele, e não a da faixa de dentro.
+     * Regra 569 (jogo da 0.4.276: 35 blocos, na mediana, entre uma árvore e a seguinte): fora do centro, vale a árvore da
+     * vila mais perto dele, e não a faixa de dentro.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_grove", tickLimit = 20)
+    public void pastTheCentreTheTreeNearestToHimWins(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        BlockPos centre = context.getAbsolutePos(new BlockPos(1, 60, 1));
+        BlockPos inner = centre.east(26);
+        BlockPos beside = centre.east(44);
+        VillageBounds box = new VillageBounds(
+                centre.getX() - 50, centre.getY() - 5, centre.getZ() - 50,
+                centre.getX() + 50, centre.getY() + 5, centre.getZ() + 50);
+        Task task = Task.create(colonyId, TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION, ResourceType.OAK_LOG, 8);
+
+        try {
+            world.setBlockState(inner, Blocks.OAK_LOG.getDefaultState());
+            world.setBlockState(beside, Blocks.OAK_LOG.getDefaultState());
+            VillageTrees.rememberTree(colonyId, inner);
+            VillageTrees.rememberTree(colonyId, beside);
+
+            Optional<BlockPos> chosen = WantedTree.byZone(world, new LumberjackWork.Job(task, centre), beside.east(), box,
+                    log -> log.equals(inner) || log.equals(beside));
+
+            context.assertTrue(chosen.map(beside::equals).orElse(false),
+                    "Regra 569: fora do centro, a árvore ao lado dele devia vir antes da de dentro: " + chosen);
+        } finally {
+            world.setBlockState(inner, Blocks.AIR.getDefaultState());
+            world.setBlockState(beside, Blocks.AIR.getDefaultState());
+        }
+
+        context.complete();
+    }
+
+    /**
+     * Regra 404: com a obra aberta pedindo tora, o lenhador corta a árvore mais perto dele, e não a do centro.
      * No jogo da 0.4.160 ele andou de 100 a 200 blocos entre o bosque (x -103) e árvores soltas no miolo, enquanto a cerca
      * de toras da plantação esperava 58 vezes pela tora.
      */
@@ -133,7 +168,7 @@ public class TreeNearestGameTest implements FabricGameTest {
                     Optional.of(box), ours, log -> true);
 
             context.assertTrue(calm.map(inner::equals).orElse(false),
-                    "sem obra pedindo tora, a faixa de dentro devia vencer (Regra 198): " + calm);
+                    "sem obra pedindo tora, a árvore do centro devia vencer (Regra 198): " + calm);
 
             project.moveTo(com.villagecolony.core.construction.model.ConstructionState.PREPARING);
             project.moveTo(com.villagecolony.core.construction.model.ConstructionState.BUILDING);

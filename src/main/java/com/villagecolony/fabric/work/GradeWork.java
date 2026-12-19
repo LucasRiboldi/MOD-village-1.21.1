@@ -172,9 +172,9 @@ final class GradeWork {
                     return current;
                 });
                 release(colony.id(), keeper.getUuid());
+                KeeperLog.gaveUp(keeper.getUuid(), "grade_out_of_reach");
                 return 0;
             }
-
             WorkTargets.set(keeper.getUuid(),
                     WalkLegs.towards(world, keeper.getBlockPos(), at.up()).orElse(at.up()), 2);
             return -1;
@@ -226,10 +226,12 @@ final class GradeWork {
                 .orElse(false);
     }
 
-    /** Por que o nivelamento não deu coluna agora: sem plano, orçamento do dia gasto ou fila sem coluna (Regra 458). */
+    /** Por que o nivelamento não deu coluna agora (Regras 458 e 570). */
     static String idleReason(ServerWorld world, Colony colony) {
         return stateOf(world, colony)
-                .map(state -> state.doneToday >= state.budget ? "grade_budget_spent" : "grade_no_column")
+                .map(state -> state.doneToday >= state.budget ? "grade_budget_spent" : KeeperLog.gradeReason(state.queue.stream()
+                        .filter(item -> pending(world, item)).toList(), item -> com.villagecolony.fabric.integration.ActiveArea.covers(world, item[0], item[1]),
+                        refusalsOn(colony.id(), state.day), item -> column(item[0], item[1])))
                 .orElse("grade_no_plan");
     }
 
@@ -254,7 +256,7 @@ final class GradeWork {
      * marcada na parede e a coluna que ganhou um bloco depois da leitura ficam de fora antes de o Zelador andar (Regra 441).
      */
     private static boolean doable(ServerWorld world, int[] item) {
-        if (!pending(world, item)) {
+        if (!pending(world, item) || !com.villagecolony.fabric.integration.ActiveArea.covers(world, item[0], item[1])) { // Regra 567
             return false;
         }
 

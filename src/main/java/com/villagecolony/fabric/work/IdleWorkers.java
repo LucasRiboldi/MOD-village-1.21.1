@@ -6,6 +6,7 @@ import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -35,5 +36,25 @@ final class IdleWorkers {
                 && (own == Help.ROAD_CLEARING || !BuilderPaving.isPaving(id))
                 && (own == Help.GROUND_PICKUP || !GroundPickup.isHelping(id))
                 && (own == Help.UPKEEP || !BuildingUpkeep.isVisiting(id));
+    }
+
+    /** O que ocupa o Zelador no expediente, para o diário dele (Regra 570); vazio fora da hora ou com ele livre. */
+    static Optional<String> busyWith(ServerWorld world, VillagerEntity villager) {
+        UUID id = villager.getUuid();
+
+        if (!WorkHours.isWorkTime(world, villager) || isFree(world, villager, Help.PATH)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(villager.isSleeping() ? "asleep"
+                : !VillageColonyMod.TASKS.assignedTo(id).isEmpty() ? "task"
+                : StrandedWorkers.isStranded(id) ? "stranded"
+                : PenEscape.isEscaping(id) ? "leaving_a_pen"
+                : IdleHelps.isHelping(id) ? "grove"
+                : SnowShovel.isShoveling(id) ? "snow"
+                : BuilderPaving.isPaving(id) ? "road_clearing"
+                : GroundPickup.isHelping(id) ? "ground_item"
+                : BuildingUpkeep.isVisiting(id) ? "upkeep"
+                : "other");
     }
 }

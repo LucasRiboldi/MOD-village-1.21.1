@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.service.VillageDetector;
+import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.TreeHarvester;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -363,6 +364,10 @@ public final class TreeMarks {
      * fazia a primeira; a segunda entrou em 2026-08-26.
      */
     public static boolean isOutOfReach(ServerWorld world, BlockPos base) {
+        if (!ActiveArea.covers(world, base)) {
+            return true; // Regra 567: além da área ativa ele pararia na borda
+        }
+
         Refusal refusal = UNREACHABLE.get(base);
 
         if (refusal == null) {

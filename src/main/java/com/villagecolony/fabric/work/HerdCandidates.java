@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.ActiveArea;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.LeashKnotEntity;
 import net.minecraft.entity.passive.AnimalEntity;
@@ -54,6 +55,7 @@ final class HerdCandidates {
     static boolean isCandidate(ServerWorld world, Colony colony, AnimalEntity candidate) {
         return candidate.isAlive()
                 && candidate.canBeLeashed()
+                && ActiveArea.covers(world, candidate.getBlockPos()) // Regra 567
                 && !ShepherdHerding.isHerded(candidate.getUuid())
                 && (!candidate.isLeashed() || candidate.getLeashHolder() instanceof LeashKnotEntity)
                 && !ShepherdFlock.isPenned(world, candidate)

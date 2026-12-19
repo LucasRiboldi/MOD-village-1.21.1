@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.CropPatch;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
@@ -58,7 +59,7 @@ final class OwnFarm {
         for (BlockPos at : BlockPos.iterate(farm.getMinX(), farm.getMinY() - SLOPE, farm.getMinZ(),
                 farm.getMaxX(), farm.getMaxY() + SLOPE, farm.getMaxZ())) {
 
-            if (harvestable.test(at)) {
+            if (harvestable.test(at) && ActiveArea.covers(world, at)) {
                 if (!fromFar) {
                     return Optional.of(new Found(at.toImmutable(), FarmerWork.Chore.HARVEST));
                 }
@@ -67,7 +68,7 @@ final class OwnFarm {
             }
 
             if ((fromFar || empty == null) && (CropPatch.isEmptyPlot(world, at) || isTillable(world, at))
-                    && hasSeed.test(at)) {
+                    && hasSeed.test(at) && ActiveArea.covers(world, at)) {
                 empty = at.toImmutable();
             }
         }

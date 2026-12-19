@@ -238,9 +238,10 @@ public final class PenEscape {
 
             // Sai da escala até sair — quem o devolve é a passagem do encalhado, que o vê fora do
             // curral. Com portão, a saída é de segundos e ele mantém a tarefa (Regra 122); sem, larga.
-            if (gates > 0) {
+            boolean calm = shepherdInPen && ShepherdPenGrace.leaves(id); // sem alarme e com a tarefa (Regra 568)
+            if (!calm && gates > 0) {
                 StrandedWorkers.strandKeepingWork(id, feet, "fenced in");
-            } else {
+            } else if (!calm) {
                 StrandedWorkers.strandNow(id, feet, "fenced in");
             }
         }
@@ -286,7 +287,7 @@ public final class PenEscape {
 
             finish(id, escape, villager);
             PenLift.forget(id);
-
+            ShepherdPenGrace.forget(id);
             return;
         }
 
@@ -417,6 +418,7 @@ public final class PenEscape {
                             + " again",
                     who(villager), shortId(id), villager.getBlockPos().toShortString(), escape.exits.size());
 
+            ShepherdPenGrace.couldNotLeave(id);
             finish(id, escape, villager);
             PenLift.failedRound(world, villager, escape.exits, escape.reach);
 
@@ -446,7 +448,7 @@ public final class PenEscape {
         ESCAPES.remove(id);
         SEEN_FREE.remove(id);
         WalkOverride.release(id);
-
+        ShepherdPenGrace.left(id);
         if (escape != null && escape.opened) {
             closeGates(escape, escape.exit());
         }

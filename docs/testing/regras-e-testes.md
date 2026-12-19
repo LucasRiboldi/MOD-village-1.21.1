@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 453
+- **Cita a regra:** 458
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -41,7 +41,7 @@ classe prova menos ainda.
 | 28 | ~~Barreira de teste: casa pequena, mobília dispensada~~ | fora de vigor |  |
 | 29 | A mina em escada, duas salas, galeria sem fim | cita | MinerGameTest |
 | 30 | O mineiro recolhe tudo, e a boca tem endereço | cita | MinerGameTest, SmelterGameTest |
-| 31 | O fazendeiro planta o que tem e colhe o que está pronto | classe | ActionJournalGameTest, BoneMealRoundGameTest, ColonyFixture |
+| 31 | O fazendeiro planta o que tem e colhe o que está pronto | classe | ActionJournalGameTest, ActiveAreaGameTest, BoneMealRoundGameTest |
 | 32 | ~~Móveis e cama entram depois da casa pronta~~ — substituída em 10-22 pela 21 (C-02, auto… | fora de vigor |  |
 | 33 | Pedido de commit+push também atualiza o JAR local | nenhum |  |
 | 34 | A lava nunca surge automática | classe | BuilderGameTest, BuilderMaterialsGameTest, ChainRootsGameTest |
@@ -208,7 +208,7 @@ classe prova menos ainda.
 | 195 | Reunião do fim do dia (autor 11-05): o expediente acaba em 10000 tiques; até 11000 os ald… | cita | ShepherdGameTest, WorkClockTest |
 | 196 | Curral antes do poste (autor 11-05): o pastor leva o animal solto ou amarrado ao curral c… | cita | PenAccessGameTest, ShepherdGameTest |
 | 197 | Folha no caminho se corta (autor 11-05): todo aldeão da vila com destino, parado ao lado… | cita | LeafPassageGameTest |
-| 198 | Lenhador no interior da vila (autor 11-05): a árvore é escolhida por faixas de 32 blocos… | cita | TreeNearestGameTest |
+| 198 | Lenhador no interior da vila (autor 11-05): a árvore do centro da vila vem primeiro (até… | cita | TreeNearestGameTest |
 | 199 | Sem muda perto de estrutura (autor 11-05): árvore a até 3 blocos de casa, obra ou peça da… | cita | TreeReplantingGameTest |
 | 200 | A obra pedida limpa o próprio lote (autor 11-05): árvore natural, folha e mato alto não r… | cita | MaeSitesGameTest |
 | 201 | Revogada (autor 11-06, ADR-047). A régua do lote é a do construtor (Regra 213) | fora de vigor |  |
@@ -531,7 +531,7 @@ classe prova menos ainda.
 | 521 | A limpeza da porta e da escada da mina não gasta a vez do chão do Zelador (jogo da 0.4.25… | cita | PathTrimKeeperGameTest |
 | 522 | A rede é simples, como as ruas de uma cidade (autor, jogo da 0.4.252 na taiga: sete nós c… | cita | RoadSimplifyTest |
 | 523 | O grafo é amarelo no mapa (autor, jogo da 0.4.252; ADR-065): a aresta do grafo sai em ama… | cita | RoadMapRunsTest |
-| 524 | O centro da vila fica sem árvore (autor, jogo da 0.4.252 na taiga; ADR-085; emenda as Reg… | cita | LumberjackGameTest, TreeOrdersGameTest |
+| 524 | O centro da vila fica sem árvore (autor, jogo da 0.4.252 na taiga; ADR-085; emenda as Reg… | cita | LumberjackGameTest, TreeNearestGameTest, TreeOrdersGameTest |
 | 525 | O Zelador nivela o que está ao alcance da mão, sem andar à toa (autor 18-12, opção B do p… | cita | GradeChainGameTest |
 | 526 | O chão vai ao patamar em volta (autor 18-12, opção B do nivelamento: "o terreno fique o m… | cita | GradeLevelsTest, GradePlanProperties, TerrainQueueGameTest |
 | 527 | Corredor reto entre estruturas da mesma altura (autor 18-12, opção B do nivelamento: "esp… | cita | GradeCorridorGameTest, GradeCorridorsTest, GradeLevelsTest |
@@ -574,3 +574,8 @@ classe prova menos ainda.
 | 564 | O pedregulho sai dos níveis de rocha comum (opção B do autor 19-12, jogo da 0.4.276: 2.97… | cita | MineStoneLevelsGameTest |
 | 565 | Quem saiu da mina debaixo da terra volta a ela (opção B do autor 19-12, jogo da 0.4.276:… | cita | MineStoneLevelsGameTest |
 | 566 | O teto e o chão da mina fecham onde ela cruzou uma caverna (opção B do autor 19-12, jogo… | cita | MineStoneLevelsGameTest |
+| 567 | O trabalho escolhido fica na área ativa (opção B do autor 19-12, jogo da 0.4.276: pastor,… | cita | ActiveAreaGameTest |
+| 568 | O pastor sai do curral dele sem alarme (opção B do autor 19-12, jogo da 0.4.276: 20 dos 3… | cita | ShepherdPenGraceGameTest |
+| 569 | Fora do centro, a árvore mais perto do lenhador (opção B do autor 19-12, jogo da 0.4.276:… | cita | TreeNearestGameTest |
+| 570 | O registro do Zelador diz o motivo da espera (opção B do autor 19-12, jogo da 0.4.276: 13… | cita | KeeperLogTest, PathTrimKeeperGameTest |
+| 571 | As ruas traçadas de novo são contadas (opção B do autor 19-12, jogo da 0.4.276: 143 de 26… | cita | NeighborhoodRoadsTest |

@@ -15,6 +15,7 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.VillageFocus;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import net.minecraft.block.Blocks;
@@ -249,8 +250,9 @@ public final class ShepherdWork {
             return;
         }
 
-        if (!(world.getEntity(job.sheep) instanceof SheepEntity sheep) || !isWoolly(sheep)) {
-            // Morreu, foi tosquiada por outro, ou saiu do carregado.
+        if (!(world.getEntity(job.sheep) instanceof SheepEntity sheep) || !isWoolly(sheep)
+                || !ActiveArea.covers(world, sheep.getBlockPos())) {
+            // Morreu, foi tosquiada por outro, ou saiu do carregado ou da área ativa (Regra 567).
             release(workerId, job);
 
             return;
@@ -291,7 +293,8 @@ public final class ShepherdWork {
     /** A ovelha com lã mais próxima do pastor; a caminhada deve chegar junto dela (Regra 150). */
     private static void findSheep(ServerWorld world, UUID workerId, Job job, VillagerEntity villager) {
         List<SheepEntity> flock = world.getEntitiesByClass(
-                SheepEntity.class, job.area, ShepherdWork::isWoolly);
+                SheepEntity.class, job.area,
+                sheep -> isWoolly(sheep) && ActiveArea.covers(world, sheep.getBlockPos())); // Regra 567
 
         if (flock.isEmpty()) {
             noWoollySheep(world, workerId, job);

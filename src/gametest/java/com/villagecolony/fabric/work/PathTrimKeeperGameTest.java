@@ -147,6 +147,10 @@ public class PathTrimKeeperGameTest implements FabricGameTest {
             context.assertTrue(passes * GroundKeeper.EVERY <= PathTrim.STALL_AFTER + 2 * GroundKeeper.EVERY,
                     "Regra 561: ele esperou " + passes * GroundKeeper.EVERY + " tiques parado na coluna fora de alcance");
 
+            context.assertTrue(GroundKeeper.idleReason(world, colony, keeper).equals("trim_out_of_reach"),
+                    "Regra 570: o motivo da espera devia ser a coluna que ele largou: "
+                            + GroundKeeper.idleReason(world, colony, keeper));
+
             PathTrim.offer(colony.id(), surplus);
             PathTrim.work(world, colony, keeper);
             context.assertTrue(PathTrim.targetOf(colony.id(), keeper.getUuid()).filter(far::equals).isPresent(),

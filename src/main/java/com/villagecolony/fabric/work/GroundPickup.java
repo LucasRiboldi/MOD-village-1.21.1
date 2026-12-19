@@ -9,6 +9,7 @@ import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ColonyChests;
 import net.minecraft.entity.ItemEntity;
@@ -177,7 +178,7 @@ public final class GroundPickup {
 
         List<ItemEntity> items = world.getEntitiesByClass(ItemEntity.class, searchBox(colony, project),
                 entity -> entity.isAlive() && wanted.contains(entity.getStack().getItem())
-                        && !taken.contains(entity.getUuid()));
+                        && !taken.contains(entity.getUuid()) && ActiveArea.covers(world, entity.getBlockPos()));
 
         for (ItemEntity item : items) {
             VillagerEntity helper = idleHelperNear(world, colony, item);

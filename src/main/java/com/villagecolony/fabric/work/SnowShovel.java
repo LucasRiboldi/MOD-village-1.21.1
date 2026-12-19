@@ -8,6 +8,7 @@ import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.ColonyChests;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -170,7 +171,7 @@ final class SnowShovel {
             int x = box.get().minX() + index % width;
             int z = box.get().minZ() + index / width;
 
-            if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+            if (!world.isChunkLoaded(x >> 4, z >> 4) || !ActiveArea.covers(world, x, z)) {
                 continue;
             }
 

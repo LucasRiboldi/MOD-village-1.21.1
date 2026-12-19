@@ -55,6 +55,7 @@ public final class NeighborhoodRoutes {
     void startAttempt(long day) {
         queued = 0;
         routed = 0;
+        outcomes.clear();
         today = day;
     }
 
@@ -66,6 +67,35 @@ public final class NeighborhoodRoutes {
         routed++;
 
         return true;
+    }
+
+    /** Quantas vezes cada ligação foi traçada desde que o mundo abriu, para achar a que se repete (Regra 571). */
+    private final Map<List<Long>, Integer> timesTraced = new HashMap<>();
+
+    /** O que os traçados da tentativa em curso deram: novo, igual ao guardado, outro traçado ou falha. */
+    private final Map<Trace, Integer> outcomes = new java.util.EnumMap<>(Trace.class);
+
+    /** O resultado de um traçado, comparado com a ligação guardada. */
+    public enum Trace { NEW, SAME, CHANGED, FAILED }
+
+    /** Anota o traçado que a ligação acabou de ganhar; {@code stored} é a guardada antes dele, ou nulo. */
+    void traced(List<Long> pair, @org.jspecify.annotations.Nullable RoadLink stored, RoadLink link) {
+        timesTraced.merge(pair, 1, Integer::sum);
+        outcomes.merge(link.state() == RoadEdgeState.FAILED ? Trace.FAILED : stored == null ? Trace.NEW
+                : link.columns().equals(stored.columns()) ? Trace.SAME : Trace.CHANGED, 1, Integer::sum);
+    }
+
+    /** Quantos traçados da última tentativa deram este resultado. */
+    public int outcome(Trace trace) {
+        return outcomes.getOrDefault(trace, 0);
+    }
+
+    /** As {@code limit} ligações mais traçadas desde que o mundo abriu, só as que se repetiram, da maior conta para a menor. */
+    public List<Map.Entry<List<Long>, Integer>> mostTraced(int limit) {
+        return timesTraced.entrySet().stream().filter(entry -> entry.getValue() > 1)
+                .sorted(java.util.Comparator.comparingInt((Map.Entry<List<Long>, Integer> entry) -> -entry.getValue())
+                        .thenComparing(entry -> entry.getKey().toString()))
+                .limit(limit).map(entry -> Map.entry(entry.getKey(), entry.getValue())).toList();
     }
 
     /** A vez da última montagem (Regra 517). */

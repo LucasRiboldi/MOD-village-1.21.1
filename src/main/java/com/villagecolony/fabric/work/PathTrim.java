@@ -6,6 +6,7 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.EditLedger;
 import com.villagecolony.fabric.integration.MineYard;
@@ -248,6 +249,7 @@ final class PathTrim {
             if (target.isOutOfReach()) {
                 release(colony.id(), keeper.getUuid());
                 giveUp(world, colony.id(), target.at());
+                KeeperLog.gaveUp(keeper.getUuid(), "trim_out_of_reach");
                 return 0;
             }
 
@@ -268,6 +270,7 @@ final class PathTrim {
 
         // A coluna que ele não troca ao lado dela não o chama de novo, nem como coberta (Regra 441).
         giveUp(world, colony.id(), target.at());
+        KeeperLog.gaveUp(keeper.getUuid(), "trim_refused");
 
         return 0;
     }
@@ -305,6 +308,10 @@ final class PathTrim {
 
         while (covered.hasNext()) {
             BlockPos at = covered.next();
+
+            if (!ActiveArea.covers(world, at)) {
+                continue; // Regra 567: ela espera na fila
+            }
 
             if (take) {
                 covered.remove();
@@ -357,7 +364,7 @@ final class PathTrim {
 
     /** A sobra que pode sair agora: caminho ou rua da vila, fora de construção, que não é do jogador e já esperou o que devia. */
     private static boolean isDue(ServerWorld world, Colony colony, BlockPos at) {
-        if (!world.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) || !isPath(world, at)
+        if (!world.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) || !isPath(world, at) || !ActiveArea.covers(world, at)
                 || BuildingGaps.insideABuilding(world, colony, at.getX(), at.getZ()) || keep.test(world, at)
                 || MineYard.isYard(at, world.getBlockState(at)) // o caminho sob o arco é da mina (Regra 302)
                 || gaveUp(world, colony.id(), at)) {

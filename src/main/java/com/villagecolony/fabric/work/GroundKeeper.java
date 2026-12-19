@@ -102,10 +102,19 @@ public final class GroundKeeper {
                 LevelingShift.pass(world, colony, keeper, full);
                 continue;
             }
-            if ((!full && !GradeWork.arrived(world, colony.id(), keeper) && !PathTrim.arrived(colony.id(), keeper)) || !mayWork(world, keeper)) {
+            if ((!full && !GradeWork.arrived(world, colony.id(), keeper) && !PathTrim.arrived(colony.id(), keeper))) {
                 continue;
             }
 
+            if (!mayWork(world, keeper)) {
+                if (full) {
+                    IdleWorkers.busyWith(world, keeper).ifPresent(
+                            what -> KeeperLog.idle(colony.id(), keeper, "busy_" + what, world.getTime()));
+                }
+                continue;
+            }
+
+            KeeperLog.begins(keeper.getUuid());
             int done = day(world, colony, keeper);
 
             if (done > 0) {
@@ -115,10 +124,15 @@ public final class GroundKeeper {
                     && !StrayBlocks.isTendingGround(keeper.getUuid())) {
                 // Nada a fazer no chão agora: a vez volta à calçada (Regra 441).
                 KeeperShift.nothingLeft(colony.id());
-                KeeperLog.idle(colony.id(), keeper, PathPaving.isPaving(keeper.getUuid()) ? "paving"
-                        : GradeWork.idleReason(world, colony), world.getTime());
+                KeeperLog.idle(colony.id(), keeper, idleReason(world, colony, keeper), world.getTime());
             }
         }
+    }
+
+    /** Por que ele parou agora (Regra 570): calça a rua, largou uma coluna nesta passada, ou o que falta no nivelamento. */
+    static String idleReason(ServerWorld world, Colony colony, VillagerEntity keeper) {
+        return PathPaving.isPaving(keeper.getUuid()) ? "paving"
+                : KeeperLog.gaveUpNow(keeper.getUuid()).orElseGet(() -> GradeWork.idleReason(world, colony));
     }
 
     /**

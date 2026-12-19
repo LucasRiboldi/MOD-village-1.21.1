@@ -10,6 +10,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.server.world.ServerWorld;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -26,8 +27,17 @@ final class ShepherdPenGrace {
     /** Desde quando cada pastor está cercado com a tosquia reservada. */
     private static final Map<UUID, Long> SINCE = new ConcurrentHashMap<>();
 
+    /** Os pastores que saem do curral agora, sem alarme, e os que tentaram e não conseguiram (Regra 568). */
+    private static final Set<UUID> LEAVING = ConcurrentHashMap.newKeySet();
+
+    private static final Set<UUID> FAILED = ConcurrentHashMap.newKeySet();
+
     static {
-        ServerMemory.register(ShepherdPenGrace.class, SINCE::clear);
+        ServerMemory.register(ShepherdPenGrace.class, () -> {
+            SINCE.clear();
+            LEAVING.clear();
+            FAILED.clear();
+        });
     }
 
     private ShepherdPenGrace() {
@@ -63,6 +73,35 @@ final class ShepherdPenGrace {
     /** Esquece o prazo: ele saiu do cercado ou largou a tosquia. */
     static void forget(UUID villagerId) {
         SINCE.remove(villagerId);
+        LEAVING.remove(villagerId);
+        FAILED.remove(villagerId);
+    }
+
+    /**
+     * Regra 568: o pastor dentro de um curral da vila acabou o serviço e sai pulando a cerca. É o caminho dele, sem alarme de
+     * encalhe e sem largar a tarefa; só a rodada em que nenhuma saída serve faz dele um preso como qualquer outro.
+     *
+     * @return se a saída começa sem alarme
+     */
+    static boolean leaves(UUID shepherdId) {
+        return !FAILED.contains(shepherdId) && LEAVING.add(shepherdId);
+    }
+
+    /** Se este pastor está saindo do curral sem alarme agora. */
+    static boolean isLeaving(UUID villagerId) {
+        return LEAVING.contains(villagerId);
+    }
+
+    /** A saída acabou, por fora ou porque a medição recomeça. */
+    static void left(UUID villagerId) {
+        LEAVING.remove(villagerId);
+    }
+
+    /** Nenhuma saída serviu: na próxima medição ele é um preso. */
+    static void couldNotLeave(UUID villagerId) {
+        if (LEAVING.remove(villagerId)) {
+            FAILED.add(villagerId);
+        }
     }
 
     /** Para os GameTests: o prazo começou {@code ticks} atrás. */
