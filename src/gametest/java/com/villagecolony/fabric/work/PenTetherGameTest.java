@@ -182,6 +182,10 @@ public class PenTetherGameTest implements FabricGameTest {
         StringBuilder history = new StringBuilder();
         int[] ticks = {0};
         context.runAtEveryTick(() -> {
+            // O fim de outro lote solta todo pedaço forçado do mundo: este segura o dele até a conferência.
+            if (ticks[0] % 20 == 0 && ticks[0] < 480) {
+                com.villagecolony.gametest.Arena.forceChunks(context, BlockPos.ORIGIN, new BlockPos(10, 0, 9), true);
+            }
             if (!finished[0] && (ShepherdHerding.atGate(herd.phase) || context.getWorld().getTime() % 5 == 0)) {
                 if (shepherd.getY() > gate.getY() + 1.5) {
                     if (herd.phase == ShepherdHerding.Phase.JUMP_IN) jumped[0] = true;
