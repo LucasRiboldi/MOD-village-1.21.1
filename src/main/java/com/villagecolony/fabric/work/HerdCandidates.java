@@ -15,9 +15,9 @@ import java.util.List;
 /** Os animais que a coleta do pastor pode levar — Regras 255, 283, 299, 327 e 328. */
 final class HerdCandidates {
 
-    /** Além da criação de corte, a Regra 72 autoriza recolher cavalos e lhamas. */
+    /** Além da criação de corte, a lhama (Regra 72). Cavalo, burro e mula ficam soltos: terão lugar próprio (Regra 559). */
     private static final List<EntityType<? extends AnimalEntity>> HERDABLE = java.util.stream.Stream.concat(
-            ShepherdFlock.LIVESTOCK.stream(), java.util.stream.Stream.of(EntityType.HORSE, EntityType.LLAMA)).toList();
+            ShepherdFlock.LIVESTOCK.stream(), java.util.stream.Stream.of(EntityType.LLAMA)).toList();
 
     private HerdCandidates() {
     }

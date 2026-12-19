@@ -259,8 +259,8 @@ public class ShepherdPensGameTest implements FabricGameTest {
         var llama = animalAt(world, EntityType.LLAMA, far.north(3));
         try {
             var candidates = HerdCandidates.of(world, colony, shepherd);
-            context.assertTrue(candidates.contains(horse) && candidates.contains(llama),
-                    "a coleta deve incluir cavalos e lhamas soltos");
+            context.assertTrue(candidates.contains(llama), "a coleta deve incluir a lhama solta");
+            context.assertFalse(candidates.contains(horse), "Regra 559: o pastor foi atrás do cavalo solto");
             var groups = java.util.Map.of(
                     "cattle", List.of(EntityType.COW, EntityType.MOOSHROOM),
                     "sheep", List.of(EntityType.SHEEP), "pig", List.of(EntityType.PIG),
@@ -278,10 +278,10 @@ public class ShepherdPensGameTest implements FabricGameTest {
                                     group.getKey() + " escolheu incorretamente para " + type);
                         }
                     }
-                    if (group.getKey().equals("horse")) {
+                    if (group.getKey().equals("camelid")) {
                         context.assertTrue(ShepherdHerding.start(world, colony, shepherd)
-                                .filter(herd -> herd.animal.equals(horse.getUuid())).isPresent(),
-                                "um porco mais perto sem destino impediu o recolhimento do cavalo");
+                                .filter(herd -> herd.animal.equals(llama.getUuid())).isPresent(),
+                                "um porco mais perto sem destino impediu o recolhimento da lhama");
                     }
                 } finally {
                     VillageColonyMod.BUILDINGS.remove(building.id());

@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 445
+- **Cita a regra:** 450
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -178,7 +178,7 @@ classe prova menos ainda.
 | 165 | Armazém pequeno antes do grande (autor 10-30): quando a vila precisa de armazenamento, ab… | cita | StoragePriorityGameTest, test_gen_storage_small |
 | 166 | Transição em volta do lote: após cortar o terreno para a obra, o corredor de seis colunas… | classe | BuildSiteGameTest, DuneCutGameTest, LotEdgeGameTest |
 | 167 | Cuidado físico do rebanho: só pastor vivo a até 5 blocos alimenta ou abate. A bancada não… | cita | ShepherdHerdingGameTest |
-| 168 | Currais da colônia: um grande misto prioritário por vila e seis modelos médios no rodízio… | cita | PenModelGameTest |
+| 168 | Currais da colônia: um grande misto prioritário por vila e cinco modelos médios no rodízi… | cita | PenModelGameTest |
 | 169 | Passagem livre: aldeão da colônia quebra aos poucos as folhas naturais que bloqueiam seu… | classe | LeafPathsGameTest |
 | 170 | Lote sem árvores: ao escolher terreno para qualquer estrutura, remove a árvore natural in… | classe | BiomeCoverageGameTest, BiomeSiteGameTest, FoundationPreparationGameTest |
 | 171 | Pulo do aldeão (autor 11-04; pulo padrão primeiro desde a 0.4.125): a altura padrão do jo… | cita | PenEscapeGameTest, VillagerRulesGameTest |
@@ -566,3 +566,8 @@ classe prova menos ainda.
 | 556 | Nenhum nivelamento cava abaixo do chão em volta (opção A do autor 19-12, jogo da 0.4.273:… | cita | CutLimitGameTest, CutLimitTest, SiteSurroundingsGameTest |
 | 557 | O bunker fica livre e nenhum bloco tapa uma porta (opção B do autor 19-12, jogo da 0.4.27… | cita | MineBunkerFreeGameTest |
 | 558 | A mina absorve a estrutura que ela toca e o mineiro recolhe tudo (opção B do autor 19-12,… | cita | MineAnnexTest, MineSalvageGameTest, MineSaveTest |
+| 559 | O cavalo fica solto (nota do autor 19-12, jogo da 0.4.276: "cavalos não devem ser alvo do… | cita | PenModelGameTest, ShepherdPensGameTest |
+| 560 | Caminho enterrado não é rua (notas do autor 19-12, jogo da 0.4.276: "zeladores parecem tr… | cita | RoadRulesGameTest |
+| 561 | A coluna fora de alcance é largada em 200 tiques (opção B do autor 19-12, jogo da 0.4.276… | cita | PathTrimKeeperGameTest |
+| 562 | Nenhum lote no arco da mina (nota do autor 19-12, jogo da 0.4.276: "não deve nascer const… | cita | FreeZoneMapGameTest |
+| 563 | O caminho que o jogador tira também é chão dele (opção B do autor 19-12, jogo da 0.4.276:… | cita | PlayerGroundGameTest |

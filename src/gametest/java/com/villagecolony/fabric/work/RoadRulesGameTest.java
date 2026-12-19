@@ -515,4 +515,38 @@ public class RoadRulesGameTest implements FabricGameTest {
             PathTrim.waitDays = wait;
         }
     }
+
+    /**
+     * Regra 560 (jogo da 0.4.276: 21 blocos de caminho até 8 abaixo da grama entravam no grafo, e o Zelador esperava em cima
+     * deles): o caminho com terra, areia ou cascalho por cima está enterrado, e não é rua nem caminho coberto.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "road_rings", tickLimit = 20)
+    public void aPathUnderNaturalGroundIsNotAStreet(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 86, 1));
+        BlockPos cave = origin.add(1, 1, 1);
+        BlockPos tight = origin.add(3, 1, 1);
+
+        platform(world, origin);
+
+        try {
+            for (BlockPos path : List.of(cave, tight)) {
+                world.setBlockState(path, Blocks.DIRT_PATH.getDefaultState(), 18);
+            }
+            world.setBlockState(cave.up(3), Blocks.DIRT.getDefaultState(), 18);
+            world.setBlockState(cave.up(4), Blocks.GRASS_BLOCK.getDefaultState(), 18);
+            world.setBlockState(tight.up(), Blocks.GRASS_BLOCK.getDefaultState(), 18);
+
+            List<BlockPos> covered = new ArrayList<>();
+
+            context.assertTrue(RoadGraphRefresh.pathInColumn(world, cave.up(4), covered::add).isEmpty(),
+                    "Regra 560: o caminho debaixo da terra entrou no grafo");
+            context.assertTrue(RoadGraphRefresh.pathInColumn(world, tight.up(), covered::add).isEmpty() && covered.isEmpty(),
+                    "Regra 560: o caminho enterrado foi para a fila do Zelador: " + covered);
+        } finally {
+            clean(world, origin);
+        }
+
+        context.complete();
+    }
 }

@@ -51,6 +51,13 @@ public class PlayerGroundGameTest implements FabricGameTest {
             world.setBlockState(bump, Blocks.DIRT.getDefaultState(), 18);
             PlayerGround.placed(bump, Blocks.AIR.getDefaultState(), Blocks.DIRT.getDefaultState());
 
+            // O caminho que o jogador tirou (Regra 563).
+            BlockPos lane = origin.add(4, 0, 8);
+            world.setBlockState(lane, Blocks.AIR.getDefaultState(), 18);
+            PlayerGround.broke(lane, Blocks.DIRT_PATH.getDefaultState());
+            context.assertFalse(GroundSmoothing.column(world, lane.getX(), lane.getZ(), lane.getY() - 1, lane.getY()),
+                    "Regra 563: o nivelamento repôs o caminho que o jogador tirou");
+
             // Um buraco igual, que o jogador não fez.
             BlockPos hole = origin.add(8, 0, 2);
             world.setBlockState(hole, Blocks.AIR.getDefaultState(), 18);

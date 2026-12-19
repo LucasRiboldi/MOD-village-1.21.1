@@ -115,7 +115,8 @@ public final class FreeZoneMap {
         }
     }
 
-    private record Marks(List<Long> roads, Set<Long> wantedRoads, List<Building> buildings, Optional<Plot> project) {
+    private record Marks(List<Long> roads, Set<Long> wantedRoads, List<Building> buildings, Optional<Plot> project,
+                         List<BlockPos> mines) {
     }
 
     /** Estado do mapa e amostra das colunas lidas no último lote de trabalho (Regras 408 e 415). */
@@ -412,7 +413,7 @@ public final class FreeZoneMap {
                 building.max().x() + gap >= box.minX() && building.min().x() - gap <= box.maxX()
                         && building.max().z() + gap >= box.minZ() && building.min().z() - gap <= box.maxZ()).toList();
         return new Marks(roads, PathProposals.wantedColumns(colonyId), buildings,
-                VillageColonyMod.CONSTRUCTIONS.openOf(colonyId).map(Plot::of));
+                VillageColonyMod.CONSTRUCTIONS.openOf(colonyId).map(Plot::of), MineMouths.standing());
     }
 
     /** A cópia das colunas com as marcas do grafo, das construções, da obra e da vila gerada. */
@@ -443,6 +444,11 @@ public final class FreeZoneMap {
             map.blockBox(origin.x() - gap, origin.z() - gap, origin.x() + size.x() - 1 + gap,
                     origin.z() + size.z() - 1 + gap, FreeGround.STRUCTURE);
         });
+
+        for (BlockPos mouth : marks.mines()) { // Regra 562
+            map.blockBox(mouth.getX() - LotSpacing.MINE, mouth.getZ() - LotSpacing.MINE,
+                    mouth.getX() + LotSpacing.MINE, mouth.getZ() + LotSpacing.MINE, FreeGround.STRUCTURE);
+        }
 
         for (BlockBox piece : pieces) {
             map.blockBox(piece.getMinX(), piece.getMinZ(), piece.getMaxX(), piece.getMaxZ(), FreeGround.STRUCTURE);

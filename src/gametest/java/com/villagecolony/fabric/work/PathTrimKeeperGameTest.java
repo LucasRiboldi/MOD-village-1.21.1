@@ -100,6 +100,74 @@ public class PathTrimKeeperGameTest implements FabricGameTest {
     }
 
     /**
+     * Regra 561 (jogo da 0.4.276: o Zelador esperou 1.200 tiques em cada coluna fora de alcance, e voltou a ela na releitura
+     * seguinte): parado sem chegar mais perto por 200 tiques, ele larga a coluna, segue para a próxima, e a largada só
+     * volta no dia seguinte.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "path_trim_keeper", tickLimit = 20)
+    public void theColumnOutOfReachIsLeftForTheDay(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 100, 1)).add(2_850_400, 0, 2_850_000);
+
+        chunks(world, origin, true);
+
+        for (BlockPos at : BlockPos.iterate(origin, origin.add(SIZE, 0, SIZE))) {
+            world.setBlockState(at, Blocks.GRASS_BLOCK.getDefaultState(), 18);
+        }
+
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(12, 1, 12));
+        Colony colony = fixture.colony();
+        BlockPos near = origin.add(12, 0, 3);
+        BlockPos far = origin.add(22, 0, 22);
+        List<ColonyPos> surplus = List.of(MinecraftTypeAdapter.toColonyPos(near), MinecraftTypeAdapter.toColonyPos(far));
+        Worker worker = fixture.emptyHandedWorker(context, ProfessionType.GROUNDSKEEPER, new BlockPos(1, 2, 1));
+        int wait = PathTrim.waitDays;
+
+        try {
+            PathTrim.waitDays = 0;
+            world.setBlockState(near, Blocks.DIRT_PATH.getDefaultState(), 18);
+            world.setBlockState(far, Blocks.DIRT_PATH.getDefaultState(), 18);
+            PathTrim.offer(colony.id(), surplus);
+
+            VillagerEntity keeper = (VillagerEntity) world.getEntity(worker.villagerId());
+
+            if (keeper == null) {
+                throw new AssertionError("o Zelador do teste não existe");
+            }
+
+            keeper.setAiDisabled(true);
+            keeper.refreshPositionAndAngles(origin.add(3, 1, 3), 0, 0);
+
+            int passes = 0;
+
+            while (PathTrim.work(world, colony, keeper) == -1 && passes < 200) {
+                passes++;
+            }
+
+            context.assertTrue(passes * GroundKeeper.EVERY <= PathTrim.STALL_AFTER + 2 * GroundKeeper.EVERY,
+                    "Regra 561: ele esperou " + passes * GroundKeeper.EVERY + " tiques parado na coluna fora de alcance");
+
+            PathTrim.offer(colony.id(), surplus);
+            PathTrim.work(world, colony, keeper);
+            context.assertTrue(PathTrim.targetOf(colony.id(), keeper.getUuid()).filter(far::equals).isPresent(),
+                    "Regra 561: depois da releitura ele voltou à coluna que largou hoje: "
+                            + PathTrim.targetOf(colony.id(), keeper.getUuid()));
+        } finally {
+            PathTrim.waitDays = wait;
+            WorkTargets.clear(worker.villagerId());
+            fixture.cleanUp();
+
+            for (BlockPos at : BlockPos.iterate(origin, origin.add(SIZE, 2, SIZE))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), 18);
+            }
+
+            chunks(world, origin, false);
+        }
+
+        context.complete();
+    }
+
+    /**
      * Regra 521 (jogo da 0.4.252 no deserto: o Zelador abriu o céu da boca da mina numa duna em 49 passadas e trocou só 2
      * caminhos no jogo todo): a limpeza da porta e da escada da mina não gasta a janela do chão. Na mesma passada ele
      * segue para a troca do caminho.

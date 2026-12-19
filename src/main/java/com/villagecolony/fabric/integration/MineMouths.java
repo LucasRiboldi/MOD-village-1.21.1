@@ -62,6 +62,12 @@ public final class MineMouths {
         return false;
     }
 
+    /** As bocas de colônia que tem mina, em ordem fixa: em volta de cada uma nenhum lote nasce (Regra 562). */
+    static List<BlockPos> standing() {
+        return KNOWN.entrySet().stream().filter(colony -> !VillageColonyMod.MINES.of(colony.getKey()).isEmpty())
+                .flatMap(colony -> colony.getValue().keySet().stream()).sorted().toList();
+    }
+
     /**
      * Se a coluna na folga da boca pode descer de {@code top} até {@code target}: só corte, e nunca abaixo do piso da boca.
      * A casa do mineiro fica colada no arco, e o chão encostado nela acima da base sai (Regra 544).

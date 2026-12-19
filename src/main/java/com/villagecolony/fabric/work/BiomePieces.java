@@ -100,7 +100,7 @@ public final class BiomePieces {
         }
 
         all.add(PenPlans.MODEL);
-        for (MediumPenType theme : MediumPenType.values()) {
+        for (MediumPenType theme : MediumPenType.built()) {
             all.add(theme.model());
         }
         all.add(LargeFarmPlans.MODEL);

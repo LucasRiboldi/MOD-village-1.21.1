@@ -18,6 +18,14 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.277] — candidata, 2026-12-19
+
+- O pastor não recolhe mais cavalos, e a vila não constrói curral de cavalo (Regra 559).
+- Caminho enterrado sob terra natural não conta como rua, e o Zelador não espera em cima dele (Regra 560).
+- O Zelador larga em 200 tiques a coluna que não alcança e só volta a ela no dia seguinte (Regra 561).
+- Nenhuma construção nasce na área do arco da mina (Regra 562).
+- O nivelamento não repõe chão onde o jogador tirou caminho (Regra 563).
+
 ## [0.4.276] — candidata, 2026-12-19
 
 - **A mina absorve as estruturas que encontra (Regra 558, ADR-087).** Mina abandonada, masmorra, fortaleza e câmara entram no mapa da mina. O mineiro desmonta tudo ali e leva para os baús da vila: madeira, trilho, teia, grade, carrinho, baú e conteúdo. O gerador de monstros sai primeiro.

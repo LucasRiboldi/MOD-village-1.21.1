@@ -48,6 +48,9 @@ final class PathTrim {
     /** Quanto o Zelador anda até uma coluna antes de desistir dela, em tiques. */
     static final int GIVE_UP_AFTER = 1_200;
 
+    /** Quanto ele anda sem chegar mais perto da coluna antes de desistir dela, em tiques (Regra 561). */
+    static final int STALL_AFTER = 200;
+
     private static final Map<UUID, Set<BlockPos>> SURPLUS = new HashMap<>();
 
     /** O caminho coberto achado na releitura, à espera de quem o devolva ao solo. */
@@ -59,13 +62,29 @@ final class PathTrim {
     /** Colônia → quem limpa → a coluna em que ele trabalha agora, e quanto já andou até ela. */
     private static final Map<UUID, Map<UUID, Target>> TARGET = new HashMap<>();
 
-    /** Colônia → as colunas de que o Zelador desistiu nesta leva da releitura. */
-    private static final Map<UUID, Set<BlockPos>> GAVE_UP = new HashMap<>();
+    /** Colônia → a coluna de que o Zelador desistiu → o dia: ela só volta no dia seguinte (Regra 561). */
+    private static final Map<UUID, Map<BlockPos, Long>> GAVE_UP = new HashMap<>();
 
     /** Teto da fila do coberto: o resto volta na releitura seguinte. */
     static final int MAX_COVERED = 1_024;
 
-    private record Target(BlockPos at, boolean covered, int walked) {
+    private record Target(BlockPos at, boolean covered, int walked, double closest, int stalled) {
+
+        Target(BlockPos at, boolean covered) {
+            this(at, covered, 0, Double.POSITIVE_INFINITY, 0);
+        }
+
+        /** Mais uma passada andando: o tempo parado recomeça quando ele chega mais perto (Regra 561). */
+        Target walkedOnceMore(double distance) {
+            boolean closer = distance < closest;
+
+            return new Target(at, covered, walked + GroundKeeper.EVERY, closer ? distance : closest,
+                    closer ? 0 : stalled + GroundKeeper.EVERY);
+        }
+
+        boolean isOutOfReach() {
+            return walked > GIVE_UP_AFTER || stalled >= STALL_AFTER;
+        }
     }
 
     static {
@@ -153,7 +172,6 @@ final class PathTrim {
 
         surplus.forEach(at -> columns.add(ColonyRoads.column(at.x(), at.z())));
         SINCE.computeIfAbsent(colonyId, ignored -> new HashMap<>()).keySet().retainAll(columns);
-        GAVE_UP.remove(colonyId);
     }
 
     /** A passada sem andar, até {@value #BUDGET} colunas: o coberto primeiro; devolve quantas mudaram. */
@@ -183,6 +201,11 @@ final class PathTrim {
         Target target = TARGET.getOrDefault(colonyId, Map.of()).get(worker.getUuid());
 
         return target != null && beside(worker, target.at());
+    }
+
+    /** A coluna em que este aldeão trabalha agora, para o teste. */
+    static Optional<BlockPos> targetOf(UUID colonyId, UUID workerId) {
+        return Optional.ofNullable(TARGET.getOrDefault(colonyId, Map.of()).get(workerId)).map(Target::at);
     }
 
     /** Se há coluna a trocar agora, para o Zelador ganhar a vez do chão entre as de calçar (Regra 514). */
@@ -222,13 +245,13 @@ final class PathTrim {
         }
 
         if (!beside(keeper, target.at())) {
-            if (target.walked() > GIVE_UP_AFTER) {
+            if (target.isOutOfReach()) {
                 release(colony.id(), keeper.getUuid());
-                GAVE_UP.computeIfAbsent(colony.id(), ignored -> new HashSet<>()).add(target.at());
+                giveUp(world, colony.id(), target.at());
                 return 0;
             }
 
-            walkTo(world, colony, keeper, new Target(target.at(), target.covered(), target.walked() + GroundKeeper.EVERY));
+            walkTo(world, colony, keeper, target.walkedOnceMore(keeper.getBlockPos().getSquaredDistance(target.at())));
             return -1;
         }
 
@@ -244,9 +267,18 @@ final class PathTrim {
         }
 
         // A coluna que ele não troca ao lado dela não o chama de novo, nem como coberta (Regra 441).
-        GAVE_UP.computeIfAbsent(colony.id(), ignored -> new HashSet<>()).add(target.at());
+        giveUp(world, colony.id(), target.at());
 
         return 0;
+    }
+
+    private static void giveUp(ServerWorld world, UUID colonyId, BlockPos at) {
+        GAVE_UP.computeIfAbsent(colonyId, ignored -> new HashMap<>()).put(at.toImmutable(), RoadGraphRefresh.dayOf(world));
+    }
+
+    /** Se alguém já desistiu desta coluna hoje (Regras 441 e 561). */
+    private static boolean gaveUp(ServerWorld world, UUID colonyId, BlockPos at) {
+        return GAVE_UP.getOrDefault(colonyId, Map.of()).getOrDefault(at, -1L) == RoadGraphRefresh.dayOf(world);
     }
 
     /** Marca a coluna como a dele; longe dela, ele já sai andando. */
@@ -279,8 +311,8 @@ final class PathTrim {
             }
 
             if (world.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) && VillageRoad.isPathBlock(world.getBlockState(at))
-                    && !GAVE_UP.getOrDefault(colony.id(), Set.of()).contains(at)) {
-                return Optional.of(new Target(at, true, 0));
+                    && !gaveUp(world, colony.id(), at)) {
+                return Optional.of(new Target(at, true));
             }
         }
 
@@ -305,7 +337,7 @@ final class PathTrim {
 
         for (BlockPos at : order) {
             if (!taken.contains(at) && isDue(world, colony, at)) {
-                return Optional.of(new Target(at, false, 0));
+                return Optional.of(new Target(at, false));
             }
         }
 
@@ -328,7 +360,7 @@ final class PathTrim {
         if (!world.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) || !isPath(world, at)
                 || BuildingGaps.insideABuilding(world, colony, at.getX(), at.getZ()) || keep.test(world, at)
                 || MineYard.isYard(at, world.getBlockState(at)) // o caminho sob o arco é da mina (Regra 302)
-                || GAVE_UP.getOrDefault(colony.id(), Set.of()).contains(at)) {
+                || gaveUp(world, colony.id(), at)) {
             return false;
         }
 

@@ -55,12 +55,9 @@ public final class RoadGraphRefresh {
         ServerMemory.register(RoadGraphRefresh.class, RoadGraphRefresh::clearAll);
     }
 
-    /** A releitura normal: 5 minutos. */
+    /** A releitura normal, 5 minutos; com ligação ou calçada pendente, 30 segundos. */
     static final long EVERY = 6_000;
-
-    /** Com ligação ou calçada pendente: 30 segundos. */
     static final long SOON = 600;
-
     private static final int COLUMNS_PER_TICK = 2_048;
 
     /** Cada ligação entre partes é uma busca cara: uma por releitura. */
@@ -177,8 +174,7 @@ public final class RoadGraphRefresh {
             RoadMarkers.readColumn(world, at, scan.markers);
         }
 
-        // O caminho conta mesmo com bloco por cima, se restarem 2 livres acima dele (Regra 231).
-        // Coberto demais, dentro da caixa, vai para a fila de quem arruma o chão: nada muda sozinho (Regra 242).
+        // Coberto demais, dentro da caixa, vai para a fila do Zelador: nada muda sozinho (Regra 242).
         Optional<BlockPos> path = pathInColumn(world, at, scan.inTheBox() ? covered -> PathTrim.cover(scan.colony, covered) : null);
 
         if (path.isEmpty()) {
@@ -195,7 +191,8 @@ public final class RoadGraphRefresh {
     /**
      * O caminho desta coluna que serve ao grafo: o primeiro de cima para baixo, até {@value #MAX_OVERHANG} abaixo do topo,
      * com apoio e dois blocos livres em cima (Regra 231). O que tem menos que isso vai a {@code covered}, que o devolve ao
-     * solo pelas mãos de um aldeão (Regras 180 e 242); sem {@code covered}, fica como está.
+     * solo pelas mãos de um aldeão (Regras 180 e 242); sem {@code covered}, fica como está. Debaixo de terra não há rua
+     * (Regra 560).
      */
     static Optional<BlockPos> pathInColumn(ServerWorld world, BlockPos top,
                                            java.util.function.@org.jspecify.annotations.Nullable Consumer<BlockPos> covered) {
@@ -211,6 +208,9 @@ public final class RoadGraphRefresh {
             // A pedra do pátio é terreno para o traçado, e o Zelador a calça na ligação com o arco (Regra 386).
             if (!path && !plank && !RoadPaving.isLaidPaving(world, at, state)
                     && !VillageRoad.isNativeBiomeStreet(world, at, state)) {
+                if (RoadGraphMigration.buries(state)) {
+                    return Optional.empty();
+                }
                 underCover |= !state.getCollisionShape(world, at).isEmpty();
                 continue;
             }

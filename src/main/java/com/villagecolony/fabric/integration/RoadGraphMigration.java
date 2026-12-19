@@ -4,6 +4,9 @@ import com.villagecolony.core.construction.model.ColonyRoads;
 import com.villagecolony.core.construction.model.RoadGraph;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -97,6 +100,12 @@ public final class RoadGraphMigration {
         }
 
         return Optional.empty();
+    }
+
+    /** Se este bloco, por cima de um caminho, o enterra: terra, areia e cascalho; laje, telhado e degrau o cobrem (Regra 560). */
+    public static boolean buries(BlockState state) {
+        return (state.isIn(BlockTags.DIRT) || state.isIn(BlockTags.SAND) || state.isOf(Blocks.GRAVEL)
+                || state.isOf(Blocks.FARMLAND)) && !VillageRoad.isPathBlock(state);
     }
 
     /** Material de caminho, com apoio embaixo e dois livres em cima. */
