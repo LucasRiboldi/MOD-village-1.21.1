@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 428
+- **Cita a regra:** 429
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -549,3 +549,4 @@ classe prova menos ainda.
 | 539 | A estrutura sem porta fica na altura da rua (opção B do autor 18-12, jogo da 0.4.268: "es… | cita | StreetLevelGameTest |
 | 540 | Alçapão decorativo não prende ninguém (opção B do autor 18-12, jogo da 0.4.268: "tem estr… | cita | ShapeStatesTest, TemplateRepairsTest, VillagePiecesGameTest |
 | 541 | Sem água dentro das estruturas da vila (autor 18-12, jogo da 0.4.268: "nunca deve nascer… | cita | TemplateRepairsTest, VillagePiecesGameTest |
+| 542 | O lote só vale onde se chega a pé à vila (opção B do autor 18-12, jogo da 0.4.268 na taig… | cita | LumberjackHomeGameTest |

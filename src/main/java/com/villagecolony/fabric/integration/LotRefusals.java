@@ -42,7 +42,7 @@ public final class LotRefusals {
     }
 
     /**
-     * Os cinco motivos pelos quais uma coluna candidata some.
+     * Os motivos pelos quais uma coluna candidata some.
      *
      * <p>Na ordem em que o {@code flatGroundAt} pergunta, que é da mais
      * barata para a mais cara.
@@ -79,7 +79,10 @@ public final class LotRefusals {
         OCCUPIED("something stands inside the house's volume"),
 
         /** O lote fica a menos de 3 blocos de outra construção. A Regra 124. */
-        TOO_CLOSE("closer than 3 blocks to another construction");
+        TOO_CLOSE("closer than 3 blocks to another construction"),
+
+        /** Do lote não se chega a pé à vila: ilha ou outra margem. A Regra 542. */
+        NO_WAY("no dry way from the lot to the village");
 
         private final String said;
 

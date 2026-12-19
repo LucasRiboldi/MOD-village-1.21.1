@@ -402,6 +402,14 @@ public final class LotLevel {
             return Optional.empty();
         }
 
+        // A última pergunta, e a mais cara: se do lote se chega a pé à vila (Regra 542).
+        if (!LotReach.reachesTheVillage(world, colonyId, originX, originZ, size.x(), size.z(), baseY)) {
+            refuse(world, colonyId, LotRefusals.Reason.NO_WAY, originX, originZ, size,
+                    new BlockPos(originX, baseY, originZ), "no dry way to the village");
+
+            return Optional.empty();
+        }
+
         // <b>A pegada inteira passou</b> — 2026-09-17. É o par que
         // faltava ao LotRefusals: ele contava só o que some, e um
         // denominador sem numerador não diz se a vila está apertada ou

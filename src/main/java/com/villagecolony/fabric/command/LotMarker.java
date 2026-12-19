@@ -57,7 +57,8 @@ public final class LotMarker {
             "OCCUPIED", new Vector3f(1.0f, 0.0f, 0.0f),
             "ROAD", new Vector3f(0.2f, 0.4f, 1.0f),
             "NOT_NATURAL_GROUND", new Vector3f(0.55f, 0.3f, 0.1f),
-            "PROTECTED", new Vector3f(0.6f, 0.0f, 0.9f));
+            "PROTECTED", new Vector3f(0.6f, 0.0f, 0.9f),
+            "NO_WAY", new Vector3f(0.5f, 0.5f, 0.5f));
 
     /** O nome da cor de cada desfecho, para a legenda no chat. */
     static final Map<String, String> COLOR_NAMES = Map.of(
@@ -69,7 +70,8 @@ public final class LotMarker {
             "OCCUPIED", "vermelho",
             "ROAD", "azul",
             "NOT_NATURAL_GROUND", "marrom",
-            "PROTECTED", "roxo");
+            "PROTECTED", "roxo",
+            "NO_WAY", "cinza");
 
     private static final Vector3f OTHER = new Vector3f(1.0f, 1.0f, 1.0f);
 

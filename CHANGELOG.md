@@ -18,6 +18,10 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.270] — candidata, 2026-12-18
+
+- Casa e curral não nascem mais em ilha nem na outra margem: o lote só vale quando se chega dele à vila a pé, sem água no meio (Regra 542).
+
 ## [0.4.269] — candidata, 2026-12-18
 
 - A casa, o poste e a pilha que nascem da rua dentro da caixa da praça pisam no chão dela, e não flutuam mais (Regra 538).

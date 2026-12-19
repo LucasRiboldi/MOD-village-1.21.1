@@ -172,6 +172,40 @@ public class LumberjackHomeGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 542: a outra margem não é lote. A água fecha a vila inteira, e do lado de fora não se chega a pé (jogo da
+     * 0.4.268 na taiga: a casa do lenhador e o curral nasceram em ilhas).
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
+    public void theLumberjackHomeNeverStandsAcrossTheWater(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos middle = new BlockPos(2_001_408, FLOOR, 2_000_000);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle);
+        Colony colony = fixture.colony();
+
+        try {
+            platform(world, middle);
+            pave(world, middle, true);
+            for (int x = -BOX_HALF; x <= BOX_HALF; x++) {
+                for (int z = -BOX_HALF; z <= BOX_HALF; z++) {
+                    if (Math.max(Math.abs(x), Math.abs(z)) > BOX_HALF / 2) {
+                        world.setBlockState(middle.add(x, 0, z), Blocks.WATER.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    }
+                }
+            }
+            colony.restoreBounds(boxAround(middle));
+
+            context.assertTrue(!LumberjackHomeFoundation.ensure(world, colony),
+                    "Regra 542: a casa do lenhador nasceu do outro lado da água, sem caminho até a vila");
+        } finally {
+            VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
+            clear(world, middle);
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
+
     /** O lado de fora da caixa vira lago raso: areia no fundo, água em cima, e vidro na beira para a água não cair. */
     private static void lake(ServerWorld world, BlockPos middle) {
         for (int x = -HALF; x <= HALF; x++) {
