@@ -154,7 +154,8 @@ def build(log_lines, records, when, terrain_logs=None, log_paths=(), lots_journa
     out.append(section("Lotes (Regra 407)", lambda: lots_print(log_lines, lots_journal)))
     out.append(section("Plano de alturas (ADR-063)", lambda: grade_print(log_lines)))
     out.append(section("Terreno (ADR-064)", lambda: terrain_print(terrain_logs, log_paths)))
-    return "\n".join(out)
+    # A CI recusa linha que termina em espaço, e o relatório vai para o repositório.
+    return "\n".join(line.rstrip() for line in "\n".join(out).split("\n"))
 
 
 def lots_print(log_lines, lots_journal):

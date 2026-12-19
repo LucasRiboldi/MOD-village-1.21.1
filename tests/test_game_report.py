@@ -2,6 +2,7 @@ import importlib.util
 import pathlib
 import sys
 import unittest
+import unittest.mock
 
 SCRIPTS = pathlib.Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -49,6 +50,12 @@ class GameReportTest(unittest.TestCase):
         for title in ("Tempo por ofício", "Tarefas", "Linha do tempo dos aldeões", "Balanço dos itens",
                       "Blocos e travas", "Interferência do jogador", "Plano de alturas"):
             self.assertIn("## " + title, report)
+
+    def test_no_line_ends_in_a_blank(self):
+        records = [{"t": 0, "worker": "aa11bb22", "prof": "FARMER", "action": "STATE", "what": "IDLE"}]
+        with unittest.mock.patch.object(game_report.villager_timeline, "render", lambda _: "  em 1,2,3      "):
+            report = game_report.build(LOG, records, "2026-12-18 20:00")
+        self.assertEqual([], [line for line in report.split("\n") if line != line.rstrip()])
 
     def test_the_grade_plan_shows_one_row_per_day(self):
         report = game_report.build(LOG, [], "2026-11-25 20:00")
