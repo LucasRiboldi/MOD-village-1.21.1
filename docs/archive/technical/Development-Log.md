@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 19-12-2026 — 0.4.277 a 0.4.279, as causas do jogo da 0.4.276
+
+- Opção B do autor, Regras 559 a 571. Superfície (0.4.277), mina (0.4.278), aldeões e medições (0.4.279).
+- `ActiveArea` responde por `shouldTickEntity`; o teste troca a resposta por uma linha de x. Construtor, carpinteiro e pedreiro ficam de fora, porque a obra e a bancada são fixas.
+- `ColonyMergeTriggerGameTest.aVillagerWalksBetweenTheTwoOldRoadNetworks` caiu na primeira bateria completa por uma colônia deixada por teste vizinho; o cenário agora junta só as suas duas vilas.
+- Sentinela `full` `20261219T115637Z` FAIL (1 de 1.574, o teste acima) e `20261219T121653Z` PASS, 1.574 GameTests.
+
 ## 19-12-2026 — 0.4.274, o nivelamento não abre crateras
 
 - Jogo da 0.4.273 na planície: 5.096 blocos tirados por três sistemas, até 13 de fundo. Causa e medidas em `docs/testing/relatorios/jogo-20261218-2349-crateras.md`.

@@ -22,3 +22,9 @@ Na 0.4.231, a sala abriu às 16h29min39s sem registro de vínculo de cama. O rel
 Sem nova gravação no mundo. O saldo parcial não sobrevive à reinicialização. Nenhuma outra profissão assume a descida. Este trabalho não implementa o preenchimento da ADR-079.
 
 `MineShiftGameTest` cobre a primeira passagem, reserva, criança, cortejo, pânico, porta, três mineiros, caminho interrompido e entrega no baú. `SecondMineCampGameTest` cobre a permanência do titular. No jogo real, medir conclusão por pedido, espera em expediente, devoluções sem corte, encalhes e uso das camas.
+
+## Emenda de 2026-12-19 — quem saiu debaixo da terra volta à mina (Regra 565, opção B do autor)
+
+No jogo da 0.4.276, mineiros que caíram numa fenda ficaram até 3.100 tiques num beco: `MineWalk` só sabia voltar para
+a boca. Abaixo da boca e fora das células da mina, o mineiro agora anda pela caverna até a célula aberta da mina mais
+perto, com queda de no máximo 3 blocos, e o atalho da boca não vale para ele.

@@ -8,16 +8,16 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **Correções do jogo da 0.4.276** — [causas](docs/testing/relatorios/jogo-20261219-0329-causas.md). Regras 557 e 558 confirmadas no jogo. Espera a escolha do autor:
-  - cavalo fora da coleta do pastor e do curral (nota 1; emenda a Regra 72);
-  - Zelador não persegue caminho enterrado (notas 2 e 3, `PathTrim`);
-  - nenhuma obra na área do arco da mina (nota 4, `LotSpacing`);
-  - mineiro que sobe pela fenda aberta no teto do salão e fica preso (`MineEntrance.outsideTheShaft`, Regra 427);
-  - pedido de pedregulho atendido só com ardósia: nenhuma tarefa fecha e o fundidor para (70% bloqueado).
+- [ ] 🟡 **Playtest das 0.4.277 a 0.4.279 (opção B, Regras 559 a 571)** — [causas do jogo da 0.4.276](docs/testing/relatorios/jogo-20261219-0329-causas.md). Em mundo novo, com distância de renderização 16:
+  - cavalo solto, caminho enterrado deixado em paz, nenhuma obra sob o arco da mina (559 a 563);
+  - pedido de pedregulho que fecha e fundidor que trabalha; mineiro que volta da caverna (564 a 566);
+  - nenhum `approach timeout` na borda da área ativa (567); pastor sem `fenced in` no próprio curral (568);
+  - distância entre árvores abaixo dos 35 blocos de mediana (569);
+  - ler `VC_KEEPER_IDLE` (motivo e `passes`) e `VC_ROAD_TRACES` antes de mexer no Zelador e nas ruas (570 e 571).
 - [ ] 🟡 **Lugar próprio para os cavalos** — o autor vai definir depois (nota 1 do jogo da 0.4.276).
 - [ ] 🟡 **Blocos que surgiram no jogo da 0.4.276** — buscar fluxo: farinha de osso 6.304, terra arada 192, plantação 171, tijolo de pedra 76, areia 64, bambu 28, tronco descascado 16, corantes 45.
-- [ ] 🟡 **Montagem das ruas cara** — 286 ms em média e 645 ms no pior caso, 261 vezes no jogo da 0.4.276.
-- [ ] 🟠 **Pastor preso em cercado** — 22 vezes no jogo da 0.4.274 e 31 no da 0.4.276; 11 delas em 147, 66, 141.
+- [ ] 🟡 **Montagem das ruas cara** — 286 ms em média e 645 ms no pior caso, 261 vezes no jogo da 0.4.276. A 0.4.279 mede quais ligações se repetem (`VC_ROAD_TRACES`); escolher a otimização com esse número.
+- [ ] 🟠 **Pastor preso em cercado** — 22 vezes no jogo da 0.4.274 e 31 no da 0.4.276; 20 das 31 no próprio curral, tratadas pela Regra 568. Conferir no próximo jogo as que sobram.
 - [ ] 🟡 **Blocos que surgiram no jogo da 0.4.274** — buscar fluxo: farinha de osso 3.440, bola de argila 80, argila 48, lã branca 43, areia 32, tronco descascado 16, corantes 41.
 - [ ] 🟡 **Playtest da 0.4.274, sem crateras (opção A, Regra 556)** — [jogo da 0.4.273](docs/testing/relatorios/jogo-20261218-2349-crateras.md). Em mundo novo com ravina ou gruta perto da vila: nenhum buraco aberto por `nivelamento`, `plano_alturas` ou `entorno_obra`; morro pequeno, paredão e entrada de casa na encosta ainda nivelados. Sem cratera nova nos jogos da 0.4.274 e da 0.4.276, ambos no mundo antigo; falta um mundo novo.
 - [ ] 🟠 **Juntar áreas isoladas com aterro (nota 2 do jogo da 0.4.273)** — o autor pediu mais blocos na altura do solo para expandir o terreno, e escolheu por ora só limitar o corte. Ravina, gruta e poço natural perto da vila continuam abertos. A cova dentro da ravina ainda é ancorada no fundo dela (`GradeHoles.fill`).

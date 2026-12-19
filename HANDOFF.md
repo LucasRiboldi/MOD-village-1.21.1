@@ -16,12 +16,14 @@
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
 
-## Sessão 2026-12-19 — opção B do jogo da 0.4.276, em andamento
+## Sessão 2026-12-19 — opção B do jogo da 0.4.276, 0.4.277 a 0.4.279
 
-- Claude Code com Opus 5.5 (Alto), na `fix/limite-de-corte`. Escolha do autor: pontos 1 a 10, o motivo da espera do Zelador e a medição do 11.
-- Commitadas, sem JAR instalado: 0.4.277 (Regras 559 a 563) e 0.4.278 (Regras 564 a 566). Passaram os testes focados e os de unidade; a bateria completa e o Sentinela não rodaram. Os testes da 0.4.278 não foram vistos falhando sem a correção.
-- Falta a 0.4.279: tarefa além da área ativa (ponto 7), alarme do pastor dentro do próprio curral (8), lenhador com a árvore mais perto dentro da zona (9), motivo real da espera do Zelador e registro dos trechos de rua refeitos (11).
-- Depois: emenda da ADR-079 para a Regra 564, bateria completa, Sentinela, `STATE.md`, `TODO.md`, diário, JAR e conferência dos três SHA-256.
+- Claude Code com Opus 5.5, na `fix/limite-de-corte`, sem push. Escolha do autor: pontos 1 a 10, o motivo da espera do Zelador e a medição do 11. [Causas](docs/testing/relatorios/jogo-20261219-0329-causas.md)
+- 0.4.277: Regras 559 a 563, superfície. 0.4.278: Regras 564 a 566, mina (`MineStoneLevels`, `MineCeilings`; emendas na ADR-079 e na ADR-080). 0.4.279: Regras 567 a 571 (`ActiveArea`, `ShepherdPenGrace`, `WantedTree`, `KeeperLog`, `NeighborhoodRoutes`).
+- Os testes das Regras 564 a 570 foram vistos falhando com a correção desligada. A 571 só mede, com teste de unidade.
+- A primeira bateria completa caiu em `ColonyMergeTriggerGameTest`: a colônia de um teste de mina vizinho engolia uma das vilas. Reproduzido com uma vizinha plantada e isolado no teste.
+- Sentinela `full` `20261219T121653Z` PASS: 1.574 GameTests. JAR 0.4.279 `9F0CF941…` instalado, três cópias iguais.
+- Próximo passo: o jogo do autor em mundo novo ([critérios](TODO.md)). Ler `VC_KEEPER_IDLE` e `VC_ROAD_TRACES` antes de propor mudança no Zelador e nas ruas. O PR espera o pedido dele.
 
 ## Sessão 2026-12-19 — bunker livre e mina que recolhe tudo, 0.4.275 e 0.4.276
 
@@ -29,7 +31,7 @@
 - 0.4.275 (557): `DoorPassages` e `MineBunkerCare`. 0.4.276 (558, [ADR-087](docs/decisions/ADR-087-mina-absorve-estruturas.md)): `MineAnnex` no núcleo, `MineAnnexes` acha e absorve, `MineFinds` diz o que é achado, `MineSalvage` escolhe e quebra, `MineLoot` guarda.
 - Um teste tem o mineiro com cérebro andando e recolhendo sozinho. Câmara de provação e fortaleza não têm cenário próprio: passam pelo mesmo caminho da mina abandonada.
 - Sentinela `full` `20261219T053754Z` PASS: 1.563 GameTests. JAR 0.4.276 `344F4F57…` instalado.
-- Jogada em 19-12: bunker e coleta confirmados, [cinco causas achadas](docs/testing/relatorios/jogo-20261219-0329-causas.md). Próximo passo: a escolha do autor entre três opções. O PR espera o pedido dele.
+- Jogada em 19-12: bunker e coleta confirmados, [cinco causas achadas](docs/testing/relatorios/jogo-20261219-0329-causas.md). Seguida pela seção acima.
 
 ## Sessão 2026-12-19 — crateras do nivelamento, 0.4.274
 
