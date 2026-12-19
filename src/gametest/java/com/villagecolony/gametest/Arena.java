@@ -43,6 +43,43 @@ public final class Arena {
     }
 
     /**
+     * Se o mundo atualiza todas estas entidades agora; o pedaço parado é recarregado na hora.
+     *
+     * <p>O fim de qualquer lote solta todos os pedaços forçados do mundo ({@code TestRunContext}), e forçar de novo
+     * não o devolve no mesmo tique: medido na bateria, o bicho fica até 200 tiques parado no meio do passo, sem
+     * envelhecer. Prazo de teste que conta esses tiques acusa de preso quem só não foi atualizado. O pedaço só
+     * atualiza entidade com os vizinhos a 2 pedaços prontos, por isso todos são carregados aqui.
+     */
+    public static boolean alive(TestContext context, Entity... entities) {
+        boolean all = true;
+        for (Entity entity : entities) {
+            all &= awake(context.getWorld(), entity.getBlockPos());
+        }
+        return all;
+    }
+
+    /** Segura acesos, até o fim do teste, os pedaços da estrutura vazia de 8×8 que outro lote pode soltar. */
+    public static void holdGround(TestContext context) {
+        context.runAtEveryTick(() -> {
+            forceChunks(context, BlockPos.ORIGIN, new BlockPos(7, 0, 7), true);
+            awake(context.getWorld(), context.getAbsolutePos(BlockPos.ORIGIN));
+            awake(context.getWorld(), context.getAbsolutePos(new BlockPos(7, 0, 7)));
+        });
+    }
+
+    private static boolean awake(ServerWorld world, BlockPos at) {
+        if (world.shouldTickEntity(at)) {
+            return true;
+        }
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                world.getChunk((at.getX() >> 4) + dx, (at.getZ() >> 4) + dz);
+            }
+        }
+        return false;
+    }
+
+    /**
      * Esvazia a caixa entre os dois cantos relativos: ar em todo bloco, conteúdo de baú apagado antes (nada cai
      * no chão) e toda entidade que não é jogador removida.
      *

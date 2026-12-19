@@ -170,7 +170,9 @@ pontas (0.4.199), Regra 432, Regra 433, bunker, e o resto.
 - [ ] 10B: o Zelador calça e nivela bloco a bloco.
 - [ ] 11B: pesquisa da montanha em pirâmide, depois do bunker.
 - [ ] 12B: fechar o item do portão do curral (Regra 417); o resto junta ao diagnóstico das fugas pela cerca do barranco.
-- [ ] `MineRoundGameTest` e `MinerGameTest` falham só na bateria inteira: diagnosticar.
+- [x] `MineRoundGameTest`, `PenTetherGameTest` e `CraftingGameTest` caíam só na bateria inteira: o fim de um lote solta os
+  pedaços forçados de todos, e o bicho fica até 200 tiques sem ser atualizado. `Arena.alive` e `Arena.holdGround` (19-12).
+- [ ] `MinerGameTest` falha só na bateria inteira: conferir se é a mesma causa.
 - [ ] Limpar as entradas que o grafo planejado não usa mais (`PlannedPaths`, `PathProposals`, `RoadShape.rings` e
   `pendingGrowth`, campos sem uso de `RoadGraphBuilds.Input`).
 

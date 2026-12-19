@@ -115,7 +115,7 @@ public class MineRoundGameTest implements FabricGameTest {
             // mineiro para a quina do degrau.
             world.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, shaftBox, entity -> entity != miner)
                     .forEach(net.minecraft.entity.Entity::discard);
-            if (done[0] || !miner.isOnGround()) {
+            if (done[0] || !Arena.alive(context, miner) || !miner.isOnGround()) {
                 return;
             }
             if (visited[0] == down.size()) {
