@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 443
+- **Cita a regra:** 444
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -564,3 +564,4 @@ classe prova menos ainda.
 | 554 | O lampião do teto fica pendurado na obra (opção B do autor 18-12, jogo da 0.4.268: os doi… | cita | PlanStatesGameTest, ShapeStatesTest |
 | 555 | Estante, atril e mesa de cartografia pedem cana ao fazendeiro (opção B do autor 18-12, jo… | cita | SurfaceIngredientNeedsGameTest |
 | 556 | Nenhum nivelamento cava abaixo do chão em volta (opção A do autor 19-12, jogo da 0.4.273:… | cita | CutLimitGameTest, CutLimitTest, SiteSurroundingsGameTest |
+| 557 | O bunker fica livre e nenhum bloco tapa uma porta (opção B do autor 19-12, jogo da 0.4.27… | cita | MineBunkerFreeGameTest |

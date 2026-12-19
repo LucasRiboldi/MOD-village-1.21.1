@@ -161,10 +161,10 @@ public final class StrandedEscape {
             return;
         }
 
-        // Sai na altura do caminho, e não no ponto onde já foi solto sem se mover (StrandedWorkers.mayLeaveAt).
-        if (isOut(world, feet) && StrandedWorkers.mayLeaveAt(workerId, feet)) {
-            VillageColonyMod.LOGGER.info(
-                    "Stranded worker {} is out at {} after {} steps — back in the work queue",
+        // Sai na altura do caminho e longe de onde já foi solto (mayLeaveAt), ou do bunker com a porta livre (Regra 557).
+        if (MineBunkerCare.hasWayOut(world, workerId, feet)
+                || (isOut(world, feet) && StrandedWorkers.mayLeaveAt(workerId, feet))) {
+            VillageColonyMod.LOGGER.info("Stranded worker {} is out at {} after {} steps — back in the work queue",
                     workerId.toString().substring(0, 8),
                     feet.toShortString(),
                     StrandedWorkers.stepsDug(workerId));

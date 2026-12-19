@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.fabric.integration.DoorPassages;
 import com.villagecolony.core.movement.Cell;
 import com.villagecolony.core.movement.Terrain;
 import com.villagecolony.core.type.ColonyPos;
@@ -28,7 +29,7 @@ import java.util.Map;
  * <p><b>A Regra 3 mora aqui.</b> Só é {@link Cell#ROCK} o terreno natural que
  * o {@link BlockProtection} deixa quebrar e que não guarda nada (sem bloco com
  * inventário); só é {@link Cell#OPEN} o vazio onde pôr bloco não cobre
- * construção de ninguém. O resto se pisa ou se contorna.
+ * construção de ninguém nem tapa uma porta (Regra 557). O resto se pisa ou se contorna.
  */
 public final class WorldTerrain implements Terrain {
 
@@ -67,6 +68,7 @@ public final class WorldTerrain implements Terrain {
             return state.isReplaceable()
                     && !BlockProtection.isColonyBuilt(pos)
                     && !BlockProtection.isVillageOriginal(world, pos)
+                    && !DoorPassages.keepsClear(world, pos)
                     ? Cell.OPEN
                     : Cell.PASSAGE;
         }

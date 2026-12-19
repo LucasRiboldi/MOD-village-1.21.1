@@ -1,5 +1,7 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.fabric.integration.DoorPassages;
+import com.villagecolony.fabric.integration.EditLedger;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
@@ -31,8 +33,8 @@ import java.util.UUID;
  * ({@link MineReturn#homeFor}), para estragar o menos possível do terreno da vila. Nessa subida ele cava também a casca
  * da vila (só terreno natural e o que a {@code BlockProtection} deixa), e põe bloco onde falta piso: no degrau à
  * frente, ou debaixo dos pés quando só dá para subir na vertical. O bloco vem do que ele cavou, e sem isso do baú dele.
- * Sem degrau, sem pilar e sem passagem para o lado por {@link ClimbOut#TUNNEL_PASSES} passagens, vale o lugar seguro de
- * sempre ({@link BedTeleport#toSafety}).
+ * Nunca põe bloco no bunker nem na frente de uma porta (Regra 557). Sem degrau, sem pilar e sem passagem para o lado
+ * por {@link ClimbOut#TUNNEL_PASSES} passagens, vale o lugar seguro de sempre ({@link BedTeleport#toSafety}).
  */
 final class ClimbOutward {
 
@@ -99,7 +101,9 @@ final class ClimbOutward {
                 villager.requestTeleport(feet.getX() + 0.5, feet.getY() + 1, feet.getZ() + 0.5);
             }
 
-            world.setBlockState(at, ((BlockItem) block.get()).getBlock().getDefaultState());
+            BlockState placed = ((BlockItem) block.get()).getBlock().getDefaultState();
+            world.setBlockState(at, placed);
+            EditLedger.mod(world, at.toImmutable(), placed, "fuga"); // Regra 345
             spend(world, climb, block.get());
         }
 
@@ -128,7 +132,7 @@ final class ClimbOutward {
 
         Optional<List<BlockPos>> head = clear(world, List.of(feet.up(2)));
 
-        if (hasBlock && head.isPresent()) {
+        if (hasBlock && head.isPresent() && !DoorPassages.keepsClear(world, feet)) {
             return Optional.of(new Move(feet.up(), head.get(), Optional.of(feet)));
         }
 
@@ -213,7 +217,7 @@ final class ClimbOutward {
     private static boolean mayPlace(ServerWorld world, BlockPos at) {
         BlockState state = world.getBlockState(at);
 
-        return state.isReplaceable() && state.getFluidState().isEmpty()
+        return state.isReplaceable() && state.getFluidState().isEmpty() && !DoorPassages.keepsClear(world, at)
                 && !world.getFluidState(at.down()).isIn(FluidTags.LAVA);
     }
 

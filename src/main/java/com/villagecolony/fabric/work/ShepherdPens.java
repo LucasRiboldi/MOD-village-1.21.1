@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.DoorPassages;
 import com.villagecolony.fabric.integration.ColonyChests;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -465,7 +466,7 @@ final class ShepherdPens {
             return NearbyFences.isTetherPost(world, at);
         }
         if (!world.getBlockState(at.up()).isAir() || !world.getBlockState(at.down()).isSolidBlock(world, at.down())
-                || !NearbyFences.clearForPost(world, at)) {
+                || !NearbyFences.clearForPost(world, at) || DoorPassages.keepsClear(world, at)) { // Regra 557
             return false;
         }
 

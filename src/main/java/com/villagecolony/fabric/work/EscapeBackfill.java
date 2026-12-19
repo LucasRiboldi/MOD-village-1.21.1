@@ -1,5 +1,7 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.fabric.integration.DoorPassages;
+import com.villagecolony.fabric.integration.EditLedger;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.type.ColonyPos;
@@ -127,8 +129,8 @@ public final class EscapeBackfill {
     private static void fill(ServerWorld world, Job job, Hole hole) {
         BlockState now = world.getBlockState(hole.at());
 
-        if (!now.isAir()) {
-            // Alguém já pôs algo aqui — o jogador, a água, a areia que caiu.
+        if (!now.isAir() || DoorPassages.keepsClear(world, hole.at())) {
+            // Alguém já pôs algo aqui — o jogador, a água, a areia que caiu — ou ali passa gente (Regra 557).
             return;
         }
 
@@ -141,8 +143,9 @@ public final class EscapeBackfill {
             return;
         }
 
-        world.setBlockState(
-                hole.at(), Block.getBlockFromItem(hole.refill()).getDefaultState(), Block.NOTIFY_ALL);
+        BlockState placed = Block.getBlockFromItem(hole.refill()).getDefaultState();
+        world.setBlockState(hole.at(), placed, Block.NOTIFY_ALL);
+        EditLedger.mod(world, hole.at(), placed, "tampao_da_fuga"); // Regra 345
     }
 
     /**

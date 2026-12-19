@@ -9,7 +9,8 @@ import java.util.List;
 
 /**
  * Ninguém é soterrado pelo aterro da colônia — Regra 488: quem está na coluna que vai subir sobe com ela; sem altura livre
- * em cima, ou com o jogador ali, a coluna espera. O vão embaixo do chão não é preenchido com alguém dentro.
+ * em cima, ou com o jogador ali, a coluna espera. O vão embaixo do chão não é preenchido com alguém dentro. A coluna que
+ * taparia uma porta não sobe (Regra 557).
  */
 public final class FillRoom {
 
@@ -24,9 +25,13 @@ public final class FillRoom {
     /**
      * Abre espaço para o aterro de {@code low} a {@code high}: põe em cima dele quem está na coluna.
      *
-     * @return falso, sem mover ninguém, quando alguém não cabe em cima ou é o jogador
+     * @return falso, sem mover ninguém, quando alguém não cabe em cima ou é o jogador, ou quando taparia uma porta
      */
     public static boolean lift(ServerWorld world, int x, int low, int high, int z) {
+        if (DoorPassages.keepsClear(world, x, low, high, z)) {
+            return false;
+        }
+
         List<LivingEntity> standing = standing(world, x, low, high, z);
 
         for (LivingEntity entity : standing) {

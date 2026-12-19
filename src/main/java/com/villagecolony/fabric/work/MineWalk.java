@@ -4,6 +4,8 @@ import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.type.ResourceGroup;
 import com.villagecolony.fabric.brain.MineArea;
 import com.villagecolony.fabric.brain.WorkTargets;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -32,7 +34,14 @@ final class MineWalk {
     }
 
     static boolean open(ServerWorld world, BlockPos at) {
-        return world.isChunkLoaded(at) && BuilderApproach.standable(world, at);
+        return world.isChunkLoaded(at) && (BuilderApproach.standable(world, at) || isDoorway(world, at));
+    }
+
+    /** Regra 557. O aldeão abre a porta de madeira sozinho, então a porta fechada do bunker é passagem, e não parede. */
+    private static boolean isDoorway(ServerWorld world, BlockPos at) {
+        return DoorBlock.canOpenByHand(world, at)
+                && world.getBlockState(at).get(DoorBlock.HALF) == DoubleBlockHalf.LOWER
+                && !BuilderApproach.passable(world, at.down());
     }
 
     /** Em ordem de distância. O limite inclui o ponto de partida e independe do tamanho da mina. */

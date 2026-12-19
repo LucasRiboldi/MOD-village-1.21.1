@@ -238,9 +238,9 @@ final class SiteSmoothing {
         }
     }
 
-    /** Regra 351: atribui a alteração ao preparo do entorno da obra. */
+    /** Regra 351: atribui a alteração ao preparo do entorno da obra. Nada sobe na frente de uma porta (Regra 557). */
     private static void writeGround(ServerWorld world, BlockPos at, BlockState state) {
-        if (world.setBlockState(at, state)) {
+        if ((state.isAir() || !DoorPassages.keepsClear(world, at)) && world.setBlockState(at, state)) {
             EditLedger.mod(world, at, world.getBlockState(at), "entorno_obra");
         }
     }
