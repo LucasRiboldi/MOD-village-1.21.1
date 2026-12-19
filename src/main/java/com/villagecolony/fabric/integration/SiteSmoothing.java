@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.integration;
 
 import com.villagecolony.core.construction.model.Building;
+import com.villagecolony.core.construction.model.CutLimit;
 import com.villagecolony.core.construction.model.VillageSurface;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -56,6 +57,9 @@ final class SiteSmoothing {
         int depth = z1 - z0 + 1 + 2 * WINDOW;
         Column[][] columns = read(world, minX, minZ, width, depth, x0, z0, x1, z1, roadY, others);
         int[][] natural = new int[width][depth];
+        int[][] ground = new int[width][depth];
+        int[][] access = new int[width][depth];
+        boolean[][] soil = new boolean[width][depth];
         VillageSurface.Kind[][] kinds = new VillageSurface.Kind[width][depth];
 
         for (int gx = 0; gx < width; gx++) {
@@ -68,6 +72,10 @@ final class SiteSmoothing {
                 boolean footprint = reach == 0;
                 natural[gx][gz] = column.top();
                 kinds[gx][gz] = column.kind();
+                ground[gx][gz] = column.top();
+                access[gx][gz] = roadY + reach;
+                soil[gx][gz] = !footprint && (column.kind() == VillageSurface.Kind.FREE
+                        || column.kind() == VillageSurface.Kind.FIXED);
 
                 // A obra manda: o que fica fixo longe dela só fica se couber no degrau de 1 até o piso.
                 if (border && column.kind() == VillageSurface.Kind.FREE) {
@@ -81,6 +89,9 @@ final class SiteSmoothing {
         }
 
         int[][] target = VillageSurface.smooth(natural, kinds);
+
+        // Só a encosta que desce até o piso da obra corta abaixo do chão em volta (Regra 556).
+        CutLimit.apply(ground, target, soil, access);
         int[] filled = new int[1];
         int changed = 0;
 
@@ -227,9 +238,9 @@ final class SiteSmoothing {
         }
     }
 
-    /** Regra 351: atribui a alteração ao preparo do entorno da obra. */
+    /** Regra 351: atribui a alteração ao preparo do entorno da obra. Nada sobe na frente de uma porta (Regra 557). */
     private static void writeGround(ServerWorld world, BlockPos at, BlockState state) {
-        if (world.setBlockState(at, state)) {
+        if ((state.isAir() || !DoorPassages.keepsClear(world, at)) && world.setBlockState(at, state)) {
             EditLedger.mod(world, at, world.getBlockState(at), "entorno_obra");
         }
     }

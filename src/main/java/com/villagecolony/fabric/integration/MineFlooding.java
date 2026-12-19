@@ -109,18 +109,18 @@ public final class MineFlooding {
         }
 
         Set<ColonyPos> cells = new HashSet<>(mine.plannedCells());
-        mine.graph().previousStages().forEach(stage -> cells.addAll(stage.plannedCells()));
+        cells.addAll(mine.graph().previousCells());
         PASSAGES.put(mine.id(), new Passages(shafts, mine.graph().revision(), cells));
 
         return cells;
     }
 
-    /** Se esta posição é célula planejada de alguma mina: escada, salão ou ramal, aberta ou por abrir. */
+    /** Se esta posição é célula planejada de alguma mina (escada, salão ou ramal) ou trecho que ela absorveu (Regra 558). */
     public static boolean isPassage(BlockPos at) {
         ColonyPos cell = MinecraftTypeAdapter.toColonyPos(at);
 
         for (Mine mine : VillageColonyMod.MINES.all()) {
-            if (passagesOf(mine).contains(cell)
+            if (passagesOf(mine).contains(cell) || mine.graph().annexed(cell.x(), cell.y(), cell.z(), 0)
                     || mine.graph().rounds().stream().anyMatch(round -> round.contains(cell))) {
                 return true;
             }

@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
+import com.villagecolony.core.construction.model.CutLimit;
 import com.villagecolony.core.construction.model.VillageSurface;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
@@ -139,6 +140,9 @@ final class GroundSmoothing {
         }
 
         int[][] surface = VillageSurface.smooth(natural, kinds);
+
+        limitTheCut(natural, kinds, surface);
+
         List<int[]> changes = new ArrayList<>();
 
         for (int dx = 0; dx < size; dx++) {
@@ -178,6 +182,19 @@ final class GroundSmoothing {
         }
 
         return done + supported;
+    }
+
+    /** Nenhuma coluna da janela desce abaixo do chão em volta dela (Regra 556). */
+    private static void limitTheCut(int[][] natural, VillageSurface.Kind[][] kinds, int[][] surface) {
+        boolean[][] soil = new boolean[natural.length][natural[0].length];
+
+        for (int dx = 0; dx < soil.length; dx++) {
+            for (int dz = 0; dz < soil[0].length; dz++) {
+                soil[dx][dz] = kinds[dx][dz] == VillageSurface.Kind.FREE || kinds[dx][dz] == VillageSurface.Kind.FIXED;
+            }
+        }
+
+        CutLimit.apply(natural, surface, soil, CutLimit.noAccess(soil.length, soil[0].length));
     }
 
     /** Repara apenas um vazio seco de até três blocos sob chão natural, apoiado por solo firme. */

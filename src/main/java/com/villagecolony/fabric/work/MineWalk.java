@@ -1,13 +1,17 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.construction.model.MineVolume;
 import com.villagecolony.core.type.ResourceGroup;
 import com.villagecolony.fabric.brain.MineArea;
 import com.villagecolony.fabric.brain.WorkTargets;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.Heightmap;
 
 import java.util.ArrayDeque;
 import java.util.LinkedHashMap;
@@ -19,6 +23,9 @@ import java.util.function.Predicate;
 final class MineWalk {
     private static final int[] HEIGHTS = {0, 1, -1};
     private static final int LEG = 6;
+    private static final int BELOW_THE_MOUTH = 4;
+    private static final int WAY_BACK = 768;
+    private static final int ANOTHER_LEVEL = 4;
 
     private MineWalk() {
     }
@@ -27,12 +34,53 @@ final class MineWalk {
         return MineArea.inside(mine, at);
     }
 
+    /** Regra 565. Debaixo da terra, abaixo da boca e fora das células da mina: a fenda ou a caverna que ela cruzou. */
+    static boolean isLost(ServerWorld world, Mine mine, BlockPos at) {
+        int mouth = MineVolume.circleTop(mine).orElse(mine.shaft()).entry().y();
+        return at.getY() < mouth - BELOW_THE_MOUTH && !inside(mine, at) && world.isChunkLoaded(at)
+                && at.getY() < world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 2;
+    }
+
+    /** O próximo trecho a pé até a célula aberta mais perto da mina, pela caverna, com quedas que não ferem. */
+    static Optional<BlockPos> wayBack(ServerWorld world, Mine mine, BlockPos start) {
+        Map<BlockPos, BlockPos> parent = new LinkedHashMap<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        parent.put(start, start);
+        queue.add(start);
+        while (!queue.isEmpty() && parent.size() < WAY_BACK) {
+            BlockPos at = queue.removeFirst();
+            for (Direction way : Direction.Type.HORIZONTAL) {
+                for (int dy = MinerWork.CLIMB; dy >= -MiningTarget.DROP; dy--) {
+                    BlockPos next = at.offset(way).up(dy);
+                    if (!open(world, next) || !MiningTarget.stepAllowed(world, at, way, dy)) {
+                        continue;
+                    }
+                    if (parent.putIfAbsent(next, at) == null) {
+                        if (inside(mine, next)) {
+                            return Optional.of(leg(start, next, parent).waypoint());
+                        }
+                        queue.addLast(next);
+                    }
+                    break;
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
     static boolean inRoom(Mine mine, BlockPos at) {
         return MineArea.inRoom(mine, at);
     }
 
     static boolean open(ServerWorld world, BlockPos at) {
-        return world.isChunkLoaded(at) && BuilderApproach.standable(world, at);
+        return world.isChunkLoaded(at) && (BuilderApproach.standable(world, at) || isDoorway(world, at));
+    }
+
+    /** Regra 557. O aldeão abre a porta de madeira sozinho, então a porta fechada do bunker é passagem, e não parede. */
+    private static boolean isDoorway(ServerWorld world, BlockPos at) {
+        return DoorBlock.canOpenByHand(world, at)
+                && world.getBlockState(at).get(DoorBlock.HALF) == DoubleBlockHalf.LOWER
+                && !BuilderApproach.passable(world, at.down());
     }
 
     /** Em ordem de distância. O limite inclui o ponto de partida e independe do tamanho da mina. */
@@ -110,9 +158,13 @@ final class MineWalk {
             return Optional.empty();
         }
         return MinerWork.mineOf(job).filter(mine -> mine.shaft().isCircle()
-                        && inside(mine, here) && !inside(mine, job.target))
+                        && inside(mine, here))
                 .flatMap(mine -> {
                     var route = MineEntrance.route(world, mine.colonyId(), mine);
+                    if (inside(mine, job.target)) { // Regra 564: a pedra de um nível de cima
+                        return job.target.getY() - here.getY() > ANOTHER_LEVEL
+                                ? MineCircleLegs.up(world, mine, route, here) : Optional.empty();
+                    }
                     int surfaceY = route.getFirst().getY();
                     boolean surfaceWork = sand || job.target.getY() >= surfaceY;
                     return here.getY() < surfaceY && surfaceWork

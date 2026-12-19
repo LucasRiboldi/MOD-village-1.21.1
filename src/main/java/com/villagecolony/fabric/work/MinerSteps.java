@@ -422,7 +422,7 @@ final class MinerSteps {
         // Alvo só com posição de trabalho válida e alcançável — E1, ver MiningTarget. A alta demais ou sem caminho
         // sai antes de virar alvo e a próxima é pedida na mesma passagem (T4, MinerPicks).
         Optional<BlockPos> found = pick.isPresent() ? Optional.of(pick.get().ore()) : MinerPicks.firstAccepted(
-                () -> barred ? site.flatMap(mine -> MineSideWork.nextCut(world, workerId, colonyId, mine))
+                () -> barred ? site.flatMap(mine -> MineSideWork.whileBarred(world, workerId, colonyId, mine))
                         : sand ? SandGathering.nextTarget(world, workerId, colonyId, job.center)
                         : MineDigging.nextTarget(world, workerId, colonyId, job.center),
                 stone -> {
@@ -449,6 +449,7 @@ final class MinerSteps {
             return true;
         }
         job.target = found.get();
+        job.nextProspect = barred ? 0 : job.nextProspect;
         job.prospecting = pick.isPresent();
         job.waypoint = null;
         job.shortestRoute = Integer.MAX_VALUE;

@@ -138,10 +138,21 @@ public final class MineDigging {
         }
 
         UUID mineId = mine.get().id();
+        // Regra 564: o pedido de pedregulho com a mina já na ardósia é cavado nos níveis de cima.
+        Optional<BlockPos> stone = MineStoneLevels.next(world, mine.get(), workerId);
+        if (stone.isPresent()) {
+            return stone;
+        }
         if (MineRounds.stairIdles(world, mine.get())) {
             return Optional.empty();
         }
         IdleLog.clear(colonyId, SURFACE_SUBJECT);
+
+        // Regra 558: o que a estrutura absorvida guarda vem antes da pedra, na conta de cada tarefa.
+        Optional<BlockPos> salvage = MineSalvage.next(world, mine.get(), workerId);
+        if (salvage.isPresent()) {
+            return salvage;
+        }
 
         // Regra 465: o nível circular sem rocha por cima fica sem salões.
         MineCover.check(world, mine.get());

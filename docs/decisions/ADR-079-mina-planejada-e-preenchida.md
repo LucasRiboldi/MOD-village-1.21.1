@@ -89,3 +89,13 @@ proporções vanilla, resolvendo sempre ter o que minerar e garantir a casca dos
 2. O mineiro abre a escadaria e os salões pelo plano (troca do caracol e da escada reta), com GameTests.
 3. Preenchimento por chunk, a luz fora da mina e o mineiro que atravessa bloco de luz, com GameTests.
 4. Minas já abertas replanejadas e o bunker a cada 2 níveis, com GameTest.
+
+## Emenda de 2026-12-19 — pedregulho nos níveis de rocha comum e cavernas fechadas (Regras 564 e 566, opção B do autor)
+
+No jogo da 0.4.276, 2.975 de 2.981 pedras cavadas eram ardósia. A ardósia não conta para o pedido de pedregulho, e
+nenhuma tarefa fechava.
+
+- O fundo da escadaria segue como está, para o minério. Com a mina já abaixo de y 0, o pedido de pedregulho é cavado nos
+  quatro salões e nas redes dos níveis acima dela.
+- O teto e o chão da escadaria e dos salões circulares também viram parede onde a mina cruzou uma caverna. Com alguém
+  perdido a até 16 blocos, o vão espera, para ninguém ficar preso do lado de fora.

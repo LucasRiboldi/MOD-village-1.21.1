@@ -92,6 +92,48 @@ public class SiteSurroundingsGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 556 (jogo da 0.4.273: crateras de até 8 de fundo): a ravina perto da obra não faz o preparo cavar o chão em volta. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "site_surroundings", tickLimit = 20)
+    public void theRavineBesideTheBuildDoesNotDigTheGroundDown(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(BlockPos.ORIGIN).add(4_700_000, 60, 4_700_000);
+        int roadY = origin.getY();
+
+        try {
+            for (int dx = -HALF; dx <= HALF + 1; dx++) {
+                for (int dz = -HALF; dz <= HALF + 1; dz++) {
+                    column(world, origin.add(dx, 0, dz), dx >= 6 && dx <= 8 ? roadY - 8 : roadY);
+                }
+            }
+
+            Blueprint house = Blueprint.of(ResourceId.vanilla("surroundings_house"), List.of(
+                    new BlueprintBlock(new ColonyPos(0, 0, 0), ResourceId.vanilla("cobblestone")),
+                    new BlueprintBlock(new ColonyPos(1, 0, 1), ResourceId.vanilla("cobblestone")))).withStreetLayer(0);
+
+            SiteSurroundings.level(world, ConstructionProject.plan(UUID.randomUUID(), house,
+                    new ColonyPos(origin.getX(), origin.getY(), origin.getZ())));
+
+            for (int dx = -CHECKED; dx <= CHECKED; dx++) {
+                for (int dz = -CHECKED; dz <= CHECKED; dz++) {
+                    if ((dx >= 6 && dx <= 8) || (dx >= 0 && dx <= 1 && dz >= 0 && dz <= 1)) {
+                        continue;
+                    }
+
+                    int top = topOf(world, origin.add(dx, 0, dz), roadY);
+
+                    context.assertTrue(top >= roadY, "Regra 556: o preparo da obra cavou " + (roadY - top) + " blocos em "
+                            + dx + "," + dz + " por causa da ravina");
+                }
+            }
+        } finally {
+            for (BlockPos at : BlockPos.iterate(origin.add(-HALF, -12, -HALF), origin.add(HALF + 1, 9, HALF + 1))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS);
+            }
+        }
+
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "site_surroundings", tickLimit = 20)
     public void theBuildDoesNotFillTheMineMouth(TestContext context) {
         ServerWorld world = context.getWorld();

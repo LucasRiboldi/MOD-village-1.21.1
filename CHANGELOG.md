@@ -18,6 +18,42 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.279] — candidata, 2026-12-19
+
+- Os aldeões só escolhem trabalho dentro da área que o jogo mantém em movimento; antes paravam na borda (Regra 567).
+- O pastor sai do próprio curral sem virar encalhado e sem perder a tarefa (Regra 568).
+- Fora do centro da vila, o lenhador corta a árvore mais perto dele (Regra 569).
+- O registro mostra o motivo real da espera do Zelador (Regra 570) e quais ruas são traçadas de novo (Regra 571).
+
+## [0.4.278] — candidata, 2026-12-19
+
+- O pedido de pedregulho é cavado nos níveis de cima da mina, onde a pedra conta; o minério continua no fundo (Regra 564).
+- O mineiro que caiu numa caverna ou fenda volta para a mina pelo caminho mais curto (Regra 565).
+- O teto e o chão da mina fecham onde ela cruzou uma caverna (Regra 566).
+
+## [0.4.277] — candidata, 2026-12-19
+
+- O pastor não recolhe mais cavalos, e a vila não constrói curral de cavalo (Regra 559).
+- Caminho enterrado sob terra natural não conta como rua, e o Zelador não espera em cima dele (Regra 560).
+- O Zelador larga em 200 tiques a coluna que não alcança e só volta a ela no dia seguinte (Regra 561).
+- Nenhuma construção nasce na área do arco da mina (Regra 562).
+- O nivelamento não repõe chão onde o jogador tirou caminho (Regra 563).
+
+## [0.4.276] — candidata, 2026-12-19
+
+- **A mina absorve as estruturas que encontra (Regra 558, ADR-087).** Mina abandonada, masmorra, fortaleza e câmara entram no mapa da mina. O mineiro desmonta tudo ali e leva para os baús da vila: madeira, trilho, teia, grade, carrinho, baú e conteúdo. O gerador de monstros sai primeiro.
+- A tábua que servia de chão vira pedra, e a saída para caverna é fechada. Pedregulho comum, o que o jogador pôs e o bunker ficam.
+- Linha nova no log, `VC_MINE_ANNEX`, a cada trecho de estrutura que a mina ganha; cada bloco recolhido sai no diário como `SALVAGE`.
+
+## [0.4.275] — candidata, 2026-12-19
+
+- **O bunker da mina fica livre (Regra 557).** O mineiro sai pela porta fechada em vez de ser dado como preso. Nenhum aldeão põe bloco no bunker nem na frente de uma porta. A terra e a pedra que já entupiam a sala saem para os baús, e a porta que sumiu volta.
+- Os blocos da fuga e do tampão da fuga entram no diário de blocos com o nome do sistema (`fuga`, `tampao_da_fuga`, `bunker`).
+
+## [0.4.274] — candidata, 2026-12-19
+
+- O nivelamento não abre mais crateras: o Zelador, os ajudantes e o preparo de obra não cavam abaixo do chão em volta, e o fundo de uma ravina não puxa a vila para baixo (Regra 556).
+
 ## [0.4.273] — candidata, 2026-12-18
 
 - A placa da casa fica acima da porta, e quem não tem ofício da colônia aparece com um nome brasileiro curto (Regra 552).

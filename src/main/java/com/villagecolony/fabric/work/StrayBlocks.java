@@ -6,6 +6,7 @@ import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ColonyChests;
@@ -295,7 +296,7 @@ final class StrayBlocks {
         for (int remaining = queue.size(); remaining > 0; remaining--) {
             BlockPos candidate = queue.removeFirst();
 
-            if (!world.isChunkLoaded(candidate) || groundClaimed(candidate) || STUMP_TARGETS.containsValue(candidate)) {
+            if (!world.isChunkLoaded(candidate) || !ActiveArea.covers(world, candidate) || groundClaimed(candidate) || STUMP_TARGETS.containsValue(candidate)) {
                 continue;
             }
 

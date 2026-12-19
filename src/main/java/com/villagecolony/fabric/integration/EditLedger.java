@@ -157,6 +157,13 @@ public final class EditLedger {
         return lines;
     }
 
+    /** Se o bloco que está aqui é o que o jogador pôs, e o mod não mexeu depois (Regra 3). Vale desde que o mundo abriu. */
+    public static boolean isPlayers(BlockPos pos) {
+        Spot spot = SPOTS.get(pos.asLong());
+
+        return spot != null && spot.playerBlock != null && !"air".equals(spot.playerBlock) && spot.playerAt > spot.modAt;
+    }
+
     /** As posições do jogador que mudaram sem ninguém dizer quem: o mundo, ou um sistema do mod sem nome. */
     static void watch(ServerWorld world) {
         long now = world.getTime();

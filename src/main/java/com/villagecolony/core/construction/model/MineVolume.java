@@ -105,7 +105,7 @@ public final class MineVolume {
         }
 
         Set<ColonyPos> cells = new HashSet<>(mine.plannedCells());
-        mine.graph().previousStages().forEach(stage -> cells.addAll(stage.plannedCells()));
+        cells.addAll(mine.graph().previousCells());
 
         return new MineVolume(cells);
     }
@@ -142,6 +142,16 @@ public final class MineVolume {
     /** Se {@code at} é célula do plano, sem a casca: o que a mina cava. */
     public boolean isPlanned(ColonyPos at) {
         return cells.contains(at);
+    }
+
+    /** O canto de baixo da área da mina: a caixa de todas as células do plano (Regra 558). */
+    public ColonyPos low() {
+        return new ColonyPos(minX, minY, minZ);
+    }
+
+    /** O canto de cima da área da mina. */
+    public ColonyPos high() {
+        return new ColonyPos(maxX, maxY, maxZ);
     }
 
     /** Quantas células o plano tem, sem a casca. */

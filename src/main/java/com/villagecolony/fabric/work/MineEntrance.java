@@ -386,7 +386,7 @@ public final class MineEntrance {
         Optional<Mine> mine = MineWorkSites.byIdOrPrimary(colonyId);
 
         return mine.isPresent()
-                && !(mine.get().shaft().isCircle() && MineWalk.inside(mine.get(), miner))
+                && !(mine.get().shaft().isCircle() && (MineWalk.inside(mine.get(), miner) || MineWalk.isLost(world, mine.get(), miner)))
                 && !nearTheShaft(world, miner, route(world, colonyId, mine.get()));
     }
 

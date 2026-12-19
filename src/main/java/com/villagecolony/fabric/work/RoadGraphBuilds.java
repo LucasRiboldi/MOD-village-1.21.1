@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.construction.model.NeighborhoodRoutes.Trace;
 import com.villagecolony.core.construction.model.MineHomeWay;
 import com.villagecolony.core.construction.model.PathTerrain;
 import com.villagecolony.core.construction.model.RoadGraph;
@@ -80,9 +81,29 @@ final class RoadGraphBuilds {
         SnapshotHistory.info(in.colonyId(), "VC_COST_ROADS version=1 colony={} build_us={} routed={} budget={} queued={} links={}",
                 in.colonyId().toString().substring(0, 8), micros, routes.routed(), routes.budget(), routes.queued(),
                 routes.size());
+        logTraces(in.colonyId(), routes);
         logMovedHub(in.colonyId(), routes.movedHub());
 
         return result;
+    }
+
+    /** Quais ligações a montagem traçou de novo, e as que mais se repetem desde que o mundo abriu — Regra 571. */
+    private static void logTraces(UUID colonyId, com.villagecolony.core.construction.model.NeighborhoodRoutes routes) {
+        if (routes.routed() == 0) {
+            return;
+        }
+
+        String worst = routes.mostTraced(3).stream().map(entry -> end(entry.getKey().get(0)) + ">" + end(entry.getKey().get(1))
+                + "=" + entry.getValue()).collect(java.util.stream.Collectors.joining(";"));
+
+        SnapshotHistory.info(colonyId, "VC_ROAD_TRACES version=1 colony={} new={} same={} changed={} failed={} most={} rule=571",
+                colonyId.toString().substring(0, 8), routes.outcome(Trace.NEW), routes.outcome(Trace.SAME),
+                routes.outcome(Trace.CHANGED), routes.outcome(Trace.FAILED), worst.isEmpty() ? "-" : worst);
+    }
+
+    private static String end(long column) {
+        return com.villagecolony.core.construction.model.ColonyRoads.xOf(column) + ","
+                + com.villagecolony.core.construction.model.ColonyRoads.zOf(column);
     }
 
     /** Diz no log quando a rua passa a nascer fora da ilha do centro, ou volta a ele (Regra 516); só na troca. */

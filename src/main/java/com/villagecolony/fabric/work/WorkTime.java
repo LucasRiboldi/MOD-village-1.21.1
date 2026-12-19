@@ -288,13 +288,13 @@ public final class WorkTime {
         walker.hasTask = !VillageColonyMod.TASKS.assignedTo(id).isEmpty() || GroundPickup.isHelping(id)
                 || BuilderPaving.isPaving(id) || PathPaving.isPaving(id) || IdleHelps.isHelping(id)
                 || ShepherdHerding.isHerding(id) || ShepherdRound.isWalking(id) || FarmRound.isOnRound(id)
-                || BuildingUpkeep.isVisiting(id);
+                || BuildingUpkeep.isVisiting(id) || ShepherdPenGrace.isLeaving(id);
         boolean swinging = swungSinceLastSample(villager);
         walker.productiveSwing = walker.hasTask && swinging;
 
         boolean hasTarget = WorkTargets.of(id).isPresent();
         State state = classify(
-                StrandedWorkers.isStranded(id) || PenEscape.isEscaping(id),
+                StrandedWorkers.isStranded(id) || (PenEscape.isEscaping(id) && !ShepherdPenGrace.isLeaving(id)), // Regra 568
                 GROUND_WORK.getOrDefault(id, Long.MIN_VALUE) > villager.getWorld().getTime(),
                 walker.hasTask,
                 swinging,

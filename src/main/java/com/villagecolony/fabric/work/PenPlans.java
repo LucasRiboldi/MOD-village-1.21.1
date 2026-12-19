@@ -61,9 +61,9 @@ final class PenPlans {
         return candidates;
     }
 
-    /** Uma variante de cada tema no rodízio normal das vilas com pastor (Regra 168). */
+    /** Uma variante de cada tema construído no rodízio normal das vilas com pastor (Regras 168 e 559). */
     static List<ResourceId> missingMediumPens(List<Building> buildings) {
-        return java.util.Arrays.stream(MediumPenType.values())
+        return MediumPenType.built().stream()
                 .map(MediumPenType::model)
                 .filter(id -> buildings.stream().noneMatch(building -> building.blueprint().equals(id)
                         && building.finished()))

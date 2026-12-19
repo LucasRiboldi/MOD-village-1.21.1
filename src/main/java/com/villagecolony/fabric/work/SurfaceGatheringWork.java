@@ -250,7 +250,7 @@ public final class SurfaceGatheringWork {
         java.util.function.Predicate<BlockPos> worthLooking = column ->
                 (clay || !VillageFluidIndex.skip(job.task.colonyId(), bounds, column))
                         && !SurfaceHits.isUnreachable(job.task.colonyId(), column, world.getTime())
-                        && HomeLeash.within(world, workerId, column)
+                        && HomeLeash.within(world, workerId, column) && com.villagecolony.fabric.integration.ActiveArea.covers(world, column)
                         && (!outsideVillage || FarthestVillageSector.isInSector(
                                 job.center, column, job.surfaceSector, protectedRadius));
 

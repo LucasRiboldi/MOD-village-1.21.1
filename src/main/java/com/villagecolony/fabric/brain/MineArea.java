@@ -44,8 +44,8 @@ public final class MineArea {
             mine.plannedCells().forEach(cell -> cells.add(MinecraftTypeAdapter.toBlockPos(cell)));
             for (MineShaft stage : mine.graph().previousStages()) {
                 cells.add(MinecraftTypeAdapter.toBlockPos(stage.entry()));
-                stage.plannedCells().forEach(cell -> cells.add(MinecraftTypeAdapter.toBlockPos(cell)));
             }
+            mine.graph().previousCells().forEach(cell -> cells.add(MinecraftTypeAdapter.toBlockPos(cell)));
             for (MineRound round : mine.graph().rounds()) {
                 cells.add(MinecraftTypeAdapter.toBlockPos(round.feet()));
                 for (MineRound.Gallery gallery : round.galleries()) {
@@ -76,7 +76,8 @@ public final class MineArea {
     }
 
     public static boolean inside(Mine mine, BlockPos at) {
-        return layout(mine).cells().contains(at);
+        return layout(mine).cells().contains(at)
+                || mine.graph().annexed(at.getX(), at.getY(), at.getZ(), 0); // Regra 558: o trecho absorvido é mina
     }
 
     public static boolean inRoom(Mine mine, BlockPos at) {

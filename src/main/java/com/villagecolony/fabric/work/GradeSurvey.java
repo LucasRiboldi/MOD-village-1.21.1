@@ -4,6 +4,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.Building;
+import com.villagecolony.core.construction.model.CutLimit;
 import com.villagecolony.core.construction.model.GradeCorridors;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.core.construction.model.LineNetwork;
@@ -67,12 +68,14 @@ public final class GradeSurvey {
         private final boolean[][] line;
         private final boolean[][] path;
         private final GradePlan.Result result;
+        private final int[][] target;
         private final int doors;
         private final int blocked;
         private final long millis;
 
         Survey(int minX, int minZ, GradePlan.Kind[][] kinds, int[][] anchors, int[][] natural, boolean[][] fronts,
-               boolean[][] line, boolean[][] path, GradePlan.Result result, int doors, int blocked, long millis) {
+               boolean[][] line, boolean[][] path, GradePlan.Result result, int[][] target, int doors, int blocked,
+               long millis) {
             this.minX = minX;
             this.minZ = minZ;
             this.kinds = kinds;
@@ -82,6 +85,7 @@ public final class GradeSurvey {
             this.line = line;
             this.path = path;
             this.result = result;
+            this.target = target;
             this.doors = doors;
             this.blocked = blocked;
             this.millis = millis;
@@ -93,7 +97,6 @@ public final class GradeSurvey {
          * com linha 1 na coluna que anda com o caminho em cima: a da linha do grafo (Regra 443) e a da rua (Regra 543).
          */
         public List<int[]> work() {
-            int[][] target = result.target();
             List<int[]> work = new ArrayList<>();
 
             for (int x = 0; x < kinds.length; x++) {
@@ -127,7 +130,13 @@ public final class GradeSurvey {
 
         /** A altura-alvo de cada coluna da caixa, {@code [x - minX][z - minZ]} (ADR-064: a foto do terreno). */
         public int[][] targets() {
-            return result.target();
+            int[][] copy = new int[target.length][];
+
+            for (int x = 0; x < target.length; x++) {
+                copy[x] = target[x].clone();
+            }
+
+            return copy;
         }
 
         public int minX() {
@@ -152,7 +161,15 @@ public final class GradeSurvey {
         }
 
         public int pending() {
-            return result.pending();
+            int pending = 0;
+
+            for (int x = 0; x < kinds.length; x++) {
+                for (int z = 0; z < kinds[0].length; z++) {
+                    pending += kinds[x][z] != GradePlan.Kind.OUT && target[x][z] != natural[x][z] ? 1 : 0;
+                }
+            }
+
+            return pending;
         }
 
         public int doors() {
@@ -243,6 +260,7 @@ public final class GradeSurvey {
         int blocked = 0;
         boolean[][] fronts = new boolean[width][depth];
         List<GradeCorridors.Room> rooms = new ArrayList<>();
+        GradePlan.Kind[][] before = copyOf(kinds);
 
         for (GradeAnchors.Structure structure : structures) {
             doors += GradeAnchors.of(world, structure, minX, minZ, kinds, anchors, natural, fronts, guarded, rooms);
@@ -251,6 +269,7 @@ public final class GradeSurvey {
                     structure.box().getMaxZ()));
         }
 
+        int[][] access = accessSeeds(before, kinds, anchors, fronts);
         List<BlockBox> boxes = structures.stream().map(GradeAnchors.Structure::box).toList();
 
         GradeHoles.fillPits(kinds, anchors, natural, minX, minZ, boxes);
@@ -285,8 +304,53 @@ public final class GradeSurvey {
         // O vão entre estruturas da mesma altura fica reto (Regra 527).
         GradeCorridors.mark(plan, width, depth, rooms);
 
-        return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, line, path, plan.plan(), doors,
-                blocked, (System.nanoTime() - began) / 1_000_000));
+        GradePlan.Result result = plan.plan();
+
+        return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, line, path, result,
+                limited(result.target(), natural, kinds, plan, access), doors, blocked,
+                (System.nanoTime() - began) / 1_000_000));
+    }
+
+    private static GradePlan.Kind[][] copyOf(GradePlan.Kind[][] kinds) {
+        GradePlan.Kind[][] copy = new GradePlan.Kind[kinds.length][];
+
+        for (int x = 0; x < kinds.length; x++) {
+            copy[x] = kinds[x].clone();
+        }
+
+        return copy;
+    }
+
+    /** De onde sai o acesso às estruturas: a faixa em volta e a frente de porta que {@link GradeAnchors} pôs (Regra 556). */
+    private static int[][] accessSeeds(GradePlan.Kind[][] before, GradePlan.Kind[][] kinds, int[][] anchors,
+                                       boolean[][] fronts) {
+        int[][] seeds = CutLimit.noAccess(kinds.length, kinds[0].length);
+
+        for (int x = 0; x < kinds.length; x++) {
+            for (int z = 0; z < kinds[0].length; z++) {
+                if (fronts[x][z] || (kinds[x][z] == GradePlan.Kind.ANCHOR && before[x][z] != GradePlan.Kind.ANCHOR)) {
+                    seeds[x][z] = anchors[x][z];
+                }
+            }
+        }
+
+        return seeds;
+    }
+
+    /** O alvo sem corte abaixo do chão em volta, menos na encosta que leva a uma estrutura ou a um corredor (Regra 556). */
+    private static int[][] limited(int[][] target, int[][] natural, GradePlan.Kind[][] kinds, GradePlan plan, int[][] access) {
+        boolean[][] soil = new boolean[kinds.length][kinds[0].length];
+
+        for (int x = 0; x < kinds.length; x++) {
+            for (int z = 0; z < kinds[0].length; z++) {
+                soil[x][z] = kinds[x][z] != GradePlan.Kind.OUT;
+                access[x][z] = Math.min(access[x][z], plan.corridor(x, z));
+            }
+        }
+
+        CutLimit.apply(natural, target, soil, CutLimit.access(access, kinds));
+
+        return target;
     }
 
     /**

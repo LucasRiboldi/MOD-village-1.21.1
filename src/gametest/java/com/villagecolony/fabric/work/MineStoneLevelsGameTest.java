@@ -1,0 +1,244 @@
+package com.villagecolony.fabric.work;
+
+import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.construction.model.MineShaft;
+import com.villagecolony.core.type.Side;
+import com.villagecolony.core.task.model.Task;
+import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskType;
+import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.type.ResourceType;
+import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.MineFlooding;
+
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Regras 564 a 566 (jogo da 0.4.276): o pedregulho sai dos níveis de rocha comum, quem saiu da mina debaixo da terra
+ * volta a ela pela caverna, e o teto do salão fecha onde a mina cruzou uma fenda.
+ */
+public class MineStoneLevelsGameTest implements FabricGameTest {
+
+    private static final int RUN = 8;
+
+    /** A boca em y 40: o primeiro patamar fica em y 8 e o nível de agora, em y -16. */
+    private static final int MOUTH_Y = 40;
+
+    private static MineShaft topLevel(TestContext context) {
+        BlockPos mouth = context.getAbsolutePos(new BlockPos(3, 2, 3));
+        return MineShaft.opening(new ColonyPos(mouth.getX(), MOUTH_Y, mouth.getZ()), Side.SOUTH, RUN);
+    }
+
+    private static Mine deepMine(UUID colonyId, MineShaft top) {
+        Mine mine = Mine.restore(colonyId, top.deepened(), 0);
+        mine.graph().recordStage(top);
+        VillageColonyMod.MINES.restore(mine);
+        return mine;
+    }
+
+    private static MinerWork.Job order(UUID colonyId, UUID worker, ResourceType wanted) {
+        Task task = VillageColonyMod.TASKS.create(
+                colonyId, TaskType.COLLECT_STONE, TaskPriority.PRODUCTION, wanted, 4);
+        task.reserveFor(worker);
+        MinerWork.Job job = new MinerWork.Job(task, BlockPos.ORIGIN);
+        MinerWork.JOBS.put(worker, job);
+        return job;
+    }
+
+    /** Uma caixa de pedra com a passagem e o salão deste ramal fechados e o patamar em frente aberto. */
+    private static List<BlockPos> rock(ServerWorld world, MineShaft arm, boolean openHall) {
+        List<BlockPos> hall = new ArrayList<>();
+        for (int index = arm.shared(); index < arm.armEnd(); index++) {
+            hall.add(MinecraftTypeAdapter.toBlockPos(arm.positionAt(index)));
+        }
+        List<BlockPos> box = boxOf(hall, 4);
+        for (BlockPos at : box) {
+            world.setBlockState(at, Blocks.STONE.getDefaultState(), 18);
+        }
+        for (int index = 0; index < arm.shared(); index++) {
+            BlockPos at = MinecraftTypeAdapter.toBlockPos(arm.positionAt(index));
+            if (box.contains(at)) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), 18);
+            }
+        }
+        if (openHall) {
+            hall.forEach(at -> world.setBlockState(at, Blocks.AIR.getDefaultState(), 18));
+        }
+        return box;
+    }
+
+    private static List<BlockPos> boxOf(List<BlockPos> cells, int margin) {
+        BlockPos low = cells.getFirst();
+        BlockPos high = low;
+        for (BlockPos at : cells) {
+            low = BlockPos.min(low, at);
+            high = BlockPos.max(high, at);
+        }
+        List<BlockPos> box = new ArrayList<>();
+        for (BlockPos at : BlockPos.iterate(low.add(-margin, -2, -margin), high.add(margin, 12, margin))) {
+            box.add(at.toImmutable());
+        }
+        return box;
+    }
+
+    private static void cleanUp(ServerWorld world, UUID colonyId, List<BlockPos> box, UUID... workers) {
+        for (UUID worker : workers) {
+            MinerWork.Job job = MinerWork.JOBS.remove(worker);
+            if (job != null) {
+                VillageColonyMod.TASKS.remove(job.task.id());
+            }
+        }
+        MineEntrance.forget(colonyId);
+        VillageColonyMod.MINES.removeOfColony(colonyId);
+        box.forEach(at -> world.setBlockState(at, Blocks.AIR.getDefaultState(), 18));
+    }
+
+    /** Regra 564: com a mina na ardósia, o pedregulho vem do salão de cima, e o minério continua no fundo. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stone_levels", tickLimit = 40)
+    public void cobblestoneComesFromTheStoneLevelsAndOreStaysDeep(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        UUID mason = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        UUID smelter = UUID.randomUUID();
+        MineShaft top = topLevel(context);
+        Mine mine = deepMine(colonyId, top);
+        List<BlockPos> box = new ArrayList<>(rock(world, top, false));
+
+        try {
+            order(colonyId, mason, ResourceType.COBBLESTONE);
+            order(colonyId, second, ResourceType.COBBLESTONE);
+            order(colonyId, smelter, ResourceType.RAW_IRON);
+            BlockPos first = MinecraftTypeAdapter.toBlockPos(top.positionAt(top.shared()));
+
+            Optional<BlockPos> stone = MineDigging.nextTarget(world, mason, colonyId, BlockPos.ORIGIN);
+            context.assertTrue(stone.filter(at -> at.getY() >= 8 && at.isWithinDistance(first, 3)).isPresent(),
+                    "Regra 564: o pedido de pedregulho devia sair do salão de rocha comum em " + first.toShortString()
+                            + "; veio " + stone);
+            context.assertTrue(MineWalk.inside(mine, stone.orElseThrow()) && MineFlooding.isPassage(stone.get()),
+                    "Regra 564: o salão de cima é mina: caminho e casca valem nele");
+            context.assertTrue(MineStoneLevels.next(world, mine, second).filter(at -> at.isWithinDistance(first, 12)).isEmpty(),
+                    "Regra 564: o salão é de um mineiro por vez");
+            context.assertTrue(MineStoneLevels.next(world, mine, smelter).isEmpty(),
+                    "Regra 564: o pedido de minério fica no nível de agora");
+        } finally {
+            cleanUp(world, colonyId, box, mason, second, smelter);
+        }
+        context.complete();
+    }
+
+    /** Regra 564: do fundo, o mineiro sobe a escadaria até a pedra do nível de cima, em vez de ficar sem trecho. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stone_levels", tickLimit = 40)
+    public void theMinerClimbsTheStairToTheStoneLevel(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        MineShaft top = topLevel(context);
+        Mine mine = deepMine(colonyId, top);
+        List<BlockPos> stair = new ArrayList<>();
+        for (int index = 0; index < top.deepened().carved(); index++) {
+            stair.add(MinecraftTypeAdapter.toBlockPos(top.deepened().positionAt(index)));
+        }
+        List<BlockPos> box = boxOf(stair, 2);
+        box.forEach(at -> world.setBlockState(at, Blocks.STONE.getDefaultState(), 18));
+        stair.forEach(at -> world.setBlockState(at, Blocks.AIR.getDefaultState(), 18));
+        VillagerEntity miner = EntityType.VILLAGER.create(world);
+        UUID worker = miner.getUuid();
+
+        try {
+            MinerWork.Job job = order(colonyId, worker, ResourceType.COBBLESTONE);
+            job.target = MinecraftTypeAdapter.toBlockPos(top.positionAt(top.armEnd() - 1));
+            job.approach = job.target;
+            BlockPos start = mine.graph().stairWaypoints(top.deepened()).stream().map(MinecraftTypeAdapter::toBlockPos)
+                    .map(BlockPos::up).filter(at -> at.getY() < 0 && MineWalk.open(world, at)).findFirst().orElseThrow();
+            miner.setAiDisabled(true);
+            miner.refreshPositionAndAngles(start, 0, 0);
+            world.spawnEntity(miner);
+
+            context.assertTrue(MineWalk.followAscent(world, miner, job),
+                    "Regra 564: de " + start.toShortString() + " o mineiro não subiu rumo a " + job.target.toShortString());
+            BlockPos next = com.villagecolony.fabric.brain.WorkTargets.of(worker).orElseThrow();
+            context.assertTrue(next.getY() > start.getY() && MineWalk.toward(world, mine, start, next).isPresent(),
+                    "Regra 564: o trecho da subida devia ser alcançável: " + next.toShortString());
+        } finally {
+            com.villagecolony.fabric.brain.WorkTargets.clear(worker);
+            miner.discard();
+            cleanUp(world, colonyId, box, worker);
+        }
+        context.complete();
+    }
+
+    /** Regras 565 e 566: a fenda no teto do salão. Quem está nela volta à mina; vazia, o teto fecha. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stone_levels", tickLimit = 40)
+    public void theMinerInTheFissureComesBackAndTheCeilingCloses(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        MineShaft top = topLevel(context);
+        Mine mine = deepMine(colonyId, top);
+        List<BlockPos> box = rock(world, top, true);
+        ColonyPos floor = top.hallFloor();
+        BlockPos hole = new BlockPos(floor.x(), floor.y() + 1 + MineShaft.HEADROOM, floor.z());
+        List<BlockPos> steps = new ArrayList<>();
+        for (int step = 0; step < 4; step++) {
+            BlockPos at = hole.offset(Direction.EAST, step).up(step);
+            for (int height = 0; height < 3; height++) {
+                steps.add(at.up(height));
+            }
+        }
+        steps.forEach(at -> world.setBlockState(at, Blocks.AIR.getDefaultState(), 18));
+        // A pedra solta no salão, por onde ele subiu à fenda: a volta é uma queda de três blocos.
+        BlockPos rubble = new BlockPos(floor.x(), floor.y() + 1, floor.z());
+        world.setBlockState(rubble, Blocks.COBBLESTONE.getDefaultState(), 18);
+        BlockPos deadEnd = hole.offset(Direction.EAST, 3).up(3);
+        VillagerEntity miner = EntityType.VILLAGER.create(world);
+
+        try {
+            miner.setAiDisabled(true);
+            miner.refreshPositionAndAngles(deadEnd, 0, 0);
+            world.spawnEntity(miner);
+            BlockPos target = MinecraftTypeAdapter.toBlockPos(top.positionAt(top.armEnd() - 1));
+            context.assertTrue(MineWalk.open(world, deadEnd) && !MineWalk.inside(mine, deadEnd),
+                    "o beco da fenda fica fora da mina e tem lugar de pé");
+
+            BlockPos leg = MineEntrance.legDown(world, colonyId, deadEnd, target).orElseThrow();
+            context.assertTrue(leg.getY() < deadEnd.getY() && leg.isWithinDistance(deadEnd, 8),
+                    "Regra 565: do beco " + deadEnd.toShortString() + " o mineiro devia voltar à mina pela fenda; foi mandado a "
+                            + leg.toShortString());
+
+            closeAll(world, mine);
+            context.assertTrue(world.getBlockState(hole).isAir(),
+                    "Regra 566: o teto fechou com o mineiro preso do outro lado");
+
+            miner.refreshPositionAndAngles(rubble.up(), 0, 0);
+            closeAll(world, mine);
+            context.assertTrue(world.getBlockState(hole).isOf(MineShell.stoneAt(hole)),
+                    "Regra 566: o vão no teto do salão em " + hole.toShortString() + " devia fechar; está "
+                            + world.getBlockState(hole));
+            context.assertTrue(world.getBlockState(hole.down()).isAir(),
+                    "Regra 566: o salão continua aberto");
+        } finally {
+            miner.discard();
+            cleanUp(world, colonyId, box);
+        }
+        context.complete();
+    }
+
+    private static void closeAll(ServerWorld world, Mine mine) {
+        for (int pass = 0; pass < 12; pass++) {
+            MineCeilings.close(world, mine);
+        }
+    }
+}

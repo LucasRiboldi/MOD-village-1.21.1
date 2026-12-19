@@ -62,9 +62,6 @@ final class MineRounds {
                 continue;
             }
             ColonyPos center = MineStairZone.hallCenter(shaft, hall[0], hall[1]);
-            if (!walkable(world, MinecraftTypeAdapter.toBlockPos(center))) {
-                continue;
-            }
             if (armZero && hall[0] == shaft.carved() && !MineBunkers.atMainHall(world, mine, center)) {
                 continue; // A rede espera a parede do bunker carregar (Regra 434).
             }
@@ -76,7 +73,11 @@ final class MineRounds {
         return Optional.empty();
     }
 
-    private static Optional<BlockPos> hallNetwork(ServerWorld world, Mine mine, ColonyPos center) {
+    /** A rede do salão de centro {@code center}, no nível de agora ou num de cima (Regras 425 e 564). */
+    static Optional<BlockPos> hallNetwork(ServerWorld world, Mine mine, ColonyPos center) {
+        if (!walkable(world, MinecraftTypeAdapter.toBlockPos(center))) {
+            return Optional.empty();
+        }
         for (Side side : Side.values()) {
             for (MineRound round : spineOf(world, mine, center, side)) {
                 if (round.closed() || round.galleries().isEmpty()) {
@@ -187,6 +188,7 @@ final class MineRounds {
 
     private static Reservations reservations(Mine mine) {
         Set<ColonyPos> reservedCuts = new HashSet<>(mine.plannedCells());
+        reservedCuts.addAll(mine.graph().previousCells());
         MineShaft next = mine.shaft().deepened();
         for (int index = 0; index < Mine.ARMS; index++) {
             reservedCuts.addAll(next.plannedCells());

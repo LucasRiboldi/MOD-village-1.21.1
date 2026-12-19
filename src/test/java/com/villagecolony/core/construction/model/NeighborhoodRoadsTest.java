@@ -47,6 +47,33 @@ class NeighborhoodRoadsTest {
         return RoadRegions.columnsOf(result.graph().orElseThrow());
     }
 
+    /** Regra 571: cada traçado conta o que deu e quantas vezes a mesma ligação voltou a ser traçada. */
+    @Test
+    void theBuildCountsWhichLinksAreTracedAgain() {
+        NeighborhoodRoutes routes = new NeighborhoodRoutes();
+        Set<ColonyPos> fronts = Set.of(at(12, 0));
+        Set<Long> everywhere = new HashSet<>();
+
+        for (int x = -64; x <= 64; x++) {
+            for (int z = -64; z <= 64; z++) {
+                everywhere.add(RoadRegions.regionOf(x, z));
+            }
+        }
+
+        NeighborhoodRoads.build(Set.of(), at(0, 0), fronts, FLAT, routes, Set.of(), NO_GROWTH, 0);
+        assertTrue(routes.outcome(NeighborhoodRoutes.Trace.NEW) > 0, "a primeira montagem traça ligação nova");
+        assertTrue(routes.mostTraced(3).isEmpty(), "nada se repetiu ainda");
+
+        NeighborhoodRoads.build(Set.of(), at(0, 0), fronts, FLAT, routes, everywhere, NO_GROWTH, 0);
+        assertEquals(routes.routed(), routes.outcome(NeighborhoodRoutes.Trace.SAME), "o chão não mudou: o traçado repete");
+        assertTrue(routes.routed() > 0 && routes.mostTraced(1).getFirst().getValue() == 2,
+                "a ligação traçada duas vezes: " + routes.mostTraced(3));
+
+        NeighborhoodRoads.build(Set.of(), at(0, 0), fronts, FLAT, routes, Set.of(), NO_GROWTH, 0);
+        assertEquals(0, routes.outcome(NeighborhoodRoutes.Trace.SAME), "cada montagem conta do zero");
+        assertEquals(2, routes.mostTraced(1).getFirst().getValue());
+    }
+
     /** Regra 494 (jogo da 0.4.244): o Zelador tirou o calombo, e a linha guardada desce com o chão, sem refazer o traçado. */
     @Test
     void theStoredLineFollowsTheLevelledGround() {

@@ -16,12 +16,10 @@ import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.FluidBlock;
 import net.minecraft.block.WallTorchBlock;
 import net.minecraft.block.enums.BedPart;
-import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -159,10 +157,7 @@ public final class MineBunkers {
                     Block.NOTIFY_LISTENERS);
         }
         Direction out = MinecraftTypeAdapter.toDirection(bunker.side());
-        BlockPos lower = MinecraftTypeAdapter.toBlockPos(bunker.door().get(0));
-        BlockState door = Blocks.OAK_DOOR.getDefaultState().with(DoorBlock.FACING, out);
-        world.setBlockState(lower, door.with(DoorBlock.HALF, DoubleBlockHalf.LOWER), Block.NOTIFY_LISTENERS);
-        world.setBlockState(lower.up(), door.with(DoorBlock.HALF, DoubleBlockHalf.UPPER), Block.NOTIFY_LISTENERS);
+        MineBunkerCare.placeDoor(world, bunker);
         world.setBlockState(MinecraftTypeAdapter.toBlockPos(bunker.torch()),
                 Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, out.getOpposite()), Block.NOTIFY_ALL);
         return true;
@@ -254,6 +249,9 @@ public final class MineBunkers {
             front.ifPresent(room -> reserveBeds(world, room));
             for (MineBunker room : mine.graph().bunkers()) {
                 if (loaded(world, room)) {
+                    if (check) {
+                        MineBunkerCare.keep(world, mine, room);
+                    }
                     MineRefuge.closeDoor(world, room);
                 }
             }

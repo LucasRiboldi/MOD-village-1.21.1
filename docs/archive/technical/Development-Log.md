@@ -2,6 +2,19 @@
 
 # Development-Log.md
 
+## 19-12-2026 — 0.4.277 a 0.4.279, as causas do jogo da 0.4.276
+
+- Opção B do autor, Regras 559 a 571. Superfície (0.4.277), mina (0.4.278), aldeões e medições (0.4.279).
+- `ActiveArea` responde por `shouldTickEntity`; o teste troca a resposta por uma linha de x. Construtor, carpinteiro e pedreiro ficam de fora, porque a obra e a bancada são fixas.
+- `ColonyMergeTriggerGameTest.aVillagerWalksBetweenTheTwoOldRoadNetworks` caiu na primeira bateria completa por uma colônia deixada por teste vizinho; o cenário agora junta só as suas duas vilas.
+- Sentinela `full` `20261219T115637Z` FAIL (1 de 1.574, o teste acima) e `20261219T121653Z` PASS, 1.574 GameTests.
+
+## 19-12-2026 — 0.4.274, o nivelamento não abre crateras
+
+- Jogo da 0.4.273 na planície: 5.096 blocos tirados por três sistemas, até 13 de fundo. Causa e medidas em `docs/testing/relatorios/jogo-20261218-2349-crateras.md`.
+- Regra 556, opção A do autor. `CutLimit` simulado sobre a foto do terreno antes de ir para o código: raio 12, corte de 3 ou mais de 2.012 colunas para 3.
+- Três GameTests vermelhos antes (plano, lote e preparo da obra), verdes depois. Sentinela `full` `20261219T034410Z` PASS, 1.555 GameTests.
+
 ## 17-12-2026 — 0.4.252, grafo sem ponto único de falha
 
 - Avaliação técnica e matemática do grafo (`docs/audit/2026-12-17-avaliacao-grafo.md`, nota 5,6). O autor escolheu a opção B: medir e tirar o "tudo ou nada".
@@ -13413,3 +13426,7 @@ Opção B do autor. `ProfessionClothingLayer` desenha, no cliente, a textura do 
 ## 2026-12-18 — 0.4.269 a 0.4.273: a causa de cada nota do jogo da 0.4.268 (Regras 538 a 555)
 
 Opção B do autor ("Causa de todas as notas") sobre os 22 achados da [auditoria](../../testing/relatorios/jogo-20261218-1930-auditoria.md), em cinco versões por família: nascimento, lotes, ruas, aldeão perdido e acabamento. Cada regra tem teste que falha sem a correção. Achados da última família: todo lampião pendurado das plantas virava lampião de chão (`ShapeStates` descartava `hanging`) e era pulado depois de cinco tentativas; a estante, o atril e a mesa de cartografia surgiam porque ninguém recebia o pedido de cana (a conta da obra só descia até areia e neve); o tronco sem copa longe do centro dependia da varredura em anéis do lenhador. Sentinela `full` `20261219T013533Z` PASS: 1.552 GameTests, sem falha (a primeira rodada teve uma queda do cenário do pastor, cujo pedaço do mapa era solto por outro lote; o teste agora o segura). JAR 0.4.273 `935FA926…` instalado; não jogada.
+
+## 2026-12-19 — 0.4.275 e 0.4.276: bunker livre e mina que recolhe tudo (Regras 557 e 558, ADR-087)
+
+Opção B do autor sobre o [jogo da 0.4.274](../../testing/relatorios/jogo-20261219-0101-bunker-e-estruturas.md). 0.4.275: a porta fechada era parede para `MineWalk`, e o mineiro que dormia no bunker era dado como preso e tapava a sala; `MineBunkerFreeGameTest` falhava nos 4 casos. 0.4.276: a peça de estrutura encostada na passagem vira `MineAnnex`, e o mineiro a desmonta; `MineSalvageGameTest` falhava nos 3 casos com a absorção desligada, e o quarto tem o mineiro andando sozinho. Dois achados do caminho: o fim de um corredor com trilho ficava aberto para a caverna, porque só o ar contava como vão; a tocha da coleta passou a ser a da colônia.

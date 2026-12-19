@@ -210,6 +210,32 @@ class MineSaveTest {
         assertTrue(bunker.shell().stream().allMatch(back.graph()::protectsBunker));
     }
 
+    /** Regra 558: o trecho de estrutura absorvido volta igual, e a caixa estragada no arquivo é ignorada. */
+    @Test
+    void theAbsorbedStructureSurvivesTheRoundTrip() {
+        UUID colonyId = UUID.randomUUID();
+        Mine mine = Mine.open(colonyId, MineShaft.from(new ColonyPos(0, 60, 0), Side.NORTH));
+        var annex = new com.villagecolony.core.construction.model.MineAnnex(
+                new ColonyPos(-4, 12, 7), new ColonyPos(3, 15, 9));
+        NbtCompound empty = new NbtCompound();
+        MineGraphSave.write(empty, mine);
+        assertEquals(false, empty.contains("annexes"));
+        mine.graph().recordAnnex(annex);
+
+        assertEquals(List.of(annex), List.copyOf(roundTrip(savedWith(colonyAt(colonyId), mine)).mines().getFirst()
+                .graph().annexes()));
+
+        NbtCompound broken = new NbtCompound();
+        MineGraphSave.write(broken, mine);
+        for (String axis : List.of("x", "y", "z")) {
+            NbtCompound one = broken.copy();
+            one.getList("annexes", NbtElement.COMPOUND_TYPE).getCompound(0).getCompound("min").putInt(axis, 99);
+            Mine back = Mine.open(colonyId, MineShaft.from(new ColonyPos(0, 60, 0), Side.NORTH));
+            MineGraphSave.read(one, back);
+            assertTrue(back.graph().annexes().isEmpty(), axis);
+        }
+    }
+
     @Test
     void theWholeSpineOfAWallSurvivesTheRoundTrip() {
         UUID colonyId = UUID.randomUUID();

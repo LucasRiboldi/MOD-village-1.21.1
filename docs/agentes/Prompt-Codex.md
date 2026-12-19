@@ -3,6 +3,10 @@
 > Abra o Codex na pasta `C:\Users\lucas\Desktop\MOD-village-1.21.1` e cole tudo o que está abaixo da linha.
 > Atualizado em 2026-12-15 (`main` em `bae42529`, mod 0.4.243 alpha). Se `HANDOFF.md` ou `STATE.md` disserem algo mais
 > novo, eles vencem este texto.
+>
+> **Tarefa atual (2026-12-19):** a seção 4 e o estado em 15-12 abaixo já foram superados. Faça o plano da opção C em
+> `docs/technical/Plano-0.4.280-opcao-C.md`, que traz no fim o prompt curto para colar. O resto deste texto (regras, fluxo e
+> exigência de prova) continua valendo.
 
 ---
 

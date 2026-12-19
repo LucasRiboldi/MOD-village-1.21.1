@@ -16,12 +16,12 @@ public final class MineVolumes {
     private MineVolumes() {
     }
 
-    /** Se {@code at} fica no volume planejado de alguma mina, com a casca de 1 bloco. */
+    /** Se {@code at} fica no volume planejado de alguma mina, com a casca de 1 bloco, ou em trecho que ela absorveu (Regra 558). */
     public static boolean inAnyMine(BlockPos at) {
         ColonyPos cell = MinecraftTypeAdapter.toColonyPos(at);
 
         for (Mine mine : VillageColonyMod.MINES.all()) {
-            if (MineVolume.of(mine).contains(cell)) {
+            if (MineVolume.of(mine).contains(cell) || mine.graph().annexed(cell.x(), cell.y(), cell.z(), 1)) {
                 return true;
             }
         }

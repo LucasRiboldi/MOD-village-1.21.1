@@ -8,6 +8,7 @@ import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.core.construction.model.VillagePathPlanner;
+import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.LotGround;
 import com.villagecolony.fabric.integration.RoadIndex;
@@ -174,7 +175,8 @@ public final class PathPaving {
         BlockPos floor = new BlockPos(step.x(), step.floorY(), step.z());
 
         // No deserto a coluna da linha fora da altura do plano espera o nivelamento; a releitura a oferece de novo (Regra 441).
-        if (GradeWork.awaitsGrade(world, colonyId, step.x(), step.z())) {
+        // A coluna além da área ativa também espera (Regra 567).
+        if (!ActiveArea.covers(world, floor) || GradeWork.awaitsGrade(world, colonyId, step.x(), step.z())) {
             plan.next++;
             turn.walked = 0;
 

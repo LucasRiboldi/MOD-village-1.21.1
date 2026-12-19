@@ -142,6 +142,11 @@ public final class GradePlan {
         return this;
     }
 
+    /** A altura do corredor reto nesta coluna (Regra 527), ou {@link CutLimit#NONE} fora dele. */
+    public int corridor(int x, int z) {
+        return preferred[x][z] == GradeLevels.NONE ? CutLimit.NONE : preferred[x][z];
+    }
+
     public GradePlan path(int x, int z) {
         kinds[x][z] = Kind.PATH;
         return this;

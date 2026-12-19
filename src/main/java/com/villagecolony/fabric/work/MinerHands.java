@@ -57,6 +57,10 @@ public final class MinerHands {
 
         BlockState state = world.getBlockState(job.target);
 
+        if (MineSalvage.work(world, villager, job, storage)) { // Regra 558: achado de estrutura absorvida
+            return;
+        }
+
         // Regra 119: revalidar o apoio no ato da quebra, inclusive em tarefa já aberta.
         if (MineRoute.protects(job.target)) {
             release(villager.getUuid(), job);
@@ -64,7 +68,10 @@ public final class MinerHands {
         }
 
         // A casca vai antes do corte (Regra 427): o líquido de fora vira parede, e o minério dela vai para o baú.
+        // A estrutura que ela encosta entra no mapa antes, e a casca não a tapa (Regra 558).
         if (job.progress == 0) {
+            MinerWork.mineOf(job).filter(mine -> MineFlooding.isPassage(job.target))
+                    .ifPresent(mine -> MineAnnexes.touch(world, mine, List.of(job.target)));
             List<ItemStack> ores = MineShell.wrap(world, job.target);
 
             if (!ores.isEmpty()) {

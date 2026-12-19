@@ -249,4 +249,51 @@ public class FreeZoneMapGameTest implements FabricGameTest {
             }
         }
     }
+
+    /**
+     * Regra 562 (autor, jogo da 0.4.276: "não deve nascer construção na área da estrutura o arco da mina"; o templo foi
+     * planejado em cima da boca): a folga da boca da mina não é lote, no mapa de zonas livres nem na busca pela beira da rua.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "free_zone_map", tickLimit = 60)
+    public void theMineArchIsNotAFreeZone(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos anchor = context.getAbsolutePos(new BlockPos(1, 1, 1)).add(1_000_300, 0, 3_900_000);
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(anchor));
+        VillageColonyMod.COLONIES.register(colony);
+        grassland(world, anchor);
+        colony.restoreBounds(new VillageBounds(anchor.getX() - HALF, anchor.getY() - 10, anchor.getZ() - HALF,
+                anchor.getX() + HALF, anchor.getY() + 20, anchor.getZ() + HALF));
+        BlockPos mouth = anchor.add(-8, 0, -8);
+        BlockPos beside = mouth.add(2, 0, 1);
+
+        try {
+            context.assertTrue(FreeZoneMap.scanNow(world, colony)
+                            .filter(map -> map.isFree(beside.getX(), beside.getZ(), 5, 5)).isPresent(),
+                    "o cenário não é livre antes da mina");
+            context.assertFalse(LotSpacing.tooClose(colony.id(), beside.getX(), beside.getZ(), HOUSE),
+                    "o cenário é recusado antes da mina");
+
+            VillageColonyMod.MINES.open(colony.id(), com.villagecolony.core.construction.model.MineShaft.from(
+                    MinecraftTypeAdapter.toColonyPos(mouth), com.villagecolony.core.type.Side.SOUTH));
+            MineMouths.remember(colony.id(), mouth, net.minecraft.util.math.Direction.SOUTH);
+
+            context.assertTrue(LotSpacing.tooClose(colony.id(), beside.getX(), beside.getZ(), HOUSE),
+                    "Regra 562: a busca pela beira da rua aceitou um lote no arco da mina");
+            context.assertFalse(LotSpacing.tooClose(colony.id(), anchor.getX() + 8, anchor.getZ() + 8, HOUSE),
+                    "Regra 562: o lote longe da mina foi recusado");
+            Optional<FreeGround> map = FreeZoneMap.scanNow(world, colony);
+            context.assertTrue(map.isPresent() && !map.get().isFree(beside.getX(), beside.getZ(), 5, 5),
+                    "Regra 562: o arco da mina ficou livre no mapa");
+            context.assertTrue(map.get().isFree(anchor.getX() + 8, anchor.getZ() + 8, 5, 5),
+                    "Regra 562: o chão longe da mina deixou de ser livre");
+        } finally {
+            VillageColonyMod.MINES.removeOfColony(colony.id());
+            MineMouths.forget(colony.id());
+            SweepState.NETWORK.remove(colony.id());
+            BuildSiteScanner.clear(colony.id());
+            ColonyFixture.create().owning(colony).cleanUp();
+        }
+
+        context.complete();
+    }
 }

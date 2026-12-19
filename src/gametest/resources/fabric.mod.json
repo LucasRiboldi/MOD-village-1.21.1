@@ -76,6 +76,7 @@
       "com.villagecolony.fabric.work.TreeChoiceSpeciesGameTest",
       "com.villagecolony.fabric.work.TrunkStandGameTest",
       "com.villagecolony.fabric.work.LargeFarmBedsGameTest",
+      "com.villagecolony.fabric.work.CutLimitGameTest",
       "com.villagecolony.fabric.work.GroundSmoothingGameTest",
       "com.villagecolony.fabric.work.TerrainQueueGameTest",
       "com.villagecolony.fabric.work.HelperReachGameTest",
@@ -84,6 +85,7 @@
       "com.villagecolony.fabric.work.ItemStockGameTest",
       "com.villagecolony.fabric.work.PlantPatchGameTest",
       "com.villagecolony.fabric.work.StockWholeOrderGameTest",
+      "com.villagecolony.fabric.work.ActiveAreaGameTest",
       "com.villagecolony.fabric.work.TreeNearestGameTest",
       "com.villagecolony.fabric.work.ShepherdPensGameTest",
       "com.villagecolony.fabric.work.PenFeedingGameTest",
@@ -326,6 +328,7 @@
       "com.villagecolony.fabric.work.StartedBuildBaseGameTest",
       "com.villagecolony.fabric.content.MineLightRingGameTest",
       "com.villagecolony.fabric.work.MineShellGameTest",
+      "com.villagecolony.fabric.work.MineStoneLevelsGameTest",
       "com.villagecolony.fabric.work.MineNetworkKeeperGameTest",
       "com.villagecolony.fabric.integration.TreeProtectedLeafGameTest",
       "com.villagecolony.fabric.work.MinerDirectPathGameTest",
@@ -411,7 +414,9 @@
       "com.villagecolony.fabric.integration.DoorPathsGameTest",
       "com.villagecolony.gametest.FarmerTillLoopGameTest",
       "com.villagecolony.fabric.integration.RoadRegionEventsGameTest",
-      "com.villagecolony.fabric.work.PlayerDoorsGameTest"
+      "com.villagecolony.fabric.work.PlayerDoorsGameTest",
+      "com.villagecolony.fabric.work.MineBunkerFreeGameTest",
+      "com.villagecolony.fabric.work.MineSalvageGameTest"
     ]
   },
   "depends": {

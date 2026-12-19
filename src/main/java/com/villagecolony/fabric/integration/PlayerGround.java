@@ -32,7 +32,7 @@ public final class PlayerGround {
 
     /** O jogador quebrou {@code before} em {@code pos}. */
     public static void broke(BlockPos pos, BlockState before) {
-        if (SiteSurroundings.isNaturalGround(before)) {
+        if (SiteSurroundings.isNaturalGround(before) || VillageRoad.isPathBlock(before)) { // Regra 563
             add(column(pos.getX(), pos.getZ()));
         }
     }

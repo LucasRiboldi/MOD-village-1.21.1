@@ -8,6 +8,23 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **Opção C do autor (19-12), a próxima tarefa** — [plano](docs/technical/Plano-0.4.280-opcao-C.md), [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md), [causas](docs/testing/relatorios/jogo-20261219-1320-causas.md). Uma versão por item:
+  - [ ] 0.4.280: aldeão sem cama é resgatado, pastor com animal na corda tem prazo, e medir por que a cama some.
+  - [ ] 0.4.281: mineiro com um prazo só, corredor entupido de areia limpo e ramal liberado.
+  - [ ] 0.4.282: boca da mina e casa do mineiro ligadas à rua.
+  - [ ] 0.4.283: rua impossível só é tentada de novo quando o chão mudar ali.
+  - [ ] 0.4.284: lenhador só recebe árvore aonde chega.
+  - [ ] 0.4.285: guarda única contra travamento (ADR-088), primeiro medindo, depois agindo.
+  - [ ] 0.4.286: serviço próprio para o pedreiro, cana e areia na taiga, curral pequeno vazio.
+- [ ] 🟡 **Blocos que surgiram nos jogos da 0.4.279** — buscar fluxo: farinha de osso 10.768, terra arada 396, plantação 334, relva 226, trigo 204, ferro bruto 128, carvão 64, lã branca 37, areia 32, bambu 29, caminho 23, botão de selva 16, água 9, granito 7, corantes 59.
+- [ ] 🟡 **Falta ver das 0.4.277 a 0.4.279** — os dois jogos de 19-12 confirmaram a maior parte. Sem caso ainda: cavalo solto (559), caminho tirado pelo jogador (563) e volta da fenda (565); teto da caverna parcial (566).
+- [ ] 🟡 **Lugar próprio para os cavalos** — o autor vai definir depois (nota 1 do jogo da 0.4.276).
+- [ ] 🟡 **Blocos que surgiram no jogo da 0.4.276** — buscar fluxo: farinha de osso 6.304, terra arada 192, plantação 171, tijolo de pedra 76, areia 64, bambu 28, tronco descascado 16, corantes 45.
+- [ ] 🟠 **Pastor preso em cercado** — 22 vezes no jogo da 0.4.274 e 31 no da 0.4.276; 20 das 31 no próprio curral, tratadas pela Regra 568. Conferir no próximo jogo as que sobram.
+- [ ] 🟡 **Blocos que surgiram no jogo da 0.4.274** — buscar fluxo: farinha de osso 3.440, bola de argila 80, argila 48, lã branca 43, areia 32, tronco descascado 16, corantes 41.
+- [ ] 🟡 **Playtest da 0.4.274, sem crateras (opção A, Regra 556)** — [jogo da 0.4.273](docs/testing/relatorios/jogo-20261218-2349-crateras.md). Em mundo novo com ravina ou gruta perto da vila: nenhum buraco aberto por `nivelamento`, `plano_alturas` ou `entorno_obra`; morro pequeno, paredão e entrada de casa na encosta ainda nivelados. Sem cratera nova nos jogos da 0.4.274 e da 0.4.276, ambos no mundo antigo; falta um mundo novo.
+- [ ] 🟠 **Juntar áreas isoladas com aterro (nota 2 do jogo da 0.4.273)** — o autor pediu mais blocos na altura do solo para expandir o terreno, e escolheu por ora só limitar o corte. Ravina, gruta e poço natural perto da vila continuam abertos. A cova dentro da ravina ainda é ancorada no fundo dela (`GradeHoles.fill`).
+- [ ] 🟠 **Zelador repete o lote recusado** — no jogo da 0.4.273, 95 passadas em duas janelas (105,181 e 86,180) sem mexer em nada, por falta de apoio embaixo.
 - [ ] 🔴 **Playtest das 0.4.269–0.4.273, a causa de cada nota do jogo da 0.4.268 (opção B, Regras 538–555)** — [auditoria](docs/testing/relatorios/jogo-20261218-1930-auditoria.md). Em mundo novo de taiga, conferir:
   - Nascimento: nenhuma casa voando na praça, canteiro sem alçapão que prende, forja sem relva, casa do pescador sem água (a água fica nos poços, fontes e fazendas).
   - Lotes: nenhum curral nem casa em ilha sem chegada a pé.

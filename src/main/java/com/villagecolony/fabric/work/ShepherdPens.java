@@ -5,6 +5,8 @@ import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.ActiveArea;
+import com.villagecolony.fabric.integration.DoorPassages;
 import com.villagecolony.fabric.integration.ColonyChests;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -161,6 +163,9 @@ final class ShepherdPens {
     }
 
     static boolean canReach(net.minecraft.entity.passive.VillagerEntity shepherd, Access access) {
+        if (!ActiveArea.covers((net.minecraft.server.world.ServerWorld) shepherd.getWorld(), access.outside())) {
+            return false; // Regra 567
+        }
         // Além do alcance da navegação, a prova é a rua do grafo na frente do portão (Regra 452); ele vai por pernas (WalkLegs).
         if (!shepherd.getBlockPos().isWithinDistance(access.outside(), WalkLegs.LEG)) {
             return PenStreet.linked((net.minecraft.server.world.ServerWorld) shepherd.getWorld(), shepherd.getUuid(),
@@ -465,7 +470,7 @@ final class ShepherdPens {
             return NearbyFences.isTetherPost(world, at);
         }
         if (!world.getBlockState(at.up()).isAir() || !world.getBlockState(at.down()).isSolidBlock(world, at.down())
-                || !NearbyFences.clearForPost(world, at)) {
+                || !NearbyFences.clearForPost(world, at) || DoorPassages.keepsClear(world, at)) { // Regra 557
             return false;
         }
 

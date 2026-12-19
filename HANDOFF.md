@@ -1,8 +1,18 @@
 # Handoff — Village Colony
 
+## ⭐ Retomada — comece aqui (2026-12-19)
+
+- **Tarefa:** implementar a opção C do autor, uma versão por item, da 0.4.280 à 0.4.286. Siga o [plano](docs/technical/Plano-0.4.280-opcao-C.md), que traz a causa provada, o lugar no código, o teste e o aceite de cada item, e a [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md). A escolha já foi feita: não pergunte A, B ou C de novo.
+- **Primeiro passo:** branch nova a partir da `main`, `./gradlew.bat build`, e o item 1 (aldeão sem cama e pastor com animal na corda) com o GameTest que falha antes.
+- **Estado do código:** a `main` tem tudo até a 0.4.279. Nenhuma linha da opção C foi escrita. Próxima regra livre: 572. Próxima ADR livre: 089.
+- **Jogo:** JAR 0.4.279 (`9F0CF941…`) instalado no TLauncher. Ela já foi jogada; o próximo jogo espera a 0.4.280 ou mais nova. Peça um mundo por vez: dois jogos abertos juntos gravam no mesmo `latest.log`.
+- **Última bateria completa:** Sentinela `full` `20261219T121653Z` PASS, 1.574 GameTests, na 0.4.279. Depois dela só mudaram documentos.
+- **Autorizações do autor:** Auto-fix em todo PR e merge na `main` com a CI verde. Release só com pedido. Não apagar branches nem stashes, e deixar o `.mcp.json` local fora dos commits.
+- **Causa ainda não provada:** por que a casa do aldeão some da memória. O plano pede medir (`VC_BED_LOST`) antes de corrigir.
+
 ## Retomada — série 0.4.248 a 0.4.268
 
-- Parta da `main`. A versão de referência para o próximo playtest é a **0.4.268 alpha**: [registro de entrega](docs/releases/v0.4.268.md) e [pré-lançamento](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.268-alpha), com o commit e o SHA-256 do JAR de distribuição.
+- Registro anterior; a retomada atual é a seção acima. A última versão publicada é a **0.4.268 alpha**: [registro de entrega](docs/releases/v0.4.268.md) e [pré-lançamento](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.268-alpha), com o commit e o SHA-256 do JAR de distribuição.
 - A 0.4.268 foi jogada em 18-12 na taiga: [22 achados](docs/testing/relatorios/jogo-20261218-1930-auditoria.md), com as correções nas candidatas 0.4.269 a 0.4.273 (seção seguinte).
 - O autor sempre começa com mundo novo. As versões 0.4.253 a 0.4.267 foram jogadas só dentro da 0.4.268. Quando ele disser que entrou no jogo, use `vc-log-driven-fix` e confirme a versão carregada. [Critérios](TODO.md)
 - Confirme primeiro as roupas, as bancadas, o nivelamento e as portas livres. Falta o print do `/vc lotes` na ilha do deserto.
@@ -15,6 +25,31 @@
 - Para retomar P4, siga um pedido de carpinteiro, pedreiro e fundidor do insumo ao depósito. Compare tempo com demanda, reserva para obra, falta de insumo e retomada do próprio ofício. Para retomar a mina, preserve o escopo da ADR-079 e confira casca, patamar e atribuição exclusiva do baú. [Auditoria dos cinco biomas](docs/testing/relatorios/jogo-20261213-144121-5-biomas-auditoria.md)
 - A revisão pré-merge verificou o ponto de passagem no piso elevado e o custo da rota em `SingleRoadGraphGameTest`. Use `gradlew.bat runGametest '-PgametestOnly=SingleRoadGraph,StreetRoute'` para repetir os seis casos. `RoadMarkers` publica a altura física do ramal e `ColonyPathing` a usa na navegação. Os casos com dois marcadores e rua planejada desconectada ficaram no TODO.
 - A primeira bateria completa da revisão expôs interferência no cenário de suprimento de acácia. O teste agora monta a cama em um local isolado, sem vila gerada. `gradlew.bat runGametest '-PgametestOnly=BuilderMaterials,SingleRoadGraph,StreetRoute'` passou os 20 casos após o ajuste. O registro da release aponta para o CI da `main`.
+
+## Sessão 2026-12-19 — opção B do jogo da 0.4.276, 0.4.277 a 0.4.279
+
+- Claude Code com Opus 5.5, na `fix/limite-de-corte`, depois na `main`. Escolha do autor: pontos 1 a 10, o motivo da espera do Zelador e a medição do 11. [Causas](docs/testing/relatorios/jogo-20261219-0329-causas.md)
+- 0.4.277: Regras 559 a 563, superfície. 0.4.278: Regras 564 a 566, mina (`MineStoneLevels`, `MineCeilings`; emendas na ADR-079 e na ADR-080). 0.4.279: Regras 567 a 571 (`ActiveArea`, `ShepherdPenGrace`, `WantedTree`, `KeeperLog`, `NeighborhoodRoutes`).
+- Os testes das Regras 564 a 570 foram vistos falhando com a correção desligada. A 571 só mede, com teste de unidade.
+- A primeira bateria completa caiu em `ColonyMergeTriggerGameTest`: a colônia de um teste de mina vizinho engolia uma das vilas. Reproduzido com uma vizinha plantada e isolado no teste.
+- Sentinela `full` `20261219T121653Z` PASS: 1.574 GameTests. JAR 0.4.279 `9F0CF941…` instalado, três cópias iguais.
+- A 0.4.279 foi jogada em dois mundos em 19-12: [causas](docs/testing/relatorios/jogo-20261219-1320-causas.md). O autor escolheu a opção C; a retomada está no topo deste arquivo.
+
+## Sessão 2026-12-19 — bunker livre e mina que recolhe tudo, 0.4.275 e 0.4.276
+
+- Claude Code com Opus 5.5 (Alto), na mesma `fix/limite-de-corte`. Opção B do autor: "Bunker + recolher tudo", sobre o [jogo da 0.4.274](docs/testing/relatorios/jogo-20261219-0101-bunker-e-estruturas.md).
+- 0.4.275 (557): `DoorPassages` e `MineBunkerCare`. 0.4.276 (558, [ADR-087](docs/decisions/ADR-087-mina-absorve-estruturas.md)): `MineAnnex` no núcleo, `MineAnnexes` acha e absorve, `MineFinds` diz o que é achado, `MineSalvage` escolhe e quebra, `MineLoot` guarda.
+- Um teste tem o mineiro com cérebro andando e recolhendo sozinho. Câmara de provação e fortaleza não têm cenário próprio: passam pelo mesmo caminho da mina abandonada.
+- Sentinela `full` `20261219T053754Z` PASS: 1.563 GameTests. JAR 0.4.276 `344F4F57…` instalado.
+- Jogada em 19-12: bunker e coleta confirmados, [cinco causas achadas](docs/testing/relatorios/jogo-20261219-0329-causas.md). Seguida pela seção acima.
+
+## Sessão 2026-12-19 — crateras do nivelamento, 0.4.274
+
+- Claude Code com Opus 5.5 (Alto), na `fix/limite-de-corte`, a partir da `main` (`f8962585`, já com o PR #165). Opção A do autor: "Só limitar o corte".
+- `CutLimit` (núcleo, puro) levanta o corte que passa do chão em volta. É chamado por `GradeSurvey`, `GroundSmoothing.smoothWindow` e `SiteSmoothing.smooth`. A geração da vila (`VillageBlend`) não usa o limite.
+- A primeira versão usava só a mediana e deixava parede no paredão (Regra 297). O terreno baixo e largo voltou a puxar rampa; o buraco estreito, não.
+- Sentinela `full` `20261219T034410Z` PASS: 1.555 GameTests. JAR 0.4.274 `FD400E9D…`; jogada em 19-12, sem crateras.
+- Próximo passo: playtest em mundo novo com os critérios do `TODO.md`. O PR espera o pedido do autor.
 
 ## Sessão 2026-12-18 — a causa de cada nota do jogo da 0.4.268, 0.4.269 a 0.4.273
 

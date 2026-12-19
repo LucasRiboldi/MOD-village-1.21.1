@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
+import java.util.function.Supplier;
 
 /** Regras 119 e 468, ADR-080. Os marcos dão o rumo e as faixas abertas da escada dão o próximo passo. */
 final class MineCircleLegs {
@@ -37,6 +38,14 @@ final class MineCircleLegs {
     /** A boca da superfície é uma posição de pé. Os demais marcos são pisos. */
     static Optional<BlockPos> down(ServerWorld world, Mine mine, List<BlockPos> route, BlockPos here,
                                    BlockPos target, boolean nearShaft) {
+        // Regra 565. Quem saiu da mina debaixo da terra volta a ela pela caverna; a boca lá em cima o fazia escalar a fenda.
+        if (MineWalk.isLost(world, mine, here)) {
+            Optional<BlockPos> back = cached(world, mine, new Leg(here, here, 0),
+                    () -> MineWalk.wayBack(world, mine, here));
+            if (back.isPresent()) {
+                return back;
+            }
+        }
         // Regras 119 e 302. O arco é a primeira etapa na superfície, inclusive para os cortes rasos da boca.
         if (!nearShaft && !MineWalk.inside(mine, here)) {
             if (!MineWalk.inside(mine, target)) {
@@ -82,22 +91,27 @@ final class MineCircleLegs {
     /** Busca só no vão previsto, aceita a faixa alcançável e reconfere o próximo passo enquanto o mineiro anda. */
     private static Optional<BlockPos> through(
             ServerWorld world, Mine mine, BlockPos here, BlockPos marker, int direction) {
+        return cached(world, mine, new Leg(here, marker, direction), () -> MineWalk.toward(world, mine, here,
+                feet -> direction * (feet.getY() - here.getY()) > 0
+                        && Math.abs(feet.getY() - marker.getY()) <= 1
+                        && Math.abs(feet.getX() - marker.getX()) <= 2
+                        && Math.abs(feet.getZ() - marker.getZ()) <= 2, SEARCH_LIMIT)
+                .map(MineWalk.Leg::waypoint));
+    }
+
+    /** O passo já achado vale por {@value #RECHECK_TICKS} tiques, enquanto continua aberto. */
+    private static Optional<BlockPos> cached(
+            ServerWorld world, Mine mine, Leg leg, Supplier<Optional<BlockPos>> search) {
         Searches searches = SEARCHES.get(mine);
         if (searches == null || world.getTime() >= searches.until()) {
             searches = new Searches(world.getTime() + RECHECK_TICKS, new HashMap<>());
             SEARCHES.put(mine, searches);
         }
-        Leg leg = new Leg(here, marker, direction);
         Optional<BlockPos> known = searches.results().get(leg);
         if (known != null && (known.isEmpty() || MineWalk.open(world, known.get()))) {
             return known;
         }
-        Optional<BlockPos> next = MineWalk.toward(world, mine, here,
-                feet -> direction * (feet.getY() - here.getY()) > 0
-                        && Math.abs(feet.getY() - marker.getY()) <= 1
-                        && Math.abs(feet.getX() - marker.getX()) <= 2
-                        && Math.abs(feet.getZ() - marker.getZ()) <= 2, SEARCH_LIMIT)
-                .map(MineWalk.Leg::waypoint);
+        Optional<BlockPos> next = search.get();
         searches.results().put(leg, next);
         return next;
     }

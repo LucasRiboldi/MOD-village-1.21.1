@@ -327,9 +327,9 @@ public final class CropPatch {
         return remembered;
     }
 
-    /** O chunk já carregado desta coluna, ou nada se ele está fora de memória. */
+    /** O chunk já carregado desta coluna, ou nada se ele está fora de memória ou além da área ativa (Regra 567). */
     private static WorldChunk loadedChunk(ServerWorld world, BlockPos at) {
-        return world.getChunkManager().getWorldChunk(at.getX() >> 4, at.getZ() >> 4);
+        return !ActiveArea.covers(world, at) ? null : world.getChunkManager().getWorldChunk(at.getX() >> 4, at.getZ() >> 4);
     }
 
     /** Se este bloco ainda cabe na janela vertical e horizontal da volta. */

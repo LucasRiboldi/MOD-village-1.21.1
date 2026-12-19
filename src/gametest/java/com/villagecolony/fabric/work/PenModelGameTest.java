@@ -41,7 +41,11 @@ public final class PenModelGameTest implements FabricGameTest {
     public void mediumPensHaveOneGateFacingTheRoadInEveryRotation(TestContext context) {
         for (String group : java.util.List.of("cattle", "sheep", "pig", "poultry", "horse", "camelid")) {
             var id = new com.villagecolony.core.type.ResourceId("villagecolony", "colony/medium_animal_pen_" + group);
-            context.assertTrue(BiomePieces.structuresOf("plains").contains(id), "modelo fora do catálogo: " + id);
+            boolean built = !group.equals("horse");
+            context.assertTrue(BiomePieces.structuresOf("plains").contains(id) == built,
+                    "Regra 559: só o curral de cavalo sai do catálogo da vila: " + id);
+            context.assertTrue(PenPlans.missingMediumPens(List.of()).contains(id) == built,
+                    "Regra 559: só o curral de cavalo sai do rodízio de obras: " + id);
             var plan = StructureBlueprintReader.read(context.getWorld(), id).orElseThrow();
             context.assertTrue(plan.hasStreetLayer() && plan.streetLayer() == 0, "curral acima da rua: " + id);
             var grass = plan.blocks().stream().filter(block -> block.block().path().equals("grass_block")).findFirst()

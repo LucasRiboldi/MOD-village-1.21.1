@@ -1,6 +1,7 @@
 package com.villagecolony.data.save;
 
 import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.construction.model.MineAnnex;
 import com.villagecolony.core.construction.model.MineBunker;
 import com.villagecolony.core.construction.model.MineGraph.StairShift;
 import com.villagecolony.core.construction.model.MineRound;
@@ -69,6 +70,16 @@ final class MineGraphSave {
         if (!bunkers.isEmpty()) {
             entry.put("bunkers", bunkers);
         }
+        NbtList annexes = new NbtList();
+        for (MineAnnex annex : mine.graph().annexes()) {
+            NbtCompound saved = new NbtCompound();
+            saved.put("min", position(annex.min()));
+            saved.put("max", position(annex.max()));
+            annexes.add(saved);
+        }
+        if (!annexes.isEmpty()) {
+            entry.put("annexes", annexes);
+        }
     }
 
     static void read(NbtCompound entry, Mine mine) {
@@ -112,6 +123,14 @@ final class MineGraphSave {
                             .ifPresent(side -> mine.graph().recordBunker(new MineBunker(position(saved), side, plan)));
                     break;
                 }
+            }
+        }
+        NbtList annexes = entry.getList("annexes", NbtElement.COMPOUND_TYPE);
+        for (int index = 0; index < annexes.size(); index++) {
+            ColonyPos min = position(annexes.getCompound(index).getCompound("min"));
+            ColonyPos max = position(annexes.getCompound(index).getCompound("max"));
+            if (min.x() <= max.x() && min.y() <= max.y() && min.z() <= max.z()) {
+                mine.graph().recordAnnex(new MineAnnex(min, max));
             }
         }
         if (mine.shaft().isRamp() && entry.contains("rampSource", NbtElement.COMPOUND_TYPE)) {

@@ -430,6 +430,7 @@ final class CityStreets {
 
             link = traced.map(path -> stored != null && path.equals(stored.columns()) ? stored.reused() : RoadLink.planned(path))
                     .orElseGet(() -> RoadLink.failed(why[0]));
+            routes.traced(pair, stored, link);
 
             // O braço só busca no corredor: a falha dele até uma entrada deixa o ramal dela tentar com a busca larga.
             if (traced.isEmpty() && front == -1) {
