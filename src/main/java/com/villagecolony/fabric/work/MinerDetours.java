@@ -306,10 +306,11 @@ public final class MinerDetours {
                     job.task.colonyId().toString().substring(0, 8), UNREACHABLE_BEFORE_DONE, why);
         }
 
-        // Dois ou mais abaixo de para onde ia, sem desvio: aldeão sobe um, e devolver a
+        // Dois ou mais abaixo de para onde ia, sem desvio, e perto dele ou debaixo da terra (Regra 548): aldeão sobe um, e devolver a
         // tarefa o deixava girando no mesmo buraco a cada pega (playtest 0.3.31, "5 blocks
         // below it and unable to climb"). A fuga do encalhado o tira de lá.
-        if (belowItsWay) {
+        if (belowItsWay && (!StrandedWorkers.isFar(way.get(), villager.getBlockPos())
+                || !StrandedEscape.isOut(world, villager.getBlockPos()))) {
             StrandedWorkers.strandBelow(villager.getUuid(), villager.getBlockPos(), way.get(),
                     "below its way and unable to climb", world.getTime());
         }

@@ -17,7 +17,7 @@ import java.util.Optional;
  * ferreiro do jogo ao mesmo tempo, andar até a bigorna no expediente e
  * segurar a estação de trabalho de outro aldeão. Agora o ofício é um só.
  *
- * <p>Duas portas, e é preciso as duas:
+ * <p>Três portas, e é preciso as três:
  *
  * <ul>
  *   <li>{@link #filter}, chamado pelo mixin em
@@ -25,7 +25,9 @@ import java.util.Optional;
  *       ofício a um trabalhador da colônia, o dado sai sem ofício;</li>
  *   <li>{@link #strip}, chamado pela varredura da colônia: o aldeão que já
  *       tinha ofício do jogo antes de ser contratado perde o ofício e solta
- *       a estação de trabalho.</li>
+ *       a estação de trabalho;</li>
+ *   <li>{@link #tick}, a cada tique: o trabalhador não guarda a estação que o jogo lhe reservou nem anda até ela
+ *       (Regra 550). Sem isso ele ia ao alto-forno da casa do ferreiro e acabava no telhado.</li>
  * </ul>
  *
  * <p>Nitwit fica como está: o jogo nunca lhe dá emprego, e a colônia também
@@ -91,6 +93,35 @@ public final class VanillaProfessionGuard {
         }
 
         return changed;
+    }
+
+    /** Regra 550: a vaga de emprego do jogo sai do trabalhador da colônia no tique em que aparece, com a caminhada até ela. */
+    public static void tick(net.minecraft.server.world.ServerWorld world) {
+        for (Worker worker : java.util.List.copyOf(VillageColonyMod.WORKERS.all())) {
+            if (worker.profession().isPresent()
+                    && world.getEntity(worker.villagerId()) instanceof VillagerEntity villager) {
+                dropJobOffer(villager);
+            }
+        }
+    }
+
+    /** Solta a vaga guardada, com a caminhada até ela; devolve se havia uma. */
+    static boolean dropJobOffer(VillagerEntity villager) {
+        var brain = villager.getBrain();
+
+        if (!brain.hasMemoryModule(MemoryModuleType.POTENTIAL_JOB_SITE)) {
+            return false;
+        }
+
+        var site = brain.getOptionalRegisteredMemory(MemoryModuleType.POTENTIAL_JOB_SITE).orElseThrow().pos();
+
+        villager.releaseTicketFor(MemoryModuleType.POTENTIAL_JOB_SITE);
+        brain.forget(MemoryModuleType.POTENTIAL_JOB_SITE);
+        brain.getOptionalRegisteredMemory(MemoryModuleType.WALK_TARGET)
+                .filter(target -> target.getLookTarget().getBlockPos().equals(site))
+                .ifPresent(target -> brain.forget(MemoryModuleType.WALK_TARGET));
+
+        return true;
     }
 
     /**

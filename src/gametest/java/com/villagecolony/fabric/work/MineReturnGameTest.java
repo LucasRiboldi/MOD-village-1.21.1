@@ -226,4 +226,33 @@ public final class MineReturnGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /** Regra 548: quem já subiu por outro lado não é levado de volta para baixo pelo rastro (jogo da 0.4.268, 10 dias preso). */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_return_up", tickLimit = 20)
+    public void theTrailNeverTakesHimBackDown(TestContext context) {
+        List<BlockPos> descent = terrainWithMineStairs(context);
+        VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, BOTTOM.add(STAIRS - 1, STAIRS - 1, 0));
+        UUID id = villager.getUuid();
+
+        try {
+            villager.setAiDisabled(true);
+            VillageColonyMod.WORKERS.register(id, UUID.randomUUID()).assign(ProfessionType.MINER);
+
+            // O rastro começa na cama do abrigo, no fundo: os quatro degraus de baixo.
+            for (BlockPos step : descent.subList(descent.size() - 4, descent.size())) {
+                MineReturn.walked(id, step, false);
+            }
+
+            context.assertFalse(MineReturn.pass(context.getWorld(), villager, id),
+                    "Regra 548: o retorno assumiu quem está " + (STAIRS - 4) + " acima do rastro inteiro");
+            context.assertFalse(MineReturn.isDriving(id), "Regra 548: o retorno está levando o mineiro para baixo");
+        } finally {
+            MineReturn.forget(id);
+            VillageColonyMod.WORKERS.remove(id);
+            villager.discard();
+            forceChunks(context, false);
+        }
+
+        context.complete();
+    }
 }

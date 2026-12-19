@@ -372,6 +372,7 @@ public final class VillageDetectionHandler {
         // Quem ficou preso cava a própria saída — E47, 2026-09-24. Uma
         // passagem por segundo, só para os encalhados; ver StrandedEscape.
         StrandedEscape.tick(overworld);
+        com.villagecolony.fabric.integration.VanillaProfessionGuard.tick(overworld); // a vaga do jogo sai (Regra 550)
 
         // A comida do fim do expediente, para a vila crescer por
         // procriação — N1, 2026-09-24; ver VillageMeals.

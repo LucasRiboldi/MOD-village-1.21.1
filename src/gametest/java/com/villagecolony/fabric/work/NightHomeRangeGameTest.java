@@ -90,6 +90,10 @@ public class NightHomeRangeGameTest implements FabricGameTest {
             context.assertTrue(villager.getNavigation().getCurrentPath() != null
                     && villager.getNavigation().getCurrentPath().reachesTarget(),
                     "Regra 513: havia caminho inteiro até a cama e o aldeão não saiu por ele");
+            context.assertTrue(NightHome.check(world, villager, villager.getUuid())
+                            && villager.getBlockPos().isWithinDistance(foot, 3),
+                    "Regra 551: parado em três conferências com caminho, ele ficou a noite fora da cama, em "
+                            + villager.getBlockPos().toShortString());
         } finally {
             villager.discard();
         }

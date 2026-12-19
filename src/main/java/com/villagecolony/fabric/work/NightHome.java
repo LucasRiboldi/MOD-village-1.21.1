@@ -25,7 +25,8 @@ import java.util.UUID;
  * 48 blocos e 768 nós, e quem dormia a mais que isso nunca tinha caminho — 66 dos 114 teleportes — e a
  * conferência teleportava na primeira volta, antes de o aldeão dar um passo. Agora a busca vai a
  * {@link #HOME_RANGE} blocos com {@link #NODE_MULTIPLIER}× os nós, e sem caminho o aldeão só vai à cama se
- * ficou parado (menos de {@link #MOVED} blocos) em {@link #STILL_CHECKS} conferências seguidas. O pastor com um animal
+ * ficou parado (menos de {@link #MOVED} blocos) em {@link #STILL_CHECKS} conferências seguidas. Com caminho, mas parado em
+ * {@link #STILL_WITH_PATH} conferências seguidas, ele também vai: o caminho não serve (Regra 551). O pastor com um animal
  * na corda fica fora: ele termina a entrega no curral (Regra 403). Ver {@link BedTeleport}.
  */
 final class NightHome {
@@ -54,6 +55,9 @@ final class NightHome {
 
     /** Quantas conferências seguidas parado e sem caminho levam à cama. */
     static final int STILL_CHECKS = 2;
+
+    /** Quantas conferências seguidas parado, mesmo com caminho, levam à cama (Regra 551). */
+    static final int STILL_WITH_PATH = 3;
 
     private static final Map<UUID, Long> NEXT_CHECK = new HashMap<>();
 
@@ -120,17 +124,12 @@ final class NightHome {
             return false;
         }
 
-        if (walksHome(villager, bed.get())) {
-            STILL.remove(workerId);
-
-            return false;
-        }
-
+        boolean path = walksHome(villager, bed.get());
         BlockPos here = villager.getBlockPos();
         Still before = STILL.get(workerId);
         int checks = before != null && before.at().isWithinDistance(here, MOVED) ? before.checks() + 1 : 1;
 
-        if (checks < STILL_CHECKS) {
+        if (checks < (path ? STILL_WITH_PATH : STILL_CHECKS)) {
             // Sem caminho inteiro, mas talvez andando: o cérebro do jogo vai por trechos. Espera a próxima.
             STILL.put(workerId, new Still(here, checks));
 
@@ -139,7 +138,8 @@ final class NightHome {
 
         STILL.remove(workerId);
 
-        return BedTeleport.toBed(world, villager, workerId, "stuck with no path home at night");
+        return BedTeleport.toBed(world, villager, workerId, path ? "still at night with a path home it does not follow"
+                : "stuck with no path home at night");
     }
 
     /**

@@ -32,7 +32,8 @@ import java.util.Set;
  * <ul>
  *   <li><b>Água:</b> o nó de água custa {@link #WATER_COST} (Regra 278): a busca esgota o chão seco antes de entrar
  *   na água, e só atravessa quando não acha rota seca ao alcance dela.</li>
- *   <li><b>Alçapão em pé:</b> o nó fica fora do caminho ({@link #uprightTrapdoor}, Regra 276).</li>
+ *   <li><b>Alçapão em pé ou na altura da cabeça:</b> o nó fica fora do caminho ({@link #uprightTrapdoor}, Regras 276 e
+ *   551).</li>
  *   <li><b>Folha natural:</b> o nó de folha custa {@link #LEAF_COST} e o aldeão a quebra ao chegar
  *   ({@code LeafPassage}); folha posta ou de obra continua fora do caminho ({@link #naturalLeaves}, Regra 290).</li>
  *   <li><b>Rua:</b> dentro da caixa da vila, o nó andável sem chão de rua embaixo vira {@link #OFF_STREET}, que
@@ -157,16 +158,18 @@ public final class ColonyPathing {
     }
 
     /**
-     * Regra 276: o nó com alçapão aberto (em pé) nos pés ou na cabeça fica fora do caminho. O jogo dá custo 0 ao
-     * alçapão e nunca pula por cima dele, então o aldeão entrava no canteiro de alçapões e não saía. O alçapão fechado,
-     * deitado, continua andável.
+     * O nó com alçapão aberto (em pé) nos pés ou na cabeça fica fora do caminho (Regra 276), e também o fechado na cabeça
+     * ou na metade de cima dos pés (Regra 551): o corpo de 1,95 não passa embaixo. O jogo dá custo 0 ao alçapão, então o
+     * aldeão ia por ali e não saía do lugar. O alçapão fechado no chão continua andável.
      */
     public static PathNodeType uprightTrapdoor(BlockView world, int x, int y, int z) {
         for (int up = 0; up <= 1; up++) {
             BlockState state = world.getBlockState(new BlockPos(x, y + up, z));
 
             if (state.isIn(BlockTags.TRAPDOORS) && state.contains(net.minecraft.block.TrapdoorBlock.OPEN)
-                    && state.get(net.minecraft.block.TrapdoorBlock.OPEN)) {
+                    && (up == 1 || state.get(net.minecraft.block.TrapdoorBlock.OPEN)
+                            || state.get(net.minecraft.block.TrapdoorBlock.HALF)
+                                    == net.minecraft.block.enums.BlockHalf.TOP)) {
                 return PathNodeType.BLOCKED;
             }
         }

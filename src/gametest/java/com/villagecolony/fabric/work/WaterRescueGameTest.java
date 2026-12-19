@@ -96,4 +96,38 @@ public class WaterRescueGameTest implements FabricGameTest {
             context.complete();
         });
     }
+
+    /** Regra 547: debaixo de uma beirada de terra ele não sai do resgate nem se afoga (jogo da 0.4.268, 3 afogados). */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "water_rescue_ledge", tickLimit = 700)
+    public void aVillagerUnderALedgeDoesNotDrown(TestContext context) {
+        pool(context);
+        for (BlockPos lid : BlockPos.iterate(3, 3, 3, 5, 3, 5)) {
+            context.setBlockState(lid, Blocks.DIRT.getDefaultState());
+        }
+        UUID colonyId = UUID.randomUUID();
+        VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, new BlockPos(4, 1, 4));
+        VillageColonyMod.WORKERS.register(villager.getUuid(), colonyId);
+
+        Runnable end = () -> {
+            VillageColonyMod.WORKERS.remove(villager.getUuid());
+            WaterRescue.forget(villager.getUuid());
+            villager.discard();
+        };
+
+        context.runAtTick(60, () -> {
+            boolean counted = WaterRescue.ticksInWater(villager.getUuid()) > 0;
+            if (!counted) {
+                end.run();
+            }
+            context.assertTrue(counted, "Regra 547: a vigia esqueceu o aldeão na água debaixo da beirada");
+        });
+        context.runAtTick(600, () -> {
+            boolean dry = villager.isAlive() && !villager.isTouchingWater();
+            String how = (villager.isAlive() ? "vivo" : "morto") + " em "
+                    + context.getRelativePos(villager.getBlockPos()).toShortString() + ", ar " + villager.getAir();
+            end.run();
+            context.assertTrue(dry, "Regra 547: o aldeão debaixo da beirada não saiu da água: " + how);
+            context.complete();
+        });
+    }
 }

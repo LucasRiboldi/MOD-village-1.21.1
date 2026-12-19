@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.integration.VillageFocus;
 
@@ -21,11 +22,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Aldeão preso na água — Regra 285 (autor, jogo da 0.4.84). Quem nada boia e muda de bloco, então o guarda de
- * imobilidade ({@link WorkStall}) nunca o vê parado. Esta vigia conta o tempo na água a céu aberto (a da mina é do
- * mineiro, Regra 278): passado {@link #STUCK_AFTER}, ele vai para a margem seca mais perto; se em mais
+ * Aldeão preso na água — Regras 285 e 547. Quem nada boia e muda de bloco, então o guarda de imobilidade
+ * ({@link WorkStall}) nunca o vê parado. Esta vigia conta o tempo na água, também debaixo de uma beirada (só a da mina,
+ * com o mineiro, fica de fora, Regra 278): passado {@link #STUCK_AFTER}, ele vai para a margem seca mais perto; se em mais
  * {@link #ICE_AFTER} continua na água, cada pulo que deixa os pés fora d'água ganha um bloco de gelo embaixo, para
- * ele pousar e subir dali. O gelo fica, e cada um sai na linha {@code VC_WATER_ICE}.
+ * ele pousar e subir dali. Quem fica sem ar vai direto para a margem, e sem margem para a cama ou o centro da vila. O gelo
+ * fica, e cada um sai na linha {@code VC_WATER_ICE}.
  *
  * <p>Vale também para o golem de ferro ({@link GolemMoves}, Regra 500), que do gelo segue para a margem: ele não tem,
  * como o aldeão, um destino que o faça andar.
@@ -47,6 +49,9 @@ public final class WaterRescue {
 
     /** Quantos blocos de gelo um resgate põe, no máximo. */
     static final int ICE_LIMIT = 6;
+
+    /** Com este tanto de ar, o próximo instante já é dano de afogamento (Regra 547). */
+    static final int LAST_BREATH = 10;
 
     private static final Map<UUID, Integer> IN_WATER = new HashMap<>();
 
@@ -71,6 +76,11 @@ public final class WaterRescue {
         UUID id = mob.getUuid();
         BlockPos feet = mob.getBlockPos();
 
+        if (mob instanceof VillagerEntity villager && mob.getAir() <= LAST_BREATH && mob.isSubmergedInWater()) {
+            saveTheDrowning(world, villager, feet);
+            return;
+        }
+
         // Saiu só quem está de pé em chão firme fora d'água; o pulo acima da superfície não zera a conta.
         boolean landed = !mob.isTouchingWater() && mob.isOnGround() && world.getFluidState(feet.down()).isEmpty();
         if (!mob.isTouchingWater() && !landed) {
@@ -80,7 +90,7 @@ public final class WaterRescue {
             return;
         }
 
-        if (landed || !underOpenSky(world, feet)) {
+        if (landed || (isMiner(id) && !underOpenSky(world, feet))) {
             if (IN_WATER.containsKey(id) && IN_WATER.get(id) >= STUCK_AFTER) {
                 VillageColonyMod.LOGGER.info("VC_WATER_RESCUE {}={} out=true at={} ticks={} ice={}",
                         kindOf(mob), id.toString().substring(0, 8), feet.toShortString(), IN_WATER.get(id), ICE_PLACED.getOrDefault(id, 0));
@@ -114,6 +124,29 @@ public final class WaterRescue {
             }
             iceUnderTheJump(world, mob);
         }
+    }
+
+    /** Sem ar: a margem mais perto, e sem ela o lugar seguro de sempre (Regra 547). */
+    private static void saveTheDrowning(ServerWorld world, VillagerEntity villager, BlockPos feet) {
+        UUID id = villager.getUuid();
+        Optional<BlockPos> shore = shoreNear(world, feet);
+
+        VillageColonyMod.LOGGER.info("VC_WATER_RESCUE worker={} drowning=true at={} shore={} rule=547",
+                id.toString().substring(0, 8), feet.toShortString(), shore.map(BlockPos::toShortString).orElse("none"));
+
+        if (shore.isPresent()) {
+            villager.getNavigation().stop();
+            villager.requestTeleport(shore.get().getX() + 0.5, shore.get().getY(), shore.get().getZ() + 0.5);
+        } else {
+            BedTeleport.toSafety(world, villager, id, "drowning with no shore near");
+        }
+
+        forget(id);
+    }
+
+    private static boolean isMiner(UUID id) {
+        return VillageColonyMod.WORKERS.find(id).flatMap(Worker::profession)
+                .filter(profession -> profession == ProfessionType.MINER).isPresent();
     }
 
     private static void sendTo(MobEntity mob, BlockPos at) {
