@@ -8,10 +8,14 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **Aldeão sem cama não é resgatado** — sete presos de 2,6 a 11,7 dias no deserto e um na taiga; o pastor com animal na corda também não tem prazo. Causas 1 e 2 do [jogo da 0.4.279](docs/testing/relatorios/jogo-20261219-1320-causas.md). Espera a escolha do autor.
-- [ ] 🔴 **Mineiro em laço entre dois prazos, e mina do alto sem rua** — causas 3 e 4 do mesmo jogo; um só mineiro trava os outros. Espera a escolha do autor.
-- [ ] 🟠 **Rua que falha é tentada em toda montagem** — 95% dos traçados no deserto e 86% na taiga; causa 5 do mesmo jogo. Espera a escolha do autor.
-- [ ] 🟡 **Lenhador do deserto e pedreiro sem serviço** — árvores a 82 blocos do centro; pedreiro com 6,5% e 25,6% de trabalho. Causas 6 e 7 do mesmo jogo.
+- [ ] 🔴 **Opção C do autor (19-12), a próxima tarefa** — [plano](docs/technical/Plano-0.4.280-opcao-C.md), [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md), [causas](docs/testing/relatorios/jogo-20261219-1320-causas.md). Uma versão por item:
+  - [ ] 0.4.280: aldeão sem cama é resgatado, pastor com animal na corda tem prazo, e medir por que a cama some.
+  - [ ] 0.4.281: mineiro com um prazo só, corredor entupido de areia limpo e ramal liberado.
+  - [ ] 0.4.282: boca da mina e casa do mineiro ligadas à rua.
+  - [ ] 0.4.283: rua impossível só é tentada de novo quando o chão mudar ali.
+  - [ ] 0.4.284: lenhador só recebe árvore aonde chega.
+  - [ ] 0.4.285: guarda única contra travamento (ADR-088), primeiro medindo, depois agindo.
+  - [ ] 0.4.286: serviço próprio para o pedreiro, cana e areia na taiga, curral pequeno vazio.
 - [ ] 🟡 **Blocos que surgiram nos jogos da 0.4.279** — buscar fluxo: farinha de osso 10.768, terra arada 396, plantação 334, relva 226, trigo 204, ferro bruto 128, carvão 64, lã branca 37, areia 32, bambu 29, caminho 23, botão de selva 16, água 9, granito 7, corantes 59.
 - [ ] 🟡 **Falta ver das 0.4.277 a 0.4.279** — os dois jogos de 19-12 confirmaram a maior parte. Sem caso ainda: cavalo solto (559), caminho tirado pelo jogador (563) e volta da fenda (565); teto da caverna parcial (566).
 - [ ] 🟡 **Lugar próprio para os cavalos** — o autor vai definir depois (nota 1 do jogo da 0.4.276).

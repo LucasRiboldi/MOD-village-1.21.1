@@ -83,6 +83,10 @@ mudar. Ponha as oito bancadas e confira se o carpinteiro, o pedreiro e o fundido
 também o chão nivelado, as ruas ligadas e nenhuma porta tapada. Use `/vc salvar` antes de sair e guarde as notas
 junto dos registros da sessão. [Lista de verificações](TODO.md)
 
+A linha de desenvolvimento já está na **0.4.279**, jogada em 19-12 no deserto e na taiga e ainda sem versão publicada. O
+próximo trabalho é o [plano 0.4.280 a 0.4.286](docs/technical/Plano-0.4.280-opcao-C.md): ninguém fica preso por não ter
+cama, o mineiro sai do laço e toda profissão ganha a mesma guarda contra travamento.
+
 ### 👕 Roupa das profissões
 
 Cada profissão veste a sua roupa por cima da roupa do bioma, com algo na cabeça (Regra 537). Sem profissão, bebês e
