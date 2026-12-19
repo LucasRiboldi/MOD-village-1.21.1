@@ -21,8 +21,8 @@
 - Claude Code com Opus 5.5 (Alto), na mesma `fix/limite-de-corte`. Opção B do autor: "Bunker + recolher tudo", sobre o [jogo da 0.4.274](docs/testing/relatorios/jogo-20261219-0101-bunker-e-estruturas.md).
 - 0.4.275 (557): `DoorPassages` e `MineBunkerCare`. 0.4.276 (558, [ADR-087](docs/decisions/ADR-087-mina-absorve-estruturas.md)): `MineAnnex` no núcleo, `MineAnnexes` acha e absorve, `MineFinds` diz o que é achado, `MineSalvage` escolhe e quebra, `MineLoot` guarda.
 - Um teste tem o mineiro com cérebro andando e recolhendo sozinho. Câmara de provação e fortaleza não têm cenário próprio: passam pelo mesmo caminho da mina abandonada.
-- Sentinela `full` `20261219T053754Z` PASS: 1.563 GameTests. JAR 0.4.276 `344F4F57…` instalado; não jogada.
-- Próximo passo: playtest com os critérios do topo do `TODO.md`. O PR espera o pedido do autor.
+- Sentinela `full` `20261219T053754Z` PASS: 1.563 GameTests. JAR 0.4.276 `344F4F57…` instalado.
+- Jogada em 19-12: bunker e coleta confirmados, [cinco causas achadas](docs/testing/relatorios/jogo-20261219-0329-causas.md). Próximo passo: a escolha do autor entre três opções. O PR espera o pedido dele.
 
 ## Sessão 2026-12-19 — crateras do nivelamento, 0.4.274
 
