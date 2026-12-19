@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 438
+- **Cita a regra:** 442
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -559,3 +559,7 @@ classe prova menos ainda.
 | 549 | A boca nova da mina fica perto da vila (opção B do autor 18-12, jogo da 0.4.268: a mina m… | cita | MineFarCostTest |
 | 550 | O trabalhador não vai atrás de emprego do jogo (opção B do autor 18-12, jogo da 0.4.268:… | cita | VanillaTradeAfterHireGameTest |
 | 551 | Alçapão na altura da cabeça fecha o caminho, e quem fica parado à noite vai para a cama (… | cita | FencedInGameTest, NightHomeRangeGameTest |
+| 552 | A placa da casa fica acima da porta, e quem não tem ofício tem nome de gente (opção B do… | cita | HomeDisplaysGameTest, ShortNamesTest |
+| 553 | O lenhador acha todo tronco sem copa da vila de uma vez (opção B do autor 18-12, jogo da… | cita | LeftTrunksGameTest |
+| 554 | O lampião do teto fica pendurado na obra (opção B do autor 18-12, jogo da 0.4.268: os doi… | cita | PlanStatesGameTest, ShapeStatesTest |
+| 555 | Estante, atril e mesa de cartografia pedem cana ao fazendeiro (opção B do autor 18-12, jo… | cita | SurfaceIngredientNeedsGameTest |

@@ -5,6 +5,7 @@ import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.CraftingLookup;
+import com.villagecolony.fabric.integration.DropIngredients;
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -66,8 +67,13 @@ final class WorkMaterialRecipeNeeds {
     /** Assados que a meta já pede por conta própria, peça por peça. */
     private static final Set<ResourceType> OWN_COUNT = Set.of(ResourceType.IRON_INGOT, ResourceType.GLASS);
 
-    /** Quantos degraus de receita a busca do assado desce (escada de tijolo → tijolos → tijolo). */
-    static final int DEPTH = 3;
+    /** Quantos degraus de receita a busca desce (atril → estante → livro → papel → cana, Regra 555). */
+    static final int DEPTH = 4;
+
+    /** O que alguém colhe a céu aberto: o fundidor (areia, neve) ou o fazendeiro (cana, flor). */
+    private static boolean isGathered(ResourceType type) {
+        return type.production() == Production.SURFACE_GATHERED || type.production() == Production.SOIL_GATHERED;
+    }
 
     private static void addSmeltedOf(
             ServerWorld world, Item item, int needed, Map<ResourceType, Integer> wanted, Set<ResourceType> skip,
@@ -75,7 +81,7 @@ final class WorkMaterialRecipeNeeds {
         if (depth <= 0) {
             return;
         }
-        // Peça sem tipo próprio (bloco de neve, gelo azul): o ingrediente de superfície dela também
+        // Peça sem tipo próprio (bloco de neve, gelo azul): o ingrediente que se colhe também
         // vira pedido, senão a rota existe e ninguém a executa (NO_TASK; autor, 2026-10-20).
         boolean fromUntyped = MinecraftTypeAdapter.toResourceType(item).isEmpty();
         CraftingLookup.billFor(world, item, any -> true).ifPresent(bill -> {
@@ -83,10 +89,10 @@ final class WorkMaterialRecipeNeeds {
             bill.ingredients().forEach((ingredient, amount) -> {
                 Optional<ResourceType> type = MinecraftTypeAdapter.toResourceType(ingredient);
                 if (type.isPresent() && (type.get().production() == Production.SMELTED
-                        || (type.get().production() == Production.SURFACE_GATHERED && fromUntyped))
+                        || (isGathered(type.get()) && fromUntyped))
                         && !skip.contains(type.get())) {
                     wanted.merge(type.get(), batches * amount, Integer::sum);
-                } else if (type.isEmpty()) {
+                } else if (type.isEmpty() && !DropIngredients.isAutomatic(ingredient)) {
                     addSmeltedOf(world, ingredient, batches * amount, wanted, skip, depth - 1);
                 }
             });

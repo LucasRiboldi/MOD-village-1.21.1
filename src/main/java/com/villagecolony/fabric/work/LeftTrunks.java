@@ -4,6 +4,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.BareTrunks;
 import com.villagecolony.fabric.integration.TreeHarvester;
 import com.villagecolony.fabric.integration.TreeScanner;
 import com.villagecolony.fabric.integration.VillageTrees;
@@ -37,6 +38,13 @@ final class LeftTrunks {
 
         if (known.isPresent() || box.isEmpty()) {
             return known;
+        }
+
+        // A vila inteira de uma vez (Regra 553); a varredura em anéis só serve ao tronco pelado debaixo de outra copa.
+        Optional<BlockPos> bare = BareTrunks.nearest(world, box.get(), center, left);
+
+        if (bare.isPresent()) {
+            return bare;
         }
 
         return TreeScanner.findNearestLog(world, center.up(OWN_INDEX),

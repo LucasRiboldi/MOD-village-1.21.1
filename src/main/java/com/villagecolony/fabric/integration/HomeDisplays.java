@@ -2,6 +2,7 @@ package com.villagecolony.fabric.integration;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.service.VillageDetector;
+import com.villagecolony.core.worker.model.ShortNames;
 import com.villagecolony.core.worker.model.Worker;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -40,6 +41,11 @@ public final class HomeDisplays {
     private static final double SEARCH_RADIUS = VillageDetector.SEARCH_RADIUS + 16.0;
     private static final AffineTransformation SIGN_SCALE =
             new AffineTransformation(null, null, new Vector3f(0.58f), null);
+
+    /** Até quantos blocos acima do pé da porta a placa procura parede. */
+    private static final int ABOVE_DOOR = 4;
+    /** A placa tem quase dois blocos de largura: ao lado, o meio dela fica a dois da porta. */
+    private static final int BESIDE_DOOR = 2;
 
     private HomeDisplays() {
     }
@@ -130,9 +136,13 @@ public final class HomeDisplays {
             String name = villager.getName().getString().replace('\n', ' ');
             return role.isEmpty() ? name : name + " · " + role;
         }
-        return role.isEmpty() ? "Morador " + worker.villagerId().toString().substring(0, 4) : role;
+        return role.isEmpty() ? ShortNames.of(worker.villagerId()) : role;
     }
 
+    /**
+     * Onde vai a placa: acima da porta, sem nunca a tapar (Regra 552). O texto cresce para cima a partir do pé dela. Sem
+     * lugar ali em cima, ela vai para a parede ao lado, longe o bastante para o texto não entrar na frente da porta.
+     */
     private static Facade findFacade(ServerWorld world, BlockBox house) {
         BlockPos min = new BlockPos(house.getMinX(), house.getMinY(), house.getMinZ());
         BlockPos max = new BlockPos(house.getMaxX(), Math.min(house.getMaxY(), min.getY() + 3), house.getMaxZ());
@@ -148,16 +158,27 @@ public final class HomeDisplays {
                     continue;
                 }
             }
+            for (boolean solid : new boolean[] {true, false}) {
+                for (int up = 2; up <= ABOVE_DOOR; up++) {
+                    if (holdsTheSign(world, door.up(up), front, solid)) {
+                        return new Facade(door.up(up).offset(front), front);
+                    }
+                }
+            }
             for (Direction side : new Direction[] {front.rotateYClockwise(), front.rotateYCounterclockwise()}) {
-                BlockPos support = door.up().offset(side);
-                BlockPos at = support.offset(front);
-                if (house.contains(support) && world.getBlockState(at).isAir()
-                        && world.getBlockState(support).isSideSolidFullSquare(world, support, front)) {
-                    return new Facade(at, front);
+                BlockPos support = door.up().offset(side, BESIDE_DOOR);
+                if (house.contains(support) && holdsTheSign(world, support, front, true)) {
+                    return new Facade(support.offset(front), front);
                 }
             }
         }
         return null;
+    }
+
+    /** Se a placa cabe na frente deste bloco; {@code solid} exige parede atrás dela. */
+    private static boolean holdsTheSign(ServerWorld world, BlockPos wall, Direction front, boolean solid) {
+        return world.getBlockState(wall.offset(front)).isAir()
+                && (!solid || world.getBlockState(wall).isSideSolidFullSquare(world, wall, front));
     }
 
     private static boolean leadsOutside(ServerWorld world, BlockBox house, BlockPos door, Direction front) {
@@ -186,7 +207,7 @@ public final class HomeDisplays {
         sign.setDisplayWidth(2.0f);
         sign.setDisplayHeight(2.0f);
         var anchor = facade.position().toCenterPos().offset(facade.front().getOpposite(), 0.47);
-        sign.refreshPositionAndAngles(anchor.x, anchor.y - 0.35, anchor.z, facade.front().asRotation(), 0);
+        sign.refreshPositionAndAngles(anchor.x, anchor.y - 0.45, anchor.z, facade.front().asRotation(), 0);
         update(sign, residents);
         if (world.spawnEntity(sign)) {
             VillageColonyMod.LOGGER.info("VC_HOME_SIGN at={} residents={}",

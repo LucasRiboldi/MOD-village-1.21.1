@@ -18,6 +18,12 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.273] — candidata, 2026-12-18
+
+- A placa da casa fica acima da porta, e quem não tem ofício da colônia aparece com um nome brasileiro curto (Regra 552).
+- O lenhador sem tarefa acha de uma vez todo tronco sem copa da vila (Regra 553).
+- O lampião do teto fica pendurado na obra (Regra 554), e a estante, o atril e a mesa de cartografia pedem cana ao fazendeiro em vez de surgir no baú (Regra 555).
+
 ## [0.4.272] — candidata, 2026-12-18
 
 - O aldeão debaixo da beirada de um lago sai da água, e quem fica sem ar é posto na margem (Regra 547).

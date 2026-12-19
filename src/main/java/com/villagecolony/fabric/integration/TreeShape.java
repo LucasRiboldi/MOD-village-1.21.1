@@ -8,6 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.WorldChunk;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -238,27 +239,33 @@ final class TreeShape {
         return true;
     }
 
-    /**
-     * Se este tronco é o resto de uma árvore: pendurado no ar ({@link #isHanging}) ou de pé e sem copa (Regra 504). O de
-     * pé tem todas as toras na vertical, nasce de terra, não encosta em nada além de planta e folha do mundo, é mais alto
-     * que largo quando passa de {@link TreeHarvester#BARE_TRUNK_LIMIT}, e o jogador não mexeu na coluna dele.
-     */
+    /** Se este tronco é o resto de uma árvore: {@link #leftoverRefusal} não tem nada contra. */
     static boolean isLeftover(ServerWorld world, BlockPos log) {
-        return isHanging(world, log) || isStandingBare(world, log);
+        return leftoverRefusal(world, log) == null;
     }
 
-    private static boolean isStandingBare(ServerWorld world, BlockPos log) {
+    /**
+     * Por que este tronco não é o resto de uma árvore; {@code null} quando é: pendurado no ar ({@link #isHanging}) ou de
+     * pé e sem copa (Regra 504). O de pé tem todas as toras na vertical, nasce de terra, não encosta em nada além de
+     * terra, planta e folha do mundo (Regra 553), é mais alto que largo quando passa de
+     * {@link TreeHarvester#BARE_TRUNK_LIMIT}, e o jogador não mexeu na coluna dele.
+     */
+    static @Nullable String leftoverRefusal(ServerWorld world, BlockPos log) {
+        return isHanging(world, log) ? null : standingRefusal(world, log);
+    }
+
+    private static @Nullable String standingRefusal(ServerWorld world, BlockPos log) {
         TreeSpecies species = TreeSpecies.ofLog(stateAt(world, log)).orElse(null);
 
         if (species == null) {
-            return false;
+            return "not a log";
         }
 
         List<BlockPos> trunk = connectedLogs(world, species, log, TreeHarvester.CANOPY_SEARCH_LOGS);
 
         if (trunk.size() >= TreeHarvester.CANOPY_SEARCH_LOGS
                 || (trunk.size() > TreeHarvester.BARE_TRUNK_LIMIT && !isTallerThanWide(trunk))) {
-            return false;
+            return "wider than tall";
         }
 
         boolean rooted = false;
@@ -267,28 +274,30 @@ final class TreeShape {
             BlockState here = stateAt(world, at);
 
             if (here == null || !here.contains(net.minecraft.state.property.Properties.AXIS)
-                    || here.get(net.minecraft.state.property.Properties.AXIS) != net.minecraft.util.math.Direction.Axis.Y
-                    || PlayerGround.isMarked(at.getX(), at.getZ())) {
-                return false;
+                    || here.get(net.minecraft.state.property.Properties.AXIS) != net.minecraft.util.math.Direction.Axis.Y) {
+                return "a log lies at " + at.toShortString();
+            }
+
+            if (PlayerGround.isMarked(at.getX(), at.getZ())) {
+                return "the player changed this column";
             }
 
             for (net.minecraft.util.math.Direction side : net.minecraft.util.math.Direction.values()) {
                 BlockState touching = stateAt(world, at.offset(side));
 
                 if (touching == null) {
-                    return false;
+                    return "the neighbour chunk is not loaded";
                 }
 
-                if (side == net.minecraft.util.math.Direction.DOWN
-                        && touching.isIn(net.minecraft.registry.tag.BlockTags.DIRT)) {
-                    rooted = true;
+                if (touching.isIn(net.minecraft.registry.tag.BlockTags.DIRT)) {
+                    rooted |= side == net.minecraft.util.math.Direction.DOWN;
                 } else if (!(touching.isOf(species.log()) || touching.isReplaceable() || isAnyNaturalLeaf(touching))) {
-                    return false;
+                    return "it touches " + touching.getBlock() + " at " + at.offset(side).toShortString();
                 }
             }
         }
 
-        return rooted;
+        return rooted ? null : "it does not stand on dirt";
     }
 
     private static boolean isTallerThanWide(List<BlockPos> trunk) {

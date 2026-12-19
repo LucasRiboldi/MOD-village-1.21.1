@@ -48,6 +48,13 @@ class ShapeStatesTest {
         assertEquals(Map.of(), ShapeStates.of(Map.of("half", "lower", "open", "true")));
     }
 
+    /** Regra 554: o lampião do teto continua pendurado na obra. */
+    @Test
+    void theHangingLanternPasses() {
+        assertEquals(Map.of("hanging", "true"), ShapeStates.of(Map.of("hanging", "true", "waterlogged", "false")));
+        assertEquals(Map.of(), ShapeStates.of(Map.of("hanging", "false")));
+    }
+
     @Test
     void theStateTextOfAJigsawIsRead() {
         assertEquals(Map.of("half", "top", "shape", "straight"),

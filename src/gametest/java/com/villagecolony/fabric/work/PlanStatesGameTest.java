@@ -88,4 +88,27 @@ public class PlanStatesGameTest implements FabricGameTest {
                 "tronco sem eixo na planta");
         context.complete();
     }
+
+    /** Regra 554: o lampião do abrigo da mina fica pendurado na planta e se sustenta embaixo do telhado dele. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "plan_states", tickLimit = 20)
+    public void theLanternOfTheMineCampHangs(TestContext context) {
+        Optional<Blueprint> camp = StructureBlueprintReader.read(
+                context.getWorld(), new ResourceId("villagecolony", "colony/taiga/mine_camp"));
+
+        context.assertTrue(camp.isPresent(), "o abrigo da mina não foi lido");
+
+        var lanterns = camp.get().blocks().stream().filter(block -> block.block().path().equals("lantern")).toList();
+        var roof = new net.minecraft.util.math.BlockPos(3, 4, 3);
+
+        context.assertFalse(lanterns.isEmpty(), "o abrigo da mina ficou sem lampião na planta");
+        context.setBlockState(roof, Blocks.SPRUCE_STAIRS.getDefaultState());
+
+        for (BlueprintBlock lantern : lanterns) {
+            BlockState state = BlockShaping.withPlanStates(lantern, Blocks.LANTERN.getDefaultState());
+
+            context.assertTrue(state.canPlaceAt(context.getWorld(), context.getAbsolutePos(roof.down())),
+                    "Regra 554: nada segura o lampião embaixo do telhado: " + state);
+        }
+        context.complete();
+    }
 }
