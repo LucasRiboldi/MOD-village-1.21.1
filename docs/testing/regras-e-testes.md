@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 465
+- **Cita a regra:** 466
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -87,7 +87,7 @@ classe prova menos ainda.
 | 74 | A cama mais perto do trabalho: cada aldeão dorme na cama da vila mais perto de onde traba… | cita | BedChoiceGameTest, BedPlanTest, WalksTest |
 | 75 | Movimentação natural: só o mineiro remodela o terreno para subir (degrau, túnel); ninguém… | classe | ClimbReshapeTest |
 | 76 | O encalhado nunca desiste: larga o ofício e sobe até a superfície; a escada da fuga é tam… | classe | ClimbOutGameTest, ClimbOutwardGameTest, ClimbReshapeTest |
-| 77 | Cama como último recurso: preso 5 vezes no mesmo lugar, ou sem caminho para casa à noite,… | classe | BedTeleportGameTest, ClimbOutwardGameTest, NightHomeRangeGameTest |
+| 77 | Cama como último recurso: preso 5 vezes no mesmo lugar, ou sem caminho para casa à noite,… | classe | BedTeleportGameTest, ClimbOutwardGameTest, MinerBedLossGameTest |
 | 78 | Caminhada longa por etapas: um trajeto de 50 a 130 blocos vira etapas na superfície | classe | WalkLegsGameTest |
 | 79 | A pedra é emprestada: o alvo do mineiro vale por um prazo curto, e só o progresso renova | classe | MineDescentLeaseGameTest, MineLeaseGameTest, MineLeaseTest |
 | 80 | Só vira alvo o bloco com posição de trabalho válida e alcançável | classe | MineSalvageGameTest, MinerPicksTest, MinerRerouteTest |
@@ -579,10 +579,11 @@ classe prova menos ainda.
 | 569 | Fora do centro, a árvore mais perto do lenhador (opção B do autor 19-12, jogo da 0.4.276:… | cita | TreeNearestGameTest |
 | 570 | O registro do Zelador diz o motivo da espera (opção B do autor 19-12, jogo da 0.4.276: 13… | cita | KeeperLogTest, PathTrimKeeperGameTest |
 | 571 | As ruas traçadas de novo são contadas (opção B do autor 19-12, jogo da 0.4.276: 143 de 26… | cita | NeighborhoodRoadsTest |
-| 572 | Quem está preso à noite pode voltar sem cama (opção C do autor 19-12, jogo da 0.4.279; em… | cita | NightHomeRangeGameTest, ShepherdHerdingGameTest |
+| 572 | Quem está preso à noite pode voltar sem cama (opção C do autor 19-12, jogo da 0.4.279; em… | cita | MinerBedLossGameTest, NightHomeRangeGameTest, ShepherdHerdingGameTest |
 | 573 | O mineiro desobstrui a passagem ou libera o ramal (opção B para a 0.4.281, item 2 do plan… | cita | MineDescentLeaseGameTest |
 | 574 | A mina do alto tem caminho (opção B para a 0.4.282, item 3 do plano da 0.4.280). A rua li… | cita | MineHighEntranceGameTest |
 | 575 | A rua que falhou espera o terreno mudar (opção B para a 0.4.283, item 4 do plano da 0.4.2… | cita | BlockedStreetRetryGameTest |
 | 576 | A árvore sem acesso dá vez à próxima (opção B para a 0.4.284, item 5 do plano da 0.4.280)… | cita | LumberjackDetoursGameTest |
 | 577 | O vai e volta sem progresso conta como travamento (opção B para a 0.4.285, ADR-088). A gu… | cita | VillagerStuckGameTest |
 | 578 | Serviço próprio quando a obra espera (opção B para a 0.4.286, item 7 do plano). O pedreir… | cita | ClayOnRequestGameTest |
+| 579 | O prazo de caminhada não libera uma cama válida (opção B para a 0.4.287, jogo da 0.4.286)… | cita | MinerBedLossGameTest |

@@ -12,7 +12,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 
 - [ ] 🔴 **Playtests do ciclo da opção C do autor (19-12)** — [plano](docs/technical/Plano-0.4.280-opcao-C.md), [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md), [causas](docs/testing/relatorios/jogo-20261219-1320-causas.md). Uma versão por item:
   - [x] 0.4.280: aldeão sem cama é resgatado, pastor com animal na corda tem prazo e `VC_BED_LOST` registra a perda da memória (Regra 572).
-  - [ ] Playtest 0.4.280: confirmar o resgate em deserto com falta de camas e cruzar `VC_BED_LOST` com ocupação, reservas e trocas de casa. A causa da perda de `HOME` segue em investigação.
+  - [ ] Playtest 0.4.280: confirmar o resgate no deserto com falta real de camas.
   - [x] 0.4.281: o mineiro desobstrui a passagem ou libera o ramal quando o prazo vence (Regra 573).
   - [ ] Playtest 0.4.281: confirmar a passagem no deserto e medir o trabalho do mineiro. O aceite do plano é superar 60%.
   - [x] 0.4.282: boca da mina e casa do mineiro ligadas à rua, com teste de subida de 40 blocos na mesma tarefa (Regra 574).
@@ -25,7 +25,10 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] Playtest 0.4.285: cruzar `VC_STUCK` com os diários no deserto. Conferir se o mineiro chega pelo caminho refeito ou trabalha em outra pedra, e se as pausas normais ficam fora do registro.
   - [ ] ADR-088: decidir as próximas profissões e os degraus de devolução da tarefa e resgate após a evidência em jogo.
   - [x] 0.4.286: o pedreiro repõe a reserva, a coleta de cana e areia ganha tempo e o Zelador usa o portão do curral (Regra 578).
-  - [ ] Playtest 0.4.286: na taiga, conferir estoque do pedreiro, entrega de cana para a estante e de areia para o vidro antes de recorrer a `VC_SUPPLY`. No deserto, conferir o Zelador saindo pelo portão do curral pequeno vazio.
+  - [ ] Playtest 0.4.286: reposição do pedreiro e vidro com areia produzida na taiga observados. Ainda falta ver a reposição com obra esperando o vaso, a coleta de cana e areia perto da obra e o Zelador atravessando o portão do curral pequeno vazio no deserto. [Auditoria](docs/testing/relatorios/jogo-20261220-1608-04286-auditoria.md)
+  - [x] 0.4.287: o mineiro e o pedreiro refazem o caminho e dormem na mesma cama sem soltar a reserva (Regra 579, `MinerBedLossGameTest`).
+  - [ ] Playtest 0.4.287: observar a volta do mineiro ao bunker e de um trabalhador da superfície à cama na taiga e no deserto. Se surgir `VC_BED_LOST` com cama intacta, guardar as linhas anteriores para localizar o ponto bloqueado. [Reprodução e revisão](docs/testing/relatorios/jogo-20261220-1608-04286-camas.md)
+- [ ] 🟡 **Suprimento excepcional da 0.4.286 (Regra 51)** — rastrear o fluxo físico dos pedidos. Taiga: 6 bambus, 7 abóboras, 1 cana e 1 mesa de cartografia. Deserto: 47 troncos de carvalho, 1 pepino-do-mar, 37 lãs brancas, 314 arenitos lisos e 60 cortados. [Evidência](docs/testing/relatorios/jogo-20261220-1608-04286-auditoria.md#suprimento-excepcional-a-esclarecer)
 - [ ] 🟡 **Blocos que surgiram nos jogos da 0.4.279** — buscar fluxo: farinha de osso 10.768, terra arada 396, plantação 334, relva 226, trigo 204, ferro bruto 128, carvão 64, lã branca 37, areia 32, bambu 29, caminho 23, botão de selva 16, água 9, granito 7, corantes 59.
 - [ ] 🟡 **Falta ver das 0.4.277 a 0.4.279** — os dois jogos de 19-12 confirmaram a maior parte. Sem caso ainda: cavalo solto (559), caminho tirado pelo jogador (563) e volta da fenda (565); teto da caverna parcial (566).
 - [ ] 🟡 **Lugar próprio para os cavalos** — o autor vai definir depois (nota 1 do jogo da 0.4.276).

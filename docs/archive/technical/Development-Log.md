@@ -10,6 +10,12 @@
 - `./gradlew.bat build runGametest '-PgametestOnly=TerrainChronicleGameTest,TerrainSnapshotGameTest,ReachMapGameTest' '-Pmod_version=0.4.286-terreno.1'` aprovou os 13 GameTests focados com a leitura sob cobertura alta e gerou o JAR isolado. SHA-256 `B1BE050EDEEAD64CCC66B51E7BCDFAF8237FD8AE496CC7BB8DC7955C972AB4EE`.
 - A branch local parte da 0.4.286. Integração com a candidata instalada 0.4.289 e medição nos cinco saves ainda pendentes.
 
+## 20-12-2026 — 0.4.287, a falha de caminho preserva a cama válida
+
+- Opção B do jogo da 0.4.286 e Regra 579. `KeepValidHomeTask` reinicia o prazo de caminhada antes da tarefa Vanilla de volta à cama em `VillagerTaskListProvider.java`. Usa o registro de tarefas de descanso da ADR-004. A cama e o bilhete do ponto de interesse já existentes são preservados.
+- `gradlew.bat build` passou na base. `MinerBedLossGameTest` falhou depois de 1.200 tiques de rota bloqueada com `VC_BED_LOST` e a cama ainda intacta. A rodada focada aprovou três cenários. O mineiro voltou pela escada de 24 blocos, o pedreiro pela passagem na superfície, ambos dormiram na cama original, e uma cama ocupada foi liberada.
+- O Sentinela `fast` `20261220T211705Z` aprovou os testes unitários, de propriedades e os 1.593 GameTests. Os dois cenários de regresso conferiram tanto a memória quanto a presença do ponto de interesse reservado a cada tique. O teste de cama ocupada começa a 20 blocos para isolar a decisão tomada pelo prazo.
+
 ## 0.4.286, serviço do pedreiro, coleta e saída do curral
 
 - Opção B para o item 7 do plano, Regra 578. A oficina livre do pedreiro repõe a reserva, preservando os insumos dos pedidos abertos. O vaso sem argila espera sem marcar o ofício como bloqueado. Cana e areia ganham tempo de coleta antes da contingência. O Zelador no curral conhecido volta a conferir a saída mesmo no mesmo bloco.
