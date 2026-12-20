@@ -71,7 +71,8 @@ final class RoadGraphBuilds {
         RoadLines.Result result = com.villagecolony.core.construction.model.NeighborhoodRoads.build(in.cells(), in.center(),
                 in.fronts(), in.terrain(), routes, dirty, in.limit().stream().mapToInt(Integer::intValue).toArray(), in.today(),
                 com.villagecolony.fabric.integration.StreetGrowth.take(in.colonyId()),
-                in.edge().isEmpty() ? null : in.edge().stream().mapToInt(Integer::intValue).toArray(), in.mineHome());
+                in.edge().isEmpty() ? null : in.edge().stream().mapToInt(Integer::intValue).toArray(),
+                in.mineHome(), in.far());
 
         long micros = (System.nanoTime() - began) / 1_000L;
 

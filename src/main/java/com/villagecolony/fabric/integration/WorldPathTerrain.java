@@ -3,6 +3,7 @@ package com.villagecolony.fabric.integration;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.ConstructionProject;
+import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.PathTerrain;
 import com.villagecolony.core.type.ColonyPos;
 import net.minecraft.block.BlockState;
@@ -48,7 +49,8 @@ public final class WorldPathTerrain implements PathTerrain {
         this.colonyId = colonyId;
         this.buildings = List.copyOf(VillageColonyMod.BUILDINGS.ofColony(colonyId));
         this.open = VillageColonyMod.CONSTRUCTIONS.openOf(colonyId);
-        this.mine = VillageColonyMod.MINES.of(colonyId).map(found -> found.shaft().entry());
+        this.mine = VillageColonyMod.MINES.of(colonyId)
+                .map(found -> found.camp().map(Mine.Camp::mouth).orElse(found.shaft().entry()));
     }
 
     /** As colunas que o calçador recusou: a busca da ligação passa por outro lado (Regra 295). */
@@ -222,6 +224,13 @@ public final class WorldPathTerrain implements PathTerrain {
         return !walkOnly.contains(com.villagecolony.core.construction.model.ColonyRoads.column(x, z));
     }
 
+    @Override
+    public boolean canCutRoadStep(int x, int z, int floorY) {
+        BlockPos below = new BlockPos(x, floorY - 1, z);
+        return takesPaving(x, z) && !PlayerGround.isMarked(x, z) && canCut(x, z, floorY)
+                && world.getBlockState(below).isSideSolidFullSquare(world, below, net.minecraft.util.math.Direction.UP);
+    }
+
     /** Bloco cheio da vila gerada, fora da caixa das construções e não posto pela colônia (Regra 437). */
     private boolean isVillageFloor(int x, int z, BlockPos at, BlockState state) {
         return state.isOpaqueFullCube(world, at) && BlockProtection.isVillageOriginal(world, at)
@@ -278,8 +287,10 @@ public final class WorldPathTerrain implements PathTerrain {
     }
 
     private boolean isMineClearance(int x, int z) {
-        return (mine.filter(entry -> Math.abs(x - entry.x()) <= MINE_CLEARANCE
-                && Math.abs(z - entry.z()) <= MINE_CLEARANCE).isPresent() || MineMouths.isNear(colonyId, x, z))
+        // A leitura de portões pode descobrir o arco depois que este terreno foi criado (Regra 356).
+        boolean fallback = mine.filter(entry -> Math.abs(x - entry.x()) <= MINE_CLEARANCE
+                && Math.abs(z - entry.z()) <= MINE_CLEARANCE).isPresent() && MineMouths.of(colonyId).isEmpty();
+        return (fallback || MineMouths.isNear(colonyId, x, z))
                 && !MineYard.isYardColumn(world, x, z)
                 && !MineMouths.isApproach(world, colonyId, x, z)
                 && !(doorSides.contains(com.villagecolony.core.construction.model.ColonyRoads.column(x, z))

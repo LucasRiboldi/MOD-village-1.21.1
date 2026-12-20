@@ -2,7 +2,7 @@
 
 - **Decisão do autor (2026-12-19):** opção C, a solução estrutural: todos os nove achados, mais a guarda única da
   [ADR-088](../decisions/ADR-088-guarda-unica-de-travamento.md).
-- **Estado:** itens 1 e 2 implementados (Regras 572 e 573). O item 2 recebeu a opção B do autor. A perda da memória `HOME` segue em investigação com `VC_BED_LOST`. O próximo item é a ligação da mina do alto, na 0.4.282.
+- **Estado:** itens 1 a 3 implementados (Regras 572 a 574). Os itens 2 e 3 receberam a opção B do autor. A perda da memória `HOME` segue em investigação com `VC_BED_LOST`. O item 4, na 0.4.283, trata das novas tentativas de ruas impossíveis.
 - **Evidência:** [causas](../testing/relatorios/jogo-20261219-1320-causas.md), números do
   [deserto](../testing/relatorios/jogo-20261219-1320-deserto.md) e da [taiga](../testing/relatorios/jogo-20261219-1320-taiga.md).
 - **Modelo:** Opus 5.5 com esforço alto, ou o equivalente da tabela do Codex. O `CLAUDE.md` §0.2.2 pede o "ok" do autor na troca
@@ -12,7 +12,7 @@
 
 1. Branch nova a partir da `main` atualizada. Uma versão por item, na ordem abaixo, um commit por versão.
 2. Para cada item: teste que falha pela causa certa, correção, teste verde, versão nova, regra nova no `docs/RULES.md`
-   (a próxima livre é a **574**) e `CHANGELOG.md`.
+   (a próxima livre é a **575**) e `CHANGELOG.md`.
 3. Antes de editar, rode `./gradlew.bat build`. Depois de cada item, rode os GameTests do sistema. No fim, rode o Sentinela `full`.
 4. As guardas mexem com a hora do mundo: use `Arena.holdWorkTime` nos GameTests longos e desligue a IA de quem não é do teste.
 
@@ -43,13 +43,15 @@ um degrau de 2 blocos, de cima vale um lado e de baixo vale o outro; nenhum praz
 
 ## 3. A mina do alto tem caminho — 0.4.282
 
-**Causa provada.** As entradas (-10, 114, 407) e (-4, 114, 406) estão sem ligação no grafo salvo. O prazo de quem ainda anda para a
-boca mede a distância até a pedra debaixo da terra, então vence antes de ele chegar.
+**Causa provada.** As entradas (-10, 114, 407) e (-4, 114, 406) estavam sem ligação no grafo salvo. Na bancada, a rua não traçava o
+degrau nem reconhecia o pátio da mina depois que ela descia de nível. No meio da subida, a altura também podia fazer o mineiro
+receber uma ordem para o subsolo enquanto ainda caminhava ao ar livre.
 
-- A caminhada até a boca é medida até a boca.
-- A boca e a casa do mineiro ligam-se à rua, com escada cavada na encosta se preciso (`MineAccess` já cava da vila à boca). Se não
-  houver ligação possível, a mina escolhe outra boca.
-- **Teste:** boca 40 blocos acima da vila; o mineiro que dorme na vila chega sem largar a tarefa.
+- A Regra 573 mede a caminhada até a boca. A Regra 574 liga a casa e o arco à rua. O Zelador pode baixar um degrau de terra com
+  piso firme e o mineiro sobe em trechos caminháveis.
+- **GameTest:** arco 40 blocos acima da vila. O mapa registra a falta de acesso antes do calçamento. Quando a bancada calça a rua,
+  o aldeão segue pela superfície e chega com a mesma tarefa.
+- **Pendente:** verificar o calçamento pelo Zelador em jogo e cobrir a escolha de outra boca quando nenhuma ligação é possível.
 
 ## 4. Rua impossível não é tentada de novo à toa — 0.4.283
 
@@ -102,8 +104,8 @@ A [ADR-088](../decisions/ADR-088-guarda-unica-de-travamento.md), em duas partes:
 Continue o Village Colony em C:\Users\lucas\Desktop\MOD-village-1.21.1. Responda em português simples.
 Leia HANDOFF.md (primeira seção), docs/agentes/Como-trabalhar-com-o-autor.md, STATE.md (60 linhas),
 docs/technical/Plano-0.4.280-opcao-C.md e docs/decisions/ADR-088-guarda-unica-de-travamento.md.
-O autor já escolheu a opção C em 19-12-2026: não pergunte A, B ou C de novo.
-Retome pelo item 3 do plano (0.4.282), conforme o estado em HANDOFF.md, com o GameTest
-que falha antes da correção. Uma versão por item, um commit por versão. Não apague branches nem stashes
+O autor já escolheu a opção C para o ciclo em 19-12-2026. Peça a escolha e o OK para a correção de cada etapa.
+Retome pelo item 4 do plano (0.4.283), conforme o estado em HANDOFF.md. Reproduza a falha antes da
+correção. Uma versão por item, um commit por versão. Não apague branches nem stashes
 e deixe o .mcp.json local fora dos commits.
 ```

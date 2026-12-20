@@ -197,6 +197,11 @@ public final class MineYard {
                     MinecraftTypeAdapter.toDirection(mine.shaft().descent()))) {
                 return true;
             }
+            for (java.util.Map.Entry<BlockPos, Direction> mouth : MineMouths.of(mine.colonyId()).entrySet()) {
+                if (isYardAt(pos, state, mouth.getKey(), mouth.getValue())) {
+                    return true;
+                }
+            }
         }
 
         return false;

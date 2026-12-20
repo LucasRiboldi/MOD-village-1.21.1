@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 20-12-2026 — 0.4.282, caminho até a mina do alto
+
+- Opção B para o item 3 do plano, Regra 574. O GameTest com o arco 40 blocos acima da vila falhou na 0.4.281. Após 300 tiques sem sair do lugar, o mineiro devolveu a tarefa.
+- `StreetRouter` admite baixar um bloco de chão natural em um degrau da ligação da mina. `MineYard` reconhece o pátio depois de a escada descer de nível. `MineRoadWalk` segue a rua por trechos que a navegação alcança. `MineEntrance` distingue a encosta do nível enterrado.
+- Na rodada focada, os 21 GameTests passaram. O mineiro alcançou a boca em 781 tiques com a mesma tarefa, mesmo com a medição anterior do `ReachMap` marcando o arco como inalcançável. A bancada usa o calçamento real para preparar a subida.
+- O Sentinela `fast` `20261220T115356Z` aprovou os testes unitários, de propriedades e 1.580 GameTests. A subida levou 775 tiques nessa rodada. `./gradlew.bat build remapJar` passou e as três cópias locais do JAR instalado têm o mesmo SHA-256 `9BD4A897…`.
+- Falta confirmar em jogo o calçamento feito pelo Zelador. A seleção de outra boca quando falta um caminho possível segue pendente.
+
 ## 20-12-2026 — 0.4.281, o mineiro sai do vai e volta
 
 - Opção B para o item 2 do plano, Regra 573. `MineLease` conta a falta de progresso entre as ordens de descer e de chegar à pedra. Ao vencer, `MinerDetours` devolve a tarefa e libera o ramal. `MinePassage` limpa a passagem imediata ou baixa um degrau dentro do desenho da mina com piso preservado.

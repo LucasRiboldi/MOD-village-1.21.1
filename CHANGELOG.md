@@ -18,6 +18,10 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.282] — candidata, 2026-12-20
+
+- A rua liga a vila à casa do mineiro e à entrada no alto. Quando a encosta exige, o Zelador baixa um degrau de terra. O mineiro sobe por trechos que consegue andar e mantém a tarefa ao chegar ao arco (Regra 574).
+
 ## [0.4.281] — candidata, 2026-12-20
 
 - O mineiro remove areia ou cascalho da passagem e pode reduzir um degrau alto quando o desenho da mina permite. Alternar entre descer e ir à pedra mantém a mesma contagem. Sem avanço no prazo, o ramal fica livre para outro mineiro (Regra 573).

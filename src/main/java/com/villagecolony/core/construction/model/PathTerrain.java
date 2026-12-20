@@ -44,4 +44,9 @@ public interface PathTerrain {
     default boolean canCut(int x, int z, int floorY) {
         return false;
     }
+
+    /** O calçador consegue baixar em um bloco este trecho de encosta (Regra 574). */
+    default boolean canCutRoadStep(int x, int z, int floorY) {
+        return false;
+    }
 }

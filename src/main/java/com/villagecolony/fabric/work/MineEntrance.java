@@ -351,20 +351,22 @@ public final class MineEntrance {
             return MineCircleLegs.down(world, mine.get(), route, miner, target, nearTheShaft(world, miner, route));
         }
 
+        BlockPos surface = route.getFirst();
         BlockPos now = route.getLast();
         boolean targetIn = insideTheLevel(target, now) || MineRounds.inNetwork(mine.get(), target, now);
-        boolean minerIn = insideTheLevel(miner, now) || MineRounds.inNetwork(mine.get(), miner, now);
+        boolean nearShaft = nearTheShaft(world, miner, route);
+        boolean minerIn = (insideTheLevel(miner, now) && (nearShaft || !MineRoadWalk.onSurfaceRoad(world, miner, surface)))
+                || MineRounds.inNetwork(mine.get(), miner, now);
         if (route.size() < 2 || !targetIn || minerIn) {
             return Optional.empty();
         }
 
-        BlockPos surface = route.getFirst();
         var graph = mine.get().graph();
         int feetOffset = !graph.previousStages().isEmpty() || graph.rampSource().isPresent() ? 1 : 0;
 
         // Fora da escada (na superfície, ou longe da mina): primeiro a boca, e da
         // boca o primeiro lance.
-        if (!nearTheShaft(world, miner, route)) {
+        if (!nearShaft) {
             return Optional.of(footing(world, (arrived(miner, surface) ? route.get(1) : surface).up(feetOffset)));
         }
 

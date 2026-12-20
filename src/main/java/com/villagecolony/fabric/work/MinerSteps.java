@@ -199,12 +199,11 @@ final class MinerSteps {
 
             // A entrada no alto não se alcança a pé: o acesso cavado desde a vila (MineAccess, 2026-10-22).
             if (approachingMine) {
-                if (MineAccess.atTheStart(world, mineId, here) && MineAccess.begin(world, villager, job)) {
-                    return false;
-                }
-
-                Optional<BlockPos> access = MineAccess.leg(world, mineId);
+                Optional<BlockPos> access = MineAccess.leg(world, mineId, villager, down.orElseThrow());
                 if (access.isPresent()) {
+                    if (MineAccess.atTheStart(world, mineId, here) && MineAccess.begin(world, villager, job)) {
+                        return false;
+                    }
                     down = access;
                 }
             }
@@ -344,7 +343,9 @@ final class MinerSteps {
         if (down.isPresent()) {
             // Boca longe numa vila grande: anda por etapas até lá, por caminhos reais da navegação, em
             // vez de mirar a boca a ~95 blocos e ficar "walking to nowhere" (2026-10-14).
-            BlockPos leg = MineApproachPath.toward(world, villager, down.get());
+            BlockPos leg = approachingMine
+                    ? MineApproachPath.towardMine(world, villager, down.get(), job.task.colonyId())
+                    : MineApproachPath.toward(world, villager, down.get());
 
             // A descida que o pé não alcança é cavada (Regra 336).
             if (!MinerDetours.digTheWayDown(world, villager, job, leg)) {

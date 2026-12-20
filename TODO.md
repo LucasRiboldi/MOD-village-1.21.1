@@ -13,7 +13,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] Playtest 0.4.280: confirmar o resgate em deserto com falta de camas e cruzar `VC_BED_LOST` com ocupação, reservas e trocas de casa. A causa da perda de `HOME` segue em investigação.
   - [x] 0.4.281: o mineiro desobstrui a passagem ou libera o ramal quando o prazo vence (Regra 573).
   - [ ] Playtest 0.4.281: confirmar a passagem no deserto e medir o trabalho do mineiro. O aceite do plano é superar 60%.
-  - [ ] 0.4.282: boca da mina e casa do mineiro ligadas à rua.
+  - [x] 0.4.282: boca da mina e casa do mineiro ligadas à rua, com teste de subida de 40 blocos na mesma tarefa (Regra 574).
+  - [ ] Playtest 0.4.282: confirmar que o Zelador conclui o calçamento da encosta e o mineiro chega ao arco. Cobrir o cenário sem ligação possível em teste próprio.
   - [ ] 0.4.283: rua impossível só é tentada de novo quando o chão mudar ali.
   - [ ] 0.4.284: lenhador só recebe árvore aonde chega.
   - [ ] 0.4.285: guarda única contra travamento (ADR-088), primeiro medindo, depois agindo.

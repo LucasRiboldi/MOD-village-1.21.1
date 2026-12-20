@@ -70,6 +70,8 @@ final class CityStreets {
     /** As colunas das entradas: a falha do braço que acaba numa delas não vale pelo ramal dela (Regra 436). */
     private final Set<Long> frontColumns = new HashSet<>();
 
+    private final Set<Long> mineFronts = new HashSet<>();
+
     /** As entradas em que um braço desta montagem acabou de falhar: o ramal delas traça de novo com a busca larga. */
     private final Set<Long> armFailures = new HashSet<>();
 
@@ -86,10 +88,12 @@ final class CityStreets {
 
     static Grid build(ColonyPos hub, Collection<ColonyPos> fronts, Map<Long, Integer> physical, PathTerrain terrain,
                       NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow,
-                      int @org.jspecify.annotations.Nullable [] edge, Optional<MineHomeWay.Ends> mineHome) {
+                      int @org.jspecify.annotations.Nullable [] edge, Optional<MineHomeWay.Ends> mineHome,
+                      Set<ColonyPos> mineFronts) {
         CityStreets city = new CityStreets(routes, physical, terrain, dirty);
 
         fronts.forEach(front -> city.frontColumns.add(ColonyRoads.column(front.x(), front.z())));
+        mineFronts.forEach(front -> city.mineFronts.add(ColonyRoads.column(front.x(), front.z())));
 
         routes.startAttempt(today);
         city.network.put(ColonyRoads.column(hub.x(), hub.z()), hub.y());
@@ -412,20 +416,15 @@ final class CityStreets {
 
         if (stale && routes.takeRoute()) {
             String[] why = {""};
-            Optional<List<ColonyPos>> traced = Optional.empty();
-
-            for (int i = 0; i < boxes.size() && traced.isEmpty(); i++) {
-                traced = StreetRouter.route(from, to, physical, terrain, network, boxes.get(i), why, false, front == -1);
-            }
-
-            // A saída pela caixa da construção só quando nenhuma busca achou o caminho que já existe (Regra 223).
-            for (int i = 0; i < boxes.size() && traced.isEmpty() && terrain.insideABuilding(from.x(), from.z()); i++) {
-                traced = StreetRouter.route(from, to, physical, terrain, network, boxes.get(i), why, true, front == -1);
-            }
+            Optional<List<ColonyPos>> traced = StreetRouter.inBoxes(from, to, physical, terrain, network, boxes, why, front == -1);
 
             // A entrada atrás de um rio dá a volta, longe da reta (Regra 508).
             if (traced.isEmpty() && front != -1 && routes.takeWideSearch(pair)) {
                 traced = StreetRouter.wide(from, to, physical, terrain, network, why);
+            }
+
+            if (traced.isEmpty() && mineFronts.contains(front)) {
+                traced = StreetRouter.mineSteps(from, to, physical, terrain, network, frontColumns, why);
             }
 
             link = traced.map(path -> stored != null && path.equals(stored.columns()) ? stored.reused() : RoadLink.planned(path))

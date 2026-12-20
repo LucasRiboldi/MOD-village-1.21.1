@@ -261,7 +261,7 @@ public final class ReachMap {
         return false;
     }
 
-    private static void finish(ServerWorld world, Colony colony, Sweep sweep) {
+    static void finish(ServerWorld world, Colony colony, Sweep sweep) {
         Map<String, BlockPos> places = new LinkedHashMap<>();
 
         for (ColonyPos chest : ColonyChests.nearestFirst(world, colony.id(), colony.center())) {
