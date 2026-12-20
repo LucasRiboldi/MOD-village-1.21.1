@@ -4,12 +4,10 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
-import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
-import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
@@ -56,19 +54,12 @@ final class LumberjackDetours {
         job.triedAlternateStand = true;
 
         BlockPos previous = TreeChoice.standFor(world, job);
-        Set<BlockPos> alternatives = new HashSet<>();
-        for (BlockPos at : BlockPos.iterateOutwards(tree, 2, 1, 2)) {
-            if (!at.equals(tree) && !at.equals(previous) && world.isChunkLoaded(at)
-                    && TreeChoice.touches(world, at, tree) && BuilderApproach.standable(world, at)) {
-                alternatives.add(at.toImmutable());
-            }
-        }
-        Path path = alternatives.isEmpty() ? null : villager.getNavigation().findPathTo(alternatives, 0);
-        if (path == null || !path.reachesTarget()) {
+        Optional<BlockPos> alternate = TreeApproach.reachableSide(world, villager, tree, previous);
+        if (alternate.isEmpty()) {
             return false;
         }
 
-        job.alternateStand = path.getTarget();
+        job.alternateStand = alternate.get();
         job.stall.reset();
         job.stalled = 0;
         job.noCloser = 0;

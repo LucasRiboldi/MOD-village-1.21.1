@@ -223,6 +223,15 @@ public final class TreeChoice {
             return LumberjackWork.Outcome.SEARCHED;
         }
 
+        Optional<BlockPos> stand = TreeApproach.find(world, villager, plan.base());
+        if (stand.isEmpty()) {
+            if (villager.isOnGround()) {
+                TreeApproach.pause(world, plan.base(), trunkGroup);
+            }
+            WorkTargets.clear(villager.getUuid());
+            return LumberjackWork.Outcome.SEARCHED;
+        }
+
         TreeClaims.claim(plan);
 
         job.plan = plan;
@@ -232,7 +241,7 @@ public final class TreeChoice {
         job.stalled = 0;
         job.closest = Double.MAX_VALUE;
         job.noCloser = 0;
-        job.alternateStand = null;
+        job.alternateStand = stand.get();
         job.triedAlternateStand = false;
 
         if (job.task.state() == TaskState.RESERVED) {
@@ -435,8 +444,8 @@ public final class TreeChoice {
      * e só então marcar a árvore. O lugar de pé mais perto do tronco é o
      * escolhido; quando ele não encosta no tronco (Regra 277), vale a
      * coluna encostada que só tem folha natural no caminho, que o
-     * lenhador tira ao chegar (Regra 324). Se nenhum aparece, preserva o
-     * alvo antigo e deixa o guarda de travamento decidir.
+     * lenhador tira ao chegar (Regra 324). O resultado indica o lado
+     * preferido; {@link TreeApproach} valida o acesso antes da reserva.
      */
     public static BlockPos approachTo(ServerWorld world, BlockPos tree) {
         BlockPos best = tree;

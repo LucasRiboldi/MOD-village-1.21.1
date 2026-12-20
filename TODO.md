@@ -17,7 +17,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] Playtest 0.4.282: confirmar que o Zelador conclui o calçamento da encosta e o mineiro chega ao arco. Cobrir o cenário sem ligação possível em teste próprio.
   - [x] 0.4.283: rua que falhou espera mudar o chão no ponto bloqueado ou virar o dia do jogo (Regra 575).
   - [ ] Playtest 0.4.283: medir menos de 20% de falhas no `VC_ROAD_TRACES` e média de montagem abaixo de 100 ms no `VC_COST_ROADS`.
-  - [ ] 0.4.284: lenhador só recebe árvore aonde chega.
+  - [x] 0.4.284: lenhador confere o acesso, põe a árvore sem caminho em espera e busca outra com o mesmo pedido (Regra 576).
+  - [ ] Playtest 0.4.284: medir menos de 25% de tarefas de madeira largadas no deserto e conferir as pausas em `VC_LUMBER_TREE_WAIT`.
   - [ ] 0.4.285: guarda única contra travamento (ADR-088), primeiro medindo, depois agindo.
   - [ ] 0.4.286: serviço próprio para o pedreiro, cana e areia na taiga, curral pequeno vazio.
 - [ ] 🟡 **Blocos que surgiram nos jogos da 0.4.279** — buscar fluxo: farinha de osso 10.768, terra arada 396, plantação 334, relva 226, trigo 204, ferro bruto 128, carvão 64, lã branca 37, areia 32, bambu 29, caminho 23, botão de selva 16, água 9, granito 7, corantes 59.

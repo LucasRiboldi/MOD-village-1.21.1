@@ -2,7 +2,7 @@
 
 - **Decisão do autor (2026-12-19):** opção C, a solução estrutural: todos os nove achados, mais a guarda única da
   [ADR-088](../decisions/ADR-088-guarda-unica-de-travamento.md).
-- **Estado:** itens 1 a 4 implementados (Regras 572 a 575). Os itens 2 a 4 receberam a opção B do autor. A perda da memória `HOME` segue em investigação com `VC_BED_LOST`. O item 5, na 0.4.284, trata das árvores que o lenhador consegue alcançar.
+- **Estado:** itens 1 a 5 implementados (Regras 572 a 576). Os itens 2 a 5 receberam a opção B do autor. A perda da memória `HOME` segue em investigação com `VC_BED_LOST`. O item 6, na 0.4.285, trata da guarda única de travamento.
 - **Evidência:** [causas](../testing/relatorios/jogo-20261219-1320-causas.md), números do
   [deserto](../testing/relatorios/jogo-20261219-1320-deserto.md) e da [taiga](../testing/relatorios/jogo-20261219-1320-taiga.md).
 - **Modelo:** Opus 5.5 com esforço alto, ou o equivalente da tabela do Codex. O `CLAUDE.md` §0.2.2 pede o "ok" do autor na troca
@@ -12,7 +12,7 @@
 
 1. Branch nova a partir da `main` atualizada. Uma versão por item, na ordem abaixo, um commit por versão.
 2. Para cada item: teste que falha pela causa certa, correção, teste verde, versão nova, regra nova no `docs/RULES.md`
-   (a próxima livre é a **576**) e `CHANGELOG.md`.
+   (a próxima livre é a **577**) e `CHANGELOG.md`.
 3. Antes de editar, rode `./gradlew.bat build`. Depois de cada item, rode os GameTests do sistema. No fim, rode o Sentinela `full`.
 4. As guardas mexem com a hora do mundo: use `Arena.holdWorkTime` nos GameTests longos e desligue a IA de quem não é do teste.
 
@@ -68,9 +68,9 @@ taiga).
 
 ## 5. O lenhador só recebe árvore aonde chega — 0.4.284
 
-- Antes de dar a tarefa, confere o caminho até a árvore. Sem caminho, ela descansa, e os pontos de encosta também.
-- No deserto as árvores ficam a 82 blocos do centro em mediana: o bosque do lenhador (Regra 271) passa a ter prioridade quando a
-  floresta está longe.
+- Opção B, Regra 576. Antes da reserva do tronco, confere um lado de corte ou o primeiro trecho de uma viagem longa. Sem caminho, deixa o tronco inteiro em espera por 600 tiques e mantém o pedido para a próxima árvore.
+- No deserto, as árvores ficavam a 82 blocos do centro em mediana. O lenhador busca uma árvore madura do bosque próximo antes de iniciar uma caminhada longa.
+- `LumberjackDetoursGameTest` reproduz a escolha da árvore isolada. Confere a pausa do tronco todo e a reserva da outra árvore pelo lado acessível com o mesmo pedido.
 - **Aceite no jogo:** menos de 25% das tarefas largadas (eram 42 de 46).
 
 ## 6. A guarda única — 0.4.285
@@ -105,7 +105,7 @@ Continue o Village Colony em C:\Users\lucas\Desktop\MOD-village-1.21.1. Responda
 Leia HANDOFF.md (primeira seção), docs/agentes/Como-trabalhar-com-o-autor.md, STATE.md (60 linhas),
 docs/technical/Plano-0.4.280-opcao-C.md e docs/decisions/ADR-088-guarda-unica-de-travamento.md.
 O autor já escolheu a opção C para o ciclo em 19-12-2026. Peça a escolha e o OK para a correção de cada etapa.
-Retome pelo item 5 do plano (0.4.284), conforme o estado em HANDOFF.md. Reproduza a falha antes da
+Retome pelo item 6 do plano (0.4.285), conforme o estado em HANDOFF.md. Reproduza a falha antes da
 correção. Uma versão por item, um commit por versão. Não apague branches nem stashes
 e deixe o .mcp.json local fora dos commits.
 ```

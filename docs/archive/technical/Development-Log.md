@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 20-12-2026 — 0.4.284, a árvore sem caminho dá vez à próxima
+
+- Opção B para o item 5 do plano, Regra 576. `TreeApproach` verifica um lado de corte ou o primeiro trecho de uma caminhada longa antes da reserva. Quando a busca falha com o lenhador no chão, pausa o tronco inteiro por 600 tiques e registra `VC_LUMBER_TREE_WAIT`. `TreeMarks` aplica a pausa à busca, que dá preferência ao bosque maduro próximo quando a alternativa é uma caminhada longa.
+- A base passou em `./gradlew.bat build`. Na 0.4.283, `LumberjackDetoursGameTest` falhou porque o lenhador escolheu a árvore isolada. Os quatro GameTests focados passaram com a correção. O tronco ficou em espera e o lenhador continuou o mesmo pedido ao reservar a árvore alcançável por outro lado.
+- Os 62 GameTests de lenhador passaram. Os cenários de corte e replantio têm piso caminhável. O teste do guarda de travamento perde o acesso depois da reserva e ainda confere a devolução da tarefa e a linha de desistência.
+- Sentinela `fast` `20261220T133229Z` passou nas três suítes, com 1.582 GameTests. `./gradlew.bat build remapJar` gerou a candidata 0.4.284.
+- O próximo playtest no deserto mede se menos de 25% dos pedidos de madeira são largados.
+
 ## 20-12-2026 — 0.4.283, a rua bloqueada espera o terreno mudar
 
 - Opção B para o item 4 do plano, Regra 575 e emenda na ADR-065. `StreetDeadEnd` guarda a coluna recusada mais perto da chegada. `NeighborhoodRoutes` deixa cada ligação falha em espera até o piso ou o bloqueio nessa coluna mudar, ou até o próximo dia do jogo. A primeira busca após reabrir o mundo refaz essa observação.

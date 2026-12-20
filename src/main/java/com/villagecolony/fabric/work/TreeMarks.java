@@ -20,16 +20,17 @@ import java.util.Map;
  * em si: <b>que árvore sai da escolha</b>, por quanto tempo, e por quê.
  * Nenhum método daqui conhece trabalhador, tarefa ou machado.
  *
- * <p>São duas marcas, e a diferença entre elas é o motivo:
+ * <p>As marcas se distinguem pelo motivo:
  *
  * <pre>
  * REJECTED      "isto não é árvore" — pilar de tronco sem copa viva,
  *               que a Regra 3 manda não derrubar
  * UNREACHABLE   "não consigo chegar" — a Regra 9, e o guarda de
  *               travamento que a fecha
+ * TreeApproach  "a busca ainda não achou caminho" — pausa da Regra 576
  * </pre>
  *
- * <p><b>As duas vencem</b>, e é a Regra 23 de 2026-08-19: o jogador
+ * <p><b>As marcas vencem</b>, e é a Regra 23 de 2026-08-19: o jogador
  * derruba a parede, planta a muda, deixa a copa crescer sobre o tronco
  * descascado. Marca que não vence é uma afirmação sobre o futuro do
  * mundo do jogador, e o mod não tem como fazer nenhuma.
@@ -43,7 +44,7 @@ public final class TreeMarks {
     private TreeMarks() {
     }
 
-    /** Esvazia as duas marcas. Chamado ao parar o servidor. */
+    /** Esvazia as marcas. Chamado ao parar o servidor. */
     public static void clearAll() {
         REJECTED.clear();
 
@@ -350,6 +351,7 @@ public final class TreeMarks {
      */
     public static void forgetUnreachable() {
         UNREACHABLE.clear();
+        TreeApproach.clearPauses();
     }
 
     /**
@@ -366,6 +368,10 @@ public final class TreeMarks {
     public static boolean isOutOfReach(ServerWorld world, BlockPos base) {
         if (!ActiveArea.covers(world, base)) {
             return true; // Regra 567: além da área ativa ele pararia na borda
+        }
+
+        if (TreeApproach.isPaused(world, base)) {
+            return true;
         }
 
         Refusal refusal = UNREACHABLE.get(base);

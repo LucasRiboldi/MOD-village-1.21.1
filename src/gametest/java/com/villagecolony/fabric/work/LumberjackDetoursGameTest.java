@@ -1,12 +1,16 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskState;
 import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ResourceType;
+import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.TreeHarvester;
+import com.villagecolony.fabric.integration.VillageTrees;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
@@ -15,6 +19,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -22,6 +27,77 @@ import java.util.UUID;
  * Ele está fechado numa caixa de terra; a árvore fica do lado de fora.
  */
 public class LumberjackDetoursGameTest implements FabricGameTest {
+
+    /** Regra 576: pule a árvore sem acesso e mantenha o pedido para a próxima. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumber_tree_access", tickLimit = 40)
+    public void aLumberjackSkipsAnUnreachableTree(TestContext context) {
+        var world = context.getWorld();
+        BlockPos reachable = new BlockPos(4, 6, 4);
+        BlockPos reachableStand = reachable.east().south();
+        BlockPos isolated = new BlockPos(8, 6, 2);
+        BlockPos isolatedStand = isolated.north();
+        BlockPos start = reachableStand.east(3);
+        BlockPos chest = start.down(4);
+        for (BlockPos feet : BlockPos.iterate(reachableStand, start)) {
+            context.setBlockState(feet.down(), Blocks.STONE.getDefaultState());
+        }
+        context.setBlockState(isolatedStand.down(), Blocks.STONE.getDefaultState());
+        context.setBlockState(reachable.west().down(), Blocks.STONE.getDefaultState());
+        context.setBlockState(chest, Blocks.CHEST.getDefaultState());
+        for (BlockPos tree : List.of(isolated, reachable)) {
+            context.setBlockState(tree.down(), Blocks.DIRT.getDefaultState());
+            for (int y = 0; y < 4; y++) {
+                context.setBlockState(tree.up(y), Blocks.OAK_LOG.getDefaultState());
+            }
+            context.setBlockState(tree.up(3).north(), Blocks.OAK_LEAVES.getDefaultState());
+        }
+
+        BlockPos isolatedBase = context.getAbsolutePos(isolated);
+        BlockPos reachableBase = context.getAbsolutePos(reachable);
+        VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, start);
+        villager.setOnGround(true);
+        UUID colonyId = UUID.randomUUID();
+        Task task = VillageColonyMod.TASKS.create(
+                colonyId, TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION, ResourceType.OAK_LOG, 4);
+        task.reserveFor(villager.getUuid());
+        var storage = WorkerStorage.of(villager.getUuid(),
+                MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(chest)));
+        var job = new LumberjackWork.Job(task, villager.getBlockPos());
+        VillageTrees.rememberTree(colonyId, isolatedBase);
+        VillageTrees.rememberTree(colonyId, reachableBase);
+
+        try {
+            var blockedPath = villager.getNavigation().findPathTo(context.getAbsolutePos(isolatedStand), 0);
+            var openPath = villager.getNavigation().findPathTo(context.getAbsolutePos(reachableStand), 0);
+            context.assertTrue(blockedPath == null || !blockedPath.reachesTarget(), "a árvore mais perto precisa estar isolada");
+            context.assertTrue(openPath != null && openPath.reachesTarget(), "a segunda árvore precisa ter caminho");
+
+            TreeChoice.startNextTree(world, villager, job, storage, true);
+            context.assertFalse(job.plan != null && job.plan.base().equals(isolatedBase),
+                    "o lenhador escolheu a árvore mais perto, mesmo sem caminho até ela");
+            context.assertFalse(TreeClaims.isTaken(isolatedBase), "a árvore sem caminho ficou reservada");
+            context.assertTrue(TreeMarks.isOutOfReach(world, isolatedBase)
+                            && TreeMarks.isOutOfReach(world, isolatedBase.up()),
+                    "a árvore sem caminho precisa ficar em espera pelo tronco inteiro");
+            context.assertTrue(job.plan == null && task.state() == TaskState.RESERVED,
+                    "o pedido de madeira deve aguardar a próxima busca");
+
+            TreeChoice.startNextTree(world, villager, job, storage, true);
+            context.assertTrue(job.plan != null && job.plan.base().equals(reachableBase),
+                    "a árvore sem caminho não ficou em espera para dar lugar à alcançável");
+            context.assertTrue(task.state() == TaskState.EXECUTING && WorkTargets.of(villager.getUuid())
+                            .filter(context.getAbsolutePos(reachableStand)::equals).isPresent(),
+                    "o mesmo pedido precisa começar com o lenhador a caminho da árvore alcançável");
+        } finally {
+            if (job.plan != null) {
+                TreeClaims.unclaim(job.plan);
+            }
+            WorkTargets.clear(villager.getUuid());
+            VillageColonyMod.TASKS.remove(task.id());
+            villager.discard();
+        }
+        context.complete();
+    }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumber_approach", tickLimit = 40)
     public void aBoxedInLumberjackDigsItsWayToTheTree(TestContext context) {

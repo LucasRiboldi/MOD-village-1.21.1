@@ -66,12 +66,20 @@ final class WantedTree {
             }
         }
 
-        Optional<BlockPos> tree = zoned.map(box -> byZone(world, job, villager.getBlockPos(), box, wanted))
+        BlockPos here = villager.getBlockPos();
+        Optional<BlockPos> tree = zoned.map(box -> byZone(world, job, here, box, wanted))
                 .orElseGet(Optional::empty);
 
         if (tree.isEmpty()) {
             // O bosque é reserva: árvores no miolo agora têm prioridade para liberar a vila.
-            tree = VillageGrove.matureTree(job.task.colonyId(), villager.getBlockPos(), groveTree, world);
+            tree = VillageGrove.matureTree(job.task.colonyId(), here, groveTree, world);
+        } else if (!here.isWithinDistance(tree.get(), WalkLegs.LEG + WalkLegs.GRID)) {
+            // Regra 576: use o bosque pronto e próximo antes de iniciar uma caminhada longa.
+            Optional<BlockPos> nearbyGrove = VillageGrove.matureTree(job.task.colonyId(), here,
+                    groveTree.and(log -> here.isWithinDistance(log, WalkLegs.LEG + WalkLegs.GRID)), world);
+            if (nearbyGrove.isPresent()) {
+                return nearbyGrove;
+            }
         }
 
         if (tree.isEmpty() && zoned.isEmpty()) {
