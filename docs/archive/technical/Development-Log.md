@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 20-12-2026 — 0.4.283, a rua bloqueada espera o terreno mudar
+
+- Opção B para o item 4 do plano, Regra 575 e emenda na ADR-065. `StreetDeadEnd` guarda a coluna recusada mais perto da chegada. `NeighborhoodRoutes` deixa cada ligação falha em espera até o piso ou o bloqueio nessa coluna mudar, ou até o próximo dia do jogo. A primeira busca após reabrir o mundo refaz essa observação.
+- `./gradlew.bat build` passou na 0.4.282. O novo `BlockedStreetRetryGameTest` falhou nessa base com sete buscas falhas após uma obra em outra região. O teste usa o traçado planejado e chão do servidor Fabric.
+- A rodada focada aprovou oito GameTests. A obra distante gerou zero buscas. Uma mudança na mesma região preservou a pausa das ligações falhas. A conferência voltou no dia seguinte. Abrir a passagem no muro liberou o traçado no mesmo dia e a rua chegou à ponta.
+- O Sentinela `fast` `20261220T121540Z` aprovou os testes unitários, de propriedades e 1.581 GameTests. `./gradlew.bat build remapJar` passou. As três cópias do JAR instalado têm SHA-256 `1990490D…`.
+- O próximo playtest mede a taxa de falhas e o custo médio das buscas em `VC_ROAD_TRACES` e `VC_COST_ROADS`.
+
 ## 20-12-2026 — 0.4.282, caminho até a mina do alto
 
 - Opção B para o item 3 do plano, Regra 574. O GameTest com o arco 40 blocos acima da vila falhou na 0.4.281. Após 300 tiques sem sair do lugar, o mineiro devolveu a tarefa.

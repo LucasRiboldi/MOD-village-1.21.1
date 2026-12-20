@@ -79,8 +79,9 @@ final class StreetRouter {
 
     /** A busca larga da entrada que nenhuma outra ligou: abre muito mais colunas, e por isso vale uma vez por dia (Regra 508). */
     static Optional<List<ColonyPos>> wide(ColonyPos from, ColonyPos to, Map<Long, Integer> physical, PathTerrain terrain,
-                                          Map<Long, Integer> network, String[] why) {
-        return route(from, to, physical, terrain, network, Box.around(from, to, WIDE_MARGIN), why, false, WIDE_EXPANSIONS, false);
+                                          Map<Long, Integer> network, StreetDeadEnd stop) {
+        return route(from, to, physical, terrain, network, Box.around(from, to, WIDE_MARGIN), stop.reason(), false,
+                WIDE_EXPANSIONS, false, null, stop);
     }
 
     /** A mesma busca; com {@code leave}, a partida dentro da caixa de uma construção sai por ela (Regra 223). */
@@ -94,27 +95,15 @@ final class StreetRouter {
     static Optional<List<ColonyPos>> route(ColonyPos from, ColonyPos to, Map<Long, Integer> physical,
                                            PathTerrain terrain, Map<Long, Integer> network, Box box, String[] why,
                                            boolean leave, boolean along) {
-        return route(from, to, physical, terrain, network, box, why, leave, MAX_EXPANSIONS, along);
-    }
-
-    /**
-     * O A* sobre o par (coluna, direção de chegada) — Regra 518: a curva custa conforme a direção de chegada, então a
-     * direção faz parte do estado, e a chegada mais cara com a direção certa não se perde. Com {@code along} (braço e rua
-     * paralela), a partida já anda rumo à ponta: sair do eixo logo ali custa uma curva, como em qualquer ponto, e a rua
-     * principal fica reta até onde der; o ramal da porta vira de graça na partida para aproveitar o caminho ao lado. O teto
-     * conta colunas abertas, não estados; a entrada velha da fila (já vencida por um custo menor) sai sem abrir nada.
-     */
-    private static Optional<List<ColonyPos>> route(ColonyPos from, ColonyPos to, Map<Long, Integer> physical,
-                                                   PathTerrain terrain, Map<Long, Integer> network, Box box, String[] why,
-                                                   boolean leave, int ceiling, boolean along) {
-        return route(from, to, physical, terrain, network, box, why, leave, ceiling, along, null);
+        return route(from, to, physical, terrain, network, box, why, leave, MAX_EXPANSIONS, along, null, null);
     }
 
     static Optional<List<ColonyPos>> inBoxes(ColonyPos from, ColonyPos to, Map<Long, Integer> physical,
                                              PathTerrain terrain, Map<Long, Integer> network, List<Box> boxes,
-                                             String[] why, boolean along) {
+                                             StreetDeadEnd stop, boolean along) {
         for (Box box : boxes) {
-            var found = route(from, to, physical, terrain, network, box, why, false, along);
+            var found = route(from, to, physical, terrain, network, box, stop.reason(), false, MAX_EXPANSIONS, along,
+                    null, stop);
             if (found.isPresent()) {
                 return found;
             }
@@ -123,7 +112,8 @@ final class StreetRouter {
         // A saída pela caixa da construção só quando nenhuma busca achou o caminho que já existe (Regra 223).
         if (terrain.insideABuilding(from.x(), from.z())) {
             for (Box box : boxes) {
-                var found = route(from, to, physical, terrain, network, box, why, true, along);
+                var found = route(from, to, physical, terrain, network, box, stop.reason(), true, MAX_EXPANSIONS, along,
+                        null, stop);
                 if (found.isPresent()) {
                     return found;
                 }
@@ -135,14 +125,23 @@ final class StreetRouter {
     /** Regra 574: da rua para a mina, somente a encosta sem passagem admite corte de piso. */
     static Optional<List<ColonyPos>> mineSteps(ColonyPos entrance, ColonyPos networkEnd, Map<Long, Integer> physical,
                                                PathTerrain terrain, Map<Long, Integer> network, Set<Long> fronts,
-                                               String[] why) {
+                                               StreetDeadEnd stop) {
         return route(networkEnd, entrance, physical, terrain, network, Box.around(networkEnd, entrance, WIDE_MARGIN),
-                why, false, WIDE_EXPANSIONS, false, fronts).map(List::reversed);
+                stop.reason(), false, WIDE_EXPANSIONS, false, fronts, stop).map(List::reversed);
     }
 
+    /**
+     * O A* sobre o par (coluna, direção de chegada) — Regra 518: a curva custa conforme a direção de chegada, então a
+     * direção faz parte do estado, e a chegada mais cara com a direção certa não se perde. Com {@code along} (braço e rua
+     * paralela), a partida já anda rumo à ponta: sair do eixo logo ali custa uma curva, como em qualquer ponto, e a rua
+     * principal fica reta até onde der; o ramal da porta vira de graça na partida para aproveitar o caminho ao lado. O teto
+     * conta colunas abertas, não estados; a entrada velha da fila (já vencida por um custo menor) sai sem abrir nada.
+     */
     private static Optional<List<ColonyPos>> route(ColonyPos from, ColonyPos to, Map<Long, Integer> physical,
                                                    PathTerrain terrain, Map<Long, Integer> network, Box box, String[] why,
-                                                   boolean leave, int ceiling, boolean along, @org.jspecify.annotations.Nullable Set<Long> mineSteps) {
+                                                   boolean leave, int ceiling, boolean along,
+                                                   @org.jspecify.annotations.Nullable Set<Long> mineSteps,
+                                                   @org.jspecify.annotations.Nullable StreetDeadEnd stop) {
         long goal = ColonyRoads.column(to.x(), to.z());
         long start = ColonyRoads.column(from.x(), from.z());
         State first = new State(start, from.y(), along ? headingTo(from, to) : -1);
@@ -206,6 +205,9 @@ final class StreetRouter {
                 }
 
                 if (ground.isEmpty() || Math.abs(ground.getAsInt() - y) > 1) {
+                    if (stop != null) {
+                        stop.rejected(nx, nz, y, to, terrain);
+                    }
                     continue;
                 }
 

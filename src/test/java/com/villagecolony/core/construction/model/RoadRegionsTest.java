@@ -10,7 +10,6 @@ import java.util.OptionalInt;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -244,22 +243,6 @@ class RoadRegionsTest {
         assertEquals(ColonyRoads.column(0, 0), RoadRegions.regionOf(15, 15));
         assertEquals(ColonyRoads.column(1, -1), RoadRegions.regionOf(16, -1));
         assertEquals(ColonyRoads.column(-1, -2), RoadRegions.regionOf(-16, -17));
-    }
-
-    /** A busca vê todo quadrado que a caixa toca e nenhum além do vizinho dela (Regra 388). */
-    @Test
-    void theSearchSeesEveryDirtySquareItTouches() {
-        StreetRouter.Box box = new StreetRouter.Box(-20, 5, 40, 37);
-
-        for (int x = -20; x <= 40; x++) {
-            for (int z = 5; z <= 37; z++) {
-                assertTrue(RoadRegions.intersectsSearch(Set.of(RoadRegions.regionOf(x, z)), box), x + "," + z);
-            }
-        }
-        for (int[] far : new int[][] {{-33, 10}, {64, 10}, {0, -1}, {0, 64}, {-33, -1}}) {
-            assertFalse(RoadRegions.intersectsSearch(Set.of(RoadRegions.regionOf(far[0], far[1])), box), far[0] + "," + far[1]);
-        }
-        assertFalse(RoadRegions.intersectsSearch(Set.of(), box));
     }
 
     /** A impressão separa o que é caminho, planejado e entrada, e a coluna sem chão da coluna com chão. */

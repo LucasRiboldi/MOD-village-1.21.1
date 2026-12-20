@@ -210,3 +210,10 @@ máximo dois, sem ruas paralelas a poucos blocos, cada porta ligada à linha mai
 - **Regra 523:** o grafo é amarelo no mapa: a aresta em `0xFFFF00` e o cruzamento em amarelo-ouro `0xFFC000`.
 - A distância mínima entre ruas paralelas de 12 blocos (meia quadra) que o autor citou continua só na malha nova
   (`CityStreets`); a simplificação age até 4 blocos, para não apagar quadra de verdade.
+
+## Emenda de 2026-12-20 — novas tentativas após falha
+
+A Regra 575 aplica a opção B do item 4 do plano da 0.4.280. A busca anota em memória a coluna recusada mais perto da chegada.
+Um quadrado marcado leva a conferir essa coluna. Só uma mudança no chão observado nela libera outra busca no mesmo dia.
+Cada ligação, inclusive os desvios da ponta, volta a tentar no próximo dia para cobrir alterações fora do ponto observado.
+A primeira tentativa da sessão recompõe essa observação. O save continua guardando o estado e o motivo da falha (§8).

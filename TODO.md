@@ -15,7 +15,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] Playtest 0.4.281: confirmar a passagem no deserto e medir o trabalho do mineiro. O aceite do plano é superar 60%.
   - [x] 0.4.282: boca da mina e casa do mineiro ligadas à rua, com teste de subida de 40 blocos na mesma tarefa (Regra 574).
   - [ ] Playtest 0.4.282: confirmar que o Zelador conclui o calçamento da encosta e o mineiro chega ao arco. Cobrir o cenário sem ligação possível em teste próprio.
-  - [ ] 0.4.283: rua impossível só é tentada de novo quando o chão mudar ali.
+  - [x] 0.4.283: rua que falhou espera mudar o chão no ponto bloqueado ou virar o dia do jogo (Regra 575).
+  - [ ] Playtest 0.4.283: medir menos de 20% de falhas no `VC_ROAD_TRACES` e média de montagem abaixo de 100 ms no `VC_COST_ROADS`.
   - [ ] 0.4.284: lenhador só recebe árvore aonde chega.
   - [ ] 0.4.285: guarda única contra travamento (ADR-088), primeiro medindo, depois agindo.
   - [ ] 0.4.286: serviço próprio para o pedreiro, cana e areia na taiga, curral pequeno vazio.

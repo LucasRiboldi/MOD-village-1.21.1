@@ -60,7 +60,8 @@ final class RoadGraphBuilds {
 
     /**
      * O grafo planejado, o único (ADR-065 etapa 4): malha de cidade entre o centro e as entradas, cada ligação por A*; a
-     * ligação guardada só é refeita quando um quadrado sujo a cruza (Regra 320).
+     * ligação feita é refeita quando um quadrado sujo a cruza (Regra 320). A falha espera o chão que a barrou ou o próximo
+     * dia (Regra 575).
      */
     static RoadLines.Result build(Input in) {
         Set<Long> dirty = dirty(in);
