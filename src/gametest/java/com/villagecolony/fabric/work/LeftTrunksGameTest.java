@@ -38,10 +38,14 @@ public class LeftTrunksGameTest implements FabricGameTest {
 
         platform(context.getWorld(), origin, true);
         // O pedaço forçado só enxerga o aldeão quando o rastreio dele liga, fora do tique do servidor: espera-se por isso,
-        // e não por um número de tiques, que a máquina rápida gasta antes.
+        // e não por um número de tiques, que a máquina rápida gasta antes. O fim de outro lote solta os pedaços forçados
+        // do mundo, e por isso cada tentativa os força de novo.
         context.createTimedTaskRunner()
-                .createAndAdd(() -> context.assertTrue(context.getWorld().shouldTickEntity(origin.add(11, 1, 10)),
-                        "o pedaço do cenário não passou a rastrear o aldeão"))
+                .createAndAdd(() -> {
+                    hold(context.getWorld(), origin);
+                    context.assertTrue(context.getWorld().shouldTickEntity(origin.add(11, 1, 10)),
+                            "o pedaço do cenário não passou a rastrear o aldeão");
+                })
                 .createAndAddReported(() -> fellsTheHangingTrunk(context, origin))
                 .completeIfSuccessful();
     }
@@ -170,16 +174,19 @@ public class LeftTrunksGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** O chão do cenário, com o pedaço carregado; ou o cenário de volta a ar. */
-    private static void platform(ServerWorld world, BlockPos origin, boolean build) {
+    /** Força e carrega os pedaços do cenário. */
+    private static void hold(ServerWorld world, BlockPos origin) {
         for (int cx = (origin.getX() >> 4) - 1; cx <= ((origin.getX() + SIZE) >> 4) + 1; cx++) {
             for (int cz = (origin.getZ() >> 4) - 1; cz <= ((origin.getZ() + SIZE) >> 4) + 1; cz++) {
-                if (build) {
-                    world.setChunkForced(cx, cz, true);
-                }
+                world.setChunkForced(cx, cz, true);
                 world.getChunk(cx, cz);
             }
         }
+    }
+
+    /** O chão do cenário, com o pedaço carregado; ou o cenário de volta a ar. */
+    private static void platform(ServerWorld world, BlockPos origin, boolean build) {
+        hold(world, origin);
 
         for (BlockPos at : BlockPos.iterate(origin, origin.add(SIZE, 17, SIZE))) {
             world.setBlockState(at, build && at.getY() == origin.getY() ? Blocks.GRASS_BLOCK.getDefaultState()

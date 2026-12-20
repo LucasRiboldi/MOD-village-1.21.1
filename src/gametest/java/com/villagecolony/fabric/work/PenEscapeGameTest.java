@@ -236,7 +236,12 @@ public final class PenEscapeGameTest implements FabricGameTest {
                 + villager.getBlockPos().toShortString());
 
         context.runAtEveryTick(() -> {
-            if (context.getWorld().getEntity(villager.getUuid()) != villager) {
+            if (done[0]) {
+                return;
+            }
+            // O fim de outro lote solta os chunks forçados, e o aldeão congela no meio do passo.
+            forceChunks(context, true);
+            if (!Arena.alive(context, villager) || context.getWorld().getEntity(villager.getUuid()) != villager) {
                 return;
             }
             diagnose(context, villager, tick[0] + 1, withGate);
