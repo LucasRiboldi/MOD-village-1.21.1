@@ -5,9 +5,13 @@ import com.villagecolony.core.coordination.ReservationGate;
 import com.villagecolony.core.coordination.TaskLoopGuard;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskState;
+import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.Capability;
+import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.service.ProfessionRegistry;
+import com.villagecolony.fabric.integration.ColonyChests;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 
 import java.util.EnumMap;
@@ -58,13 +62,23 @@ final class TradeDemand {
 
             if (!held && OrderGate.open(world, colonyId, task)) {
                 demand.open.add(capability);
-            } else {
+            } else if (held || !potAwaitsClay(world, colonyId, task)) {
                 demand.blocked.putIfAbsent(capability, task.type() + ":" + task.targetResource() + ":"
                         + (held ? "HELD" : ReservationGate.of(task.type())));
             }
         }
 
         return demand;
+    }
+
+    /** Sem argila para a cadeia do tijolo, o vaso espera e o pedreiro fica livre para repor estoque (Regra 578). */
+    private static boolean potAwaitsClay(ServerWorld world, UUID colonyId, Task task) {
+        return task.type() == TaskType.CRAFT_STONE_MATERIAL && task.targetResource() == ResourceType.FLOWER_POT
+                && VillageColonyMod.COLONIES.find(colonyId).map(colony -> {
+                    var chests = ColonyChests.nearestFirst(world, colonyId, colony.center());
+                    return ColonyChests.countIn(world, chests, Items.CLAY) == 0
+                            && ColonyChests.countIn(world, chests, Items.CLAY_BALL) == 0;
+                }).orElse(false);
     }
 
     Level levelFor(ProfessionType profession) {
@@ -75,7 +89,7 @@ final class TradeDemand {
         return blockedOrder(profession).isPresent() ? Level.BLOCKED : Level.NONE;
     }
 
-    /** O pedido do ofício que espera, e a trava que o segura: {@code CRAFT_STONE_MATERIAL:FLOWER_POT:CRAFT_INPUT} (Regra 512). */
+    /** O pedido do ofício que espera, e a trava que o segura: {@code CRAFT_STONE_MATERIAL:STONE_BRICKS:CRAFT_INPUT} (Regra 512). */
     Optional<String> blockedOrder(ProfessionType profession) {
         return blocked.entrySet().stream().filter(entry -> ProfessionRegistry.of(profession).canPerform(entry.getKey()))
                 .map(Map.Entry::getValue).findFirst();

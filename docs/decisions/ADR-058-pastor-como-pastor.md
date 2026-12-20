@@ -77,3 +77,9 @@ da Regra 374.
 - **Não decidido aqui:** conduzir vários animais com a comida na mão (opção C do autor), porque exige um Mixin novo na IA
   do animal.
 - `ShepherdHerding` passou para a classe `PenRegroup` a separação do curral misto, para não passar de 500 linhas.
+
+### Emenda de 19-12-2026 — prazo de condução da Regra 572
+
+A entrega ao curral continua fora do expediente. Na fase `LEAD`, vale o prazo pela distância da Regra 269, calculado
+no início da coleta. Vencido o prazo, o pastor amarra o animal no poste permitido mais próximo com vaga. Sem poste
+ao alcance, ele solta o animal. A conferência noturna pode resgatar o pastor após a condução terminar.

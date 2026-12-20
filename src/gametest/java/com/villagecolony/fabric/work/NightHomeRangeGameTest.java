@@ -1,5 +1,9 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.colony.model.VillageBounds;
+import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
@@ -29,6 +33,45 @@ public class NightHomeRangeGameTest implements FabricGameTest {
 
     /** A distância até a cama: além dos 48 do jogo, dentro dos 128 da regra. */
     private static final int BED_AWAY = 60;
+
+    /** Regra 572: a falta de cama não impede o resgate fora da vila. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "night_home_without_bed", tickLimit = 40)
+    public void aVillagerWithoutABedGetsBackToTheVillageAtNight(TestContext context) {
+        BlockPos center = new BlockPos(1, 1, 1);
+        BlockPos trapped = center.add(12, 0, 0);
+        ColonyFixture fixture = ColonyFixture.colonyAt(context, center);
+        fixture.colony().restoreBounds(VillageBounds.block(
+                MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(center))));
+        VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, trapped);
+        var world = context.getWorld();
+
+        try {
+            fixture.owning(villager.getUuid());
+            var worker = VillageColonyMod.WORKERS.register(villager.getUuid(), fixture.colony().id());
+            for (Direction side : Direction.Type.HORIZONTAL) {
+                context.setBlockState(trapped.offset(side), Blocks.STONE);
+                context.setBlockState(trapped.offset(side).up(), Blocks.STONE);
+            }
+            BlockPos before = villager.getBlockPos();
+            var missingBed = GlobalPos.create(world.getRegistryKey(), before.up(3));
+            villager.getBrain().remember(MemoryModuleType.HOME, missingBed);
+            BedLossLog.sample(world, worker, villager);
+            villager.getBrain().forget(MemoryModuleType.HOME);
+            BedLossLog.sample(world, worker, villager);
+            BedLossLog.sample(world, worker, villager);
+            context.assertTrue(BedTeleport.bedOf(world, villager).isEmpty(), "o aldeão do cenário tem cama");
+            context.assertFalse(NightHome.check(world, villager, villager.getUuid()),
+                    "o aldeão foi movido antes da segunda conferência");
+            context.assertTrue(NightHome.check(world, villager, villager.getUuid())
+                            && !villager.getBlockPos().equals(before)
+                            && villager.getBlockPos().isWithinDistance(context.getAbsolutePos(center), 3),
+                    "o aldeão sem cama ficou preso em vez de voltar ao centro");
+        } finally {
+            villager.discard();
+            fixture.cleanUp();
+        }
+        context.complete();
+    }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "night_home_range", tickLimit = 40)
     public void aVillagerFarFromItsBedWalksHomeInsteadOfTeleporting(TestContext context) {

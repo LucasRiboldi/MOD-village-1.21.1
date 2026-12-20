@@ -68,6 +68,14 @@ public final class NeighborhoodRoads {
     public static RoadLines.Result build(Set<ColonyPos> cells, ColonyPos center, Set<ColonyPos> fronts, PathTerrain terrain,
                                          NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow,
                                          int @org.jspecify.annotations.Nullable [] edge, Optional<MineHomeWay.Ends> mineHome) {
+        return build(cells, center, fronts, terrain, routes, dirty, limit, today, grow, edge, mineHome, Set.of());
+    }
+
+    /** Regra 574: as entradas da mina e da casa podem ganhar degraus para se ligar à malha. */
+    public static RoadLines.Result build(Set<ColonyPos> cells, ColonyPos center, Set<ColonyPos> fronts, PathTerrain terrain,
+                                         NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow,
+                                         int @org.jspecify.annotations.Nullable [] edge, Optional<MineHomeWay.Ends> mineHome,
+                                         Set<ColonyPos> mineFronts) {
         Map<Long, Integer> physical = new HashMap<>();
 
         cells.forEach(at -> physical.putIfAbsent(ColonyRoads.column(at.x(), at.z()), at.y()));
@@ -80,7 +88,7 @@ public final class NeighborhoodRoads {
 
         routes.movedHub = near.isEmpty() || near.getFirst().equals(hub) ? null : hub; // Regra 516
         CityStreets.Grid grid = CityStreets.build(hub, fronts, physical, terrain, routes, dirty, limit, today, grow, edge,
-                mineHome.filter(ends -> fronts.contains(ends.house()) && fronts.contains(ends.gate())));
+                mineHome.filter(ends -> fronts.contains(ends.house()) && fronts.contains(ends.gate())), mineFronts);
         Map<Long, Integer> columns = grid.columns();
         Map<Long, Integer> toLay = new HashMap<>();
         Set<Long> doors = new HashSet<>();

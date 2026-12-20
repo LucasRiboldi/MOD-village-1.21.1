@@ -1,12 +1,14 @@
 package com.villagecolony.core.construction.model;
 
 import com.villagecolony.core.type.ColonyPos;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * As ligações do grafo planejado, por par de nós (colunas empacotadas, a menor primeiro), com o traçado e o estado de cada
@@ -27,6 +29,9 @@ public final class NeighborhoodRoutes {
 
     /** O dia em que cada ligação usou a busca larga: ela abre muito mais colunas, e vale uma vez por dia. */
     private final Map<List<Long>, Long> wideDay = new HashMap<>();
+
+    /** Regra 575: a observação do terreno que barrou a tentativa, refeita na primeira busca de cada sessão. */
+    private final Map<List<Long>, Retry> failures = new HashMap<>();
 
     long today;
 
@@ -118,6 +123,34 @@ public final class NeighborhoodRoutes {
         Long before = wideDay.put(pair, today);
 
         return before == null || before != today;
+    }
+
+    /** Ao liberar a busca, mantém a vez pendente se o orçamento desta montagem acabar (Regra 575). */
+    boolean retryFailure(List<Long> pair, Set<Long> dirty, PathTerrain terrain) {
+        Retry retry = failures.get(pair);
+
+        if (retry == null || retry.day() != today || (retry.column() != null && retry.column().changed(dirty, terrain))) {
+            failures.remove(pair);
+            return true;
+        }
+
+        return false;
+    }
+
+    void rememberFailure(List<Long> pair, RoadLink link, StreetDeadEnd stop) {
+        if (link.state() == RoadEdgeState.FAILED) {
+            failures.put(pair, new Retry(today, stop.column()));
+        } else {
+            failures.remove(pair);
+        }
+    }
+
+    void retainConsidered(Set<List<Long>> considered) {
+        byPair.keySet().retainAll(considered);
+        failures.keySet().retainAll(considered);
+    }
+
+    private record Retry(long day, StreetDeadEnd.@Nullable Column column) {
     }
 
     /** Até quantos blocos a altura guardada de uma coluna acompanha o chão que mudou embaixo dela (Regra 494). */

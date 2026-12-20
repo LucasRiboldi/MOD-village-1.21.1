@@ -351,6 +351,7 @@ public final class MinerHands {
         job.settling = 0;
         job.stalled = 0;
         job.lease.reset();
+        job.passage.reset();
         job.descent.reset();
         MineApproachPath.forget(workerId);
 

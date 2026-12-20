@@ -65,10 +65,15 @@ final class MineAccess {
      *
      * @return vazio quando a entrada se alcança a pé, quando não há de onde partir, ou depois de desistir
      */
-    static Optional<BlockPos> leg(ServerWorld world, UUID colonyId) {
+    static Optional<BlockPos> leg(ServerWorld world, UUID colonyId, VillagerEntity worker, BlockPos mouth) {
         Optional<Access> access = accessOf(world, colonyId);
 
         if (access.isEmpty() || access.get().failures >= MAX_FAILURES) {
+            return Optional.empty();
+        }
+
+        // A rua recém-calçada pode chegar à boca antes da próxima medição do ReachMap (Regra 574).
+        if (!access.get().dug && MineApproachPath.hasHighRoad(world, worker, mouth, access.get().mine.colonyId())) {
             return Optional.empty();
         }
 
@@ -187,7 +192,7 @@ final class MineAccess {
         ACCESS.put(mineId, access);
 
         VillageColonyMod.LOGGER.info(
-                "Mine {} entrance cannot be reached on foot — the miners will dig an access from {} down to the level at {}",
+                "Mine {} reach map marked the entrance unreachable — tunnel fallback from {} to the level at {}",
                 colonyId.toString().substring(0, 8), start.get().toShortString(), level.toShortString());
 
         return Optional.of(access);

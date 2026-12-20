@@ -270,6 +270,26 @@ public final class MineClaims {
         STOOD_ASIDE.put(colonyId, workerId);
     }
 
+    /** A espera pelo ramal conta como pausa enquanto um dono avança (Regra 577). */
+    static boolean waitingForAdvancingBranch(UUID workerId, long now) {
+        if (!MinerSteps.waitingForBranch(workerId)) {
+            return false;
+        }
+        MinerWork.Job job = MinerWork.JOBS.get(workerId);
+        UUID[] taken = DIGGERS.get(MinerWork.mineIdOf(job));
+        if (taken == null) {
+            return false;
+        }
+        int usable = MinerWork.mineOf(job).map(Mine::branchesOpenNow).orElse(Mine.ARMS);
+        for (int index = 0; index < Math.min(usable, taken.length); index++) {
+            UUID owner = taken[index];
+            if (owner != null && VillagerStuck.advancing(owner, now)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Se a mina desta colônia está com <b>outro</b> mineiro.
      *

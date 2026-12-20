@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.coordination.SupplyException;
 import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.Supplies;
@@ -20,7 +21,8 @@ import java.util.UUID;
  * faltas e quatro buscas vazias, e o fundidor parava na fornalha a cada pedido. Desde a Regra 308, só para pedido de obra e
  * só enquanto a argila guardada nos baús está abaixo de {@link #STORED_CEILING}. Desde a Regra 381 (autor 26-11, K1 do jogo
  * da 0.4.148: "areia e cacto devem entrar na lista de aparecer automático quando a profissão precisa"), a areia e o
- * cacto também, cada um com o seu teto ({@link SupplyException#SURFACE_ON_REQUEST}).
+ * cacto também, cada um com o seu teto ({@link SupplyException#SURFACE_ON_REQUEST}). A areia só recebe
+ * a entrega imediata quando a busca já registrou a falta (Regra 578).
  */
 final class ClayOnRequest {
 
@@ -60,6 +62,9 @@ final class ClayOnRequest {
             boolean clay = CLAY.contains(raw);
 
             if ((!clay && !SURFACE.contains(raw)) || ColonyChests.countIn(world, chests, raw) > 0) {
+                continue;
+            }
+            if (raw == Items.SAND && !KnownAbsent.isAbsent(colonyId, ResourceType.SAND, world.getTime())) {
                 continue;
             }
 

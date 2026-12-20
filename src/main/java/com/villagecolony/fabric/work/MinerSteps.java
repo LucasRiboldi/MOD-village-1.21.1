@@ -174,6 +174,11 @@ final class MinerSteps {
                         MiningTarget.judge(world, job.target, villager.getBlockPos());
 
                 if (!verdict.eligible()) {
+                    if (verdict.rejection() == MiningTarget.Rejection.NO_PATH
+                            && job.passage.clear(world, villager, job, storage.get(), job.approach)) {
+                        WorkTargets.clear(workerId);
+                        return false;
+                    }
                     MinerHands.passOver(world, workerId, job, verdict.rejection());
 
                     return false;
@@ -186,9 +191,7 @@ final class MinerSteps {
 
             // Fora da mina, primeiro a boca de superfície e a descida nível por
             // nível; só no nível da pedra vale a perna de sempre (MineEntrance).
-            // Na descida o prazo de aproximação não corre: ir até a boca pode
-            // afastá-lo da pedra. Corre o prazo da descida, que aceita também
-            // descer mais fundo como avanço (MineLease.outOfTimeOnDescent).
+            // Regra 573. A boca tem outra régua de distância, mas trocar de ordem não renova o prazo.
             UUID mineId = MineWorkSites.idOf(job.task.colonyId(), workerId);
             BlockPos here = villager.getBlockPos();
             Optional<BlockPos> down = MineEntrance.legDown(world, mineId, here, job.target);
@@ -196,27 +199,21 @@ final class MinerSteps {
 
             // A entrada no alto não se alcança a pé: o acesso cavado desde a vila (MineAccess, 2026-10-22).
             if (approachingMine) {
-                if (MineAccess.atTheStart(world, mineId, here) && MineAccess.begin(world, villager, job)) {
-                    return false;
-                }
-
-                Optional<BlockPos> access = MineAccess.leg(world, mineId);
+                Optional<BlockPos> access = MineAccess.leg(world, mineId, villager, down.orElseThrow());
                 if (access.isPresent()) {
+                    if (MineAccess.atTheStart(world, mineId, here) && MineAccess.begin(world, villager, job)) {
+                        return false;
+                    }
                     down = access;
                 }
             }
 
             if (down.isPresent()) {
-                job.lease.reset();
-
-                // Nem o orçamento de caminhada: a descida inteira (vila, boca, três
-                // níveis) passava dos 2.400 tiques (playtest de 08-10, 15:28–15:46).
+                // A descida usa o prazo de progresso, sem o teto de caminhada no nível da pedra.
                 job.stalled = 0;
-            } else {
-                job.descent.reset();
             }
 
-            guardOrWalk(world, workerId, job, villager, down, approachingMine);
+            guardOrWalk(world, workerId, job, villager, down, approachingMine, storage.get());
 
             return false;
         }
@@ -281,38 +278,25 @@ final class MinerSteps {
      * O mineiro ainda não alcança a pedra: ou um guarda de travamento desiste da tarefa, ou ele anda
      * em direção a ela. Extraído de {@link #step} em 2026-10-15 (F3 do plano) sem mudar o fluxo.
      *
-     * <p>Os quatro guardas, na ordem: imobilidade ({@link WorkStall} — não saiu do bloco), aproximação
-     * ({@link MineLease#outOfTime} — andou sem chegar mais perto), descida ({@link MineLease#outOfTimeOnDescent}
-     * — a boca não encurtou e ele não desceu) e caminhada ({@link MinerWork#STALL_LIMIT} tiques sem
-     * chegar). Nenhum disparou → {@link #walkToward}.
+     * <p>Os guardas medem imobilidade, progresso no caminho e tempo de caminhada no nível da pedra.
      */
     private static void guardOrWalk(
             ServerWorld world, UUID workerId, Job job, VillagerEntity villager, Optional<BlockPos> down,
-            boolean approachingMine) {
+            boolean approachingMine, WorkerStorage storage) {
 
         // E se ele saiu do lugar — 2026-09-03. Ver WorkStall, que faz a pergunta do expediente sozinho.
         if (job.stall.stuck(world, villager)) {
             MinerDetours.stuck(world, villager, job, down, "it has not moved a block in "
                     + job.stall.ticks() + " ticks of work time");
-        } else if (job.lease.outOfTime(world, villager, job.target)) {
-            // E se ele anda sem chegar mais perto — E44, 2026-09-10. O caso que os outros não pegam:
-            // quem contorna sem fim sai do bloco (escapa do guarda de imobilidade) e ainda tem 2.400
-            // tiques de orçamento pela frente. Ver MineLease.
-            MinerDetours.stuck(world, villager, job, down, "it got no closer than "
-                    + String.format("%.1f", job.lease.closest())
-                    + " blocks in " + job.lease.ticks()
-                    + " ticks of work time");
-        } else if (down.isPresent() && job.descent.outOfTimeOnDescent(world, villager,
-                approachingMine ? down.get() : job.target)) {
-            MinerDetours.stuck(world, villager, job, down, "the way down got no closer than "
-                    + String.format("%.1f", job.descent.closest())
-                    + " blocks and no deeper in " + job.descent.ticks()
-                    + " ticks of work time");
+        } else if (job.lease.outOfTimeOnRoute(villager, job.target,
+                approachingMine ? down.orElseThrow() : null, down.isPresent())) {
+            MinerDetours.giveUpStuck(world, villager, job, down, "no progress along the mine route in "
+                    + job.lease.ticks() + " ticks of work time");
         } else if (job.stalled >= MinerWork.STALL_LIMIT) {
             MinerDetours.stuck(world, villager, job, down, "it walked for "
                     + job.stalled + " ticks of work time without arriving");
         } else {
-            walkToward(world, workerId, job, villager, down, approachingMine);
+            walkToward(world, workerId, job, villager, down, approachingMine, storage);
         }
     }
 
@@ -327,7 +311,7 @@ final class MinerSteps {
      */
     private static void walkToward(
             ServerWorld world, UUID workerId, Job job, VillagerEntity villager, Optional<BlockPos> down,
-            boolean approachingMine) {
+            boolean approachingMine, WorkerStorage storage) {
 
         // E se ele desceu, a aproximação guardada não serve mais (09-19): o approach fica acima do
         // degrau, a navegação não cumpre, e o guarda de imobilidade devolve a tarefa. Recalcular custa
@@ -345,16 +329,23 @@ final class MinerSteps {
         // O jogo já acha o caminho até a pedra: direto, sem perna (MinerDirectPath). Guardado, não
         // recalculado — a busca custa ~600 leituras e isto roda todo tique enquanto ele caminha.
         if (!approachingMine && MinerDirectPath.reaches(world, villager, job.approach)) {
+            job.passage.reset();
             WorkTargets.set(workerId, job.approach, MinerReach.ARRIVAL);
 
             return;
         }
 
+        if (!approachingMine && job.passage.clear(world, villager, job, storage, down.orElse(job.approach))) {
+            WorkTargets.clear(workerId);
+            return;
+        }
+
         if (down.isPresent()) {
             // Boca longe numa vila grande: anda por etapas até lá, por caminhos reais da navegação, em
-            // vez de mirar a boca a ~95 blocos e ficar "walking to nowhere" (2026-10-14). A falha e a
-            // liberação ficam com o guarda de descida (job.descent).
-            BlockPos leg = MineApproachPath.toward(world, villager, down.get());
+            // vez de mirar a boca a ~95 blocos e ficar "walking to nowhere" (2026-10-14).
+            BlockPos leg = approachingMine
+                    ? MineApproachPath.towardMine(world, villager, down.get(), job.task.colonyId())
+                    : MineApproachPath.toward(world, villager, down.get());
 
             // A descida que o pé não alcança é cavada (Regra 336).
             if (!MinerDetours.digTheWayDown(world, villager, job, leg)) {
@@ -479,6 +470,7 @@ final class MinerSteps {
         // pedra mais distante sem ter dado um passo por ela.
         job.lease.reset();
         job.descent.reset();
+        job.passage.reset();
 
         // <b>E o guarda de imobilidade NÃO é zerado aqui</b> — E36,
         // 2026-09-04. A pergunta que ele faz é <i>o aldeão saiu do

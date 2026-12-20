@@ -231,14 +231,15 @@ public final class BiomeConstructionSupply {
             ServerWorld world, UUID colonyId, ColonyPos near, Item item, String reason) {
 
         return stockForConstruction(world, colonyId, near, item, askedByTheBuild(colonyId, item),
-                reason, "no route delivered it");
+                DISPATCHES_BEFORE_STOCKING, reason, "no route delivered it");
     }
 
     /** Registra o diagnóstico do despacho junto com a quantidade atendida da peça na obra. */
     public static boolean stockForConstruction(
-            ServerWorld world, UUID colonyId, ColonyPos near, Item item, int asked, String reason, String detail) {
+            ServerWorld world, UUID colonyId, ColonyPos near, Item item, int asked, int dispatches,
+            String reason, String detail) {
         return stock(world, colonyId, chestsOf(world, colonyId, near, ProfessionType.BUILDER), item,
-                asked, reason, detail);
+                asked, dispatches, reason, detail);
     }
 
     /** Quanto da peça a obra ainda pede (mínimo 1): surge tudo de uma vez — autor, 2026-10-11. */
@@ -354,15 +355,14 @@ public final class BiomeConstructionSupply {
 
     private static boolean stock(
             ServerWorld world, UUID colonyId, List<ColonyPos> chests, Item item, int asked, String reason) {
-        return stock(world, colonyId, chests, item, asked, reason, "no route delivered it");
+        return stock(world, colonyId, chests, item, asked, DISPATCHES_BEFORE_STOCKING, reason, "no route delivered it");
     }
 
     private static boolean stock(
-            ServerWorld world, UUID colonyId, List<ColonyPos> chests, Item item, int asked, String reason,
-            String detail) {
-        // Natureza também, desde 2026-10-03: quem chega aqui não tem rota no
-        // bioma e falhou quatro vezes (ADR-036 item 6). Surge o que falta até o
-        // que a obra pede, de uma vez.
+            ServerWorld world, UUID colonyId, List<ColonyPos> chests, Item item, int asked, int dispatches,
+            String reason, String detail) {
+        // Depois do prazo de busca da obra (ADR-036 item 6 e Regra 578),
+        // surge de uma vez o que ainda falta no baú do construtor.
         int missing = asked - ColonyChests.countIn(world, chests, item);
 
         if (missing <= 0) {
@@ -381,8 +381,8 @@ public final class BiomeConstructionSupply {
         VillageColonyMod.LOGGER.info(
                 "The colony stocked {} x{} for construction after {} cycles without a delivery"
                         + " — no route delivered it (none in this biome, or one only on paper)",
-                item, missing - left, DISPATCHES_BEFORE_STOCKING);
-        SupplyGapLedger.report(world, colonyId, item, missing - left, ProfessionType.BUILDER, DISPATCHES_BEFORE_STOCKING,
+                item, missing - left, dispatches);
+        SupplyGapLedger.report(world, colonyId, item, missing - left, ProfessionType.BUILDER, dispatches,
                 reason, detail);
         return true;
     }

@@ -60,7 +60,8 @@ final class RoadGraphBuilds {
 
     /**
      * O grafo planejado, o único (ADR-065 etapa 4): malha de cidade entre o centro e as entradas, cada ligação por A*; a
-     * ligação guardada só é refeita quando um quadrado sujo a cruza (Regra 320).
+     * ligação feita é refeita quando um quadrado sujo a cruza (Regra 320). A falha espera o chão que a barrou ou o próximo
+     * dia (Regra 575).
      */
     static RoadLines.Result build(Input in) {
         Set<Long> dirty = dirty(in);
@@ -71,7 +72,8 @@ final class RoadGraphBuilds {
         RoadLines.Result result = com.villagecolony.core.construction.model.NeighborhoodRoads.build(in.cells(), in.center(),
                 in.fronts(), in.terrain(), routes, dirty, in.limit().stream().mapToInt(Integer::intValue).toArray(), in.today(),
                 com.villagecolony.fabric.integration.StreetGrowth.take(in.colonyId()),
-                in.edge().isEmpty() ? null : in.edge().stream().mapToInt(Integer::intValue).toArray(), in.mineHome());
+                in.edge().isEmpty() ? null : in.edge().stream().mapToInt(Integer::intValue).toArray(),
+                in.mineHome(), in.far());
 
         long micros = (System.nanoTime() - began) / 1_000L;
 

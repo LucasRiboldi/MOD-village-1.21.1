@@ -19,11 +19,13 @@ import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.BiomeConstructionSupply;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.integration.PlantPatch;
 import com.villagecolony.fabric.integration.SandNearWater;
 import com.villagecolony.fabric.integration.SupplyRoute;
 import com.villagecolony.fabric.integration.SupplySource;
 import com.villagecolony.fabric.integration.VillageStyle;
 import com.villagecolony.fabric.world.GeneratedVillages;
+import com.villagecolony.gametest.Arena;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BedBlock;
@@ -424,6 +426,53 @@ public final class BuilderMaterialsGameTest implements FabricGameTest {
                 setup.cleanUp();
             }
 
+            context.complete();
+        });
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "builder_materials_bookshelf_cane")
+    public void theBookshelfGivesTheFarmerTimeToGatherItsCane(TestContext context) {
+        BlockPos center = context.getAbsolutePos(new BlockPos(2, 2, 2));
+        Setup setup = setUp(context, center, Items.BOOKSHELF);
+        BlockPos cane = new BlockPos(6, 2, 5);
+        context.setBlockState(cane.down(), Blocks.SAND);
+        context.setBlockState(cane.down().north(), Blocks.WATER);
+        context.setBlockState(cane, Blocks.SUGAR_CANE);
+        context.setBlockState(cane.up(), Blocks.SUGAR_CANE);
+        var world = context.getWorld();
+        Arena.biomeAround(world, center, BiomeKeys.TAIGA);
+        UUID farmer = UUID.randomUUID();
+        UUID colony = setup.colony().id();
+        VillageColonyMod.WORKERS.register(farmer, colony).assign(ProfessionType.FARMER);
+        setup.project().moveTo(ConstructionState.PREPARING);
+        setup.project().moveTo(ConstructionState.BUILDING);
+        setup.project().moveTo(ConstructionState.WAITING_RESOURCES);
+        VillageColonyMod.CONSTRUCTIONS.register(setup.project());
+        ConstructionSupplyDispatches.renewForCycle(world, setup.colony());
+
+        context.waitAndRun(1, () -> {
+            var gather = VillageColonyMod.TASKS.create(colony, TaskType.COLLECT_SOIL,
+                    TaskPriority.PRODUCTION, ResourceType.SUGAR_CANE, 3);
+            try {
+                BlockPos caneAt = context.getAbsolutePos(cane);
+                context.assertTrue(world.getBiome(center).matchesKey(BiomeKeys.TAIGA)
+                                && PlantPatch.in(world, caneAt, caneAt.getY(), ResourceType.SUGAR_CANE).isPresent(),
+                        "o cenário precisa de uma fonte de cana na taiga");
+                ConstructionSupplyDispatches.prioritizeForCycle(world, setup.colony());
+                context.assertTrue(gather.priority() == TaskPriority.CONSTRUCTION_MATERIAL,
+                        "a coleta de cana não recebeu a prioridade da estante");
+                gather.reserveFor(farmer);
+                ConstructionSupplyDispatches.renewForCycle(world, setup.colony());
+                context.assertTrue(count(context, setup.builderChest(), Items.BOOKSHELF) == 0
+                                && !ConstructionSupplyDispatches.fallbackDue(setup.project().id(), Items.BOOKSHELF),
+                        "a estante ganhou suprimento automático antes de o fazendeiro recém-enviado colher");
+            } finally {
+                VillageColonyMod.TASKS.remove(gather.id());
+                VillageColonyMod.WORKERS.remove(farmer);
+                VillageColonyMod.CONSTRUCTIONS.removeOfColony(colony);
+                setup.cleanUp();
+                Arena.biomeAround(world, center, BiomeKeys.PLAINS);
+            }
             context.complete();
         });
     }

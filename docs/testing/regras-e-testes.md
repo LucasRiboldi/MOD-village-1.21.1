@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 458
+- **Cita a regra:** 465
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -108,9 +108,9 @@ classe prova menos ainda.
 | 95 | Todo ofício trabalha independente do pedido (produção contínua até os tetos) | classe | StandingWorkTest |
 | 96 | Todo trabalhador de ofício tem um baú nascido para ele (emenda à Regra 8) | classe | ChestSpawnerGameTest |
 | 97 | Baú cheio chama os outros ofícios, e os 10 últimos espaços dos baús da colônia ficam semp… | classe | IdleFixesGameTest, ProfessionChestOverflowGameTest, ProfessionChestSpreadGameTest |
-| 98 | O que a vila provou não ter no alcance não é mais buscado, e o raio varrido vazio espera | classe | EmptySweepsTest, KnownAbsentTest, LocateFallbackGameTest |
+| 98 | O que a vila provou não ter no alcance não é mais buscado, e o raio varrido vazio espera | classe | ClayOnRequestGameTest, EmptySweepsTest, KnownAbsentTest |
 | 99 | O alcance da coleta cresce com a vila | classe | GatheringReachTest |
-| 100 | Autossuficiência: britador do pedreiro (pedra → areia), janela sem vidro, compostor do fa… | classe | BuilderMaterialsGameTest, CrusherGameTest, FarmerCompostGameTest |
+| 100 | Autossuficiência: britador do pedreiro (pedra → areia), janela sem vidro, compostor do fa… | classe | BuilderMaterialsGameTest, ClayOnRequestGameTest, CrusherGameTest |
 | 101 | Receita de tingir peça pronta é ignorada | classe | RecolorRecipesTest |
 | 102 | Toda vila nasce com 2 ovelhas, 2 galinhas, 2 vacas e 2 porcos | classe | VillageFarmAnimalsGameTest |
 | 103 | Grama ao pé do poste da ovelha amarrada, e o golem sai do curral pela porteira | classe | DesertFixesGameTest, PostGrassGameTest |
@@ -579,3 +579,10 @@ classe prova menos ainda.
 | 569 | Fora do centro, a árvore mais perto do lenhador (opção B do autor 19-12, jogo da 0.4.276:… | cita | TreeNearestGameTest |
 | 570 | O registro do Zelador diz o motivo da espera (opção B do autor 19-12, jogo da 0.4.276: 13… | cita | KeeperLogTest, PathTrimKeeperGameTest |
 | 571 | As ruas traçadas de novo são contadas (opção B do autor 19-12, jogo da 0.4.276: 143 de 26… | cita | NeighborhoodRoadsTest |
+| 572 | Quem está preso à noite pode voltar sem cama (opção C do autor 19-12, jogo da 0.4.279; em… | cita | NightHomeRangeGameTest, ShepherdHerdingGameTest |
+| 573 | O mineiro desobstrui a passagem ou libera o ramal (opção B para a 0.4.281, item 2 do plan… | cita | MineDescentLeaseGameTest |
+| 574 | A mina do alto tem caminho (opção B para a 0.4.282, item 3 do plano da 0.4.280). A rua li… | cita | MineHighEntranceGameTest |
+| 575 | A rua que falhou espera o terreno mudar (opção B para a 0.4.283, item 4 do plano da 0.4.2… | cita | BlockedStreetRetryGameTest |
+| 576 | A árvore sem acesso dá vez à próxima (opção B para a 0.4.284, item 5 do plano da 0.4.280)… | cita | LumberjackDetoursGameTest |
+| 577 | O vai e volta sem progresso conta como travamento (opção B para a 0.4.285, ADR-088). A gu… | cita | VillagerStuckGameTest |
+| 578 | Serviço próprio quando a obra espera (opção B para a 0.4.286, item 7 do plano). O pedreir… | cita | ClayOnRequestGameTest |

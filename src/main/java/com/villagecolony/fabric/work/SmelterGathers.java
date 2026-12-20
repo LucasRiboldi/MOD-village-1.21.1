@@ -13,6 +13,7 @@ import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.BiomeConstructionSupply;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 
 import java.util.List;
@@ -36,20 +37,35 @@ final class SmelterGathers {
     private SmelterGathers() {
     }
 
-    /** Regra 301 e Regra 381: o pedido na fila já pode receber o cru no baú do próprio ofício. */
+    /** Regras 301, 381 e 578: a fundição sem cru abre a coleta de areia antes da entrega de contingência. */
     static void supplyWaiting(ServerWorld world, Colony colony, List<ColonyPos> chests, Task smelting, List<Item> raws) {
         if (smelting.priority() != TaskPriority.CONSTRUCTION_MATERIAL) {
             return;
         }
+        boolean hasSmelterChest = false;
         for (var worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
             if (worker.profession().orElse(null) != ProfessionType.SMELTER) {
                 continue;
             }
             var own = VillageColonyMod.STORAGES.of(worker.villagerId());
+            hasSmelterChest |= own.isPresent();
             if (own.isPresent() && ClayOnRequest.stockIfMissing(
                     world, colony.id(), chests, own.get().chestPosition(), raws, true)) {
                 return;
             }
+        }
+
+        UUID colonyId = colony.id();
+        if (hasSmelterChest && raws.contains(Items.SAND) && ColonyChests.countIn(world, chests, Items.SAND) == 0
+                && !KnownAbsent.isAbsent(colonyId, ResourceType.SAND, world.getTime())
+                && !Crusher.covers(world, colony)) {
+            VillageColonyMod.TASKS.ofColony(colonyId).stream()
+                    .filter(task -> task.isOpen() && task.type() == TaskType.COLLECT_SURFACE_RESOURCE
+                            && task.targetResource() == ResourceType.SAND)
+                    .findFirst()
+                    .orElseGet(() -> VillageColonyMod.TASKS.create(colonyId, TaskType.COLLECT_SURFACE_RESOURCE,
+                            TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.SAND, ORDER))
+                    .reprioritize(TaskPriority.CONSTRUCTION_MATERIAL);
         }
     }
 

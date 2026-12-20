@@ -1180,6 +1180,7 @@ public class LumberjackGameTest implements FabricGameTest {
         BlockPos chest = new BlockPos(2, 2, 2);
         BlockPos stand = new BlockPos(3, 2, 4);
 
+        Arena.floor(context, 8, 1, Blocks.STONE.getDefaultState());
         plantTree(context, base);
         for (int y = 4; y < logCount; y++) {
             context.setBlockState(base.up(y), Blocks.OAK_LOG.getDefaultState());
@@ -1289,8 +1290,8 @@ public class LumberjackGameTest implements FabricGameTest {
      * ela é a mais próxima, e a busca é determinística — e o lenhador
      * seguinte trava no mesmo lugar.
      *
-     * <p>A árvore fica numa torre sem escada, alcançável pela busca e não
-     * pelos pés.
+     * <p>O lenhador começa ao lado da árvore, no alto de uma torre.
+     * Depois de reservar o tronco, ele perde o acesso antes de cortar.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumber_stall_guard_the_stall_guard_returns_the_task_and_forgets_the_tree",
             tickLimit = 400)
@@ -1298,7 +1299,8 @@ public class LumberjackGameTest implements FabricGameTest {
         // Alta o bastante para o pulo de 2 (Regra 159) não pôr o tronco ao alcance (LumberjackWork.REACH) do chão.
         BlockPos marooned = new BlockPos(4, 8, 4);
         BlockPos chest = new BlockPos(2, 2, 2);
-        BlockPos stand = new BlockPos(3, 2, 6);
+        BlockPos stand = marooned.east().south();
+        BlockPos below = new BlockPos(3, 2, 6);
 
         for (int x = 1; x <= 8; x++) {
             for (int z = 1; z <= 8; z++) {
@@ -1306,12 +1308,14 @@ public class LumberjackGameTest implements FabricGameTest {
             }
         }
 
-        // Uma coluna isolada com a árvore em cima: a busca a enxerga, os
-        // pés não chegam nela.
+        // Uma coluna isolada com a árvore e a plataforma de partida no topo.
         for (int y = 2; y <= 7; y++) {
             context.setBlockState(new BlockPos(4, y, 4), Blocks.STONE.getDefaultState());
         }
 
+        context.setBlockState(stand.down(), Blocks.STONE.getDefaultState());
+        context.setBlockState(stand, Blocks.AIR.getDefaultState());
+        context.setBlockState(stand.up(), Blocks.AIR.getDefaultState());
         plantTree(context, marooned);
 
         context.setBlockState(chest, Blocks.CHEST.getDefaultState());
@@ -1321,6 +1325,9 @@ public class LumberjackGameTest implements FabricGameTest {
 
         VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, stand);
         villager.setBreedingAge(0);
+        BlockPos start = context.getAbsolutePos(stand);
+        villager.refreshPositionAndAngles(start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0, 0);
+        villager.setAiDisabled(true);
 
         Colony colony = Colony.create(
                 UUID.randomUUID(),
@@ -1401,10 +1408,21 @@ public class LumberjackGameTest implements FabricGameTest {
             throw failure;
         }
 
+        boolean[] lostAccess = {false};
+        context.runAtEveryTick(() -> {
+            if (!lostAccess[0] && task.state() == TaskState.EXECUTING) {
+                lostAccess[0] = true;
+                context.setBlockState(stand.down(), Blocks.AIR.getDefaultState());
+                BlockPos landing = context.getAbsolutePos(below);
+                villager.refreshPositionAndAngles(landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5, 0, 0);
+            }
+        });
+
         context.runAtTick(300, () -> {
             TreeChoice.restoreStallLimit();
 
             try {
+                context.assertTrue(lostAccess[0], "o lenhador não reservou a árvore antes de perder o acesso");
                 context.assertTrue(
                         task.state() == TaskState.AVAILABLE,
                         "o guarda não devolveu a tarefa à fila — ela está em " + task.state());
@@ -1795,6 +1813,7 @@ public class LumberjackGameTest implements FabricGameTest {
         BlockPos chest = new BlockPos(2, 2, 2);
         BlockPos stand = new BlockPos(3, 2, 4);
 
+        Arena.floor(context, 8, 1, Blocks.STONE.getDefaultState());
         plantTree(context, base);
         context.setBlockState(chest, Blocks.CHEST.getDefaultState());
         Arena.holdWorkTime(context, Schedule.WORK_TIME);
@@ -1866,6 +1885,7 @@ public class LumberjackGameTest implements FabricGameTest {
         BlockPos chest = new BlockPos(2, 2, 2);
         BlockPos stand = new BlockPos(3, 2, 4);
 
+        Arena.floor(context, 8, 1, Blocks.STONE.getDefaultState());
         plantTree(context, base);
         context.setBlockState(chest, Blocks.CHEST.getDefaultState());
         Arena.holdWorkTime(context, Schedule.WORK_TIME);
@@ -1971,6 +1991,7 @@ public class LumberjackGameTest implements FabricGameTest {
         BlockPos first = new BlockPos(2, 2, 2);
         BlockPos second = new BlockPos(6, 2, 6);
 
+        Arena.floor(context, 8, 1, Blocks.STONE.getDefaultState());
         plantTree(context, first);
         plantTree(context, second);
         Arena.holdWorkTime(context, Schedule.WORK_TIME);
@@ -1993,6 +2014,7 @@ public class LumberjackGameTest implements FabricGameTest {
             VillagerEntity villager = context.spawnEntity(
                     EntityType.VILLAGER, new BlockPos(4, 2, 4));
             villager.setBreedingAge(0);
+            villager.setOnGround(true);
 
             owned.owning(villager.getUuid());
 
@@ -2111,6 +2133,8 @@ public class LumberjackGameTest implements FabricGameTest {
         BlockPos center = new BlockPos(1, 2, 1);
         BlockPos pillar = new BlockPos(2, 2, 2);
         BlockPos tree = new BlockPos(6, 2, 6);
+
+        Arena.floor(context, 8, 1, Blocks.STONE.getDefaultState());
 
         // O pilar é construção: tronco sem copa, e alto o bastante para
         // continuar recusado depois do BARE_TRUNK_LIMIT de 2026-09-15 —

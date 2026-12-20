@@ -1,8 +1,9 @@
 # ADR-088 — Uma guarda única contra travamento, para todas as profissões
 
 **Estado:** aceita. Decisão do autor em 2026-12-19, opção C da auditoria dos dois jogos da 0.4.279
-([causas](../testing/relatorios/jogo-20261219-1320-causas.md)). **Ainda não implementada.** O plano por versão está em
-[`Plano-0.4.280-opcao-C.md`](../technical/Plano-0.4.280-opcao-C.md). Emenda as Regras 128, 142, 309 e 403 quando o código entrar.
+([causas](../testing/relatorios/jogo-20261219-1320-causas.md)). A 0.4.285 observa todos os aldeões da colônia e aplica os dois
+primeiros degraus só ao mineiro (opção B do item 6, Regra 577). O plano por versão está em
+[`Plano-0.4.280-opcao-C.md`](../technical/Plano-0.4.280-opcao-C.md). As emendas às Regras 128, 142, 309 e 403 dependem dos degraus seguintes.
 
 ## Evidência
 
@@ -32,8 +33,13 @@ quase sem cavar. Já existem cinco guardas, e cada caso passou por um buraco ent
    quando o teste dela passa pela nova.
 7. **Tudo no registro.** Cada degrau sai em `VC_STUCK`, com o aldeão, o ofício, o lugar, há quanto tempo e o degrau.
 
-Os números (tamanho da área, tempo de cada degrau, tempo de descanso do lugar) não foram escolhidos pelo autor. Eles saem da
-distribuição dos registros dos jogos da 0.4.279, e o agente que implementar os registra aqui.
+### Limites iniciais da 0.4.285
+
+- Uma amostra a cada 20 tiques e área de 2 blocos de raio. Aos 200 tiques sem progresso (10 segundos), registra `observed`.
+- Só no mineiro com alvo de trabalho, a partir de 240 tiques (12 segundos), descarta o caminho antigo e registra `reroute`.
+- Se o mesmo alvo continuar travado por mais 120 tiques (6 segundos), registra `target_wait`, usa a pausa já prevista em
+  `MineMarks` e solta a pedra. O pedido fica reservado ao mineiro.
+- Os prazos são iniciais. O playtest no deserto deve conferir a frequência e a utilidade dos registros antes de ampliar as ações.
 
 ## O que não foi escolhido
 

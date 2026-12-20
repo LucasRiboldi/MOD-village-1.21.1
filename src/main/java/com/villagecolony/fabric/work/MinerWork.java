@@ -214,8 +214,8 @@ public final class MinerWork {
         long nextRoute;
         BlockPos waypoint;
         int shortestRoute = Integer.MAX_VALUE;
-
         int stalled;
+        final MinePassage passage = new MinePassage();
 
         /** Se ele saiu do lugar, e há quanto tempo não sai. */
         final WorkStall stall = new WorkStall();
@@ -223,7 +223,7 @@ public final class MinerWork {
         /** Se ele está encurtando a distância até a pedra — E44. Ver MineLease. */
         final MineLease lease = new MineLease();
 
-        /** Se a descida pela boca avança, em distância ou em nível. Ver MineLease. */
+        /** Se a subida pela escada avança, em distância ou em nível. Ver MineLease. */
         final MineLease descent = new MineLease();
 
         /** O desvio em curso, cavando e pondo bloco — ADR-025. Ver MinerDetours. */

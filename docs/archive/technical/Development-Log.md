@@ -2,6 +2,57 @@
 
 # Development-Log.md
 
+## 0.4.286, serviço do pedreiro, coleta e saída do curral
+
+- Opção B para o item 7 do plano, Regra 578. A oficina livre do pedreiro repõe a reserva, preservando os insumos dos pedidos abertos. O vaso sem argila espera sem marcar o ofício como bloqueado. Cana e areia ganham tempo de coleta antes da contingência. O Zelador no curral conhecido volta a conferir a saída mesmo no mesmo bloco.
+- `./gradlew.bat build` passou na base. Os quatro GameTests novos falharam antes da correção por estoque vazio, suprimento antes da coleta (cana e areia) e saída sem usar o portão. Na rodada focada com as regressões, todos os 57 passaram. A rodada de `python -m unittest discover -s tests` passou nos 243 testes com o Git Bash no `Path` do processo.
+- O Sentinela `full` `20261220T173838Z` aprovou propriedades, auditoria e mutação (85%). A repetição `20261220T174645Z` aprovou as duas suítes restantes após o ajuste de tamanho de `PenEscape.java`: testes unitários e 1.590 GameTests. `rules_to_readme.py --check` e `rule_coverage.py` passaram.
+
+## 20-12-2026 — 0.4.285, guarda única com recuperação no mineiro
+
+- Opção B para o item 6 do plano, Regra 577 e primeira etapa da ADR-088. `VillagerStuck` usa a amostragem de `WorkTime` e registra `VC_STUCK` quando o aldeão insiste sem sair de uma área pequena. O progresso real e as pausas previstas reiniciam a contagem.
+- `./gradlew.bat build` passou na base. `VillagerStuckGameTest` reproduziu o vai e volta entre dois blocos e falhou pela falta de registro. Com a observação ativa, o travamento foi registrado e o aldeão dormindo ficou fora do registro.
+- Os dois testes do mineiro falharam antes das ações de recuperação. Depois, o mineiro chegou pelo caminho refeito e pôs a pedra bloqueada em espera, conforme o cenário. O pedido permaneceu com ele. O teste de chegada isola a navegação da abertura de novas minas. A rodada focada de mina e travamento passou com nove GameTests.
+- Sentinela `fast` `20261220T141528Z` passou nas três suítes, com 1.585 GameTests. O cenário de replantio do lenhador falhou de forma intermitente na rodada anterior e passou nesta. `./gradlew.bat build remapJar` gerou a candidata 0.4.285.
+
+## 20-12-2026 — 0.4.284, a árvore sem caminho dá vez à próxima
+
+- Opção B para o item 5 do plano, Regra 576. `TreeApproach` verifica um lado de corte ou o primeiro trecho de uma caminhada longa antes da reserva. Quando a busca falha com o lenhador no chão, pausa o tronco inteiro por 600 tiques e registra `VC_LUMBER_TREE_WAIT`. `TreeMarks` aplica a pausa à busca, que dá preferência ao bosque maduro próximo quando a alternativa é uma caminhada longa.
+- A base passou em `./gradlew.bat build`. Na 0.4.283, `LumberjackDetoursGameTest` falhou porque o lenhador escolheu a árvore isolada. Os quatro GameTests focados passaram com a correção. O tronco ficou em espera e o lenhador continuou o mesmo pedido ao reservar a árvore alcançável por outro lado.
+- Os 62 GameTests de lenhador passaram. Os cenários de corte e replantio têm piso caminhável. O teste do guarda de travamento perde o acesso depois da reserva e ainda confere a devolução da tarefa e a linha de desistência.
+- Sentinela `fast` `20261220T133229Z` passou nas três suítes, com 1.582 GameTests. `./gradlew.bat build remapJar` gerou a candidata 0.4.284.
+- O próximo playtest no deserto mede se menos de 25% dos pedidos de madeira são largados.
+
+## 20-12-2026 — 0.4.283, a rua bloqueada espera o terreno mudar
+
+- Opção B para o item 4 do plano, Regra 575 e emenda na ADR-065. `StreetDeadEnd` guarda a coluna recusada mais perto da chegada. `NeighborhoodRoutes` deixa cada ligação falha em espera até o piso ou o bloqueio nessa coluna mudar, ou até o próximo dia do jogo. A primeira busca após reabrir o mundo refaz essa observação.
+- `./gradlew.bat build` passou na 0.4.282. O novo `BlockedStreetRetryGameTest` falhou nessa base com sete buscas falhas após uma obra em outra região. O teste usa o traçado planejado e chão do servidor Fabric.
+- A rodada focada aprovou oito GameTests. A obra distante gerou zero buscas. Uma mudança na mesma região preservou a pausa das ligações falhas. A conferência voltou no dia seguinte. Abrir a passagem no muro liberou o traçado no mesmo dia e a rua chegou à ponta.
+- O Sentinela `fast` `20261220T121540Z` aprovou os testes unitários, de propriedades e 1.581 GameTests. `./gradlew.bat build remapJar` passou. As três cópias do JAR instalado têm SHA-256 `1990490D…`.
+- O próximo playtest mede a taxa de falhas e o custo médio das buscas em `VC_ROAD_TRACES` e `VC_COST_ROADS`.
+
+## 20-12-2026 — 0.4.282, caminho até a mina do alto
+
+- Opção B para o item 3 do plano, Regra 574. O GameTest com o arco 40 blocos acima da vila falhou na 0.4.281. Após 300 tiques sem sair do lugar, o mineiro devolveu a tarefa.
+- `StreetRouter` admite baixar um bloco de chão natural em um degrau da ligação da mina. `MineYard` reconhece o pátio depois de a escada descer de nível. `MineRoadWalk` segue a rua por trechos que a navegação alcança. `MineEntrance` distingue a encosta do nível enterrado.
+- Na rodada focada, os 21 GameTests passaram. O mineiro alcançou a boca em 781 tiques com a mesma tarefa, mesmo com a medição anterior do `ReachMap` marcando o arco como inalcançável. A bancada usa o calçamento real para preparar a subida.
+- O Sentinela `fast` `20261220T115356Z` aprovou os testes unitários, de propriedades e 1.580 GameTests. A subida levou 775 tiques nessa rodada. `./gradlew.bat build remapJar` passou e as três cópias locais do JAR instalado têm o mesmo SHA-256 `9BD4A897…`.
+- Falta confirmar em jogo o calçamento feito pelo Zelador. A seleção de outra boca quando falta um caminho possível segue pendente.
+
+## 20-12-2026 — 0.4.281, o mineiro sai do vai e volta
+
+- Opção B para o item 2 do plano, Regra 573. `MineLease` conta a falta de progresso entre as ordens de descer e de chegar à pedra. Ao vencer, `MinerDetours` devolve a tarefa e libera o ramal. `MinePassage` limpa a passagem imediata ou baixa um degrau dentro do desenho da mina com piso preservado.
+- O GameTest força a alternância entre os dois pontos do degrau para reproduzir as ordens sem depender de a navegação Vanilla escolher o movimento. A correção faz o segundo mineiro obter a mesma vaga. Os outros cenários conferem a retirada de areia e cascalho e a altura do degrau com piso preservado.
+- Os três cenários novos falharam com o código anterior. Com a correção, passaram os quatro GameTests focados. O Sentinela `fast` `20261220T033113Z` aprovou os testes unitários, de propriedades e os 1.579 GameTests.
+- O próximo playtest mede se o mineiro volta a trabalhar em mais de 60% do tempo no deserto.
+
+## 19-12-2026 — 0.4.280, resgate sem cama e prazo de condução
+
+- Item 1 da opção C, Regra 572. `NightHome` usa o resgate para o centro após duas conferências parado fora da vila. `ShepherdHerding` usa o prazo pela distância na fase `LEAD` e reutiliza o abandono que amarra no poste próximo.
+- Os dois cenários falharam antes da correção. A rodada focada em `NightHomeRange,ShepherdHerding,PenEscape,HomeMove` passou 23 GameTests e registrou uma linha `VC_BED_LOST` na perda simulada de `HOME`.
+- O Sentinela `fast` `20261220T022423Z` passou os testes unitários, de propriedades e os 1.576 GameTests. A perda simulada registrou uma linha com `observed=bed_missing`.
+- `BedLossLog` observa uma vez por segundo. A perda real descrita no playtest da 0.4.279 ainda precisa de evidência em jogo.
+
 ## 19-12-2026 — 0.4.277 a 0.4.279, as causas do jogo da 0.4.276
 
 - Opção B do autor, Regras 559 a 571. Superfície (0.4.277), mina (0.4.278), aldeões e medições (0.4.279).

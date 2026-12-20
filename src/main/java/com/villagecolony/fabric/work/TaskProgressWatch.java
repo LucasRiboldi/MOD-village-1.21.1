@@ -76,7 +76,10 @@ public final class TaskProgressWatch {
 
     /** Progresso útil reinicia somente a tarefa que produziu efeito no mundo. */
     static void progressed(Task task) {
-        task.executor().ifPresent(STALLED::remove);
+        task.executor().ifPresent(id -> {
+            STALLED.remove(id);
+            VillagerStuck.progressed(id);
+        });
     }
 
     static void clearAll() {

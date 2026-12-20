@@ -18,6 +18,37 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.286] — candidata
+
+- O pedreiro livre repõe seu estoque sem gastar materiais de outros pedidos. Se faltar argila para os tijolos do vaso, o pedido espera sem marcar o ofício como bloqueado.
+- A vila dá tempo para a coleta de cana da estante e areia do vidro. Se precisar de suprimento automático, registra a entrega em `VC_SUPPLY`.
+- O Zelador volta a conferir a saída do curral pequeno mesmo quando está parado e usa o portão quando pode (Regra 578).
+
+## [0.4.285] — candidata, 2026-12-20
+
+- A guarda registra em `VC_STUCK` quando um aldeão insiste em andar sem sair de uma área pequena. O sono e outras pausas previstas ficam fora da contagem. Só para o mineiro, a guarda pede outro caminho e, se ele continuar travado, deixa a pedra em espera. O pedido fica com o mineiro (Regra 577, ADR-088).
+
+## [0.4.284] — candidata, 2026-12-20
+
+- O lenhador verifica o acesso antes de reservar a árvore. Pode usar outro lado do tronco ou deixar a árvore em espera por 30 segundos e procurar outra com o mesmo pedido. O bosque próximo com árvore madura ganha vez antes de uma caminhada longa (Regra 576).
+
+## [0.4.283] — candidata, 2026-12-20
+
+- Quando uma rua falha, a vila aguarda uma mudança no ponto bloqueado ou o próximo dia do jogo. Uma obra distante deixa de disparar a busca da rua e dos desvios de lado (Regra 575).
+
+## [0.4.282] — candidata, 2026-12-20
+
+- A rua liga a vila à casa do mineiro e à entrada no alto. Quando a encosta exige, o Zelador baixa um degrau de terra. O mineiro sobe por trechos que consegue andar e mantém a tarefa ao chegar ao arco (Regra 574).
+
+## [0.4.281] — candidata, 2026-12-20
+
+- O mineiro remove areia ou cascalho da passagem e pode reduzir um degrau alto quando o desenho da mina permite. Alternar entre descer e ir à pedra mantém a mesma contagem. Sem avanço no prazo, o ramal fica livre para outro mineiro (Regra 573).
+
+## [0.4.280] — candidata, 2026-12-19
+
+- À noite, o trabalhador parado fora da vila e sem cama volta ao centro. A condução do pastor ao curral tem prazo pela distância. Ao vencer, a ovelha fica no poste externo mais próximo com vaga, ou solta se não houver poste (Regra 572).
+- `VC_BED_LOST` registra a perda observada de `HOME`, com a última cama lembrada, ocupação, outra memória de trabalhador para a mesma cama e vagas do ponto de interesse quando disponíveis.
+
 ## [0.4.279] — candidata, 2026-12-19
 
 - Os aldeões só escolhem trabalho dentro da área que o jogo mantém em movimento; antes paravam na borda (Regra 567).

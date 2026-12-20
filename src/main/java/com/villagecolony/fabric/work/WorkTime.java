@@ -158,14 +158,19 @@ public final class WorkTime {
 
         for (Worker worker : List.copyOf(VillageColonyMod.WORKERS.all())) {
             UUID id = worker.villagerId();
+            var entity = world.getEntity(id);
+            if (entity instanceof VillagerEntity villager && villager.isAlive()) {
+                BedLossLog.sample(world, worker, villager);
+                VillagerStuck.sample(world, worker, villager);
+            }
 
-            if (!(world.getEntity(id) instanceof VillagerEntity villager) || !villager.isAlive()
+            if (!(entity instanceof VillagerEntity villager) || !villager.isAlive()
                     || !PenEscape.isWorking(world, worker.colonyId())
                     || !WorkHours.isWorkTime(world, villager)) {
                 BADGES.put(id, Badge.OFF);
                 STUCK_SINCE.remove(id);
 
-                if (world.getEntity(id) instanceof VillagerEntity off && off.isAlive()) {
+                if (entity instanceof VillagerEntity off && off.isAlive()) {
                     boolean dayOff = !off.isSleeping() && WorkHours.isDayOff(world, off); // Regra 435
                     ShownState.record(id, off.isSleeping() ? "SLEEP" : dayOff ? "DAY_OFF" : "OFF",
                             dayOff ? "day_off" : ""); // Regra 463
@@ -202,6 +207,7 @@ public final class WorkTime {
             }
         }
 
+        VillagerStuck.endSample(now);
         if (now - windowStart >= REPORT_EVERY) {
             report(now - windowStart);
             WaitReasons.report(now - windowStart);
@@ -331,6 +337,7 @@ public final class WorkTime {
     /** Registra execução produtiva que não depende de uma tarefa ainda aberta (DEC-103). */
     static void produced(UUID id, long now) {
         PRODUCED.put(id, now);
+        VillagerStuck.progressed(id);
     }
 
     /** A regra da classificação, sem o mundo — para o teste. */

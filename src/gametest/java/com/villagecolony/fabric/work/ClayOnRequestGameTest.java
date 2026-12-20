@@ -1,10 +1,19 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.coordination.SupplyException;
+import com.villagecolony.core.storage.model.WorkerStorage;
+import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.type.ResourceType;
+import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.integration.SandNearWater;
 import com.villagecolony.fabric.integration.Supplies;
+import com.villagecolony.gametest.Arena;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.inventory.Inventory;
@@ -13,6 +22,7 @@ import net.minecraft.item.Items;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.biome.BiomeKeys;
 
 import java.util.List;
 import java.util.UUID;
@@ -81,8 +91,7 @@ public class ClayOnRequestGameTest implements FabricGameTest {
 
     /**
      * Regra 381 (autor 26-11, K1 do jogo da 0.4.148: "areia e cacto devem entrar na lista de aparecer automático quando a
-     * profissão precisa"): a areia e o cacto pedidos para a obra aparecem no baú do ofício, como a argila, e o ofício não
-     * sai da vila atrás deles.
+     * profissão precisa"): o cacto e a areia já registrada como ausente surgem sob pedido (Regra 578).
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "clay_on_request_sand", tickLimit = 5)
     public void sandAndCactusAppearOnRequest(TestContext context) {
@@ -91,8 +100,13 @@ public class ClayOnRequestGameTest implements FabricGameTest {
         UUID colony = UUID.randomUUID();
         long before = Supplies.sessionCount(colony, SupplyException.SURFACE_ON_REQUEST);
 
-        context.assertTrue(ClayOnRequest.stockIfMissing(context.getWorld(), colony, List.of(own), own,
-                List.of(Items.SAND), true), "Regra 381: a areia não apareceu no pedido");
+        KnownAbsent.register(colony, ResourceType.SAND, context.getWorld().getTime());
+        try {
+            context.assertTrue(ClayOnRequest.stockIfMissing(context.getWorld(), colony, List.of(own), own,
+                    List.of(Items.SAND), true), "Regra 381: a areia já procurada não apareceu no pedido");
+        } finally {
+            KnownAbsent.found(colony, ResourceType.SAND);
+        }
         context.assertTrue(ClayOnRequest.stockIfMissing(context.getWorld(), colony, List.of(own), own,
                 List.of(Items.CACTUS), true), "Regra 381: o cacto não apareceu no pedido");
         context.assertTrue(ColonyChests.countIn(context.getWorld(), List.of(own), Items.SAND) == ClayOnRequest.SURGE
@@ -100,6 +114,61 @@ public class ClayOnRequestGameTest implements FabricGameTest {
                 "Regra 381: a areia e o cacto não estão no baú do ofício");
         context.assertTrue(Supplies.sessionCount(colony, SupplyException.SURFACE_ON_REQUEST) > before,
                 "Regra 381: a areia surgida não foi declarada no VC_SUPPLY");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "clay_on_request_search_sand", tickLimit = 5)
+    public void theSmelterGivesSandCollectionTheFirstChance(TestContext context) {
+        context.setBlockState(OWN, Blocks.CHEST);
+        BlockPos beach = new BlockPos(3, 1, 3);
+        context.setBlockState(beach, Blocks.SAND);
+        context.setBlockState(beach.east(), Blocks.WATER);
+        var world = context.getWorld();
+        BlockPos center = context.getAbsolutePos(OWN);
+        Arena.biomeAround(world, center, BiomeKeys.TAIGA);
+        ColonyPos own = MinecraftTypeAdapter.toColonyPos(center);
+        Colony colony = Colony.create(UUID.randomUUID(), own);
+        VillageColonyMod.COLONIES.register(colony);
+        UUID smelter = UUID.randomUUID();
+        VillageColonyMod.WORKERS.register(smelter, colony.id()).assign(ProfessionType.SMELTER);
+        VillageColonyMod.STORAGES.register(WorkerStorage.of(smelter, own));
+        VillageColonyMod.TASKS.create(colony.id(), TaskType.SMELT_MATERIAL,
+                TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.GLASS, 2);
+        long before = Supplies.sessionCount(colony.id(), SupplyException.SURFACE_ON_REQUEST);
+
+        try {
+            context.assertTrue(world.getBiome(center).matchesKey(BiomeKeys.TAIGA)
+                            && SandNearWater.within(world, context.getAbsolutePos(beach), 1),
+                    "o cenário precisa de areia junto à água na taiga");
+            context.assertFalse(ClayOnRequest.stockIfMissing(
+                    world, colony.id(), List.of(own), own, List.of(Items.SAND), true),
+                    "a areia surgiu antes de o fundidor procurar a margem");
+            FurnaceFeed.orderForWaitingSmelts(world, colony);
+            FurnaceFeed.orderForWaitingSmelts(world, colony);
+            context.assertTrue(VillageColonyMod.TASKS.ofColony(colony.id()).stream()
+                            .filter(task -> task.type() == TaskType.COLLECT_SURFACE_RESOURCE
+                                    && task.targetResource() == ResourceType.SAND
+                                    && task.priority() == TaskPriority.CONSTRUCTION_MATERIAL)
+                            .count() == 1,
+                    "o vidro devia abrir um único pedido prioritário de coleta de areia");
+            context.assertTrue(ColonyChests.countIn(world, List.of(own), Items.SAND) == 0
+                            && Supplies.sessionCount(colony.id(), SupplyException.SURFACE_ON_REQUEST) == before,
+                    "houve suprimento antes de procurar areia");
+
+            KnownAbsent.register(colony.id(), ResourceType.SAND, world.getTime());
+            context.assertTrue(ClayOnRequest.stockIfMissing(
+                    world, colony.id(), List.of(own), own, List.of(Items.SAND), true),
+                    "a falta comprovada devia liberar o suprimento automático");
+            context.assertTrue(Supplies.sessionCount(colony.id(), SupplyException.SURFACE_ON_REQUEST) > before,
+                    "o suprimento por falta comprovada ficou sem VC_SUPPLY");
+        } finally {
+            KnownAbsent.found(colony.id(), ResourceType.SAND);
+            VillageColonyMod.TASKS.ofColony(colony.id()).forEach(task -> VillageColonyMod.TASKS.remove(task.id()));
+            VillageColonyMod.STORAGES.remove(smelter);
+            VillageColonyMod.WORKERS.remove(smelter);
+            VillageColonyMod.COLONIES.remove(colony.id());
+            Arena.biomeAround(world, center, BiomeKeys.PLAINS);
+        }
         context.complete();
     }
 }

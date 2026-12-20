@@ -480,11 +480,10 @@ public class ShepherdHerdingGameTest implements FabricGameTest {
     }
 
     /**
-     * Regra 309: rumo a um curral, a coleta não tem prazo nem expediente, e a corda que se solta é refeita — o pastor leva
-     * o animal até o curral seja qual for a distância e só o solta dentro dele.
+     * Regras 309 e 572: dentro do prazo, a coleta rumo ao curral continua fora do expediente e refaz a corda que se solta.
      */
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_pen_no_deadline", tickLimit = 40)
-    public void aHerdToAPenNeverGivesUp(TestContext context) {
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_pen_after_hours", tickLimit = 40)
+    public void aHerdToAPenContinuesAtNightWithinTheDeadline(TestContext context) {
         ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(4, 1, 4));
         VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(1, 1, 1));
         CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(3, 1, 1));
@@ -495,12 +494,12 @@ public class ShepherdHerdingGameTest implements FabricGameTest {
                 VillageColonyMod.WORKERS.register(shepherd.getUuid(), fixture.colony().id()).assign(ProfessionType.SHEPHERD);
                 cow.attachLeash(shepherd, true);
 
-                // O curral a 90 blocos, a coleta começada há 100.000 tiques, e de noite.
+                // O curral a 90 blocos, a coleta ainda dentro do prazo, e de noite.
                 BlockPos outside = shepherd.getBlockPos().add(60, 0, 30);
                 BlockPos gate = outside.add(0, 0, 1);
                 BlockPos inside = outside.add(0, 0, 2);
                 ShepherdPens.Pen pen = new ShepherdPens.Pen(gate, inside, outside, java.util.Set.of(inside), true);
-                ShepherdHerding.Herd herd = new ShepherdHerding.Herd(cow.getUuid(), gate, context.getWorld().getTime() - 100_000);
+                ShepherdHerding.Herd herd = new ShepherdHerding.Herd(cow.getUuid(), gate, context.getWorld().getTime());
                 herd.pen = pen;
                 herd.phase = ShepherdHerding.Phase.LEAD;
                 context.getWorld().setTimeOfDay(18_000);
@@ -521,5 +520,42 @@ public class ShepherdHerdingGameTest implements FabricGameTest {
 
             context.complete();
         });
+    }
+
+    /** Regra 572: o prazo libera o pastor para o resgate noturno. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_pen_lead_deadline", tickLimit = 40)
+    public void anExpiredLeadTiesTheSheepToTheNearbyPost(TestContext context) {
+        var world = context.getWorld();
+        BlockPos penSide = context.getAbsolutePos(new BlockPos(1, 1, 1));
+        BlockPos post = new BlockPos(5, 1, 5);
+        context.setBlockState(post.down(), Blocks.STONE);
+        context.setBlockState(post, Blocks.OAK_FENCE);
+        var shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 1, 2));
+        var sheep = context.spawnEntity(EntityType.SHEEP, new BlockPos(4, 1, 5));
+        var outside = penSide.add(60, 0, 30);
+        var pen = new ShepherdPens.Pen(outside.north(), outside.north(2), outside,
+                java.util.Set.of(outside.north(2)), true);
+        var herd = new ShepherdHerding.Herd(sheep.getUuid(), pen.gate(), world.getTime() - 100_000);
+        herd.pen = pen;
+        herd.phase = ShepherdHerding.Phase.LEAD;
+
+        try {
+            sheep.attachLeash(shepherd, true);
+            WorkTargets.setLeadingAnimal(shepherd.getUuid(), outside, 2);
+            context.assertTrue(NearbyFences.isTetherPost(world, context.getAbsolutePos(post)),
+                    "o cenário não tem um poste onde amarrar a ovelha");
+            context.assertFalse(ShepherdHerding.step(world, shepherd.getUuid(), herd),
+                    "a condução ao curral continuou depois do prazo");
+            context.assertTrue(sheep.getLeashHolder() instanceof LeashKnotEntity knot
+                            && knot.getAttachedBlockPos().equals(context.getAbsolutePos(post)),
+                    "a ovelha não ficou amarrada no poste próximo");
+            context.assertFalse(WorkTargets.isLeadingAnimal(shepherd.getUuid()),
+                    "o destino de condução ainda bloqueia o resgate do pastor");
+        } finally {
+            WorkTargets.clear(shepherd.getUuid());
+            sheep.discard();
+            shepherd.discard();
+        }
+        context.complete();
     }
 }

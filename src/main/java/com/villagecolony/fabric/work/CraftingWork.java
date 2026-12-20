@@ -361,6 +361,7 @@ public final class CraftingWork {
             villager.swingHand(Hand.MAIN_HAND, true);
         }
 
+        VillagerStuck.progressed(villager.getUuid());
         if (++job.progress < TICKS_PER_PIECE) {
             return true;
         }

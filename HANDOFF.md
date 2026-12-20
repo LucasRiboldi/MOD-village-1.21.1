@@ -1,14 +1,13 @@
 # Handoff — Village Colony
 
-## ⭐ Retomada — comece aqui (2026-12-19)
+## ⭐ Retomada — comece aqui (2026-12-20)
 
-- **Tarefa:** implementar a opção C do autor, uma versão por item, da 0.4.280 à 0.4.286. Siga o [plano](docs/technical/Plano-0.4.280-opcao-C.md), que traz a causa provada, o lugar no código, o teste e o aceite de cada item, e a [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md). A escolha já foi feita: não pergunte A, B ou C de novo.
-- **Primeiro passo:** branch nova a partir da `main`, `./gradlew.bat build`, e o item 1 (aldeão sem cama e pastor com animal na corda) com o GameTest que falha antes.
-- **Estado do código:** a `main` tem tudo até a 0.4.279. Nenhuma linha da opção C foi escrita. Próxima regra livre: 572. Próxima ADR livre: 089.
-- **Jogo:** JAR 0.4.279 (`9F0CF941…`) instalado no TLauncher. Ela já foi jogada; o próximo jogo espera a 0.4.280 ou mais nova. Peça um mundo por vez: dois jogos abertos juntos gravam no mesmo `latest.log`.
-- **Última bateria completa:** Sentinela `full` `20261219T121653Z` PASS, 1.574 GameTests, na 0.4.279. Depois dela só mudaram documentos.
+- **Estado do código.** Codex aplicou a opção B do item 7 do [plano](docs/technical/Plano-0.4.280-opcao-C.md), Regra 578, na branch `codex/0.4.286-servico-e-suprimento`, sobre a 0.4.285. A recomendação foi GPT-6.1 Sol com esforço alto. A sessão manteve o modelo ativo. Próximas numerações livres, 579 e ADR-089.
+- **Reprodução.** O pedreiro deixou o estoque vazio com a obra parada por um vaso, a estante e o vidro receberam suprimento antes da coleta de cana e areia, e o Zelador saiu sem usar o portão. Os quatro GameTests falharam na 0.4.285 antes da correção. Depois, 57 GameTests passaram na rodada focada, com os cenários de material na taiga. Os 243 testes Python passaram com o Git Bash.
+- **Sentinela.** `20261220T173838Z` aprovou propriedades, auditoria (1 GameTest) e mutação (85%). `20261220T174645Z` aprovou unidades e os 1.590 GameTests gerais após ajustar o limite de linhas de `PenEscape`. A regra e o histórico cobrem a decisão. Não há entrada nova para arquivar na base de conhecimento.
+- **Jogo.** Em mundo novo na taiga, observar o estoque do pedreiro, a busca de cana e areia e as entregas em `VC_SUPPLY`. No deserto, observar o Zelador saindo pelo portão do curral pequeno vazio. As outras verificações do ciclo estão no [TODO](TODO.md). Use um mundo por vez, porque os dois jogos gravam no mesmo `latest.log`.
 - **Autorizações do autor:** Auto-fix em todo PR e merge na `main` com a CI verde. Release só com pedido. Não apagar branches nem stashes, e deixar o `.mcp.json` local fora dos commits.
-- **Causa ainda não provada:** por que a casa do aldeão some da memória. O plano pede medir (`VC_BED_LOST`) antes de corrigir.
+- **Causa ainda não provada:** por que a casa do aldeão some da memória. `VC_BED_LOST` registra a transição de `HOME` e o estado observado da cama. O GameTest registrou `observed=bed_missing` na perda simulada. Cruze o próximo `latest.log` com as notas e o save antes de corrigir a causa.
 
 ## Retomada — série 0.4.248 a 0.4.268
 

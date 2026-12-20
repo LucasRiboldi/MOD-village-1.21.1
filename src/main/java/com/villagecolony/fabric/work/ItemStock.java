@@ -106,7 +106,11 @@ public final class ItemStock {
         DRY.clear();
     }
 
-    /** Se a obra aberta da colônia está parada esperando material: aí o estoque de enfeite espera (Regra 232). */
+    /** Regra 232: o estoque cede à obra. O pedreiro ocupa a bancada livre com material de sobra (Regra 578). */
+    private static boolean stockMustYield(UUID colonyId, TaskType family) {
+        return family != TaskType.CRAFT_STONE_MATERIAL && buildWaits(colonyId);
+    }
+
     static boolean buildWaits(UUID colonyId) {
         return VillageColonyMod.CONSTRUCTIONS.openOf(colonyId)
                 .filter(project -> project.state() == com.villagecolony.core.construction.model.ConstructionState.WAITING_RESOURCES)
@@ -145,7 +149,7 @@ public final class ItemStock {
     /** Completa um pedido que dá para fazer por artesão do ofício. O pedido sem material não ocupa vaga (Regra 484). */
     private static void refill(ServerWorld world, Colony colony, TaskType family) {
         if (itemsOf(colony.id(), family).isEmpty() || DRY.contains(keyOf(colony.id(), family))
-                || buildWaits(colony.id())) {
+                || stockMustYield(colony.id(), family)) {
             return;
         }
 
@@ -214,8 +218,8 @@ public final class ItemStock {
             return Optional.empty();
         }
 
-        // A obra manda (Regra 232): com a obra aberta esperando material, a ordem de estoque cede a bancada.
-        if (buildWaits(colony.get().id())) {
+        // A obra tem prioridade na bancada (Regras 232 e 578).
+        if (stockMustYield(colony.get().id(), job.task.type())) {
             ORDERS.remove(job.task.id());
             CraftingWork.finish(job, workerId, "the open build waits for material", pathOf(item), "RESERVED_FOR_BUILD");
 

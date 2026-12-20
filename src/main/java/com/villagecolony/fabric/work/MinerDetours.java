@@ -287,6 +287,12 @@ public final class MinerDetours {
             return;
         }
 
+        giveUpStuck(world, villager, job, down, why);
+    }
+
+    /** Regra 573. O prazo de progresso na rota já venceu. O próximo mineiro pode assumir o ramal. */
+    static void giveUpStuck(ServerWorld world, VillagerEntity villager, Job job,
+            Optional<BlockPos> down, String why) {
         Optional<BlockPos> way = WorkTargets.of(villager.getUuid())
                 .filter(target -> target.getY() - villager.getBlockY() >= MinerSteps.CLIMB_OUT_BELOW);
         boolean belowItsWay = way.isPresent();
