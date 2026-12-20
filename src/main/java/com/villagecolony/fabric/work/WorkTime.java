@@ -161,6 +161,7 @@ public final class WorkTime {
             var entity = world.getEntity(id);
             if (entity instanceof VillagerEntity villager && villager.isAlive()) {
                 BedLossLog.sample(world, worker, villager);
+                VillagerStuck.sample(world, worker, villager);
             }
 
             if (!(entity instanceof VillagerEntity villager) || !villager.isAlive()
@@ -206,6 +207,7 @@ public final class WorkTime {
             }
         }
 
+        VillagerStuck.endSample(now);
         if (now - windowStart >= REPORT_EVERY) {
             report(now - windowStart);
             WaitReasons.report(now - windowStart);
@@ -335,6 +337,7 @@ public final class WorkTime {
     /** Registra execução produtiva que não depende de uma tarefa ainda aberta (DEC-103). */
     static void produced(UUID id, long now) {
         PRODUCED.put(id, now);
+        VillagerStuck.progressed(id);
     }
 
     /** A regra da classificação, sem o mundo — para o teste. */

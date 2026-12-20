@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 20-12-2026 — 0.4.285, guarda única com recuperação no mineiro
+
+- Opção B para o item 6 do plano, Regra 577 e primeira etapa da ADR-088. `VillagerStuck` usa a amostragem de `WorkTime` e registra `VC_STUCK` quando o aldeão insiste sem sair de uma área pequena. O progresso real e as pausas previstas reiniciam a contagem.
+- `./gradlew.bat build` passou na base. `VillagerStuckGameTest` reproduziu o vai e volta entre dois blocos e falhou pela falta de registro. Com a observação ativa, o travamento foi registrado e o aldeão dormindo ficou fora do registro.
+- Os dois testes do mineiro falharam antes das ações de recuperação. Depois, o mineiro chegou pelo caminho refeito e pôs a pedra bloqueada em espera, conforme o cenário. O pedido permaneceu com ele. O teste de chegada isola a navegação da abertura de novas minas. A rodada focada de mina e travamento passou com nove GameTests.
+- Sentinela `fast` `20261220T141528Z` passou nas três suítes, com 1.585 GameTests. O cenário de replantio do lenhador falhou de forma intermitente na rodada anterior e passou nesta. `./gradlew.bat build remapJar` gerou a candidata 0.4.285.
+
 ## 20-12-2026 — 0.4.284, a árvore sem caminho dá vez à próxima
 
 - Opção B para o item 5 do plano, Regra 576. `TreeApproach` verifica um lado de corte ou o primeiro trecho de uma caminhada longa antes da reserva. Quando a busca falha com o lenhador no chão, pausa o tronco inteiro por 600 tiques e registra `VC_LUMBER_TREE_WAIT`. `TreeMarks` aplica a pausa à busca, que dá preferência ao bosque maduro próximo quando a alternativa é uma caminhada longa.

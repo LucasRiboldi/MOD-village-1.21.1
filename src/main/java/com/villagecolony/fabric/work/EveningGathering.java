@@ -101,6 +101,15 @@ public final class EveningGathering {
         report(world, colony, called, there);
     }
 
+    /** Já chegou à reunião e pode ficar no mesmo lugar (Regra 577). */
+    static boolean isAtMeeting(ServerWorld world, VillagerEntity villager, Worker worker) {
+        return WorkClock.isGatheringTime(world.getTimeOfDay()) && mayGather(world, villager, worker)
+                && VillageColonyMod.COLONIES.find(worker.colonyId())
+                        .map(colony -> spotOf(world, villager, MinecraftTypeAdapter.toBlockPos(colony.center())))
+                        .filter(spot -> villager.getBlockPos().isWithinDistance(spot, AT_THE_SPOT))
+                        .isPresent();
+    }
+
     /** O mineiro só vai à reunião no dia de folga (Regra 435, emenda da Regra 195). */
     private static boolean mayGather(ServerWorld world, VillagerEntity villager, Worker worker) {
         boolean miner = worker.profession().filter(ProfessionType.MINER::equals).isPresent();

@@ -160,8 +160,11 @@ public final class SmelterWork {
             }
 
             // Funde ao lado da forja, se houver (Regra 532); sem ela, onde está (Regra 263).
-            if (!atForge(world, entry.getKey(), job)
-                    || ++job.progress < TICKS_PER_PIECE) {
+            if (!atForge(world, entry.getKey(), job)) {
+                return false;
+            }
+            VillagerStuck.progressed(entry.getKey());
+            if (++job.progress < TICKS_PER_PIECE) {
                 return false;
             }
 

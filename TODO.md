@@ -19,7 +19,9 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] Playtest 0.4.283: medir menos de 20% de falhas no `VC_ROAD_TRACES` e média de montagem abaixo de 100 ms no `VC_COST_ROADS`.
   - [x] 0.4.284: lenhador confere o acesso, põe a árvore sem caminho em espera e busca outra com o mesmo pedido (Regra 576).
   - [ ] Playtest 0.4.284: medir menos de 25% de tarefas de madeira largadas no deserto e conferir as pausas em `VC_LUMBER_TREE_WAIT`.
-  - [ ] 0.4.285: guarda única contra travamento (ADR-088), primeiro medindo, depois agindo.
+  - [x] 0.4.285: `VC_STUCK` distingue o vai e volta do sono. Só o mineiro refaz o caminho e põe o alvo em espera se ainda estiver travado (Regra 577, ADR-088).
+  - [ ] Playtest 0.4.285: cruzar `VC_STUCK` com os diários no deserto. Conferir se o mineiro chega pelo caminho refeito ou trabalha em outra pedra, e se as pausas normais ficam fora do registro.
+  - [ ] ADR-088: decidir as próximas profissões e os degraus de devolução da tarefa e resgate após a evidência em jogo.
   - [ ] 0.4.286: serviço próprio para o pedreiro, cana e areia na taiga, curral pequeno vazio.
 - [ ] 🟡 **Blocos que surgiram nos jogos da 0.4.279** — buscar fluxo: farinha de osso 10.768, terra arada 396, plantação 334, relva 226, trigo 204, ferro bruto 128, carvão 64, lã branca 37, areia 32, bambu 29, caminho 23, botão de selva 16, água 9, granito 7, corantes 59.
 - [ ] 🟡 **Falta ver das 0.4.277 a 0.4.279** — os dois jogos de 19-12 confirmaram a maior parte. Sem caso ainda: cavalo solto (559), caminho tirado pelo jogador (563) e volta da fenda (565); teto da caverna parcial (566).

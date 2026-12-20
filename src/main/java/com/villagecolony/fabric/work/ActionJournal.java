@@ -160,6 +160,11 @@ public final class ActionJournal {
         append(worker, action, "", what, amount, at, -1, detail, HOLDING.get(worker), null);
         BedChoice.worked(worker, action, at);
         BlockLedger.action(worker, action, what, amount);
+        switch (action) {
+            case "CLEARED_PASSAGE", "DUG_STAIRS", "FELLED", "FELLED_TREE", "HARVESTED", "LEVELLED",
+                    "MINED", "PAVED", "PLACED", "SHEARED", "SHORED" -> VillagerStuck.progressed(worker);
+            default -> { }
+        }
     }
 
     /** Registra a entrega física com o identificador do pedido, mesmo quando a entrega é parcial. */

@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 463
+- **Cita a regra:** 464
 - **Só usa a classe indicada:** 89
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -584,3 +584,4 @@ classe prova menos ainda.
 | 574 | A mina do alto tem caminho (opção B para a 0.4.282, item 3 do plano da 0.4.280). A rua li… | cita | MineHighEntranceGameTest |
 | 575 | A rua que falhou espera o terreno mudar (opção B para a 0.4.283, item 4 do plano da 0.4.2… | cita | BlockedStreetRetryGameTest |
 | 576 | A árvore sem acesso dá vez à próxima (opção B para a 0.4.284, item 5 do plano da 0.4.280)… | cita | LumberjackDetoursGameTest |
+| 577 | O vai e volta sem progresso conta como travamento (opção B para a 0.4.285, ADR-088). A gu… | cita | VillagerStuckGameTest |
