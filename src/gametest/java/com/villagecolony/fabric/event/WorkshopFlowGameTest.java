@@ -128,6 +128,37 @@ public final class WorkshopFlowGameTest implements FabricGameTest {
         }));
     }
 
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "workshop_waiting_for_a_pot", tickLimit = 410)
+    public void theMasonStocksHisOwnPiecesWhileTheBuildWaitsForAPot(TestContext context) {
+        Shop shop = new Shop(context, ProfessionType.MASON, 1);
+        shop.stock(Items.STONE, 64);
+        shop.stock(Items.COBBLESTONE, 64);
+        ConstructionProject project = ConstructionProject.plan(shop.colony.id(), Blueprint.of(
+                ResourceId.vanilla("village/plains/houses/test_workshop_pot"),
+                List.of(new BlueprintBlock(new ColonyPos(0, 0, 0),
+                        MinecraftTypeAdapter.toResourceId(Blocks.POTTED_DANDELION)))), shop.chest);
+        VillageColonyMod.CONSTRUCTIONS.register(project);
+        project.moveTo(ConstructionState.PREPARING);
+        project.moveTo(ConstructionState.BUILDING);
+        project.moveTo(ConstructionState.WAITING_RESOURCES);
+        Task pot = shop.order(TaskType.CRAFT_STONE_MATERIAL, ResourceType.FLOWER_POT, 1);
+        pot.reprioritize(TaskPriority.CONSTRUCTION_MATERIAL);
+
+        ItemStock.openOrders(context.getWorld(), shop.colony);
+        for (int tick = 1; tick < 380; tick += 20) {
+            context.runAtTick(tick, () -> IdleHands.assignNow(context.getWorld(), shop.colony));
+        }
+
+        context.runAtTick(390, () -> shop.finish(() -> {
+            context.assertTrue(pot.state() == TaskState.AVAILABLE && shop.count(Items.FLOWER_POT) == 0,
+                    "sem tijolo, o pedido do vaso devia continuar em espera");
+            context.assertTrue(List.of(Items.COBBLESTONE_STAIRS, Items.COBBLESTONE_WALL, Items.COBBLESTONE_SLAB,
+                            Items.STONE_SLAB, Items.STONE_BRICKS, Items.STONE_STAIRS, Items.STONE_BUTTON).stream()
+                    .anyMatch(piece -> shop.count(piece) > 0),
+                    "a obra esperava o vaso e o pedreiro deixou todo o estoque de pedra vazio");
+        }));
+    }
+
     /** Regra 486: feita a peça da obra, o carpinteiro não serra o resto da tora. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "workshop_keeps_logs", tickLimit = 400)
     public void aFinishedBuildOrderDoesNotBurnTheLogs(TestContext context) {
@@ -204,13 +235,23 @@ public final class WorkshopFlowGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "workshop_blocked_demand", tickLimit = 200)
     public void onlyOrdersWithoutMaterialCountAsBlocked(TestContext context) {
         Shop shop = new Shop(context, ProfessionType.MASON, 1);
-        shop.order(TaskType.CRAFT_STONE_MATERIAL, ResourceType.FLOWER_POT, 1);
+        shop.order(TaskType.CRAFT_STONE_MATERIAL, ResourceType.STONE_BRICKS, 1);
 
         context.runAtTick(150, () -> shop.finish(() -> {
             context.assertTrue(shop.seconds("productive_blocked") > 0 && shop.seconds("idle") == 0
                             && shop.seconds("no_demand") == 0,
-                    "Regra 487: o vaso sem tijolo devia contar como bloqueado: " + shop.line());
+                    "Regra 487: o pedido de tijolo de pedra sem pedra devia contar como bloqueado: " + shop.line());
         }));
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "workshop_pot_demand", tickLimit = 200)
+    public void aPotWaitingForClayDoesNotCountAsBlockedMasonWork(TestContext context) {
+        Shop shop = new Shop(context, ProfessionType.MASON, 1);
+        shop.order(TaskType.CRAFT_STONE_MATERIAL, ResourceType.FLOWER_POT, 1);
+
+        context.runAtTick(150, () -> shop.finish(() ->
+                context.assertTrue(shop.seconds("no_demand") > 0 && shop.seconds("productive_blocked") == 0,
+                        "o vaso sem argila devia esperar sem contar como bloqueio do pedreiro: " + shop.line())));
     }
 
     /** Regra 512: a areia que o pedreiro dá conta de moer não deixa o fundidor como bloqueado. */

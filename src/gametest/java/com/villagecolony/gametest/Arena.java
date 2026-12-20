@@ -7,11 +7,13 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Clearable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.world.biome.Biome;
 
 /**
  * Montagem de terreno que vários GameTests copiavam — ADR-035 §7.
@@ -114,6 +116,17 @@ public final class Arena {
                 context.setBlockState(new BlockPos(x, y, z), block);
             }
         }
+    }
+
+    /** Ajusta o bioma até quatro blocos de distância da posição absoluta. */
+    public static void biomeAround(ServerWorld world, BlockPos at, RegistryKey<Biome> biome) {
+        BlockPos from = at.add(-4, -4, -4);
+        BlockPos to = at.add(4, 4, 4);
+        world.getChunk(from);
+        world.getChunk(to);
+        world.getServer().getCommandManager().executeWithPrefix(world.getServer().getCommandSource().withSilent(),
+                "fillbiome " + from.getX() + " " + from.getY() + " " + from.getZ() + " "
+                        + to.getX() + " " + to.getY() + " " + to.getZ() + " " + biome.getValue());
     }
 
     /**

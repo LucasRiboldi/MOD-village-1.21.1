@@ -2,8 +2,10 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WalkOverride;
+import com.villagecolony.fabric.integration.PenFloors;
 import com.villagecolony.gametest.Arena;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
@@ -134,6 +136,7 @@ public final class PenEscapeGameTest implements FabricGameTest {
 
     private static void forget(TestContext context, Colony colony, VillagerEntity villager) {
         forceChunks(context, false);
+        PenFloors.update(colony.id(), java.util.List.of());
 
         UUID id = villager.getUuid();
 
@@ -325,6 +328,30 @@ public final class PenEscapeGameTest implements FabricGameTest {
         Colony colony = colony(context);
 
         awaitOut(context, colony, workerBeforeNextScan(context, colony), true);
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_escape_keeper_empty",
+            tickLimit = TICKS)
+    public void theGroundskeeperLeavesAnEmptyPenThroughItsGate(TestContext context) {
+        pen(context, true);
+        Colony colony = colony(context);
+        VillagerEntity keeper = workerBeforeNextScan(context, colony);
+        BlockPos start = context.getAbsolutePos(CENTER);
+        var world = context.getWorld();
+        var enclosed = FencedIn.penAt(world, start);
+        context.assertTrue(enclosed.enclosed(), "a arena não tem um curral fechado");
+
+        // O aldeão foi visto no mesmo bloco com o portão aberto antes de fecharem o curral.
+        var gate = context.getBlockState(GATE);
+        context.setBlockState(GATE, gate.with(FenceGateBlock.OPEN, true));
+        context.assertFalse(PenEscape.check(world, keeper), "o trajeto com o portão aberto devia estar livre");
+        context.setBlockState(GATE, gate);
+        PenFloors.update(colony.id(), java.util.List.of(enclosed.reach()));
+
+        long untilSpawn = Math.floorMod(PenEscape.SCAN_EVERY - 2 - world.getTime(), PenEscape.SCAN_EVERY);
+        context.waitAndRun(untilSpawn + 1, () ->
+                VillageColonyMod.WORKERS.find(keeper.getUuid()).orElseThrow().assign(ProfessionType.GROUNDSKEEPER));
+        awaitOut(context, colony, keeper, true);
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_escape_jump",

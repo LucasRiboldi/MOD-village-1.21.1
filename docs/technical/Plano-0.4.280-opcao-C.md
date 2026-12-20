@@ -2,7 +2,7 @@
 
 - **Decisão do autor (2026-12-19):** opção C, a solução estrutural: todos os nove achados, mais a guarda única da
   [ADR-088](../decisions/ADR-088-guarda-unica-de-travamento.md).
-- **Estado:** itens 1 a 6 implementados (Regras 572 a 577). Os itens 2 a 6 receberam a opção B do autor. A perda da memória `HOME` segue em investigação com `VC_BED_LOST`. O próximo item é o 7, na 0.4.286.
+- **Estado:** itens 1 a 7 implementados (Regras 572 a 578). Os itens 2 a 7 receberam a opção B do autor. A confirmação no próximo playtest tem cenários no [TODO](../../TODO.md). A perda da memória `HOME` segue em investigação com `VC_BED_LOST`.
 - **Evidência:** [causas](../testing/relatorios/jogo-20261219-1320-causas.md), números do
   [deserto](../testing/relatorios/jogo-20261219-1320-deserto.md) e da [taiga](../testing/relatorios/jogo-20261219-1320-taiga.md).
 - **Modelo:** Opus 5.5 com esforço alto, ou o equivalente da tabela do Codex. O `CLAUDE.md` §0.2.2 pede o "ok" do autor na troca
@@ -104,8 +104,8 @@ A opção B do autor aplica a [ADR-088](../decisions/ADR-088-guarda-unica-de-tra
 Continue o Village Colony em C:\Users\lucas\Desktop\MOD-village-1.21.1. Responda em português simples.
 Leia HANDOFF.md (primeira seção), docs/agentes/Como-trabalhar-com-o-autor.md, STATE.md (60 linhas),
 docs/technical/Plano-0.4.280-opcao-C.md e docs/decisions/ADR-088-guarda-unica-de-travamento.md.
-O autor já escolheu a opção C para o ciclo em 19-12-2026. Peça a escolha e o OK para a correção de cada etapa.
-Retome pelo item 7 do plano (0.4.286), conforme o estado em HANDOFF.md. Reproduza a falha antes da
-correção. Uma versão por item, um commit por versão. Não apague branches nem stashes
+O autor escolheu a opção C para o ciclo em 19-12-2026. A 0.4.286 fecha as correções previstas.
+Retome pelo teste de jogo da candidata, conforme o estado em HANDOFF.md. Cruze `VC_BED_LOST`
+com as notas e o save antes de corrigir a causa da perda da cama. Não apague branches nem stashes
 e deixe o .mcp.json local fora dos commits.
 ```

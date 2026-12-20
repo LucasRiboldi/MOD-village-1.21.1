@@ -2,6 +2,12 @@
 
 # Development-Log.md
 
+## 0.4.286, serviço do pedreiro, coleta e saída do curral
+
+- Opção B para o item 7 do plano, Regra 578. A oficina livre do pedreiro repõe a reserva, preservando os insumos dos pedidos abertos. O vaso sem argila espera sem marcar o ofício como bloqueado. Cana e areia ganham tempo de coleta antes da contingência. O Zelador no curral conhecido volta a conferir a saída mesmo no mesmo bloco.
+- `./gradlew.bat build` passou na base. Os quatro GameTests novos falharam antes da correção por estoque vazio, suprimento antes da coleta (cana e areia) e saída sem usar o portão. Na rodada focada com as regressões, todos os 57 passaram. A rodada de `python -m unittest discover -s tests` passou nos 243 testes com o Git Bash no `Path` do processo.
+- O Sentinela `full` `20261220T173838Z` aprovou propriedades, auditoria e mutação (85%). A repetição `20261220T174645Z` aprovou as duas suítes restantes após o ajuste de tamanho de `PenEscape.java`: testes unitários e 1.590 GameTests. `rules_to_readme.py --check` e `rule_coverage.py` passaram.
+
 ## 20-12-2026 — 0.4.285, guarda única com recuperação no mineiro
 
 - Opção B para o item 6 do plano, Regra 577 e primeira etapa da ADR-088. `VillagerStuck` usa a amostragem de `WorkTime` e registra `VC_STUCK` quando o aldeão insiste sem sair de uma área pequena. O progresso real e as pausas previstas reiniciam a contagem.

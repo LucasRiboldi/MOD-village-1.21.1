@@ -18,6 +18,12 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.286] — candidata
+
+- O pedreiro livre repõe seu estoque sem gastar materiais de outros pedidos. Se faltar argila para os tijolos do vaso, o pedido espera sem marcar o ofício como bloqueado.
+- A vila dá tempo para a coleta de cana da estante e areia do vidro. Se precisar de suprimento automático, registra a entrega em `VC_SUPPLY`.
+- O Zelador volta a conferir a saída do curral pequeno mesmo quando está parado e usa o portão quando pode (Regra 578).
+
 ## [0.4.285] — candidata, 2026-12-20
 
 - A guarda registra em `VC_STUCK` quando um aldeão insiste em andar sem sair de uma área pequena. O sono e outras pausas previstas ficam fora da contagem. Só para o mineiro, a guarda pede outro caminho e, se ele continuar travado, deixa a pedra em espera. O pedido fica com o mineiro (Regra 577, ADR-088).

@@ -2,8 +2,10 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.brain.WalkOverride;
+import com.villagecolony.fabric.integration.PenFloors;
 import com.villagecolony.fabric.integration.SimulatedObserver;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.mob.MobEntity;
@@ -31,9 +33,8 @@ import java.util.UUID;
  * abriu o portão e foi solto um segundo depois, ainda dentro: a busca, feita
  * de novo com o portão aberto, passava por ele. Ver {@link FencedIn}.
  *
- * <p><b>O que esta classe faz.</b> A cada dois segundos, cada trabalhador
- * perto de uma cerca é medido pelo {@link FencedIn}. Cercado, ele larga o
- * ofício e anda até a saída mais perto:
+ * <p>A cada dois segundos, {@link FencedIn} mede quem se aproxima da cerca e o Zelador no curral conhecido.
+ * Cercado, o trabalhador larga o ofício e vai até a saída mais perto:
  *
  * <ol>
  *   <li><b>portão</b> — abre, atravessa, e o portão fecha atrás dele;
@@ -107,7 +108,7 @@ public final class PenEscape {
 
     private static final Map<UUID, Escape> ESCAPES = new HashMap<>();
 
-    /** Onde cada um estava da última vez que a medição disse "solto" — não se mede de novo parado. */
+    /** Último bloco livre. Só o Zelador no curral conhecido volta a ser medido parado (Regra 578). */
     private static final Map<UUID, BlockPos> SEEN_FREE = new HashMap<>();
 
     /** Quantas vezes cada um saiu de um cercado nesta sessão: o log diz se ele volta a entrar. */
@@ -195,16 +196,16 @@ public final class PenEscape {
             return false;
         }
 
-        if (feet.equals(SEEN_FREE.get(id)) || !FencedIn.isNearAFence(world, feet)) {
+        ProfessionType profession = PenFloors.isPenFloor(feet)
+                ? VillageColonyMod.WORKERS.find(id).flatMap(Worker::profession).orElse(null) : null;
+        // Regra 578: para o Zelador dentro do curral, o portão pode fechar sem ele mudar de bloco.
+        boolean keeperInPen = profession == ProfessionType.GROUNDSKEEPER;
+        if (!keeperInPen && (feet.equals(SEEN_FREE.get(id)) || !FencedIn.isNearAFence(world, feet))) {
             return false;
         }
-
-        boolean shepherdInPen = com.villagecolony.fabric.integration.PenFloors.isPenFloor(feet)
-                && VillageColonyMod.WORKERS.find(id).flatMap(Worker::profession)
-                        .filter(com.villagecolony.core.worker.model.ProfessionType.SHEPHERD::equals).isPresent();
-        FencedIn.Result pen = shepherdInPen ? FencedIn.penAt(world, feet) : FencedIn.check(world, feet);
+        boolean shepherdInPen = profession == ProfessionType.SHEPHERD;
+        FencedIn.Result pen = shepherdInPen || keeperInPen ? FencedIn.penAt(world, feet) : FencedIn.check(world, feet);
         List<FencedIn.Exit> exits = pen.enclosed() ? FencedIn.exits(world, pen, feet) : List.of();
-
         if (shepherdInPen) exits = exits.stream().filter(exit -> !exit.gate()).toList();
 
         if (PenGolems.isWide(villager)) {
