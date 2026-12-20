@@ -9,7 +9,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
 - [ ] 🔴 **Opção C do autor (19-12), a próxima tarefa** — [plano](docs/technical/Plano-0.4.280-opcao-C.md), [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md), [causas](docs/testing/relatorios/jogo-20261219-1320-causas.md). Uma versão por item:
-  - [ ] 0.4.280: aldeão sem cama é resgatado, pastor com animal na corda tem prazo, e medir por que a cama some.
+  - [x] 0.4.280: aldeão sem cama é resgatado, pastor com animal na corda tem prazo e `VC_BED_LOST` registra a perda da memória (Regra 572).
+  - [ ] Playtest 0.4.280: confirmar o resgate em deserto com falta de camas e cruzar `VC_BED_LOST` com ocupação, reservas e trocas de casa. A causa da perda de `HOME` segue em investigação.
   - [ ] 0.4.281: mineiro com um prazo só, corredor entupido de areia limpo e ramal liberado.
   - [ ] 0.4.282: boca da mina e casa do mineiro ligadas à rua.
   - [ ] 0.4.283: rua impossível só é tentada de novo quando o chão mudar ali.

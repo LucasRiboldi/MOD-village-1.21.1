@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 19-12-2026 — 0.4.280, resgate sem cama e prazo de condução
+
+- Item 1 da opção C, Regra 572. `NightHome` usa o resgate para o centro após duas conferências parado fora da vila. `ShepherdHerding` usa o prazo pela distância na fase `LEAD` e reutiliza o abandono que amarra no poste próximo.
+- Os dois cenários falharam antes da correção. A rodada focada em `NightHomeRange,ShepherdHerding,PenEscape,HomeMove` passou 23 GameTests e registrou uma linha `VC_BED_LOST` na perda simulada de `HOME`.
+- O Sentinela `fast` `20261220T022423Z` passou os testes unitários, de propriedades e os 1.576 GameTests. A perda simulada registrou uma linha com `observed=bed_missing`.
+- `BedLossLog` observa uma vez por segundo. A perda real descrita no playtest da 0.4.279 ainda precisa de evidência em jogo.
+
 ## 19-12-2026 — 0.4.277 a 0.4.279, as causas do jogo da 0.4.276
 
 - Opção B do autor, Regras 559 a 571. Superfície (0.4.277), mina (0.4.278), aldeões e medições (0.4.279).

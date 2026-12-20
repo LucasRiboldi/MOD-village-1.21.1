@@ -13,7 +13,7 @@ import java.util.UUID;
  * A paciência do pastor com o desgarrado — Regra 328. Na ida até o animal, ele desiste se fica {@link #PATIENCE}
  * tiques sem chegar mais perto; rumo ao curral, desiste também depois de {@link #ENTRIES} vezes em que o animal não
  * entrou. O animal largado fica {@link #SET_ASIDE} tiques fora da coleta, e ele passa ao próximo. Com o animal na
- * corda, a condução segue sem prazo (Regra 309).
+ * corda, a condução segue até o prazo da Regra 572.
  */
 final class HerdPatience {
 

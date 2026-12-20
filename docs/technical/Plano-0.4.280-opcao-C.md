@@ -2,7 +2,7 @@
 
 - **Decisão do autor (2026-12-19):** opção C, a solução estrutural: todos os nove achados, mais a guarda única da
   [ADR-088](../decisions/ADR-088-guarda-unica-de-travamento.md).
-- **Estado:** nada implementado. A escolha já autoriza o escopo abaixo; não é preciso perguntar A, B ou C de novo.
+- **Estado:** item 1 implementado na 0.4.280 (Regra 572). A perda da memória `HOME` segue em investigação com `VC_BED_LOST`. A próxima implementação é o item 2, da 0.4.281.
 - **Evidência:** [causas](../testing/relatorios/jogo-20261219-1320-causas.md), números do
   [deserto](../testing/relatorios/jogo-20261219-1320-deserto.md) e da [taiga](../testing/relatorios/jogo-20261219-1320-taiga.md).
 - **Modelo:** Opus 5.5 com esforço alto, ou o equivalente da tabela do Codex. O `CLAUDE.md` §0.2.2 pede o "ok" do autor na troca
@@ -12,7 +12,7 @@
 
 1. Branch nova a partir da `main` atualizada. Uma versão por item, na ordem abaixo, um commit por versão.
 2. Para cada item: teste que falha pela causa certa, correção, teste verde, versão nova, regra nova no `docs/RULES.md`
-   (a próxima livre é a **572**) e `CHANGELOG.md`.
+   (a próxima livre é a **573**) e `CHANGELOG.md`.
 3. Antes de editar, rode `./gradlew.bat build`. Depois de cada item, rode os GameTests do sistema. No fim, rode o Sentinela `full`.
 4. As guardas mexem com a hora do mundo: use `Arena.holdWorkTime` nos GameTests longos e desligue a IA de quem não é do teste.
 
@@ -103,7 +103,7 @@ Continue o Village Colony em C:\Users\lucas\Desktop\MOD-village-1.21.1. Responda
 Leia HANDOFF.md (primeira seção), docs/agentes/Como-trabalhar-com-o-autor.md, STATE.md (60 linhas),
 docs/technical/Plano-0.4.280-opcao-C.md e docs/decisions/ADR-088-guarda-unica-de-travamento.md.
 O autor já escolheu a opção C em 19-12-2026: não pergunte A, B ou C de novo.
-Comece pelo item 1 do plano (0.4.280), numa branch nova a partir da main atualizada, com o GameTest
+Retome pelo item 2 do plano (0.4.281), conforme o estado em HANDOFF.md, com o GameTest
 que falha antes da correção. Uma versão por item, um commit por versão. Não apague branches nem stashes
 e deixe o .mcp.json local fora dos commits.
 ```

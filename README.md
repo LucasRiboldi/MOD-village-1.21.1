@@ -83,9 +83,9 @@ mudar. Ponha as oito bancadas e confira se o carpinteiro, o pedreiro e o fundido
 também o chão nivelado, as ruas ligadas e nenhuma porta tapada. Use `/vc salvar` antes de sair e guarde as notas
 junto dos registros da sessão. [Lista de verificações](TODO.md)
 
-A linha de desenvolvimento já está na **0.4.279**, jogada em 19-12 no deserto e na taiga e ainda sem versão publicada. O
-próximo trabalho é o [plano 0.4.280 a 0.4.286](docs/technical/Plano-0.4.280-opcao-C.md): ninguém fica preso por não ter
-cama, o mineiro sai do laço e toda profissão ganha a mesma guarda contra travamento.
+A candidata **0.4.280** é o primeiro item do [plano 0.4.280 a 0.4.286](docs/technical/Plano-0.4.280-opcao-C.md).
+No próximo jogo, confira se o trabalhador preso fora da vila volta ao centro mesmo sem cama e se a condução do pastor
+termina quando vence o prazo. O log `VC_BED_LOST` ajuda a investigar a perda da última cama lembrada.
 
 ### 👕 Roupa das profissões
 
@@ -992,6 +992,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 569 | **Fora do centro, a árvore mais perto do lenhador** (opção B do autor 19-12, jogo da 0.4.276: mediana de 35 blocos entre uma árvore e a seguinte; emenda as Regras 198 e 457): as árvores a até 20 blocos do centro saem primeiro (Regra 524), e depois vale a mais perto dele na vila inteira, em vez de faixas de 32 blocos. Candidata | `TreeNearestGameTest` |
 | 570 | **O registro do Zelador diz o motivo da espera** (opção B do autor 19-12, jogo da 0.4.276: 13 de 15 linhas diziam `grade_no_column` com ele esperando por outra causa; emenda a Regra 458): a linha `VC_KEEPER_IDLE` separa coluna largada, fila além da área ativa, fila toda largada no dia, chão recusado e serviço que o ocupa, e conta as passadas em `passes`. Candidata | `PathTrimKeeperGameTest`, `KeeperLogTest` |
 | 571 | **As ruas traçadas de novo são contadas** (opção B do autor 19-12, jogo da 0.4.276: 143 de 261 montagens gastaram os 16 traçados): a linha `VC_ROAD_TRACES` diz quantos traçados deram ligação nova, igual, mudada ou falha, e as três ligações mais repetidas. É só medição; nenhuma rua muda. Candidata | `NeighborhoodRoadsTest` |
+| 572 | **Quem está preso à noite pode voltar sem cama** (opção C do autor 19-12, jogo da 0.4.279; emenda as Regras 142, 269, 309, 328 e 403): sem cama e fora da vila, o trabalhador parado em duas conferências volta a um lugar seguro no centro. Cama lembrada em região descarregada aguarda verificação. O pastor pode conduzir fora do expediente, mas na fase de condução vale o prazo pela distância da Regra 269. Vencido o prazo, ele amarra no poste próximo com vaga ou solta o animal se não houver poste. `VC_BED_LOST` registra quando a memória da cama some entre amostras. Candidata | `NightHomeRangeGameTest`, `ShepherdHerdingGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1121,6 +1122,7 @@ Regras que o autor declarou **temporárias** e vão sair.
 | 355 | Emenda de 19-12 (Regra 568) | Fora da tosquia, o pastor sai do curral da vila sem alarme e com a tarefa |
 | 198 | Emenda de 19-12 (Regra 569) | Saem as faixas de 32 blocos: centro, e depois a árvore mais perto dele |
 | 458 | Emenda de 19-12 (Regra 570) | `VC_KEEPER_IDLE` sai uma vez por minuto para cada motivo, com `passes` |
+| 142, 269, 309, 328, 403 | Emenda de 19-12 (Regra 572) | Resgate ao centro para quem ficou preso sem cama fora da vila e prazo pela distância na condução ao curral |
 **As emendas nasceram do mesmo defeito:** a conta e o construtor
 discordavam. A conta aceitava o substituto, a parede exigia o exato.
 Duas correções foram feitas em 08-22 (a conta deixou de aceitar) e em

@@ -5,8 +5,10 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.Worker;
+import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.VillageFocus;
 import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -27,7 +29,8 @@ import java.util.UUID;
  * {@link #HOME_RANGE} blocos com {@link #NODE_MULTIPLIER}× os nós, e sem caminho o aldeão só vai à cama se
  * ficou parado (menos de {@link #MOVED} blocos) em {@link #STILL_CHECKS} conferências seguidas. Com caminho, mas parado em
  * {@link #STILL_WITH_PATH} conferências seguidas, ele também vai: o caminho não serve (Regra 551). O pastor com um animal
- * na corda fica fora: ele termina a entrega no curral (Regra 403). Ver {@link BedTeleport}.
+ * na corda fica fora enquanto a entrega estiver em curso (Regras 403 e 572). Sem cama, quem está parado fora da vila
+ * vai para o centro (Regra 572). Ver {@link BedTeleport}.
  */
 final class NightHome {
 
@@ -113,19 +116,20 @@ final class NightHome {
         }
     }
 
-    /** Confere um aldeão: sem caminho até a cama e parado, ele vai para ela. */
+    /** Confere um aldeão parado: vai à cama ou, sem cama fora da vila, ao centro (Regras 142 e 572). */
     static boolean check(ServerWorld world, VillagerEntity villager, UUID workerId) {
         Optional<BlockPos> bed = BedTeleport.bedOf(world, villager);
+        BlockPos here = villager.getBlockPos();
 
-        if (bed.isEmpty() || villager.getBlockPos().isWithinDistance(bed.get(), AT_HOME)
-                || com.villagecolony.fabric.brain.WorkTargets.isLeadingAnimal(workerId)) {
+        if (WorkTargets.isLeadingAnimal(workerId)
+                || (bed.isPresent() ? here.isWithinDistance(bed.get(), AT_HOME)
+                        : !canRescueWithoutBed(world, villager, workerId))) {
             STILL.remove(workerId);
 
             return false;
         }
 
-        boolean path = walksHome(villager, bed.get());
-        BlockPos here = villager.getBlockPos();
+        boolean path = bed.isPresent() && walksHome(villager, bed.get());
         Still before = STILL.get(workerId);
         int checks = before != null && before.at().isWithinDistance(here, MOVED) ? before.checks() + 1 : 1;
 
@@ -138,8 +142,24 @@ final class NightHome {
 
         STILL.remove(workerId);
 
+        if (bed.isEmpty()) {
+            return BedTeleport.toSafety(world, villager, workerId, "stuck outside the village without a bed at night");
+        }
         return BedTeleport.toBed(world, villager, workerId, path ? "still at night with a path home it does not follow"
                 : "stuck with no path home at night");
+    }
+
+    private static boolean canRescueWithoutBed(ServerWorld world, VillagerEntity villager, UUID workerId) {
+        // Cama lembrada num pedaço descarregado ainda pode existir (Regra 572).
+        boolean unverifiedHome = villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME)
+                .filter(home -> home.dimension().equals(world.getRegistryKey()))
+                .filter(home -> !world.isChunkLoaded(home.pos())).isPresent();
+        return !unverifiedHome && VillageColonyMod.WORKERS.find(workerId)
+                .flatMap(worker -> VillageColonyMod.COLONIES.find(worker.colonyId()))
+                .filter(colony -> !colony.bounds()
+                        .map(box -> box.containsColumn(villager.getBlockX(), villager.getBlockZ()))
+                        .orElseGet(() -> VillageFocus.isInside(colony, villager.getBlockX(), villager.getBlockZ())))
+                .isPresent();
     }
 
     /**

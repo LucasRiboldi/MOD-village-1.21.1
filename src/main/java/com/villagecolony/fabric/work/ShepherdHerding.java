@@ -37,10 +37,8 @@ final class ShepherdHerding {
     }
 
     static final int REACH = 3;
-
     /** O prazo mínimo da coleta; a distância soma mais (Regra 269, {@link HerdDeadline}). */
     static final int TIMEOUT = 2_400;
-
     /** Entre uma desistência (ou nada a coletar) e a próxima tentativa. */
     static final int COOLDOWN = 1_200;
 
@@ -76,7 +74,6 @@ final class ShepherdHerding {
     }
 
     private static final Map<UUID, Herd> HERDS = new HashMap<>();
-
     private static final Map<UUID, Long> NEXT_TRY = new HashMap<>();
 
     private ShepherdHerding() {
@@ -261,8 +258,6 @@ final class ShepherdHerding {
         }
         return PenRegroup.separate(world, colony, shepherd);
     }
-
-
     /** Condução a cada cinco tiques e travessia a cada tique para acompanhar a física do salto. */
     static void tick(ServerWorld world) {
         if (HERDS.isEmpty()) {
@@ -308,8 +303,8 @@ final class ShepherdHerding {
             return !herd.delivery.cross(world, leaving, herd.pen, false);
         }
 
-        // Rumo a um curral, sem prazo e sem expediente: o animal só é solto dentro dele (Regra 309); a ida até o animal
-        // tem a paciência da Regra 328.
+        // Rumo ao curral, segue fora do expediente (Regra 309). A ida tem a paciência da Regra 328 e a
+        // condução tem o prazo da Regra 269 (Regra 572).
         boolean toPen = herd.pen != null && herd.from == null;
 
         if (!(world.getEntity(shepherdId) instanceof VillagerEntity shepherd)
@@ -317,6 +312,12 @@ final class ShepherdHerding {
                 || (!toPen && (!WorkHours.isWorkTime(world, shepherd)
                         || world.getTime() - herd.since > HerdDeadline.of(herd, shepherd, animal)))) {
             abort(world, shepherdId, herd, "animal_or_shepherd_unavailable_or_deadline");
+            return false;
+        }
+
+        if (toPen && world.getTime() - herd.since > HerdDeadline.of(herd, shepherd, animal)
+                && herd.phase == Phase.LEAD) {
+            abort(world, shepherdId, herd, "lead_deadline");
             return false;
         }
 
@@ -495,5 +496,4 @@ final class ShepherdHerding {
         WorkTargets.clear(shepherdId);
         NEXT_TRY.put(shepherdId, world.getTime() + COOLDOWN);
     }
-
 }

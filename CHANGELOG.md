@@ -18,6 +18,11 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.280] — candidata, 2026-12-19
+
+- À noite, o trabalhador parado fora da vila e sem cama volta ao centro. A condução do pastor ao curral tem prazo pela distância. Ao vencer, a ovelha fica no poste externo mais próximo com vaga, ou solta se não houver poste (Regra 572).
+- `VC_BED_LOST` registra a perda observada de `HOME`, com a última cama lembrada, ocupação, outra memória de trabalhador para a mesma cama e vagas do ponto de interesse quando disponíveis.
+
 ## [0.4.279] — candidata, 2026-12-19
 
 - Os aldeões só escolhem trabalho dentro da área que o jogo mantém em movimento; antes paravam na borda (Regra 567).

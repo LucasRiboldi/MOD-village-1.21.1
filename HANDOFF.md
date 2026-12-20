@@ -3,12 +3,11 @@
 ## ⭐ Retomada — comece aqui (2026-12-19)
 
 - **Tarefa:** implementar a opção C do autor, uma versão por item, da 0.4.280 à 0.4.286. Siga o [plano](docs/technical/Plano-0.4.280-opcao-C.md), que traz a causa provada, o lugar no código, o teste e o aceite de cada item, e a [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md). A escolha já foi feita: não pergunte A, B ou C de novo.
-- **Primeiro passo:** branch nova a partir da `main`, `./gradlew.bat build`, e o item 1 (aldeão sem cama e pastor com animal na corda) com o GameTest que falha antes.
-- **Estado do código:** a `main` tem tudo até a 0.4.279. Nenhuma linha da opção C foi escrita. Próxima regra livre: 572. Próxima ADR livre: 089.
-- **Jogo:** JAR 0.4.279 (`9F0CF941…`) instalado no TLauncher. Ela já foi jogada; o próximo jogo espera a 0.4.280 ou mais nova. Peça um mundo por vez: dois jogos abertos juntos gravam no mesmo `latest.log`.
-- **Última bateria completa:** Sentinela `full` `20261219T121653Z` PASS, 1.574 GameTests, na 0.4.279. Depois dela só mudaram documentos.
+- **Estado do código:** Codex implementou o item 1 (Regra 572) na branch `codex/0.4.280-resgate-noturno`, a partir da `main` na 0.4.279. Recomendação da etapa: GPT-6.1 Sol com esforço alto. O próximo item é o laço do mineiro na 0.4.281. Próxima regra livre: 573. Próxima ADR livre: 089.
+- **Verificação da 0.4.280:** dois GameTests reproduziram as falhas antes da correção. Depois, 23 GameTests focados e o Sentinela `fast` `20261220T022423Z` passaram, com 1.576 GameTests. `./gradlew.bat build remapJar` passou. O Sentinela `full` do ciclo está previsto para depois da 0.4.286.
+- **Jogo:** JAR 0.4.280 instalado no TLauncher, pendente de playtest. Build, `downloads/` e `mods/` têm o SHA-256 `8AC5E767D9F95A0BE4EB39AF0C91D3BE57C78A2473FCCE8CC4906418C3021501`. Um mundo por vez, porque dois jogos abertos juntos gravam no mesmo `latest.log`.
 - **Autorizações do autor:** Auto-fix em todo PR e merge na `main` com a CI verde. Release só com pedido. Não apagar branches nem stashes, e deixar o `.mcp.json` local fora dos commits.
-- **Causa ainda não provada:** por que a casa do aldeão some da memória. O plano pede medir (`VC_BED_LOST`) antes de corrigir.
+- **Causa ainda não provada:** por que a casa do aldeão some da memória. `VC_BED_LOST` registra a transição de `HOME` e o estado observado da cama. O GameTest registrou `observed=bed_missing` na perda simulada. Cruze o próximo `latest.log` com as notas e o save antes de corrigir a causa.
 
 ## Retomada — série 0.4.248 a 0.4.268
 
