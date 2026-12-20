@@ -2,7 +2,7 @@
 
 - **Decisão do autor (2026-12-19):** opção C, a solução estrutural: todos os nove achados, mais a guarda única da
   [ADR-088](../decisions/ADR-088-guarda-unica-de-travamento.md).
-- **Estado:** item 1 implementado na 0.4.280 (Regra 572). A perda da memória `HOME` segue em investigação com `VC_BED_LOST`. A próxima implementação é o item 2, da 0.4.281.
+- **Estado:** itens 1 e 2 implementados (Regras 572 e 573). O item 2 recebeu a opção B do autor. A perda da memória `HOME` segue em investigação com `VC_BED_LOST`. O próximo item é a ligação da mina do alto, na 0.4.282.
 - **Evidência:** [causas](../testing/relatorios/jogo-20261219-1320-causas.md), números do
   [deserto](../testing/relatorios/jogo-20261219-1320-deserto.md) e da [taiga](../testing/relatorios/jogo-20261219-1320-taiga.md).
 - **Modelo:** Opus 5.5 com esforço alto, ou o equivalente da tabela do Codex. O `CLAUDE.md` §0.2.2 pede o "ok" do autor na troca
@@ -12,7 +12,7 @@
 
 1. Branch nova a partir da `main` atualizada. Uma versão por item, na ordem abaixo, um commit por versão.
 2. Para cada item: teste que falha pela causa certa, correção, teste verde, versão nova, regra nova no `docs/RULES.md`
-   (a próxima livre é a **573**) e `CHANGELOG.md`.
+   (a próxima livre é a **574**) e `CHANGELOG.md`.
 3. Antes de editar, rode `./gradlew.bat build`. Depois de cada item, rode os GameTests do sistema. No fim, rode o Sentinela `full`.
 4. As guardas mexem com a hora do mundo: use `Arena.holdWorkTime` nos GameTests longos e desligue a IA de quem não é do teste.
 
@@ -38,7 +38,7 @@ um degrau de 2 blocos, de cima vale um lado e de baixo vale o outro; nenhum praz
 - Um prazo só, que continua contando quando a ordem muda de descer para ir à pedra.
 - Corredor entupido por areia ou cascalho que caiu é limpo antes de seguir; degrau de 2 blocos vira degrau de 1.
 - O ramal de quem não avança é liberado. Hoje `Mine.branchesOpenNow` devolve 1 nesse nível, e os outros dois mineiros esperam.
-- **Teste:** corredor com queda de areia e degrau de 2: ele limpa ou larga no prazo, e o segundo mineiro recebe o ramal.
+- **GameTests:** areia e cascalho saem da passagem, um degrau de pedra baixa quando há espaço previsto no desenho, e o segundo mineiro recebe o único ramal quando o primeiro alterna as ordens sem progredir.
 - **Aceite no jogo:** mineiro do deserto acima de 60% de trabalho. Na taiga, ele já está em 85,8%.
 
 ## 3. A mina do alto tem caminho — 0.4.282
@@ -103,7 +103,7 @@ Continue o Village Colony em C:\Users\lucas\Desktop\MOD-village-1.21.1. Responda
 Leia HANDOFF.md (primeira seção), docs/agentes/Como-trabalhar-com-o-autor.md, STATE.md (60 linhas),
 docs/technical/Plano-0.4.280-opcao-C.md e docs/decisions/ADR-088-guarda-unica-de-travamento.md.
 O autor já escolheu a opção C em 19-12-2026: não pergunte A, B ou C de novo.
-Retome pelo item 2 do plano (0.4.281), conforme o estado em HANDOFF.md, com o GameTest
+Retome pelo item 3 do plano (0.4.282), conforme o estado em HANDOFF.md, com o GameTest
 que falha antes da correção. Uma versão por item, um commit por versão. Não apague branches nem stashes
 e deixe o .mcp.json local fora dos commits.
 ```

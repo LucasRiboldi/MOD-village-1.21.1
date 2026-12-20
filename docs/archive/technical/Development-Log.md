@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 20-12-2026 — 0.4.281, o mineiro sai do vai e volta
+
+- Opção B para o item 2 do plano, Regra 573. `MineLease` conta a falta de progresso entre as ordens de descer e de chegar à pedra. Ao vencer, `MinerDetours` devolve a tarefa e libera o ramal. `MinePassage` limpa a passagem imediata ou baixa um degrau dentro do desenho da mina com piso preservado.
+- O GameTest força a alternância entre os dois pontos do degrau para reproduzir as ordens sem depender de a navegação Vanilla escolher o movimento. A correção faz o segundo mineiro obter a mesma vaga. Os outros cenários conferem a retirada de areia e cascalho e a altura do degrau com piso preservado.
+- Os três cenários novos falharam com o código anterior. Com a correção, passaram os quatro GameTests focados. O Sentinela `fast` `20261220T033113Z` aprovou os testes unitários, de propriedades e os 1.579 GameTests.
+- O próximo playtest mede se o mineiro volta a trabalhar em mais de 60% do tempo no deserto.
+
 ## 19-12-2026 — 0.4.280, resgate sem cama e prazo de condução
 
 - Item 1 da opção C, Regra 572. `NightHome` usa o resgate para o centro após duas conferências parado fora da vila. `ShepherdHerding` usa o prazo pela distância na fase `LEAD` e reutiliza o abandono que amarra no poste próximo.

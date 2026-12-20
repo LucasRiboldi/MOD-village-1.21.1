@@ -134,6 +134,9 @@ public final class MineLease {
     /** A menor distância já vista nesta pedra, ou NaN antes da primeira. */
     private double closest = Double.NaN;
 
+    /** A distância até a boca tem régua própria, mas compartilha a contagem da pedra (Regra 573). */
+    private double closestEntrance = Double.NaN;
+
     /** Há quantos tiques de expediente ele não bate a própria régua. */
     private int idle;
 
@@ -198,6 +201,24 @@ public final class MineLease {
                 villager.getBlockY());
     }
 
+    /** Regra 573: só encurtar a distância ou descer renova o prazo quando muda a ordem de caminhada. */
+    boolean outOfTimeOnRoute(VillagerEntity miner, BlockPos stone, BlockPos entrance, boolean descending) {
+        BlockPos goal = entrance == null ? stone : entrance;
+        double distance = MinerReach.distanceTo(miner.getX(), miner.getY(), miner.getZ(), goal);
+        if (entrance == null) {
+            return descending ? ranOutOnDescent(distance, miner.getBlockY()) : ranOut(distance);
+        }
+        boolean closer = Double.isNaN(closestEntrance) || distance <= closestEntrance - MARGIN;
+        int y = miner.getBlockY();
+        if (closer || y < lowest) {
+            closestEntrance = closer ? distance : closestEntrance;
+            lowest = Math.min(lowest, y);
+            idle = 0;
+            return false;
+        }
+        return ++idle >= limit * DESCENT_FACTOR;
+    }
+
     /** ADR-080. O mesmo orçamento para subir, renovado também ao ganhar altura. */
     boolean outOfTimeOnAscent(ServerWorld world, VillagerEntity villager, BlockPos target) {
         return WorkHours.isWorkTime(world, villager) && ranOutOnDescent(
@@ -234,6 +255,7 @@ public final class MineLease {
      */
     void reset() {
         closest = Double.NaN;
+        closestEntrance = Double.NaN;
         lowest = Integer.MAX_VALUE;
         idle = 0;
     }

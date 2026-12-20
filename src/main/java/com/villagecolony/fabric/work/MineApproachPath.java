@@ -25,7 +25,7 @@ import java.util.UUID;
  *
  * <p><b>O que NÃO faz</b>: não decide a falha nem libera a tarefa. Quem mede "não chegou mais perto
  * da pedra nem desceu" e cede a tarefa é o guarda de descida que já existe
- * ({@link MineLease#outOfTimeOnDescent} → {@code MinerDetours.stuck} → {@code MinerDetours.giveUp}).
+ * ({@link MineLease#outOfTimeOnRoute} e Regra 573).
  * Assim não há dois sistemas de travamento (ressalva do autor): este só escolhe o alvo de
  * <b>caminhada</b>; o destino da tarefa ({@code job.target}) não muda.
  *

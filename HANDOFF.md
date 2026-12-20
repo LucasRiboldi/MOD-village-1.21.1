@@ -1,11 +1,12 @@
 # Handoff — Village Colony
 
-## ⭐ Retomada — comece aqui (2026-12-19)
+## ⭐ Retomada — comece aqui (2026-12-20)
 
-- **Tarefa:** implementar a opção C do autor, uma versão por item, da 0.4.280 à 0.4.286. Siga o [plano](docs/technical/Plano-0.4.280-opcao-C.md), que traz a causa provada, o lugar no código, o teste e o aceite de cada item, e a [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md). A escolha já foi feita: não pergunte A, B ou C de novo.
-- **Estado do código:** Codex implementou o item 1 (Regra 572) na branch `codex/0.4.280-resgate-noturno`, a partir da `main` na 0.4.279. Recomendação da etapa: GPT-6.1 Sol com esforço alto. O próximo item é o laço do mineiro na 0.4.281. Próxima regra livre: 573. Próxima ADR livre: 089.
-- **Verificação da 0.4.280:** dois GameTests reproduziram as falhas antes da correção. Depois, 23 GameTests focados e o Sentinela `fast` `20261220T022423Z` passaram, com 1.576 GameTests. `./gradlew.bat build remapJar` passou. O Sentinela `full` do ciclo está previsto para depois da 0.4.286.
-- **Jogo:** JAR 0.4.280 instalado no TLauncher, pendente de playtest. Build, `downloads/` e `mods/` têm o SHA-256 `8AC5E767D9F95A0BE4EB39AF0C91D3BE57C78A2473FCCE8CC4906418C3021501`. Um mundo por vez, porque dois jogos abertos juntos gravam no mesmo `latest.log`.
+- **Estado do código:** Codex aplicou a opção B aprovada para o item 2, Regra 573, na branch `codex/0.4.281-laco-mineiro`, sobre a 0.4.280. Recomendação da etapa: GPT-6.1 Sol com esforço alto. A sessão manteve o modelo ativo. Próxima regra livre: 574. Próxima ADR livre: 089.
+- **Próxima etapa:** o item 3 do [plano](docs/technical/Plano-0.4.280-opcao-C.md) trata da ligação da mina do alto na 0.4.282. O Sentinela `full` do ciclo está previsto para depois da 0.4.286. [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md)
+- **GameTests da 0.4.281:** falharam com o código anterior nos três cenários novos. O filtro `./gradlew.bat runGametest '-PgametestOnly=MineDescentLease'` passou quatro casos após a correção. Um aldeão alternou entre duas ordens no cenário controlado e outro ocupou o ramal após o prazo. Os cenários de areia, cascalho e degrau conferiram o piso e a tarefa preservados.
+- **Verificação final:** `python scripts/test_lab.py fast` passou as três suítes em `20261220T033113Z`, com 1.579 GameTests. `./gradlew.bat build remapJar` passou. O JAR instalado no TLauncher tem o mesmo SHA-256 do build e da cópia em `downloads/`, `19B37DB5F4612AB4888E931C688D0C42EACBEC7C0F9397C56C8126B0E1ADBB0D`.
+- **Jogo:** medir em mundo novo se o mineiro trabalha por mais de 60% do tempo no deserto. Um mundo por vez, porque dois jogos abertos juntos gravam no mesmo `latest.log`.
 - **Autorizações do autor:** Auto-fix em todo PR e merge na `main` com a CI verde. Release só com pedido. Não apagar branches nem stashes, e deixar o `.mcp.json` local fora dos commits.
 - **Causa ainda não provada:** por que a casa do aldeão some da memória. `VC_BED_LOST` registra a transição de `HOME` e o estado observado da cama. O GameTest registrou `observed=bed_missing` na perda simulada. Cruze o próximo `latest.log` com as notas e o save antes de corrigir a causa.
 

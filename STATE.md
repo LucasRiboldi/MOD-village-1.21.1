@@ -1,13 +1,11 @@
-# STATE — 2026-12-19
+# STATE — 2026-12-20
 
-> Arquivo de estado vivo. **Sobrescreve, não acumula; teto de 150 linhas.** Consulte o [STATE de 13-11, candidatas 0.3.58–0.4.74](docs/archive/technical/Historico-2026-11.md) e os históricos de [outubro](docs/archive/technical/Historico-2026-10.md) e [setembro](docs/archive/technical/Historico-2026-09.md).
->
-> **Retomada por outro agente:** comece por `HANDOFF.md`.
+> Arquivo de estado vivo. **Teto de 150 linhas.** Comece a retomada pelo [HANDOFF.md](HANDOFF.md). Consulte os históricos de [novembro](docs/archive/technical/Historico-2026-11.md), [outubro](docs/archive/technical/Historico-2026-10.md) e [setembro](docs/archive/technical/Historico-2026-09.md).
 
 ## Onde o projeto está
 
-- **0.4.280, item 1 da opção C (Regra 572), na branch `codex/0.4.280-resgate-noturno`.** Resgate noturno de trabalhador sem cama fora da vila, prazo de condução ao curral e telemetria `VC_BED_LOST`. Sentinela `fast` `20261220T022423Z` passou com 1.576 GameTests. JAR `8AC5E767…` instalado no TLauncher. A causa da perda de `HOME` espera evidência em jogo.
-
+- **Candidata 0.4.281, opção B para o item 2 do plano (Regra 573), na branch `codex/0.4.281-laco-mineiro`.** O mineiro desobstrui a passagem imediata ou libera o ramal quando o prazo vence. O Sentinela `fast` `20261220T033113Z` passou com 1.579 GameTests. JAR `19B37DB5…` instalado no TLauncher. Falta medir em jogo o tempo de trabalho do mineiro no deserto.
+- **0.4.280, item 1 da opção C (Regra 572).** Resgate noturno de trabalhador sem cama fora da vila, prazo de condução ao curral e telemetria `VC_BED_LOST`. Sentinela `fast` `20261220T022423Z` passou com 1.576 GameTests. A correção está na base da 0.4.281. A causa da perda de `HOME` espera evidência em jogo.
 - **Candidatas 0.4.277 a 0.4.279, a causa de cada nota do jogo da 0.4.276 (opção B do autor; Regras 559–571), na `main` pelo PR da `fix/limite-de-corte`.** Cavalo solto, caminho enterrado em paz, nenhuma obra sob o arco (0.4.277). Pedregulho nos níveis onde a pedra conta, volta da caverna à mina, teto fechado (0.4.278). Trabalho só na área ativa, pastor que sai do curral sem alarme, árvore mais perto do lenhador, motivo da espera do Zelador e contagem das ruas (0.4.279). Sentinela `full` `20261219T121653Z` PASS: 1.574 GameTests. JAR `9F0CF941…` instalado, sem jogo.
 - **Candidatas 0.4.275 e 0.4.276, o bunker livre e a mina que recolhe tudo (opção B do autor; Regras 557 e 558, ADR-087), na `main` pelo PR da `fix/limite-de-corte`.** A porta fechada é passagem, ninguém põe bloco no bunker nem na frente de porta, e o que entupiu a sala sai (0.4.275). A estrutura do jogo que a mina toca entra no mapa dela, e o mineiro leva tudo aos baús da vila, do gerador de monstros ao carrinho (0.4.276). Sentinela `full` `20261219T053754Z` PASS: 1.563 GameTests. Jogadas em 19-12. [Jogo da 0.4.274](docs/testing/relatorios/jogo-20261219-0101-bunker-e-estruturas.md)
 - **Candidata 0.4.274, o nivelamento não abre mais crateras (opção A do autor, só limitar o corte; Regra 556), na `main` pelo PR da `fix/limite-de-corte`.** O plano da vila, o lote da obra e o preparo da obra param na altura do chão em volta. Não enche ravina. Sentinela `full` `20261219T034410Z` PASS: 1.555 GameTests. Jogada em 19-12: sem crateras. [Jogo da 0.4.273](docs/testing/relatorios/jogo-20261218-2349-crateras.md)
@@ -29,7 +27,7 @@
 - **Incluído da 0.4.237, terreno e fazenda.** [Cinco biomas auditados](docs/testing/relatorios/jogo-20261213-144121-5-biomas-auditoria.md). A Savana ficou sem grafo publicado. Os outros quatro mundos registraram quatro pontas no plano. Conferir a ligação física, a seleção de ressaltos e a sequência de colheita, depósito e plantio dos frutos. A Nevada ficou sem patamar de mina.
 - **Histórico da série 0.4.209–0.4.230.** A 0.4.230 foi publicada em 11-12. Consulte o [histórico de dezembro](docs/archive/technical/Historico-2026-12.md) e o [CHANGELOG](CHANGELOG.md).
 - **Último playtest auditado:** 0.4.279 em 19-12, dois mundos (deserto e taiga): Regras 560 a 562, 564 e 567 a 571 confirmadas; cinco causas principais achadas; o autor escolheu a opção C. [Causas](docs/testing/relatorios/jogo-20261219-1320-causas.md)
-- **Em curso:** a opção C do autor (19-12), versões 0.4.280 a 0.4.286: [plano](docs/technical/Plano-0.4.280-opcao-C.md) e [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md). Item 1 implementado. Próximo item do plano: o laço do mineiro na 0.4.281. Ficam atrás dela: o programa C das profissões travadas (`TODO.md`) e a mina circular da ADR-079 (falta a Regra 466 e a etapa 4).
+- **Em curso:** o plano da opção C do autor (19-12), versões 0.4.280 a 0.4.286. Itens 1 e 2 implementados. Próximo item: a ligação da mina do alto, na 0.4.282. Ficam atrás dela o programa das profissões travadas e a mina circular da ADR-079 (faltam a Regra 466 e a etapa 4). [Plano](docs/technical/Plano-0.4.280-opcao-C.md) e [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md)
 
 ## Candidatas que esperam jogo
 
