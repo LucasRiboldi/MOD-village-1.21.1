@@ -7,6 +7,7 @@ está em [`regras-e-testes.md`](regras-e-testes.md).
 
 | funcionalidade | regra | teste | perfil mínimo |
 | --- | --- | --- | --- |
+| Histórico de superfície | Ativa por save, separa líquidos e pisos e mede mudanças sem escrever no terreno | `TerrainChronicleGameTest`, `tests/test_terrain_chronicle.py` | fast |
 | Progresso de tarefa | Aldeão não insiste mais de 5 min sem ação útil; libera tarefa e tenta suprimento uma vez | `DemandRetriesTest`, `IdleWatchGameTest.usefulProgressResetsWalkingDeadline` | fast |
 | Relatório de ações | Tarefa aberta informa idade e tempo sem progresso pelo diário existente | `ActionReportTest.test_open_task_reports_elapsed_and_time_without_progress` | quick |
 | Validação de cobertura | Toda mudança funcional declara teste e perfil mínimo | `CoverageManifestTest.test_requires_a_test_and_minimum_profile_for_each_feature` | quick |

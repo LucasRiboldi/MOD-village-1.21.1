@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 2026-12-21 — histórico e simulação da superfície
+
+- Opção C complementar do autor, ADR-090. Registro opcional por save, com faixas de blocos, líquidos, entradas, áreas de construções e ruas publicadas. O relatório recompõe os quadros e simula em memória uma rota ou a área seca inteira. Nenhuma lógica atual de nivelamento, aldeões ou ruas foi substituída.
+- `./gradlew.bat build` passou na base. O cenário nativo bloqueou a subida de dois blocos e encontrou ida e volta após dividir o degrau. A rodada Python passou nos 251 testes. Um teste no Chrome trocou os quadros, abriu a coluna e conferiu o aterro simulado. A previsão da área foi comparada com enumeração exaustiva em 600 grades pequenas.
+- O Sentinela `fast` (`20261221T114845Z`) aprovou o perfil com testes unitários, propriedades e 1.594 GameTests.
+- `./gradlew.bat build runGametest '-PgametestOnly=TerrainChronicleGameTest,TerrainSnapshotGameTest,ReachMapGameTest' '-Pmod_version=0.4.286-terreno.1'` aprovou os 13 GameTests focados com a leitura sob cobertura alta e gerou o JAR isolado. SHA-256 `B1BE050EDEEAD64CCC66B51E7BCDFAF8237FD8AE496CC7BB8DC7955C972AB4EE`.
+- A branch local parte da 0.4.286. Integração com a candidata instalada 0.4.289 e medição nos cinco saves ainda pendentes.
+
 ## 0.4.286, serviço do pedreiro, coleta e saída do curral
 
 - Opção B para o item 7 do plano, Regra 578. A oficina livre do pedreiro repõe a reserva, preservando os insumos dos pedidos abertos. O vaso sem argila espera sem marcar o ofício como bloqueado. Cana e areia ganham tempo de coleta antes da contingência. O Zelador no curral conhecido volta a conferir a saída mesmo no mesmo bloco.

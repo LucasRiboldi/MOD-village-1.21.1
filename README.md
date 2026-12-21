@@ -10,7 +10,7 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão desta linha](https://img.shields.io/badge/Vers%C3%A3o-0.4.268%20alpha-orange)
+![Versão publicada](https://img.shields.io/badge/Vers%C3%A3o-0.4.268%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
@@ -23,7 +23,8 @@ A descrição da versão informa o SHA-256. [Todas as versões](https://github.c
 | --- | --- |
 | 📦 Instalar e jogar | [Instalação](#instalação) |
 | 🏘️ Conhecer a colônia | [O que o mod faz](#o-que-o-mod-faz) e [profissões](#profissões-e-funções) |
-| 🔍 Ver comandos e diagnósticos | [Comandos e dados de análise](#comandos-e-dados-de-análise) |
+| 🔍 Ver o que cada comando faz | [Todos os comandos do mod](#todos-os-comandos-do-mod) |
+| 🗺️ Medir o terreno e testar caminhos | [Histórico do terreno por save](#histórico-do-terreno-por-save) |
 | 🛠️ Desenvolver ou continuar o projeto | [Desenvolvimento e verificação](#desenvolvimento-e-verificação) e [HANDOFF.md](HANDOFF.md) |
 
 > 🟡 **Versão alpha:** recursos e correções ainda precisam de testes no jogo. Consulte as [pendências abertas](#-pendências-para-o-próximo-teste).
@@ -100,6 +101,8 @@ clérigos ficam como no jogo. A roupa só aparece para quem tem o mod instalado.
 - **Chão:** o Zelador nivela uma coluna atrás da outra, e o vão entre estruturas da mesma altura fica reto (Regras 525 a 527).
 - **Ruas:** o grafo nasce no chão ao lado do sino, e o caminho sem o grafo por cima vira relva, ou arenito no deserto
   (Regras 514, 515 e 522).
+- **Histórico do terreno (candidata):** compare mapas da vila antes e depois do nivelamento. Confira entradas,
+  pontos sem passagem e o efeito de cortes ou aterros em uma prévia. [Como usar](#histórico-do-terreno-por-save)
 
 ### Golem e clérigo
 
@@ -1237,11 +1240,39 @@ uma falha estão em [`SECURITY.md`](SECURITY.md).
 
 ## Comandos e dados de análise
 
+### Histórico do terreno por save
+
+> **Disponível na candidata de teste `0.4.286-terreno.1`.** A versão para download indicada no topo é a 0.4.268 alpha.
+
+O recurso registra a altura e o estado dos blocos da superfície, além da área e das entradas das construções conhecidas.
+As medições ficam em ordem de tempo, separadas por vila no próprio save. O nivelamento e os caminhos dos aldeões
+seguem suas regras atuais enquanto o histórico acompanha as mudanças.
+
+1. Com permissão de operador, entre em uma vila ativa no mundo principal e use `/vc terreno_historico ligar`.
+2. Consulte `/vc terreno_historico estado` até aparecer o primeiro quadro gravado. O chat informa a pasta dos dados.
+3. Depois do nivelamento, use `/vc terreno_historico medir` para pedir outro quadro. Aguarde a gravação.
+4. Para pausar a coleta e guardar os quadros já gravados, use `/vc terreno_historico parar`.
+
+Fora do jogo, rode o comando abaixo na pasta do projeto. Troque `<pasta-da-colonia>` pelo caminho informado no chat.
+
+```powershell
+python scripts/terrain_chronicle.py "<pasta-da-colonia>" --saida terreno-historico.html
+```
+
+Abra o HTML no navegador. Selecione um quadro e clique numa coluna para ver os blocos por altura. O mapa marca água,
+lava e diferenças de dois blocos ou mais. Ele também indica onde dá para ir e voltar a partir do centro, passando
+pelos pisos, entradas e ruas medidos com até um bloco de desnível por passo. Área sem leitura deixa o resultado pendente.
+
+A simulação estima cortes e aterros para abrir uma rota ou nivelar a área seca. As alterações ficam na prévia.
+Use `--ultimos 1` para abrir só o quadro mais recente, `--revisao <número>` para encerrar em um quadro anterior ou
+`--destino <X> <Y> <Z>` para indicar o destino da rota.
+[Detalhes da medição e dos limites](docs/decisions/ADR-090-historico-e-simulacao-da-superficie.md)
+
 ### Todos os comandos do mod
 
-Todo comando começa por `/vc` e responde sobre a vila em que você está (a busca ignora a altura). Os de **jogador**
-funcionam para qualquer um; os de **operador** pedem permissão de operador (nível 2, `/op <nome>` ou um mundo com
-comandos ativados).
+A maioria dos comandos usa a vila em que você está. Os que exibem desenhos afetam a sua tela.
+Os comandos de **operador** exigem nível 2 no servidor ou comandos ativados no mundo local. Use Tab para ver
+as opções disponíveis na versão instalada. Textos entre `< >` indicam valores que você deve preencher.
 
 **Comandos de jogador**
 
@@ -1252,8 +1283,9 @@ comandos ativados).
 | `/vc bioma nota <texto>` | Anota uma observação sua, com posição e bioma, no log (`VC_BIOME_NOTE`) e no arquivo de análise do mundo. É a melhor forma de contar o que você viu: cada nota vira um achado na próxima análise |
 | `/vc dados` | Grava agora o retrato completo da vila no arquivo de análise e diz onde ficou |
 | `/vc legenda` | Mostra no chat a cor de cada estado no nome dos aldeões: trabalhando, caminhando, esperando, bloqueado, à toa, encalhado, dormindo, fora do expediente e de folga (Regras 435 e 463) |
-| `/vc grafos ligar` e `/vc grafos desligar` | Na candidata 0.4.192, liga ou desliga de uma vez todos os desenhos de grafo do mod para o jogador: o sinalizador de lotes e zonas livres, o grafo da vila e o grafo da mina mais próxima (Regra 430). |
-| `/vc mina grafo ligar` e `/vc mina grafo desligar` | Na candidata 0.4.181, exibe ou oculta o grafo da mina mais próxima. Ciano indica o traçado planejado, verde indica passagem aberta, laranja indica o alvo do mineiro e vermelho indica bloqueio. A barra acima da hotbar mostra os dados da mina |
+| `/vc lotes ligar` e `/vc lotes desligar` | Exibe ou oculta as marcações dos lotes de construção, incluindo áreas livres e motivos de recusa |
+| `/vc grafos ligar` e `/vc grafos desligar` | Liga ou desliga de uma vez os desenhos de lotes, das ruas e do grafo da mina mais próxima (Regra 430) |
+| `/vc mina grafo ligar` e `/vc mina grafo desligar` | Exibe ou oculta o grafo da mina mais próxima. Ciano indica o traçado planejado, verde indica passagem aberta, laranja indica o alvo do mineiro e vermelho indica bloqueio |
 | `/vc blocos` | Mostra a tabela de blocos da vila (Regra 342): classe (cru, fabricado, vila, especial), reserva, estoque nos baús e quanto a obra pôs, esperou e viu surgir hoje. Os mais movimentados vêm primeiro, e em vermelho o que está abaixo da reserva |
 | `/vc salvar` | **Salva todas as análises de uma vez** (Regra 346): inclui a lista completa de blocos, mina, obras, último grafo, tempo de trabalho e eventos registrados desde que o mundo abriu. O arquivo fica em `<mundo>/villagecolony/analytics/snapshot-AAAAMMDD-HHMMSS.txt`. Use no fim de cada jogo, antes de sair |
 
@@ -1267,8 +1299,21 @@ comandos ativados).
 | `/vc mae obra <modelo> fora` | O mesmo, num lote fora da vila original, perto de você |
 | `/vc mae estado` | Lista as obras pedidas que estão em andamento |
 | `/vc mae parar` | Encerra a obra pedida em andamento (a tocha das almas, Regra 108, faz o mesmo) |
-| `/vc mae mostrar ligar\|desligar` | Liga ou desliga o desenho dos caminhos que a vila guarda (Regras 176 e 234): amarelo, laranja ou roxo conforme o modo do grafo, e verde o trecho travado. Só para desenvolvimento |
+| `/vc mae mostrar ligar` e `/vc mae mostrar desligar` | Exibe ou oculta o desenho dos caminhos guardados pela vila (Regras 176 e 234) |
 | `/vc mae reler` | Relê agora o caminho da vila (o grafo de ruas), sem esperar a releitura do ciclo |
+| `/gamerule villageColonyWorkFocus` | Consulta se a regra de foco no trabalho está ativa no mundo |
+| `/gamerule villageColonyWorkFocus true` | Ativa o foco no trabalho. Aldeões da colônia deixam de interagir entre si durante o expediente. É o padrão |
+| `/gamerule villageColonyWorkFocus false` | Devolve as interações entre aldeões da colônia durante o expediente |
+
+**Comandos de operador na candidata de terreno**
+
+| Comando | O que faz |
+|---|---|
+| `/vc terreno_historico ligar` | Ativa o registro por vila. A ativação fica gravada no save |
+| `/vc terreno_historico estado` | Mostra se a coleta está ligada, o progresso e onde os quadros foram gravados |
+| `/vc terreno_historico` | Atalho para consultar o estado da coleta |
+| `/vc terreno_historico medir` | Solicita um novo quadro, mesmo se o terreno tiver a mesma altura do anterior |
+| `/vc terreno_historico parar` | Pausa novas medições e conserva o histórico já gravado |
 
 **O retrato da vila (`VC_STATE`).** A cada 5 minutos, por vila com jogador perto, o mod registra num
 JSON só:

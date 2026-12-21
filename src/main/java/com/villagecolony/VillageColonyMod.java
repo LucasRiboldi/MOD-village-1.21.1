@@ -240,6 +240,7 @@ public class VillageColonyMod implements ModInitializer {
         com.villagecolony.fabric.brain.WorkFocus.register(); // Regra 501
         com.villagecolony.fabric.work.PathSupport.register();
         com.villagecolony.fabric.work.RoadGraphRefresh.register();
+        com.villagecolony.fabric.work.TerrainChronicle.register();
         PlayerWorldChangeHandler.register();
         VillageDetectionHandler.register();
         VillagerLifecycleHandler.register();

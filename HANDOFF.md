@@ -1,5 +1,14 @@
 # Handoff — Village Colony
 
+## Retomada local — histórico de superfície, 2026-12-21
+
+- Codex implementou a opção C na branch `codex/terreno-historico` sobre `origin/main` 0.4.286 (`7cfd2b3c`). Recomendação para esta etapa, GPT-6.2 Astra com esforço muito alto. O modelo ativo foi mantido.
+- A [ADR-090](docs/decisions/ADR-090-historico-e-simulacao-da-superficie.md) registra o histórico opcional, a checagem do terreno e os dois modos de previsão. O comando grava por vila no próprio save. O relatório fica em `scripts/terrain_chronicle.py`.
+- A candidata 0.4.289 continua instalada. A branch do histórico parte da base 0.4.286, ainda sem as alterações locais de 0.4.289. Próximos passos são integrar com a candidata atual e comparar medições no jogo dos cinco biomas.
+- O Sentinela passou com 1.594 GameTests. O build isolado `0.4.286-terreno.1` passou nos 13 GameTests focados com a leitura sob cobertura alta. Verificações e SHA-256 no [registro](docs/archive/technical/Development-Log.md).
+- Para a atualização do GitHub, Codex manteve o modelo ativo, com GPT-6.2 Sol e esforço médio recomendados. O README explica o mapa e lista as 27 formas de `/vc` conferidas no Java, além da regra de foco. Os oito testes Python do relatório passaram na conferência.
+- A decisão está na ADR-090. A base de conhecimento fica sem nova entrada para evitar duplicação.
+
 ## ⭐ Retomada — comece aqui (2026-12-20)
 
 - **Estado do código.** Codex aplicou a opção B do item 7 do [plano](docs/technical/Plano-0.4.280-opcao-C.md), Regra 578, na branch `codex/0.4.286-servico-e-suprimento`, sobre a 0.4.285. A recomendação foi GPT-6.1 Sol com esforço alto. A sessão manteve o modelo ativo. Próximas numerações livres, 579 e ADR-089.
