@@ -18,6 +18,15 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.294] — candidata
+
+- A fornalha da vila acende sozinha e não gasta combustível, com ou sem bancada do fundidor. A solta, posta pelo jogador, continua como no jogo (Regra 532, emenda).
+- O mineiro segue guardando carvão. A fabricação só gasta o que passa de 16 nos baús (Regra 584).
+- `/vc salvar`, `/vc log`, `/vc bioma`, `/vc blocos` e `/vc dados` pedem permissão de operador, também em mundo de um jogador (Regra 585).
+- O mod exige Minecraft 1.21.1 exato e Fabric Loader 0.17.2 ou mais novo.
+- `small_house.nbt`, cópia de um arquivo da Mojang, saiu do JAR.
+- O workflow Release publica o mesmo JAR que o CI compilou e testou no commit, com o arquivo `.sha256`.
+
 ## [0.4.293] — alpha de 2026-12-22
 
 - [Registro da versão](docs/releases/v0.4.293.md), com histórico, evidências e testes em jogo por fazer.

@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 22-12-2026 — 0.4.294, fornalha sem combustível e fechamento de quatro critérios da 1.0
+
+- Pedido do autor: fogo sempre automático e infinito na fornalha, carvão ainda recolhido e guardado, e só o excedente usado na fabricação. A fornalha da vila acende com um carvão criado e consumido no mesmo tique do jogo, sem mixin e sem tocar nos baús. `ColonySupply` só enxerga o carvão acima de 16, na consulta e na retirada.
+- Os 16 vêm do jogo da 0.4.289: a Savana ficou entre 16 e 18 carvões em 128 leituras.
+- Critérios C3 e C5 fechados; R3 e R4 avançaram. O JAR baixado do CI da `main` tinha o mesmo SHA-256 da release pública da 0.4.293.
+- A primeira compilação de base falhou por duas rodadas do Gradle na mesma pasta. Repetida sozinha, passou com 2.232 unitários.
+
 ## 22-12-2026 — continuidade e versionamento da 0.4.293
 
 - O [PR #169](https://github.com/LucasRiboldi/MOD-village-1.21.1/pull/169) preserva o commit inicial do histórico da superfície (`70bd8df1`). A correção da cama foi reaplicada com referência ao commit original `c6738e5b`. A árvore das demais candidatas foi registrada na versão 0.4.293 em `7f170a8b`.
