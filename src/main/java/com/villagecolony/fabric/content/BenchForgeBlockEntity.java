@@ -20,6 +20,11 @@ public class BenchForgeBlockEntity extends AbstractFurnaceBlockEntity {
         super(ModContent.forgeEntity(), pos, state, RecipeType.SMELTING);
     }
 
+    /** Se há combustível queimando de verdade: o bloco aceso não basta, o fundidor o acende só para mostrar. */
+    public boolean isBurningFuel() {
+        return propertyDelegate.get(BURN_TIME_PROPERTY_INDEX) > 0;
+    }
+
     @Override
     protected Text getContainerName() {
         return Text.translatable("block.villagecolony.blacksmith_forge");

@@ -55,9 +55,7 @@ public final class BenchPresence {
 
         var poi = ModContent.benchPoi(profession);
         BlockPos center = MinecraftTypeAdapter.toBlockPos(colony.center());
-        int radius = colony.bounds()
-                .map(box -> Math.max(box.maxX() - box.minX(), box.maxZ() - box.minZ()) / 2 + MARGIN)
-                .orElse(64);
+        int radius = radiusOf(colony);
         List<BlockPos> benches = poi == null ? List.of() : world.getPointOfInterestStorage()
                 .getInCircle(entry -> entry.matchesKey(poi), center, radius, PointOfInterestStorage.OccupationStatus.ANY)
                 .map(PointOfInterest::getPos)
@@ -67,6 +65,13 @@ public final class BenchPresence {
         CACHE.put(key, new Answer(benches, now + CACHE_TICKS));
 
         return benches;
+    }
+
+    /** O raio da vila em volta do centro: metade da caixa mais a folga, ou 64 sem caixa medida. */
+    public static int radiusOf(Colony colony) {
+        return colony.bounds()
+                .map(box -> Math.max(box.maxX() - box.minX(), box.maxZ() - box.minZ()) / 2 + MARGIN)
+                .orElse(64);
     }
 
     /** Se a vila tem bancada deste ofício. */
@@ -92,9 +97,7 @@ public final class BenchPresence {
 
         for (Colony colony : VillageColonyMod.COLONIES.all()) {
             BlockPos center = MinecraftTypeAdapter.toBlockPos(colony.center());
-            int radius = colony.bounds()
-                    .map(box -> Math.max(box.maxX() - box.minX(), box.maxZ() - box.minZ()) / 2 + MARGIN)
-                    .orElse(64);
+            int radius = radiusOf(colony);
             double distance = Math.sqrt(center.getSquaredDistance(at));
 
             if (distance <= radius && distance < bestDistance) {

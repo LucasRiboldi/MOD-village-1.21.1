@@ -112,6 +112,35 @@ public class BenchForTheVillageGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 532, emenda: o fogo automático vale também na vila sem bancada do fundidor. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bench_village_fire", tickLimit = 20)
+    public void theVillageFurnacesAreFoundWithoutTheForge(TestContext context) {
+        Colony colony = Colony.create(UUID.randomUUID(),
+                MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(5, 2, 5))));
+        BlockPos players = new BlockPos(3, 2, 3);
+        BlockPos colonys = new BlockPos(7, 2, 7);
+        VillageColonyMod.COLONIES.register(colony);
+
+        try {
+            context.setBlockState(players, Blocks.FURNACE);
+            context.setBlockState(colonys, Blocks.FURNACE);
+            VillageColonyMod.BUILDINGS.register(new Building(UUID.randomUUID(), colony.id(), ResourceId.vanilla("hut"),
+                    MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(colonys.add(-1, -1, -1))),
+                    MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(colonys.add(1, 1, 1)))));
+
+            List<BlockPos> found = BenchUpkeep.villageFurnaces(context.getWorld(), colony);
+
+            context.assertTrue(found.contains(context.getAbsolutePos(colonys)), "a fornalha da casa da vila não foi achada");
+            context.assertFalse(found.contains(context.getAbsolutePos(players)),
+                    "a fornalha solta é do jogador: segue pedindo combustível");
+        } finally {
+            VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
+            VillageColonyMod.COLONIES.remove(colony.id());
+        }
+
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bench_village_cut", tickLimit = 20)
     public void theMasonBenchCutsTheStoneTheBuildWaitsFor(TestContext context) {
         BlockPos chestAt = new BlockPos(2, 2, 2);

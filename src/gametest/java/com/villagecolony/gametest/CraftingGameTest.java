@@ -453,7 +453,7 @@ public class CraftingGameTest implements FabricGameTest {
 
         ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));
 
-        ChestDepositor.deposit(world, chest, Items.COAL, 4);
+        ChestDepositor.deposit(world, chest, Items.COAL, 20);
         ChestDepositor.deposit(world, chest, Items.OAK_PLANKS, 8);
 
         Colony colony = Colony.create(UUID.randomUUID(), chest);
@@ -520,7 +520,7 @@ public class CraftingGameTest implements FabricGameTest {
 
         ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));
 
-        ChestDepositor.deposit(world, chest, Items.COAL, 4);
+        ChestDepositor.deposit(world, chest, Items.COAL, 20);
 
         Colony colony = Colony.create(UUID.randomUUID(), chest);
 
