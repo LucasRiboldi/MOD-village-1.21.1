@@ -6,7 +6,7 @@ Levantamento de 21/12/2026. A Savana e a Taiga foram jogadas na **0.4.289**. A *
 
 - A Savana tem 87 janelas de expediente e 55.556 registros no diário. A Taiga tem 17 janelas e 15.095 registros. Em cada colônia, o último retrato mostra 24 aldeões, 15 com profissão. O conjunto contém 3.335 registros que o diário não atribuiu a um aldeão.
 - **Trabalho** e **caminhada** são parcelas do expediente. Trabalho inclui movimentos que a régua já classifica como parte da execução. **Perda com demanda** reúne o tempo ocioso, bloqueado ou gasto em falhas quando havia trabalho. A caminhada profissional é medida à parte. A falta de demanda fica fora do cálculo dessa perda. As duas primeiras colunas usam o expediente inteiro. A terceira usa apenas o tempo com demanda.
-- Cada par de números segue a ordem **Savana / Taiga**. As ações são ocorrências registradas. Uma mesma área ou alvo pode aparecer mais de uma vez. [Planilha por profissão](../../../reports/playtests/20261221-04289-savana-taiga/profissoes.csv) · [Planilha por aldeão](../../../reports/playtests/20261221-04289-savana-taiga/aldeoes.csv) · [Janelas](../../../reports/playtests/20261221-04289-savana-taiga/janelas.csv) · [Notas](../../../reports/playtests/20261221-04289-savana-taiga/notas.csv)
+- Cada par de números segue a ordem **Savana / Taiga**. As ações são ocorrências registradas. Uma mesma área ou alvo pode aparecer mais de uma vez. A extração local em `reports/playtests/20261221-04289-savana-taiga/` contém `profissoes.csv`, `aldeoes.csv`, `janelas.csv` e `notas.csv`.
 
 ## O que cada profissão fez
 

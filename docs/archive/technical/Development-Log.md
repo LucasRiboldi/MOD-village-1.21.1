@@ -2,6 +2,12 @@
 
 # Development-Log.md
 
+## 22-12-2026 — continuidade e versionamento da 0.4.293
+
+- O [PR #169](https://github.com/LucasRiboldi/MOD-village-1.21.1/pull/169) preserva o commit inicial do histórico da superfície (`70bd8df1`). A correção da cama foi reaplicada com referência ao commit original `c6738e5b`. A árvore das demais candidatas foi registrada na versão 0.4.293 em `7f170a8b`.
+- README, changelog, passagem de trabalho, pendências, métricas e [registro do alpha](../../releases/v0.4.293.md) apontam as fontes. Os relatórios usam os resultados de testes já registrados. Os novos resultados do GitHub pertencem ao commit de entrega.
+- O próximo playtest compara a 0.4.293 com a 0.4.289 nos mesmos saves da Savana e da Taiga. [Roteiro e evidências](../../testing/continuidade-0.4.293.md)
+
 ## 22-12-2026 — 0.4.293, o Pastor troca de ovelha quando não chega
 
 - Opção B e Regra 150. A ovelha sem acesso fica em espera por pelo menos 600 tiques. O Pastor mantém o pedido e tenta outra com caminho até a tosquia. A espera registra o animal, o local e o motivo em `VC_SHEEP_WAIT`. O diário do save também preserva a posição do Pastor.

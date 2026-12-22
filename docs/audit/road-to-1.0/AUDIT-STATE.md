@@ -1,6 +1,12 @@
 # AUDIT-STATE — Operação Road to 1.0
 
-> Estado vivo e curto. Última atualização em 2026-12-20, com a candidata 0.4.287.
+> Continuidade atualizada em 2026-12-22. Avaliação formal dos 35 critérios registrada na 0.4.287.
+
+## Continuidade na 0.4.293
+
+- Sentinela local registrado com 1.613 GameTests, 2.232 unitários e 5 testes de propriedades. Mudanças e rodadas constam no [índice de continuidade](../../testing/continuidade-0.4.293.md).
+- O último jogo comparável foi na [0.4.289, na Savana e na Taiga](../../testing/relatorios/levantamento-profissoes-20261221-04289.md). Cinco ofícios superaram 40% de perda com demanda em pelo menos um bioma. O teste em jogo da 0.4.293 está aberto.
+- A contagem e a cobertura abaixo pertencem à avaliação da 0.4.287.
 
 ## Prontidão da 0.4.287
 
@@ -10,7 +16,7 @@
 | [Critérios da 1.0](15-RELEASE-CRITERIA.md) | 2 cumpridos, 12 parciais, 9 em aberto e 12 a confirmar (35 ao todo) |
 | Testes existentes | Sentinela `fast` `20261220T211705Z` com a 0.4.287 antes do commit. Unidades, propriedades e 1.593 GameTests aprovados. |
 | Cobertura de salvamento nos GameTests | 724 de 1.204 linhas (60,1%). Meta de 75%. |
-| Próximo marco | [Beta 0.5.0](15-RELEASE-CRITERIA.md#o-que-bloqueia-a-beta-050). O último playtest foi da 0.4.286. |
+| Próximo marco | [Beta 0.5.0](15-RELEASE-CRITERIA.md#o-que-bloqueia-a-beta-050). O registro formal de 20-12 usou a evidência da 0.4.286. |
 
 ## Linha de base da auditoria de 2026-12-02
 
@@ -35,6 +41,6 @@ disponível para a 0.4.287 e exige nova triagem de gravidade para fechar Q1.
 
 ## Próximo passo
 
-1. Medir a 0.4.287 em taiga e deserto para o primeiro resultado comparável da beta e validar o retorno à cama.
+1. Medir a 0.4.293 nos mesmos saves da Savana e da Taiga. No Deserto, validar o retorno à cama e a saída pela escada antiga.
 2. Fechar os bloqueios de obra, curral, trabalho e registro em F0–F1b, uma causa por ciclo no fluxo do `CLAUDE.md` §0.2.2.
 3. Rodar os roteiros de salvamento, desempenho e cliente para os marcos seguintes.

@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão publicada](https://img.shields.io/badge/Vers%C3%A3o-0.4.268%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.293%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Baixe o JAR da [0.4.268 alpha](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.268-alpha).
-A descrição da versão informa o SHA-256. [Todas as versões](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases)
+Este código corresponde à **0.4.293 alpha**. O GitHub oferece o JAR e o SHA-256 na página de versões.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.293](docs/releases/v0.4.293.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,14 +79,12 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Abra um mundo novo na **0.4.268 alpha**. Veja se cada profissão se reconhece pela roupa e diga que cor ou peça
-mudar. Ponha as oito bancadas e confira se o carpinteiro, o pedreiro e o fundidor trabalham ao lado delas. Observe
-também o chão nivelado, as ruas ligadas e nenhuma porta tapada. Use `/vc salvar` antes de sair e guarde as notas
-junto dos registros da sessão. [Lista de verificações](TODO.md)
+Use a **0.4.293 alpha** nos mesmos saves da Savana e da Taiga usados na 0.4.289. Ligue o histórico
+com `/vc terreno_historico ligar` e meça de novo após o nivelamento com `/vc terreno_historico medir`.
+Acompanhe se Construtor, Lenhador e Pastor mantêm o pedido ao trocar um alvo sem acesso por outro acessível.
 
-A candidata **0.4.280** é o primeiro item do [plano 0.4.280 a 0.4.286](docs/technical/Plano-0.4.280-opcao-C.md).
-No próximo jogo, confira se o trabalhador preso fora da vila volta ao centro mesmo sem cama e se a condução do pastor
-termina quando vence o prazo. O log `VC_BED_LOST` ajuda a investigar a perda da última cama lembrada.
+Antes de sair, use `/vc salvar` e guarde as notas da sessão. No próximo recorte do Deserto, acompanhe a volta à cama
+e a saída do mineiro pela escada antiga. [Checklist](TODO.md) · [Como comparar os saves](docs/testing/continuidade-0.4.293.md)
 
 ### 👕 Roupa das profissões
 
@@ -575,7 +573,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 147 | **O diário da vila bate com o jogo** (autor 10-28): cada fato vira `VC_EVENT` (obra aberta e fechada com as peças contadas no mundo, caixa que cresce, camas, teleporte, nível da mina, morte); ao virar o dia de jogo, `VC_DAY` com o tempo das profissões no dia inteiro e `VC_AUDIT` conferindo camas, trabalhadores vivos e peças da obra aberta que já estão no lugar; tudo no arquivo do mundo, lido pelo `state_report.py` | 10-28 | ✅ feita | `VillageDiary` |
 | 148 | **A obra nunca fica largada meio pronta** (autor 10-28, taiga simulada: casa em "0 blocks left" 28 min sem tarefa e largada): sem peça a pôr, a obra fecha pelo ciclo da colônia; parada no fim (só peças adiadas por material ou apoio, ou nenhuma peça na janela de paciência numa obra começada), tudo o que falta surge no lugar e cada peça vai ao registro de faltas com o motivo END_OF_BUILD; só a obra sem nenhuma peça posta é largada | 10-28 | ✅ feita | `BuildClosing`, `WaitingWork` |
 | 149 | **Rua sem falha:** falha de até 2 blocos de chão natural numa linha reta entre duas colunas de rua é pedida ao grafo (Regra 214). As demais ajudas cruzadas seguem suspensas pela regra temporária de 11-02; a exceção é a Regra 215 | 10-28 | ✅ feita | `StreetGaps`, `VillageHelpers`, `SiteSurroundings.level` |
-| 150 | **O pastor só tosquia junto da ovelha** (autor 21-11, N05 do jogo da 0.4.115; substitui o alcance de 4,5 blocos): a caminhada mira a ovelha sem folga de chegada; a tosquia exige interseção das caixas de colisão com tolerância de 0,25 bloco. Ovelha distante ou separada por parede não perde lã. Candidata, aguarda playtest | 21-11 | 🧪 candidata | `ShepherdWork` |
+| 150 | **O pastor só tosquia junto da ovelha** (autor 21-11, N05 do jogo da 0.4.115; substitui o alcance de 4,5 blocos): a caminhada mira a ovelha sem folga de chegada; a tosquia exige interseção das caixas de colisão com tolerância de 0,25 bloco. Ovelha distante ou separada por parede não perde lã. Após vencer o prazo de aproximação, a ovelha espera pelo menos 600 tiques. O pastor mantém o pedido, tenta outra com caminho e registra a espera em `VC_SHEEP_WAIT` (opção B, 22-12). Candidata, aguarda playtest | 21-11 | 🧪 candidata | `ShepherdWork` |
 | 151 | **O aldeão da colônia prefere a rua e evita a água** (autor 10-28, jogo da 0.3.104: 4 de 7 teleportes noturnos saíram do meio do lago): só o custo dos nós da navegação do jogo muda — o nó de água custa 48 (o Vanilla cobra 8; a busca do jogo aceita caminho até 1,5× mais caro, então o custo é alto de propósito), e ele nada só quando a volta a pé não existe ou é muito longa; dentro da caixa da vila, o nó andável sem chão de rua embaixo custa 1, e a rua ganha quando o desvio por ela não passa de ~2× a linha reta; **o trajeto de 24 blocos ou mais vai pela rede de ruas**: ele vai à coluna de rua mais perto (até 8), anda pela rede em trechos de até 32 passos até a coluna mais perto do destino e sai dali — não quando a rua não liga os dois pontos ou a volta passa de 2× o direto; o trecho só para sobre chão de rua, caminho ou chão natural, e a coluna coberta por construção (chaminé, muro, telhado) não dá trecho (11-24) | 10-28 | ✅ feita | `ColonyPathing`, `StreetRoute`, `LandPathNodeMakerMixin`, `MoveToTargetTaskMixin` |
 | 152 | **O solo da vila nasce suave na geração** (autor 10-29: crateras e montanhas no meio das vilas; refeita no mesmo dia depois do jogo da 0.3.108: "quebrou uma montanha no meio e deixou partes voando"): ao gerar cada chunk da vila, antes de as peças serem postas, **na vila** (cada peça + 4, Regra 347) a depressão que não escoa é tampada, o calombo de até 4 colunas é cortado e nenhuma coluna fica mais de 1 acima ou abaixo da vizinha, com o piso das casas assentado no solo suavizado (Regra 296) e a margem da água regida pela Regra 288; **em volta**, o chão é a mistura do nível da vila com o terreno natural, numa faixa de 4 vezes o desnível, de 16 a 64 blocos, em curva suave — o relevo natural fica (minério conta como chão: Regra 292), achatado na proporção, sem escada nem paredão; a vila referencia os chunks até 64 além das peças (o jogo, 12), e o que o jogo não alcança (8 chunks do início da vila) fica natural; a árvore em pé sobre chão cortado sai inteira; os vãos de caverna até 8 abaixo do chão novo são tampados; as ruas do Minecraft nascem sobre o chão novo. Só em chunks gerados depois (mundo novo) | 10-29 | ✅ feita | `VillageBlend`, `VillageSurface`, `VillageGround`, `ChunkGeneratorMixin` |
 | 153 | **Mais ajudas de quem está sem tarefa** (autor 10-28, O1/O3/O4/O8; pedido de novo em 10-29), uma vez por minuto, no expediente: o adulto **sem profissão é o carregador** — leva o baú da boca da mina aos baús públicos e alivia os baús de profissão quase cheios; o **pastor** com o rebanho abaixo da meta (8) dá 2 trigos dos baús públicos a duas ovelhas adultas, e elas cruzam; o **carpinteiro** adianta a madeira — tábua da tora que a vila tem mais, e dela escada e laje da mesma espécie; no **pedreiro e no carpinteiro**, a peça que a obra aberta pede (pela planta) é feita primeiro; cada receita guarda a reserva das obras (Regra 146) | 10-29 | ✅ feita | `VillageHelpers.helps`, `FlockCare`, `ValueGoods` |
@@ -999,7 +997,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 573 | **O mineiro desobstrui a passagem ou libera o ramal** (opção B para a 0.4.281, item 2 do plano da 0.4.280). Trocar entre descer e ir à pedra mantém a contagem de tiques sem progresso. Dentro da rota da mina, ele pode tirar areia ou cascalho da passagem imediata. Um degrau de dois blocos pode virar um quando há patamar aberto, espaço no desenho e piso seguro. Blocos protegidos e barreiras de líquido são preservados. Se o prazo vence, ele larga a tarefa e outro mineiro pode assumir o ramal. Candidata | `MineDescentLeaseGameTest` |
 | 574 | **A mina do alto tem caminho** (opção B para a 0.4.282, item 3 do plano da 0.4.280). A rua liga a casa do mineiro e o arco à vila e pode baixar um bloco de chão natural onde um degrau de dois bloqueia a subida. O piso tem apoio e o chão protegido fica intacto. Na encosta, o mineiro caminha em trechos que a navegação alcança e guarda a mesma tarefa até o arco. Candidata | `MineHighEntranceGameTest` |
 | 575 | **A rua que falhou espera o terreno mudar** (opção B para a 0.4.283, item 4 do plano da 0.4.280, emenda à Regra 388). A busca guarda em memória a coluna recusada mais perto da chegada. A rua, inclusive cada desvio de lado, só tenta de novo quando o piso ou o bloqueio muda nessa coluna, ou no dia seguinte do jogo. Ao reabrir o mundo, a primeira tentativa recompõe essa observação. Candidata | `BlockedStreetRetryGameTest` |
-| 576 | **A árvore sem acesso dá vez à próxima** (opção B para a 0.4.284, item 5 do plano da 0.4.280). Antes de reservar, o lenhador verifica um lado onde pode cortar, ou o primeiro trecho se a caminhada for longa. Sem caminho, a árvore inteira espera 600 tiques e o pedido de madeira pode seguir com outra. Dá preferência ao bosque maduro próximo quando a alternativa é uma caminhada longa. A linha `VC_LUMBER_TREE_WAIT` registra a pausa. Candidata | `LumberjackDetoursGameTest` |
+| 576 | **A árvore sem acesso dá vez à próxima** (opção B para a 0.4.284, item 5 do plano da 0.4.280). Antes de reservar, o lenhador verifica um lado onde pode cortar, ou o primeiro trecho se a caminhada for longa. Sem caminho, a árvore inteira espera 600 tiques e o pedido de madeira pode seguir com outra. Se o caminho falhar durante a caminhada, o guarda tenta outra árvore conhecida e próxima no mesmo pedido. Quando a troca funciona, o primeiro tronco fica em pé e espera 600 tiques. Dá preferência ao bosque maduro próximo quando a alternativa é uma caminhada longa. A linha `VC_LUMBER_TREE_WAIT` registra a pausa. Candidata | `LumberjackDetoursGameTest` |
 | 577 | **O vai e volta sem progresso conta como travamento** (opção B para a 0.4.285, ADR-088). A guarda observa a cada 20 tiques os aldeões ativos da colônia e registra `VC_STUCK` após 200 tiques sem progresso num raio de 2 blocos. Pausas normais ficam fora da contagem. Só o mineiro recebe as duas primeiras ações. Refaz o caminho a partir de 240 tiques e deixa o mesmo alvo em espera se a nova tentativa passar mais 120 tiques sem progresso. A tarefa fica com ele. Candidata | `VillagerStuckGameTest` |
 | 578 | **Serviço próprio quando a obra espera** (opção B para a 0.4.286, item 7 do plano). O pedreiro livre repõe seu estoque até a reserva da Regra 340, preservando os materiais de outros pedidos. Vaso sem argila para fazer os tijolos espera sem contar como bloqueio do ofício. A estante e o vidro dão tempo para a coleta de cana e areia já em andamento. A entrega imediata de areia ao fundidor exige busca anterior sem resultado. A contingência é registrada em `VC_SUPPLY`. No curral pequeno conhecido, o Zelador confere o portão mesmo parado e usa essa saída quando disponível. Candidata | `WorkshopFlowGameTest`, `BuilderMaterialsGameTest`, `ClayOnRequestGameTest`, `PenEscapeGameTest` |
 | 579 | **O prazo de caminhada não libera uma cama válida** (opção B para a 0.4.287, jogo da 0.4.286). No descanso, o adulto registrado na colônia tenta andar de novo quando a falha de caminho passa de 1.200 tiques. Preserva a memória e a reserva se as duas metades da cama estão carregadas na mesma dimensão, intactas e sem ocupante, e o ponto de interesse continua reservado. O resgate da Regra 142 e a tentativa de caminho da Regra 513 continuam disponíveis. Candidata | `MinerBedLossGameTest` |
@@ -1246,7 +1244,7 @@ uma falha estão em [`SECURITY.md`](SECURITY.md).
 
 ### Histórico do terreno por save
 
-> **Disponível na candidata local `0.4.290`.**
+> **Disponível a partir da 0.4.290.**
 
 O recurso registra a altura e o estado dos blocos da superfície, além da área e das entradas das construções conhecidas.
 As medições ficam em ordem de tempo, separadas por vila no próprio save. O nivelamento e os caminhos dos aldeões
@@ -1309,7 +1307,7 @@ as opções disponíveis na versão instalada. Textos entre `< >` indicam valore
 | `/gamerule villageColonyWorkFocus true` | Ativa o foco no trabalho. Aldeões da colônia deixam de interagir entre si durante o expediente. É o padrão |
 | `/gamerule villageColonyWorkFocus false` | Devolve as interações entre aldeões da colônia durante o expediente |
 
-**Comandos de operador na candidata de terreno**
+**Comandos de operador para o histórico do terreno**
 
 | Comando | O que faz |
 |---|---|

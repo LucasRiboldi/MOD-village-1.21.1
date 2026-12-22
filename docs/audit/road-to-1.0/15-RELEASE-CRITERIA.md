@@ -9,9 +9,12 @@ anteriores trazem a versão ou a data.
 
 O Sentinela `fast` `20261220T211705Z` aprovou unidades, propriedades e **1.593 GameTests** com a 0.4.287
 carregada. A rodada executou as alterações locais e registrou a base `7cfd2b3c` antes do commit `c6738e5b`.
-O teste da cama passou para mineiro e pedreiro. O último [playtest em jogo](../../testing/relatorios/jogo-20261220-1608-04286-auditoria.md)
+O teste da cama passou para mineiro e pedreiro. O [playtest usado nessa avaliação](../../testing/relatorios/jogo-20261220-1608-04286-auditoria.md)
 é da **0.4.286**. A [reprodução e correção da cama](../../testing/relatorios/jogo-20261220-1608-04286-camas.md)
 registram o que foi comprovado em GameTest.
+
+A continuidade de 2026-12-22 conserva as classificações dos 35 critérios da 0.4.287.
+O [índice da 0.4.293](../../testing/continuidade-0.4.293.md) reúne as provas posteriores e o próximo playtest.
 
 ## Qualidade
 
@@ -88,9 +91,10 @@ registram o que foi comprovado em GameTest.
 O [roteiro F0–F1b](14-RELEASE-ROADMAP.md#3-roadmap) é o critério para abrir a beta. A meta de **15% em três
 biomas** pertence à 1.0. Para a beta, o limite é **40% em cada ofício, em dois biomas, em dois playtests seguidos**.
 
-1. **Medir dois jogos completos.** Começar pela taiga e pelo deserto com a 0.4.287. Separar o tempo em que o
-   aldeão ficou parado, bloqueado ou falhou quando havia trabalho do tempo em que faltou demanda. O deserto da
-   0.4.286 teve um único recorte de medição. Falta obter os dois resultados consecutivos dentro da meta.
+1. **Medir dois jogos completos.** Repetir na 0.4.293 os saves da Savana e da Taiga usados na
+   [0.4.289](../../testing/relatorios/levantamento-profissoes-20261221-04289.md). Separar a perda com trabalho
+   disponível do tempo sem demanda. Cinco ofícios ultrapassaram 40% em pelo menos um bioma na 0.4.289.
+   Faltam dois resultados consecutivos dentro da meta.
 2. **Garantir saída para obra e curral.** A obra sem material precisa voltar a andar ou liberar a fila. Um lote
    recusado precisa ficar em espera até algo relevante mudar. O pastor precisa conseguir sair mesmo quando
    a primeira passagem falha. O teste de rua bloqueada cobre a rua. A saída do Zelador pelo portão no deserto
