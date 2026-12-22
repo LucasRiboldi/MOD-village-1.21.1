@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * O {@code /vc log} responde a qualquer jogador e mostra o tempo dos ofícios —
+ * O {@code /vc log} responde ao operador (Regra 585) e mostra o tempo dos ofícios —
  * ADR-041 #4 (AUD-17 e AUD-19).
  */
 public class VillageLogCommandGameTest implements FabricGameTest {
@@ -47,7 +47,7 @@ public class VillageLogCommandGameTest implements FabricGameTest {
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_log_command")
-    public void anyPlayerReadsTheTimeOfTheTrades(TestContext context) {
+    public void anOperatorReadsTheTimeOfTheTrades(TestContext context) {
         ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(1, 1, 1));
         MinecraftServer server = context.getWorld().getServer();
         ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
@@ -56,9 +56,7 @@ public class VillageLogCommandGameTest implements FabricGameTest {
         try {
             ColonyPos center = fixture.colony().center();
             player.refreshPositionAndAngles(center.x() + 0.5, center.y(), center.z() + 0.5, 0, 0);
-            context.assertFalse(player.hasPermissionLevel(2), "o jogador de teste já era operador");
-
-            server.getCommandManager().executeWithPrefix(player.getCommandSource().withOutput(output), "vc log");
+            server.getCommandManager().executeWithPrefix(player.getCommandSource().withLevel(2).withOutput(output), "vc log");
 
             context.assertTrue(output.lines.stream().anyMatch(line -> line.startsWith("Tempo dos ofícios")),
                     "o /vc log não mostrou o tempo dos ofícios: " + output.lines);

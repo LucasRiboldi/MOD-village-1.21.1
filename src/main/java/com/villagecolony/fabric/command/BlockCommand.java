@@ -35,7 +35,9 @@ public final class BlockCommand {
 
     private static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(CommandManager.literal("vc")
-                .then(CommandManager.literal("blocos").executes(BlockCommand::show)));
+                .then(CommandManager.literal("blocos")
+                        .requires(source -> source.hasPermissionLevel(2))
+                        .executes(BlockCommand::show)));
     }
 
     private static int show(CommandContext<ServerCommandSource> context) {

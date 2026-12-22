@@ -117,8 +117,7 @@ def main():
 
     lines += ["## Estruturas que já são só da colônia", "",
               "| Arquivo | Uso |", "|---|---|",
-              "| `houses/big_house_mod.nbt` | a BigHouseMOD da fundação (Regra 35) |",
-              "| `houses/small_house.nbt` | casa pequena de teste |", ""]
+              "| `houses/big_house_mod.nbt` | a BigHouseMOD da fundação (Regra 35) |", ""]
 
     os.makedirs(FOLDER, exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="\n") as out:

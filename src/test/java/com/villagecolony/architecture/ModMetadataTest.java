@@ -53,6 +53,23 @@ class ModMetadataTest {
                 "fabric-api deve vir de gradle.properties, nao de um curinga escrito a mao.");
     }
 
+    /** Critério C3: o jogo exato, e como mínimo o Loader mais antigo em que o mod foi jogado. */
+    @Test
+    void theGameIsExactAndTheLoaderIsTheOneTested() {
+        Map<String, String> dependencies = dependenciesOf(PUBLISHED_MOD_JSON);
+
+        assertEquals("1.21.1", dependencies.get("minecraft"), "o mod so foi testado na 1.21.1");
+        assertEquals(">=0.17.2", dependencies.get("fabricloader"),
+                "0.17.2 e o Loader mais antigo em que o mod foi jogado (Fabric-Version.md)");
+    }
+
+    /** DEC-111: a planta copiada do jogo nao vai no JAR; ela e lida do proprio jogo. */
+    @Test
+    void theGamesSmallHouseIsNotShipped() {
+        assertTrue(Files.notExists(Path.of("src", "main", "resources", "data", "villagecolony", "structure",
+                "houses", "small_house.nbt")), "small_house.nbt e da Mojang e nao pode ir no JAR");
+    }
+
     private static Map<String, String> dependenciesOf(Path manifest) {
         String source = read(manifest);
         int key = source.indexOf("\"depends\"");

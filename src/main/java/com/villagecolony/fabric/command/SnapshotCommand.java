@@ -46,8 +46,8 @@ import java.util.Optional;
 
 /**
  * {@code /vc salvar} — Regra 346: salva todas as análises da vila em volta do jogador num arquivo só,
- * {@code <mundo>/villagecolony/analytics/snapshot-AAAAMMDD-HHMMSS.txt}. Roda os comandos {@code /vc} de leitura (os de
- * jogador e, só leitura, o modo do grafo e o estado das obras pedidas), captura o que cada um responderia no chat, junta
+ * {@code <mundo>/villagecolony/analytics/snapshot-AAAAMMDD-HHMMSS.txt}. Pede permissão de operador (Regra 585). Roda os
+ * comandos {@code /vc} de leitura (e, só leitura, o estado das obras pedidas), captura o que cada um responderia no chat, junta
  * as linhas de análise do dia até agora ({@code VC_BLOCKS}, {@code VC_KEEP}, {@code VC_FLOW}, {@code VC_VILLAGER_DAY}),
  * sem zerar as contas diárias, acrescenta mina, obras e o histórico da sessão e grava o diário de ações pendente.
  *
@@ -57,7 +57,7 @@ import java.util.Optional;
  */
 public final class SnapshotCommand {
 
-    /** Os comandos de jogador, na ordem do arquivo. */
+    /** Os comandos que rodam com a fonte de quem salvou, na ordem do arquivo. */
     static final List<String> PLAYER_READS = List.of("vc log", "vc bioma", "vc blocos", "vc dados");
 
     /** Os de operador que só leem; rodam com permissão de leitura, nunca os que mudam algo. */
@@ -86,7 +86,9 @@ public final class SnapshotCommand {
 
     private static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(CommandManager.literal("vc")
-                .then(CommandManager.literal("salvar").executes(SnapshotCommand::schedule)));
+                .then(CommandManager.literal("salvar")
+                        .requires(source -> source.hasPermissionLevel(2))
+                        .executes(SnapshotCommand::schedule)));
     }
 
     private static int schedule(CommandContext<ServerCommandSource> context) {

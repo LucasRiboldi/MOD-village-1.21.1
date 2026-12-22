@@ -189,13 +189,13 @@ public class FoundationRepairGameTest implements FabricGameTest {
                 context.getAbsolutePos(new BlockPos(1, 4, 1)));
         Colony colony = Colony.create(UUID.randomUUID(), origin);
         ColonyPos size = StructureBlueprintReader.read(
-                context.getWorld(), StructureBlueprintReader.SMALL_HOUSE)
+                context.getWorld(), StructureBlueprintReader.PLAINS_SMALL_HOUSE)
                 .orElseThrow(() -> new AssertionError("planta da casa profissional ausente"))
                 .size();
 
         try {
             VillageColonyMod.BUILDINGS.register(new Building(
-                    UUID.randomUUID(), colony.id(), StructureBlueprintReader.SMALL_HOUSE,
+                    UUID.randomUUID(), colony.id(), StructureBlueprintReader.PLAINS_SMALL_HOUSE,
                     origin, new ColonyPos(
                             origin.x() + size.x() - 1,
                             origin.y() + size.y() - 1,
@@ -218,7 +218,7 @@ public class FoundationRepairGameTest implements FabricGameTest {
         Colony colony = Colony.create(UUID.randomUUID(), origin);
         ResourceId previousNonHouse = ResourceId.vanilla(
                 "village/plains/houses/plains_large_farm_1");
-        ResourceId blueprint = StructureBlueprintReader.SMALL_HOUSE;
+        ResourceId blueprint = StructureBlueprintReader.PLAINS_SMALL_HOUSE;
         ColonyPos size = StructureBlueprintReader.read(
                 context.getWorld(), blueprint)
                 .orElseThrow(() -> new AssertionError("planta da casa profissional ausente"))
@@ -285,7 +285,7 @@ public class FoundationRepairGameTest implements FabricGameTest {
         ColonyPos origin = MinecraftTypeAdapter.toColonyPos(
                 context.getAbsolutePos(new BlockPos(1, 4, 1)));
         Colony colony = Colony.create(UUID.randomUUID(), origin);
-        ResourceId blueprint = StructureBlueprintReader.SMALL_HOUSE;
+        ResourceId blueprint = StructureBlueprintReader.PLAINS_SMALL_HOUSE;
         ResourceId previousNonHouse = ResourceId.vanilla(
                 "village/plains/houses/plains_large_farm_1");
         ColonyPos size = StructureBlueprintReader.read(
@@ -378,7 +378,7 @@ public class FoundationRepairGameTest implements FabricGameTest {
             VillageColonyMod.BUILDINGS.register(abandoned);
             VillageColonyMod.BUILDINGS.register(previousNonHouse(colony, origin));
             VillageColonyMod.CONSTRUCTIONS.registerPending(new ConstructionService.Pending(
-                    UUID.randomUUID(), colony.id(), StructureBlueprintReader.SMALL_HOUSE,
+                    UUID.randomUUID(), colony.id(), StructureBlueprintReader.PLAINS_SMALL_HOUSE,
                     origin, ConstructionState.BUILDING));
 
             ConstructionResume.resume(context.getWorld(), colony);
@@ -410,7 +410,7 @@ public class FoundationRepairGameTest implements FabricGameTest {
         Colony colony = Colony.create(UUID.randomUUID(), origin);
         ConstructionProject open = ConstructionProject.plan(colony.id(),
                 PlanPlacement.blueprintOf(context.getWorld(), colony.id(),
-                                StructureBlueprintReader.SMALL_HOUSE, origin)
+                                StructureBlueprintReader.PLAINS_SMALL_HOUSE, origin)
                         .orElseThrow(() -> new AssertionError("planta da casa ausente")),
                 origin);
 
@@ -418,7 +418,7 @@ public class FoundationRepairGameTest implements FabricGameTest {
         // registro (sem base), e o teste não mediria nada.
         ColonyPos savedAt = new ColonyPos(origin.x() + 40, origin.y(), origin.z());
         BlueprintBlock piece = PlanPlacement.blueprintOf(
-                        context.getWorld(), colony.id(), StructureBlueprintReader.SMALL_HOUSE, savedAt)
+                        context.getWorld(), colony.id(), StructureBlueprintReader.PLAINS_SMALL_HOUSE, savedAt)
                 .orElseThrow().blocks().stream()
                 .filter(block -> MinecraftTypeAdapter.toBlock(block.block()).isPresent())
                 .findFirst().orElseThrow();
@@ -431,7 +431,7 @@ public class FoundationRepairGameTest implements FabricGameTest {
                     MinecraftTypeAdapter.toBlock(piece.block()).orElseThrow().getDefaultState());
             VillageColonyMod.CONSTRUCTIONS.register(open);
             VillageColonyMod.CONSTRUCTIONS.registerPending(new ConstructionService.Pending(
-                    UUID.randomUUID(), colony.id(), StructureBlueprintReader.SMALL_HOUSE,
+                    UUID.randomUUID(), colony.id(), StructureBlueprintReader.PLAINS_SMALL_HOUSE,
                     savedAt, ConstructionState.BUILDING));
 
             ConstructionResume.resume(context.getWorld(), colony);
@@ -452,12 +452,12 @@ public class FoundationRepairGameTest implements FabricGameTest {
 
     private static Building abandonedHouse(TestContext context, Colony colony, ColonyPos origin) {
         ColonyPos size = StructureBlueprintReader.read(
-                context.getWorld(), StructureBlueprintReader.SMALL_HOUSE)
+                context.getWorld(), StructureBlueprintReader.PLAINS_SMALL_HOUSE)
                 .orElseThrow(() -> new AssertionError("planta da casa profissional ausente"))
                 .size();
 
         return new Building(
-                UUID.randomUUID(), colony.id(), StructureBlueprintReader.SMALL_HOUSE,
+                UUID.randomUUID(), colony.id(), StructureBlueprintReader.PLAINS_SMALL_HOUSE,
                 origin, new ColonyPos(
                         origin.x() + size.x() - 1,
                         origin.y() + size.y() - 1,

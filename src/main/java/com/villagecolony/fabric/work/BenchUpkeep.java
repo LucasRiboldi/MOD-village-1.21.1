@@ -9,6 +9,7 @@ import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.content.BenchForgeBlockEntity;
 import com.villagecolony.fabric.integration.BenchPresence;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ColonyChests;
@@ -17,10 +18,13 @@ import com.villagecolony.fabric.integration.LotGround;
 import com.villagecolony.fabric.integration.RoadIndex;
 import com.villagecolony.fabric.integration.RoadNetwork;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.block.AbstractFurnaceBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -34,12 +38,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * As passivas de manutenção — Regra 132 (autor, 2026-10-27), só com a bancada do ofício na vila:
+ * As passivas de manutenção — Regra 132 (autor, 2026-10-27), só com a bancada do ofício na vila, menos o fogo
+ * automático das fornalhas ({@link #fire}, Regra 532), que não depende dela:
  * <ul>
  *   <li><b>fundidor:</b> fornalhas, alto-fornos e defumadores da vila a até {@link #FURNACE_REACH} da bancada
  *       ganham um tique a mais: o dobro da velocidade. Da vila é a forja, a que está numa casa da colônia e a da vila
- *       original; a solta, posta pelo jogador, não (Regra 529). A da vila parada com o que fundir e sem
- *       combustível recebe um carvão dos baús ({@link #fuel}, Regra 532);</li>
+ *       original; a solta, posta pelo jogador, não (Regra 529);</li>
  *   <li><b>pedreiro:</b> um buraco de rua a até {@link #ROAD_REACH} por minuto é tapado com o chão das
  *       ruas vizinhas, gastando um pedregulho do baú da vila (Regra 530); e uma peça de pedra que falta à obra
  *       aberta sai do cortador por minuto, com a pedra dos baús ({@link #cutForTheBuild}, Regra 531);</li>
@@ -60,7 +64,11 @@ public final class BenchUpkeep {
     /** Colunas de rua olhadas por passagem atrás de buraco. */
     static final int ROAD_SAMPLES = 48;
 
-    private static final Map<UUID, List<BlockPos>> FURNACES = new HashMap<>();
+    /** As fornalhas da vila, que queimam sem combustível. */
+    private static final Map<UUID, List<BlockPos>> VILLAGE_FURNACES = new HashMap<>();
+
+    /** Destas, as que a bancada do fundidor alcança e acelera. */
+    private static final Map<UUID, List<BlockPos>> FAST_FURNACES = new HashMap<>();
 
     private BenchUpkeep() {
     }
@@ -76,12 +84,13 @@ public final class BenchUpkeep {
                 }
 
                 if (now % 200 == 0) {
-                    FURNACES.put(colony.id(), furnacesNear(world, colony));
-                    fuel(world, ColonyChests.nearestFirst(world, colony.id(), colony.center()),
-                            FURNACES.get(colony.id()));
+                    VILLAGE_FURNACES.put(colony.id(), villageFurnaces(world, colony));
+                    FAST_FURNACES.put(colony.id(),
+                            nearTheForges(world, colony, VILLAGE_FURNACES.get(colony.id())));
                 }
 
-                speedUp(world, FURNACES.getOrDefault(colony.id(), List.of()));
+                speedUp(world, FAST_FURNACES.getOrDefault(colony.id(), List.of()));
+                fire(world, VILLAGE_FURNACES.getOrDefault(colony.id(), List.of()));
 
                 if (now % 1200 == 600) {
                     fillARoadHole(world, colony);
@@ -94,25 +103,34 @@ public final class BenchUpkeep {
 
     /** As fornalhas da vila a até {@link #FURNACE_REACH} das bancadas do fundidor (Regra 529). */
     static List<BlockPos> furnacesNear(ServerWorld world, Colony colony) {
+        return nearTheForges(world, colony, villageFurnaces(world, colony));
+    }
+
+    private static List<BlockPos> nearTheForges(ServerWorld world, Colony colony, List<BlockPos> furnaces) {
+        List<BlockPos> benches = BenchPresence.of(world, colony, ProfessionType.SMELTER);
+
+        return furnaces.stream()
+                .filter(at -> benches.stream().anyMatch(bench -> at.isWithinDistance(bench, FURNACE_REACH)))
+                .toList();
+    }
+
+    /** Todas as fornalhas da vila nos pedaços carregados, com ou sem bancada do fundidor (Regras 529 e 532). */
+    static List<BlockPos> villageFurnaces(ServerWorld world, Colony colony) {
         List<BlockPos> found = new ArrayList<>();
+        BlockPos center = MinecraftTypeAdapter.toBlockPos(colony.center());
+        int radius = BenchPresence.radiusOf(colony) + FURNACE_REACH;
+        ChunkPos from = new ChunkPos(center.add(-radius, 0, -radius));
+        ChunkPos to = new ChunkPos(center.add(radius, 0, radius));
 
-        for (BlockPos bench : BenchPresence.of(world, colony, ProfessionType.SMELTER)) {
-            ChunkPos from = new ChunkPos(bench.add(-FURNACE_REACH, 0, -FURNACE_REACH));
-            ChunkPos to = new ChunkPos(bench.add(FURNACE_REACH, 0, FURNACE_REACH));
+        for (int cx = from.x; cx <= to.x; cx++) {
+            for (int cz = from.z; cz <= to.z; cz++) {
+                if (!world.isChunkLoaded(cx, cz)) {
+                    continue;
+                }
 
-            for (int cx = from.x; cx <= to.x; cx++) {
-                for (int cz = from.z; cz <= to.z; cz++) {
-                    if (!world.isChunkLoaded(cx, cz)) {
-                        continue;
-                    }
-
-                    for (BlockEntity entity : world.getChunk(cx, cz).getBlockEntities().values()) {
-                        if (entity instanceof AbstractFurnaceBlockEntity
-                                && entity.getPos().isWithinDistance(bench, FURNACE_REACH)
-                                && isTheVillages(world, entity)
-                                && !found.contains(entity.getPos())) {
-                            found.add(entity.getPos().toImmutable());
-                        }
+                for (BlockEntity entity : world.getChunk(cx, cz).getBlockEntities().values()) {
+                    if (entity instanceof AbstractFurnaceBlockEntity && isTheVillages(world, entity)) {
+                        found.add(entity.getPos().toImmutable());
                     }
                 }
             }
@@ -123,36 +141,45 @@ public final class BenchUpkeep {
 
     /** Se esta fornalha é da vila: a forja, a de uma casa da colônia ou a da vila original (Regra 529). */
     static boolean isTheVillages(ServerWorld world, BlockEntity furnace) {
-        return furnace instanceof com.villagecolony.fabric.content.BenchForgeBlockEntity
+        return furnace instanceof BenchForgeBlockEntity
                 || com.villagecolony.fabric.integration.BlockProtection.isColonyBuilt(furnace.getPos())
                 || com.villagecolony.fabric.integration.BlockProtection.isVillageOriginal(world, furnace.getPos());
     }
 
     /**
-     * A fornalha da vila parada com o que fundir e sem combustível recebe um carvão dos baús (Regra 532).
+     * O fogo da fornalha da vila é automático e não acaba (Regra 532): apagada, com o que fundir e sem combustível,
+     * ela acende sem gastar o carvão dos baús. O carvão criado é consumido aqui mesmo pelo tique do jogo, que só o
+     * aceita quando há receita e lugar para o produto; recusado, some. O combustível que o jogador pôs fica como está.
      *
-     * @return quantas receberam
+     * @return quantas acenderam
      */
-    static int fuel(ServerWorld world, List<ColonyPos> chests, List<BlockPos> furnaces) {
-        int fed = 0;
+    static int fire(ServerWorld world, List<BlockPos> furnaces) {
+        int lit = 0;
 
         for (BlockPos at : furnaces) {
             if (!world.isChunkLoaded(at) || !(world.getBlockEntity(at) instanceof AbstractFurnaceBlockEntity furnace)
-                    || furnace.getStack(0).isEmpty() || !furnace.getStack(1).isEmpty()
-                    || world.getBlockState(at).get(net.minecraft.block.AbstractFurnaceBlock.LIT)) {
+                    || furnace.getStack(0).isEmpty() || !furnace.getStack(1).isEmpty() || isBurning(world, furnace)) {
                 continue;
             }
 
-            for (Item coal : List.of(net.minecraft.item.Items.COAL, net.minecraft.item.Items.CHARCOAL)) {
-                if (ColonyChests.withdraw(world, chests, coal, 1) == 1) {
-                    furnace.setStack(1, new net.minecraft.item.ItemStack(coal));
-                    fed++;
-                    break;
-                }
+            furnace.setStack(1, new ItemStack(Items.COAL));
+            AbstractFurnaceBlockEntity.tick(world, at, world.getBlockState(at), furnace);
+
+            if (furnace.getStack(1).isEmpty()) {
+                lit++;
+            } else {
+                furnace.setStack(1, ItemStack.EMPTY);
             }
         }
 
-        return fed;
+        return lit;
+    }
+
+    /** O bloco aceso diz se queima, menos na forja: o fundidor a acende só para mostrar ({@link SmelterForge}). */
+    private static boolean isBurning(ServerWorld world, AbstractFurnaceBlockEntity furnace) {
+        return furnace instanceof BenchForgeBlockEntity forge
+                ? forge.isBurningFuel()
+                : world.getBlockState(furnace.getPos()).get(AbstractFurnaceBlock.LIT);
     }
 
     /** Um tique a mais em cada fornalha: o dobro da velocidade. */
@@ -362,6 +389,7 @@ public final class BenchUpkeep {
     }
 
     static void clearAll() {
-        FURNACES.clear();
+        VILLAGE_FURNACES.clear();
+        FAST_FURNACES.clear();
     }
 }

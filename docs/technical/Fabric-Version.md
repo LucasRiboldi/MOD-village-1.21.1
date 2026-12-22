@@ -174,7 +174,8 @@ A matriz acima diz com o que o mod é **compilado**.
 `fabric.mod.json` diz o que ele **exige para rodar**:
 
 ```text
-fabricloader >= 0.16.0
+fabricloader >= 0.17.2
+minecraft    = 1.21.1
 ```
 
 São coisas diferentes e não devem ser confundidas.
@@ -183,15 +184,17 @@ São coisas diferentes e não devem ser confundidas.
 
 Motivo:
 
-O mod não usa nenhuma API introduzida depois do Loader 0.16.
+O Loader 0.17.2 é o mais antigo em que o mod foi jogado (perfil TLauncher do autor,
+0.4.289). Abaixo dele nada foi testado, e por isso o mínimo subiu de 0.16.0 na 0.4.294
+(critério C3). O Minecraft é exato: só a 1.21.1 é testada.
 
 Declarar `>=0.19.3` apenas porque o build usa essa versão exclui
 instalações perfeitamente capazes de rodá-lo — foi o que aconteceu
-com um perfil TLauncher em 0.17.2, que recusaria o mod sem razão
+com o perfil TLauncher em 0.17.2, que recusaria o mod sem razão
 técnica.
 
-Regra: o mínimo declarado reflete o que o código precisa, não o que
-a máquina de build tem instalado.
+Regra: o mínimo declarado é o Loader mais antigo testado em jogo, não o
+que a máquina de build tem instalado.
 
 ---
 
@@ -224,7 +227,7 @@ minecraft_version=1.21.1
 yarn_mappings=1.21.1+build.3
 loader_version=0.19.3
 fabric_version=0.116.15+1.21.1
-mod_version=0.4.293
+mod_version=0.4.294
 ```
 
 E o wrapper em:

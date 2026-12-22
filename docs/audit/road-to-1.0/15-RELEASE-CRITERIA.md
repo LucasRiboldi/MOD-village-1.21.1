@@ -23,7 +23,7 @@ O [índice da 0.4.293](../../testing/continuidade-0.4.293.md) reúne as provas p
 | Q1 | Zero descobertas S0 e S1 abertas | `08-FINDINGS.md`, contagem | **A confirmar.** A lista da 0.4.155 tinha zero nessas duas gravidades. Falta atualizar a triagem para a candidata. |
 | Q2 | Zero S2 abertas, ou cada uma aceita por escrito pelo autor | 08 e 20 | **Em aberto.** A lista original tinha sete. A espera de obra sem material e a saída do pastor ainda têm caminhos de código sem encerramento garantido. Falta reclassificar os demais casos com prova. |
 | Q3 | As 11 decisões de produto tomadas e registradas | 20 § Escolhas do autor | **Cumprido.** As 11 escolhas de 12-02 estão [registradas](20-DECISION-REGISTER.md#escolhas-do-autor), além de DEC-103a e DEC-104a. |
-| Q4 | Nenhuma regra `contraditoria` ou `obsoleta` no `RULES.md` | `python -I scripts/audit/rules_matrix.py` depois de reclassificar | **Em aberto.** A Regra 346 ainda chama `/vc salvar` de comando do jogador, enquanto a DEC-110 exige permissão de operador. Os 8 casos contraditórios e 9 obsoletos são da matriz antiga. |
+| Q4 | Nenhuma regra `contraditoria` ou `obsoleta` no `RULES.md` | `python -I scripts/audit/rules_matrix.py` depois de reclassificar | **Em aberto.** A Regra 346 foi alinhada à DEC-110 na 0.4.294 (Regra 585). Os 8 casos contraditórios e 9 obsoletos são da matriz antiga. |
 | Q5 | Dívida restante declarada (WON'T do 14) | 14 §2 | **Cumprido.** A lista de itens fora da 1.0 consta na seção 2 do [roteiro aprovado](14-RELEASE-ROADMAP.md). |
 
 ## Testes
@@ -71,9 +71,9 @@ O [índice da 0.4.293](../../testing/continuidade-0.4.293.md) reúne as provas p
 |---|---|---|---|
 | C1 | Cliente com o mod, servidor integrado e dedicado | roteiro C1, C4, C5 | **Parcial.** O jogo da 0.4.286 prova o cliente em mundo local. A instalação da 0.4.287 foi registrada no TLauncher. Falta verificar o cliente com a nova versão em jogo local e em servidor dedicado. |
 | C2 | Cliente sem o mod recusado com mensagem clara | roteiro C2, C3 | **A confirmar.** Falta a tentativa de conexão sem o mod e a mensagem vista pelo jogador. |
-| C3 | `fabric.mod.json` com Minecraft 1.21.1 exato e o Loader testado | ler o arquivo | **Em aberto.** O arquivo ainda aceita `~1.21.1` e `>=0.16.0`. |
+| C3 | `fabric.mod.json` com Minecraft 1.21.1 exato e o Loader testado | ler o arquivo | **Feito na 0.4.294.** Minecraft `1.21.1` exato e Loader `>=0.17.2`, o mais antigo jogado; `ModMetadataTest`. |
 | C4 | Limitações documentadas (mods não testados) | README | **A confirmar.** Há registro de teste visual com Iris e Sodium na 0.4.268. Falta a lista pública de combinações suportadas e não testadas para a 1.0. |
-| C5 | Subcomandos `/vc` `salvar`, `blocos`, `log`, `bioma` e `dados` exigem nível 2 sempre (DEC-110) | GameTest de permissão | **Em aberto.** O registro desses comandos ainda não aplica o nível 2 exigido pela DEC-110. |
+| C5 | Subcomandos `/vc` `salvar`, `blocos`, `log`, `bioma` e `dados` exigem nível 2 sempre (DEC-110) | GameTest de permissão | **Feito na 0.4.294.** Regra 585; `OperatorCommandsGameTest`. |
 
 ## Publicação
 
@@ -81,8 +81,8 @@ O [índice da 0.4.293](../../testing/continuidade-0.4.293.md) reúne as provas p
 |---|---|---|---|
 | R1 | README de jogador, manual de instalação e de uso, em inglês e português | leitura | **Parcial.** O README atual explica instalação e uso em português. Falta o conjunto de guias de jogador nos dois idiomas. |
 | R2 | CHANGELOG da 1.0 e lista de problemas conhecidos | leitura | **Parcial.** O changelog inclui a 0.4.287. Faltam a entrada da 1.0 e sua lista de problemas conhecidos. |
-| R3 | Declaração de uso de IA; `NOTICE` com a procedência de toda textura, ícone e estrutura; `small_house.nbt` fora do JAR (DEC-111) | leitura; listar o JAR | **Em aberto.** O `NOTICE` identifica a estrutura da Mojang. A inspeção do JAR da 0.4.287 confirmou que `small_house.nbt` ainda está lá. Falta fechar o inventário e a declaração pública. |
-| R4 | Release publicada só pelo `release.yml`, com o JAR do CI do mesmo SHA e `.sha256` anexado | `gh release view` | **Em aberto.** O fluxo exige CI verde no mesmo commit, compila outro JAR, publica como pré-lançamento e escreve o hash nas notas. Falta usar o próprio JAR validado e anexar o arquivo `.sha256`. |
+| R3 | Declaração de uso de IA; `NOTICE` com a procedência de toda textura, ícone e estrutura; `small_house.nbt` fora do JAR (DEC-111) | leitura; listar o JAR | **Parcial.** `small_house.nbt` saiu do JAR na 0.4.294. Falta a declaração de uso de IA e o inventário das texturas, do ícone e das estruturas. O autor também precisa decidir sobre `big_house_mod.nbt`, cópia editada de uma casa do jogo. |
+| R4 | Release publicada só pelo `release.yml`, com o JAR do CI do mesmo SHA e `.sha256` anexado | `gh release view` | **Parcial.** Na 0.4.294 o fluxo baixa o JAR do CI do mesmo commit e anexa o `.sha256`; `test_release_workflow_file.py`. Falta uma publicação real por esse caminho. |
 | R5 | JAR final instalado num `.minecraft` limpo e jogado 30 minutos sem erro | roteiro do autor | **A confirmar.** A instalação local da 0.4.287 está registrada. Falta o teste de 30 minutos com o JAR final em uma instalação limpa. |
 | R6 | Aprovação final do autor | registro em 20 | **A confirmar.** O roteiro foi aprovado na DEC-006. A aprovação do lançamento depende da candidata final. |
 
@@ -105,8 +105,8 @@ biomas** pertence à 1.0. Para a beta, o limite é **40% em cada ofício, em doi
    emergência. A reposição do pedreiro e o vidro de areia produzida na vila apareceram na 0.4.286.
 4. **Conferir o trabalho de cada ofício previsto na fase.** Confirmar que terra vai a quem consegue obtê-la,
    que a fornalha segue a decisão sobre combustível e que o lenhador corta de baixo para cima sem arrancar a copa
-   nem cortar tronco sem copa. Medir também os deslocamentos longos. A forja já funciona, mas a Regra 532 registra
-   consumo de carvão e a DEC-108 pede operação sem combustível.
+   nem cortar tronco sem copa. Medir também os deslocamentos longos. A forja já funciona, e desde a 0.4.294 a Regra 532
+   segue a DEC-108: a fornalha da vila não gasta combustível.
 5. **Fechar as pendências de preparação.** Resolver as regras conflitantes da F0 e comprovar que a rotina local
    e a do GitHub verificam o que o roteiro pede. Completar o inventário da arte e confirmar o que precisa ser
-   trocado antes da beta, conforme a DEC-111. A retirada de `small_house.nbt` já foi decidida.
+   trocado antes da beta, conforme a DEC-111. `small_house.nbt` saiu na 0.4.294.

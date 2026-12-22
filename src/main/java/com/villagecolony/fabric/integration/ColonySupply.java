@@ -168,6 +168,9 @@ public final class ColonySupply {
     /**
      * Fabrica o item com o que os baús têm.
      *
+     * <p>O carvão da reserva não conta como material (Regra 584,
+     * {@link CoalReserve}).
+     *
      * <p>Três conferências antes de gastar qualquer coisa, e cada uma
      * evita destruir material do jogador: a receita existe com todos os
      * ingredientes em baú; há quantidade inteira de cada um; e o
@@ -240,7 +243,7 @@ public final class ColonySupply {
             ServerWorld world, List<ColonyPos> chests, Item item) {
 
         return CraftingLookup.billFor(
-                world, item, ingredient -> ColonyChests.countIn(world, chests, ingredient) > 0);
+                world, item, ingredient -> CoalReserve.spare(world, chests, ingredient) > 0);
     }
 
     /**
@@ -273,7 +276,7 @@ public final class ColonySupply {
         boolean made = false;
 
         for (Map.Entry<Item, Integer> part : recipe.get().ingredients().entrySet()) {
-            int have = ColonyChests.countIn(world, chests, part.getKey());
+            int have = CoalReserve.spare(world, chests, part.getKey());
 
             if (have >= part.getValue()) {
                 continue;
@@ -363,7 +366,7 @@ public final class ColonySupply {
         }
 
         for (Map.Entry<Item, Integer> part : recipe.get().ingredients().entrySet()) {
-            if (ColonyChests.countIn(world, chests, part.getKey()) >= part.getValue()
+            if (CoalReserve.spare(world, chests, part.getKey()) >= part.getValue()
                     || DropIngredients.isAutomatic(part.getKey())) {
                 continue;
             }
@@ -380,7 +383,7 @@ public final class ColonySupply {
             ServerWorld world, List<ColonyPos> chests, CraftingLookup.Bill bill) {
 
         for (Map.Entry<Item, Integer> part : bill.ingredients().entrySet()) {
-            if (ColonyChests.countIn(world, chests, part.getKey()) < part.getValue()) {
+            if (CoalReserve.spare(world, chests, part.getKey()) < part.getValue()) {
                 return false;
             }
         }

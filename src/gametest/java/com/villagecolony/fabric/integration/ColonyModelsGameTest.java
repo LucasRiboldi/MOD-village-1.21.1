@@ -20,7 +20,7 @@ import java.util.Optional;
  */
 public final class ColonyModelsGameTest implements FabricGameTest {
 
-    private static final ResourceId SMALL = new ResourceId("villagecolony", "houses/small_house");
+    private static final ResourceId SMALL = StructureBlueprintReader.PLAINS_SMALL_HOUSE;
 
     private static final ResourceId TEMPLE = ResourceId.vanilla("village/snowy/houses/snowy_temple_1");
 

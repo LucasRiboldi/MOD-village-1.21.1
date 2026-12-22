@@ -58,27 +58,21 @@ public class HouseBillOfMaterialsGameTest implements FabricGameTest {
     }
 
     /**
-     * O schema que o mod passou a carregar sozinho — 2026-08-19.
-     *
-     * <p>A casa está em {@code data/villagecolony/structure/houses/}, e
-     * o que este teste prende é que ela <b>carrega</b>: o caminho de
-     * dados do 1.21.1 é {@code structure} no singular, e um arquivo na
-     * pasta errada não é erro em lugar nenhum — ele simplesmente não
-     * existe para o jogo, e a colônia diria "o jogo não tem essa
-     * estrutura" sem que ninguém soubesse por quê.
+     * A casa pequena é lida do próprio jogo — DEC-111: a cópia do
+     * arquivo da Mojang não vai no JAR.
      *
      * <p>Também relata a lista de compras dela, que é o que decide se a
      * colônia pode ou não construí-la. Ver a Regra 13.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hut_bill")
-    public void theModsOwnSchemaLoads(TestContext context) {
+    public void theSmallHouseLoadsFromTheGame(TestContext context) {
         Optional<Blueprint> house = StructureBlueprintReader.read(
-                context.getWorld(), StructureBlueprintReader.SMALL_HOUSE);
+                context.getWorld(), StructureBlueprintReader.PLAINS_SMALL_HOUSE);
 
         context.assertTrue(
                 house.isPresent(),
-                "o schema " + StructureBlueprintReader.SMALL_HOUSE
-                        + " não carregou — confira a pasta data/villagecolony/structure");
+                "a planta " + StructureBlueprintReader.PLAINS_SMALL_HOUSE
+                        + " não veio do jogo");
 
         announce(house.get());
 
@@ -104,7 +98,7 @@ public class HouseBillOfMaterialsGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hut_bill")
     public void theSmallHouseKnowsWhichWayItOpensAndTurnsToTheRoad(TestContext context) {
         Blueprint house = StructureBlueprintReader.read(
-                        context.getWorld(), StructureBlueprintReader.SMALL_HOUSE)
+                        context.getWorld(), StructureBlueprintReader.PLAINS_SMALL_HOUSE)
                 .orElseThrow();
 
         Optional<Side> door = house.doorSide();
@@ -146,7 +140,7 @@ public class HouseBillOfMaterialsGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hut_bill")
     public void theBedAndTheTorchDoNotHoldUpTheWork(TestContext context) {
         Blueprint house = StructureBlueprintReader.read(
-                        context.getWorld(), StructureBlueprintReader.SMALL_HOUSE)
+                        context.getWorld(), StructureBlueprintReader.PLAINS_SMALL_HOUSE)
                 .orElseThrow();
 
         for (BlueprintBlock block : house.blocks()) {

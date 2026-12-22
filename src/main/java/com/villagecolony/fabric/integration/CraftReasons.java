@@ -130,7 +130,7 @@ public final class CraftReasons {
         StringBuilder said = new StringBuilder();
 
         for (Map.Entry<Item, Integer> part : bill.ingredients().entrySet()) {
-            int has = ColonyChests.countIn(world, chests, part.getKey());
+            int has = CoalReserve.spare(world, chests, part.getKey());
 
             if (has >= part.getValue()) {
                 continue;
@@ -142,6 +142,10 @@ public final class CraftReasons {
 
             said.append("needs ").append(part.getValue()).append(' ')
                     .append(part.getKey()).append(" and has ").append(has);
+
+            if (CoalReserve.isCoal(part.getKey())) {
+                said.append(" above the reserve of ").append(CoalReserve.KEPT);
+            }
         }
 
         return said.length() == 0

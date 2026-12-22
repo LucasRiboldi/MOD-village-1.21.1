@@ -88,7 +88,7 @@ public class BiomeCheckCommandGameTest implements FabricGameTest {
         try {
             ColonyPos center = fixture.colony().center();
             player.refreshPositionAndAngles(center.x() + 0.5, center.y(), center.z() + 0.5, 0, 0);
-            server.getCommandManager().executeWithPrefix(player.getCommandSource().withOutput(output), command);
+            server.getCommandManager().executeWithPrefix(player.getCommandSource().withLevel(2).withOutput(output), command);
 
             return output.lines;
         } finally {
