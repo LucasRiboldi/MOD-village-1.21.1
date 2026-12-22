@@ -18,7 +18,9 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
-## [0.4.294] — candidata
+## [0.4.294] — alpha de 2026-12-22
+
+- [Registro da versão](docs/releases/v0.4.294.md), com evidências e testes em jogo por fazer.
 
 - A fornalha da vila acende sozinha e não gasta combustível, com ou sem bancada do fundidor. A solta, posta pelo jogador, continua como no jogo (Regra 532, emenda).
 - O mineiro segue guardando carvão. A fabricação só gasta o que passa de 16 nos baús (Regra 584).

@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.294%20candidata-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.294%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.294**, candidata sem publicação. A última versão pública é a 0.4.293 alpha, com o JAR e o SHA-256 na página de versões.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.293](docs/releases/v0.4.293.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.294 alpha**. O GitHub oferece o JAR e o SHA-256 na página de versões.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.294](docs/releases/v0.4.294.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Use a **0.4.294** com comandos liberados no mundo, nos mesmos saves da Savana e da Taiga usados na 0.4.289. Ligue o histórico
+Use a **0.4.294 alpha** com comandos liberados no mundo, nos mesmos saves da Savana e da Taiga usados na 0.4.289. Ligue o histórico
 com `/vc terreno_historico ligar` e meça de novo após o nivelamento com `/vc terreno_historico medir`.
 Acompanhe se Construtor, Lenhador e Pastor mantêm o pedido ao trocar um alvo sem acesso por outro acessível.
 
