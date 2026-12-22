@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.google.gson.JsonPrimitive;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskState;
@@ -9,6 +10,7 @@ import com.villagecolony.core.worker.model.Worker;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.BlockPos;
 import org.jspecify.annotations.Nullable;
 
@@ -17,12 +19,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -31,16 +35,16 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * O diário de ações: uma linha JSON por ação de cada aldeão, em
- * {@code logs/villagecolony-actions-<sessão>.jsonl} — pedido do autor,
- * 2026-10-08, para diagnosticar e avaliar o mod sem ler frase solta do log.
+ * O diário de ações grava uma linha JSON por evento observado no save ativo, em
+ * {@code villagecolony/actions/}, e mantém uma cópia em {@code logs/}
+ * para as ferramentas que já leem o diário da instância.
  *
- * <p>Duas fontes: toda transição de tarefa ({@link TaskTransitions}, as oito
+ * <p>Duas fontes: toda transição de tarefa ({@link TaskTransitions}, as nove
  * profissões pelo mesmo caminho) e as ações concretas ({@link #action}: bloco
  * posto, pedra tirada, árvore derrubada, peça feita, colheita, tosquia,
  * encalhe). {@code scripts/action_report.py} lê o arquivo.
  *
- * <p>Grava em lote a cada {@link #FLUSH_EVERY} tiques e ao parar o servidor;
+ * <p>Grava em lote a cada {@link #FLUSH_EVERY} tiques, ao salvar o mundo e ao parar o servidor;
  * {@code -Dvillagecolony.actions=false} desliga.
  */
 public final class ActionJournal {
@@ -62,6 +66,8 @@ public final class ActionJournal {
     /** Quando cada tarefa foi pega, para a linha de fim dizer quanto durou. */
     private static final Map<UUID, Long> TAKEN_AT = new HashMap<>();
 
+    private static final Map<UUID, Long> CRAFT_READY_AT = new LinkedHashMap<>();
+
     /** A tarefa que cada aldeão segura agora: o número dela vai em cada ação dele (Regra 344, telemetria T1). */
     private static final Map<UUID, UUID> HOLDING = new HashMap<>();
 
@@ -69,6 +75,12 @@ public final class ActionJournal {
     private static final Set<UUID> TRAVEL_RECORDED = new HashSet<>();
 
     private static @Nullable Path file;
+
+    private static @Nullable Path saveFile;
+
+    private static @Nullable Path sessionLog;
+
+    private static String version = "?";
 
     private static long now;
 
@@ -81,6 +93,7 @@ public final class ActionJournal {
         }
 
         ServerLifecycleEvents.SERVER_STARTED.register(ActionJournal::open);
+        ServerLifecycleEvents.BEFORE_SAVE.register((server, flush, force) -> flush());
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> flush());
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             now = server.getOverworld().getTime();
@@ -94,20 +107,35 @@ public final class ActionJournal {
 
     private static void open(MinecraftServer server) {
         now = server.getOverworld().getTime();
-        Path logs = server.getRunDirectory().resolve("logs");
-
-        try {
-            Files.createDirectories(logs);
-            file = logs.resolve("villagecolony-actions-" + LocalDateTime.now(ZoneId.systemDefault()).format(SESSION) + ".jsonl");
-        } catch (IOException failure) {
-            VillageColonyMod.LOGGER.warn("The action journal is off — cannot create {}", logs, failure);
-            file = null;
-        }
+        version = ColonyState.version();
+        String session = LocalDateTime.now(ZoneId.systemDefault()).format(SESSION) + "-" + UUID.randomUUID();
+        String name = "villagecolony-actions-" + session + ".jsonl";
+        sessionLog = server.getRunDirectory().resolve("logs").resolve(name);
+        file = sessionLog;
+        saveFile = server.getSavePath(WorldSavePath.ROOT).resolve("villagecolony").resolve("actions").resolve(name);
     }
 
     private static void queued(Task task) {
         append(null, "TASK_QUEUED", task.type().name(), task.targetResource().name(), task.amount(), null,
                 -1, "", task.id(), task.colonyId());
+    }
+
+    /** Primeira observação de material para uma encomenda disponível do carpinteiro. */
+    static boolean craftReadiness(Task task, boolean ready) {
+        if (!recording() || task.type() != com.villagecolony.core.task.model.TaskType.CRAFT_WOOD_MATERIAL
+                || task.state() != TaskState.AVAILABLE) {
+            return ready;
+        }
+        if (!ready) {
+            CRAFT_READY_AT.remove(task.id());
+        } else if (CRAFT_READY_AT.putIfAbsent(task.id(), now) == null) {
+            if (CRAFT_READY_AT.size() > MAX_PENDING) {
+                CRAFT_READY_AT.remove(CRAFT_READY_AT.keySet().iterator().next());
+            }
+            append(null, "TASK_READY", task.type().name(), task.targetResource().name(), task.amount(), null,
+                    -1, "workshop ingredients confirmed", task.id(), task.colonyId());
+        }
+        return ready;
     }
 
     /** Cada passo de tarefa: pegou, começou, terminou, soltou, cancelou. */
@@ -124,9 +152,14 @@ public final class ActionJournal {
             TAKEN_AT.put(task.id(), now);
         }
 
-        Long since = to == TaskState.RESERVED || to == TaskState.EXECUTING
-                ? null
-                : TAKEN_AT.remove(task.id());
+        Long since = switch (to) {
+            case RESERVED -> null;
+            case EXECUTING -> CRAFT_READY_AT.remove(task.id());
+            default -> {
+                CRAFT_READY_AT.remove(task.id());
+                yield TAKEN_AT.remove(task.id());
+            }
+        };
 
         // A soltura e o cancelamento registram o motivo informado ou o estado anterior — AUD-25.
         String reason = switch (to) {
@@ -185,7 +218,7 @@ public final class ActionJournal {
     /** Primeiro movimento observado com destino de trabalho nesta tentativa (Regra 344, telemetria T7). */
     static void travel(UUID worker, BlockPos at) {
         UUID taskId = HOLDING.get(worker);
-        if (file != null && taskId != null && TRAVEL_RECORDED.add(taskId)) {
+        if (recording() && taskId != null && TRAVEL_RECORDED.add(taskId)) {
             append(worker, "TASK_TRAVEL_STARTED", "", "", 0, at, -1, "", taskId, null);
         }
     }
@@ -202,7 +235,7 @@ public final class ActionJournal {
     private static void append(@Nullable UUID worker, String action, String task, String what, int amount,
             @Nullable BlockPos at, long ticks, String detail, @Nullable UUID taskId, @Nullable UUID taskColony) {
 
-        if (file == null) {
+        if (!recording()) {
             return;
         }
 
@@ -220,9 +253,18 @@ public final class ActionJournal {
                 .append("\",\"prof\":\"").append(profession)
                 .append("\",\"action\":\"").append(action).append('"');
 
+        field(line, "at", Instant.now().toString());
+        field(line, "mod", version);
+        if (colony != null) {
+            field(line, "colonyId", colony.toString());
+        }
+        if (worker != null) {
+            field(line, "workerId", worker.toString());
+        }
         field(line, "task", task);
 
         if (taskId != null) {
+            field(line, "taskId", taskId.toString());
             line.append(",\"id\":\"").append(taskId.toString(), 0, 8).append('"');
         }
 
@@ -264,38 +306,43 @@ public final class ActionJournal {
             return;
         }
 
-        line.append(",\"").append(name).append("\":\"");
-
-        for (int i = 0; i < value.length(); i++) {
-            char c = value.charAt(i);
-
-            if (c == '"' || c == '\\') {
-                line.append('\\').append(c);
-            } else if (c >= ' ') {
-                line.append(c);
-            }
-        }
-
-        line.append('"');
+        line.append(",\"").append(name).append("\":").append(new JsonPrimitive(value));
     }
 
-    /** O lote vai para o disco; falha de disco desliga o diário, nunca o jogo. */
-    public static void flush() {
-        Path target = file;
+    private static boolean recording() {
+        return file != null || (usingSessionOutput() && saveFile != null);
+    }
 
-        if (target == null || PENDING.isEmpty()) {
+    private static boolean usingSessionOutput() {
+        return file == null || file.equals(sessionLog);
+    }
+
+    /** Grava os destinos de forma independente para que a falha de um preserve o outro. */
+    public static void flush() {
+        if (PENDING.isEmpty()) {
             return;
         }
 
-        try {
-            Files.write(target, PENDING, StandardCharsets.UTF_8,
-                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-        } catch (IOException failure) {
-            VillageColonyMod.LOGGER.warn("The action journal stopped — cannot write {}", target, failure);
-            file = null;
+        if (usingSessionOutput()) {
+            saveFile = appendBatch(saveFile);
+        }
+        file = appendBatch(file);
+        PENDING.clear();
+    }
+
+    private static @Nullable Path appendBatch(@Nullable Path target) {
+        if (target == null) {
+            return null;
         }
 
-        PENDING.clear();
+        try {
+            Files.createDirectories(target.getParent());
+            Files.write(target, PENDING, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            return target;
+        } catch (IOException failure) {
+            VillageColonyMod.LOGGER.warn("The action journal stopped writing {}", target, failure);
+            return null;
+        }
     }
 
     /** Para o teste: a linha montada, sem disco. */
@@ -316,8 +363,11 @@ public final class ActionJournal {
     /** Grava o que falta antes de esquecer: a troca de mundo não perde o último lote. */
     static void clearAll() {
         flush();
-        PENDING.clear();
+        file = null;
+        saveFile = null;
+        sessionLog = null;
         TAKEN_AT.clear();
+        CRAFT_READY_AT.clear();
         HOLDING.clear();
         TRAVEL_RECORDED.clear();
     }

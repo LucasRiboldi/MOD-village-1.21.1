@@ -387,16 +387,16 @@ public final class LumberjackWork {
             // Um desvio antes de largar a árvore (P7b).
             return LumberjackDetours.tryDetour(world, villager, job, why)
                     ? Outcome.WORKED
-                    : TreeChoice.giveUp(world, job, workerId, why);
+                    : LumberjackDetours.recoverOrGiveUp(world, villager, job, storage.get(), why);
         }
 
         if (WorkHours.isWorkTime(world, villager) && ++job.stalled > TreeChoice.stallLimit) {
-            return TreeChoice.giveUp(world, job, workerId,
+            return LumberjackDetours.recoverOrGiveUp(world, villager, job, storage.get(),
                     TreeChoice.reasonFor(false, job.stall.ticks(), job.stalled));
         }
 
         if (!TreeChoice.touches(world, villager.getBlockPos(), job.plan.base())) {
-            return LumberjackDetours.approachTree(world, villager, job);
+            return LumberjackDetours.approachTree(world, villager, job, storage.get());
         }
 
         TreeFelling.chop(world, villager, job, storage.get());

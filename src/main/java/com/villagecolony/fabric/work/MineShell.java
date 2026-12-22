@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.ColonyEdits;
+import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.MineFlooding;
@@ -22,6 +23,7 @@ import net.minecraft.world.Heightmap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * A casca da mina (Regra 427, ADR-076 parte 2): antes de uma célula da passagem abrir, cada vizinho de face que não é
@@ -97,6 +99,28 @@ final class MineShell {
         }
 
         return ores;
+    }
+
+    /** Fecha as faces vazias de um trecho de escada já aberto (Regras 423 e 427). */
+    static int repairStairWalls(ServerWorld world, BlockPos cell, Set<ColonyPos> minePassages) {
+        int repaired = 0;
+        for (Direction face : Direction.Type.HORIZONTAL) {
+            BlockPos at = cell.offset(face);
+            if (!MineRounds.loaded(world, at) || minePassages.contains(MinecraftTypeAdapter.toColonyPos(at))) {
+                continue;
+            }
+            BlockState state = world.getBlockState(at);
+            if (!state.isAir() && !(state.getBlock() instanceof net.minecraft.block.FluidBlock)) {
+                continue;
+            }
+            Optional<Block> wall = wallFor(world, at, state);
+            if (wall.isPresent()) {
+                ColonyEdits.remember(MinecraftTypeAdapter.toColonyPos(at));
+                world.setBlockState(at, wall.get().getDefaultState());
+                repaired++;
+            }
+        }
+        return repaired;
     }
 
     /** Se a posição é a superfície ou está acima dela: a boca e o chão de cima não viram parede. */

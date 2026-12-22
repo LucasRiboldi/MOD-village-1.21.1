@@ -31,6 +31,8 @@ public final class LumberjackGrove {
     /** Até onde do meio da casa uma árvore conta como do bosque do lenhador. */
     static final int REACH = 24;
 
+    private static final int NEARBY_SEARCH = 6;
+
     private LumberjackGrove() {
     }
 
@@ -106,8 +108,8 @@ public final class LumberjackGrove {
     }
 
     /**
-     * Regra 410: a árvore do bosque da casa do lenhador mais perto dele — primeiro a conhecida, depois a varredura em
-     * volta da casa. Sem casa, ou sem árvore madura no bosque, vazio: vale a busca de sempre.
+     * Regra 410: a árvore do bosque da casa do lenhador mais perto dele. Antes de caminhar até uma árvore conhecida
+     * distante, procura também no entorno imediato. Sem casa ou árvore madura no bosque, vale a busca de sempre.
      */
     static Optional<BlockPos> treeFor(ServerWorld world, UUID colonyId, BlockPos here, Predicate<BlockPos> usable) {
         Optional<Building> house = homeOf(colonyId);
@@ -119,6 +121,17 @@ public final class LumberjackGrove {
         ColonyPos middle = middleOf(house.get());
         Predicate<BlockPos> grove = log -> inGrove(middle, log) && usable.test(log);
         Optional<BlockPos> known = VillageTrees.nearest(world, colonyId, here, grove);
+
+        double radius = known.map(log -> Math.min(NEARBY_SEARCH, Math.sqrt(here.getSquaredDistance(log))))
+                .orElse((double) NEARBY_SEARCH);
+        if (radius >= 1 && inGrove(middle, here)) {
+            Optional<BlockPos> nearby = TreeScanner.findNearestLog(world, here, (int) Math.ceil(radius),
+                    grove.and(log -> here.isWithinDistance(log, radius)));
+            if (nearby.isPresent()) {
+                VillageTrees.rememberTree(colonyId, nearby.get());
+                return nearby;
+            }
+        }
 
         if (known.isPresent()) {
             return known;

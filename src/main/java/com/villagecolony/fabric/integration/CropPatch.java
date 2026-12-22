@@ -7,7 +7,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.CropBlock;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.WorldChunk;
@@ -17,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * A lavoura: o que está maduro, e como se replanta — 2026-08-27.
@@ -139,15 +139,32 @@ public final class CropPatch {
     public static Field survey(
             ServerWorld world, UUID colonyId, BlockPos center, int radius) {
 
-        return StemFruit.include(world, colonyId, center, surveyCrops(world, colonyId, center, radius));
+        return survey(world, colonyId, center, radius, at -> true, false);
     }
 
-    private static Field surveyCrops(ServerWorld world, UUID colonyId, BlockPos center, int radius) {
+    /** Busca outra colheita, inclusive fora da lista de canteiros conhecidos. */
+    public static Field surveyAfterRefusal(ServerWorld world, UUID colonyId, BlockPos center, int radius,
+            Predicate<BlockPos> eligible) {
+        return survey(world, colonyId, center, radius, eligible, true);
+    }
+
+    private static Field survey(ServerWorld world, UUID colonyId, BlockPos center, int radius,
+            Predicate<BlockPos> eligible, boolean lookForAlternative) {
+        Field crops = surveyCrops(world, colonyId, center, radius, eligible, lookForAlternative);
+        return StemFruit.include(world, colonyId, center, crops, eligible);
+    }
+
+    private static Field surveyCrops(ServerWorld world, UUID colonyId, BlockPos center, int radius,
+            Predicate<BlockPos> eligible, boolean lookForAlternative) {
         // O canteiro vazio é achado de passagem: a busca só <b>para</b>
         // por lavoura madura, e guarda o primeiro canteiro que cruzar
         // para o caso de não haver nenhuma. Uma casa, e não duas
         // varreduras — é a razão de este método existir.
         BlockPos remembered = rememberedEmptyPlot(world, colonyId, center, radius);
+
+        if (remembered != null && !eligible.test(remembered)) {
+            remembered = null;
+        }
 
         // A roça conhecida primeiro — A-8 e E3. Ela responde sozinha (maduro,
         // canteiro vazio, ou "nada" com a volta completa); o raio só é varrido
@@ -156,12 +173,13 @@ public final class CropPatch {
         // varredura do raio só anda quando a roça conhecida não tem trabalho, e retoma de onde parou.
         boolean expansionDue = world.getTime() - LAST_EXPANSION.getOrDefault(colonyId, Long.MIN_VALUE / 2)
                 >= EXPANSION_EVERY;
-        Optional<Field> known = fromKnownFarmland(world, colonyId, remembered, expansionDue);
+        Optional<Field> known = fromKnownFarmland(world, colonyId, remembered, expansionDue, eligible);
         boolean sweeping = RingSweep.pausedAt(colonyId, RingSweep.Scan.FARMING).isPresent();
 
         // Madura na roça conhecida responde na hora. Só canteiro vazio, com a volta do raio em curso:
         // ela anda mais um trecho atrás de lavoura madura, e o canteiro conhecido fica de reserva.
-        if (known.isPresent() && (known.get().ripe().isPresent() || !sweeping)) {
+        if (known.isPresent() && (known.get().ripe().isPresent()
+                || (!sweeping && (known.get().incomplete() || !lookForAlternative)))) {
             return known.get();
         }
 
@@ -181,14 +199,16 @@ public final class CropPatch {
 
                 if (isRipe(state) && !PenFloors.isPenFloor(column)) { // o pasto do curral não é roça (Regra 332)
                     learn(colonyId, column.down());
-                    return Optional.of(column);
+                    if (eligible.test(column)) {
+                        return Optional.of(column);
+                    }
                 }
 
                 if (isFarmland(state) && !PenFloors.isPenFloor(column.up())) {
                     learn(colonyId, column);
                 }
 
-                if (plot[0] == null && isEmptyPlot(chunk, column) && !PenFloors.isPenFloor(column.up())) {
+                if (plot[0] == null && isEmptyPlot(chunk, column) && !PenFloors.isPenFloor(column.up()) && eligible.test(column)) {
                     plot[0] = column.toImmutable();
                 }
             }
@@ -221,7 +241,7 @@ public final class CropPatch {
      * @return vazio quando o raio precisa ser varrido
      */
     private static Optional<Field> fromKnownFarmland(
-            ServerWorld world, UUID colonyId, BlockPos remembered, boolean expansionDue) {
+            ServerWorld world, UUID colonyId, BlockPos remembered, boolean expansionDue, Predicate<BlockPos> eligible) {
 
         java.util.LinkedHashSet<BlockPos> cells = KNOWN.get(colonyId);
 
@@ -258,20 +278,20 @@ public final class CropPatch {
                 continue;
             }
 
-            if (isRipe(chunk.getBlockState(cell.up()))) {
+            if (isRipe(chunk.getBlockState(cell.up())) && eligible.test(cell.up())) {
                 KNOWN_CURSOR.put(colonyId, index);
-
-                return Optional.of(new Field(cell.up().toImmutable(), LAP_PLOT.get(colonyId), false));
+                return Optional.of(new Field(cell.up().toImmutable(), eligiblePlot(colonyId, eligible), false));
             }
 
-            if (!LAP_PLOT.containsKey(colonyId) && chunk.getBlockState(cell.up()).isAir()) {
+            if (eligible.test(cell) && eligiblePlot(colonyId, eligible) == null && chunk.getBlockState(cell.up()).isAir()) {
                 LAP_PLOT.put(colonyId, cell.toImmutable());
             }
         }
 
         // A volta fechou.
         KNOWN_CURSOR.remove(colonyId);
-        BlockPos plot = LAP_PLOT.remove(colonyId);
+        BlockPos plot = eligiblePlot(colonyId, eligible);
+        LAP_PLOT.remove(colonyId);
 
         if (plot == null) {
             plot = remembered;
@@ -282,6 +302,11 @@ public final class CropPatch {
         }
 
         return Optional.of(new Field(null, plot, false));
+    }
+
+    private static BlockPos eligiblePlot(UUID colonyId, Predicate<BlockPos> eligible) {
+        BlockPos plot = LAP_PLOT.get(colonyId);
+        return plot != null && eligible.test(plot) ? plot : null;
     }
 
     /** As roças conhecidas desta colônia, só para leitura — {@link KnownFarmland} e a composteira (Regra 237). */
@@ -404,55 +429,6 @@ public final class CropPatch {
         }
     }
 
-    /**
-     * Reserva a muda da própria colheita, conforme a Regra 7.
-     *
-     * <p>A muda sai de {@code drops} antes de verificar espaço nos baús.
-     * O chamador só aplica o estado resultante após guardar a colheita.
-     *
-     * @param drops o que a colheita devolveu
-     * @return a muda a plantar ou ar quando a colheita não trouxe semente
-     */
-    public static BlockState reserveSeed(BlockState harvested, List<ItemStack> drops) {
-        if (StemFruit.isFruit(harvested)) {
-            // O fruto sai inteiro da planta. A atualização Vanilla conserva a haste (Regra 478).
-            return Blocks.AIR.getDefaultState();
-        }
-
-        Block crop = harvested.getBlock();
-
-        for (ItemStack dropped : drops) {
-            if (!(dropped.getItem() instanceof BlockItem item) || item.getBlock() != crop) {
-                continue;
-            }
-
-            if (dropped.isEmpty()) {
-                continue;
-            }
-
-            dropped.decrement(1);
-            return crop.getDefaultState();
-        }
-
-        // Trigo devolve semente, que não é o próprio bloco: a semente é
-        // um item cuja colocação dá o bloco de trigo. Quem sabe disso é
-        // o item, e é a ele que se pergunta.
-        for (ItemStack dropped : drops) {
-            if (dropped.isEmpty() || !(dropped.getItem() instanceof BlockItem item)) {
-                continue;
-            }
-
-            if (!(item.getBlock() instanceof CropBlock)) {
-                continue;
-            }
-
-            dropped.decrement(1);
-            return item.getBlock().getDefaultState();
-        }
-
-        return Blocks.AIR.getDefaultState();
-    }
-
     /** Se este bloco é terra arada — onde a lavoura cabe. */
     public static boolean isFarmland(BlockState state) {
         return state.isOf(Blocks.FARMLAND);
@@ -470,7 +446,7 @@ public final class CropPatch {
      * {@code BlockItem} carrega o bloco que ele coloca, e se esse bloco é
      * {@code CropBlock} então é semente. Trigo, cenoura, batata,
      * beterraba e o que um datapack acrescentar entram sem serem citados
-     * — a mesma escolha que {@link #reserveSeed} faz.
+     * — o mesmo critério usado pelo fazendeiro para reservar a muda da colheita.
      *
      * @return se a muda entrou
      */

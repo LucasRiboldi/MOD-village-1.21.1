@@ -293,6 +293,24 @@ public class ShepherdPensGameTest implements FabricGameTest {
         context.complete();
     }
 
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_short_herd", tickLimit = 40)
+    public void looseAnimalGoesToTheNearerOfTwoEquivalentPens(TestContext context) {
+        var world = context.getWorld();
+        var near = context.getAbsolutePos(new BlockPos(4, Y2 + 1, 1));
+        var far = near.east(10);
+        var colony = twoPens(world, near, far);
+        var shepherd = animalFree(world, near.north());
+        var chicken = animalAt(world, EntityType.CHICKEN, far.north(3));
+        try {
+            context.assertTrue(ShepherdHerding.start(world, colony, shepherd)
+                    .filter(herd -> herd.animal.equals(chicken.getUuid()) && herd.pen.gate().equals(far)).isPresent(),
+                    "entre currais equivalentes, o pastor deve conduzir o animal pelo trajeto mais curto");
+        } finally {
+            clearTwoPens(world, near, far, List.of(shepherd, chicken));
+        }
+        context.complete();
+    }
+
     private static Building registerPen(Colony colony, BlockPos gate, ResourceId model) {
         Building building = new Building(UUID.randomUUID(), colony.id(), model,
                 MinecraftTypeAdapter.toColonyPos(gate.add(-3, -1, 0)), MinecraftTypeAdapter.toColonyPos(gate.add(3, 2, 6)));

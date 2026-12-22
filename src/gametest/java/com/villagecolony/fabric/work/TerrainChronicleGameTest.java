@@ -1,0 +1,317 @@
+package com.villagecolony.fabric.work;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.villagecolony.core.colony.model.VillageBounds;
+import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.fabric.work.TerrainChronicleCapture.Column;
+import com.villagecolony.fabric.work.TerrainChronicleCapture.Layout;
+import com.villagecolony.fabric.work.TerrainChronicleCapture.Structure;
+import com.villagecolony.gametest.ColonyFixture;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.WorldSavePath;
+
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.zip.GZIPInputStream;
+
+/** Sentinelas do histórico de superfície. ADR-090. */
+public class TerrainChronicleGameTest implements FabricGameTest {
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 40)
+    public void checkpointAndDeltaKeepSurfaceChanges(TestContext context) throws IOException {
+        var world = context.getWorld();
+        var base = remote(context, 2_700_000);
+        force(world, base, true);
+        try {
+            var names = new HashMap<BlockState, String>();
+            var layout = layout(base, 3, 1, List.of());
+            for (int x = 0; x < 3; x++) {
+                world.setBlockState(base.east(x), Blocks.STONE.getDefaultState());
+            }
+            Column[] before = { TerrainChronicleCapture.read(world, layout, 0, names),
+                    TerrainChronicleCapture.read(world, layout, 1, names),
+                    TerrainChronicleCapture.read(world, layout, 2, names) };
+
+            world.setBlockState(base.east().up(), Blocks.STONE.getDefaultState());
+            world.setBlockState(base.east().up(2), Blocks.STONE.getDefaultState());
+            Column[] after = { TerrainChronicleCapture.read(world, layout, 0, names),
+                    TerrainChronicleCapture.read(world, layout, 1, names),
+                    TerrainChronicleCapture.read(world, layout, 2, names) };
+            context.assertTrue(before[1].ground() == base.getY() && after[1].ground() == base.getY() + 2,
+                    "histórico deve preservar os dois blocos acrescentados");
+            context.assertTrue(after[1].runs().stream().anyMatch(run -> run.length() == 3 && run.state().contains("stone")),
+                    "faltou a sequência dos três blocos na mesma coluna");
+
+            var folder = Files.createTempDirectory("vc-terrain-chronicle");
+            try {
+                var full = TerrainChronicleFiles.frame("village", "overworld", 1, 0, 1, 2, true, layout, null, before);
+                var delta = TerrainChronicleFiles.frame("village", "overworld", 2, 1, 3, 4, true, layout, before, after);
+                TerrainChronicleFiles.write(folder, full);
+                TerrainChronicleFiles.write(folder, delta);
+                context.assertTrue(full.changes().size() == 3 && delta.changes().equals(List.of(after[1])),
+                        "o delta deve guardar somente a coluna alterada");
+                context.assertTrue(TerrainChronicleFiles.latest(folder) == 2, "reinício deve achar a última revisão");
+                var second = folder.resolve("0000000000000002.json.gz");
+                try (var reader = new InputStreamReader(new GZIPInputStream(Files.newInputStream(second)),
+                        StandardCharsets.UTF_8)) {
+                    var parsed = JsonParser.parseReader(reader).getAsJsonObject();
+                    context.assertTrue(parsed.get("previous").getAsLong() == 1
+                                    && parsed.getAsJsonArray("changes").size() == 1,
+                            "dado compactado perdeu a referência à base");
+                }
+            } finally {
+                try (var paths = Files.list(folder)) {
+                    for (var file : paths.toList()) {
+                        Files.delete(file);
+                    }
+                }
+                Files.delete(folder);
+            }
+        } finally {
+            force(world, base, false);
+        }
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 40)
+    public void recordsWaterLavaAndBlockedEntranceSeparately(TestContext context) {
+        var world = context.getWorld();
+        var base = remote(context, 2_710_000);
+        force(world, base, true);
+        try {
+            var names = new HashMap<BlockState, String>();
+            world.setBlockState(base, Blocks.WATER.getDefaultState());
+            world.setBlockState(base.up(2), Blocks.OAK_PLANKS.getDefaultState());
+            world.setBlockState(base.east(2), Blocks.LAVA.getDefaultState());
+            var doorway = base.east(4);
+            world.setBlockState(doorway, Blocks.STONE.getDefaultState());
+            var lower = Blocks.OAK_DOOR.getDefaultState().with(DoorBlock.FACING, Direction.EAST);
+            world.setBlockState(doorway.up(), lower);
+            world.setBlockState(doorway.up(2), lower.with(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+            world.setBlockState(doorway.up(3), Blocks.OAK_PLANKS.getDefaultState());
+            var blocked = doorway.east();
+            world.setBlockState(blocked, Blocks.STONE.getDefaultState());
+            world.setBlockState(blocked.up(2), Blocks.OAK_PLANKS.getDefaultState());
+            var canopy = base.east(6);
+            world.setBlockState(canopy, Blocks.GRASS_BLOCK.getDefaultState());
+            world.setBlockState(canopy.up(16), Blocks.OAK_LOG.getDefaultState());
+            var house = new Structure("house", "house", pos(doorway.up()), pos(blocked.up(3)), true);
+            var layout = layout(base, 7, 1, List.of(house));
+
+            var bridge = TerrainChronicleCapture.read(world, layout, 0, names);
+            var lava = TerrainChronicleCapture.read(world, layout, 2, names);
+            var entrance = TerrainChronicleCapture.read(world, layout, 4, names);
+            var lowCeiling = TerrainChronicleCapture.read(world, layout, 5, names);
+            context.assertTrue(bridge.fluids().contains(new TerrainChronicleCapture.Fluid(base.getY(), "water"))
+                            && bridge.floors().stream().anyMatch(floor -> floor.y16() == (base.getY() + 3) * 16),
+                    "água e piso seco da ponte devem ocupar alturas distintas");
+            context.assertTrue(lava.fluids().contains(new TerrainChronicleCapture.Fluid(base.getY(), "lava"))
+                            && lava.floors().isEmpty(), "lava nunca pode virar piso");
+            context.assertTrue(entrance.entrances().equals(List.of(
+                            new TerrainChronicleCapture.Entrance(base.getY() + 1, "east", "house"))),
+                    "porta deve conservar posição, orientação e construção");
+            context.assertTrue(lowCeiling.floors().stream().noneMatch(floor -> floor.y16() == (base.getY() + 1) * 16),
+                    "teto baixo impede que o chão seja reconhecido como piso caminhável");
+            var underCanopy = TerrainChronicleCapture.read(world, layout, 6, names);
+            context.assertTrue(underCanopy.ground() == base.getY()
+                            && underCanopy.floors().stream().anyMatch(floor -> floor.y16() == (base.getY() + 1) * 16),
+                    "a leitura deve encontrar o chão abaixo de uma cobertura alta");
+            var unloaded = base.add(2_048, 0, 2_048);
+            context.assertTrue(!TerrainChronicleCapture.read(world, layout(unloaded, 1, 1, List.of()), 0, names).known(),
+                    "coluna descarregada deve ficar pendente");
+        } finally {
+            force(world, base, false);
+        }
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 40)
+    public void villagerFindsRouteAfterTwoBlockStepIsSplit(TestContext context) {
+        var world = context.getWorld();
+        var base = context.getAbsolutePos(BlockPos.ORIGIN).withY(180);
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 3; z++) {
+                world.setBlockState(base.add(x, 0, z), Blocks.STONE.getDefaultState());
+                if (x >= 5) {
+                    world.setBlockState(base.add(x, 1, z), Blocks.STONE.getDefaultState());
+                    world.setBlockState(base.add(x, 2, z), Blocks.STONE.getDefaultState());
+                }
+            }
+        }
+        var start = base.add(1, 1, 1);
+        var goal = base.add(6, 3, 1);
+        VillagerEntity villager = EntityType.VILLAGER.create(world);
+        if (villager == null) {
+            throw new IllegalStateException("Não foi possível criar aldeão para o teste");
+        }
+        place(villager, start);
+        world.spawnEntity(villager);
+        context.waitAndRun(5, () -> {
+            place(villager, start);
+            villager.getNavigation().stop();
+            var blocked = villager.getNavigation().findPathTo(goal, 0);
+            context.assertTrue(blocked == null || !blocked.reachesTarget(), "degrau de dois blocos deve bloquear subida");
+            for (int x = 3; x < 5; x++) {
+                for (int z = 0; z < 3; z++) {
+                    world.setBlockState(base.add(x, 1, z), Blocks.STONE.getDefaultState());
+                }
+            }
+        });
+        context.waitAndRun(10, () -> {
+            try {
+                place(villager, start);
+                villager.getNavigation().stop();
+                var up = villager.getNavigation().findPathTo(goal, 0);
+                context.assertTrue(up != null && up.reachesTarget(), "dois degraus de um bloco devem permitir a subida: "
+                        + (up == null ? "sem caminho" : up.getEnd().getBlockPos().subtract(base).toShortString()));
+                place(villager, goal);
+                villager.getNavigation().stop();
+                var down = villager.getNavigation().findPathTo(start, 0);
+                context.assertTrue(down != null && down.reachesTarget(), "o aldeão deve encontrar a volta pelo mesmo trecho");
+            } finally {
+                villager.discard();
+                for (int x = 0; x < 8; x++) {
+                    for (int z = 0; z < 3; z++) {
+                        for (int y = 0; y <= 2; y++) {
+                            world.setBlockState(base.add(x, y, z), Blocks.AIR.getDefaultState());
+                        }
+                    }
+                }
+            }
+            context.complete();
+        });
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 180)
+    public void commandsEnableAndMeasureHistoryOnlyInTheSelectedSave(TestContext context) {
+        var world = context.getWorld();
+        var base = remote(context, 2_730_000);
+        force(world, base, true);
+        world.setBlockState(base, Blocks.STONE.getDefaultState());
+        BlockPos low = base.east();
+        world.setBlockState(low.down(), Blocks.DIRT.getDefaultState());
+        world.setBlockState(low, Blocks.GRASS_BLOCK.getDefaultState());
+        for (int height = 0; height <= 2; height++) {
+            world.setBlockState(base.east(2).up(height), Blocks.STONE.getDefaultState());
+        }
+        var fixture = ColonyFixture.colonyAtWorld(base.up());
+        var colony = fixture.colony();
+        colony.restoreBounds(layout(base, 3, 1, List.of()).bounds());
+        var server = world.getServer();
+        var root = server.getSavePath(WorldSavePath.ROOT).resolve("villagecolony").resolve("terrain-chronicle");
+        var folder = root.resolve(colony.id().toString());
+        var marker = folder.resolve("enabled");
+        var source = server.getCommandSource().withWorld(world).withPosition(Vec3d.ofCenter(base.up())).withSilent();
+        var commands = server.getCommandManager();
+        commands.executeWithPrefix(source, "vc terreno_historico estado");
+        commands.executeWithPrefix(source, "vc terreno_historico medir");
+        context.assertTrue(!Files.exists(folder), "consultar ou medir antes de ligar não deve iniciar o registro");
+        commands.executeWithPrefix(source, "vc terreno_historico ligar");
+        context.assertTrue(Files.isRegularFile(marker), "ativação deve ficar no save da colônia");
+        var first = folder.resolve("0000000000000001.json.gz");
+        var forced = folder.resolve("0000000000000002.json.gz");
+        var leveled = folder.resolve("0000000000000003.json.gz");
+        int[] phase = {0};
+        context.runAtEveryTick(() -> {
+            if (!Files.isRegularFile(first)) {
+                return;
+            }
+            if (phase[0] == 0) {
+                context.assertTrue(!Files.exists(forced), "ligar deve gravar primeiro a base");
+                commands.executeWithPrefix(source, "vc terreno_historico medir");
+                phase[0] = 1;
+                return;
+            }
+            if (!Files.isRegularFile(forced)) {
+                return;
+            }
+            try {
+                var baseline = readFrame(first);
+                var second = readFrame(forced);
+                context.assertTrue(second.get("previous").getAsLong() == 1
+                                && second.get("firstTick").getAsLong() >= baseline.get("lastTick").getAsLong()
+                                && second.getAsJsonArray("changes").isEmpty(),
+                        "medir precisa gravar outra revisão mesmo sem alteração de terreno");
+                if (phase[0] == 1) {
+                    context.assertTrue(GroundSmoothing.column(world, low.getX(), low.getZ(), low.getY(), low.getY() + 1),
+                            "o nivelamento deve repartir o degrau de dois blocos");
+                    commands.executeWithPrefix(source, "vc terreno_historico medir");
+                    phase[0] = 2;
+                    return;
+                }
+                if (!Files.isRegularFile(leveled)) {
+                    return;
+                }
+                var third = readFrame(leveled);
+                var changes = third.getAsJsonArray("changes");
+                context.assertTrue(third.get("previous").getAsLong() == 2
+                                && changes.asList().stream().map(element -> element.getAsJsonObject())
+                                .anyMatch(column -> column.get("index").getAsInt() == 1
+                                        && column.get("ground").getAsInt() == low.getY() + 1),
+                        "a revisão nova deve mostrar o degrau de um bloco produzido pelo nivelamento");
+                commands.executeWithPrefix(source, "vc terreno_historico parar");
+                context.assertTrue(!Files.exists(marker) && Files.isRegularFile(first) && Files.isRegularFile(leveled),
+                        "parar deve preservar o dado histórico");
+                context.assertTrue(world.getBlockState(base).isOf(Blocks.STONE),
+                        "execução do histórico deve preservar o bloco medido");
+                Files.delete(first);
+                Files.delete(forced);
+                Files.delete(leveled);
+                Files.delete(folder);
+            } catch (IOException failure) {
+                throw new IllegalStateException(failure);
+            }
+            fixture.cleanUp();
+            force(world, base, false);
+            context.complete();
+        });
+    }
+
+    private static JsonObject readFrame(Path file) throws IOException {
+        try (var reader = new InputStreamReader(new GZIPInputStream(Files.newInputStream(file)),
+                StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
+        }
+    }
+
+    private static Layout layout(BlockPos base, int width, int depth, List<Structure> structures) {
+        return new Layout(new VillageBounds(base.getX(), base.getY() - 3, base.getZ(),
+                base.getX() + width - 1, base.getY() + 5, base.getZ() + depth - 1), pos(base.up()),
+                structures, true, List.of(), null);
+    }
+
+    private static ColonyPos pos(BlockPos at) {
+        return new ColonyPos(at.getX(), at.getY(), at.getZ());
+    }
+
+    private static BlockPos remote(TestContext context, int offset) {
+        var at = context.getAbsolutePos(BlockPos.ORIGIN).add(offset, 0, offset);
+        return new BlockPos((at.getX() & ~15) + 4, 180, (at.getZ() & ~15) + 4);
+    }
+
+    private static void force(ServerWorld world, BlockPos at, boolean forced) {
+        world.setChunkForced(at.getX() >> 4, at.getZ() >> 4, forced);
+    }
+
+    private static void place(VillagerEntity villager, BlockPos at) {
+        villager.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        villager.setOnGround(true);
+    }
+}

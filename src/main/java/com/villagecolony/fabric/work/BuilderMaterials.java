@@ -198,7 +198,9 @@ public final class BuilderMaterials {
         Optional<ResourceId> next = project.nextBlock().map(BlueprintBlock::block);
         int asked = 0;
 
-        for (ResourceId id : project.remainingMaterials().keySet()) {
+        var ahead = new java.util.LinkedHashSet<>(project.currentLayerMaterials().keySet());
+        ahead.addAll(project.remainingMaterials().keySet());
+        for (ResourceId id : ahead) {
             if (asked >= AHEAD) {
                 return;
             }

@@ -64,12 +64,15 @@ public final class PathPaving {
     /** Até onde do passo inalcançável o resto do trecho também é largado (Regra 546). */
     static final int STRETCH = 8;
 
+    private static final double NEARBY_COLUMN_SQUARED = 4.0;
+
     /** A altura livre em cima do piso. */
     static final int CLEAR = 2;
 
     private static final class Turn {
         final UUID worker;
         int laid;
+        BlockPos lastLaid;
         int walked;
         double closest = Double.POSITIVE_INFINITY;
         int stalled;
@@ -168,7 +171,8 @@ public final class PathPaving {
     }
 
     private static void step(ServerWorld world, UUID colonyId, VillagerEntity paver, Turn turn, PathLinks.Plan plan) {
-        if (turn.walked == 0) {
+        if (turn.walked == 0 && (turn.lastLaid == null
+                || !plan.startNear(turn.lastLaid, NEARBY_COLUMN_SQUARED))) {
             plan.startNear(paver.getBlockPos());
         }
         PathStep step = plan.steps.get(plan.next);
@@ -229,6 +233,7 @@ public final class PathPaving {
         }
 
         paver.swingHand(Hand.MAIN_HAND);
+        turn.lastLaid = floor.up();
         plan.next++;
         turn.walked = 0;
 

@@ -113,6 +113,31 @@ public class MineShiftGameTest implements FabricGameTest {
                     "terceiro sem frente própria " + other.target + " proteção " + MineRoute.protects(site.mine, diamond));
             MinerHands.pause(second);
             context.assertFalse(MineProspecting.taken(other, iron), "alvo retido no descanso");
+
+            MinerSteps.startNextStone(site.world, second.getUuid(), job, second);
+            context.assertTrue(iron.equals(job.target), "o segundo mineiro pode retomar o ferro após a pausa");
+            BlockPos workingAt = job.approach;
+            second.refreshPositionAndAngles(workingAt, 0, 0);
+            BlockPos chest = site.start.west(3).south(7);
+            site.world.setBlockState(chest, Blocks.CHEST.getDefaultState());
+            var storage = com.villagecolony.core.storage.model.WorkerStorage.of(second.getUuid(),
+                    MinecraftTypeAdapter.toColonyPos(chest));
+            VillageColonyMod.STORAGES.register(storage);
+            long day = Math.floorDiv(site.time, 24_000L) * 24_000L;
+            site.world.setTimeOfDay(day + 1_000);
+            try {
+                for (int tick = 0; tick < 150 && job.target != null; tick++) {
+                    MinerSteps.step(site.world, second.getUuid(), job, false);
+                }
+                var inventory = (net.minecraft.inventory.Inventory) site.world.getBlockEntity(chest);
+                context.assertTrue(site.world.isAir(iron) && inventory.count(net.minecraft.item.Items.RAW_IRON) > 0,
+                        "com a descida ocupada, o segundo mineiro deve extrair e guardar ferro de uma galeria livre");
+                context.assertTrue(MineClaims.armAlreadyHeld(site.mine.id(), first.getUuid()).isPresent(),
+                        "a produção da galeria deve respeitar a reserva da descida de outro mineiro");
+            } finally {
+                VillageColonyMod.STORAGES.remove(second.getUuid());
+                site.world.setBlockState(chest, Blocks.AIR.getDefaultState());
+            }
         }
         context.complete();
     }

@@ -2,6 +2,62 @@
 
 # Development-Log.md
 
+## 22-12-2026 — continuidade e versionamento da 0.4.293
+
+- O [PR #169](https://github.com/LucasRiboldi/MOD-village-1.21.1/pull/169) preserva o commit inicial do histórico da superfície (`70bd8df1`). A correção da cama foi reaplicada com referência ao commit original `c6738e5b`. A árvore das demais candidatas foi registrada na versão 0.4.293 em `7f170a8b`.
+- README, changelog, passagem de trabalho, pendências, métricas e [registro do alpha](../../releases/v0.4.293.md) apontam as fontes. Os relatórios usam os resultados de testes já registrados. Os novos resultados do GitHub pertencem ao commit de entrega.
+- O próximo playtest compara a 0.4.293 com a 0.4.289 nos mesmos saves da Savana e da Taiga. [Roteiro e evidências](../../testing/continuidade-0.4.293.md)
+
+## 22-12-2026 — 0.4.293, o Pastor troca de ovelha quando não chega
+
+- Opção B e Regra 150. A ovelha sem acesso fica em espera por pelo menos 600 tiques. O Pastor mantém o pedido e tenta outra com caminho até a tosquia. A espera registra o animal, o local e o motivo em `VC_SHEEP_WAIT`. O diário do save também preserva a posição do Pastor.
+- `gradlew.bat build` passou na base. O GameTest falhou porque o Pastor devolveu a tarefa e escolheu a mesma ovelha bloqueada. Depois da correção, a primeira ficou com lã e a lã preta da segunda chegou ao baú com o pedido reservado.
+- O Sentinela `fast` aprovou 2.232 unitários e 5 testes de propriedades em `20261222T112354Z`. A repetição `python scripts/test_lab.py fast --only gametest` aprovou 1.613 GameTests em `20261222T112934Z`. A repetição também aprovou os testes de lotação do curral e replantio do Lenhador, que falharam em rodadas anteriores.
+- `gradlew.bat build remapJar` passou. O JAR 0.4.293 está em `downloads/` e no TLauncher. As três cópias conferem com SHA-256 `25F642C70CE922261475FDBC1A77663AD33A23B4EAEB0DBC8F6E49E238A32E8C`. Falta medir a diferença de tempo útil do Pastor na Savana e na Taiga.
+
+## 21-12-2026 — 0.4.292, o Lenhador troca de árvore ao perder o caminho
+
+- Opção B e Regra 576. Se perde o acesso após reservar um tronco intacto, o Lenhador tenta outra árvore conhecida e próxima. Se a troca funciona, conserva o pedido e a primeira árvore espera 600 tiques. A finalização da derrubada continua reservada ao corte que já começou.
+- A base passou em `gradlew.bat build`. O GameTest fechou a passagem depois da reserva. Antes da correção, o Lenhador devolveu o pedido após 601 tiques sem se aproximar e o encerramento derrubou a árvore à distância. Após a correção, a navegação do Minecraft levou o Lenhador à segunda árvore pelo destino publicado. Ela rendeu quatro toras no baú com o mesmo pedido. A rodada de `LumberjackDetoursGameTest` passou nos cinco casos.
+- A suíte `gametest` do perfil `fast` aprovou os 1.612 GameTests na rodada `20261222T023705Z`. Os 2.232 unitários e 5 testes de propriedades passaram na repetição `20261222T024250Z` após corrigir o limite de linhas e a referência no Javadoc.
+- `gradlew.bat build remapJar` passou. O JAR 0.4.292 foi copiado para `downloads/` e instalado no TLauncher. As três cópias conferem com SHA-256 `E8AD0BFCDF9FF5A27A31A49CCD29EEE20C971E45A416E39C30F16BA08C116A97`.
+- Falta medir a troca de árvore, a retomada da árvore que esperou e o tempo bloqueado com demanda nos dois biomas.
+
+## 21-12-2026 — 0.4.291, peça sem acesso deixa a obra avançar
+
+- Opção B do Construtor (Regra 446). O ponto sugerido na falta de piso voltava a ser aceito depois de recusado. `BuilderZone` respeita a recusa e ainda procura outra aproximação na borda da obra. Se esgotar os destinos, a peça fica em espera pelo fluxo existente.
+- A base passou em `gradlew.bat build`. Sem o filtro, `BuilderRefusedSpotGameTest` falhou na verificação do adiamento. Com o filtro, a peça bloqueada continuou sem ser colocada e o mesmo aldeão colocou a segunda peça sem perder a tarefa. Passaram os 85 GameTests focados.
+- O Sentinela `fast` `20261222T020846Z` passou em 1.611 GameTests, 2.232 testes unitários e 5 de propriedades. `gradlew.bat build remapJar` passou. O JAR do build, a cópia em `downloads/` e a instalada no TLauncher têm o mesmo SHA-256. Falta medir a diferença no tempo útil do Construtor nos saves da Savana e da Taiga.
+
+## 21-12-2026 — 0.4.290, histórico de superfície e playtest Savana/Taiga
+
+- Opções B e C. Os cinco casos de `SavanaTaigaGameTest` reproduziram a falha na 0.4.289 antes das mudanças. A roça aguarda obra aprovada, a planta fica reservada durante a ida para adubar, e a fonte de irrigação recebe uma borda apoiada. A primeira ronda no expediente revisa a água.
+- A ronda de carvão que encontra bloqueio espera 100 tiques antes de conferir a frente. O teste cobre também uma ronda fechada na 0.4.289. A manutenção da escada veda brechas nas faces laterais e preserva as passagens planejadas.
+- O registro de superfície veio da ADR-090. `TerrainChronicleGameTest` ativou e pausou a coleta no save, forçou um quadro igual ao anterior e gravou a mudança produzida pelo nivelamento. 67 GameTests focados passaram. A cobertura e a causa exata da parada de mineração da Savana ainda precisam de confirmação no save real.
+
+- `gradlew.bat build remapJar`, Sentinela `fast` `20261222T012134Z` (1.610 GameTests, unidades e propriedades) e 253 testes Python passaram. O JAR da candidata foi copiado para `downloads/` e TLauncher com SHA-256 idêntico. A 0.4.289 fica desativada para retorno.
+
+## 21-12-2026 — 0.4.289, nove profissões e diário por save
+
+- A produção da camada atual ganha prioridade. A espera do Carpinteiro começa no primeiro registro de insumos disponíveis. A colheita em espera deixa outra passar. O Zelador segue a rua iniciada. O Lenhador tenta outra árvore alcançável e busca árvores perto de casa. O Pastor escolhe o curral equivalente mais perto do animal.
+- Os GameTests do Pedreiro e do Fundidor provam que um pedido sem insumos deixa outro avançar. O teste do Mineiro provou a extração e o depósito do minério enquanto outro Mineiro mantém a descida reservada.
+- O save ativo conserva o diário da sessão com horário, versão e identificadores completos. A auditoria exporta o diário com arquivo e linha de origem e dá prioridade à cópia do save. O playtest dos biomas continua pendente.
+- **Verificação.** Sentinela com 1.604 GameTests (`20261221T045636Z`, etapa `gametest`) e 2.232 testes unitários e 5 de propriedades (`20261221T050124Z`). `python -m unittest discover -s tests` passou em 245 testes. A auditoria do save de teste exportou 2.453 eventos, com as nove profissões e uma cópia espelhada ignorada.
+- **JAR.** `gradlew.bat build remapJar` passou. As cópias no build, em `downloads/` e na pasta de mods do TLauncher têm SHA-256 `F9429102C5A711DEFABBE6F881F43FEB535E8CC9695E973B0266CF4072DB0E5C`. A 0.4.288 foi preservada como `.jar.disabled`.
+
+## 20-12-2026 — 0.4.288, mina seca e escada antiga preservada
+
+- Opção C do jogo da 0.4.287, Regra 580 e ADR-089. O fluxo natural de água e lava consulta uma cópia das coordenadas internas da mina. A troca guarda a planta e os pontos de saída anteriores. O mineiro ainda no túnel segue a escada antiga antes de mudar de destino e conserva a tarefa.
+- `gradlew.bat build` passou na base. Os três cenários falharam antes da correção: água e lava entraram pelo teto e o mineiro seguiu mirando a entrada nova com a escada antiga aberta. Depois, os 21 GameTests focados passaram. A água ficou fora do bunker ativo e a lava ficou fora do bunker da mina anterior. O mineiro subiu 40 degraus com a tarefa reservada. `MineSaveTest` confirmou duas trocas e a releitura das saídas.
+- O Sentinela `fast` `20261221T024045Z` aprovou os 1.596 GameTests e apontou o tamanho de `Mine.java`. A contagem de tentativas passou para `MineStairPoints`. `20261221T024556Z` aprovou 2.232 unitários, 5 testes de propriedades e 1.595 GameTests, incluindo os três da mina. O teste da areia do fundidor falhou sem amostra nessa rodada. Passou com os demais 14 casos no filtro `-PgametestOnly=MinePlaytestGameTest,WorkshopFlowGameTest`.
+- `gradlew.bat build remapJar` passou. JAR instalado no TLauncher e copiado para `downloads/`. As três cópias têm o mesmo SHA-256 (`5ECEF779…`). Verificação em jogo no deserto pendente.
+
+## 20-12-2026 — 0.4.287, a falha de caminho preserva a cama válida
+
+- Opção B do jogo da 0.4.286 e Regra 579. `KeepValidHomeTask` reinicia o prazo de caminhada antes da tarefa Vanilla de volta à cama em `VillagerTaskListProvider.java`. Usa o registro de tarefas de descanso da ADR-004. A cama e o bilhete do ponto de interesse já existentes são preservados.
+- `gradlew.bat build` passou na base. `MinerBedLossGameTest` falhou depois de 1.200 tiques de rota bloqueada com `VC_BED_LOST` e a cama ainda intacta. A rodada focada aprovou três cenários. O mineiro voltou pela escada de 24 blocos, o pedreiro pela passagem na superfície, ambos dormiram na cama original, e uma cama ocupada foi liberada.
+- O Sentinela `fast` `20261220T211705Z` aprovou os testes unitários, de propriedades e os 1.593 GameTests. Os dois cenários de regresso conferiram tanto a memória quanto a presença do ponto de interesse reservado a cada tique. O teste de cama ocupada começa a 20 blocos para isolar a decisão tomada pelo prazo.
+
 ## 0.4.286, serviço do pedreiro, coleta e saída do curral
 
 - Opção B para o item 7 do plano, Regra 578. A oficina livre do pedreiro repõe a reserva, preservando os insumos dos pedidos abertos. O vaso sem argila espera sem marcar o ofício como bloqueado. Cana e areia ganham tempo de coleta antes da contingência. O Zelador no curral conhecido volta a conferir a saída mesmo no mesmo bloco.

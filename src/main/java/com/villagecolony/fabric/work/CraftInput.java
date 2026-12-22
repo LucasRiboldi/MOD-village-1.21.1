@@ -68,7 +68,7 @@ final class CraftInput {
         Answer known = ASKED.get(key);
 
         if (known != null && known.holds(world.getTime())) {
-            return known.ready();
+            return ActionJournal.craftReadiness(task, known.ready());
         }
 
         boolean ready = read(world, task);
@@ -79,7 +79,7 @@ final class CraftInput {
 
         ASKED.put(key, new Answer(world.getTime(), ready));
 
-        return ready;
+        return ActionJournal.craftReadiness(task, ready);
     }
 
     private static boolean read(ServerWorld world, Task task) {

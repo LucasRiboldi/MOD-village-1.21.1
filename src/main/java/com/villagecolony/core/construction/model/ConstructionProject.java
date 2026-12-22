@@ -4,7 +4,6 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -265,25 +264,12 @@ public final class ConstructionProject {
      * consumir.
      */
     public Map<ResourceId, Integer> remainingMaterials() {
-        Map<ResourceId, Integer> tally = new LinkedHashMap<>();
+        return ProjectMaterials.tally(remaining, block -> deferred.get(worldPositionOf(block)), false);
+    }
 
-        for (BlueprintBlock block : remaining) {
-            DeferredPiece aside = deferred.get(worldPositionOf(block));
-
-            // A peça adiada por apoio ou alcance não gera demanda (ADR-023). A
-            // que espera material gera: é ela que a colônia precisa produzir, e
-            // sem ela a falta de vidraça zerava a meta de vidro e de areia.
-            if (aside != null && aside.reason() != SkipReason.WAITING_MATERIAL) {
-                continue;
-            }
-
-            tally.merge(block.block(), 1, Integer::sum);
-        }
-
-        // A ordem da planta é contrato: o CraftingWork para no primeiro material
-        // que consegue produzir, então ela é a prioridade dele. Map.copyOf a
-        // embaralhava a cada execução (sessão de 2026-09-09).
-        return Collections.unmodifiableMap(tally);
+    /** Materiais da primeira camada ainda executável, incluindo peças à espera de material. */
+    public Map<ResourceId, Integer> currentLayerMaterials() {
+        return ProjectMaterials.tally(remaining, block -> deferred.get(worldPositionOf(block)), true);
     }
 
     /** Quantos blocos ainda faltam. */

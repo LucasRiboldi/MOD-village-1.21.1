@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão desta linha](https://img.shields.io/badge/Vers%C3%A3o-0.4.268%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.293%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Baixe o JAR da [0.4.268 alpha](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.268-alpha).
-A descrição da versão informa o SHA-256. [Todas as versões](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases)
+Este código corresponde à **0.4.293 alpha**. O GitHub oferece o JAR e o SHA-256 na página de versões.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.293](docs/releases/v0.4.293.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -23,7 +23,8 @@ A descrição da versão informa o SHA-256. [Todas as versões](https://github.c
 | --- | --- |
 | 📦 Instalar e jogar | [Instalação](#instalação) |
 | 🏘️ Conhecer a colônia | [O que o mod faz](#o-que-o-mod-faz) e [profissões](#profissões-e-funções) |
-| 🔍 Ver comandos e diagnósticos | [Comandos e dados de análise](#comandos-e-dados-de-análise) |
+| 🔍 Ver o que cada comando faz | [Todos os comandos do mod](#todos-os-comandos-do-mod) |
+| 🗺️ Medir o terreno e testar caminhos | [Histórico do terreno por save](#histórico-do-terreno-por-save) |
 | 🛠️ Desenvolver ou continuar o projeto | [Desenvolvimento e verificação](#desenvolvimento-e-verificação) e [HANDOFF.md](HANDOFF.md) |
 
 > 🟡 **Versão alpha:** recursos e correções ainda precisam de testes no jogo. Consulte as [pendências abertas](#-pendências-para-o-próximo-teste).
@@ -78,14 +79,12 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Abra um mundo novo na **0.4.268 alpha**. Veja se cada profissão se reconhece pela roupa e diga que cor ou peça
-mudar. Ponha as oito bancadas e confira se o carpinteiro, o pedreiro e o fundidor trabalham ao lado delas. Observe
-também o chão nivelado, as ruas ligadas e nenhuma porta tapada. Use `/vc salvar` antes de sair e guarde as notas
-junto dos registros da sessão. [Lista de verificações](TODO.md)
+Use a **0.4.293 alpha** nos mesmos saves da Savana e da Taiga usados na 0.4.289. Ligue o histórico
+com `/vc terreno_historico ligar` e meça de novo após o nivelamento com `/vc terreno_historico medir`.
+Acompanhe se Construtor, Lenhador e Pastor mantêm o pedido ao trocar um alvo sem acesso por outro acessível.
 
-A candidata **0.4.280** é o primeiro item do [plano 0.4.280 a 0.4.286](docs/technical/Plano-0.4.280-opcao-C.md).
-No próximo jogo, confira se o trabalhador preso fora da vila volta ao centro mesmo sem cama e se a condução do pastor
-termina quando vence o prazo. O log `VC_BED_LOST` ajuda a investigar a perda da última cama lembrada.
+Antes de sair, use `/vc salvar` e guarde as notas da sessão. No próximo recorte do Deserto, acompanhe a volta à cama
+e a saída do mineiro pela escada antiga. [Checklist](TODO.md) · [Como comparar os saves](docs/testing/continuidade-0.4.293.md)
 
 ### 👕 Roupa das profissões
 
@@ -100,6 +99,8 @@ clérigos ficam como no jogo. A roupa só aparece para quem tem o mod instalado.
 - **Chão:** o Zelador nivela uma coluna atrás da outra, e o vão entre estruturas da mesma altura fica reto (Regras 525 a 527).
 - **Ruas:** o grafo nasce no chão ao lado do sino, e o caminho sem o grafo por cima vira relva, ou arenito no deserto
   (Regras 514, 515 e 522).
+- **Histórico do terreno (candidata):** compare mapas da vila antes e depois do nivelamento. Confira entradas,
+  pontos sem passagem e o efeito de cortes ou aterros em uma prévia. [Como usar](#histórico-do-terreno-por-save)
 
 ### Golem e clérigo
 
@@ -572,7 +573,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 147 | **O diário da vila bate com o jogo** (autor 10-28): cada fato vira `VC_EVENT` (obra aberta e fechada com as peças contadas no mundo, caixa que cresce, camas, teleporte, nível da mina, morte); ao virar o dia de jogo, `VC_DAY` com o tempo das profissões no dia inteiro e `VC_AUDIT` conferindo camas, trabalhadores vivos e peças da obra aberta que já estão no lugar; tudo no arquivo do mundo, lido pelo `state_report.py` | 10-28 | ✅ feita | `VillageDiary` |
 | 148 | **A obra nunca fica largada meio pronta** (autor 10-28, taiga simulada: casa em "0 blocks left" 28 min sem tarefa e largada): sem peça a pôr, a obra fecha pelo ciclo da colônia; parada no fim (só peças adiadas por material ou apoio, ou nenhuma peça na janela de paciência numa obra começada), tudo o que falta surge no lugar e cada peça vai ao registro de faltas com o motivo END_OF_BUILD; só a obra sem nenhuma peça posta é largada | 10-28 | ✅ feita | `BuildClosing`, `WaitingWork` |
 | 149 | **Rua sem falha:** falha de até 2 blocos de chão natural numa linha reta entre duas colunas de rua é pedida ao grafo (Regra 214). As demais ajudas cruzadas seguem suspensas pela regra temporária de 11-02; a exceção é a Regra 215 | 10-28 | ✅ feita | `StreetGaps`, `VillageHelpers`, `SiteSurroundings.level` |
-| 150 | **O pastor só tosquia junto da ovelha** (autor 21-11, N05 do jogo da 0.4.115; substitui o alcance de 4,5 blocos): a caminhada mira a ovelha sem folga de chegada; a tosquia exige interseção das caixas de colisão com tolerância de 0,25 bloco. Ovelha distante ou separada por parede não perde lã. Candidata, aguarda playtest | 21-11 | 🧪 candidata | `ShepherdWork` |
+| 150 | **O pastor só tosquia junto da ovelha** (autor 21-11, N05 do jogo da 0.4.115; substitui o alcance de 4,5 blocos): a caminhada mira a ovelha sem folga de chegada; a tosquia exige interseção das caixas de colisão com tolerância de 0,25 bloco. Ovelha distante ou separada por parede não perde lã. Após vencer o prazo de aproximação, a ovelha espera pelo menos 600 tiques. O pastor mantém o pedido, tenta outra com caminho e registra a espera em `VC_SHEEP_WAIT` (opção B, 22-12). Candidata, aguarda playtest | 21-11 | 🧪 candidata | `ShepherdWork` |
 | 151 | **O aldeão da colônia prefere a rua e evita a água** (autor 10-28, jogo da 0.3.104: 4 de 7 teleportes noturnos saíram do meio do lago): só o custo dos nós da navegação do jogo muda — o nó de água custa 48 (o Vanilla cobra 8; a busca do jogo aceita caminho até 1,5× mais caro, então o custo é alto de propósito), e ele nada só quando a volta a pé não existe ou é muito longa; dentro da caixa da vila, o nó andável sem chão de rua embaixo custa 1, e a rua ganha quando o desvio por ela não passa de ~2× a linha reta; **o trajeto de 24 blocos ou mais vai pela rede de ruas**: ele vai à coluna de rua mais perto (até 8), anda pela rede em trechos de até 32 passos até a coluna mais perto do destino e sai dali — não quando a rua não liga os dois pontos ou a volta passa de 2× o direto; o trecho só para sobre chão de rua, caminho ou chão natural, e a coluna coberta por construção (chaminé, muro, telhado) não dá trecho (11-24) | 10-28 | ✅ feita | `ColonyPathing`, `StreetRoute`, `LandPathNodeMakerMixin`, `MoveToTargetTaskMixin` |
 | 152 | **O solo da vila nasce suave na geração** (autor 10-29: crateras e montanhas no meio das vilas; refeita no mesmo dia depois do jogo da 0.3.108: "quebrou uma montanha no meio e deixou partes voando"): ao gerar cada chunk da vila, antes de as peças serem postas, **na vila** (cada peça + 4, Regra 347) a depressão que não escoa é tampada, o calombo de até 4 colunas é cortado e nenhuma coluna fica mais de 1 acima ou abaixo da vizinha, com o piso das casas assentado no solo suavizado (Regra 296) e a margem da água regida pela Regra 288; **em volta**, o chão é a mistura do nível da vila com o terreno natural, numa faixa de 4 vezes o desnível, de 16 a 64 blocos, em curva suave — o relevo natural fica (minério conta como chão: Regra 292), achatado na proporção, sem escada nem paredão; a vila referencia os chunks até 64 além das peças (o jogo, 12), e o que o jogo não alcança (8 chunks do início da vila) fica natural; a árvore em pé sobre chão cortado sai inteira; os vãos de caverna até 8 abaixo do chão novo são tampados; as ruas do Minecraft nascem sobre o chão novo. Só em chunks gerados depois (mundo novo) | 10-29 | ✅ feita | `VillageBlend`, `VillageSurface`, `VillageGround`, `ChunkGeneratorMixin` |
 | 153 | **Mais ajudas de quem está sem tarefa** (autor 10-28, O1/O3/O4/O8; pedido de novo em 10-29), uma vez por minuto, no expediente: o adulto **sem profissão é o carregador** — leva o baú da boca da mina aos baús públicos e alivia os baús de profissão quase cheios; o **pastor** com o rebanho abaixo da meta (8) dá 2 trigos dos baús públicos a duas ovelhas adultas, e elas cruzam; o **carpinteiro** adianta a madeira — tábua da tora que a vila tem mais, e dela escada e laje da mesma espécie; no **pedreiro e no carpinteiro**, a peça que a obra aberta pede (pela planta) é feita primeiro; cada receita guarda a reserva das obras (Regra 146) | 10-29 | ✅ feita | `VillageHelpers.helps`, `FlockCare`, `ValueGoods` |
@@ -766,7 +767,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 341 | **O contratado perde o ofício Vanilla na hora** (autor 20-11: viu um trabalhador do mod ganhar roupa de ofício Vanilla; emenda a Regra 44): o aldeão que pegou ofício Vanilla antes de ser do mod perde o ofício, a roupa e o posto de trabalho logo depois de contratado, e todo trabalhador do mod da colônia, em qualquer lugar do mundo, é conferido a cada ciclo. A varredura limpava antes de contratar e só via quem estava a até 64 blocos do centro. A linha `VC_VANILLA_JOB` diz cada vez que a trava barra (`blocked`) ou limpa (`stripped`) um ofício Vanilla. Candidata | 20-11 |
 | 342 | **O registro de blocos** (autor 20-11, fase 3 do plano de ofícios e reservas, ADR-062): por colônia e por dia, cada bloco conta o que a obra pôs, quantas vezes ela o deixou de lado por falta e quanto dele surgiu (`VC_SUPPLY`). No fim do expediente sai a linha `VC_BLOCKS` com a classe, a reserva e o estoque nos baús de todo bloco guardado ou movimentado (`id=classe,reserva,estoque,posto,esperou,surgiu`); o `/vc blocos` mostra a mesma tabela na hora, os mais movimentados primeiro e em vermelho o que está abaixo da reserva. É a base para subir ou descer a reserva de cada tipo. Candidata | 20-11 |
 | 343 | **A medida das travas de cru** (autor 20-11, fase 4 do plano de ofícios e reservas, ADR-062): cada trava pequena de cru (lã 16, pó de osso 4, trigo 8, semente 8 ou um por canteiro, cru da fornalha 4, pedregulho da mina 16, cru geral dos produtos de valor 16, manutenção 32 + 4) conta no dia quantas vezes foi consultada, quantas vezes barrou o ofício e o menor estoque visto. No fim do expediente sai a linha `VC_KEEP`; o `scripts/stock_report.py` lê ela e a `VC_BLOCKS` e sugere, por trava, NÃO AGE (pode sair), SEGURA DEMAIS (descer) ou ok, e por bloco SUBIR, DESCER, FALTA CRU ou ok. Os limites mudam por decisão do autor após o jogo. A Regra 349 atualiza quatro limites e retira `ingot` da medição. A areia 16 e as peças de bioma 32 são piso de meta e folga de teto, não barram ofício, e ficam de fora. Candidata | 20-11 |
-| 344 | **A telemetria dos aldeões e dos itens** (autor 20-11, plano `docs/research/2026-11-20-telemetria-dos-aldeoes.md`, peças T1 a T6): só registra, nenhum comportamento muda. T1: cada passo de tarefa e cada ação feita com ela levam o número curto da tarefa no diário (`task_report.py`). T2: o diário ganha a linha `STATE` quando o estado do aldeão muda e se firma por 5 amostras, com o anterior, a duração, o lugar e o motivo (`villager_timeline.py`). T3: as portas dos baús contam o que entrou, saiu e não coube, e a linha diária `VC_FLOW` fecha a conta de cada item com o estoque (`flow_report.py`). T4: o `action_report.py` soma por item o que foi feito e cada desfecho. T5: a linha diária `VC_VILLAGER_DAY` dá, por aldeão de profissão, expediente, sono, acordado fora do expediente, sem cama e menor vida, e `VC_VILLAGER_DEATH` a morte com a causa. T6: o `game_report.py` junta tudo num relatório por jogo, com os achados mais graves primeiro. Candidata | 20-11 |
+| 344 | **A telemetria dos aldeões e dos itens** (autor 20-11, plano `docs/research/2026-11-20-telemetria-dos-aldeoes.md`, peças T1 a T6): só registra, nenhum comportamento muda. T1: cada passo de tarefa e cada ação feita com ela levam o número curto da tarefa no diário (`task_report.py`). T2: o diário ganha a linha `STATE` quando o estado do aldeão muda e se firma por 5 amostras, com o anterior, a duração, o lugar e o motivo (`villager_timeline.py`). T3: as portas dos baús contam o que entrou, saiu e não coube, e a linha diária `VC_FLOW` fecha a conta de cada item com o estoque (`flow_report.py`). T4: o `action_report.py` soma por item o que foi feito e cada desfecho. T5: a linha diária `VC_VILLAGER_DAY` dá, por aldeão de profissão, expediente, sono, acordado fora do expediente, sem cama e menor vida, e `VC_VILLAGER_DEATH` a morte com a causa. T6: o `game_report.py` junta tudo num relatório por jogo, com os achados mais graves primeiro. O save ativo guarda o diário de cada sessão em `villagecolony/actions/`, com hora, versão do mod e UUIDs quando disponíveis. A coleta de dados usa essa cópia por padrão. Candidata | 20-11 |
 | 345 | **O conflito com o jogador e a reafirmação** (autor 20-11, telemetria F1 a F3b do plano `docs/research/2026-11-20-telemetria-dos-aldeoes.md` §4): só registra. Cada edição do jogador na vila sai em `VC_PLAYER_EDIT`, com o alvo (construção, rua, plantação, baú, bancada, peça Vanilla, terreno natural). O jogador mexer num bloco que um sistema do mod mudou há menos de um dia sai em `VC_PLAYER_UNDO`; o mod mudar um bloco que o jogador deixou sai em `VC_MOD_OVERRIDE`. O jogador refazer o que tinha feito depois de o mod desfazer é a **reafirmação** (`VC_PLAYER_INSIST`): o ponto de atenção que vira item a corrigir, no topo do `game_report.py` ("Para corrigir — o jogador insistiu"); duas no mesmo lugar, ou três do mesmo sistema, é achado grave. Os sistemas instrumentados dizem o próprio nome. O vigia acha alterações sem autor declarado e usa `mundo` ou `mod?<alvo>`, com as exceções da Regra 351. `player_report.py` reúne os eventos. Candidata | 20-11; emenda 21-11 |
 | 346 | **Salvar todas as análises de uma vez** (autor 20-11): `/vc salvar`, comando de jogador, reúne `/vc log`, `/vc bioma`, a tabela completa de `/vc blocos`, `/vc dados`, `/vc grafo modo` e `/vc mae estado` em modo de leitura. Mostra a mina, o pedregulho dos baús, as obras e as peças postas de lado. Traz até oito mudanças por aldeão, com motivo do estado encerrado, destino quando conhecido e sono separado do tempo fora do expediente. Desde que o mundo foi aberto, inclui para a colônia o último `VC_ROAD_GRAPH`, todas as janelas `VC_TIME` (inclusive a parcial quando houver), mortes, `VC_LOOP`, `VC_SUPPLY_ERROR`, `VC_PLAYER_*`, `VC_MINE_STAIR_BLOCKED` e `VC_ROAD_MERGE`. Junta `VC_BLOCKS`, `VC_KEEP`, `VC_FLOW` e `VC_VILLAGER_DAY` sem zerar as contas diárias e descarrega o diário de ações no fim do tique. Salva em `<mundo>/villagecolony/analytics/snapshot-AAAAMMDD-HHMMSS.txt` (`VC_SNAPSHOT` no log). Candidata | 20-11 |
 | 347 | **O miolo da vila segue a forma das peças** (autor 20-11, jogo da 0.4.110: "terreno quadrado que não incorpora no cenário"; escolha A; muda as Regras 152 e 288 só na extensão do miolo): na geração, o miolo do chão seco, suavizado em degraus de um bloco, é a união das caixas de cada peça da vila com 4 blocos de folga. A margem junto à água segue o perfil da Regra 288. O espaço entre peças afastadas fica fora do miolo e recebe a mistura suave com o terreno natural, que parte da beira do miolo mais perto e toma o nível dele; o lago, o mar e o morro que não encostam numa peça ficam no cenário. Só em chunks gerados depois (mundo novo). Candidata | 20-11 |
@@ -996,9 +997,14 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 573 | **O mineiro desobstrui a passagem ou libera o ramal** (opção B para a 0.4.281, item 2 do plano da 0.4.280). Trocar entre descer e ir à pedra mantém a contagem de tiques sem progresso. Dentro da rota da mina, ele pode tirar areia ou cascalho da passagem imediata. Um degrau de dois blocos pode virar um quando há patamar aberto, espaço no desenho e piso seguro. Blocos protegidos e barreiras de líquido são preservados. Se o prazo vence, ele larga a tarefa e outro mineiro pode assumir o ramal. Candidata | `MineDescentLeaseGameTest` |
 | 574 | **A mina do alto tem caminho** (opção B para a 0.4.282, item 3 do plano da 0.4.280). A rua liga a casa do mineiro e o arco à vila e pode baixar um bloco de chão natural onde um degrau de dois bloqueia a subida. O piso tem apoio e o chão protegido fica intacto. Na encosta, o mineiro caminha em trechos que a navegação alcança e guarda a mesma tarefa até o arco. Candidata | `MineHighEntranceGameTest` |
 | 575 | **A rua que falhou espera o terreno mudar** (opção B para a 0.4.283, item 4 do plano da 0.4.280, emenda à Regra 388). A busca guarda em memória a coluna recusada mais perto da chegada. A rua, inclusive cada desvio de lado, só tenta de novo quando o piso ou o bloqueio muda nessa coluna, ou no dia seguinte do jogo. Ao reabrir o mundo, a primeira tentativa recompõe essa observação. Candidata | `BlockedStreetRetryGameTest` |
-| 576 | **A árvore sem acesso dá vez à próxima** (opção B para a 0.4.284, item 5 do plano da 0.4.280). Antes de reservar, o lenhador verifica um lado onde pode cortar, ou o primeiro trecho se a caminhada for longa. Sem caminho, a árvore inteira espera 600 tiques e o pedido de madeira pode seguir com outra. Dá preferência ao bosque maduro próximo quando a alternativa é uma caminhada longa. A linha `VC_LUMBER_TREE_WAIT` registra a pausa. Candidata | `LumberjackDetoursGameTest` |
+| 576 | **A árvore sem acesso dá vez à próxima** (opção B para a 0.4.284, item 5 do plano da 0.4.280). Antes de reservar, o lenhador verifica um lado onde pode cortar, ou o primeiro trecho se a caminhada for longa. Sem caminho, a árvore inteira espera 600 tiques e o pedido de madeira pode seguir com outra. Se o caminho falhar durante a caminhada, o guarda tenta outra árvore conhecida e próxima no mesmo pedido. Quando a troca funciona, o primeiro tronco fica em pé e espera 600 tiques. Dá preferência ao bosque maduro próximo quando a alternativa é uma caminhada longa. A linha `VC_LUMBER_TREE_WAIT` registra a pausa. Candidata | `LumberjackDetoursGameTest` |
 | 577 | **O vai e volta sem progresso conta como travamento** (opção B para a 0.4.285, ADR-088). A guarda observa a cada 20 tiques os aldeões ativos da colônia e registra `VC_STUCK` após 200 tiques sem progresso num raio de 2 blocos. Pausas normais ficam fora da contagem. Só o mineiro recebe as duas primeiras ações. Refaz o caminho a partir de 240 tiques e deixa o mesmo alvo em espera se a nova tentativa passar mais 120 tiques sem progresso. A tarefa fica com ele. Candidata | `VillagerStuckGameTest` |
 | 578 | **Serviço próprio quando a obra espera** (opção B para a 0.4.286, item 7 do plano). O pedreiro livre repõe seu estoque até a reserva da Regra 340, preservando os materiais de outros pedidos. Vaso sem argila para fazer os tijolos espera sem contar como bloqueio do ofício. A estante e o vidro dão tempo para a coleta de cana e areia já em andamento. A entrega imediata de areia ao fundidor exige busca anterior sem resultado. A contingência é registrada em `VC_SUPPLY`. No curral pequeno conhecido, o Zelador confere o portão mesmo parado e usa essa saída quando disponível. Candidata | `WorkshopFlowGameTest`, `BuilderMaterialsGameTest`, `ClayOnRequestGameTest`, `PenEscapeGameTest` |
+| 579 | **O prazo de caminhada não libera uma cama válida** (opção B para a 0.4.287, jogo da 0.4.286). No descanso, o adulto registrado na colônia tenta andar de novo quando a falha de caminho passa de 1.200 tiques. Preserva a memória e a reserva se as duas metades da cama estão carregadas na mesma dimensão, intactas e sem ocupante, e o ponto de interesse continua reservado. O resgate da Regra 142 e a tentativa de caminho da Regra 513 continuam disponíveis. Candidata | `MinerBedLossGameTest` |
+| 580 | **Interior da mina seco e saída antiga preservada** (opção C, ADR-089). Água e lava podem escorrer fora, mas não entram pelo fluxo natural nos espaços internos registrados. Quando muda a entrada, o mineiro ainda no túnel antigo sobe pela escada antiga antes de seguir para o trabalho novo. A saída e a planta anterior ficam no save. Candidata | `MinePlaytestGameTest`, `MineSaveTest` |
+| 581 | **Ronda da roça sem expansão fora da obra** (opções B e C, Savana/Taiga). A obra aprovada abre a roça e contém a água onde há apoio e espaço permitido. A primeira ronda do fazendeiro verifica a irrigação. Cada planta tem um único fazendeiro com a vez de adubar. Candidata | `SavanaTaigaGameTest` |
+| 582 | **Escada protegida e ronda bloqueada em espera** (opções B e C, Savana/Taiga). A revisão periódica fecha brechas nas faces da escada já aberta e respeita as passagens da mina. Uma ronda incompleta volta à verificação após 100 tiques, inclusive em saves nos quais foi fechada pela versão anterior. Candidata | `SavanaTaigaGameTest` |
+| 583 | **Histórico de terreno por save** (ADR-090). A coleta optativa registra superfície, desníveis, líquidos, estruturas, entradas e o grafo viário conhecido. O relatório verifica a continuidade de caminhos na superfície. Candidata | `TerrainChronicleGameTest`, `test_terrain_chronicle.py` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1028,8 +1034,7 @@ Regras que o autor declarou **temporárias** e vão sair.
 | 30 | Emenda 1 (09-14) | A colônia mantém 64 carvão e 64 minério de ferro bruto; demanda de obra soma ao piso |
 | 1, 5 | Emenda (10-11) | **Teto geral do estoque:** nenhuma meta passa de 64 para bloco fabricado (bancada ou fornalha) nem de 256 para bloco cru, a não ser o que a obra aberta ainda pede (`StockCeiling`). Artesão sem tarefa ajuda a obra (`BuildHelper`) |
 | 7 | Emenda (10-11) | A árvore cortada longe do bosque não é replantada lá: a muda vai para o bosque perto do baú do lenhador, que cresce até o dobro (`VillageGrove.takesTheSapling`) |
-| 31 | Emenda (10-11) | Com nada maduro e nenhum canteiro vazio, o fazendeiro ara a terra **ao lado da roça existente**, com água a até 4 blocos, longe da rua e de obra, com semente nos baús (`FarmerTill`). Arar em qualquer lugar continua proibido |
-| 31 | Emenda (10-28) | O canteiro novo é um **retângulo 9×9** em chão plano, ao lado da fazenda com 1 bloco de folga e alinhado a ela, com a **água na linha do meio** (posta quando ele abre); nunca por cima de fazenda que existe, de rua ou de obra; um canteiro aberto por colônia, até 2 por fazendeiro (`FarmPlots`, autor 10-28, jogo da 0.3.104: a roça crescia em manchas). As manchas aradas antes ficam |
+| 31 | Emenda (0.4.290) | Abertura e expansão de roça seguem uma obra aprovada. O fazendeiro mantém os canteiros existentes. A irrigação recebe contenção simples onde houver apoio e a primeira ronda do dia revisa as fontes próximas aos canteiros da roça atribuída |
 | 26 | Emenda (10-11) | **Divisão por material:** madeira → carpinteiro; pedra, barro, terracota, fornalha → pedreiro; metal, vidro, gelo, neve → fundidor; tecido e corante → pastor; papel, livro, farinha de osso, feno → fazendeiro (`CraftFamily`). Carpinteiro e fundidor guardam 8 de cada item das plantas (`ItemStock`); flores, grama, bambu, cana (fazendeiro) e gelo, neve (fundidor) têm coleta (`PlantPatch`) |
 | 51 | Emenda (10-11) | A peça que surge no baú surge **na quantidade toda** que a obra ainda pede (`BiomeConstructionSupply.askedByTheBuild`) |
 | — | Decisão (10-11) | **Troca de ofícios desligada:** ninguém troca de ofício por ócio nem por desistência; a Regra 51 (15%) fica só como medida |
@@ -1237,11 +1242,39 @@ uma falha estão em [`SECURITY.md`](SECURITY.md).
 
 ## Comandos e dados de análise
 
+### Histórico do terreno por save
+
+> **Disponível a partir da 0.4.290.**
+
+O recurso registra a altura e o estado dos blocos da superfície, além da área e das entradas das construções conhecidas.
+As medições ficam em ordem de tempo, separadas por vila no próprio save. O nivelamento e os caminhos dos aldeões
+seguem suas regras atuais enquanto o histórico acompanha as mudanças.
+
+1. Com permissão de operador, entre em uma vila ativa no mundo principal e use `/vc terreno_historico ligar`.
+2. Consulte `/vc terreno_historico estado` até aparecer o primeiro quadro gravado. O chat informa a pasta dos dados.
+3. Depois do nivelamento, use `/vc terreno_historico medir` para pedir outro quadro. Aguarde a gravação.
+4. Para pausar a coleta e guardar os quadros já gravados, use `/vc terreno_historico parar`.
+
+Fora do jogo, rode o comando abaixo na pasta do projeto. Troque `<pasta-da-colonia>` pelo caminho informado no chat.
+
+```powershell
+python scripts/terrain_chronicle.py "<pasta-da-colonia>" --saida terreno-historico.html
+```
+
+Abra o HTML no navegador. Selecione um quadro e clique numa coluna para ver os blocos por altura. O mapa marca água,
+lava e diferenças de dois blocos ou mais. Ele também indica onde dá para ir e voltar a partir do centro, passando
+pelos pisos, entradas e ruas medidos com até um bloco de desnível por passo. Área sem leitura deixa o resultado pendente.
+
+A simulação estima cortes e aterros para abrir uma rota ou nivelar a área seca. As alterações ficam na prévia.
+Use `--ultimos 1` para abrir só o quadro mais recente, `--revisao <número>` para encerrar em um quadro anterior ou
+`--destino <X> <Y> <Z>` para indicar o destino da rota.
+[Detalhes da medição e dos limites](docs/decisions/ADR-090-historico-e-simulacao-da-superficie.md)
+
 ### Todos os comandos do mod
 
-Todo comando começa por `/vc` e responde sobre a vila em que você está (a busca ignora a altura). Os de **jogador**
-funcionam para qualquer um; os de **operador** pedem permissão de operador (nível 2, `/op <nome>` ou um mundo com
-comandos ativados).
+A maioria dos comandos usa a vila em que você está. Os que exibem desenhos afetam a sua tela.
+Os comandos de **operador** exigem nível 2 no servidor ou comandos ativados no mundo local. Use Tab para ver
+as opções disponíveis na versão instalada. Textos entre `< >` indicam valores que você deve preencher.
 
 **Comandos de jogador**
 
@@ -1252,8 +1285,9 @@ comandos ativados).
 | `/vc bioma nota <texto>` | Anota uma observação sua, com posição e bioma, no log (`VC_BIOME_NOTE`) e no arquivo de análise do mundo. É a melhor forma de contar o que você viu: cada nota vira um achado na próxima análise |
 | `/vc dados` | Grava agora o retrato completo da vila no arquivo de análise e diz onde ficou |
 | `/vc legenda` | Mostra no chat a cor de cada estado no nome dos aldeões: trabalhando, caminhando, esperando, bloqueado, à toa, encalhado, dormindo, fora do expediente e de folga (Regras 435 e 463) |
-| `/vc grafos ligar` e `/vc grafos desligar` | Na candidata 0.4.192, liga ou desliga de uma vez todos os desenhos de grafo do mod para o jogador: o sinalizador de lotes e zonas livres, o grafo da vila e o grafo da mina mais próxima (Regra 430). |
-| `/vc mina grafo ligar` e `/vc mina grafo desligar` | Na candidata 0.4.181, exibe ou oculta o grafo da mina mais próxima. Ciano indica o traçado planejado, verde indica passagem aberta, laranja indica o alvo do mineiro e vermelho indica bloqueio. A barra acima da hotbar mostra os dados da mina |
+| `/vc lotes ligar` e `/vc lotes desligar` | Exibe ou oculta as marcações dos lotes de construção, incluindo áreas livres e motivos de recusa |
+| `/vc grafos ligar` e `/vc grafos desligar` | Liga ou desliga de uma vez os desenhos de lotes, das ruas e do grafo da mina mais próxima (Regra 430) |
+| `/vc mina grafo ligar` e `/vc mina grafo desligar` | Exibe ou oculta o grafo da mina mais próxima. Ciano indica o traçado planejado, verde indica passagem aberta, laranja indica o alvo do mineiro e vermelho indica bloqueio |
 | `/vc blocos` | Mostra a tabela de blocos da vila (Regra 342): classe (cru, fabricado, vila, especial), reserva, estoque nos baús e quanto a obra pôs, esperou e viu surgir hoje. Os mais movimentados vêm primeiro, e em vermelho o que está abaixo da reserva |
 | `/vc salvar` | **Salva todas as análises de uma vez** (Regra 346): inclui a lista completa de blocos, mina, obras, último grafo, tempo de trabalho e eventos registrados desde que o mundo abriu. O arquivo fica em `<mundo>/villagecolony/analytics/snapshot-AAAAMMDD-HHMMSS.txt`. Use no fim de cada jogo, antes de sair |
 
@@ -1267,8 +1301,21 @@ comandos ativados).
 | `/vc mae obra <modelo> fora` | O mesmo, num lote fora da vila original, perto de você |
 | `/vc mae estado` | Lista as obras pedidas que estão em andamento |
 | `/vc mae parar` | Encerra a obra pedida em andamento (a tocha das almas, Regra 108, faz o mesmo) |
-| `/vc mae mostrar ligar\|desligar` | Liga ou desliga o desenho dos caminhos que a vila guarda (Regras 176 e 234): amarelo, laranja ou roxo conforme o modo do grafo, e verde o trecho travado. Só para desenvolvimento |
+| `/vc mae mostrar ligar` e `/vc mae mostrar desligar` | Exibe ou oculta o desenho dos caminhos guardados pela vila (Regras 176 e 234) |
 | `/vc mae reler` | Relê agora o caminho da vila (o grafo de ruas), sem esperar a releitura do ciclo |
+| `/gamerule villageColonyWorkFocus` | Consulta se a regra de foco no trabalho está ativa no mundo |
+| `/gamerule villageColonyWorkFocus true` | Ativa o foco no trabalho. Aldeões da colônia deixam de interagir entre si durante o expediente. É o padrão |
+| `/gamerule villageColonyWorkFocus false` | Devolve as interações entre aldeões da colônia durante o expediente |
+
+**Comandos de operador para o histórico do terreno**
+
+| Comando | O que faz |
+|---|---|
+| `/vc terreno_historico ligar` | Ativa o registro por vila. A ativação fica gravada no save |
+| `/vc terreno_historico estado` | Mostra se a coleta está ligada, o progresso e onde os quadros foram gravados |
+| `/vc terreno_historico` | Atalho para consultar o estado da coleta |
+| `/vc terreno_historico medir` | Solicita um novo quadro, mesmo se o terreno tiver a mesma altura do anterior |
+| `/vc terreno_historico parar` | Pausa novas medições e conserva o histórico já gravado |
 
 **O retrato da vila (`VC_STATE`).** A cada 5 minutos, por vila com jogador perto, o mod registra num
 JSON só:

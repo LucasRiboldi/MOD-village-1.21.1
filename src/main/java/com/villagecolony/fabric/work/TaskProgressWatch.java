@@ -64,6 +64,7 @@ public final class TaskProgressWatch {
         int attempts = RETRIES.recordFailure(new DemandKey(task.colonyId(), task.type(), task.targetResource()),
                 world.getTimeOfDay() / 24_000L);
         int supplied = attempts < 2 ? 0 : supplyMissing(world, workerId, task);
+        FarmerWork.setAsideStalledTarget(workerId, task, world.getTime());
         int released = WorkerJobs.dropAll(workerId, "worker made no useful progress");
         STALLED.remove(workerId);
         VillageColonyMod.LOGGER.warn("VC_TASK_PROGRESS worker={} released={} attempts={} reason=no_useful_progress",

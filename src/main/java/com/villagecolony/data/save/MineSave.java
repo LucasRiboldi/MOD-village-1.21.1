@@ -137,41 +137,61 @@ final class MineSave {
         NbtList list = new NbtList();
 
         for (Mine mine : mines) {
-            NbtCompound entry = new NbtCompound();
-
-            entry.putUuid(COLONY_ID, mine.colonyId());
-            entry.putUuid("id", mine.id());
-            mine.camp().ifPresent(camp -> {
-                NbtCompound anchor = new NbtCompound();
-                anchor.putUuid("building", camp.buildingId());
-                anchor.putInt(ENTRY_X, camp.mouth().x());
-                anchor.putInt(ENTRY_Y, camp.mouth().y());
-                anchor.putInt(ENTRY_Z, camp.mouth().z());
-                anchor.putString(DESCENT, camp.descent().name());
-                entry.put("camp", anchor);
-            });
-            entry.putInt(ENTRY_X, mine.entry().x());
-            entry.putInt(ENTRY_Y, mine.entry().y());
-            entry.putInt(ENTRY_Z, mine.entry().z());
-            entry.putString(DESCENT, mine.shaft().descent().name());
-            entry.putString(GALLERY, mine.shaft().gallery().name());
-            int[] cuts = mine.cuts();
-
-            entry.putInt(CUT, cuts.length > 0 ? cuts[0] : 0);
-            entry.putIntArray(CUTS, cuts);
-            entry.putInt(SHAPE, SHAPE_VERSION);
-            entry.putBoolean(ARCH, mine.archRaised());
-            entry.putInt(ASCENT, mine.shaft().ascent());
-            entry.putBoolean(LANDINGS, mine.shaft().landings());
-            entry.putBoolean(STRAIGHT, mine.shaft().straight());
-            entry.putString(FORM, mine.shaft().form().name());
-            entry.putInt(RUN, mine.shaft().run());
-            MineGraphSave.write(entry, mine);
-
+            NbtCompound entry = writeMine(mine);
+            if (!mine.retired().isEmpty()) {
+                NbtList retired = new NbtList();
+                for (Mine.Retired site : mine.retired()) {
+                    NbtCompound old = writeMine(site.layout());
+                    int[] route = new int[site.exitRoute().size() * 3];
+                    int index = 0;
+                    for (ColonyPos point : site.exitRoute()) {
+                        route[index++] = point.x();
+                        route[index++] = point.y();
+                        route[index++] = point.z();
+                    }
+                    old.putIntArray("exitRoute", route);
+                    retired.add(old);
+                }
+                entry.put("retired", retired);
+            }
             list.add(entry);
         }
-
         nbt.put(MINES, list);
+    }
+
+    private static NbtCompound writeMine(Mine mine) {
+        NbtCompound entry = new NbtCompound();
+
+        entry.putUuid(COLONY_ID, mine.colonyId());
+        entry.putUuid("id", mine.id());
+        mine.camp().ifPresent(camp -> {
+            NbtCompound anchor = new NbtCompound();
+            anchor.putUuid("building", camp.buildingId());
+            anchor.putInt(ENTRY_X, camp.mouth().x());
+            anchor.putInt(ENTRY_Y, camp.mouth().y());
+            anchor.putInt(ENTRY_Z, camp.mouth().z());
+            anchor.putString(DESCENT, camp.descent().name());
+            entry.put("camp", anchor);
+        });
+        entry.putInt(ENTRY_X, mine.entry().x());
+        entry.putInt(ENTRY_Y, mine.entry().y());
+        entry.putInt(ENTRY_Z, mine.entry().z());
+        entry.putString(DESCENT, mine.shaft().descent().name());
+        entry.putString(GALLERY, mine.shaft().gallery().name());
+        int[] cuts = mine.cuts();
+
+        entry.putInt(CUT, cuts.length > 0 ? cuts[0] : 0);
+        entry.putIntArray(CUTS, cuts);
+        entry.putInt(SHAPE, SHAPE_VERSION);
+        entry.putBoolean(ARCH, mine.archRaised());
+        entry.putInt(ASCENT, mine.shaft().ascent());
+        entry.putBoolean(LANDINGS, mine.shaft().landings());
+        entry.putBoolean(STRAIGHT, mine.shaft().straight());
+        entry.putString(FORM, mine.shaft().form().name());
+        entry.putInt(RUN, mine.shaft().run());
+        MineGraphSave.write(entry, mine);
+
+        return entry;
     }
 
     /**
@@ -205,76 +225,96 @@ final class MineSave {
                 continue;
             }
 
-            Optional<Side> descent = sideNamed(entry.getString(DESCENT));
-            Optional<Side> gallery = sideNamed(entry.getString(GALLERY));
-
-            if (descent.isEmpty() || gallery.isEmpty()) {
-                continue;
-            }
-
-            // Save anterior a 2026-09-04 nao tem a chave dos ramais, e
-            // getIntArray devolve vetor vazio: a mina volta com o ramal
-            // principal na fronteira antiga e os outros tres no primeiro
-            // degrau. Nenhum deles aponta para lugar errado — sao rumos
-            // que ninguem cavou ainda.
-            int[] cuts = entry.contains(CUTS)
-                    ? entry.getIntArray(CUTS)
-                    : new int[] {entry.getInt(CUT)};
-
-            if (entry.getInt(SHAPE) != SHAPE_VERSION) {
-                // Fronteira escrita noutra geometria. Ver SHAPE: a mina
-                // volta inteira, so que do primeiro degrau.
-                cuts = new int[0];
-            }
-
-            // <b>A chave antiga tambem e conferida</b>, e nao so a nova:
-            // esta e a fronteira do sistema, e ela desconfia de tudo o
-            // que le. Uma entrada com "cut" negativo escapava por aqui
-            // desde que o vetor "cuts" passou a ter a preferencia — o
-            // campo corrompido deixava de ser lido, e nao de existir.
-            boolean negative = entry.getInt(CUT) < 0;
-
-            for (int cut : cuts) {
-                negative |= cut < 0;
-            }
-
-            if (negative) {
-                continue;
-            }
-
-            ColonyPos entrance = new ColonyPos(
-                    entry.getInt(ENTRY_X),
-                    entry.getInt(ENTRY_Y),
-                    entry.getInt(ENTRY_Z));
-
-            NbtCompound anchor = entry.getCompound("camp");
-            UUID id = entry.containsUuid("id") ? entry.getUuid("id") : colonyId;
-            Mine.Camp camp = anchor.containsUuid("building")
-                    ? sideNamed(anchor.getString(DESCENT)).map(side -> new Mine.Camp(anchor.getUuid("building"),
-                            new ColonyPos(anchor.getInt(ENTRY_X), anchor.getInt(ENTRY_Y), anchor.getInt(ENTRY_Z)),
-                            side)).orElse(null)
-                    : null;
-            Mine mine = Mine.restore(
-                    colonyId, id, camp,
-                    new MineShaft(entrance, descent.get(), gallery.get(), Math.max(0, entry.getInt(ASCENT)),
-                            entry.getBoolean(LANDINGS), entry.getBoolean(STRAIGHT), formOf(entry.getString(FORM)),
-                            Math.max(0, entry.getInt(RUN))),
-                    cuts);
-
-            // Sem chave, getBoolean devolve falso e a abertura permanece
-            // sem arco; não se infere uma construção que o mundo não prova.
-            if (entry.getBoolean(ARCH)) {
-                mine.archIsUp();
-            }
-
-            // As chaves "network" e "networkHub" de saves anteriores à Regra 119 ficam no disco e não são
-            // lidas: a rede de corredores (ADR-042) saiu do mod.
-
-            MineGraphSave.read(entry, mine);
-            found.add(mine);
+            readMine(entry, colonyId).ifPresent(mine -> {
+                NbtList retired = entry.getList("retired", NbtElement.COMPOUND_TYPE);
+                for (int site = 0; site < retired.size(); site++) {
+                    NbtCompound old = retired.getCompound(site);
+                    int[] route = old.getIntArray("exitRoute");
+                    if (route.length == 0 || route.length % 3 != 0) {
+                        continue;
+                    }
+                    List<ColonyPos> points = new ArrayList<>();
+                    for (int index = 0; index < route.length; index += 3) {
+                        points.add(new ColonyPos(route[index], route[index + 1], route[index + 2]));
+                    }
+                    readMine(old, colonyId).filter(layout -> layout.id().equals(mine.id()))
+                            .ifPresent(layout -> mine.restoreRetired(new Mine.Retired(layout, points)));
+                }
+                found.add(mine);
+            });
         }
 
         return found;
+    }
+
+    private static Optional<Mine> readMine(NbtCompound entry, UUID colonyId) {
+        Optional<Side> descent = sideNamed(entry.getString(DESCENT));
+        Optional<Side> gallery = sideNamed(entry.getString(GALLERY));
+
+        if (descent.isEmpty() || gallery.isEmpty()) {
+            return Optional.empty();
+        }
+
+        // Save anterior a 2026-09-04 nao tem a chave dos ramais, e
+        // getIntArray devolve vetor vazio: a mina volta com o ramal
+        // principal na fronteira antiga e os outros tres no primeiro
+        // degrau. Nenhum deles aponta para lugar errado — sao rumos
+        // que ninguem cavou ainda.
+        int[] cuts = entry.contains(CUTS)
+                ? entry.getIntArray(CUTS)
+                : new int[] {entry.getInt(CUT)};
+
+        if (entry.getInt(SHAPE) != SHAPE_VERSION) {
+            // Fronteira escrita noutra geometria. Ver SHAPE: a mina
+            // volta inteira, so que do primeiro degrau.
+            cuts = new int[0];
+        }
+
+        // <b>A chave antiga tambem e conferida</b>, e nao so a nova:
+        // esta e a fronteira do sistema, e ela desconfia de tudo o
+        // que le. Uma entrada com "cut" negativo escapava por aqui
+        // desde que o vetor "cuts" passou a ter a preferencia — o
+        // campo corrompido deixava de ser lido, e nao de existir.
+        boolean negative = entry.getInt(CUT) < 0;
+
+        for (int cut : cuts) {
+            negative |= cut < 0;
+        }
+
+        if (negative) {
+            return Optional.empty();
+        }
+
+        ColonyPos entrance = new ColonyPos(
+                entry.getInt(ENTRY_X),
+                entry.getInt(ENTRY_Y),
+                entry.getInt(ENTRY_Z));
+
+        NbtCompound anchor = entry.getCompound("camp");
+        UUID id = entry.containsUuid("id") ? entry.getUuid("id") : colonyId;
+        Mine.Camp camp = anchor.containsUuid("building")
+                ? sideNamed(anchor.getString(DESCENT)).map(side -> new Mine.Camp(anchor.getUuid("building"),
+                        new ColonyPos(anchor.getInt(ENTRY_X), anchor.getInt(ENTRY_Y), anchor.getInt(ENTRY_Z)),
+                        side)).orElse(null)
+                : null;
+        Mine mine = Mine.restore(
+                colonyId, id, camp,
+                new MineShaft(entrance, descent.get(), gallery.get(), Math.max(0, entry.getInt(ASCENT)),
+                        entry.getBoolean(LANDINGS), entry.getBoolean(STRAIGHT), formOf(entry.getString(FORM)),
+                        Math.max(0, entry.getInt(RUN))),
+                cuts);
+
+        // Sem chave, getBoolean devolve falso e a abertura permanece
+        // sem arco; não se infere uma construção que o mundo não prova.
+        if (entry.getBoolean(ARCH)) {
+            mine.archIsUp();
+        }
+
+        // As chaves "network" e "networkHub" de saves anteriores à Regra 119 ficam no disco e não são
+        // lidas: a rede de corredores (ADR-042) saiu do mod.
+
+        MineGraphSave.read(entry, mine);
+        return Optional.of(mine);
     }
 
     static Optional<Side> sideNamed(String name) {

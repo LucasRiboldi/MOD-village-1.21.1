@@ -2,6 +2,7 @@ package com.villagecolony.gametest;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskPriority;
@@ -12,6 +13,7 @@ import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.ChestInventoryReader;
 import com.villagecolony.fabric.work.ShepherdWork;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -19,8 +21,11 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.item.Items;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.DyeColor;
@@ -256,18 +261,14 @@ public class ShepherdGameTest implements FabricGameTest {
         // A caixa é a arena: sem ela o pastor recolhia bicho de outro teste a até 48 blocos (Regra 283, KF-011).
         BlockPos low = context.getAbsolutePos(new BlockPos(0, height - 2, 0));
         BlockPos high = context.getAbsolutePos(new BlockPos(10, height + 4, 10));
-        colony.measure(new com.villagecolony.core.colony.model.VillageBounds(Math.min(low.getX(), high.getX()), low.getY(),
+        colony.measure(new VillageBounds(Math.min(low.getX(), high.getX()), low.getY(),
                 Math.min(low.getZ(), high.getZ()), Math.max(low.getX(), high.getX()), high.getY(), Math.max(low.getZ(), high.getZ())));
 
         VillageColonyMod.COLONIES.register(colony);
 
         ColonyFixture owned = ColonyFixture.create().owning(colony);
 
-        SheepEntity sheep = context.spawnEntity(EntityType.SHEEP, inside);
-        sheep.setColor(DyeColor.WHITE);
-        sheep.setSheared(false);
-        sheep.setBreedingAge(0);
-        sheep.setAiDisabled(true);
+        SheepEntity sheep = stationarySheep(context, inside, DyeColor.WHITE);
 
         VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, outside);
         villager.setBreedingAge(0);
@@ -364,6 +365,128 @@ public class ShepherdGameTest implements FabricGameTest {
 
             context.complete();
         });
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_uses_accessible_alternative",
+            tickLimit = 800)
+    public void theShepherdWaitsOnAnInaccessibleSheepAndShearsAnother(TestContext context) {
+        Arena.holdWorkTime(context, 1_000);
+        BlockPos minimum = new BlockPos(0, 112, 0);
+        BlockPos maximum = minimum.add(13, 4, 8);
+        BlockPos stand = minimum.add(7, 1, 4);
+        BlockPos blockedAt = minimum.add(11, 1, 4);
+        BlockPos accessibleAt = minimum.add(2, 1, 4);
+        BlockPos chestAt = minimum.add(6, 1, 6);
+        Arena.forceChunks(context, minimum, maximum, true);
+        Arena.clear(context, minimum, maximum);
+        for (BlockPos pos : BlockPos.iterate(minimum, maximum)) {
+            int x = pos.getX();
+            if (pos.getY() == minimum.getY() || pos.getY() == maximum.getY()
+                    || x == minimum.getX() || x == maximum.getX() || x == 9
+                    || pos.getZ() == minimum.getZ() || pos.getZ() == maximum.getZ()) {
+                context.setBlockState(pos, Blocks.BEDROCK.getDefaultState());
+            }
+        }
+        context.setBlockState(chestAt, Blocks.CHEST.getDefaultState());
+        BlockPos chestPos = context.getAbsolutePos(chestAt);
+        ColonyPos chest = MinecraftTypeAdapter.toColonyPos(chestPos);
+        Colony colony = Colony.create(UUID.randomUUID(), chest);
+        BlockPos low = context.getAbsolutePos(minimum);
+        BlockPos high = context.getAbsolutePos(maximum);
+        colony.measure(new VillageBounds(Math.min(low.getX(), high.getX()), low.getY(),
+                Math.min(low.getZ(), high.getZ()), Math.max(low.getX(), high.getX()), high.getY(),
+                Math.max(low.getZ(), high.getZ())));
+        VillageColonyMod.COLONIES.register(colony);
+
+        SheepEntity blocked = stationarySheep(context, blockedAt, DyeColor.WHITE);
+        SheepEntity accessible = stationarySheep(context, accessibleAt, DyeColor.BLACK);
+        VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, stand);
+        villager.setBreedingAge(0);
+        villager.setAiDisabled(true);
+        UUID workerId = villager.getUuid();
+        ColonyFixture owned = ColonyFixture.create().owning(colony).owning(workerId);
+        VillageColonyMod.WORKERS.register(workerId, colony.id()).assign(ProfessionType.SHEPHERD);
+        VillageColonyMod.STORAGES.register(WorkerStorage.of(workerId, chest));
+        Task task = VillageColonyMod.TASKS.create(
+                colony.id(), TaskType.COLLECT_WOOL, TaskPriority.PRODUCTION, ResourceType.WHITE_WOOL, 8);
+        task.reserveFor(workerId);
+        ShepherdWork.run(context.getWorld(), colony);
+        context.runAtTick(12, () -> {
+            try {
+                Path blockedPath = villager.getNavigation().findPathTo(blocked.getBlockPos(), 0);
+                Path accessiblePath = villager.getNavigation().findPathTo(accessible.getBlockPos(), 0);
+                context.assertTrue(blockedPath == null || !blockedPath.reachesTarget(),
+                        "a parede deixou caminho para a ovelha branca");
+                context.assertTrue(accessiblePath != null && accessiblePath.reachesTarget(),
+                        "a ovelha preta ficou sem caminho: pastor=" + villager.getBlockPos()
+                                + " alvo=" + accessible.getBlockPos() + " no chão=" + villager.isOnGround());
+            } catch (RuntimeException | AssertionError failure) {
+                finishShearingArena(context, owned, minimum, maximum);
+                throw failure;
+            }
+        });
+
+        boolean[] sawBlocked = {false};
+        boolean[] sawAlternative = {false};
+        boolean[] choseBlockedAgain = {false};
+        context.runAtEveryTick(() -> {
+            Arena.forceChunks(context, minimum, maximum, true);
+            Arena.alive(context, villager, blocked, accessible);
+            if (villager.isAiDisabled()) {
+                // A IA parada não atualiza o contato com o piso; a navegação precisa desse contato para calcular.
+                villager.setOnGround(true);
+            }
+            WorkTargets.of(workerId).ifPresent(target -> {
+                if (target.equals(blocked.getBlockPos())) {
+                    sawBlocked[0] = true;
+                    choseBlockedAgain[0] |= sawAlternative[0] || !task.releaseReason().isEmpty();
+                } else if (sawBlocked[0] && target.equals(accessible.getBlockPos())) {
+                    sawAlternative[0] = true;
+                    villager.setAiDisabled(false);
+                }
+            });
+
+            if ("could not reach the sheep".equals(task.releaseReason())) {
+                // A fila devolve a mesma tarefa ao pastor e ele escolhe a mesma ovelha mais próxima.
+                if (task.executor().isEmpty()) {
+                    task.reserveFor(workerId);
+                    ShepherdWork.run(context.getWorld(), colony);
+                }
+            }
+        });
+
+        context.runAtTick(650, () -> {
+            try {
+                context.assertTrue(sawBlocked[0], "o pastor nunca escolheu a ovelha mais próxima");
+                context.assertFalse(choseBlockedAgain[0], "o pastor devolveu a tarefa e escolheu de novo a ovelha sem acesso");
+                context.assertTrue(task.releaseReason().isEmpty(),
+                        "o pastor devolveu a tarefa ao tentar chegar à ovelha branca: " + task.releaseReason());
+                context.assertTrue(task.executor().filter(workerId::equals).isPresent(), "a tarefa perdeu o pastor");
+                context.assertTrue(blocked.isAlive() && !blocked.isSheared(), "a ovelha atrás da parede perdeu lã");
+                context.assertTrue(sawAlternative[0] && accessible.isSheared(), "o pastor não chegou à ovelha preta para tosquiá-la");
+                context.assertTrue(context.getWorld().getBlockEntity(chestPos) instanceof Inventory inventory
+                                && inventory.count(Items.BLACK_WOOL) > 0 && inventory.count(Items.WHITE_WOOL) == 0,
+                        "o baú não recebeu apenas a lã física da ovelha acessível");
+            } finally {
+                finishShearingArena(context, owned, minimum, maximum);
+            }
+            context.complete();
+        });
+    }
+
+    private static SheepEntity stationarySheep(TestContext context, BlockPos at, DyeColor color) {
+        SheepEntity sheep = context.spawnEntity(EntityType.SHEEP, at);
+        sheep.setColor(color);
+        sheep.setSheared(false);
+        sheep.setBreedingAge(0);
+        sheep.setAiDisabled(true);
+        return sheep;
+    }
+
+    private static void finishShearingArena(TestContext context, ColonyFixture owned, BlockPos minimum, BlockPos maximum) {
+        owned.cleanUp();
+        Arena.clear(context, minimum, maximum);
+        Arena.forceChunks(context, minimum, maximum, false);
     }
 
     private static void ground(TestContext context) {

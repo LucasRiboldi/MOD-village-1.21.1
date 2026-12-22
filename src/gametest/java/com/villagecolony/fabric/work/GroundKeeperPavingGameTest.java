@@ -17,6 +17,42 @@ import java.util.UUID;
  */
 public class GroundKeeperPavingGameTest implements FabricGameTest {
 
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "keeper_paving_cluster", tickLimit = 20)
+    public void aPavingTurnFollowsTheStretchItStarted(TestContext context) {
+        var world = context.getWorld();
+        var keeper = context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 2, 3));
+        var start = keeper.getBlockPos().down();
+        var first = start.east(2);
+        var next = first.east();
+        var other = start.south(2);
+        var colony = com.villagecolony.core.colony.model.Colony.create(UUID.randomUUID(),
+                com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toColonyPos(start));
+        var grass = net.minecraft.block.Blocks.GRASS_BLOCK;
+        var path = net.minecraft.block.Blocks.DIRT_PATH;
+        var columns = java.util.List.of(first, other, next);
+        for (var at : columns) world.setBlockState(at.down(), grass.getDefaultState());
+        for (var at : columns) world.setBlockState(at, grass.getDefaultState());
+        PathLinks.offerRepair(colony.id(), columns.stream().map(at ->
+                new com.villagecolony.core.construction.model.PathStep(at.getX(), at.getY(), at.getZ(),
+                        com.villagecolony.core.type.Side.EAST, 0, 0)).toList());
+        PathPaving.giveTurn(colony.id(), keeper.getUuid());
+        long before = world.getTimeOfDay();
+        try {
+            world.setTimeOfDay(Math.floorDiv(before, WorkClock.DAY) * WorkClock.DAY + 1_000);
+            PathPaving.pass(world, colony);
+            context.assertTrue(world.getBlockState(first).isOf(path), "o Zelador deve abrir o trecho mais perto");
+            PathPaving.pass(world, colony);
+            context.assertTrue(world.getBlockState(next).isOf(path) && world.getBlockState(other).isOf(grass),
+                    "o Zelador deve continuar no mesmo trecho antes de trocar de rua");
+        } finally {
+            world.setTimeOfDay(before);
+            PathPaving.takeTurn(colony.id());
+            PathLinks.drop(colony.id());
+            keeper.discard();
+        }
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "keeper_paving", tickLimit = 20)
     public void theKeeperWhoPavesStillLevels(TestContext context) {
         ServerWorld world = context.getWorld();

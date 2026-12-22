@@ -40,8 +40,13 @@ public final class PathLinks {
 
         /** Seleciona pela posição atual do Zelador antes de iniciar a caminhada (Regras 330 e 386). */
         void startNear(BlockPos feet) {
-            int closest = next;
-            double best = Double.POSITIVE_INFINITY;
+            startNear(feet, Double.POSITIVE_INFINITY);
+        }
+
+        /** Segue pelo mesmo trecho se houver outra coluna dentro do alcance informado. */
+        boolean startNear(BlockPos feet, double maximumSquaredDistance) {
+            int closest = -1;
+            double best = maximumSquaredDistance;
             for (int i = next; i < steps.size(); i++) {
                 PathStep step = steps.get(i);
                 double distance = feet.getSquaredDistance(step.x(), step.floorY() + 1, step.z());
@@ -50,7 +55,11 @@ public final class PathLinks {
                     closest = i;
                 }
             }
+            if (closest < 0) {
+                return false;
+            }
             Collections.swap(steps, next, closest);
+            return true;
         }
 
         /** Os passos que faltam a até {@code reach} blocos deste vêm logo depois do passo em curso (Regra 546). */

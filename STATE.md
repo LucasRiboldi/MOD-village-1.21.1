@@ -1,11 +1,17 @@
-# STATE — 2026-12-20
+# STATE — 2026-12-22
 
-> Arquivo de estado vivo. **Teto de 150 linhas.** Comece a retomada pelo [HANDOFF.md](HANDOFF.md). Consulte os históricos de [novembro](docs/archive/technical/Historico-2026-11.md), [outubro](docs/archive/technical/Historico-2026-10.md) e [setembro](docs/archive/technical/Historico-2026-09.md).
+> Arquivo de estado vivo. **Teto de 150 linhas.** Comece pelo [HANDOFF.md](HANDOFF.md) e use o [índice de continuidade da 0.4.293](docs/testing/continuidade-0.4.293.md) para localizar métricas, provas e pendências. Consulte os históricos de [novembro](docs/archive/technical/Historico-2026-11.md), [outubro](docs/archive/technical/Historico-2026-10.md) e [setembro](docs/archive/technical/Historico-2026-09.md).
 
 ## Onde o projeto está
 
-- **Candidata 0.4.286, opção B para o item 7 do plano (Regra 578).** O pedreiro repõe seu estoque, a busca de cana e areia vem antes da contingência e o Zelador usa o portão do curral vazio. As cinco suítes do Sentinela passaram em duas rodadas, com 1.590 GameTests gerais. Os playtests do ciclo estão no [TODO](TODO.md). A guarda da 0.4.285 permanece na base (Regra 577, ADR-088).
-- **0.4.280, item 1 da opção C (Regra 572).** Resgate noturno de trabalhador sem cama fora da vila, prazo de condução ao curral e telemetria `VC_BED_LOST`. Sentinela `fast` `20261220T022423Z` passou com 1.576 GameTests. A correção está na base desta candidata. A causa da perda de `HOME` espera evidência em jogo.
+- **0.4.293 alpha, Pastor, opção B.** Ao esgotar o prazo de chegada, o Pastor deixa a ovelha em espera por pelo menos 600 tiques e mantém o pedido. O GameTest confirmou que ele foi até outra e guardou a lã no baú. Sentinela fast passou em 1.613 GameTests, unidades e propriedades. Falta medir na Savana e na Taiga. [Cobertura](docs/testing/sentinela-local-coverage.md).
+- **Candidata anterior 0.4.292, Lenhador, opção B.** Se perde a passagem para uma árvore já reservada, tenta outra conhecida e próxima com o mesmo pedido. Após a troca, a primeira árvore fica em pé e em espera por 600 tiques. O GameTest confirmou a entrega de quatro toras da segunda árvore. Passaram 1.612 GameTests, unidades e propriedades. Falta medir o efeito na Savana e na Taiga. [Cobertura](docs/testing/sentinela-local-coverage.md).
+- **Candidata anterior 0.4.291, Construtor, opção B.** Após esgotar as aproximações, o Construtor deixa a peça bloqueada em espera e coloca outra ao alcance com a mesma tarefa reservada. O Sentinela `fast` passou em 1.611 GameTests, unidades e propriedades. Falta medir o efeito na Savana e na Taiga. [Cobertura](docs/testing/sentinela-local-coverage.md).
+- **Candidata anterior 0.4.290, opções B e C da Savana e Taiga.** Histórico de superfície por save, ligado pelo jogador, com comparação após nivelamento (ADR-090). Ampliação da roça segue obra aprovada. Os fazendeiros reservam os pés para adubar. A irrigação recebe contenção onde há apoio e a escada já aberta recebe reparo lateral. Uma ronda de mineração bloqueada volta à verificação. O Sentinela `fast` passou em 1.610 GameTests, unidades e propriedades. Falta repetir nos dois saves. [Cobertura](docs/testing/sentinela-local-coverage.md).
+- **Candidata anterior 0.4.289, nove profissões.** 1.604 GameTests e as suítes de unidade e propriedades passaram. A Savana e a Taiga têm linha de base em jogo. A oficina prioriza a camada atual. Fazenda, rua, bosque e curral escolhem alvos mais próximos ou alcançáveis. O diário de ações vive em `<save>/villagecolony/actions/` e a auditoria lê os registros automaticamente. [GameTests do Sentinela](docs/testing/sentinela-local-coverage.md) e [roteiro de comparação dos saves](docs/testing/prompt-auditoria-pos-playtest.md#histórico-por-aldeão-e-ofício).
+- **Candidata anterior 0.4.288, opção C (Regra 580, ADR-089).** Água e lava escoam do lado de fora e ficam fora dos espaços internos registrados. A troca de entrada preserva a planta e a saída da mina anterior. O mineiro subiu os 40 degraus do cenário com a tarefa reservada. Os três testes da mina passaram no Sentinela. Um teste da areia do fundidor falhou na bateria geral e passou na repetição focada. Falta repetir no deserto em jogo. [Decisão](docs/decisions/ADR-089-seguranca-na-troca-da-mina.md)
+- **Candidata 0.4.287, opção B do jogo da 0.4.286 (Regra 579).** No descanso, o trabalhador tenta novamente e mantém a reserva da cama válida. Sentinela `fast` `20261220T211705Z` passou em unidades, propriedades e 1.593 GameTests. Jogada em quatro biomas, com sono de mineiros e pedreiros observado. A reserva diante de passagem bloqueada segue sem prova em jogo. O deserto registrou tarefas da mina devolvidas em ciclo e água perto do abrigo. A Savana ficou sem amostra. O quinto save registrou um prado nas posições verificadas e nenhuma colônia do mod. [GameTest da cama](docs/testing/relatorios/jogo-20261220-1608-04286-camas.md), [auditoria de biomas](docs/testing/relatorios/jogo-20261220-1945-04287-biomas-auditoria.md) e [histórico dos cinco saves](docs/testing/relatorios/jogo-20261220-1945-04287-cinco-saves.md).
+- **0.4.280 a 0.4.286 (Regras 572–578).** O pedreiro repõe seu estoque, a busca de cana e areia vem antes da contingência e o Zelador usa o portão do curral vazio. As cinco suítes do Sentinela da 0.4.286 passaram em duas rodadas, com 1.590 GameTests gerais. O resgate sem cama e `VC_BED_LOST` vêm da 0.4.280. [Playtests do ciclo](TODO.md)
 - **Candidatas 0.4.277 a 0.4.279, a causa de cada nota do jogo da 0.4.276 (opção B do autor; Regras 559–571), na `main` pelo PR da `fix/limite-de-corte`.** Cavalo solto, caminho enterrado em paz, nenhuma obra sob o arco (0.4.277). Pedregulho nos níveis onde a pedra conta, volta da caverna à mina, teto fechado (0.4.278). Trabalho só na área ativa, pastor que sai do curral sem alarme, árvore mais perto do lenhador, motivo da espera do Zelador e contagem das ruas (0.4.279). Sentinela `full` `20261219T121653Z` PASS: 1.574 GameTests. JAR `9F0CF941…` instalado, sem jogo.
 - **Candidatas 0.4.275 e 0.4.276, o bunker livre e a mina que recolhe tudo (opção B do autor; Regras 557 e 558, ADR-087), na `main` pelo PR da `fix/limite-de-corte`.** A porta fechada é passagem, ninguém põe bloco no bunker nem na frente de porta, e o que entupiu a sala sai (0.4.275). A estrutura do jogo que a mina toca entra no mapa dela, e o mineiro leva tudo aos baús da vila, do gerador de monstros ao carrinho (0.4.276). Sentinela `full` `20261219T053754Z` PASS: 1.563 GameTests. Jogadas em 19-12. [Jogo da 0.4.274](docs/testing/relatorios/jogo-20261219-0101-bunker-e-estruturas.md)
 - **Candidata 0.4.274, o nivelamento não abre mais crateras (opção A do autor, só limitar o corte; Regra 556), na `main` pelo PR da `fix/limite-de-corte`.** O plano da vila, o lote da obra e o preparo da obra param na altura do chão em volta. Não enche ravina. Sentinela `full` `20261219T034410Z` PASS: 1.555 GameTests. Jogada em 19-12: sem crateras. [Jogo da 0.4.273](docs/testing/relatorios/jogo-20261218-2349-crateras.md)
@@ -29,9 +35,7 @@
 - **Último playtest auditado:** 0.4.279 em 19-12, dois mundos (deserto e taiga): Regras 560 a 562, 564 e 567 a 571 confirmadas; cinco causas principais achadas; o autor escolheu a opção C. [Causas](docs/testing/relatorios/jogo-20261219-1320-causas.md)
 - **Em curso:** o plano da opção C do autor (19-12), versões 0.4.280 a 0.4.286. Itens 1 a 6 implementados. Ficam pendentes o programa das profissões travadas e a mina circular da ADR-079 (Regra 466 e etapa 4). [Plano](docs/technical/Plano-0.4.280-opcao-C.md) e [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md)
 
-## Candidatas que esperam jogo
-
-Cada uma tem teste que falha sem ela; nenhuma foi vista em jogo.
+## Candidatas anteriores que esperam jogo
 
 | Versão | Regra | O que muda |
 |---|---|---|
@@ -85,9 +89,7 @@ Da 0.4.54 à 0.4.67 (Regras 243 a 261) também não houve confirmação escrita 
 
 ## 🔴 P0 — a vila não trabalha sozinha (F1)
 
-Nos jogos, a maior parte do expediente é espera, bloqueio ou ócio: 11% de trabalho na 0.4.43; na 0.4.68, fundidor
-80% parado e fazendeiro 0%. **Aceite do Beta:** dois playtests seguidos, em dois biomas, com todo ofício abaixo de 40%
-parado (espera + bloqueio + ócio + encalhe) e nenhum travado; a meta da 1.0 é a Regra 51 (≤ 15%) em três biomas.
+Nos jogos, a maior parte do expediente é espera, bloqueio ou ócio: 11% de trabalho na 0.4.43; na 0.4.68, fundidor 80% parado e fazendeiro 0%. **Aceite do Beta:** dois playtests seguidos, em dois biomas, com todo ofício abaixo de 40% parado (espera + bloqueio + ócio + encalhe) e nenhum travado; a meta da 1.0 é a Regra 51 (≤ 15%) em três biomas.
 
 **F1a (#121), em revisão.** `VC_TIME v2` separa os oito estados do expediente. `time_ledger.py` e `game_report.py` aplicam a Regra 51 da DEC-103/103a e mostram o tempo sem demanda. Falta medir a linha de base no playtest do autor.
 
@@ -134,10 +136,8 @@ na bateria não reprova a entrega, mas tem de ser dito; qualquer outro vermelho 
 
 ## Como avaliar e investigar
 
-- **Avaliação de qualidade:** `docs/audit/2026-11-13-avaliacao-qualidade.md` e os anexos em
-  `docs/audit/avaliacao-2026-11-13/`; refaça as notas a cada portão.
-- **Sentinela:** `python scripts/test_lab.py fast`, depois `python scripts/sentinel_analysis.py`, com o Minecraft
-  fechado; `python scripts/rule_coverage.py` quando mudar regra ou teste. Não rode `./gradlew.bat --stop` com outra
+- **Avaliação de qualidade:** `docs/audit/2026-11-13-avaliacao-qualidade.md` e os anexos em `docs/audit/avaliacao-2026-11-13/`; refaça as notas a cada portão.
+- **Sentinela:** `python scripts/test_lab.py fast`, depois `python scripts/sentinel_analysis.py`, com o Minecraft fechado; `python scripts/rule_coverage.py` quando mudar regra ou teste. Não rode `./gradlew.bat --stop` com outra
   sessão usando o Gradle.
 - **Instrumentar antes de consertar**; montar a linha do tempo antes de declarar impasse; ler o save quando o log não
   basta (`scripts/save_read.py graph` e `map`).

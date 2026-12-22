@@ -217,7 +217,7 @@ final class ShepherdHerding {
         boolean hasPens = !ShepherdPens.pensOf(world, colony).isEmpty();
 
         for (AnimalEntity animal : candidates) {
-            Optional<ShepherdPens.Pen> pen = ShepherdPens.forSpecies(world, colony, animal.getType(), shepherd, null, false);
+            Optional<ShepherdPens.Pen> pen = ShepherdPens.forLooseAnimal(world, colony, animal, shepherd);
 
             if (pen.isPresent()) {
                 Herd herd = new Herd(animal.getUuid(), pen.get().gate(), world.getTime());

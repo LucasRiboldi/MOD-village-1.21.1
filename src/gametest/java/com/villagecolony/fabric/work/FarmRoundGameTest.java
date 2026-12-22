@@ -36,6 +36,57 @@ public class FarmRoundGameTest implements FabricGameTest {
 
     private static final int FLOOR = 28;
 
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "farmer_skips_blocked_crop", tickLimit = 30)
+    public void aCropSetAsideDoesNotHideTheNextHarvest(TestContext context) throws Exception {
+        var world = context.getWorld();
+        BlockPos blocked = context.getAbsolutePos(new BlockPos(2, 2, 2));
+        BlockPos available = blocked.east(2);
+        BlockPos chest = available.south(2);
+        var fixture = ColonyFixture.colonyAtWorld(blocked);
+        var colony = fixture.colony();
+        var farmer = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, available.south());
+        UUID worker = farmer.getUuid();
+        fixture.owning(worker);
+        VillageColonyMod.WORKERS.register(worker, colony.id()).assign(ProfessionType.FARMER);
+        var storage = WorkerStorage.of(worker, MinecraftTypeAdapter.toColonyPos(chest));
+        VillageColonyMod.STORAGES.register(storage);
+        var wheat = Blocks.WHEAT.getDefaultState().with(CropBlock.AGE, CropBlock.MAX_AGE);
+
+        try {
+            world.setBlockState(chest, Blocks.CHEST.getDefaultState());
+            for (BlockPos crop : java.util.List.of(blocked, available)) {
+                world.setBlockState(crop.down(), Blocks.FARMLAND.getDefaultState());
+                world.setBlockState(crop, wheat);
+            }
+            for (Direction side : Direction.Type.HORIZONTAL) {
+                world.setBlockState(blocked.offset(side), Blocks.STONE.getDefaultState());
+                world.setBlockState(blocked.offset(side).up(), Blocks.STONE.getDefaultState());
+            }
+            world.setBlockState(blocked.up(), Blocks.STONE.getDefaultState());
+            var task = Task.create(colony.id(), TaskType.COLLECT_FOOD, TaskPriority.PRODUCTION, ResourceType.WHEAT, 1);
+            var constructor = FarmerWork.Job.class.getDeclaredConstructor(Task.class, BlockPos.class);
+            constructor.setAccessible(true);
+            var first = constructor.newInstance(task, blocked);
+            FarmerChores.findWork(world, worker, first, storage);
+            context.assertTrue(blocked.equals(first.target), "a primeira busca deve encontrar a lavoura cercada");
+            FarmerSetAside.refuse(worker, blocked, world.getTime());
+
+            var next = constructor.newInstance(task, blocked);
+            FarmerChores.findWork(world, worker, next, storage);
+            context.assertTrue(available.equals(next.target), "depois da recusa, a busca precisa achar o outro trigo");
+            FarmerChores.harvest(world, farmer, next, storage);
+            context.assertTrue(world.getBlockState(blocked).equals(wheat)
+                            && !CropPatch.isRipe(world.getBlockState(available))
+                            && ((Inventory) world.getBlockEntity(chest)).count(Items.WHEAT) == 1,
+                    "o trigo acessível deve ir para o baú sem alterar o cercado");
+        } finally {
+            farmer.discard();
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "farmer_harvest_storage", tickLimit = 20)
     public void harvestWaitsForStorageAndResumesWithAPublicChest(TestContext context) throws Exception {
         var world = context.getWorld();

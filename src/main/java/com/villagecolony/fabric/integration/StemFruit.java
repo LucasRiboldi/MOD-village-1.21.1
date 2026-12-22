@@ -22,6 +22,7 @@ import net.minecraft.world.chunk.WorldChunk;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /** Colheita de melancia e abóbora com haste viva e semeadura nas fazendas (Regra 478). */
 public final class StemFruit {
@@ -98,17 +99,19 @@ public final class StemFruit {
     }
 
     /** Acrescenta a busca de frutos depois da procura de lavoura madura (Regra 478). */
-    static CropPatch.Field include(ServerWorld world, UUID colonyId, BlockPos center, CropPatch.Field crops) {
+    static CropPatch.Field include(ServerWorld world, UUID colonyId, BlockPos center, CropPatch.Field crops,
+                                   Predicate<BlockPos> eligible) {
         if (crops.ripe().isPresent()) {
             return crops;
         }
-        Optional<BlockPos> fruit = survey(world, colonyId, center);
+        Optional<BlockPos> fruit = survey(world, colonyId, center, eligible);
         return new CropPatch.Field(fruit.orElse(null), crops.nearestPlot(),
                 fruit.isEmpty() && (crops.incomplete() || RingSweep.pausedAt(colonyId, RingSweep.Scan.STEM_FRUIT).isPresent()));
     }
 
     /** Percorre a superfície da caixa inteira em passagens limitadas, inclusive encostas altas (Regra 478). */
-    private static Optional<BlockPos> survey(ServerWorld world, UUID colonyId, BlockPos center) {
+    private static Optional<BlockPos> survey(ServerWorld world, UUID colonyId, BlockPos center,
+                                             Predicate<BlockPos> eligible) {
         VillageBounds bounds = VillageColonyMod.COLONIES.find(colonyId).flatMap(Colony::bounds).orElse(null);
 
         if (bounds == null) {
@@ -126,7 +129,8 @@ public final class StemFruit {
                     }
 
                     BlockPos top = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, at).down();
-                    return canHarvestFruit(world, colonyId, top, chunk.getBlockState(top)) ? Optional.of(top) : Optional.empty();
+                    return eligible.test(top) && canHarvestFruit(world, colonyId, top, chunk.getBlockState(top))
+                            ? Optional.of(top) : Optional.empty();
                 }, world.getTime(), RESCAN_TICKS);
     }
 

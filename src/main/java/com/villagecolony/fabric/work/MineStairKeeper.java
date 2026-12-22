@@ -127,22 +127,25 @@ final class MineStairKeeper {
         CHECKED.put(mine.id(), now);
         MineCeilings.close(world, mine); // Regra 566
 
-        Set<ColonyPos> floors = new HashSet<>();
+        Set<ColonyPos> stairFloors = new HashSet<>();
         for (MineShaft stage : mine.graph().previousStages()) {
-            floors.addAll(MineGraph.stageFloors(stage));
+            stairFloors.addAll(MineGraph.stageFloors(stage));
         }
         MineShaft shaft = arm.shaft();
         for (int index = 0; index < arm.cut() && !shaft.beyondTheArm(index); index += MineShaft.STAIR_HEADROOM) {
             if (MineStairZone.isStairIndex(shaft, index)) {
                 ColonyPos feet = shaft.positionAt(index);
-                floors.add(new ColonyPos(feet.x(), feet.y() - 1, feet.z()));
+                stairFloors.add(new ColonyPos(feet.x(), feet.y() - 1, feet.z()));
             }
         }
         Set<ColonyPos> network = MineNetworkKeeper.openedFloors(world, mine);
+        Set<ColonyPos> floors = new HashSet<>(stairFloors);
         floors.addAll(network);
         floors.removeAll(mine.plannedCells());
 
         int filled = 0;
+        int walls = 0;
+        Set<ColonyPos> passages = MineFlooding.passagesOf(mine);
         ArrayDeque<BlockPos> blocked = new ArrayDeque<>();
         for (ColonyPos floor : floors) {
             BlockPos at = MinecraftTypeAdapter.toBlockPos(floor);
@@ -156,16 +159,20 @@ final class MineStairKeeper {
             }
             for (int height = 1; height <= MineShaft.STAIR_HEADROOM; height++) {
                 BlockPos cell = at.up(height);
-                if (!MineRock.isOpenSpace(world, cell, world.getBlockState(cell))
-                        && MineRock.isDiggableRock(world, mine, cell)) {
+                BlockState passage = world.getBlockState(cell);
+                if (MineRock.isOpenSpace(world, cell, passage)) {
+                    if (stairFloors.contains(floor)) {
+                        walls += MineShell.repairStairWalls(world, cell, passages);
+                    }
+                } else if (MineRock.isDiggableRock(world, mine, cell)) {
                     blocked.add(cell);
                 }
             }
         }
         BLOCKED.put(mine.id(), blocked);
-        if (filled > 0 || !blocked.isEmpty()) {
-            VillageColonyMod.LOGGER.info("VC_MINE_STAIR_CHECK mine={} floors={} network={} filled={} blocked={} rule=423,428",
-                    mine.id(), floors.size(), network.size(), filled, blocked.size());
+        if (filled > 0 || walls > 0 || !blocked.isEmpty()) {
+            VillageColonyMod.LOGGER.info("VC_MINE_STAIR_CHECK mine={} floors={} network={} filled={} walls={} blocked={} rule=423,428",
+                    mine.id(), floors.size(), network.size(), filled, walls, blocked.size());
         }
     }
 }

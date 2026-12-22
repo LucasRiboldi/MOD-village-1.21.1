@@ -95,6 +95,22 @@ Inclua profissões adicionais registradas na revisão. Registre aldeões sem of�
 4. Reconstrua os casos críticos por sequência: pedido → atribuição → caminho → ação → entrega/devolução → nova tentativa. Conte quantas vezes o mesmo aldeão, tarefa e alvo repetiram o ciclo e quanto tempo isso custou. Informe a base das taxas de conclusão, devolução ou recusa. Diferencie tentativa normal, espera pela mesma dependência, devolução repetida e loop sem progresso.
 5. Preencha a tabela comparativa obrigatória para todas as profissões, além da tabela por aldeão. Use uma linha por profissão e indicador, agrupadas por profissão. Inclua ofícios presentes em qualquer uma das duas sessões e marque a cobertura de cada um.
 
+### Histórico por aldeão e ofício
+
+Em toda auditoria, preserve uma pasta de dados por sessão em `reports/playtests/` e vincule-a ao relatório. Leia o cadastro final de cada save e cruze com os aldeões identificados nos diários. Inclua moradores sem ofício e os que mudaram de função, colônia ou morreram. Registre quem aparece só no cadastro e quem tem apenas histórico. Conserve os eventos sem autor com a atribuição em branco.
+
+Use `scripts/profession_audit.py` em Python 3.11 ou posterior para exportar os diários com arquivo e linha de origem, o expediente `VC_TIME v2`, as ações e quantidades, as tarefas e os moradores. Indique a data local de início da sessão e repita `--save` e `--log` para entradas distintas. Use uma pasta de saída nova.
+
+A partir da 0.4.289, o mod grava um diário por sessão em `<save>/villagecolony/actions/`. Cada evento pode trazer o UUID completo do aldeão, da colônia e da tarefa, o horário em UTC e a versão do mod. A auditoria importa os diários do dia indicado nos saves escolhidos. Use `--journal` para diários antigos ou uma sessão que começou no dia anterior. Se receber as duas cópias da mesma sessão, a auditoria usa a do save.
+
+```powershell
+python scripts/profession_audit.py --instance "<instância>" --date "AAAA-MM-DD" --save "<pasta-do-save>" --log "<log>" --out "reports/playtests/<sessão>"
+```
+
+O diário cobre as ações que a IA registra durante o jogo. Use `VC_TIME v2` para medir a distribuição do expediente. Para o carpinteiro, conte a espera do primeiro registro de insumos disponíveis até o começo do pedido. Deixe o indicador sem dados quando faltar um dos eventos.
+
+Confira os totais contra os arquivos originais, as janelas duplicadas entre log e retrato e a presença dos nove ofícios em cada save. Compare dados do diário e do cadastro pela identidade e mantenha os recortes de ofício e colônia usados no momento da ação. Registre uma fusão no total do save e preserve as colônias em linhas próprias. As transições individuais mostram somente os intervalos registrados. Marque lacunas e anote quais ações, estados, causas e entregas a telemetria conseguiu observar.
+
 ### Tabela obrigatória por profissão
 
 | Profissão | Indicador e unidade | Antes | Depois | Diferença | Base de cálculo e fontes | Resultado |

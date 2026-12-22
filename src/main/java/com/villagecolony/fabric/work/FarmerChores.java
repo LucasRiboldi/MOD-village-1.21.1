@@ -20,9 +20,12 @@ import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.CropPatch;
 import com.villagecolony.fabric.integration.StemFruit;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.CropBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -81,7 +84,12 @@ final class FarmerChores {
         }
 
         int searchRadius = FarmerWork.searchRadius(world);
-        CropPatch.Field field = CropPatch.survey(world, colonyId, job.center, searchRadius);
+        long now = world.getTime();
+        boolean hasRefusal = FarmerSetAside.hasRefusal(workerId, now);
+        CropPatch.Field field = hasRefusal
+                ? CropPatch.surveyAfterRefusal(world, colonyId, job.center, searchRadius,
+                        at -> !FarmerSetAside.isSetAside(workerId, at, now))
+                : CropPatch.survey(world, colonyId, job.center, searchRadius);
 
         Optional<BlockPos> found = field.ripe();
         Chore chore = Chore.HARVEST;
@@ -122,7 +130,7 @@ final class FarmerChores {
                             + " chest to sow",
                     world.getTime());
 
-            if (!field.incomplete()) {
+            if (!field.incomplete() && !hasRefusal) {
                 // O viveiro de árvores era plantado aqui até 2026-09-30;
                 // o autor o passou ao lenhador, que é quem cuida da
                 // floresta. Ver LumberjackNursery.
@@ -138,11 +146,6 @@ final class FarmerChores {
             IdleLog.recordAt(colonyId, FarmerWork.SUBJECT, IdleReason.NO_TARGET,
                     "the large farm already has its " + LargeFarmSeeds.FARMERS + " farmers", world.getTime());
 
-            return;
-        }
-
-        // O alvo que a conferência acabou de recusar fica de lado (Regra 315).
-        if (FarmerSetAside.isSetAside(workerId, found.get(), world.getTime())) {
             return;
         }
 
@@ -188,11 +191,15 @@ final class FarmerChores {
         Optional<OwnFarm.Found> found = FarmOwners.farmOf(workerId).flatMap(farm -> {
             boolean ordinary = seedChest(world, colonyId, own).isPresent();
             boolean stem = !ordinary && seedChest(world, colonyId, own, true).isPresent();
-            return OwnFarm.work(world, farm, plot -> ordinary || (stem && StemFruit.hasRoom(world, farm, plot)),
-                    at -> StemFruit.canHarvest(world, colonyId, at), FarmOwners.isSecondOwner(workerId));
+            long now = world.getTime();
+            return OwnFarm.work(world, farm,
+                    plot -> !FarmerSetAside.isSetAside(workerId, plot, now)
+                            && (ordinary || (stem && StemFruit.hasRoom(world, farm, plot))),
+                    at -> !FarmerSetAside.isSetAside(workerId, at, now) && StemFruit.canHarvest(world, colonyId, at),
+                    FarmOwners.isSecondOwner(workerId));
         });
 
-        if (found.isEmpty() || FarmerSetAside.isSetAside(workerId, found.get().at(), world.getTime())) {
+        if (found.isEmpty()) {
             job.ownFarmQuietUntil = world.getTime() + OwnFarm.QUIET_TICKS;
 
             return false;
@@ -360,7 +367,7 @@ final class FarmerChores {
         BlockState state = world.getBlockState(job.target);
         List<ItemStack> drops = new ArrayList<>(
                 Block.getDroppedStacks(state, world, job.target, null, null, ItemStack.EMPTY));
-        BlockState replacement = CropPatch.reserveSeed(state, drops);
+        BlockState replacement = reserveSeed(state, drops);
         if (!ChestDepositor.depositHarvest(world, storage.chestPosition(), colonyId, job.target, drops)) {
             job.harvestRetryAt = world.getTime() + HARVEST_RETRY_TICKS;
             IdleLog.recordAt(colonyId, FarmerWork.SUBJECT, IdleReason.STORAGE_FULL,
@@ -392,5 +399,54 @@ final class FarmerChores {
         }
 
         FarmerWork.release(villager.getUuid(), job);
+    }
+
+    /**
+     * Reserva a muda da própria colheita, conforme a Regra 7.
+     *
+     * <p>A muda sai de {@code drops} antes de verificar espaço nos baús.
+     * O chamador só aplica o estado resultante após guardar a colheita.
+     *
+     * @param drops o que a colheita devolveu
+     * @return a muda a plantar ou ar quando a colheita não trouxe semente
+     */
+    private static BlockState reserveSeed(BlockState harvested, List<ItemStack> drops) {
+        if (StemFruit.isFruit(harvested)) {
+            // O fruto sai inteiro da planta. A atualização Vanilla conserva a haste (Regra 478).
+            return Blocks.AIR.getDefaultState();
+        }
+
+        Block crop = harvested.getBlock();
+
+        for (ItemStack dropped : drops) {
+            if (!(dropped.getItem() instanceof BlockItem item) || item.getBlock() != crop) {
+                continue;
+            }
+
+            if (dropped.isEmpty()) {
+                continue;
+            }
+
+            dropped.decrement(1);
+            return crop.getDefaultState();
+        }
+
+        // Trigo devolve semente, que não é o próprio bloco: a semente é
+        // um item cuja colocação dá o bloco de trigo. Quem sabe disso é
+        // o item, e é a ele que se pergunta.
+        for (ItemStack dropped : drops) {
+            if (dropped.isEmpty() || !(dropped.getItem() instanceof BlockItem item)) {
+                continue;
+            }
+
+            if (!(item.getBlock() instanceof CropBlock)) {
+                continue;
+            }
+
+            dropped.decrement(1);
+            return item.getBlock().getDefaultState();
+        }
+
+        return Blocks.AIR.getDefaultState();
     }
 }
