@@ -204,4 +204,3 @@ colônia vem antes das do jogo (Regra 49).
 | Arquivo | Uso |
 |---|---|
 | `houses/big_house_mod.nbt` | a BigHouseMOD da fundação (Regra 35) |
-| `houses/small_house.nbt` | casa pequena de teste |

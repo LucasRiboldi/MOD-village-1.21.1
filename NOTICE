@@ -5,38 +5,23 @@ arquivo `LICENSE`. Este arquivo declara o que **não** é.
 
 ---
 
-## Um arquivo de estrutura da Mojang
+## Uma estrutura derivada do jogo
 
 ```text
-src/main/resources/data/villagecolony/structure/houses/small_house.nbt
+src/main/resources/data/villagecolony/structure/houses/big_house_mod.nbt
 ```
 
-**O que é.** Cópia byte a byte de `plains_small_house_1.nbt`, estrutura
-gerada e distribuída pela Mojang com o Minecraft Java Edition 1.21.1.
-1807 bytes, SHA-256 começando em `77b5e042f90717cd`.
-
-**Por que entrou.** Ele foi, durante um tempo, a planta que o construtor
-levantava: o mod precisava de uma casa em disco e essa foi a que se
-copiou. Entrou no commit `147e790`.
-
-**O que ele faz hoje: nada, em produção.** Desde a Regra 27, de
-2026-08-20, o construtor só levanta o que está no catálogo do jogo, lido
-do jogo em tempo de execução — nenhum caminho de produção abre este
-arquivo. Ele permanece porque dois testes de jogo o usam como planta
-fixa, e trocá-los por outra coisa é trabalho sem retorno enquanto a
-decisão for a de mantê-lo.
-
-**A decisão, e ela é do autor — 2026-08-21.** Manter o arquivo e
-declarar a origem por escrito, que é o que este parágrafo faz. Ele não é
-obra do autor, não está coberto pela licença MIT deste repositório, e
+**O que é.** Cópia editada da casa grande de vila do Minecraft Java
+Edition, da Mojang. É a casa de fundação da colônia (Regra 35). A parte
+que vem do jogo não é obra do autor nem está coberta pela licença MIT, e
 seu uso está sujeito ao EULA do Minecraft e aos termos da Mojang.
+
+**O que saiu.** `small_house.nbt`, cópia byte a byte de
+`plains_small_house_1.nbt`, deixou o repositório e o JAR na 0.4.294
+(DEC-111). Os testes que a usavam leem a casa do próprio jogo.
 
 > Minecraft é marca registrada da Mojang Studios. Este projeto não é
 > afiliado à Mojang Studios nem à Microsoft, e não é por elas endossado.
-
-**Se um dia sair.** Basta apagar o arquivo e dar aos dois testes uma
-estrutura escrita à mão no mesmo formato. Não há dependência de produção
-a desfazer.
 
 ---
 
