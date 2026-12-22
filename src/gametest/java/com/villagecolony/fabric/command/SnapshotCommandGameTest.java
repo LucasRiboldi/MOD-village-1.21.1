@@ -81,7 +81,7 @@ public class SnapshotCommandGameTest implements FabricGameTest {
         EditLedger.player(context.getWorld(), player.getBlockPos(), Blocks.AIR.getDefaultState(),
                 Blocks.DIRT.getDefaultState());
 
-        server.getCommandManager().executeWithPrefix(player.getCommandSource().withOutput(output), "vc salvar");
+        server.getCommandManager().executeWithPrefix(player.getCommandSource().withLevel(2).withOutput(output), "vc salvar");
 
         context.runAtTick(20, () -> {
             try {

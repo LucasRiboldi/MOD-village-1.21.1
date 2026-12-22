@@ -20,7 +20,7 @@ import net.minecraft.world.World;
 import java.util.List;
 import java.util.Optional;
 
-/** Registra o resumo de atividade da colônia para jogadores no chat. */
+/** {@code /vc log}: o resumo de atividade da colônia no chat, para o operador (Regra 585). */
 public final class VillageLogCommand {
 
     private static final int ENTRY_LIMIT = 8;
@@ -35,7 +35,9 @@ public final class VillageLogCommand {
 
     private static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(CommandManager.literal("vc")
-                .then(CommandManager.literal("log").executes(VillageLogCommand::show)));
+                .then(CommandManager.literal("log")
+                        .requires(source -> source.hasPermissionLevel(2))
+                        .executes(VillageLogCommand::show)));
     }
 
     private static int show(CommandContext<ServerCommandSource> context) {

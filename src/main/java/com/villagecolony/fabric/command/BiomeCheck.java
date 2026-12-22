@@ -62,11 +62,14 @@ public final class BiomeCheck {
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) ->
                 dispatcher.register(CommandManager.literal("vc")
                         .then(CommandManager.literal("bioma")
+                                .requires(source -> source.hasPermissionLevel(2))
                                 .executes(BiomeCheck::show)
                                 .then(CommandManager.literal("nota")
                                         .then(CommandManager.argument("texto", StringArgumentType.greedyString())
                                                 .executes(BiomeCheck::note))))
-                        .then(CommandManager.literal("dados").executes(BiomeCheck::record))));
+                        .then(CommandManager.literal("dados")
+                                .requires(source -> source.hasPermissionLevel(2))
+                                .executes(BiomeCheck::record))));
     }
 
     /** O retrato de uma colônia no bioma. */

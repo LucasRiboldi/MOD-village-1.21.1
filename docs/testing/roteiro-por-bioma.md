@@ -33,6 +33,8 @@ No cliente (TLauncher, Minecraft 1.21.1, mod instalado):
 ## 2. Durante a sessão
 
 - **Fique dentro da vila**: ela só trabalha com jogador dentro (ADR-003 Emenda 6).
+- Os comandos abaixo pedem **comandos liberados** no mundo (Regra 585): crie-o com eles
+  permitidos, ou use "Abrir para LAN" com comandos.
 - `/vc log` — situação da vila e tempo dos ofícios.
 - `/vc bioma` — o boletim do bioma: bioma e estilo, camas e aldeões, obra aberta, o que barra
   o lote, peças que surgiram sem rota, quem passa da Regra 51. Grava também uma linha
