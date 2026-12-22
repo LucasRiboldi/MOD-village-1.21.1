@@ -1,10 +1,10 @@
 name: Release
 
 # Publica o JAR da versão de gradle.properties como pré-lançamento do GitHub
-# (tag v<versão>-alpha), com o SHA-256 e a entrada da versão no CHANGELOG.md.
-# Só compila o JAR (remapJar): a verificação é o trabalho do CI, e a release só sai
-# se o CI ("Build and test") passou no mesmo commit. Se o release da versão já
-# existe, não faz nada.
+# (tag v<versão>-alpha), com o arquivo .sha256 e a entrada da versão no CHANGELOG.md.
+# Não compila nada: publica o próprio JAR que o CI ("Build and test") compilou, testou
+# e guardou como artefato no mesmo commit (critério R4). Sem CI verde nesse commit, ou
+# sem o artefato, a release não sai. Se o release da versão já existe, não faz nada.
 on:
   workflow_dispatch:
 
@@ -18,22 +18,13 @@ concurrency:
 
 jobs:
   release:
-    name: Build JAR and publish release
+    name: Publish the JAR validated by CI
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
 
       # Sem CI verde no mesmo commit, nada é publicado (avaliação de 13-11).
       - name: Require green CI on this commit
@@ -47,11 +38,11 @@ jobs:
           fi
           echo "ci_run=$run" >> "$GITHUB_ENV"
 
-      - name: Make Gradle wrapper executable
-        run: chmod +x ./gradlew
-
-      - name: Build JAR
-        run: ./gradlew remapJar
+      # O nome do artefato leva o SHA do commit (ci.yml): só serve o JAR deste commit.
+      - name: Download the JAR validated by CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$ci_run" --name "village-colony-${GITHUB_SHA}" --dir ci-jar
 
       - name: Publish release
         env:
@@ -59,13 +50,14 @@ jobs:
         run: |
           version=$(sed -n 's/^mod_version=//p' gradle.properties)
           tag="v${version}-alpha"
-          jar="build/libs/village-colony-${version}.jar"
+          jar="ci-jar/village-colony-${version}.jar"
           test -f "$jar"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "O release $tag já existe; nada a fazer."
             exit 0
           fi
           sha=$(sha256sum "$jar" | cut -d' ' -f1 | tr 'a-f' 'A-F')
+          (cd ci-jar && sha256sum "village-colony-${version}.jar" > "village-colony-${version}.jar.sha256")
           python scripts/release_workflow.py registro-release --version "$version" --commit "$GITHUB_SHA" --sha "$sha" --output release-evidence.md
           awk -v head="## [${version}]" 'index($0, head) == 1 { p = 1; print; next } p && /^## \[/ { exit } p' \
             CHANGELOG.md > entry.md
@@ -73,10 +65,10 @@ jobs:
           {
             echo "Village Colony ${version} alpha para Minecraft 1.21.1 (Fabric)."
             echo
-            echo "JAR compilado por este workflow no commit \`${GITHUB_SHA}\`, com \`remapJar\`. O CI do mesmo commit passou: [run ${ci_run}](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${ci_run}). A verificação registrada da versão está abaixo e no README."
+            echo "Este é o mesmo JAR que o CI compilou e testou no commit \`${GITHUB_SHA}\`: [run ${ci_run}](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${ci_run}). A verificação registrada da versão está abaixo e no README."
             echo
             echo "**JAR:** \`village-colony-${version}.jar\`"
-            echo "**SHA-256:** \`${sha}\`"
+            echo "**SHA-256:** \`${sha}\` (também no arquivo \`village-colony-${version}.jar.sha256\`)"
             echo
             echo "O histórico completo está no [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md)."
             echo
@@ -88,6 +80,6 @@ jobs:
             echo
             cat entry.md
           } > notes.md
-          gh release create "$tag" "$jar" --prerelease --title "$tag" --target "$GITHUB_SHA" --notes-file notes.md
+          gh release create "$tag" "$jar" "${jar}.sha256" --prerelease --title "$tag" --target "$GITHUB_SHA" --notes-file notes.md
           cat release-evidence.md >> "$GITHUB_STEP_SUMMARY"
           echo "Publicado $tag — SHA-256 $sha"
