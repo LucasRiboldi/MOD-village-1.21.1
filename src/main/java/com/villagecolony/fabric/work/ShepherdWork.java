@@ -96,6 +96,8 @@ public final class ShepherdWork {
         /** Desde quando ele procura e não acha ovelha com lã; negativo enquanto acha. */
         private long emptySince = -1;
 
+        private final ShepherdShearingTargets targets = new ShepherdShearingTargets();
+
         /**
          * Se ele saiu do lugar, e há quanto tempo não sai — 2026-09-03.
          *
@@ -272,9 +274,11 @@ public final class ShepherdWork {
 
             // E parado no mesmo bloco há quinze segundos: oito vezes mais
             // rápido que os dois minutos de baixo. Ver WorkStall, que faz a
-            // pergunta do expediente por conta própria.
-            if (job.stall.stuck(world, villager) || job.stalled >= STALL_LIMIT) {
-                giveUp(workerId, job, villager, sheep);
+            // pergunta do expediente por conta própria. Após trocar de ovelha, ela tem seu próprio
+            // prazo de aproximação, mesmo que o guarda ainda lembre a imobilidade no alvo anterior (Regra 150).
+            boolean stationary = job.stall.stuck(world, villager) && job.stalled >= WorkStall.LIMIT;
+            if (stationary || job.stalled >= STALL_LIMIT) {
+                setAside(world, villager, job, sheep, stationary ? "stationary" : "approach timeout");
             } else {
                 WorkTargets.set(workerId, sheep.getBlockPos(), REACH);
             }
@@ -290,8 +294,12 @@ public final class ShepherdWork {
         shear(world, villager, sheep, job, storage.get());
     }
 
-    /** A ovelha com lã mais próxima do pastor; a caminhada deve chegar junto dela (Regra 150). */
+    /** A ovelha com lã mais próxima entre as elegíveis; a caminhada deve chegar junto dela (Regra 150). */
     private static void findSheep(ServerWorld world, UUID workerId, Job job, VillagerEntity villager) {
+        if (!job.targets.shouldSearch(world.getTime())) {
+            return;
+        }
+
         List<SheepEntity> flock = world.getEntitiesByClass(
                 SheepEntity.class, job.area,
                 sheep -> isWoolly(sheep) && ActiveArea.covers(world, sheep.getBlockPos())); // Regra 567
@@ -304,16 +312,10 @@ public final class ShepherdWork {
 
         job.emptySince = -1;
 
-        SheepEntity nearest = flock.get(0);
-
-        for (SheepEntity sheep : flock) {
-            if (sheep.getBlockPos().getSquaredDistance(villager.getBlockPos())
-                    < nearest.getBlockPos().getSquaredDistance(villager.getBlockPos())) {
-
-                nearest = sheep;
-            }
+        SheepEntity nearest = job.targets.nearest(world, villager, flock);
+        if (nearest == null) {
+            return;
         }
-
         job.sheep = nearest.getUuid();
         job.stalled = 0;
 
@@ -417,7 +419,7 @@ public final class ShepherdWork {
         return sheep.isAlive() && !sheep.isSheared() && !sheep.isBaby();
     }
 
-    private static boolean isWithinReach(VillagerEntity villager, SheepEntity sheep) {
+    static boolean isWithinReach(VillagerEntity villager, SheepEntity sheep) {
         return villager.getBoundingBox().expand(0.25).intersects(sheep.getBoundingBox());
     }
 
@@ -444,16 +446,15 @@ public final class ShepherdWork {
         }
     }
 
-    private static void giveUp(UUID workerId, Job job, VillagerEntity villager, SheepEntity sheep) {
-        String reason = job.stall.ticks() >= WorkStall.LIMIT ? "stationary" : "approach timeout";
-        ActionJournal.action(workerId, "GAVE_UP", "sheep", 0, sheep.getBlockPos(),
-                reason + "; shepherd at " + villager.getBlockPos().toShortString());
-        VillageColonyMod.LOGGER.info(
-                "Shepherd {} could not reach the sheep at {} — shepherd at {}, {}", workerId,
-                sheep.getBlockPos().toShortString(), villager.getBlockPos().toShortString(), reason);
-        job.task.release("could not reach the sheep");
-        // A desistência passa a contar — 2026-09-10. Ver WorkerStrikes.
-        WorkerStrikes.gaveUp(workerId, job.task);
+    private static void setAside(ServerWorld world, VillagerEntity villager, Job job, SheepEntity sheep, String reason) {
+        UUID workerId = villager.getUuid();
+        job.targets.pause(world.getTime(), sheep);
+        BlockPos at = sheep.getBlockPos();
+        ActionJournal.action(workerId, "SET_ASIDE", "sheep", 0, at,
+                reason + "; shepherd at " + villager.getBlockPos().toShortString()
+                        + "; sheep=" + sheep.getUuid() + "; ticks=" + ShepherdShearingTargets.WAIT);
+        VillageColonyMod.LOGGER.info("VC_SHEEP_WAIT shepherd={} sheep={} at={} reason={} ticks={}",
+                workerId, sheep.getUuid(), at.toShortString(), reason, ShepherdShearingTargets.WAIT);
         release(workerId, job);
     }
 

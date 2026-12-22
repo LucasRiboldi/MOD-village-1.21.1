@@ -5,7 +5,7 @@ abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Cita
 classe prova menos ainda.
 
 - **Cita a regra:** 466
-- **Só usa a classe indicada:** 89
+- **Só usa a classe indicada:** 93
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
 
@@ -202,7 +202,7 @@ classe prova menos ainda.
 | 189 | Madeira (autor 11-05): dentro da zona de prioridade, o lenhador pega a árvore conhecida m… | cita | ProfessionDemandTest |
 | 190 | Cru na reserva (jogo 11-05): com o cru nos baús e a reserva impedindo assar, o fundidor l… | classe | CrusherGameTest, FurnaceFeedGameTest, SmelterGathersGameTest |
 | 191 | Pedido sem resultado espera (autor 11-05): 3 fechamentos seguidos sem peça seguram o pedi… | cita | TaskLoopGuardTest |
-| 192 | Tora é do carpinteiro (autor 11-05): sem peça a fazer, os outros ofícios fecham a tarefa… | classe | ChainRootsGameTest, ColonyFixture, ConstructionProjectTest |
+| 192 | Tora é do carpinteiro (autor 11-05): sem peça a fazer, os outros ofícios fecham a tarefa… | classe | BuilderMaterialsGameTest, ChainRootsGameTest, ColonyFixture |
 | 193 | Mineiro alarga o nível (autor 11-05): quem espera ramal cava em volta do salão, até 6 ané… | cita | MinerGameTest |
 | 194 | Coleta no expediente (autor 11-05): abate do pastor e item do chão só no expediente; emen… | classe | FlockHarvestGameTest, FlockHarvestTest, FlockSurplusGameTest |
 | 195 | Reunião do fim do dia (autor 11-05): o expediente acaba em 10000 tiques; até 11000 os ald… | cita | ShepherdGameTest, WorkClockTest |
@@ -454,7 +454,7 @@ classe prova menos ainda.
 | 443 | A rua do grafo fica lisa, e a linha fora da altura espera o nivelamento em todo bioma (au… | cita | KeeperShiftGameTest, LineNetworkTest |
 | 444 | A ponta azul de cada lado fica no extremo da vila (autor 09-12, notas do jogo da 0.4.199… | cita | CityBlocksTest, CityStreetsTest, GraphStabilityGameTest |
 | 445 | O mineiro que chega depois desce pela escada já aberta (autor 09-12, A1 do jogo da 0.4.19… | cita | MineStepDownGameTest |
-| 446 | Longe da obra, o construtor vai primeiro à zona dela (autor 09-12, A9 do jogo da 0.4.199… | cita | UnreachablePiecesGameTest |
+| 446 | Longe da obra, o construtor vai primeiro à zona dela (autor 09-12, A9 do jogo da 0.4.199… | cita | BuilderRefusedSpotGameTest, UnreachablePiecesGameTest |
 | 447 | No deserto o aterro em volta da obra não ganha grama (autor 09-12, nota do jogo da 0.4.19… | cita | SiteSurroundingsGameTest |
 | 448 | Tochas na rede da mina (autor 10-12, escolha 4B sobre a nota do jogo da 0.4.199 em -55,60… | cita | MineLandingGameTest, MineSpineTest |
 | 449 | O lenhador parado diz por que não pega o pedido de madeira (autor 10-12, escolha 3B sobre… | cita | LumberjackDetoursGameTest |
@@ -587,3 +587,7 @@ classe prova menos ainda.
 | 577 | O vai e volta sem progresso conta como travamento (opção B para a 0.4.285, ADR-088). A gu… | cita | VillagerStuckGameTest |
 | 578 | Serviço próprio quando a obra espera (opção B para a 0.4.286, item 7 do plano). O pedreir… | cita | ClayOnRequestGameTest |
 | 579 | O prazo de caminhada não libera uma cama válida (opção B para a 0.4.287, jogo da 0.4.286)… | cita | MinerBedLossGameTest |
+| 580 | Interior da mina seco e saída antiga preservada (opção C, ADR-089). Água e lava podem esc… | classe | MinePlaytestGameTest, MineSaveTest, RoadIndexSaveTest |
+| 581 | Ronda da roça sem expansão fora da obra (opções B e C, Savana/Taiga). A obra aprovada abr… | classe | SavanaTaigaGameTest |
+| 582 | Escada protegida e ronda bloqueada em espera (opções B e C, Savana/Taiga). A revisão peri… | classe | SavanaTaigaGameTest |
+| 583 | Histórico de terreno por save (ADR-090). A coleta optativa registra superfície, desníveis… | classe | TerrainChronicleGameTest |

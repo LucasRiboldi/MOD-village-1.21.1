@@ -94,8 +94,10 @@ public final class CraftsmanRequest {
     private static void askForAll(ServerWorld world, ConstructionProject project) {
         Map<TaskType, Integer> pieces = new EnumMap<>(TaskType.class);
 
-        project.remainingMaterials().forEach(
-                (wanted, remaining) -> askTheCraftsmanFor(world, project, wanted, remaining, pieces));
+        var demand = project.remainingMaterials();
+        var order = new java.util.LinkedHashSet<>(project.currentLayerMaterials().keySet());
+        order.addAll(demand.keySet());
+        order.forEach(wanted -> askTheCraftsmanFor(world, project, wanted, demand.get(wanted), pieces));
     }
 
     private static boolean askTheCraftsmanFor(

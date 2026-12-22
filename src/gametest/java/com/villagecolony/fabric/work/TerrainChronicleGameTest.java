@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.type.ColonyPos;
@@ -26,6 +27,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.zip.GZIPInputStream;
@@ -197,12 +199,18 @@ public class TerrainChronicleGameTest implements FabricGameTest {
         });
     }
 
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 100)
-    public void commandEnablesHistoryOnlyInTheSelectedSave(TestContext context) {
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 180)
+    public void commandsEnableAndMeasureHistoryOnlyInTheSelectedSave(TestContext context) {
         var world = context.getWorld();
         var base = remote(context, 2_730_000);
         force(world, base, true);
         world.setBlockState(base, Blocks.STONE.getDefaultState());
+        BlockPos low = base.east();
+        world.setBlockState(low.down(), Blocks.DIRT.getDefaultState());
+        world.setBlockState(low, Blocks.GRASS_BLOCK.getDefaultState());
+        for (int height = 0; height <= 2; height++) {
+            world.setBlockState(base.east(2).up(height), Blocks.STONE.getDefaultState());
+        }
         var fixture = ColonyFixture.colonyAtWorld(base.up());
         var colony = fixture.colony();
         colony.restoreBounds(layout(base, 3, 1, List.of()).bounds());
@@ -213,30 +221,74 @@ public class TerrainChronicleGameTest implements FabricGameTest {
         var source = server.getCommandSource().withWorld(world).withPosition(Vec3d.ofCenter(base.up())).withSilent();
         var commands = server.getCommandManager();
         commands.executeWithPrefix(source, "vc terreno_historico estado");
-        context.assertTrue(!Files.exists(folder), "consultar o estado não deve iniciar o registro");
+        commands.executeWithPrefix(source, "vc terreno_historico medir");
+        context.assertTrue(!Files.exists(folder), "consultar ou medir antes de ligar não deve iniciar o registro");
         commands.executeWithPrefix(source, "vc terreno_historico ligar");
         context.assertTrue(Files.isRegularFile(marker), "ativação deve ficar no save da colônia");
+        var first = folder.resolve("0000000000000001.json.gz");
+        var forced = folder.resolve("0000000000000002.json.gz");
+        var leveled = folder.resolve("0000000000000003.json.gz");
+        int[] phase = {0};
         context.runAtEveryTick(() -> {
-            var first = folder.resolve("0000000000000001.json.gz");
             if (!Files.isRegularFile(first)) {
                 return;
             }
+            if (phase[0] == 0) {
+                context.assertTrue(!Files.exists(forced), "ligar deve gravar primeiro a base");
+                commands.executeWithPrefix(source, "vc terreno_historico medir");
+                phase[0] = 1;
+                return;
+            }
+            if (!Files.isRegularFile(forced)) {
+                return;
+            }
             try {
+                var baseline = readFrame(first);
+                var second = readFrame(forced);
+                context.assertTrue(second.get("previous").getAsLong() == 1
+                                && second.get("firstTick").getAsLong() >= baseline.get("lastTick").getAsLong()
+                                && second.getAsJsonArray("changes").isEmpty(),
+                        "medir precisa gravar outra revisão mesmo sem alteração de terreno");
+                if (phase[0] == 1) {
+                    context.assertTrue(GroundSmoothing.column(world, low.getX(), low.getZ(), low.getY(), low.getY() + 1),
+                            "o nivelamento deve repartir o degrau de dois blocos");
+                    commands.executeWithPrefix(source, "vc terreno_historico medir");
+                    phase[0] = 2;
+                    return;
+                }
+                if (!Files.isRegularFile(leveled)) {
+                    return;
+                }
+                var third = readFrame(leveled);
+                var changes = third.getAsJsonArray("changes");
+                context.assertTrue(third.get("previous").getAsLong() == 2
+                                && changes.asList().stream().map(element -> element.getAsJsonObject())
+                                .anyMatch(column -> column.get("index").getAsInt() == 1
+                                        && column.get("ground").getAsInt() == low.getY() + 1),
+                        "a revisão nova deve mostrar o degrau de um bloco produzido pelo nivelamento");
                 commands.executeWithPrefix(source, "vc terreno_historico parar");
-                context.assertTrue(!Files.exists(marker) && Files.isRegularFile(first),
+                context.assertTrue(!Files.exists(marker) && Files.isRegularFile(first) && Files.isRegularFile(leveled),
                         "parar deve preservar o dado histórico");
                 context.assertTrue(world.getBlockState(base).isOf(Blocks.STONE),
                         "execução do histórico deve preservar o bloco medido");
                 Files.delete(first);
+                Files.delete(forced);
+                Files.delete(leveled);
                 Files.delete(folder);
             } catch (IOException failure) {
                 throw new IllegalStateException(failure);
-            } finally {
-                fixture.cleanUp();
-                force(world, base, false);
             }
+            fixture.cleanUp();
+            force(world, base, false);
             context.complete();
         });
+    }
+
+    private static JsonObject readFrame(Path file) throws IOException {
+        try (var reader = new InputStreamReader(new GZIPInputStream(Files.newInputStream(file)),
+                StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
+        }
     }
 
     private static Layout layout(BlockPos base, int width, int depth, List<Structure> structures) {

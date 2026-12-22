@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.brain.WorkTargets;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -26,6 +27,50 @@ final class TreeApproach {
     }
 
     private TreeApproach() {
+    }
+
+    /**
+     * Manda o aldeão andar até a árvore.
+     *
+     * <p>Escrever o destino em {@link WorkTargets} e deixar a
+     * {@code GoToWorkTargetTask} conduzir. A versão anterior chamava
+     * {@code getNavigation().startMovingTo} daqui e o aldeão nunca
+     * chegou: o cérebro Vanilla reescrevia o destino no mesmo tick,
+     * seguindo a agenda dele. Quem manda no caminho é o Brain, então o
+     * pedido passou a ser feito na língua dele.
+     *
+     * <p>Reposto a cada tick enquanto ele estiver a caminho. Não é
+     * desperdício: a leitura de 2026-08-08 mostrou o {@code WALK_TARGET}
+     * já descartado pelo Vanilla no instante em que o aldeão chegava, e
+     * é a reposição — não a primeira escrita — que faz o caminho
+     * acontecer. Ver §17, E4.
+     */
+    static void walkTo(ServerWorld world, VillagerEntity villager, LumberjackWork.Job job) {
+        BlockPos tree = job.plan.base();
+        BlockPos stand = standFor(world, job);
+
+        // Árvore longe: por pernas (A7, pedido do autor de 2026-10-08). A navegação
+        // Vanilla não traça caminho de 50–130 blocos e para no meio — o lenhador
+        // ficou 31% bloqueado. O mineiro já anda assim.
+        Optional<BlockPos> leg = WalkLegs.towards(world, villager.getBlockPos(), stand);
+
+        if (leg.isPresent()) {
+            WorkTargets.set(villager.getUuid(), leg.get(), 2);
+
+            return;
+        }
+
+        if (stand.equals(tree)) {
+            WorkTargets.set(villager.getUuid(), tree);
+
+            return;
+        }
+
+        WorkTargets.set(villager.getUuid(), stand, 0);
+    }
+
+    static BlockPos standFor(ServerWorld world, LumberjackWork.Job job) {
+        return job.alternateStand == null ? TreeChoice.approachTo(world, job.plan.base()) : job.alternateStand;
     }
 
     /** Confirma o lado de corte ou o primeiro trecho de uma caminhada longa. */

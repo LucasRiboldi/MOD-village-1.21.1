@@ -1,20 +1,30 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskPriority;
 import com.villagecolony.core.task.model.TaskState;
 import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ResourceType;
+import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.TreeHarvester;
 import com.villagecolony.fabric.integration.VillageTrees;
+import com.villagecolony.fabric.integration.WorkerEquipment;
+import com.villagecolony.gametest.Arena;
+import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
+import net.minecraft.entity.ai.brain.WalkTarget;
+import net.minecraft.entity.ai.brain.Schedule;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.item.Items;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -79,12 +89,8 @@ public class LumberjackDetoursGameTest implements FabricGameTest {
             context.assertTrue(TreeMarks.isOutOfReach(world, isolatedBase)
                             && TreeMarks.isOutOfReach(world, isolatedBase.up()),
                     "a árvore sem caminho precisa ficar em espera pelo tronco inteiro");
-            context.assertTrue(job.plan == null && task.state() == TaskState.RESERVED,
-                    "o pedido de madeira deve aguardar a próxima busca");
-
-            TreeChoice.startNextTree(world, villager, job, storage, true);
             context.assertTrue(job.plan != null && job.plan.base().equals(reachableBase),
-                    "a árvore sem caminho não ficou em espera para dar lugar à alcançável");
+                    "uma árvore conhecida e alcançável deve assumir o pedido na mesma busca");
             context.assertTrue(task.state() == TaskState.EXECUTING && WorkTargets.of(villager.getUuid())
                             .filter(context.getAbsolutePos(reachableStand)::equals).isPresent(),
                     "o mesmo pedido precisa começar com o lenhador a caminho da árvore alcançável");
@@ -97,6 +103,109 @@ public class LumberjackDetoursGameTest implements FabricGameTest {
             villager.discard();
         }
         context.complete();
+    }
+
+    /** Regra 576: perder a passagem com o pedido em andamento dá vez a uma árvore alcançável. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumber_route_lost", tickLimit = 880)
+    public void aLumberjackFellsAnotherTreeWhenItsRouteCloses(TestContext context) {
+        BlockPos first = new BlockPos(13, 2, 4);
+        BlockPos other = new BlockPos(2, 2, 4);
+        BlockPos start = new BlockPos(8, 2, 4);
+        BlockPos chest = new BlockPos(6, 2, 6);
+        BlockPos door = new BlockPos(10, 2, 4);
+        BlockPos corner = new BlockPos(15, 8, 8);
+        Arena.clear(context, BlockPos.ORIGIN, corner);
+        for (BlockPos at : BlockPos.iterate(new BlockPos(0, 1, 0), corner)) {
+            boolean enclosure = at.getX() == 0 || at.getX() == 15 || at.getZ() == 0 || at.getZ() == 8;
+            boolean partition = at.getX() == door.getX() && !at.equals(door) && !at.equals(door.up());
+            if (at.getY() == 1 || at.getY() == corner.getY() || enclosure || partition) {
+                context.setBlockState(at, Blocks.BEDROCK.getDefaultState());
+            }
+        }
+        context.setBlockState(chest, Blocks.CHEST.getDefaultState());
+        for (BlockPos tree : List.of(first, other)) {
+            context.setBlockState(tree.down(), Blocks.DIRT.getDefaultState());
+            for (int y = 0; y < 4; y++) {
+                context.setBlockState(tree.up(y), Blocks.OAK_LOG.getDefaultState());
+            }
+            context.setBlockState(tree.up(3).north(), Blocks.OAK_LEAVES.getDefaultState());
+        }
+        Arena.holdWorkTime(context, Schedule.WORK_TIME);
+
+        var world = context.getWorld();
+        VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, start);
+        villager.setBreedingAge(0);
+        villager.setOnGround(true);
+        UUID workerId = villager.getUuid();
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(villager.getBlockPos()));
+        ColonyFixture fixture = ColonyFixture.create().owning(colony).owning(workerId);
+        VillageColonyMod.WORKERS.register(workerId, colony.id()).assign(ProfessionType.LUMBERJACK);
+        WorkerEquipment.equip(world, VillageColonyMod.WORKERS.ofColony(colony.id()));
+        VillageColonyMod.STORAGES.register(WorkerStorage.of(
+                workerId, MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(chest))));
+        Task task = VillageColonyMod.TASKS.create(
+                colony.id(), TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION, ResourceType.OAK_LOG, 4);
+        task.reserveFor(workerId);
+        BlockPos firstBase = context.getAbsolutePos(first);
+        BlockPos otherBase = context.getAbsolutePos(other);
+        VillageTrees.rememberTree(colony.id(), firstBase);
+        VillageTrees.rememberTree(colony.id(), otherBase);
+
+        context.runAtEveryTick(() -> {
+            Arena.forceChunks(context, BlockPos.ORIGIN, corner, true);
+            Arena.alive(context, villager);
+            if (!TreeClaims.isTaken(otherBase)) {
+                return;
+            }
+            // Usa a memória que o cérebro Vanilla segue para o destino publicado pelo lenhador (ADR-004).
+            WorkTargets.of(workerId).ifPresent(target -> {
+                var brain = villager.getBrain();
+                if (brain.getOptionalRegisteredMemory(MemoryModuleType.WALK_TARGET)
+                        .filter(walk -> walk.getLookTarget().getBlockPos().equals(target)).isEmpty()) {
+                    brain.remember(MemoryModuleType.WALK_TARGET,
+                            new WalkTarget(target, 0.5F, WorkTargets.arrivalOf(workerId)));
+                }
+            });
+        });
+
+        LumberjackWork.run(world, colony);
+        context.runAtTick(2, () -> {
+            try {
+                context.assertTrue(TreeClaims.isTaken(firstBase), "o lenhador precisa reservar primeiro a árvore mais perto");
+                context.setBlockState(door, Blocks.BEDROCK.getDefaultState());
+                context.setBlockState(door.up(), Blocks.BEDROCK.getDefaultState());
+                villager.getNavigation().stop();
+                context.assertTrue(TreeApproach.find(world, villager, firstBase).isEmpty(), "a passagem precisa estar fechada");
+                context.assertTrue(TreeApproach.find(world, villager, otherBase).isPresent(), "a outra árvore precisa ter caminho");
+            } catch (RuntimeException | Error failure) {
+                fixture.cleanUp();
+                Arena.clear(context, BlockPos.ORIGIN, corner);
+                throw failure;
+            }
+        });
+
+        context.runAtTick(860, () -> {
+            try {
+                context.assertTrue(TreeMarks.isOutOfReach(world, firstBase) && TreeMarks.isOutOfReach(world, firstBase.up()),
+                        "o tronco inteiro da árvore bloqueada precisa ficar em espera");
+                context.assertFalse(TreeClaims.isTaken(firstBase), "a árvore em espera não deve ficar reservada");
+                context.assertTrue(task.releaseReason().isEmpty(),
+                        "o lenhador insistiu no tronco bloqueado e devolveu o pedido à fila");
+                context.assertTrue(world.getBlockState(firstBase).isOf(Blocks.OAK_LOG), "a árvore sem acesso deve ficar de pé");
+                for (int y = 0; y < 4; y++) {
+                    context.assertFalse(world.getBlockState(otherBase.up(y)).isOf(Blocks.OAK_LOG),
+                            "o lenhador precisa cortar todas as toras da outra árvore. Posição: "
+                                    + villager.getBlockPos().toShortString() + ", destino: " + WorkTargets.of(workerId));
+                }
+                var inventory = (ChestBlockEntity) world.getBlockEntity(context.getAbsolutePos(chest));
+                context.assertTrue(inventory != null && inventory.count(Items.OAK_LOG) == 4,
+                        "as quatro toras da segunda árvore precisam chegar ao baú");
+            } finally {
+                fixture.cleanUp();
+                Arena.clear(context, BlockPos.ORIGIN, corner);
+            }
+            context.complete();
+        });
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumber_approach", tickLimit = 40)

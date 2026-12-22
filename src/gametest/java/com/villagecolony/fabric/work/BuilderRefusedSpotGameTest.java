@@ -1,22 +1,37 @@
 package com.villagecolony.fabric.work;
 
-import com.villagecolony.gametest.Arena;
+import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Blueprint;
 import com.villagecolony.core.construction.model.BlueprintBlock;
 import com.villagecolony.core.construction.model.ConstructionProject;
+import com.villagecolony.core.construction.model.ConstructionState;
+import com.villagecolony.core.construction.model.SkipReason;
+import com.villagecolony.core.storage.model.WorkerStorage;
+import com.villagecolony.core.task.model.Task;
+import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskState;
+import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
+import com.villagecolony.core.type.ResourceType;
+import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.gametest.Arena;
+import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.brain.Schedule;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Heightmap;
 
 import java.util.List;
 import java.util.Optional;
@@ -164,6 +179,99 @@ public final class BuilderRefusedSpotGameTest implements FabricGameTest {
                 context.complete();
             }
         });
+    }
+
+    /** Regra 446: esgotadas as aproximações, a peça espera e outra pode ser colocada. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "builder_deferred_access")
+    public void aPieceWithNoAccessWaitsWhileTheBuilderPlacesAnother(TestContext context) {
+        ServerWorld world = context.getWorld();
+        Arena.holdWorkTime(context, Schedule.WORK_TIME);
+
+        BlockPos ledge = context.getAbsolutePos(new BlockPos(4, 16, 6));
+        BlockPos reachable = ledge.east(5);
+        BlockPos blocked = reachable.east();
+        BlockPos chestPos = ledge.west();
+        world.setBlockState(ledge.down(), Blocks.STONE.getDefaultState());
+        world.setBlockState(chestPos, Blocks.CHEST.getDefaultState());
+        ((ChestBlockEntity) world.getBlockEntity(chestPos)).setStack(0, new ItemStack(Items.OAK_PLANKS, 2));
+
+        // Deixa a frente da obra sem piso na altura alcançada pela busca de apoio.
+        for (BlockPos air : BlockPos.iterate(blocked.add(-4, -7, -4), blocked.add(4, 7, 4))) {
+            world.setBlockState(air, Blocks.AIR.getDefaultState());
+        }
+
+        // Um patamar oito blocos abaixo da obra não dá acesso ao construtor nesta altura.
+        for (BlockPos floor : BlockPos.iterate(reachable.add(-3, -9, -3), blocked.add(3, -9, 3))) {
+            world.setBlockState(floor, Blocks.STONE.getDefaultState());
+        }
+
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(ledge);
+        VillagerEntity villager = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, ledge);
+        villager.setBreedingAge(0);
+        UUID worker = villager.getUuid();
+        UUID colony = fixture.colony().id();
+        fixture.owning(worker);
+        VillageColonyMod.WORKERS.register(worker, colony).assign(ProfessionType.BUILDER);
+        VillageColonyMod.STORAGES.register(WorkerStorage.of(worker, MinecraftTypeAdapter.toColonyPos(chestPos)));
+
+        ResourceId planks = ResourceId.vanilla("oak_planks");
+        BlueprintBlock first = new BlueprintBlock(new ColonyPos(1, 0, 0), planks);
+        BlueprintBlock second = new BlueprintBlock(new ColonyPos(0, 0, 0), planks);
+        Blueprint plan = Blueprint.of(ResourceId.vanilla("village/plains/houses/deferred_access"),
+                List.of(first, second));
+        ConstructionProject project = ConstructionProject.plan(colony, plan,
+                MinecraftTypeAdapter.toColonyPos(reachable));
+        project.moveTo(ConstructionState.PREPARING);
+        project.moveTo(ConstructionState.BUILDING);
+        VillageColonyMod.CONSTRUCTIONS.register(project);
+        Task task = Task.create(colony, TaskType.BUILD, TaskPriority.CONSTRUCTION, ResourceType.OAK_PLANKS, 2);
+        task.reserveFor(worker);
+        BuilderWork.Job job = new BuilderWork.Job(task, project.id());
+
+        try {
+            context.assertTrue(project.nextBlock().orElseThrow().equals(first), "a obra deve começar pela peça sem acesso");
+            context.assertTrue(!BuilderZone.isInsideZone(project, villager.getPos())
+                            && !BuilderApproach.isWithinReach(villager.getPos(), blocked)
+                            && BuilderApproach.isWithinReach(villager.getPos(), reachable),
+                    "a primeira peça deve ficar fora do alcance e a segunda deve estar ao alcance");
+            context.assertFalse(BuilderApproach.hasStandingSpotWithinReach(world, project, blocked),
+                    "a primeira peça não pode ter lugar de pé perto dela");
+            // Retoma o passo da obra após a navegação recusar a coluna sem piso e o patamar inferior.
+            context.assertTrue(job.unreachable.reject(villager, blocked), "a coluna deve registrar a recusa");
+            for (BlockPos column : BlockPos.iterate(reachable.add(-3, 0, -3), blocked.add(3, 0, 3))) {
+                BlockPos surface = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, column);
+                BuilderApproach.standingSpotNear(world, surface).ifPresent(foot ->
+                        context.assertTrue(job.unreachable.reject(villager, foot), "o patamar deve registrar a recusa"));
+            }
+
+            context.assertTrue(BuilderWork.step(world, worker, job), "a obra deve continuar com o construtor");
+            context.assertTrue(project.deferredPieces().stream().anyMatch(piece ->
+                            piece.position().equals(project.worldPositionOf(first))
+                                    && piece.reason() == SkipReason.UNREACHABLE),
+                    "a primeira peça deve ficar em espera após a recusa dos destinos");
+            context.assertTrue(project.nextBlock().orElseThrow().equals(second),
+                    "a próxima peça deve ser a alcançável");
+
+            for (int step = 0; step < BuilderWork.TICKS_PER_BLOCK; step++) {
+                context.assertTrue(BuilderWork.step(world, worker, job), "o construtor soltou a obra");
+            }
+
+            context.assertTrue(world.getBlockState(blocked).isAir(), "a primeira peça deve continuar sem ser colocada");
+            context.assertTrue(world.getBlockState(reachable).isOf(Blocks.OAK_PLANKS),
+                    "o mesmo construtor deve colocar a peça alcançável");
+            context.assertTrue(task.state() == TaskState.EXECUTING && task.executor().filter(worker::equals).isPresent(),
+                    "o mesmo construtor deve manter a reserva");
+        } finally {
+            fixture.cleanUp();
+            villager.discard();
+            world.setBlockState(reachable, Blocks.AIR.getDefaultState());
+            world.setBlockState(chestPos, Blocks.AIR.getDefaultState());
+            world.setBlockState(ledge.down(), Blocks.AIR.getDefaultState());
+            for (BlockPos floor : BlockPos.iterate(reachable.add(-3, -9, -3), blocked.add(3, -9, 3))) {
+                world.setBlockState(floor, Blocks.AIR.getDefaultState());
+            }
+        }
+        context.complete();
     }
 
     private static void forget(VillagerEntity villager) {

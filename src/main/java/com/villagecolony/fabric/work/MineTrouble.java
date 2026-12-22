@@ -254,8 +254,8 @@ public final class MineTrouble {
 
         MineBranches.clear(mine.id());
 
-        Mine replacement = VillageColonyMod.MINES.replace(
-                mine,
+        Mine replacement = MineRelocation.move(
+                world, mine,
                 MineCover.opening(world, MinecraftTypeAdapter.toColonyPos(mouth.get()), descent));
 
         MineFurnishing.furnishAndLight(world, replacement);
@@ -338,8 +338,8 @@ public final class MineTrouble {
                 && waterAccess.get().place(world)) {
             MineBranches.clear(mine.id());
 
-            Mine replacement = VillageColonyMod.MINES.replace(
-                    mine,
+            Mine replacement = MineRelocation.move(
+                    world, mine,
                     MineCover.opening(world,
                             MinecraftTypeAdapter.toColonyPos(waterAccess.get().entry()), opposite));
 
@@ -372,8 +372,8 @@ public final class MineTrouble {
 
         MineBranches.clear(mine.id());
 
-        Mine replacement = VillageColonyMod.MINES.replace(
-                mine,
+        Mine replacement = MineRelocation.move(
+                world, mine,
                 MineCover.opening(world, MinecraftTypeAdapter.toColonyPos(mouth.get()), opposite));
 
         MineFurnishing.furnishAndLight(world, replacement);

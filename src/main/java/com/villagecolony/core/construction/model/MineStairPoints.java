@@ -26,8 +26,63 @@ public final class MineStairPoints {
 
     private int shifts;
 
+    /**
+     * Quantas vezes o ramal fechou sem uma picareta — E45, 2026-09-16.
+     *
+     * <p><b>Guarda que o caminho de falha zera não é guarda.</b> O
+     * {@code MineArm.blocked} é apagado por {@code finish()} e por
+     * {@code restartAt}, isto é, exatamente pelo caminho que o laço
+     * percorre — e por isso ele nunca chegou a limite nenhum. Este
+     * contador pertence à <b>mina</b>, e não ao braço, porque o braço é
+     * solto e reocupado a cada passagem: só o que sobrevive à passagem
+     * consegue contá-las.
+     *
+     * <p>Na mesma tentativa, quem o zera é a picareta tirando bloco do mundo — ver
+     * {@link Mine#pickaxeTook()} —, e <b>só</b> ela. É o mesmo dono adotado
+     * em 2026-09-11, pelo mesmo motivo: quem prova progresso é o bloco
+     * saindo, não o servir da posição.
+     *
+     * <p>O playtest de 2026-09-16 fez esta conta chegar a 17.518 em
+     * trinta e um minutos, com zero pedra quebrada.
+     */
+    private int turnsWithoutAPickaxe;
+
+    /**
+     * Quantas hélices já foram tentadas neste nível — E45, 2026-09-16.
+     *
+     * <p>Separado de {@link #turnsWithoutAPickaxe} porque conta outra
+     * coisa: aquele mede a paciência com <b>este</b> desenho, e este
+     * mede quantos desenhos já se tentou antes de culpar a boca. Girar
+     * zera o primeiro e incrementa o segundo.
+     *
+     * <p>Não é gravado no save: uma sessão nova merece tentar de novo, e
+     * a mina que renasce do disco pode ter o mundo mudado em volta.
+     */
+    private int helicesTried;
+
     /** A entrada antes do primeiro deslocamento: os pontos novos são medidos dela, e não um do outro. */
     private @Nullable ColonyPos firstEntry;
+
+    boolean turnedWithoutAPickaxe() {
+        return ++turnsWithoutAPickaxe >= Mine.TURNS_BEFORE_REROUTING;
+    }
+
+    void resetTurns() {
+        turnsWithoutAPickaxe = 0;
+    }
+
+    int turnsWithoutAPickaxe() {
+        return turnsWithoutAPickaxe;
+    }
+
+    int helicesTried() {
+        return helicesTried;
+    }
+
+    MineShaft reroute(MineShaft shaft, boolean underground) {
+        resetTurns();
+        return next(shaft, ++helicesTried, underground);
+    }
 
     /**
      * A escada da partida {@code helicesTried}: o mesmo ponto girado, ou, a cada volta completa, um ponto novo.

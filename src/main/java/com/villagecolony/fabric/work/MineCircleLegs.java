@@ -85,7 +85,8 @@ final class MineCircleLegs {
             }
         }
         BlockPos mouth = route.getFirst();
-        return MineWalk.toward(world, mine, here, mouth).map(MineWalk.Leg::waypoint);
+        return cached(world, mine, new Leg(here, mouth, 1),
+                () -> MineWalk.toward(world, mine, here, mouth).map(MineWalk.Leg::waypoint));
     }
 
     /** Busca só no vão previsto, aceita a faixa alcançável e reconfere o próximo passo enquanto o mineiro anda. */

@@ -419,6 +419,40 @@ public class LumberjackHomeGameTest implements FabricGameTest {
         context.complete();
     }
 
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_nearby_grove", tickLimit = 40)
+    public void theHomeGroveLooksNearbyBeforeWalkingToAnOldTree(TestContext context) {
+        var world = context.getWorld();
+        var middle = context.getAbsolutePos(new BlockPos(4, FLOOR - 64, 1));
+        var here = middle.west(8).up();
+        var nearby = here.west(3);
+        var known = middle.east(10).up();
+        var fixture = ColonyFixture.colonyAtWorld(middle.up());
+        UUID colony = fixture.colony().id();
+        try {
+            for (var base : List.of(nearby, known)) {
+                world.setBlockState(base.down(), Blocks.GRASS_BLOCK.getDefaultState());
+                for (int y = 0; y < 4; y++) world.setBlockState(base.up(y), Blocks.OAK_LOG.getDefaultState());
+                world.setBlockState(base.up(4), Blocks.OAK_LEAVES.getDefaultState());
+            }
+            VillageTrees.rememberTree(colony, known);
+            VillageColonyMod.BUILDINGS.register(new Building(UUID.randomUUID(), colony,
+                    new ResourceId("villagecolony", "colony/plains/majest_lumberjack"),
+                    MinecraftTypeAdapter.toColonyPos(middle.add(-3, 1, -3)),
+                    MinecraftTypeAdapter.toColonyPos(middle.add(3, 6, 3)), true));
+
+            context.assertTrue(LumberjackGrove.treeFor(world, colony, here, log -> true)
+                            .filter(nearby::equals).isPresent(),
+                    "uma árvore madura próxima do bosque deve passar na frente da conhecida mais longe");
+        } finally {
+            VillageColonyMod.BUILDINGS.removeOfColony(colony);
+            for (var base : List.of(nearby, known)) {
+                for (int y = -1; y <= 4; y++) world.setBlockState(base.up(y), Blocks.AIR.getDefaultState());
+            }
+            fixture.cleanUp();
+        }
+        context.complete();
+    }
+
     /**
      * Regras 472 e 473: a casa nasce primeiro, mesmo sem lugar para o bosque, e o lenhador começa dentro dela. O lado de
      * dentro da caixa é tábua; o de fora é grama sob um teto de vidro alto, que cabe a casa e não cabe copa de árvore.

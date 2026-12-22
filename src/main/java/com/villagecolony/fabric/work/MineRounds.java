@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 /**
  * A ronda segura ganha prioridade sobre o próximo painel da descida principal (ADR-042 D2 e D7). Ela sai das paredes
@@ -35,8 +36,14 @@ final class MineRounds {
     /** A resposta de {@link #stairIdles} por mina, válida no tique em que foi dada. */
     private static final Map<UUID, long[]> IDLE_ANSWERS = new HashMap<>();
 
+    static final int RETRY_TICKS = 100;
+    private static final Map<Mine, Map<ColonyPos, Long>> NEXT_CHECK = new WeakHashMap<>();
+
     static {
-        com.villagecolony.core.type.ServerMemory.register(MineRounds.class, IDLE_ANSWERS::clear);
+        com.villagecolony.core.type.ServerMemory.register(MineRounds.class, () -> {
+            IDLE_ANSWERS.clear();
+            NEXT_CHECK.clear();
+        });
     }
 
     private MineRounds() {
@@ -78,19 +85,38 @@ final class MineRounds {
         if (!walkable(world, MinecraftTypeAdapter.toBlockPos(center))) {
             return Optional.empty();
         }
+        long now = world.getTime();
+        Map<ColonyPos, Long> checks = NEXT_CHECK.computeIfAbsent(mine, key -> new HashMap<>());
         for (Side side : Side.values()) {
             for (MineRound round : spineOf(world, mine, center, side)) {
-                if (round.closed() || round.galleries().isEmpty()) {
+                if (round.galleries().isEmpty() || now < checks.getOrDefault(round.feet(), Long.MIN_VALUE)) {
+                    continue;
+                }
+                // Saves anteriores podiam fechar uma ronda bloqueada. A primeira leitura confere o piso real.
+                if (round.closed() && complete(world, round)) {
+                    checks.put(round.feet(), Long.MAX_VALUE);
                     continue;
                 }
                 Optional<BlockPos> target = nextInRound(world, mine, round);
                 if (target.isPresent()) {
+                    checks.remove(round.feet());
+                    if (round.closed()) {
+                        mine.graph().recordRound(new MineRound(round.feet(), round.galleries(), false));
+                    }
                     return target;
                 }
-                VillageColonyMod.LOGGER.info("VC_MINE_ROUND_END mine={} depth=hall at={} status={}", mine.id(),
-                        round.feet(), complete(world, round) ? "complete" : "blocked");
-                logShape(world, mine, round);
-                mine.graph().recordRound(round.finish());
+                if (complete(world, round)) {
+                    VillageColonyMod.LOGGER.info("VC_MINE_ROUND_END mine={} depth=hall at={} status=complete",
+                            mine.id(), round.feet());
+                    logShape(world, mine, round);
+                    mine.graph().recordRound(round.finish());
+                    checks.put(round.feet(), Long.MAX_VALUE);
+                } else {
+                    if (checks.put(round.feet(), now + RETRY_TICKS) == null) {
+                        VillageColonyMod.LOGGER.info("VC_MINE_ROUND_WAIT mine={} depth=hall at={} retry={} status=blocked",
+                                mine.id(), round.feet(), RETRY_TICKS);
+                    }
+                }
             }
         }
         return Optional.empty();

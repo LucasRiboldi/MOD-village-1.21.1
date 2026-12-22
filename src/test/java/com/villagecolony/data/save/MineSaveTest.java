@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.ColonyLifecycle;
 import com.villagecolony.core.colony.model.ColonyState;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineArm;
+import com.villagecolony.core.construction.model.MineBunker;
 import com.villagecolony.core.construction.model.MineGraph;
 import com.villagecolony.core.construction.model.MineRound;
 import com.villagecolony.core.construction.model.MineShaft;
@@ -65,6 +66,28 @@ class MineSaveTest {
                 List.of(mine));
 
         return data;
+    }
+
+    @Test
+    void twoMovesKeepTheirOldExitsAndSheltersOutsideTheActiveMine() {
+        UUID colonyId = UUID.randomUUID();
+        ColonyPos secondMouth = new ColonyPos(190, 63, -8);
+        ColonyPos thirdMouth = new ColonyPos(340, 63, -8);
+        Mine first = Mine.open(colonyId, MineShaft.opening(MOUTH, Side.EAST));
+        MineBunker firstShelter = new MineBunker(first.shaft().positionAt(8), Side.EAST);
+        first.graph().recordBunker(firstShelter);
+        Mine second = first.replaceShaft(MineShaft.opening(secondMouth, Side.EAST), List.of(MOUTH));
+        List<ColonyPos> secondExit = List.of(secondMouth, second.shaft().positionAt(12));
+        Mine third = second.replaceShaft(MineShaft.opening(thirdMouth, Side.EAST), secondExit);
+
+        List<Mine> active = roundTrip(savedWith(colonyAt(colonyId), third)).mines();
+        assertEquals(1, active.size());
+        Mine restored = active.getFirst();
+        assertEquals(thirdMouth, restored.entry());
+        assertTrue(restored.graph().bunkers().isEmpty());
+        assertEquals(List.of(List.of(MOUTH), secondExit), restored.retired().stream().map(Mine.Retired::exitRoute).toList());
+        assertEquals(List.of(firstShelter), List.copyOf(restored.retired().getFirst().layout().graph().bunkers()));
+        assertTrue(restored.retired().stream().allMatch(site -> site.layout().retired().isEmpty()));
     }
 
     @Test

@@ -1,10 +1,22 @@
 # AUDIT-STATE — Operação Road to 1.0
 
-> Estado vivo e curto. Sobrescreve, não acumula. Última atualização: 2026-12-01.
+> Estado vivo e curto. Última atualização em 2026-12-20, com a candidata 0.4.287.
+
+## Prontidão da 0.4.287
 
 | Indicador | Valor |
 |---|---|
-| Fase atual | **Auditoria concluída** (fases 0 a 17); esperando as 11 decisões do autor e os 3 roteiros de jogo |
+| Candidata analisada | 0.4.287, commit `c6738e5b` |
+| [Critérios da 1.0](15-RELEASE-CRITERIA.md) | 2 cumpridos, 12 parciais, 9 em aberto e 12 a confirmar (35 ao todo) |
+| Testes existentes | Sentinela `fast` `20261220T211705Z` com a 0.4.287 antes do commit. Unidades, propriedades e 1.593 GameTests aprovados. |
+| Cobertura de salvamento nos GameTests | 724 de 1.204 linhas (60,1%). Meta de 75%. |
+| Próximo marco | [Beta 0.5.0](15-RELEASE-CRITERIA.md#o-que-bloqueia-a-beta-050). O último playtest foi da 0.4.286. |
+
+## Linha de base da auditoria de 2026-12-02
+
+| Indicador | Valor |
+|---|---|
+| Fase na linha de base | **Auditoria concluída** (fases 0 a 17). As escolhas iniciais foram registradas em 12-02. |
 | Commit analisado | `5c807933` (`origin/main`, 0.4.155) |
 | Branch | `docs/road-to-1.0`, local, sem push |
 | Fases concluídas | 0 a 17 (18 de 18) = 100% da auditoria de leitura e medição local |
@@ -15,17 +27,14 @@
 | Descobertas | 108 abertas após a revisão independente: 90 confirmadas, 18 hipóteses, 15 aguardam o autor; **S2: 7**, S3: 69, S4: 32; S0/S1: 0; 11 grupos de causa comum |
 | Falsos positivos | 5 no 08 (2 da revisão independente: VC-CONFLICT-0011, VC-BUG-0016), mais 3 explicados e 19 da fase 6 |
 | Testes executados | Sentinela `full` `20261202T021923Z`: tudo PASS (1.308 GameTests, auditoria, PIT 85% no limite); KF-012 isolado 0/20; 77% das baterias inteiras históricas limpas |
-| Bloqueadores da 1.0 | 7 S2 (VC-BUG-0009, 0018, 0019; VC-CONFLICT-0012, 0018; VC-FEATURE-0007; VC-PERF-0004) e os critérios vermelhos do 15 |
+| S2 identificadas na 0.4.155 | 7 (VC-BUG-0009, 0018, 0019; VC-CONFLICT-0012, 0018; VC-FEATURE-0007; VC-PERF-0004) |
 | Decisões do autor | DEC-101 a DEC-111 tomadas em 12-02, mais DEC-103a e DEC-104a ([20](20-DECISION-REGISTER.md) § Escolhas do autor). DEC-006 (roadmap) aprovada em 12-10. Pendente: DEC-004 (skills) |
 
-Os três indicadores pedidos são independentes: progresso da **auditoria** = 100% (com as limitações do 21 §21), progresso das **correções** 0%
-(a auditoria não corrige nada) e **prontidão para lançamento** = 3 de 35 critérios do 15 verdes (revisado em 12-02).
+O [relatório final](21-FINAL-REPORT.md) preserva a análise feita sobre a 0.4.155. A tabela acima registra a evidência
+disponível para a 0.4.287 e exige nova triagem de gravidade para fechar Q1.
 
 ## Próximo passo
 
-1. ~~O autor escolhe DEC-101 a DEC-111~~ (feito em 12-02). O autor aprova ou ajusta o escopo e o roadmap ([14](14-RELEASE-ROADMAP.md)), que precisa absorver o comportamento novo das DEC-103, 108 e 109.
-2. O autor joga os roteiros em `tests/` (Spark, save, cliente).
-3. A correção começa pela F0 e pela F1, uma descoberta por ciclo, em branch própria a partir da `main`, no processo do
-   `CLAUDE.md` §0.2.2.
-
-Leitura de entrada: [21-FINAL-REPORT](21-FINAL-REPORT.md).
+1. Medir a 0.4.287 em taiga e deserto para o primeiro resultado comparável da beta e validar o retorno à cama.
+2. Fechar os bloqueios de obra, curral, trabalho e registro em F0–F1b, uma causa por ciclo no fluxo do `CLAUDE.md` §0.2.2.
+3. Rodar os roteiros de salvamento, desempenho e cliente para os marcos seguintes.

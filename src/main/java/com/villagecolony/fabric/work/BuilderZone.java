@@ -36,11 +36,13 @@ final class BuilderZone {
 
     /**
      * O pé da peça ou, sem ele, a borda da zona — Regra 446: longe da obra, sem lugar de pé que a navegação aceite perto
-     * da peça, o construtor vai primeiro à zona, de onde põe tudo (ADR-037 B1), em vez de pôr de lado peça atrás de peça.
+     * da peça, o construtor tenta a zona (ADR-037 B1). A coluna sugerida na falta de piso também
+     * respeita as recusas. Sem destino aceito, a peça fica de lado (A-6).
      */
     static Optional<BlockPos> footOrZone(ServerWorld world, ConstructionProject project, BlockPos target,
                                          Entity worker, Set<BlockPos> refused) {
         return BuilderApproach.footOf(world, project, target, worker.getBlockPos(), refused)
+                .filter(foot -> !refused.contains(foot))
                 .or(() -> towardTheZone(world, project, worker.getPos(), refused));
     }
 

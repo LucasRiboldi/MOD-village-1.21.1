@@ -2,6 +2,7 @@ package com.villagecolony.core.construction.service;
 
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineShaft;
+import com.villagecolony.core.type.ColonyPos;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -58,12 +59,16 @@ public final class MineRegistry {
 
     /** Troca somente a geometria da mina que chegou ao fim, na mesma posição do registro. */
     public Mine replace(Mine mine, MineShaft shaft) {
+        return replace(mine, shaft, List.of());
+    }
+
+    public Mine replace(Mine mine, MineShaft shaft, List<ColonyPos> exitRoute) {
         List<Mine> sites = colonies.get(mine.colonyId());
         if (sites == null || !sites.contains(mine)) {
             throw new IllegalArgumentException("Mina fora do registro: " + mine.id());
         }
 
-        Mine replacement = mine.replaceShaft(shaft);
+        Mine replacement = mine.replaceShaft(shaft, exitRoute);
         sites.set(sites.indexOf(mine), replacement);
         return replacement;
     }

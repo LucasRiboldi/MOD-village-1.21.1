@@ -70,4 +70,5 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [086](ADR-086-roupa-das-profissoes.md) | A roupa de cada profissão é uma camada do cliente | Aceita, candidata | |
 | [087](ADR-087-mina-absorve-estruturas.md) | A mina absorve a estrutura que ela toca | Aceita, candidata | |
 | [088](ADR-088-guarda-unica-de-travamento.md) | Uma guarda única contra travamento, para todas as profissões | Aceita, não implementada | |
-| [090](ADR-090-historico-e-simulacao-da-superficie.md) | Histórico e simulação complementar da superfície da vila | Aceita, candidata | |
+| [089](ADR-089-seguranca-na-troca-da-mina.md) | Interior seco e saída antiga na troca da entrada da mina | Aceita, candidata | |
+| [090](ADR-090-historico-e-simulacao-da-superficie.md) | Histórico e simulação da superfície por save | Aceita, candidata | |

@@ -1,6 +1,6 @@
 # ADR-090 — Histórico e simulação da superfície da vila
 
-**Estado.** Opção C aprovada pelo autor como recurso complementar. Candidata desenvolvida na branch `codex/terreno-historico`.
+**Estado.** Opção C aprovada pelo autor como recurso complementar. Desenvolvida na branch `codex/terreno-historico` e integrada à candidata 0.4.290.
 
 ## Decisão
 

@@ -91,6 +91,12 @@ final class MinerSteps {
         }
         MinerCaution.keepOutOfWater(villager);
 
+        if (MineRelocation.guide(world, villager, job.task.colonyId())) {
+            job.lease.reset();
+            job.stalled = 0;
+            return false;
+        }
+
         if (job.target == null) {
             if (!maySearch) {
                 return false;

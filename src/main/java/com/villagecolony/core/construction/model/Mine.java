@@ -56,45 +56,20 @@ public final class Mine {
      */
     private boolean archRaised;
 
-    /**
-     * Quantas vezes o ramal fechou sem uma picareta — E45, 2026-09-16.
-     *
-     * <p><b>Guarda que o caminho de falha zera não é guarda.</b> O
-     * {@code MineArm.blocked} é apagado por {@code finish()} e por
-     * {@code restartAt}, isto é, exatamente pelo caminho que o laço
-     * percorre — e por isso ele nunca chegou a limite nenhum. Este
-     * contador mora na <b>mina</b>, e não no braço, porque o braço é
-     * solto e reocupado a cada passagem: só o que sobrevive à passagem
-     * consegue contá-las.
-     *
-     * <p>Quem o zera é a picareta tirando bloco do mundo — ver
-     * {@link #pickaxeTook()} —, e <b>só</b> ela. É o mesmo dono adotado
-     * em 2026-09-11, pelo mesmo motivo: quem prova progresso é o bloco
-     * saindo, não o servir da posição.
-     *
-     * <p>O playtest de 2026-09-16 fez esta conta chegar a 17.518 em
-     * trinta e um minutos, com zero pedra quebrada.
-     */
-    private int turnsWithoutAPickaxe;
-
-    /**
-     * Quantas hélices já foram tentadas neste nível — E45, 2026-09-16.
-     *
-     * <p>Separado de {@link #turnsWithoutAPickaxe} porque conta outra
-     * coisa: aquele mede a paciência com <b>este</b> desenho, e este
-     * mede quantos desenhos já se tentou antes de culpar a boca. Girar
-     * zera o primeiro e incrementa o segundo.
-     *
-     * <p>Não é gravado no save: uma sessão nova merece tentar de novo, e
-     * a mina que renasce do disco pode ter o mundo mudado em volta.
-     */
-    private int helicesTried;
-
-    /** De onde a escada deste nível desce: o ponto de agora ou os deslocados ({@link MineStairPoints}). */
+    /** Tentativas da escada deste nível, no ponto de agora ou nos deslocados (E45). */
     private final MineStairPoints stairPoints = new MineStairPoints();
 
     /** Nível do topo, de uma descida só: ramais 1 a 3 fechados (Regra 348). Lido do mundo, fora do save. */
     private boolean oneDescent;
+
+    /** ADR-089. Uma escavação antiga conserva a rota de saída e a planta, fora do trabalho ativo. */
+    public record Retired(Mine layout, List<ColonyPos> exitRoute) {
+        public Retired {
+            exitRoute = List.copyOf(exitRoute);
+        }
+    }
+
+    private final List<Retired> retired = new ArrayList<>();
 
     private Mine(UUID colonyId, UUID id, @Nullable Camp camp, MineShaft shaft, int[] cuts) {
         this.colonyId = Objects.requireNonNull(colonyId, "colonyId");
@@ -123,11 +98,28 @@ public final class Mine {
 
     /** Mantém identidade e vínculo com a casa quando a escavação precisa mudar de frente. */
     public Mine replaceShaft(MineShaft next) {
+        return replaceShaft(next, List.of());
+    }
+
+    public Mine replaceShaft(MineShaft next, List<ColonyPos> exitRoute) {
         Mine replacement = new Mine(colonyId, id, camp, next, new int[ARMS]);
         if (camp != null && archRaised) {
             replacement.archIsUp();
         }
+        replacement.retired.addAll(retired);
+        retired.clear();
+        if (!exitRoute.isEmpty()) {
+            replacement.restoreRetired(new Retired(this, exitRoute));
+        }
         return replacement;
+    }
+
+    public List<Retired> retired() {
+        return Collections.unmodifiableList(retired);
+    }
+
+    public void restoreRetired(Retired site) {
+        retired.add(site);
     }
 
     /**
@@ -398,27 +390,27 @@ public final class Mine {
      * O ramal fechou e nenhuma pedra saiu — E45, 2026-09-16.
      *
      * <p>Chamado por quem fecha o ramal, uma vez por passagem. Ver
-     * {@link #turnsWithoutAPickaxe} para por que a conta mora aqui.
+     * {@link #turnsWithoutAPickaxe()} para consultar a conta da mina.
      *
      * @return se esta foi a volta que encheu a conta
      */
     public boolean turnedWithoutAPickaxe() {
-        return ++turnsWithoutAPickaxe >= TURNS_BEFORE_REROUTING;
+        return stairPoints.turnedWithoutAPickaxe();
     }
 
     /**
      * A picareta tirou um bloco: a mina está progredindo.
      *
      * <p>É o <b>único</b> jeito de zerar a conta, e é o ponto inteiro do
-     * E45 — ver {@link #turnsWithoutAPickaxe}.
+     * E45 — ver {@link #turnsWithoutAPickaxe()}.
      */
     public void pickaxeTook() {
-        turnsWithoutAPickaxe = 0;
+        stairPoints.resetTurns();
     }
 
     /** Quantas voltas seguidas sem picareta a mina acumulou. */
     public int turnsWithoutAPickaxe() {
-        return turnsWithoutAPickaxe;
+        return stairPoints.turnsWithoutAPickaxe();
     }
 
     /** Marca se este nível é do topo, de uma descida só (Regra 348). */
@@ -428,7 +420,7 @@ public final class Mine {
 
     /** Recomeça os ramais na mesma escada, sem girar e sem contar hélice (Regra 348). */
     public void retryTheStair() {
-        turnsWithoutAPickaxe = 0;
+        stairPoints.resetTurns();
         restartArmsOn(shaft);
     }
 
@@ -437,10 +429,7 @@ public final class Mine {
      * partidas, {@link #mouthIsHopeless()} culpa a boca. Zera a conta de voltas. Só abaixo do topo (Regra 348).
      */
     public void reroute() {
-        helicesTried++;
-
-        turnsWithoutAPickaxe = 0;
-        restartArmsOn(stairPoints.next(shaft, helicesTried, graph.stairTo(shaft.entry()).isPresent()));
+        restartArmsOn(stairPoints.reroute(shaft, graph.stairTo(shaft.entry()).isPresent()));
     }
 
     /**
@@ -450,7 +439,7 @@ public final class Mine {
      * o poço iniciado não é da mina, é de quem a plantou no mundo.
      */
     public boolean mouthIsHopeless() {
-        return helicesTried >= HELICES_BEFORE_BLAMING_THE_MOUTH;
+        return helicesTried() >= HELICES_BEFORE_BLAMING_THE_MOUTH;
     }
 
     /** Quantas vezes a escada deste nível mudou de ponto. */
@@ -460,7 +449,7 @@ public final class Mine {
 
     /** Quantas hélices esta mina já tentou neste nível. */
     public int helicesTried() {
-        return helicesTried;
+        return stairPoints.helicesTried();
     }
 
     /**

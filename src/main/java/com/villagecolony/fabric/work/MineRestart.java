@@ -99,9 +99,7 @@ final class MineRestart {
         }
 
         var descent = mine.camp().map(Mine.Camp::descent).orElseGet(() -> mine.shaft().descent().clockwise());
-        Mine fresh = VillageColonyMod.MINES.replace(mine, MineCover.opening(world, mouth, descent));
-
-        MineEntrance.opened(mine.id(), fresh.entry());
+        Mine fresh = MineRelocation.move(world, mine, MineCover.opening(world, mouth, descent));
         if (mine.camp().isPresent()) {
             MineFurnishing.lightMine(world, fresh);
         } else {

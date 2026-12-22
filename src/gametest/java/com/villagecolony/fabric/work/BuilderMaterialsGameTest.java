@@ -10,6 +10,7 @@ import com.villagecolony.core.construction.model.MaterialRequest;
 import com.villagecolony.core.coordination.ColonyCycle;
 import com.villagecolony.core.resource.model.ResourceTally;
 import com.villagecolony.core.storage.model.WorkerStorage;
+import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskPriority;
 import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ColonyPos;
@@ -639,6 +640,39 @@ public final class BuilderMaterialsGameTest implements FabricGameTest {
             }
         }
         throw new AssertionError("não foi encontrado um cenário sem vila gerada para testar a acácia");
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "builder_materials_current_layer")
+    public void theWorkshopFinishesTheCurrentLayerBeforeStockingTheNext(TestContext context) {
+        Setup setup = setUp(context, context.getAbsolutePos(new BlockPos(2, 2, 2)), Items.OAK_STAIRS);
+        var blocks = new java.util.ArrayList<BlueprintBlock>();
+        blocks.add(new BlueprintBlock(new ColonyPos(0, 0, 0), ResourceId.vanilla("oak_stairs")));
+        blocks.add(new BlueprintBlock(new ColonyPos(1, 0, 0), ResourceId.vanilla("oak_fence")));
+        for (int x = 0; x < 8; x++) {
+            blocks.add(new BlueprintBlock(new ColonyPos(x, 1, 0), ResourceId.vanilla("oak_stairs")));
+        }
+        var plan = ConstructionProject.plan(setup.colony().id(),
+                Blueprint.of(ResourceId.vanilla("layered_test"), blocks), setup.builderChest());
+        VillageColonyMod.CONSTRUCTIONS.register(plan);
+        try {
+            Inventory chest = (Inventory) context.getWorld().getBlockEntity(
+                    MinecraftTypeAdapter.toBlockPos(setup.carpenterChest()));
+            chest.setStack(0, new ItemStack(Items.OAK_PLANKS, 32));
+            chest.setStack(1, new ItemStack(Items.STICK, 8));
+            var order = Task.create(setup.colony().id(), TaskType.CRAFT_WOOD_MATERIAL, TaskPriority.CONSTRUCTION_MATERIAL,
+                    ResourceType.OAK_STAIRS, 1);
+            var job = new CraftingWork.Job(order);
+            CraftingSteps.produceForWork(context.getWorld(), job, setup.carpenter());
+            context.assertTrue(count(context, setup.carpenterChest(), Items.OAK_STAIRS) == 4,
+                    "a oficina deve entregar o primeiro lote de escada");
+            CraftingSteps.produceForWork(context.getWorld(), job, setup.carpenter());
+            context.assertTrue(count(context, setup.carpenterChest(), Items.OAK_FENCE) == 3,
+                    "a peça da camada em uso deve sair antes de outro lote para cima");
+        } finally {
+            VillageColonyMod.CONSTRUCTIONS.removeOfColony(setup.colony().id());
+            setup.cleanUp();
+        }
+        context.complete();
     }
 
     private record Setup(Colony colony, UUID builder, UUID carpenter, ColonyPos builderChest,

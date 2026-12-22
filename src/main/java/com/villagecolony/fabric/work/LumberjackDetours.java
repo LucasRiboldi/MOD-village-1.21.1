@@ -4,12 +4,14 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.fabric.integration.TreeHarvester;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * O lenhador parado no caminho tenta um desvio antes de desistir da árvore —
@@ -30,18 +32,19 @@ final class LumberjackDetours {
     }
 
     /** Conduz ao tronco ou aciona a recuperação quando a caminhada não progride. */
-    static LumberjackWork.Outcome approachTree(ServerWorld world, VillagerEntity villager, LumberjackWork.Job job) {
+    static LumberjackWork.Outcome approachTree(
+            ServerWorld world, VillagerEntity villager, LumberjackWork.Job job, WorkerStorage storage) {
         if (WorkHours.isWorkTime(world, villager) && TreeChoice.noCloser(job, villager.getBlockPos())) {
             String why = TreeChoice.gotNoCloser(job.noCloser);
             return retryApproach(world, villager, job)
                     ? LumberjackWork.Outcome.WORKED
-                    : TreeChoice.giveUp(world, job, villager.getUuid(), why);
+                    : recoverOrGiveUp(world, villager, job, storage, why);
         }
         // Copa baixa: a folha dos pés e da cabeça na coluna encostada sai ao chegar perto (Regra 324).
         if (TrunkStand.clear(world, villager, job.plan.base()) > 0) {
             job.stall.reset();
         }
-        TreeChoice.walkTo(world, villager, job);
+        TreeApproach.walkTo(world, villager, job);
         return LumberjackWork.Outcome.WORKED;
     }
 
@@ -53,7 +56,7 @@ final class LumberjackDetours {
         }
         job.triedAlternateStand = true;
 
-        BlockPos previous = TreeChoice.standFor(world, job);
+        BlockPos previous = TreeApproach.standFor(world, job);
         Optional<BlockPos> alternate = TreeApproach.reachableSide(world, villager, tree, previous);
         if (alternate.isEmpty()) {
             return false;
@@ -64,8 +67,98 @@ final class LumberjackDetours {
         job.stalled = 0;
         job.noCloser = 0;
         job.closest = Double.MAX_VALUE;
-        TreeChoice.walkTo(world, villager, job);
+        TreeApproach.walkTo(world, villager, job);
         return true;
+    }
+
+    /** Regra 576: depois de perder o caminho, tente outra árvore sem devolver o pedido de madeira. */
+    static LumberjackWork.Outcome recoverOrGiveUp(ServerWorld world, VillagerEntity villager,
+            LumberjackWork.Job job, WorkerStorage storage, String why) {
+        if (TreeChoice.shouldMarkUnreachable(job) && TreeChoice.canSwitchTree(job, job.plan.base())) {
+            TreeHarvester.Plan blocked = job.plan;
+            LumberjackWork.Outcome result = TreeChoice.tryNearbyTree(world, villager, job, storage);
+            if (job.plan != blocked || result == LumberjackWork.Outcome.DONE) {
+                leaveIntactTree(world, villager, blocked);
+                if (job.plan == blocked) {
+                    job.plan = null;
+                }
+                TreeApproach.pause(world, blocked.base(), TreeHarvester.trunkOf(world, blocked.base()));
+                job.stall.reset();
+                return result;
+            }
+        }
+        return giveUp(world, villager, job, why);
+    }
+
+    /** Um plano intacto sai sem acionar a finalização reservada ao corte em andamento. */
+    private static void leaveIntactTree(ServerWorld world, VillagerEntity villager, TreeHarvester.Plan plan) {
+        world.setBlockBreakingInfo(villager.getId(), plan.blocks().getFirst(), -1);
+        TreeClaims.unclaim(plan);
+    }
+
+    /**
+     * Devolve à fila a tarefa de um lenhador que parou de andar.
+     *
+     * <p>Mesmo desfecho do trabalhador sem baú, e pelo mesmo motivo: a
+     * tarefa continua fazendo sentido, e quem não a fará é este
+     * trabalhador. Solta o tronco reservado, apaga o destino para o
+     * aldeão voltar à agenda Vanilla, e diz o que houve — este caminho
+     * em silêncio seria indistinguível de trabalho acontecendo, que é a
+     * forma que o E1 assume toda vez que reaparece.
+     *
+     * <p><b>E o motivo vem de quem desistiu</b> — 2026-09-09. A linha
+     * imprimia {@link TreeChoice#stallLimit}, que é a <b>constante</b>: ela dizia
+     * <i>"made no progress for 2400 work ticks"</i> em desistências
+     * separadas por 600 tiques, e a mesma frase saía para os dois
+     * guardas — o de imobilidade, que fala aos 300, e o de travamento,
+     * que fala aos 2.400. Oito vezes de diferença com o mesmo texto.
+     * Quase mandou procurar o defeito no guarda em vez de no castigo,
+     * na sessão de 09-05.
+     *
+     * <p>É o molde que o mineiro já usa: {@code MinerDetours.giveUp} recebe
+     * o motivo pronto de quem o chamou, com o número que aquele guarda
+     * de fato contou.
+     *
+     * @param why o que aconteceu, com o contador de verdade — não a
+     *     constante do limite
+     */
+    private static LumberjackWork.Outcome giveUp(
+            ServerWorld world, VillagerEntity villager, LumberjackWork.Job job, String why) {
+
+        UUID workerId = villager.getUuid();
+        BlockPos target = job.plan == null ? null : job.plan.base();
+        job.task.release(why);
+
+        WorkTargets.clear(workerId);
+
+        VillageColonyMod.LOGGER.info(
+                "Worker {} {}{} — wood task returned to the queue",
+                LumberjackReport.shortId(workerId),
+                why,
+                job.plan == null
+                        ? " while looking for a tree"
+                        : " on the tree at " + job.plan.base().toShortString());
+
+        if (TreeChoice.shouldMarkUnreachable(job)) {
+            // A outra metade da Regra 9, e o que fecha o G2. Soltar a
+            // tarefa sem esquecer a árvore troca de trabalhador e não de
+            // problema: a busca é determinística a partir do centro, essa
+            // árvore continua sendo a mais próxima, e o substituto anda
+            // até ela para travar no mesmo lugar.
+            TreeMarks.markUnreachable(world, job.plan.base());
+            leaveIntactTree(world, villager, job.plan);
+            job.plan = null;
+        }
+
+        // E a madeira descansa para ele — ADR-010. Esquecer a árvore
+        // manda o lenhador para a seguinte; quando é a floresta inteira
+        // que não se alcança, a seguinte também não vai render, e o que
+        // faz a colônia continuar produzindo é ele mudar de foco.
+        //
+        // <b>Pela porta única desde 2026-09-10</b> — ver WorkerStrikes.
+        WorkerStrikes.gaveUp(workerId, job.task, target);
+
+        return LumberjackWork.Outcome.DONE;
     }
 
     /**
@@ -94,7 +187,7 @@ final class LumberjackDetours {
 
         job.detours++;
 
-        BlockPos stand = TreeChoice.standFor(world, job);
+        BlockPos stand = TreeApproach.standFor(world, job);
         BlockPos aim = WorkTargets.of(villager.getUuid())
                 .filter(target -> !target.equals(tree))
                 .orElse(stand);

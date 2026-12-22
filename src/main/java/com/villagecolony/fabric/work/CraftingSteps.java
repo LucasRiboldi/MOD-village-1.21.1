@@ -94,30 +94,19 @@ final class CraftingSteps {
             return false;
         }
 
-        // <b>Este laço para no primeiro material que ele consegue
-        // produzir, então a ordem é a prioridade do fabricante</b> — e
-        // ela não era escolhida. {@code remainingMaterials} devolvia
-        // mapa sem ordem até 2026-09-09, e o fabricante atendia o que o
-        // sorteio mandasse.
-        //
-        // A sessão de 09-09 mediu o preço: treze lotes de escada, sete
-        // de tábua, uma porta, uma vidraça — e <b>zero troncos
-        // descascados</b>, com 59 toras no baú e o construtor parado em
-        // "waiting for minecraft:stripped_oak_log". Descascar é o único
-        // material que só sai daqui, e era o único que nunca ganhava a
-        // vez; as dezesseis peças riscadas naquela casa foram todas ela.
-        //
-        // Agora a ordem é a da planta, e o primeiro material da lista é
-        // o do bloco em que o construtor está parado — {@code nextBlock}
-        // é a primeira posição que falta, e é dela que a lista começa a
-        // ser contada. Não há prioridade a escrever aqui: basta a ordem
-        // chegar inteira.
+        Colony owner = colony.get();
+        ConstructionProject project = open.get();
+        List<ColonyPos> chests = ColonyChests.nearestFirst(world, owner.id(), owner.center());
 
-        List<ColonyPos> chests =
-                ColonyChests.nearestFirst(world, colony.get().id(), colony.get().center());
+        // A camada em execução tem preferência. Se não der trabalho para esta oficina,
+        // a planta inteira ainda pode aproveitar os ingredientes disponíveis.
+        return produceFirstMissing(world, job, workerId, owner, chests, project.currentLayerMaterials())
+                || produceFirstMissing(world, job, workerId, owner, chests, project.remainingMaterials());
+    }
 
-        for (Map.Entry<ResourceId, Integer> remaining
-                : open.get().remainingMaterials().entrySet()) {
+    private static boolean produceFirstMissing(ServerWorld world, Job job, UUID workerId, Colony colony,
+            List<ColonyPos> chests, Map<ResourceId, Integer> demand) {
+        for (Map.Entry<ResourceId, Integer> remaining : demand.entrySet()) {
             ResourceId wanted = remaining.getKey();
 
             // Cada oficina lavra a sua família — 2026-09-09. Sem esta
@@ -135,20 +124,20 @@ final class CraftingSteps {
             }
 
             if (ColonyChests.countIn(world, chests, item.get()) >= remaining.getValue()) {
-                // A colônia já cobre toda a demanda restante desta peça.
+                // A colônia já cobre a demanda desta passagem.
                 continue;
             }
 
-            if (strip(world, colony.get(), wanted, workerId)) {
+            if (strip(world, colony, wanted, workerId)) {
                 job.delivered++;
 
                 return true;
             }
 
-            ColonySupply.StockResult result = stockFor(world, colony.get(), workerId, item.get(), remaining.getValue());
+            ColonySupply.StockResult result = stockFor(world, colony, workerId, item.get(), remaining.getValue());
 
             if (result.successful()) {
-                recordWithBenchBonus(world, job, workerId, item.get(), colony.get().center(), result.delivered());
+                recordWithBenchBonus(world, job, workerId, item.get(), colony.center(), result.delivered());
 
                 return true;
             }

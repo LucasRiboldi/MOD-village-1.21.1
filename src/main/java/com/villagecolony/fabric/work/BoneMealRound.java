@@ -72,6 +72,7 @@ final class BoneMealRound {
         long day;
 
         final Set<BlockPos> fed = new HashSet<>();
+        final Map<BlockPos, UUID> reserved = new HashMap<>();
 
         Round(long day) {
             this.day = day;
@@ -100,8 +101,11 @@ final class BoneMealRound {
             return false;
         }
 
-        Optional<BlockPos> crop = next(world, colonyId, cropsOf(world, colonyId, farmer), villager.getBlockPos(),
-                dayOf(world));
+        List<BlockPos> available = cropsOf(world, colonyId, farmer).stream()
+                .filter(at -> !FarmerSetAside.isSetAside(farmer, at, world.getTime()))
+                .filter(at -> !FarmOwners.isFullFor(farmer, at))
+                .toList();
+        Optional<BlockPos> crop = next(world, colonyId, available, villager.getBlockPos(), dayOf(world));
 
         if (crop.isEmpty()) {
             QUIET.put(farmer, world.getTime() + EVERY);
@@ -110,7 +114,8 @@ final class BoneMealRound {
         }
 
         IdleLog.clear(colonyId, FarmerWork.SUBJECT);
-        job.target = crop.get();
+        job.target = crop.get().toImmutable();
+        ROUNDS.get(colonyId).reserved.put(job.target, farmer);
         job.chore = FarmerWork.Chore.FERTILIZE;
         job.stalled = 0;
         WorkTargets.set(farmer, job.target);
@@ -125,6 +130,11 @@ final class BoneMealRound {
         }
 
         UUID colonyId = job.task.colonyId();
+        Round round = ROUNDS.get(colonyId);
+        if (round == null || !villager.getUuid().equals(round.reserved.get(job.target))) {
+            FarmerWork.release(villager.getUuid(), job);
+            return;
+        }
         Optional<Source> source = feed(world, colonyId, job.target, composterOf(world, villager),
                 ColonyChests.ownFirst(world, colonyId, storage.chestPosition()));
 
@@ -197,7 +207,7 @@ final class BoneMealRound {
         BlockPos nearestFed = null;
 
         for (BlockPos crop : crops) {
-            if (!isGreen(world.getBlockState(crop))) {
+            if (round.reserved.containsKey(crop) || !isGreen(world.getBlockState(crop))) {
                 continue;
             }
 
@@ -208,7 +218,7 @@ final class BoneMealRound {
             }
         }
 
-        if (nearest == null && nearestFed != null) {
+        if (nearest == null && nearestFed != null && round.reserved.isEmpty()) {
             round.fed.clear();
             nearest = nearestFed;
         }
@@ -220,8 +230,9 @@ final class BoneMealRound {
     static Optional<Source> feed(ServerWorld world, UUID colonyId, BlockPos crop, Optional<BlockPos> composter,
                                  List<ColonyPos> chests) {
         BlockState state = world.getBlockState(crop);
+        Round round = ROUNDS.computeIfAbsent(colonyId, id -> new Round(dayOf(world)));
 
-        if (!isGreen(state)) {
+        if (!isGreen(state) || round.fed.contains(crop)) {
             return Optional.empty();
         }
 
@@ -229,7 +240,7 @@ final class BoneMealRound {
 
         ((CropBlock) state.getBlock()).grow(world, world.getRandom(), crop, state);
         world.syncWorldEvent(WorldEvents.BONE_MEAL_USED, crop, 15);
-        ROUNDS.computeIfAbsent(colonyId, id -> new Round(world.getTimeOfDay() / 24_000L)).fed.add(crop.toImmutable());
+        round.fed.add(crop.toImmutable());
 
         return Optional.of(source);
     }
@@ -283,6 +294,14 @@ final class BoneMealRound {
 
     private static BlockPos closer(BlockPos from, BlockPos best, BlockPos candidate) {
         return best == null || from.getSquaredDistance(candidate) < from.getSquaredDistance(best) ? candidate : best;
+    }
+
+    /** Libera somente a reserva do fazendeiro que deixou o alvo. */
+    static void release(UUID colonyId, UUID farmer, BlockPos crop) {
+        Round round = ROUNDS.get(colonyId);
+        if (round != null) {
+            round.reserved.remove(crop, farmer);
+        }
     }
 
     /** Esquece a volta e o pó surgido de uma colônia. Para o teste de jogo. */

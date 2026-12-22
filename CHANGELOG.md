@@ -18,6 +18,25 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.293] — candidata
+
+- O Pastor deixa a ovelha sem acesso em espera por pelo menos 600 tiques e procura outra com caminho livre. Ele conserva o pedido de lã e registra a espera em `VC_SHEEP_WAIT` e no diário do save.
+
+## [0.4.292] — candidata
+
+- O Lenhador que perde o caminho depois de escolher uma árvore tenta outra conhecida por perto. Se encontrar acesso, mantém o pedido de madeira e deixa a primeira em pé por pelo menos 600 tiques.
+
+## [0.4.291] — candidata
+
+- O Construtor deixa em espera a peça sem acesso quando já esgotou as aproximações e avança em outra ao alcance na mesma obra.
+
+## [0.4.289] — candidata
+
+- A oficina atende primeiro a camada da obra em andamento. O diário mede a espera do carpinteiro a partir da confirmação dos insumos.
+- O fazendeiro procura outra colheita quando uma fica em espera. O Zelador segue pelo trecho de rua que começou.
+- O lenhador tenta outra árvore conhecida quando o caminho falha e procura árvores maduras perto de casa antes de andar longe. O Pastor escolhe o curral equivalente mais próximo do animal.
+- Cada save guarda o diário das sessões de jogo. O Sentinela cobre as nove profissões e a gravação do diário.
+
 ## [0.4.287] — candidata
 
 - À noite, quem estoura o prazo para chegar à cama tenta o caminho novamente e mantém a reserva se a cama estiver intacta e desocupada (Regra 579).

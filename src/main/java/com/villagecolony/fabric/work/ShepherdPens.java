@@ -14,6 +14,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
@@ -105,7 +106,6 @@ final class ShepherdPens {
 
     private ShepherdPens() {
     }
-
     static void clearAll() {
         PENS.clear();
         READ_AT.clear();
@@ -153,16 +153,22 @@ final class ShepherdPens {
 
     /** A navegação existente comprova o trajeto do pastor até cada entrada candidata — ADR-046. */
     static Optional<Pen> forSpecies(ServerWorld world, Colony colony, EntityType<?> species,
-            net.minecraft.entity.passive.VillagerEntity shepherd, @Nullable Pen except, boolean onlyOwn) {
+            VillagerEntity shepherd, @Nullable Pen except, boolean onlyOwn) {
         return forSpecies(world, colony, species, shepherd.getBlockPos(), except, onlyOwn,
                 access -> canReach(shepherd, access));
     }
 
-    static Optional<Pen> reachableFrom(ServerWorld world, Pen pen, net.minecraft.entity.passive.VillagerEntity shepherd) {
+    /** Regra 72: em empate, encurta a condução do animal solto até a entrada alcançável. */
+    static Optional<Pen> forLooseAnimal(ServerWorld world, Colony colony, AnimalEntity animal, VillagerEntity shepherd) {
+        return forSpecies(world, colony, animal.getType(), animal.getBlockPos(), null, false,
+                access -> canReach(shepherd, access));
+    }
+
+    static Optional<Pen> reachableFrom(ServerWorld world, Pen pen, VillagerEntity shepherd) {
         return nearestAccess(world, pen, shepherd.getBlockPos(), access -> canReach(shepherd, access));
     }
 
-    static boolean canReach(net.minecraft.entity.passive.VillagerEntity shepherd, Access access) {
+    static boolean canReach(VillagerEntity shepherd, Access access) {
         if (!ActiveArea.covers((net.minecraft.server.world.ServerWorld) shepherd.getWorld(), access.outside())) {
             return false; // Regra 567
         }

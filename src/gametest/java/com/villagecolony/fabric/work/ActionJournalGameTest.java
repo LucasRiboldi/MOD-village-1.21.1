@@ -27,6 +27,89 @@ import java.util.UUID;
  */
 public class ActionJournalGameTest implements FabricGameTest {
 
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "action_journal_save", tickLimit = 20)
+    public void theActiveSaveKeepsEveryProfessionAndTheFullWorkerIdentity(TestContext context) throws IOException {
+        var server = context.getWorld().getServer();
+        Path folder = server.getSavePath(net.minecraft.util.WorldSavePath.ROOT)
+                .resolve("villagecolony").resolve("actions");
+        Path log = java.util.Objects.requireNonNull(ActionJournal.file());
+        UUID colony = UUID.randomUUID();
+        var workers = new java.util.EnumMap<ProfessionType, UUID>(ProfessionType.class);
+
+        try {
+            for (ProfessionType profession : ProfessionType.values()) {
+                UUID worker = UUID.randomUUID();
+                workers.put(profession, worker);
+                VillageColonyMod.WORKERS.register(worker, colony).assign(profession);
+                ActionJournal.action(worker, "TEST_OBSERVATION", "sample", 1, context.getAbsolutePos(BlockPos.ORIGIN),
+                        "save coverage");
+            }
+            ActionJournal.flush();
+            Path saved = folder.resolve(log.getFileName());
+            context.assertTrue(Files.isRegularFile(saved), "o diário também deve gravar dentro do save ativo");
+            var entries = new java.util.EnumMap<ProfessionType, Integer>(ProfessionType.class);
+            for (String line : Files.readAllLines(saved, StandardCharsets.UTF_8)) {
+                if (!line.contains(colony.toString())) {
+                    continue;
+                }
+                var row = com.google.gson.JsonParser.parseString(line).getAsJsonObject();
+                ProfessionType profession = ProfessionType.valueOf(row.get("prof").getAsString());
+                context.assertTrue(workers.get(profession).toString().equals(row.get("workerId").getAsString())
+                                && row.has("at") && row.has("mod"),
+                        "cada ação deve identificar o aldeão, a versão e a hora");
+                entries.merge(profession, 1, Integer::sum);
+            }
+            context.assertTrue(entries.size() == workers.size() && entries.values().stream().allMatch(n -> n == 1),
+                    "cada profissão deve gravar exatamente uma observação: " + entries);
+            context.complete();
+        } finally {
+            workers.values().forEach(VillageColonyMod.WORKERS::remove);
+        }
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "action_journal_ready", tickLimit = 20)
+    public void theCarpenterJournalTimesOnlyAnObservedReadyOrder(TestContext context) {
+        var world = context.getWorld();
+        var chestAt = context.getAbsolutePos(new BlockPos(2, 2, 2));
+        var position = com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toColonyPos(chestAt);
+        UUID colony = UUID.randomUUID();
+        UUID worker = UUID.randomUUID();
+        VillageColonyMod.COLONIES.register(com.villagecolony.core.colony.model.Colony.create(colony, position));
+        VillageColonyMod.WORKERS.register(worker, colony).assign(ProfessionType.CARPENTER);
+        VillageColonyMod.STORAGES.register(com.villagecolony.core.storage.model.WorkerStorage.of(worker, position));
+        world.setBlockState(chestAt, net.minecraft.block.Blocks.CHEST.getDefaultState());
+        try {
+            var task = Task.create(colony, TaskType.CRAFT_WOOD_MATERIAL, TaskPriority.PRODUCTION,
+                    ResourceType.OAK_STAIRS, 4);
+            context.assertFalse(CraftInput.ready(world, task), "o pedido nasce sem madeira");
+            context.assertFalse(ActionJournal.pending().stream().anyMatch(line -> line.contains("TASK_READY")
+                            && line.contains(task.id().toString())), "a falta de madeira não é prontidão");
+
+            var chest = (net.minecraft.inventory.Inventory) world.getBlockEntity(chestAt);
+            chest.setStack(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.OAK_PLANKS, 16));
+            CraftInput.clearAll();
+            context.assertTrue(CraftInput.ready(world, task) && CraftInput.ready(world, task),
+                    "a madeira deve deixar a encomenda pronta, inclusive na consulta repetida");
+            task.reserveFor(worker);
+            task.start();
+            task.complete();
+
+            var entries = ActionJournal.pending().stream().filter(line -> line.contains(task.id().toString()))
+                    .map(line -> com.google.gson.JsonParser.parseString(line).getAsJsonObject()).toList();
+            context.assertTrue(entries.stream().filter(row -> row.get("action").getAsString().equals("TASK_READY"))
+                            .count() == 1, "o diário deve registrar uma vez quando a peça pode ser feita");
+            context.assertTrue(entries.stream().anyMatch(row -> row.get("action").getAsString().equals("TASK_STARTED")
+                            && row.has("ticks") && row.get("ticks").getAsLong() == 0),
+                    "o início no mesmo tique da confirmação deve registrar espera zero");
+        } finally {
+            VillageColonyMod.STORAGES.remove(worker);
+            VillageColonyMod.WORKERS.remove(worker);
+            VillageColonyMod.COLONIES.remove(colony);
+            CraftInput.clearAll();
+        }
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "timeline_reason", tickLimit = 20)
     public void resumingWorkRecordsTheReasonForThePreviousStop(TestContext context) throws IOException {
         Path before = ActionJournal.file();
@@ -270,39 +353,26 @@ public class ActionJournalGameTest implements FabricGameTest {
             var constructor = jobClass.getDeclaredConstructor(Task.class, net.minecraft.util.math.Box.class);
             constructor.setAccessible(true);
             Object job = constructor.newInstance(task, sheep.getBoundingBox());
-            var target = jobClass.getDeclaredField("sheep");
-            target.setAccessible(true);
-            target.set(job, sheep.getUuid());
-            var giveUp = java.util.Arrays.stream(ShepherdWork.class.getDeclaredMethods())
-                    .filter(method -> method.getName().equals("giveUp")).findFirst().orElseThrow();
-            giveUp.setAccessible(true);
-            if (giveUp.getParameterCount() == 2) {
-                giveUp.invoke(null, shepherd.getUuid(), job);
-            } else {
-                giveUp.invoke(null, shepherd.getUuid(), job, shepherd, sheep);
+            var setAside = ShepherdWork.class.getDeclaredMethod("setAside",
+                    net.minecraft.server.world.ServerWorld.class, net.minecraft.entity.passive.VillagerEntity.class,
+                    jobClass, net.minecraft.entity.passive.SheepEntity.class, String.class);
+            setAside.setAccessible(true);
+            setAside.invoke(null, context.getWorld(), shepherd, job, sheep, "approach timeout");
+            setAside.invoke(null, context.getWorld(), shepherd, job, sheep, "stationary");
+            ActionJournal.flush();
+            List<String> events = Files.readAllLines(journal, StandardCharsets.UTF_8);
+            for (String reason : List.of("approach timeout", "stationary")) {
+                context.assertTrue(events.stream().anyMatch(event ->
+                                event.contains("SET_ASIDE") && event.contains(reason)
+                                        && event.contains(shepherd.getUuid().toString())
+                                        && event.contains(shepherd.getBlockPos().toShortString())
+                                        && event.contains(sheep.getUuid().toString())
+                                        && event.contains("ticks=" + ShepherdShearingTargets.WAIT)
+                                        && event.contains("\"x\":" + sheep.getBlockPos().getX())
+                                        && event.contains("\"y\":" + sheep.getBlockPos().getY())
+                                        && event.contains("\"z\":" + sheep.getBlockPos().getZ())),
+                        "a espera deve registrar ovelha, pastor, prazo e motivo: " + events);
             }
-            ActionJournal.flush();
-            String content = Files.readString(journal, StandardCharsets.UTF_8);
-            context.assertTrue(content.contains("GAVE_UP") && content.contains("approach timeout")
-                            && content.contains(shepherd.getBlockPos().toShortString())
-                            && content.contains("\"x\":" + sheep.getBlockPos().getX())
-                            && content.contains("\"y\":" + sheep.getBlockPos().getY())
-                            && content.contains("\"z\":" + sheep.getBlockPos().getZ()),
-                    "a recusa deve registrar ovelha, pastor e motivo: " + content);
-            Task second = Task.create(UUID.randomUUID(), TaskType.COLLECT_WOOL, TaskPriority.PRODUCTION, ResourceType.WHITE_WOOL, 1);
-            second.reserveFor(shepherd.getUuid());
-            second.start();
-            Object stalledJob = constructor.newInstance(second, sheep.getBoundingBox());
-            target.set(stalledJob, sheep.getUuid());
-            var stall = jobClass.getDeclaredField("stall");
-            stall.setAccessible(true);
-            var still = WorkStall.class.getDeclaredField("still");
-            still.setAccessible(true);
-            still.setInt(stall.get(stalledJob), WorkStall.LIMIT);
-            giveUp.invoke(null, shepherd.getUuid(), stalledJob, shepherd, sheep);
-            ActionJournal.flush();
-            context.assertTrue(Files.readString(journal, StandardCharsets.UTF_8).contains("stationary"),
-                    "a recusa por imobilidade deve informar o motivo");
         } finally {
             ActionJournal.writeTo(before);
             shepherd.discard();

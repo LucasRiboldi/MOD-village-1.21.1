@@ -269,6 +269,26 @@ public final class WorkshopFlowGameTest implements FabricGameTest {
                 "Regra 512: a areia do britador contou como bloqueio do fundidor: " + shop.line())));
     }
 
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "workshop_smelter_ready_first", tickLimit = 520)
+    public void theSmelterMakesGlassWhileTheSandstoneOrderWaits(TestContext context) {
+        Shop shop = new Shop(context, ProfessionType.SMELTER, 1);
+        shop.stock(Items.SAND, 8);
+        shop.stock(Items.COAL, 8);
+        Task sandstone = shop.order(TaskType.SMELT_MATERIAL, ResourceType.SMOOTH_SANDSTONE, 1);
+        sandstone.reprioritize(TaskPriority.CONSTRUCTION_MATERIAL);
+        shop.order(TaskType.SMELT_MATERIAL, ResourceType.GLASS, 1);
+
+        for (int tick = 1; tick <= 460; tick += 20) {
+            context.runAtTick(tick, () -> IdleHands.assignNow(context.getWorld(), shop.colony));
+        }
+
+        context.runAtTick(480, () -> shop.finish(() -> {
+            context.assertTrue(sandstone.state() == TaskState.AVAILABLE,
+                    "sem arenito, o pedido precisa ficar na fila");
+            context.assertTrue(shop.count(Items.GLASS) >= 1, "com areia e carvão, o fundidor precisa entregar vidro");
+        }));
+    }
+
     /** Uma colônia com um baú e artesãos do mesmo ofício. */
     private static final class Shop {
 

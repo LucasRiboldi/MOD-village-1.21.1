@@ -13,6 +13,7 @@ import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.TreeHarvester;
+import com.villagecolony.fabric.integration.VillageTrees;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
@@ -20,7 +21,7 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Qual árvore agora, e quando desistir dela.
@@ -144,17 +145,14 @@ public final class TreeChoice {
                 world, job.task.colonyId(), ProfessionType.LUMBERJACK, job.center,
                 LumberjackWork.searchRadius, LumberjackWork.searchRadius != LumberjackWork.SEARCH_RADIUS);
 
-        java.util.function.Predicate<BlockPos> usable = log -> search.inside().test(log)
-                && !TreeClaims.isTaken(log)
-                && !TreeMarks.isRejected(world, log)
-                && !TreeMarks.isOutOfReach(world, log);
+        Predicate<BlockPos> usable = usableTrees(world, search);
 
         Optional<com.villagecolony.core.colony.model.VillageBounds> zoned = ResourceSearches.zonedBox(
                 world, job.task.colonyId(), ProfessionType.LUMBERJACK,
                 LumberjackWork.searchRadius != LumberjackWork.SEARCH_RADIUS);
 
         // A espécie que a obra pede primeiro (T1); sem ela no alcance, a árvore mais perto, como sempre.
-        java.util.function.Predicate<BlockPos> species = WantedTree.species(world, job.task);
+        Predicate<BlockPos> species = WantedTree.species(world, job.task);
         Optional<BlockPos> tree = WantedTree.find(world, job, villager, search, zoned, usable, species);
 
         if (tree.isEmpty()) {
@@ -168,6 +166,12 @@ public final class TreeChoice {
             return TreeFelling.noTreeInReach(world, villager, job);
         }
 
+        return tryTree(world, villager, job, storage, tree.get(), usable, species, true);
+    }
+
+    private static LumberjackWork.Outcome tryTree(ServerWorld world, VillagerEntity villager,
+            LumberjackWork.Job job, WorkerStorage storage, BlockPos tree, Predicate<BlockPos> usable,
+            Predicate<BlockPos> species, boolean tryAnother) {
         // Perguntar antes de derrubar. O tronco sai do mundo sem drop,
         // então madeira que não coubesse no baú seria madeira destruída:
         // a árvore sumiria e a colônia não ficaria com nada. Recolher
@@ -178,7 +182,7 @@ public final class TreeChoice {
         // folha dá é sorteado na hora — muda, maçã, graveto, ou nada — e
         // não dá para perguntar de antemão. São poucos itens, e o espaço
         // conferido para o tronco inteiro sobra para eles.
-        List<BlockPos> trunkGroup = TreeHarvester.trunkOf(world, tree.get());
+        List<BlockPos> trunkGroup = TreeHarvester.trunkOf(world, tree);
 
         // A conta é da colônia, e não do baú deste lenhador. Foi a
         // correção de 2026-09-04: o baú próprio assoreia de vara e maçã
@@ -206,13 +210,13 @@ public final class TreeChoice {
             return LumberjackWork.Outcome.DONE;
         }
 
-        TreeHarvester.Plan plan = TreeHarvester.plan(world, tree.get());
+        TreeHarvester.Plan plan = TreeHarvester.plan(world, tree);
 
         if (plan.isEmpty()) {
             // Não é árvore: a regra da copa recusou. Recusar em silêncio
             // e sair daqui faria a busca reencontrar este mesmo tronco no
             // ciclo seguinte, e no seguinte — ver REJECTED.
-            BlockPos foot = trunkGroup.isEmpty() ? tree.get() : trunkGroup.get(0);
+            BlockPos foot = trunkGroup.isEmpty() ? tree : trunkGroup.get(0);
 
             if (BlockProtection.isColonyBuilt(foot) || BlockProtection.isVillageOriginal(world, foot)) {
                 TreeMarks.rejectBuilt(world, trunkGroup);
@@ -225,10 +229,16 @@ public final class TreeChoice {
 
         Optional<BlockPos> stand = TreeApproach.find(world, villager, plan.base());
         if (stand.isEmpty()) {
+            WorkTargets.clear(villager.getUuid());
             if (villager.isOnGround()) {
                 TreeApproach.pause(world, plan.base(), trunkGroup);
+                if (tryAnother && canSwitchTree(job, plan.base())) {
+                    Optional<BlockPos> alternate = nearbyKnownTree(world, villager, job, usable, species);
+                    if (alternate.isPresent()) {
+                        return tryTree(world, villager, job, storage, alternate.get(), usable, species, false);
+                    }
+                }
             }
-            WorkTargets.clear(villager.getUuid());
             return LumberjackWork.Outcome.SEARCHED;
         }
 
@@ -248,9 +258,41 @@ public final class TreeChoice {
             job.task.start();
         }
 
-        walkTo(world, villager, job);
+        TreeApproach.walkTo(world, villager, job);
 
         return LumberjackWork.Outcome.SEARCHED;
+    }
+
+    private static Predicate<BlockPos> usableTrees(ServerWorld world, ResourceSearches.Plan search) {
+        return log -> search.inside().test(log)
+                && !TreeClaims.isTaken(log)
+                && !TreeMarks.isRejected(world, log)
+                && !TreeMarks.isOutOfReach(world, log);
+    }
+
+    static boolean canSwitchTree(LumberjackWork.Job job, BlockPos base) {
+        return !TreeOrders.isOrder(job.task) && !LotFelling.isOnTheLot(job.task.colonyId(), base);
+    }
+
+    private static Optional<BlockPos> nearbyKnownTree(ServerWorld world, VillagerEntity villager,
+            LumberjackWork.Job job, Predicate<BlockPos> usable, Predicate<BlockPos> species) {
+        BlockPos here = villager.getBlockPos();
+        Predicate<BlockPos> nearby = usable.and(log -> here.isWithinDistance(log, WalkLegs.LEG));
+        return VillageTrees.nearest(world, job.task.colonyId(), here, nearby.and(species))
+                .or(() -> VillageTrees.nearest(world, job.task.colonyId(), here, nearby));
+    }
+
+    /** Procura no trecho atual outra árvore conhecida que possa assumir o pedido. */
+    static LumberjackWork.Outcome tryNearbyTree(ServerWorld world, VillagerEntity villager, LumberjackWork.Job job,
+            WorkerStorage storage) {
+        ResourceSearches.Plan search = ResourceSearches.current(
+                world, job.task.colonyId(), ProfessionType.LUMBERJACK, job.center,
+                LumberjackWork.searchRadius, LumberjackWork.searchRadius != LumberjackWork.SEARCH_RADIUS);
+        Predicate<BlockPos> usable = usableTrees(world, search);
+        Predicate<BlockPos> species = WantedTree.species(world, job.task);
+        return nearbyKnownTree(world, villager, job, usable, species)
+                .map(tree -> tryTree(world, villager, job, storage, tree, usable, species, false))
+                .orElse(LumberjackWork.Outcome.SEARCHED);
     }
 
     /**
@@ -321,67 +363,6 @@ public final class TreeChoice {
     }
 
     /**
-     * Devolve à fila a tarefa de um lenhador que parou de andar.
-     *
-     * <p>Mesmo desfecho do trabalhador sem baú, e pelo mesmo motivo: a
-     * tarefa continua fazendo sentido, e quem não a fará é este
-     * trabalhador. Solta o tronco reservado, apaga o destino para o
-     * aldeão voltar à agenda Vanilla, e diz o que houve — este caminho
-     * em silêncio seria indistinguível de trabalho acontecendo, que é a
-     * forma que o E1 assume toda vez que reaparece.
-     *
-     * <p><b>E o motivo vem de quem desistiu</b> — 2026-09-09. A linha
-     * imprimia {@link #stallLimit}, que é a <b>constante</b>: ela dizia
-     * <i>"made no progress for 2400 work ticks"</i> em desistências
-     * separadas por 600 tiques, e a mesma frase saía para os dois
-     * guardas — o de imobilidade, que fala aos 300, e o de travamento,
-     * que fala aos 2.400. Oito vezes de diferença com o mesmo texto.
-     * Quase mandou procurar o defeito no guarda em vez de no castigo,
-     * na sessão de 09-05.
-     *
-     * <p>É o molde que o mineiro já usa: {@code MinerDetours.giveUp} recebe
-     * o motivo pronto de quem o chamou, com o número que aquele guarda
-     * de fato contou.
-     *
-     * @param why o que aconteceu, com o contador de verdade — não a
-     *     constante do limite
-     */
-    static LumberjackWork.Outcome giveUp(
-            ServerWorld world, LumberjackWork.Job job, UUID workerId, String why) {
-
-        job.task.release(why);
-
-        WorkTargets.clear(workerId);
-
-        VillageColonyMod.LOGGER.info(
-                "Worker {} {}{} — wood task returned to the queue",
-                LumberjackReport.shortId(workerId),
-                why,
-                job.plan == null
-                        ? " while looking for a tree"
-                        : " on the tree at " + job.plan.base().toShortString());
-
-        if (shouldMarkUnreachable(job)) {
-            // A outra metade da Regra 9, e o que fecha o G2. Soltar a
-            // tarefa sem esquecer a árvore troca de trabalhador e não de
-            // problema: a busca é determinística a partir do centro, essa
-            // árvore continua sendo a mais próxima, e o substituto anda
-            // até ela para travar no mesmo lugar.
-            TreeMarks.markUnreachable(world, job.plan.base());
-        }
-
-        // E a madeira descansa para ele — ADR-010. Esquecer a árvore
-        // manda o lenhador para a seguinte; quando é a floresta inteira
-        // que não se alcança, a seguinte também não vai render, e o que
-        // faz a colônia continuar produzindo é ele mudar de foco.
-        //
-        // <b>Pela porta única desde 2026-09-10</b> — ver WorkerStrikes.
-        WorkerStrikes.gaveUp(workerId, job.task, job.plan == null ? null : job.plan.base());
-
-        return LumberjackWork.Outcome.DONE;
-    }
-
-    /**
      * Só árvore intacta entra no castigo longo.
      *
      * <p>Quando já caiu pelo menos uma tora, marcar o grupo como fora de
@@ -390,50 +371,6 @@ public final class TreeChoice {
      */
     static boolean shouldMarkUnreachable(LumberjackWork.Job job) {
         return job.plan != null && job.index == 0;
-    }
-
-    /**
-     * Manda o aldeão andar até a árvore.
-     *
-     * <p>Escrever o destino em {@link WorkTargets} e deixar a
-     * {@code GoToWorkTargetTask} conduzir. A versão anterior chamava
-     * {@code getNavigation().startMovingTo} daqui e o aldeão nunca
-     * chegou: o cérebro Vanilla reescrevia o destino no mesmo tick,
-     * seguindo a agenda dele. Quem manda no caminho é o Brain, então o
-     * pedido passou a ser feito na língua dele.
-     *
-     * <p>Reposto a cada tick enquanto ele estiver a caminho. Não é
-     * desperdício: a leitura de 2026-08-08 mostrou o {@code WALK_TARGET}
-     * já descartado pelo Vanilla no instante em que o aldeão chegava, e
-     * é a reposição — não a primeira escrita — que faz o caminho
-     * acontecer. Ver §17, E4.
-     */
-    static void walkTo(ServerWorld world, VillagerEntity villager, LumberjackWork.Job job) {
-        BlockPos tree = job.plan.base();
-        BlockPos stand = standFor(world, job);
-
-        // Árvore longe: por pernas (A7, pedido do autor de 2026-10-08). A navegação
-        // Vanilla não traça caminho de 50–130 blocos e para no meio — o lenhador
-        // ficou 31% bloqueado. O mineiro já anda assim.
-        Optional<BlockPos> leg = WalkLegs.towards(world, villager.getBlockPos(), stand);
-
-        if (leg.isPresent()) {
-            WorkTargets.set(villager.getUuid(), leg.get(), 2);
-
-            return;
-        }
-
-        if (stand.equals(tree)) {
-            WorkTargets.set(villager.getUuid(), tree);
-
-            return;
-        }
-
-        WorkTargets.set(villager.getUuid(), stand, 0);
-    }
-
-    static BlockPos standFor(ServerWorld world, LumberjackWork.Job job) {
-        return job.alternateStand == null ? approachTo(world, job.plan.base()) : job.alternateStand;
     }
 
     /**

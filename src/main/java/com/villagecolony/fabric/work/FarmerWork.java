@@ -7,7 +7,6 @@ import com.villagecolony.core.coordination.IdleReason;
 import com.villagecolony.core.coordination.WorkAssignment;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.task.model.Task;
-import com.villagecolony.core.task.model.TaskState;
 import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
@@ -100,10 +99,7 @@ public final class FarmerWork {
      * pequena, e depois de colhida não há nada maduro por muito tempo —
      * 86 ciclos ociosos de 81 na sessão de 2026-09-04.
      *
-     * <p><b>Arar qualquer lugar não</b> (queixa do autor): quem abre roça é a
-     * obra, com a planta do próprio jogo. O fazendeiro só alarga a roça que
-     * existe, na borda dela e com água perto — {@link FarmerTill}, regra do
-     * autor de 2026-10-11.
+     * Quem abre uma roça é a obra aprovada. O fazendeiro mantém os canteiros das roças existentes (Regra 31).
      */
     enum Chore {
 
@@ -194,7 +190,7 @@ public final class FarmerWork {
         int working = 0;
 
         for (Task task : VillageColonyMod.TASKS.ofColony(colony.id())) {
-            if (task.type() != TaskType.COLLECT_FOOD || !isOngoing(task)) {
+            if (task.type() != TaskType.COLLECT_FOOD || !task.isHeld()) {
                 continue;
             }
 
@@ -209,6 +205,7 @@ public final class FarmerWork {
 
             if (current == null || FarmRound.isRound(current.task)) {
                 FarmRound.end(worker.get(), "replaced by a queued farm request");
+                forget(worker.get());
                 JOBS.put(worker.get(), new Job(task, MinecraftTypeAdapter.toBlockPos(colony.center())));
             }
 
@@ -277,11 +274,10 @@ public final class FarmerWork {
                 continue;
             }
 
-            if (!isOngoing(job.task)) {
+            if (!job.task.isHeld()) {
                 entries.remove();
 
-                // O destino morre com a tarefa — ver WorkTargets.clear.
-                WorkTargets.clear(entry.getKey());
+                release(entry.getKey(), job);
 
                 continue;
             }
@@ -303,13 +299,13 @@ public final class FarmerWork {
             return;
         }
 
+        FarmIrrigation.checkOnFirstRound(world, job.task.colonyId(), villager);
         if (job.target == null) {
             FarmerChores.findWork(world, workerId, job, storage.get());
 
-            // Sem colheita nem canteiro: um canteiro novo na borda da roça, senão o pó de osso na lavoura verde
-            // (Regra 310), senão o compostor (P8b); sem nada, a plantação grande (Regras 241 e 267).
-            if (job.target == null && !FarmerTill.till(world, villager, job, storage.get())
-                    && !BoneMealRound.aim(world, villager, job)
+            // Sem colheita nem canteiro: aduba ou cuida do compostor (Regra 310).
+            // A plantação grande segue a fila de obras (Regras 31, 241 e 267).
+            if (job.target == null && !BoneMealRound.aim(world, villager, job)
                     && !FarmerCompost.tend(world, villager, job.task.colonyId(), storage.get())) {
                 LargeFarmPlans.nothingToDo(job.task.colonyId(), world.getTime());
                 FarmRound.nothingLeft(world, workerId);
@@ -402,6 +398,9 @@ public final class FarmerWork {
 
     /** Larga a lavoura de agora e volta a procurar. */
     static void release(UUID workerId, Job job) {
+        if (job.chore == Chore.FERTILIZE && job.target != null) {
+            BoneMealRound.release(job.task.colonyId(), workerId, job.target);
+        }
         job.target = null;
         job.stalled = 0;
         MineApproachPath.forget(workerId);
@@ -415,6 +414,7 @@ public final class FarmerWork {
      * tarefa ({@link Task#isHeld()}). A ronda da roça não pune o fazendeiro (Regra 333).
      */
     private static void giveUp(UUID workerId, Job job, VillagerEntity villager) {
+        FarmerSetAside.refuse(workerId, job.target, villager.getWorld().getTime());
         String reason = job.stall.ticks() >= WorkStall.LIMIT ? "stationary" : "approach timeout";
         ActionJournal.action(workerId, "GAVE_UP", "crop", 0, job.target,
                 reason + "; farmer at " + villager.getBlockPos().toShortString());
@@ -436,18 +436,20 @@ public final class FarmerWork {
         release(workerId, job);
     }
 
-    private static boolean isOngoing(Task task) {
-        return task.state() == TaskState.RESERVED || task.state() == TaskState.EXECUTING;
+    static void setAsideStalledTarget(UUID workerId, Task task, long now) {
+        Job job = JOBS.get(workerId);
+        if (job != null && job.task.id().equals(task.id()) && job.target != null) {
+            FarmerSetAside.refuse(workerId, job.target, now);
+        }
     }
 
     private static void dropClosedJobs() {
         JOBS.entrySet().removeIf(entry -> {
-            if (isOngoing(entry.getValue().task)) {
+            if (entry.getValue().task.isHeld()) {
                 return false;
             }
 
-            // O destino morre com a tarefa — ver WorkTargets.clear.
-            WorkTargets.clear(entry.getKey());
+            release(entry.getKey(), entry.getValue());
 
             return true;
         });
@@ -455,9 +457,12 @@ public final class FarmerWork {
 
     /** Esquece o trabalho deste aldeão. Morte, zumbificação, dispensa. */
     public static void forget(UUID workerId) {
-        JOBS.remove(workerId);
-
-        WorkTargets.clear(workerId);
+        Job job = JOBS.remove(workerId);
+        if (job != null) {
+            release(workerId, job);
+        } else {
+            WorkTargets.clear(workerId);
+        }
     }
 
     /** Esquece tudo. Chamado ao descarregar o mundo. */

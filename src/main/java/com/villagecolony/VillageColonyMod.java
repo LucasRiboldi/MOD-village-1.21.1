@@ -241,6 +241,7 @@ public class VillageColonyMod implements ModInitializer {
         com.villagecolony.fabric.work.PathSupport.register();
         com.villagecolony.fabric.work.RoadGraphRefresh.register();
         com.villagecolony.fabric.work.TerrainChronicle.register();
+        com.villagecolony.fabric.integration.MineFluidGuard.register();
         PlayerWorldChangeHandler.register();
         VillageDetectionHandler.register();
         VillagerLifecycleHandler.register();

@@ -98,6 +98,15 @@ public final class BuilderPlacement {
             return true;
         }
 
+        boolean irrigation = FarmIrrigation.isIrrigation(project, material.get().getDefaultState());
+        if (irrigation && !FarmIrrigation.prepare(world, project)) {
+            project.defer(block, ConstructionOutcome.skipped(project.worldPositionOf(block), SkipReason.UNSUPPORTED),
+                    supportFingerprint(world, target));
+            VillageColonyMod.LOGGER.info("VC_FARM_WATER_WAIT project={} at={} reason=protected_or_unsupported",
+                    project.id(), target.toShortString());
+            return true;
+        }
+
         // O bloco da planta já está no lugar — 2026-10-03. Com a terra da base
         // sendo construída, terra sobre terra viraria cavar e repor; aqui ela
         // conta como assentada, sem tirar material do baú. Peça de outra madeira também (Regra 262).
@@ -439,6 +448,9 @@ public final class BuilderPlacement {
 
         Optional<Block> material = MinecraftTypeAdapter.toBlock(piece.block());
 
+        if (material.isPresent() && FarmIrrigation.isIrrigation(project, material.get().getDefaultState())) {
+            return FarmIrrigation.prepare(world, project);
+        }
         return block.isPresent()
                 && material.isPresent()
                 && world.getBlockState(target).isReplaceable()

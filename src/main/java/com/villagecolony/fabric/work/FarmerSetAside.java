@@ -11,7 +11,7 @@ import java.util.UUID;
 /**
  * O alvo que a conferência recusou fica de lado — Regra 315, guarda contra laço.
  *
- * <p>Quando o fazendeiro larga um alvo porque ele já não vale ({@code FarmerWork.stillWorth}), aquele bloco fica de lado
+ * <p>Quando o fazendeiro larga um alvo porque deixou de valer ou de ser alcançável, aquele bloco fica de lado
  * por {@value #TICKS} tiques: a busca da roça e da vila não o devolve logo em seguida. Sem isso, uma discordância entre quem
  * escolhe o alvo e quem o confere prende o fazendeiro em silêncio, pegando e largando o mesmo bloco a cada tique. A
  * terceira recusa seguida do mesmo bloco sai no log.
@@ -54,6 +54,11 @@ final class FarmerSetAside {
         Refused last = REFUSED.get(farmer);
 
         return last != null && now < last.until() && last.at().equals(at);
+    }
+
+    static boolean hasRefusal(UUID farmer, long now) {
+        Refused last = REFUSED.get(farmer);
+        return last != null && now < last.until();
     }
 
     static void clearAll() {
