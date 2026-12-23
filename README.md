@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.296%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.297%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.296 alpha**, candidata sem jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.296](docs/releases/v0.4.296.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.297 alpha**, candidata sem jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.297](docs/releases/v0.4.297.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.296 alpha** em um mundo novo, com comandos liberados. Confira se o chão entre as casas ficou plano, com os poucos
+Comece a **0.4.297 alpha** em um mundo novo, com comandos liberados. Confira se o chão entre as casas ficou plano, com os poucos
 degraus juntos, e se o lenhador derruba os troncos sem copa.
 
 Para comparar com a 0.4.289, use também os mesmos saves da Savana e da Taiga daquela versão. Ligue o histórico
@@ -1022,6 +1022,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 593 | **A margem distante fica por último** (opção B do autor 23-12, jogo da 0.4.295: 1.122 das 1.230 colunas por nivelar estavam a mais de 12 blocos de qualquer estrutura; emenda as Regras 357 e 546). Ordem do Zelador: frente de porta, rua, volta das estruturas, vão entre elas, calombo pequeno perto, resto perto, margem distante, também com os calombos pequenos primeiro. Perto é a até 12 blocos de uma estrutura ou 4 da rua. A margem só começa quando nada antes dela pode ser feito, mesmo que ele esteja ao lado dela. Candidata | `GradeOrderTest`, `GradePickTest`, `GradeTerraceGameTest` |
 | 594 | **Árvore com copa não é sobra** (nota do autor 23-12, jogo da 0.4.295: "lenhador corta tronco isolado sem copa"; emenda as Regras 504 e 553). O lenhador sem tarefa só derruba como sobra o tronco sem folha do mundo em cima da tora mais alta. A árvore com copa continua a cair pela tarefa normal de madeira. Candidata | `LeftTrunksGameTest` |
 | 595 | **O tronco sem caminho não segura o lenhador** (opção B do autor 23-12, jogo da 0.4.295: quatro bloqueios no mesmo tronco). Quem não chega mais perto do tronco em 20 segundos o larga, e ele entra na memória dos sem acesso. Candidata | `LeftTrunksGameTest` |
+| 596 | **Os lenhadores revezam a busca de árvore** (pedido do autor 23-12: "corrigir a vez"). O servidor faz uma busca de árvore por tique. Quem gastou a busca e segue sem árvore vai para o fim da fila, e o próximo lenhador procura no tique seguinte. Candidata | `LumberjackTurnGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 

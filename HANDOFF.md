@@ -2,9 +2,10 @@
 
 ## ⭐ Retomada — comece aqui (2026-12-23)
 
+- **0.4.297, os lenhadores revezam a busca de árvore (Regra 596), pedido do autor.** `LumberjackWork.tick` manda para o fim da fila quem gastou a única busca do tique. `LumberjackTurnGameTest` falhou antes da correção. Sentinela `fast` `20261223T120359Z`: 2.253 unitários, 7 testes de propriedades e 1.630 GameTests, sem falha. As três cópias do JAR conferem com SHA-256 `AD369829F6CE063FE1AE8938A43523F7FEF285226957787F7A0716A10B475D2F`. Commit na mesma branch da 0.4.296, sem push.
 - **0.4.296, patamares entre as casas e tronco sem copa, opção B do autor.** Claude Code (Opus 5.6) na worktree `vc-0294`, branch `feat/0.4.295-terreno-em-degraus`, sobre a 0.4.295. Regras 592 a 595: `GradeTerraces` calcula os patamares, `GradeLine` alisa a rua por cima deles, `GradeOrder` dá a ordem do Zelador, `TreeShape.standingRefusal` recusa a árvore com copa e `IdleHelps.Approach` larga o tronco sem avanço. Push, PR e release não foram pedidos.
 - **Prova da 0.4.296.** Os testes do lenhador e dos patamares falharam sem a correção. Sentinela `fast` `20261223T114732Z`: 2.253 unitários, 7 testes de propriedades e 1.629 GameTests, sem falha. As três cópias do JAR conferem com SHA-256 `D99BD7CA463BD8BF08C73772FA5F1AF8490071F3CD6FD22EB383224DAC918F7D`.
-- **Próximo jogo da 0.4.296.** Mundo novo. Olhar o chão entre as casas, a rua, casa em encosta sem cratera ao lado, troncos sem copa e onde o Zelador trabalha primeiro. O item está no topo do [TODO](TODO.md).
+- **Próximo jogo, já na 0.4.297.** Mundo novo. Olhar o chão entre as casas, a rua, casa em encosta sem cratera ao lado, troncos sem copa e onde o Zelador trabalha primeiro. O item está no topo do [TODO](TODO.md).
 - **Ciclo seguinte.** Mineiro que trava, fazendeiro parado, bunker por área aberta e defumadores repetidos.
 
 ### Retomada anterior da 0.4.295

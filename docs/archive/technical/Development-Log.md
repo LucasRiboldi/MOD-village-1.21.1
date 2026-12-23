@@ -13552,3 +13552,7 @@ Opção C do autor sobre o [jogo da 0.4.294](../../testing/relatorios/jogo-20261
 ## 2026-12-23 — 0.4.296: patamares entre as casas e tronco sem copa (Regras 592 a 595, emenda da ADR-063)
 
 Opção B do autor sobre o [jogo da 0.4.295](../../testing/relatorios/jogo-20261223-0115-04295-auditoria.md). O plano só garantia degrau de 1, e a encosta entre casas contava como pronta. `GradeTerraces` leva o vão de até 12 blocos à altura da entrada mais próxima e junta os degraus no meio, com a conta do conflito da Regra 587. Simulado antes nas fotos de oito vilas: a mediana do chão em volta quase não reduziu degraus; o patamar sem refazer o perfil da rua piorou a rua (49 para 58 degraus), e por isso `GradeLine` a alisa de novo. A fila do Zelador passou a ficar ordenada quando ele tira uma coluna do meio. No lenhador, `standingRefusal` aceitava árvore com copa. Testes: `GradeTerracesTest`, `GradeTerraceGameTest`, `GradeOrderTest`, `GradePickTest`, `LeftTrunksGameTest`.
+
+## 2026-12-23 — 0.4.297: os lenhadores revezam a busca de árvore (Regra 596)
+
+Achado na bateria da 0.4.296: `theLumberjackPlantsWhereHeCut` caiu porque o lenhador de um teste encerrado gastava a única busca de árvore do tique. Em jogo aconteceria o mesmo com um lenhador sem árvore ao alcance, porque `TreeFelling.noTreeInReach` repete a busca em todo tique e o mapa dos trabalhos tinha ordem fixa. `JOBS` guarda agora a ordem da vez, e quem buscou vai para o fim. O mineiro não tem o problema: cada um faz a própria busca. Teste: `LumberjackTurnGameTest`.

@@ -18,6 +18,12 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.297] — candidata de 2026-12-23
+
+- [Registro da versão](docs/releases/v0.4.297.md), com evidências e o que olhar no próximo jogo.
+
+- Os lenhadores revezam a única busca de árvore do tique: quem não tem árvore por perto não deixa mais os outros parados (Regra 596).
+
 ## [0.4.296] — candidata de 2026-12-23
 
 - [Registro da versão](docs/releases/v0.4.296.md), com evidências e o que olhar no próximo jogo.

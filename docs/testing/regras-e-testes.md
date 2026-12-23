@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 478
+- **Cita a regra:** 479
 - **Só usa a classe indicada:** 93
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -603,3 +603,4 @@ classe prova menos ainda.
 | 593 | A margem distante fica por último (opção B do autor 23-12, jogo da 0.4.295: 1.122 das 1.2… | cita | GradeOrderTest, GradePickTest, GradeTerraceGameTest |
 | 594 | Árvore com copa não é sobra (nota do autor 23-12, jogo da 0.4.295: "lenhador corta tronco… | cita | LeftTrunksGameTest |
 | 595 | O tronco sem caminho não segura o lenhador (opção B do autor 23-12, jogo da 0.4.295: quat… | cita | LeftTrunksGameTest |
+| 596 | Os lenhadores revezam a busca de árvore (pedido do autor 23-12: "corrigir a vez"). O serv… | cita | LumberjackTurnGameTest |
