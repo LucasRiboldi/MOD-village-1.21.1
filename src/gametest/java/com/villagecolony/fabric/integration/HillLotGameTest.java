@@ -14,7 +14,7 @@ import java.util.UUID;
 import java.util.function.IntBinaryOperator;
 
 /**
- * Regra 459: no morro, o lote corta até 8 e aterra até 4, e vale com 2 lados acessíveis ligados por fora. Fora da
+ * Regras 459 e 590: no morro, o lote corta até 8 e aterra até 4, e vale com 2 lados acessíveis ligados por fora. Fora da
  * arena, porque o teto de barreira dela fica a 8 do chão.
  */
 public class HillLotGameTest implements FabricGameTest {
@@ -56,6 +56,29 @@ public class HillLotGameTest implements FabricGameTest {
                     origin.getY()) == 1, "controle: o lado da rua devia ser o único acessível");
         } finally {
             clear(context, origin);
+        }
+
+        context.complete();
+    }
+
+    /** Regra 590: o lote com três lados em degrau de 2 é encosta forte; com a rampa de 1 em volta, é aceito. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hill_lot")
+    public void aLotThatEndsInAPedestalIsRefusedAsSteep(TestContext context) {
+        for (int drop = 1; drop <= 2; drop++) {
+            int fall = drop;
+            BlockPos origin = terrain(context, 120 + 60 * drop,
+                    (dx, dz) -> dx < 0 || dx < SIDE && dz >= 0 && dz < SIDE ? 0 : -fall);
+            UUID colonyId = UUID.randomUUID();
+
+            try {
+                Optional<Integer> floor = LotLevel.flatGroundAt(context.getWorld(), colonyId, origin.getX(),
+                        origin.getZ(), origin.getY(), origin.getY(), new ColonyPos(SIDE, 3, SIDE));
+
+                context.assertTrue(floor.isPresent() == (drop == 1), "Regra 590: com degrau de " + drop
+                        + " em três lados, o lote deu " + floor);
+            } finally {
+                clear(context, origin);
+            }
         }
 
         context.complete();

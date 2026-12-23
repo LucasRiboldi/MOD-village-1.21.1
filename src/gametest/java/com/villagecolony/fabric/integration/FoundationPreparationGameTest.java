@@ -148,11 +148,15 @@ public final class FoundationPreparationGameTest implements FabricGameTest {
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "foundation_preparation")
     public void aLotOneAboveTheStreetIsAcceptedOneHigher(TestContext context) {
         BlockPos street = new BlockPos(5, 3, 5);
+        // O chão em volta fica na altura da rua: o lote sobre o vazio é penhasco (Regra 590).
+        for (BlockPos around : BlockPos.iterate(street.add(-1, 0, -1), street.add(2, 0, 2))) {
+            context.setBlockState(around, Blocks.GRASS_BLOCK);
+            for (int up = 1; up <= 3; up++) {
+                context.setBlockState(around.up(up), Blocks.AIR);
+            }
+        }
         for (BlockPos column : List.of(street, street.east(), street.south(), street.south().east())) {
-            context.setBlockState(column, Blocks.GRASS_BLOCK);
             context.setBlockState(column.up(), Blocks.GRASS_BLOCK);
-            context.setBlockState(column.up(2), Blocks.AIR);
-            context.setBlockState(column.up(3), Blocks.AIR);
         }
         BlockPos at = context.getAbsolutePos(street);
 

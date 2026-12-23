@@ -81,6 +81,9 @@ public final class LotRefusals {
         /** O lote fica a menos de 3 blocos de outra construção. A Regra 124. */
         TOO_CLOSE("closer than 3 blocks to another construction"),
 
+        /** Pronto o lote, mais de um quarto da volta dele fica em degrau maior que 1. A Regra 590. */
+        STEEP("the ground around the lot is too steep"),
+
         /** Do lote não se chega a pé à vila: ilha ou outra margem. A Regra 542. */
         NO_WAY("no dry way from the lot to the village");
 

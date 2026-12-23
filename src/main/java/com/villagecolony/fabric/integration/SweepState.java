@@ -348,7 +348,7 @@ public final class SweepState {
             case BED -> ScanRefusalReason.BED;
             case ROAD -> ScanRefusalReason.ROAD;
             case PROTECTED, OCCUPIED, TOO_CLOSE, NO_WAY -> ScanRefusalReason.LOT;
-            case NO_GROUND, NOT_NATURAL_GROUND, OFF_ROAD_LEVEL -> ScanRefusalReason.TERRAIN;
+            case NO_GROUND, NOT_NATURAL_GROUND, OFF_ROAD_LEVEL, STEEP -> ScanRefusalReason.TERRAIN;
         };
     }
 

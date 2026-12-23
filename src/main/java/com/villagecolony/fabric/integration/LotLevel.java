@@ -342,6 +342,14 @@ public final class LotLevel {
             return Optional.empty();
         }
 
+        // O lote que fica em pedestal ou em buraco é da encosta, e não da vila (Regra 590).
+        if (LotAccess.isSteep(world, originX, originZ, size.x(), size.z(), baseY)) {
+            refuse(world, colonyId, LotRefusals.Reason.STEEP, originX, originZ, size,
+                    new BlockPos(originX, baseY, originZ), "more than a quarter of the sides in steps");
+
+            return Optional.empty();
+        }
+
         // A caixa real da obra começa no piso comum, não no chão de cada
         // coluna. Assim, degraus, blocos voando e restos de outra construção
         // dentro da pegada não podem ser confundidos com terreno de apoio.

@@ -24,6 +24,12 @@ final class LotAccess {
     /** Quantos passos se anda pela faixa em volta do lote para ir de um lado acessível a outro. */
     static final int MAX_STEPS = 16;
 
+    /**
+     * Um lote é encosta forte quando mais de uma em cada tantas colunas da volta fica em degrau. Dos 772 lotes aceitos nos
+     * jogos de dezembro, 48% não tinham nenhuma; pela estimativa do tamanho da volta, uns 6% passavam de um quarto dela.
+     */
+    static final int STEEP_SHARE = 4;
+
     /** A largura da faixa em volta da pegada por onde se anda. */
     private static final int BAND = 2;
 
@@ -58,6 +64,28 @@ final class LotAccess {
         }
 
         return best;
+    }
+
+    /**
+     * Se o lote fica em encosta forte — Regra 590: pronta a terraplanagem, mais de um quarto das colunas coladas na
+     * pegada tem degrau maior que 1 até a base, ou não tem chão por perto. O chunk fora da memória não conta.
+     */
+    static boolean isSteep(ServerWorld world, int originX, int originZ, int sizeX, int sizeZ, int baseY) {
+        int around = 0;
+        int steep = 0;
+
+        for (int dx = -1; dx <= sizeX; dx++) {
+            for (int dz = -1; dz <= sizeZ; dz++) {
+                if (sideOf(dx, dz, sizeX, sizeZ) < 0 || !world.isChunkLoaded((originX + dx) >> 4, (originZ + dz) >> 4)) {
+                    continue;
+                }
+
+                around++;
+                steep += entrance(heightAfter(world, originX + dx, originZ + dz, baseY, 1), baseY) ? 0 : 1;
+            }
+        }
+
+        return steep * STEEP_SHARE > around;
     }
 
     /** A partir das colunas de entrada do lado {@code start}, quais lados se alcança andando pela faixa. */
