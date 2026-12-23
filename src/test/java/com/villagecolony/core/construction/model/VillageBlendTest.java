@@ -336,10 +336,55 @@ class VillageBlendTest {
         java.util.List<VillageBlend.Area> pieces = java.util.List.of(new VillageBlend.Area(5, 5, 22, 26),
                 new VillageBlend.Area(8, 10, 16, 16), new VillageBlend.Area(10, 12, 10, 12));
         int[] floors = VillageBlend.settle(natural, kinds, VillageCore.of(core, size, size), reach, pieces,
-                new int[] {64, 66, 67}, new boolean[] {false, false, true});
+                new int[] {64, 66, 67}, new boolean[] {false, false, true}, new int[3]);
 
         assertEquals(62, floors[0], "a praça no chão plano");
         assertEquals(62, floors[1], "a casa da rua ficou fora do chão da praça");
         assertEquals(63, floors[2], "o aldeão do molde não andou junto com a casa dele");
+    }
+
+    /**
+     * Regra 591 (jogo da 0.4.294: faixa de uma casa em 144 e da vizinha em 149): entre duas casas numa encosta forte, com
+     * o patamar de 2 colunas de cada uma, a rampa que sobra liga os dois pisos de 1 em 1.
+     */
+    @Test
+    void twoHousesOnASteepSlopeLeaveRoomForTheRampBetweenTheirAprons() {
+        for (int between = 1; between <= 10; between++) {
+            int size = 40;
+            int apron = 2;
+            int[][] natural = new int[size][size];
+            VillageSurface.Kind[][] kinds = new VillageSurface.Kind[size][size];
+
+            for (int x = 0; x < size; x++) {
+                for (int z = 0; z < size; z++) {
+                    natural[x][z] = 60 + 3 * x;
+                    kinds[x][z] = VillageSurface.Kind.FREE;
+                }
+            }
+
+            VillageBlend.Area core = new VillageBlend.Area(2, 2, size - 3, size - 3);
+            VillageBlend.Area reach = new VillageBlend.Area(0, 0, size - 1, size - 1);
+            VillageBlend.Area low = new VillageBlend.Area(8, 14, 14, 22);
+            VillageBlend.Area high = new VillageBlend.Area(15 + between, 14, 21 + between, 22);
+            int[] floors = VillageBlend.settle(natural, kinds, VillageCore.of(core, size, size), reach,
+                    java.util.List.of(low, high), new int[] {90, 120}, new boolean[2], new int[] {apron, apron});
+            int free = Math.max(0, between - 2 * apron);
+
+            assertTrue(Math.abs(floors[1] - floors[0]) <= free + 1, "com " + between + " colunas entre as casas sobram "
+                    + free + " para a rampa, e os pisos diferem " + Math.abs(floors[1] - floors[0]));
+        }
+    }
+
+    /** Sem patamar, a subida é um bloco por passo de lado; coladas ou de quina, no máximo 1 a mais por passo. */
+    @Test
+    void theClimbBetweenPiecesDiscountsTheFlatGround() {
+        VillageBlend.Area one = new VillageBlend.Area(0, 0, 4, 4);
+
+        assertEquals(1, VillageBlend.climb(one, new VillageBlend.Area(5, 0, 9, 4), 0));
+        assertEquals(6, VillageBlend.climb(one, new VillageBlend.Area(10, 0, 14, 4), 0));
+        assertEquals(2, VillageBlend.climb(one, new VillageBlend.Area(10, 0, 14, 4), 4));
+        assertEquals(2, VillageBlend.climb(new VillageBlend.Area(10, 0, 14, 4), one, 4));
+        assertEquals(1, VillageBlend.climb(one, new VillageBlend.Area(7, 0, 9, 4), 4));
+        assertEquals(5, VillageBlend.climb(one, new VillageBlend.Area(10, 11, 14, 14), 4));
     }
 }

@@ -76,7 +76,9 @@ final class VillagePieces {
         }
 
         int[] floors = VillageBlend.settle(natural, kinds, core, reach, rigid.stream().map(Rigid::footprint).toList(),
-                rigid.stream().mapToInt(Rigid::floor).toArray(), attached(rigid));
+                rigid.stream().mapToInt(Rigid::floor).toArray(), attached(rigid),
+                rigid.stream().mapToInt(one -> templates == null
+                        || DoorFronts.of(one.piece(), templates, registries).isEmpty() ? 0 : APRON).toArray());
         int moved = 0;
         int most = 0;
 

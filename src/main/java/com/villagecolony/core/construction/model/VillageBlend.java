@@ -105,7 +105,7 @@ public final class VillageBlend {
      * a peça desce ou sobe até o terreno da vila, e o terreno em volta não vira pilar nem parede.
      *
      * <p>As peças se assentam da maior para a menor, e cada uma fica na faixa que as já assentadas deixam: no máximo
-     * o piso delas mais a distância por lado entre as pegadas (o degrau de 1 de {@link VillageSurface}). Sem a faixa,
+     * o piso delas mais a subida que cabe entre as pegadas ({@link #climb}, o degrau de 1 de {@link VillageSurface}). Sem a faixa,
      * duas peças chatas numa encosta íngreme ficam mais longe em altura do que o caminho entre elas sobe. A peça presa a
      * outra (o aldeão do molde dentro da casa) anda junto com a menor que a contém. A peça que nasce da rua com a pegada sobre a de uma
      * maior (a casa dentro da caixa da praça) pisa no piso dessa maior, que é a altura do chão ali (Regra 538).
@@ -126,16 +126,18 @@ public final class VillageBlend {
         boolean[] attached = new boolean[floors.length];
         java.util.Arrays.fill(attached, true);
 
-        return settle(natural, kinds, core, reach, footprints, floors, attached);
+        return settle(natural, kinds, core, reach, footprints, floors, attached, new int[floors.length]);
     }
 
     /**
      * O mesmo, sabendo quais peças são presas a outra peça rígida (Regra 538).
      *
      * @param attached se a peça nasce de outra peça rígida, e não da rua, na ordem das pegadas
+     * @param aprons quantas colunas de patamar plano cada peça tem em volta: a rampa entre duas peças só cabe no chão que
+     *     sobra entre os patamares (Regra 591)
      */
     public static int[] settle(int[][] natural, VillageSurface.Kind[][] kinds, VillageCore core, Area reach,
-                               java.util.List<Area> footprints, int[] floors, boolean[] attached) {
+                               java.util.List<Area> footprints, int[] floors, boolean[] attached, int[] aprons) {
         VillageSurface.Kind[][] free = new VillageSurface.Kind[kinds.length][];
 
         for (int x = 0; x < kinds.length; x++) {
@@ -182,7 +184,7 @@ public final class VillageBlend {
             int low = Integer.MIN_VALUE;
 
             for (int j : settled) {
-                int apart = gap(piece, footprints.get(j));
+                int apart = climb(piece, footprints.get(j), aprons[i] + aprons[j]);
                 high = Math.min(high, settledFloors[j] + apart);
                 low = Math.max(low, settledFloors[j] - apart);
             }
@@ -210,12 +212,15 @@ public final class VillageBlend {
         return under.isEmpty() ? 0 : under.get(under.size() / 2);
     }
 
-    /** Quantos passos por lado separam as duas pegadas; zero se encostam ou se cruzam. */
-    static int gap(Area one, Area other) {
-        int dx = Math.max(0, Math.max(one.minX() - other.maxX(), other.minX() - one.maxX()));
-        int dz = Math.max(0, Math.max(one.minZ() - other.maxZ(), other.minZ() - one.maxZ()));
+    /**
+     * Quantos blocos a rampa de 1 em 1 sobe entre as duas pegadas: um por passo, menos as {@code flat} colunas de patamar
+     * que as duas têm em cada lado. As que ficam coladas diferem no máximo 1.
+     */
+    static int climb(Area one, Area other, int flat) {
+        int dx = Math.max(one.minX() - other.maxX(), other.minX() - one.maxX()) - flat;
+        int dz = Math.max(one.minZ() - other.maxZ(), other.minZ() - one.maxZ()) - flat;
 
-        return dx + dz;
+        return Math.max(1, Math.max(0, dx) + Math.max(0, dz));
     }
 
     /** Se as duas pegadas têm alguma coluna em comum. */
