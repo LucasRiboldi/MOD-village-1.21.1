@@ -137,6 +137,33 @@ class GradeRampsTest {
         assertEquals(60, closed[16][12]);
     }
 
+    /** Regra 589: o tronco fica fora do plano, e o chão em volta dele sobe até um bloco abaixo da base, em rampa. */
+    @Test
+    void theGroundAroundATrunkClimbsToItsBase() {
+        int[][] limited = flat(SIDE, 60);
+        int[][] trunks = GradeRamps.none(SIDE, SIDE);
+        GradePlan.Kind[][] kinds = free(SIDE);
+
+        kinds[12][12] = GradePlan.Kind.OUT;
+        kinds[12][13] = GradePlan.Kind.OUT;
+        trunks[12][12] = 64;
+        trunks[0][0] = 58;
+        kinds[0][0] = GradePlan.Kind.OUT;
+
+        GradeRamps.aroundTrees(limited, kinds, trunks);
+
+        int[][] closed = GradeRamps.close(limited, kinds, GradeRamps.none(SIDE, SIDE), GradeRamps.none(SIDE, SIDE),
+                new boolean[SIDE][SIDE]);
+
+        assertEquals(63, closed[11][12]);
+        assertEquals(63, closed[13][12]);
+        assertEquals(63, closed[12][11]);
+        assertEquals(60, closed[12][13]);
+        assertEquals(62, closed[14][12]);
+        assertEquals(60, closed[1][0]);
+        assertEquals(0, steps(closed, kinds));
+    }
+
     /** Sem nada preso, qualquer alvo com quaisquer faixas em conflito fecha em degrau de no máximo 1. */
     @Property(tries = 300)
     void everyReliefClosesInStepsOfOne(@ForAll @Size(64) List<@IntRange(min = 50, max = 70) Integer> heights,

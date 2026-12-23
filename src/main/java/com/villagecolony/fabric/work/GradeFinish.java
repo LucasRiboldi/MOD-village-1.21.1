@@ -3,13 +3,19 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.core.construction.model.CutLimit;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.core.construction.model.GradeRamps;
+import com.villagecolony.core.construction.model.KeptGrade;
+import com.villagecolony.fabric.integration.TreeClearing;
+import net.minecraft.block.BlockState;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
 
 import java.util.List;
 
 /**
  * O acabamento do alvo do plano de alturas ({@link GradeSurvey}): o limite de corte (Regra 556, {@link CutLimit}) e o
- * fecho em rampa de degrau 1 (Regras 586 e 587, {@link GradeRamps}). Guarda o que cada estrutura pede do chão em volta.
+ * fecho em rampa de degrau 1 (Regras 586, 587 e 589, {@link GradeRamps}). Guarda o que cada estrutura pede do chão em volta.
  */
 final class GradeFinish {
 
@@ -78,13 +84,21 @@ final class GradeFinish {
                 && z >= pen.getMinZ() - ring && z <= pen.getMaxZ() + ring);
     }
 
-    /** O alvo sem corte abaixo do chão em volta, menos na encosta que leva a uma estrutura ou a um corredor, e em rampa. */
-    int[][] finish(int[][] target, int[][] natural, GradePlan.Kind[][] kinds, boolean[][] line, GradePlan plan) {
+    /**
+     * O alvo sem corte abaixo do chão em volta, menos na encosta que leva a uma estrutura ou a um corredor, e em rampa.
+     *
+     * @param kept o plano anterior, ou nulo na primeira leitura
+     * @param trunks a altura do chão debaixo de cada tronco ({@link #trunks})
+     * @param roles recebe o papel de cada coluna, para a leitura seguinte
+     */
+    int[][] finish(int[][] target, int[][] natural, GradePlan.Kind[][] kinds, boolean[][] line, GradePlan plan,
+                   @org.jspecify.annotations.Nullable KeptGrade kept, int[][] roles, int[][] trunks, int minX, int minZ) {
         boolean[][] soil = new boolean[kinds.length][kinds[0].length];
 
         for (int x = 0; x < kinds.length; x++) {
             for (int z = 0; z < kinds[0].length; z++) {
                 soil[x][z] = kinds[x][z] != GradePlan.Kind.OUT;
+                roles[x][z] = soil[x][z] && !held[x][z] ? KeptGrade.role(soft[x][z], line[x][z]) : KeptGrade.OUT;
                 soft[x][z] = Math.min(soft[x][z], plan.corridor(x, z));
             }
         }
@@ -99,6 +113,45 @@ final class GradeFinish {
             }
         }
 
-        return GradeRamps.close(target, kinds, soft, firm, held);
+        // O alvo já planejado fica onde nada mudou de papel (Regra 588); a árvore segura o chão ao lado dela (Regra 589).
+        int[][] standing = kept == null ? target : kept.over(target, roles, minX, minZ);
+
+        GradeRamps.aroundTrees(standing, kinds, trunks);
+
+        return GradeRamps.close(standing, kinds, soft, firm, held);
+    }
+
+    /** A altura do chão debaixo do tronco de cada árvore da caixa, ou {@link CutLimit#NONE} (Regra 589). */
+    static int[][] trunks(ServerWorld world, GradePlan.Kind[][] kinds, int[][] natural, int minX, int minZ) {
+        int[][] trunks = GradeRamps.none(kinds.length, kinds[0].length);
+
+        for (int x = 0; x < kinds.length; x++) {
+            for (int z = 0; z < kinds[0].length; z++) {
+                BlockPos top = new BlockPos(x + minX, natural[x][z], z + minZ);
+
+                if (kinds[x][z] == GradePlan.Kind.OUT && world.isChunkLoaded(top.getX() >> 4, top.getZ() >> 4)
+                        && TreeClearing.isTree(world.getBlockState(top))) {
+                    trunks[x][z] = under(world, top);
+                }
+            }
+        }
+
+        return trunks;
+    }
+
+    private static int under(ServerWorld world, BlockPos top) {
+        for (int depth = 1; depth <= TreeClearing.TALL; depth++) {
+            BlockPos at = top.down(depth);
+            BlockState state = world.getBlockState(at);
+
+            if (GroundSmoothing.isGround(world, at, state)) {
+                return at.getY();
+            }
+            if (!TreeClearing.isTree(state) && !state.isIn(BlockTags.LEAVES) && !state.isReplaceable()) {
+                return CutLimit.NONE;
+            }
+        }
+
+        return CutLimit.NONE;
     }
 }

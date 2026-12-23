@@ -6,6 +6,7 @@ import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.GradeCorridors;
 import com.villagecolony.core.construction.model.GradePlan;
+import com.villagecolony.core.construction.model.KeptGrade;
 import com.villagecolony.core.construction.model.LineNetwork;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.MineMouths;
@@ -20,7 +21,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -44,7 +47,7 @@ import java.util.UUID;
  * A coluna da linha do grafo, de chão livre ou de caminho, tem por alvo o perfil liso da rua ({@link LineProfile},
  * Regra 443): o calombo e o buraco curtos ao longo dela somem, em todo bioma.
  *
- * O alvo sai sem corte abaixo do chão em volta (Regra 556) e fechado em rampa de degrau 1 (Regras 586 e 587,
+ * O alvo sai sem corte abaixo do chão em volta (Regra 556) e fechado em rampa de degrau 1 (Regras 586 a 589,
  * {@link GradeFinish}).
  *
  * A linha diária {@code VC_GRADE} sai no fim do expediente, junto da {@code VC_TERRAIN} ({@link TerrainReport}).
@@ -74,10 +77,11 @@ public final class GradeSurvey {
         private final int doors;
         private final int blocked;
         private final long millis;
+        private final GradeMemory.Kept kept;
 
         Survey(int minX, int minZ, GradePlan.Kind[][] kinds, int[][] anchors, int[][] natural, boolean[][] fronts,
                boolean[][] line, boolean[][] path, GradePlan.Result result, int[][] target, int doors, int blocked,
-               long millis) {
+               long millis, GradeMemory.Kept kept) {
             this.minX = minX;
             this.minZ = minZ;
             this.kinds = kinds;
@@ -91,6 +95,12 @@ public final class GradeSurvey {
             this.doors = doors;
             this.blocked = blocked;
             this.millis = millis;
+            this.kept = kept;
+        }
+
+        /** O que a leitura seguinte conserva deste plano (Regra 588). */
+        GradeMemory.Kept kept() {
+            return kept;
         }
 
         /**
@@ -262,6 +272,8 @@ public final class GradeSurvey {
         int[][] anchors = new int[width][depth];
         int[][] natural = new int[width][depth];
         List<GradeAnchors.Structure> structures = structuresOf(world, colony);
+        GradeMemory.Kept last = GradeMemory.of(colony.id());
+        Map<BlockBox, Integer> levels = new HashMap<>(last == null ? Map.of() : last.levels());
 
         boolean[][] path = new boolean[width][depth];
         boolean[][] guarded = new boolean[width][depth];
@@ -275,7 +287,7 @@ public final class GradeSurvey {
         GradePlan.Kind[][] before = GradeFinish.copyOf(kinds);
 
         for (GradeAnchors.Structure structure : structures) {
-            doors += GradeAnchors.of(world, structure, minX, minZ, kinds, anchors, natural, fronts, guarded, rooms);
+            doors += GradeAnchors.of(world, structure, minX, minZ, kinds, anchors, natural, fronts, guarded, rooms, levels);
             blocked += DoorFronts.blocked(world, new BlockPos(structure.box().getMinX(), structure.box().getMinY(),
                     structure.box().getMinZ()), new BlockPos(structure.box().getMaxX(), structure.box().getMaxY(),
                     structure.box().getMaxZ()));
@@ -319,9 +331,13 @@ public final class GradeSurvey {
 
         GradePlan.Result result = plan.plan();
 
-        return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, line, path, result,
-                finish.finish(result.target(), natural, kinds, line, plan), doors, blocked,
-                (System.nanoTime() - began) / 1_000_000));
+        int[][] roles = new int[width][depth];
+        int[][] target = finish.finish(result.target(), natural, kinds, line, plan, last == null ? null : last.grade(), roles,
+                GradeFinish.trunks(world, kinds, natural, minX, minZ), minX, minZ);
+
+        return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, line, path, result, target, doors, blocked,
+                (System.nanoTime() - began) / 1_000_000,
+                new GradeMemory.Kept(new KeptGrade(minX, minZ, target, roles), levels)));
     }
 
     /**

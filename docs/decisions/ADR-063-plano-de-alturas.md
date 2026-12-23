@@ -142,3 +142,8 @@ Escolha C do autor no jogo da 0.4.294: "que todo terreno da vila seja acessível
   cabe, a escada também não cabe. O que sobra aparece em `VC_GRADE walls=`, no lugar da linha `VC_GRADE_CONFLICT`.
 - **Medida.** Com o código real sobre as fotos de seis vilas, os degraus do alvo caem para 0 em cinco e para 4 em uma, com
   o mesmo volume de corte.
+- **O alvo fica (Regra 588, `KeptGrade`).** O patamar da Regra 526 sai da média do chão de hoje, então cada pedaço nivelado
+  mudava o alvo do resto. A coluna guarda o alvo entre leituras, e só o entorno de 12 blocos do que mudou de papel é
+  planejado de novo. O alvo não vai para o save: ele se recalcula do mundo.
+- **A árvore entra no fecho (Regra 589).** O tronco segue fora do plano, e o chão ao lado dele sobe até um bloco abaixo da
+  base. Na taiga do jogo, isso troca cerca de 1.900 blocos de corte por 3.800 de aterro.

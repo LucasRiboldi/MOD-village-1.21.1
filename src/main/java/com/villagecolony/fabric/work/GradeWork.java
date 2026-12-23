@@ -21,7 +21,7 @@ import java.util.UUID;
 
 /**
  * O Zelador executa o plano de alturas — Regra 357, ADR-063 §3. Lê o plano ({@link GradeSurvey}) uma vez por dia de jogo,
- * ou de novo quando as construções da colônia mudam, e leva cada coluna ao alvo na ordem da fila: frente
+ * ou de novo quando as construções da colônia mudam (o alvo já planejado fica, Regra 588), e leva cada coluna ao alvo na ordem da fila: frente
  * de porta, caminho, faixa das estruturas, calombo e buraco pequenos, o resto. Corta e aterra pela coluna segura de
  * sempre ({@link GroundSmoothing#column}, com as recusas das Regras 156 e 356); a coluna sem acesso fica de fora até o próximo dia (Regra 441). O orçamento do dia cresce com o atraso ({@link GradeCrew#perDay}).
  */
@@ -430,6 +430,7 @@ final class GradeWork {
         TARGETS.remove(colonyId);
         LINE.remove(colonyId);
         GAVE_UP.remove(colonyId);
+        GradeMemory.forget(colonyId);
     }
 
     static void clearAll() {
@@ -485,6 +486,7 @@ final class GradeWork {
         State fresh = new State(survey.get().work(), survey.get(), world.getTime(), buildings, open,
                 GradeCrew.perDay(survey.get().pending()));
 
+        GradeMemory.keep(colony.id(), survey.get());
         fresh.day = today;
         if (known != null && known.day == today) {
             fresh.doneToday = known.doneToday;

@@ -22,7 +22,7 @@ import java.util.UUID;
 import java.util.function.IntBinaryOperator;
 
 /**
- * Regras 586 e 587 (autor 2026-12-22, jogo da 0.4.294: "que todo terreno da vila seja acessível ao máximo por blocos de 1
+ * Regras 586 a 589 (autor 2026-12-22, jogo da 0.4.294: "que todo terreno da vila seja acessível ao máximo por blocos de 1
  * de altura"): executado o plano, nenhum par de colunas vizinhas dele tem degrau maior que 1.
  */
 public class GradeRampGameTest implements FabricGameTest {
@@ -183,6 +183,86 @@ public class GradeRampGameTest implements FabricGameTest {
             } finally {
                 VillageColonyMod.BUILDINGS.remove(low);
                 VillageColonyMod.BUILDINGS.remove(high);
+                GradeWork.forget(colonyId);
+                force(world, base, false);
+            }
+
+            context.complete();
+        });
+    }
+
+    /** Regra 588: feita uma parte do plano, a leitura seguinte pede as mesmas alturas, e a fila só encolhe. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_ramp_stands", tickLimit = 60)
+    public void theTargetStandsWhileTheGroundIsLevelled(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        // Ondas de 5 blocos de altura: a média do chão muda a cada pedaço nivelado.
+        BlockPos base = arena(context, 2_200_000, (x, z) -> 12 + (int) Math.round(4 * Math.sin(x / 2.5) + 3 * Math.cos(z / 2.0)));
+        Colony colony = colony(colonyId, base);
+
+        context.waitAndRun(2, () -> {
+            try {
+                GradeWork.apply(world, colony, 0);
+
+                GradeSurvey.Survey first = GradeSurvey.read(world, colony).orElseThrow();
+
+                GradeWork.apply(world, colony, first.pending() / 2);
+
+                GradeSurvey.Survey second = GradeSurvey.read(world, colony).orElseThrow();
+                int moved = 0;
+
+                for (int x = 0; x < SIDE; x++) {
+                    for (int z = 0; z < SIDE; z++) {
+                        moved += first.targets()[x][z] != second.targets()[x][z] ? 1 : 0;
+                    }
+                }
+
+                context.assertTrue(first.pending() > 100, "só " + first.pending() + " colunas a mexer: o teste não mede nada");
+                context.assertTrue(moved == 0, "Regra 588: o alvo de " + moved + " colunas mudou no meio do trabalho");
+                context.assertTrue(second.pending() < first.pending(), "Regra 588: a fila não encolheu: " + first.pending()
+                        + " e depois " + second.pending());
+            } finally {
+                GradeWork.forget(colonyId);
+                force(world, base, false);
+            }
+
+            context.complete();
+        });
+    }
+
+    /** Regra 589: a árvore na beira do paredão que o plano corta não fica em cima de uma coluna de terra. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_ramp_tree", tickLimit = 60)
+    public void theGroundAroundATreeStaysWithinOneBlockOfItsBase(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        // Um paredão de 10, com a árvore na beira de cima: o plano o corta em encosta.
+        BlockPos base = arena(context, 2_250_000, (x, z) -> x >= 15 ? 20 : 10);
+        Colony colony = colony(colonyId, base);
+
+        for (int y = 21; y <= 25; y++) {
+            world.setBlockState(base.add(16, y, 16), Blocks.OAK_LOG.getDefaultState());
+        }
+
+        context.waitAndRun(2, () -> {
+            try {
+                apply(world, colony);
+
+                for (Direction side : Direction.Type.HORIZONTAL) {
+                    BlockPos beside = base.add(16, 0, 16).offset(side);
+                    int height = top(world, beside.getX(), beside.getZ()) - base.getY();
+
+                    context.assertTrue(height >= 19 && height <= 21, "Regra 589: o chão a " + side.asString()
+                            + " da árvore ficou em " + height + ", com a base dela em 20");
+                }
+
+                String wall = wall(world, GradeSurvey.read(world, colony).orElseThrow(), base);
+
+                context.assertTrue(wall == null, "Regra 589: sobrou " + wall);
+                context.assertTrue(world.getBlockState(base.add(16, 21, 16)).isOf(Blocks.OAK_LOG), "a árvore saiu do lugar");
+            } finally {
+                for (int y = 21; y <= 25; y++) {
+                    world.setBlockState(base.add(16, y, 16), Blocks.AIR.getDefaultState());
+                }
                 GradeWork.forget(colonyId);
                 force(world, base, false);
             }

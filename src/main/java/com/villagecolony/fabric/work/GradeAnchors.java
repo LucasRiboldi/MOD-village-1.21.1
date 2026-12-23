@@ -8,6 +8,7 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** As âncoras que cada estrutura põe no plano de alturas ({@link GradeSurvey}): a faixa em volta e a frente de porta. */
 final class GradeAnchors {
@@ -34,11 +35,12 @@ final class GradeAnchors {
      * das portas; sem porta, a base da construção da colônia pronta, ou a mediana do chão da faixa na peça da vila gerada
      * e na obra aberta, cuja base fica abaixo do chão com a fundação (Regra 368).
      *
+     * @param levels a mediana já lida de cada estrutura: ela não acompanha o chão que o Zelador nivela (Regra 588)
      * @return quantas portas a estrutura tem
      */
     static int of(ServerWorld world, Structure structure, int minX, int minZ, GradePlan.Kind[][] kinds,
                                        int[][] anchors, int[][] natural, boolean[][] fronts, boolean[][] guarded,
-                                       List<GradeCorridors.Room> rooms) {
+                                       List<GradeCorridors.Room> rooms, Map<BlockBox, Integer> levels) {
         BlockBox box = structure.box();
         List<DoorFronts.Entrance> entrances = DoorFronts.entrances(world, new BlockPos(box.getMinX(), box.getMinY(),
                 box.getMinZ()), new BlockPos(box.getMaxX(), box.getMaxY(), box.getMaxZ()));
@@ -59,7 +61,8 @@ final class GradeAnchors {
         }
 
         int level = entrances.stream().mapToInt(entrance -> entrance.front().getY()).min()
-                .orElseGet(() -> structure.colonyBuilt() && !structure.open() ? box.getMinY() : median(band, natural));
+                .orElseGet(() -> structure.colonyBuilt() && !structure.open() ? box.getMinY()
+                        : levels.computeIfAbsent(box, ignored -> median(band, natural)));
 
         for (int[] cell : band) {
             kinds[cell[0]][cell[1]] = GradePlan.Kind.ANCHOR;

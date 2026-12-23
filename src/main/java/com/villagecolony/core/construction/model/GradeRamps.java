@@ -1,7 +1,7 @@
 package com.villagecolony.core.construction.model;
 
 /**
- * O fecho em rampa do plano de alturas — Regras 586 e 587 (autor 2026-12-22, jogo da 0.4.294: "que todo terreno da vila
+ * O fecho em rampa do plano de alturas — Regras 586, 587 e 589 (autor 2026-12-22, jogo da 0.4.294: "que todo terreno da vila
  * seja acessível ao máximo por blocos de 1 de altura"). Roda depois do limite de corte ({@link CutLimit}, Regra 556) e
  * devolve o degrau de no máximo 1 que ele quebra, sem cortar mais fundo. Puro, sem Minecraft.
  *
@@ -22,6 +22,33 @@ public final class GradeRamps {
     private static final int FAR = GradeSpread.FAR;
 
     private GradeRamps() {
+    }
+
+    /**
+     * O chão ao lado de cada tronco sobe até um bloco abaixo da base dele (Regra 589): o corte em volta não deixa a árvore
+     * em cima de uma coluna de terra.
+     *
+     * @param target o alvo; mudado no lugar
+     * @param trunks a altura do chão debaixo de cada tronco, ou {@link CutLimit#NONE}
+     */
+    public static void aroundTrees(int[][] target, GradePlan.Kind[][] kinds, int[][] trunks) {
+        for (int x = 0; x < target.length; x++) {
+            for (int z = 0; z < target[0].length; z++) {
+                if (trunks[x][z] == CutLimit.NONE) {
+                    continue;
+                }
+
+                for (int[] side : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    int nx = x + side[0];
+                    int nz = z + side[1];
+
+                    if (nx >= 0 && nz >= 0 && nx < target.length && nz < target[0].length
+                            && kinds[nx][nz] != GradePlan.Kind.OUT) {
+                        target[nx][nz] = Math.max(target[nx][nz], trunks[x][z] - 1);
+                    }
+                }
+            }
+        }
     }
 
     /** Uma grade sem altura nenhuma, para montar {@code soft} e {@code firm}. */
