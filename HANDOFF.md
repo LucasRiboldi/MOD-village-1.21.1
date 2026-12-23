@@ -1,6 +1,13 @@
 # Handoff — Village Colony
 
-## ⭐ Retomada — comece aqui (2026-12-22)
+## ⭐ Retomada — comece aqui (2026-12-23)
+
+- **0.4.296, patamares entre as casas e tronco sem copa, opção B do autor.** Claude Code (Opus 5.6) na worktree `vc-0294`, branch `feat/0.4.295-terreno-em-degraus`, sobre a 0.4.295. Regras 592 a 595: `GradeTerraces` calcula os patamares, `GradeLine` alisa a rua por cima deles, `GradeOrder` dá a ordem do Zelador, `TreeShape.standingRefusal` recusa a árvore com copa e `IdleHelps.Approach` larga o tronco sem avanço. Push, PR e release não foram pedidos.
+- **Prova da 0.4.296.** Os testes do lenhador e dos patamares falharam sem a correção. Sentinela `fast` `20261223T114732Z`: 2.253 unitários, 7 testes de propriedades e 1.629 GameTests, sem falha. As três cópias do JAR conferem com SHA-256 `D99BD7CA463BD8BF08C73772FA5F1AF8490071F3CD6FD22EB383224DAC918F7D`.
+- **Próximo jogo da 0.4.296.** Mundo novo. Olhar o chão entre as casas, a rua, casa em encosta sem cratera ao lado, troncos sem copa e onde o Zelador trabalha primeiro. O item está no topo do [TODO](TODO.md).
+- **Ciclo seguinte.** Mineiro que trava, fazendeiro parado, bunker por área aberta e defumadores repetidos.
+
+### Retomada anterior da 0.4.295
 
 - **0.4.295, terreno em degraus de 1, opção C do autor.** Claude Code (Opus 5.6) na worktree `vc-0294`, branch `feat/0.4.295-terreno-em-degraus`, criada da `main` em `61172ab3`. Regras 586 a 591 e fase 4 da ADR-063: `GradeRamps` e `GradeFinish` fecham o plano em rampa, `GradeMemory` conserva o alvo, `LotAccess.isSteep` recusa a encosta forte e `VillageBlend.climb` dá espaço entre as casas geradas. Commits P0.18 a P0.22. Push, PR e release não foram pedidos.
 - **Prova da 0.4.295.** Cada regra tem um teste que falhou antes da correção. Sentinela `fast` `20261223T024857Z`: 2.245 unitários, 7 testes de propriedades e 1.625 GameTests, sem falha. As três cópias do JAR conferem com SHA-256 `BFB5902F59CE87D8CA270ED6816DD03FA9ADF2110BE348F4500C2DD9BEEB1440`.

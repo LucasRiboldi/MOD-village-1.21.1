@@ -18,6 +18,15 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.296] — candidata de 2026-12-23
+
+- [Registro da versão](docs/releases/v0.4.296.md), com evidências e o que olhar no próximo jogo.
+
+- Entre estruturas a até 12 blocos, o chão vira patamares na altura das entradas, com os degraus juntos no meio e até 3 blocos de corte ou aterro por coluna (Regra 592).
+- A rua do grafo passa lisa por cima dos patamares (Regra 592).
+- O Zelador faz ruas, volta das casas e vãos antes da margem distante (Regra 593).
+- O lenhador sem tarefa só trata como sobra o tronco sem copa (Regra 594) e larga em 20 segundos o tronco de que não chega mais perto (Regra 595).
+
 ## [0.4.295] — candidata de 2026-12-22
 
 - [Registro da versão](docs/releases/v0.4.295.md), com evidências e o que olhar no próximo jogo.

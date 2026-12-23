@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 474
+- **Cita a regra:** 478
 - **Só usa a classe indicada:** 93
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -593,9 +593,13 @@ classe prova menos ainda.
 | 583 | Histórico de terreno por save (ADR-090). A coleta optativa registra superfície, desníveis… | classe | TerrainChronicleGameTest |
 | 584 | O carvão guardado (autor 22-12: "ainda pode ser recolhido pelo [mineiro] e guardados nos… | cita | CoalReserveGameTest |
 | 585 | Análise da vila é do operador (DEC-110, emenda a Regra 346). /vc salvar, /vc blocos, /vc… | cita | OperatorCommandsGameTest, VillageLogCommandGameTest |
-| 586 | O corte travado vira rampa (escolha C do autor 22-12, jogo da 0.4.294: "que todo terreno… | cita | GradeRampGameTest, GradeRampsTest |
+| 586 | O corte travado vira rampa (escolha C do autor 22-12, jogo da 0.4.294: "que todo terreno… | cita | GradeRampGameTest, GradeRampsTest, GradeTerraceGameTest |
 | 587 | Estruturas próximas de alturas diferentes se ligam por rampa (escolha C do autor 22-12; A… | cita | GradeRampGameTest, GradeRampsTest |
 | 588 | O alvo planejado fica (escolha C do autor 22-12, jogo da 0.4.294: 4.714 colunas niveladas… | cita | GradeRampGameTest, KeptGradeTest |
 | 589 | A árvore não fica em cima de uma coluna de terra (escolha C do autor 22-12). O tronco con… | cita | GradeRampGameTest, GradeRampsTest |
 | 590 | Lote em encosta forte é recusado (escolha C do autor 22-12, jogo da 0.4.294: lotes aceito… | cita | FoundationPreparationGameTest, HillLotGameTest |
 | 591 | As casas nascem com espaço para a rampa (escolha C do autor 22-12, jogo da 0.4.294: uma c… | cita | VillageBlendTest |
+| 592 | Patamares entre as estruturas (opção B do autor 23-12, jogo da 0.4.295: "retirar alturas"… | cita | GradeTerraceGameTest, GradeTerracesTest |
+| 593 | A margem distante fica por último (opção B do autor 23-12, jogo da 0.4.295: 1.122 das 1.2… | cita | GradeOrderTest, GradePickTest, GradeTerraceGameTest |
+| 594 | Árvore com copa não é sobra (nota do autor 23-12, jogo da 0.4.295: "lenhador corta tronco… | cita | LeftTrunksGameTest |
+| 595 | O tronco sem caminho não segura o lenhador (opção B do autor 23-12, jogo da 0.4.295: quat… | cita | LeftTrunksGameTest |
