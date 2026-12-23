@@ -146,7 +146,14 @@ public final class ColonyFixture {
      * curso pelo mesmo caminho que a morte de um aldeão usa.
      */
     public void cleanUp() {
-        for (UUID worker : workers) {
+        // Também os que a colônia contratou sozinha: o lenhador esquecido gasta a única busca de árvore do tique.
+        java.util.Set<UUID> all = new java.util.LinkedHashSet<>(workers);
+
+        if (colony != null) {
+            VillageColonyMod.WORKERS.ofColony(colony.id()).forEach(worker -> all.add(worker.villagerId()));
+        }
+
+        for (UUID worker : all) {
             // As seis profissões, na ordem do VillagerLifecycleHandler.
             //
             // O do construtor entrou em 2026-08-25, pelo mesmo motivo que
