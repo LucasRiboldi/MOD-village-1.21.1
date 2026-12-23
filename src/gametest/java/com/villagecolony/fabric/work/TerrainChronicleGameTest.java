@@ -82,12 +82,26 @@ public class TerrainChronicleGameTest implements FabricGameTest {
                         Files.delete(file);
                     }
                 }
-                Files.delete(folder);
+                deleteEmptied(folder);
             }
         } finally {
             force(world, base, false);
         }
         context.complete();
+    }
+
+    /** O Windows pode segurar por instantes o arquivo recém-apagado, e a pasta ainda conta como cheia: tenta de novo. */
+    private static void deleteEmptied(Path folder) throws IOException {
+        for (int tries = 0; tries < 20; tries++) {
+            try {
+                Files.delete(folder);
+                return;
+            } catch (java.nio.file.DirectoryNotEmptyException held) {
+                java.util.concurrent.locks.LockSupport.parkNanos(50_000_000L);
+            }
+        }
+
+        Files.delete(folder);
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 40)
@@ -274,7 +288,7 @@ public class TerrainChronicleGameTest implements FabricGameTest {
                 Files.delete(first);
                 Files.delete(forced);
                 Files.delete(leveled);
-                Files.delete(folder);
+                deleteEmptied(folder);
             } catch (IOException failure) {
                 throw new IllegalStateException(failure);
             }
