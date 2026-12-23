@@ -183,7 +183,7 @@ def time_ledger_print(log_lines):
 
 
 GRADE_LINE = re.compile(r"VC_GRADE version=1 colony=(\w+) day=(\d+) columns=(\d+) anchors=(\d+) doors=(\d+) "
-                        r"out=(\d+) path=(\d+) steps=(\d+) pending=(\d+) conflicts=(\d+) ms=(\d+)(?: blocked=(\d+))?")
+                        r"out=(\d+) path=(\d+) steps=(\d+) pending=(\d+) conflicts=(\d+) ms=(\d+)(?: blocked=(\d+))?(?: walls=(\d+))?")
 
 
 def grade_print(log_lines):
@@ -193,11 +193,11 @@ def grade_print(log_lines):
         print("Sem linha VC_GRADE.")
         return
     print(f"{'colônia':<9} {'dia':>4} {'colunas':>8} {'âncoras':>8} {'portas':>6} {'fora':>6} {'caminho':>8} "
-          f"{'degraus':>8} {'a mexer':>8} {'conflitos':>9} {'ms':>5} {'tapadas':>7}")
+          f"{'degraus':>8} {'a mexer':>8} {'conflitos':>9} {'ms':>5} {'tapadas':>7} {'paredes':>7}")
     for colony, *numbers in rows:
-        day, columns, anchors, doors, out, path, steps, pending, conflicts, millis, blocked = numbers
+        day, columns, anchors, doors, out, path, steps, pending, conflicts, millis, blocked, walls = numbers
         print(f"{colony:<9} {day:>4} {columns:>8} {anchors:>8} {doors:>6} {out:>6} {path:>8} {steps:>8} {pending:>8} "
-              f"{conflicts:>9} {millis:>5} {blocked or '-':>7}")
+              f"{conflicts:>9} {millis:>5} {blocked or '-':>7} {walls or '-':>7}")
 
 
 def stock_print(log_lines):

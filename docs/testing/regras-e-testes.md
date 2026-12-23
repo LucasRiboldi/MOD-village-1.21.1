@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 468
+- **Cita a regra:** 470
 - **Só usa a classe indicada:** 93
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -563,7 +563,7 @@ classe prova menos ainda.
 | 553 | O lenhador acha todo tronco sem copa da vila de uma vez (opção B do autor 18-12, jogo da… | cita | LeftTrunksGameTest |
 | 554 | O lampião do teto fica pendurado na obra (opção B do autor 18-12, jogo da 0.4.268: os doi… | cita | PlanStatesGameTest, ShapeStatesTest |
 | 555 | Estante, atril e mesa de cartografia pedem cana ao fazendeiro (opção B do autor 18-12, jo… | cita | SurfaceIngredientNeedsGameTest |
-| 556 | Nenhum nivelamento cava abaixo do chão em volta (opção A do autor 19-12, jogo da 0.4.273:… | cita | CutLimitGameTest, CutLimitTest, SiteSurroundingsGameTest |
+| 556 | Nenhum nivelamento cava abaixo do chão em volta (opção A do autor 19-12, jogo da 0.4.273:… | cita | CutLimitGameTest, CutLimitTest, GradeRampGameTest |
 | 557 | O bunker fica livre e nenhum bloco tapa uma porta (opção B do autor 19-12, jogo da 0.4.27… | cita | MineBunkerFreeGameTest |
 | 558 | A mina absorve a estrutura que ela toca e o mineiro recolhe tudo (opção B do autor 19-12,… | cita | MineAnnexTest, MineSalvageGameTest, MineSaveTest |
 | 559 | O cavalo fica solto (nota do autor 19-12, jogo da 0.4.276: "cavalos não devem ser alvo do… | cita | PenModelGameTest, ShepherdPensGameTest |
@@ -593,3 +593,5 @@ classe prova menos ainda.
 | 583 | Histórico de terreno por save (ADR-090). A coleta optativa registra superfície, desníveis… | classe | TerrainChronicleGameTest |
 | 584 | O carvão guardado (autor 22-12: "ainda pode ser recolhido pelo [mineiro] e guardados nos… | cita | CoalReserveGameTest |
 | 585 | Análise da vila é do operador (DEC-110, emenda a Regra 346). /vc salvar, /vc blocos, /vc… | cita | OperatorCommandsGameTest, VillageLogCommandGameTest |
+| 586 | O corte travado vira rampa (escolha C do autor 22-12, jogo da 0.4.294: "que todo terreno… | cita | GradeRampGameTest, GradeRampsTest |
+| 587 | Estruturas próximas de alturas diferentes se ligam por rampa (escolha C do autor 22-12; A… | cita | GradeRampGameTest, GradeRampsTest |

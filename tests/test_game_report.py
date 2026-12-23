@@ -67,10 +67,10 @@ class GameReportTest(unittest.TestCase):
         """Regra 528: a linha nova traz as portas tapadas; a antiga, sem o campo, mostra um traço."""
         lines = LOG + [
             "VC_GRADE version=1 colony=ab12cd34 day=4 columns=900 anchors=120 doors=4 out=200 path=60 steps=70 "
-            "pending=300 conflicts=2 ms=15 blocked=2 keepers=1",
+            "pending=300 conflicts=2 ms=15 blocked=2 walls=4321 keepers=1",
         ]
         section = game_report.build(lines, [], "2026-12-18 20:00").split("## Plano de alturas", 1)[1]
         self.assertRegex(section, r"ab12cd34\s+3\s+900(\s+\d+){8}\s+-")
-        self.assertRegex(section, r"ab12cd34\s+4\s+900(\s+\d+){8}\s+2")
+        self.assertRegex(section, r"ab12cd34\s+4\s+900(\s+\d+){8}\s+2\s+4321")
         found = [text for _rank, text in game_report.findings(lines, [])]
         self.assertIn("colônia ab12cd34: 2 porta(s) tapada(s) no dia 4", found)

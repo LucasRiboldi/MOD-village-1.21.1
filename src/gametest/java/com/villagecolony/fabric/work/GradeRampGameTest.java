@@ -1,0 +1,193 @@
+package com.villagecolony.fabric.work;
+
+import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.colony.model.VillageBounds;
+import com.villagecolony.core.construction.model.Building;
+import com.villagecolony.core.construction.model.GradePlan;
+import com.villagecolony.core.type.ResourceId;
+import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.Heightmap;
+
+import java.util.UUID;
+import java.util.function.IntBinaryOperator;
+
+/**
+ * Regras 586 e 587 (autor 2026-12-22, jogo da 0.4.294: "que todo terreno da vila seja acessível ao máximo por blocos de 1
+ * de altura"): executado o plano, nenhum par de colunas vizinhas dele tem degrau maior que 1.
+ */
+public class GradeRampGameTest implements FabricGameTest {
+
+    private static final int SIDE = 32;
+
+    private static BlockPos arena(TestContext context, int away, IntBinaryOperator top) {
+        ServerWorld world = context.getWorld();
+        BlockPos base = context.getAbsolutePos(BlockPos.ORIGIN).add(away, 20, 2_600_000);
+
+        force(world, base, true);
+
+        for (int x = 0; x < SIDE; x++) {
+            for (int z = 0; z < SIDE; z++) {
+                int height = top.applyAsInt(x, z);
+
+                for (int y = 0; y <= 26; y++) {
+                    world.setBlockState(base.add(x, y, z), (y > height ? Blocks.AIR : y == height ? Blocks.GRASS_BLOCK
+                            : y == 0 ? Blocks.STONE : Blocks.DIRT).getDefaultState());
+                }
+            }
+        }
+
+        return base;
+    }
+
+    private static void force(ServerWorld world, BlockPos base, boolean forced) {
+        for (int cx = (base.getX() >> 4) - 1; cx <= ((base.getX() + SIDE) >> 4) + 1; cx++) {
+            for (int cz = (base.getZ() >> 4) - 1; cz <= ((base.getZ() + SIDE) >> 4) + 1; cz++) {
+                world.setChunkForced(cx, cz, forced);
+            }
+        }
+    }
+
+    private static Colony colony(UUID id, BlockPos base) {
+        Colony colony = Colony.create(id, MinecraftTypeAdapter.toColonyPos(base.add(4, 1, 4)));
+
+        colony.restoreBounds(new VillageBounds(base.getX(), base.getY(), base.getZ(), base.getX() + SIDE - 1,
+                base.getY() + 30, base.getZ() + SIDE - 1));
+
+        return colony;
+    }
+
+    /** Uma casa maciça de 3 de altura, com a porta no meio do lado sul e a porta no chão de {@code floor}. */
+    private static UUID house(ServerWorld world, UUID colonyId, BlockPos base, int minX, int minZ, int floor) {
+        for (int x = minX; x < minX + 5; x++) {
+            for (int z = minZ; z < minZ + 5; z++) {
+                for (int y = floor + 1; y <= floor + 3; y++) {
+                    world.setBlockState(base.add(x, y, z), Blocks.BRICKS.getDefaultState());
+                }
+            }
+        }
+
+        BlockPos door = base.add(minX + 2, floor + 1, minZ + 4);
+
+        world.setBlockState(door, Blocks.OAK_DOOR.getDefaultState().with(DoorBlock.FACING, Direction.NORTH)
+                .with(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+        world.setBlockState(door.up(), Blocks.OAK_DOOR.getDefaultState().with(DoorBlock.FACING, Direction.NORTH)
+                .with(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+
+        UUID id = UUID.randomUUID();
+
+        VillageColonyMod.BUILDINGS.register(new Building(id, colonyId, ResourceId.vanilla("house"),
+                MinecraftTypeAdapter.toColonyPos(base.add(minX, floor, minZ)),
+                MinecraftTypeAdapter.toColonyPos(base.add(minX + 4, floor + 3, minZ + 4))));
+
+        return id;
+    }
+
+    /** O primeiro degrau maior que 1 entre colunas do plano no chão de agora, ou nulo. */
+    private static String wall(ServerWorld world, GradeSurvey.Survey plan, BlockPos base) {
+        for (int x = 0; x < SIDE; x++) {
+            for (int z = 0; z < SIDE; z++) {
+                for (int[] side : new int[][] {{1, 0}, {0, 1}}) {
+                    int ax = base.getX() + x;
+                    int az = base.getZ() + z;
+                    int bx = ax + side[0];
+                    int bz = az + side[1];
+
+                    if (plan.kind(ax, az) == GradePlan.Kind.OUT || plan.kind(bx, bz) == GradePlan.Kind.OUT) {
+                        continue;
+                    }
+
+                    int step = Math.abs(top(world, ax, az) - top(world, bx, bz));
+
+                    if (step > 1) {
+                        return "degrau de " + step + " entre " + x + "," + z + " e " + (x + side[0]) + "," + (z + side[1]);
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static int top(ServerWorld world, int x, int z) {
+        return world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+    }
+
+    private static void apply(ServerWorld world, Colony colony) {
+        for (int round = 0; round < 60; round++) {
+            GradeWork.apply(world, colony, 64);
+        }
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_ramp_ravine", tickLimit = 60)
+    public void theRavineTheCutLimitKeepsBecomesARamp(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        BlockPos base = arena(context, 2_100_000, (x, z) -> x >= 16 && x <= 19 ? 12 : 20);
+        Colony colony = colony(colonyId, base);
+
+        context.waitAndRun(2, () -> {
+            try {
+                GradeSurvey.Survey plan = GradeSurvey.read(world, colony).orElseThrow();
+
+                context.assertTrue(wall(world, plan, base) != null, "a arena nasceu sem parede: o teste não mede nada");
+                apply(world, colony);
+
+                String wall = wall(world, plan, base);
+
+                context.assertTrue(wall == null, "Regra 586: sobrou " + wall);
+                context.assertTrue(top(world, base.getX() + 14, base.getZ() + 16) == base.getY() + 20,
+                        "Regra 556: o platô ao lado da ravina desceu");
+            } finally {
+                GradeWork.forget(colonyId);
+                force(world, base, false);
+            }
+
+            context.complete();
+        });
+    }
+
+    /** ADR-063, fase 4: duas casas a 3 passos e 5 de altura; a rampa liga as duas portas e nenhuma porta muda de altura. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_ramp_houses", tickLimit = 60)
+    public void twoCloseHousesOfDifferentHeightsAreJoinedByARamp(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        BlockPos base = arena(context, 2_150_000, (x, z) -> x >= 16 ? 15 : 10);
+        Colony colony = colony(colonyId, base);
+        UUID low = house(world, colonyId, base, 9, 12, 10);
+        UUID high = house(world, colonyId, base, 16, 12, 15);
+
+        context.waitAndRun(2, () -> {
+            try {
+                GradeSurvey.Survey plan = GradeSurvey.read(world, colony).orElseThrow();
+
+                context.assertTrue(plan.doors() == 2, "o teste esperava duas portas e leu " + plan.doors());
+                context.assertTrue(!plan.conflicts().isEmpty(), "as duas casas não brigam: o teste não mede nada");
+                apply(world, colony);
+
+                String wall = wall(world, plan, base);
+
+                context.assertTrue(wall == null, "Regra 587: sobrou " + wall);
+                context.assertTrue(top(world, base.getX() + 11, base.getZ() + 17) == base.getY() + 10
+                        && top(world, base.getX() + 18, base.getZ() + 17) == base.getY() + 15,
+                        "Regra 587: a frente de porta saiu da altura dela");
+            } finally {
+                VillageColonyMod.BUILDINGS.remove(low);
+                VillageColonyMod.BUILDINGS.remove(high);
+                GradeWork.forget(colonyId);
+                force(world, base, false);
+            }
+
+            context.complete();
+        });
+    }
+}

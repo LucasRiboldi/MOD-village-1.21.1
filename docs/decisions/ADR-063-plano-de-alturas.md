@@ -50,6 +50,8 @@ nem puxa o plano: a ribanceira ao lado da vila não a arrasta para baixo.
 
 Quando `L > U` numa coluna, duas âncoras estão mais longe em altura do que em passos.
 
+Emendado em 22-12-2026 (ver o fim deste documento): vale a rampa com a faixa que cede, sem escada.
+
 1. Primeiro, **rampa mais longa**: o caminho entre elas desvia em zigue-zague dentro da faixa livre até a distância
    caber na diferença de altura.
 2. Sem rampa possível, **escada de blocos de escada do bioma** no caminho, só na coluna do grafo.
@@ -83,7 +85,7 @@ sólida. Vale para terreno gerado depois da atualização.
 | 1 ✅ 0.4.138 | cálculo do plano no `core/` (sem Minecraft): âncoras, envelope, alvo, caminho plano, conflitos | teste de unidade e de propriedade (jqwik): nenhum vizinho com diferença > 1 fora dos conflitos, toda âncora na altura dela, coluna que cabe não se mexe |
 | 2 ✅ 0.4.138 | leitura do mundo para o plano (`fabric/`): alturas, âncoras, o que fica fora; `VC_GRADE` diário | GameTest: plano lido de uma arena com casa, curral, caminho e mina |
 | 3 ✅ 0.4.139 | o Zelador executa o plano, com o orçamento pelo atraso e o segundo Zelador; sai a fila de quadrados (Regra 323) e a Regra 297 na casa pronta (Regra 357) | GameTest de acesso: depois do plano, uma busca a pé (degrau ≤ 1) do centro alcança todas as portas |
-| 4 | rampa e escada nos conflitos | GameTest: duas portas a 4 de altura e 3 passos ficam ligadas por rampa ou escada |
+| 4 ✅ 0.4.295 | rampa nos conflitos (Regra 587); a escada saiu, ver a emenda de 22-12 | GameTest: duas casas a 1 passo e 5 de altura ficam sem degrau maior que 1, com as portas na altura delas |
 | 5 (candidata) | praia na margem da vila na geração, opção 2 | GameTests da casa e da rua Vanilla e dos degraus submersos; falta confirmação visual em jogo |
 
 Cada fase é um ciclo próprio: teste que falha antes, Sentinela, JAR, e confirmação em jogo. Nas fases do Zelador, a linha `VC_GRADE` acompanha degraus e portas. Para a fase 5,
@@ -125,3 +127,18 @@ Decisão do autor: opção B do jogo da 0.4.268 na taiga ("causa de todas as not
 - A cova fechada de até 64 colunas perto de uma estrutura é âncora na altura da saída mais baixa dela.
 - Na folga da boca da mina, a faixa de 1 bloco em volta da estrutura entra no plano só para o corte, até a base dela.
 - A ordem do plano vale dentro de 12 blocos do Zelador antes de valer para a vila inteira; a porta tapada e a linha que espera a calçada continuam na frente.
+
+## Emenda de 2026-12-22 (Regras 586 e 587): o alvo fecha em rampa
+
+Escolha C do autor no jogo da 0.4.294: "que todo terreno da vila seja acessível ao máximo por blocos de 1 de altura".
+
+- **O que falhava.** O limite de corte (Regra 556) roda depois do plano e segura colunas altas ao lado de colunas já
+  baixadas. O alvo gravado tinha de 36 a 1.256 degraus maiores que 1 por vila. O conflito entre âncoras só era contado.
+- **Fecho em rampa (`GradeRamps`).** Depois do limite, cada coluna sobe até ficar a no máximo 1 da vizinha mais alta. O
+  aterro resolve; nenhum corte fica mais fundo.
+- **A faixa cede (item 2 do §2).** Nos conflitos, a faixa em volta de cada estrutura vai ao meio entre o que as duas
+  pedem. A frente de porta e a faixa do curral não cedem.
+- **A escada de blocos de escada saiu.** Ela sobe 1 por bloco andado, o mesmo que o degrau de 1 do chão. Onde a rampa não
+  cabe, a escada também não cabe. O que sobra aparece em `VC_GRADE walls=`, no lugar da linha `VC_GRADE_CONFLICT`.
+- **Medida.** Com o código real sobre as fotos de seis vilas, os degraus do alvo caem para 0 em cinco e para 4 em uma, com
+  o mesmo volume de corte.

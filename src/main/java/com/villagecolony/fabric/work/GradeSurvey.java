@@ -4,7 +4,6 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.Building;
-import com.villagecolony.core.construction.model.CutLimit;
 import com.villagecolony.core.construction.model.GradeCorridors;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.core.construction.model.LineNetwork;
@@ -44,6 +43,9 @@ import java.util.UUID;
  *
  * A coluna da linha do grafo, de chão livre ou de caminho, tem por alvo o perfil liso da rua ({@link LineProfile},
  * Regra 443): o calombo e o buraco curtos ao longo dela somem, em todo bioma.
+ *
+ * O alvo sai sem corte abaixo do chão em volta (Regra 556) e fechado em rampa de degrau 1 (Regras 586 e 587,
+ * {@link GradeFinish}).
  *
  * A linha diária {@code VC_GRADE} sai no fim do expediente, junto da {@code VC_TERRAIN} ({@link TerrainReport}).
  */
@@ -182,6 +184,15 @@ public final class GradeSurvey {
 
         /** Pares de vizinhas dentro do plano com degrau maior que 1 no chão de hoje. */
         public int steps() {
+            return stepsOf(natural);
+        }
+
+        /** Os degraus maiores que 1 que sobram no próprio alvo: onde duas alturas que não cedem brigam (Regra 587). */
+        public int walls() {
+            return stepsOf(target);
+        }
+
+        private int stepsOf(int[][] height) {
             int steps = 0;
 
             for (int x = 0; x < kinds.length; x++) {
@@ -190,11 +201,11 @@ public final class GradeSurvey {
                         continue;
                     }
                     if (x + 1 < kinds.length && kinds[x + 1][z] != GradePlan.Kind.OUT
-                            && Math.abs(natural[x + 1][z] - natural[x][z]) > 1) {
+                            && Math.abs(height[x + 1][z] - height[x][z]) > 1) {
                         steps++;
                     }
                     if (z + 1 < kinds[0].length && kinds[x][z + 1] != GradePlan.Kind.OUT
-                            && Math.abs(natural[x][z + 1] - natural[x][z]) > 1) {
+                            && Math.abs(height[x][z + 1] - height[x][z]) > 1) {
                         steps++;
                     }
                 }
@@ -203,7 +214,7 @@ public final class GradeSurvey {
             return steps;
         }
 
-        /** A linha diária {@code VC_GRADE}; {@code blocked} são as portas térreas de frente tapada (Regra 528). */
+        /** A linha diária {@code VC_GRADE}; {@code blocked} são as portas térreas de frente tapada (Regra 528) e {@code walls} os degraus do alvo. */
         public String line(UUID colonyId, long day) {
             java.util.Map<GradePlan.Kind, Integer> count = new java.util.EnumMap<>(GradePlan.Kind.class);
 
@@ -215,10 +226,11 @@ public final class GradeSurvey {
 
             return String.format(java.util.Locale.ROOT,
                     "VC_GRADE version=1 colony=%s day=%d columns=%d anchors=%d doors=%d out=%d path=%d steps=%d "
-                            + "pending=%d conflicts=%d ms=%d blocked=%d",
+                            + "pending=%d conflicts=%d ms=%d blocked=%d walls=%d",
                     colonyId.toString().substring(0, 8), day, kinds.length * kinds[0].length,
                     count.getOrDefault(GradePlan.Kind.ANCHOR, 0), doors, count.getOrDefault(GradePlan.Kind.OUT, 0),
-                    count.getOrDefault(GradePlan.Kind.PATH, 0), steps(), pending(), conflicts().size(), millis, blocked);
+                    count.getOrDefault(GradePlan.Kind.PATH, 0), steps(), pending(), conflicts().size(), millis, blocked,
+                    walls());
         }
 
         private boolean inside(int x, int z) {
@@ -260,7 +272,7 @@ public final class GradeSurvey {
         int blocked = 0;
         boolean[][] fronts = new boolean[width][depth];
         List<GradeCorridors.Room> rooms = new ArrayList<>();
-        GradePlan.Kind[][] before = copyOf(kinds);
+        GradePlan.Kind[][] before = GradeFinish.copyOf(kinds);
 
         for (GradeAnchors.Structure structure : structures) {
             doors += GradeAnchors.of(world, structure, minX, minZ, kinds, anchors, natural, fronts, guarded, rooms);
@@ -269,7 +281,8 @@ public final class GradeSurvey {
                     structure.box().getMaxZ()));
         }
 
-        int[][] access = accessSeeds(before, kinds, anchors, fronts);
+        GradeFinish finish = GradeFinish.of(before, kinds, anchors, fronts, guarded,
+                structures.stream().filter(GradeAnchors.Structure::pen).map(GradeAnchors.Structure::box).toList(), minX, minZ);
         List<BlockBox> boxes = structures.stream().map(GradeAnchors.Structure::box).toList();
 
         GradeHoles.fillPits(kinds, anchors, natural, minX, minZ, boxes);
@@ -307,50 +320,8 @@ public final class GradeSurvey {
         GradePlan.Result result = plan.plan();
 
         return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, line, path, result,
-                limited(result.target(), natural, kinds, plan, access), doors, blocked,
+                finish.finish(result.target(), natural, kinds, line, plan), doors, blocked,
                 (System.nanoTime() - began) / 1_000_000));
-    }
-
-    private static GradePlan.Kind[][] copyOf(GradePlan.Kind[][] kinds) {
-        GradePlan.Kind[][] copy = new GradePlan.Kind[kinds.length][];
-
-        for (int x = 0; x < kinds.length; x++) {
-            copy[x] = kinds[x].clone();
-        }
-
-        return copy;
-    }
-
-    /** De onde sai o acesso às estruturas: a faixa em volta e a frente de porta que {@link GradeAnchors} pôs (Regra 556). */
-    private static int[][] accessSeeds(GradePlan.Kind[][] before, GradePlan.Kind[][] kinds, int[][] anchors,
-                                       boolean[][] fronts) {
-        int[][] seeds = CutLimit.noAccess(kinds.length, kinds[0].length);
-
-        for (int x = 0; x < kinds.length; x++) {
-            for (int z = 0; z < kinds[0].length; z++) {
-                if (fronts[x][z] || (kinds[x][z] == GradePlan.Kind.ANCHOR && before[x][z] != GradePlan.Kind.ANCHOR)) {
-                    seeds[x][z] = anchors[x][z];
-                }
-            }
-        }
-
-        return seeds;
-    }
-
-    /** O alvo sem corte abaixo do chão em volta, menos na encosta que leva a uma estrutura ou a um corredor (Regra 556). */
-    private static int[][] limited(int[][] target, int[][] natural, GradePlan.Kind[][] kinds, GradePlan plan, int[][] access) {
-        boolean[][] soil = new boolean[kinds.length][kinds[0].length];
-
-        for (int x = 0; x < kinds.length; x++) {
-            for (int z = 0; z < kinds[0].length; z++) {
-                soil[x][z] = kinds[x][z] != GradePlan.Kind.OUT;
-                access[x][z] = Math.min(access[x][z], plan.corridor(x, z));
-            }
-        }
-
-        CutLimit.apply(natural, target, soil, CutLimit.access(access, kinds));
-
-        return target;
     }
 
     /**
@@ -409,13 +380,15 @@ public final class GradeSurvey {
 
         for (Building building : VillageColonyMod.BUILDINGS.ofColony(colony.id())) {
             structures.add(new GradeAnchors.Structure(BlockBox.create(MinecraftTypeAdapter.toBlockPos(building.min()),
-                    MinecraftTypeAdapter.toBlockPos(building.max())), true, building.blueprint().path().equals(LARGE_PEN)));
+                    MinecraftTypeAdapter.toBlockPos(building.max())), true, building.blueprint().path().equals(LARGE_PEN), false,
+                    PenPlans.isPen(building.blueprint())));
         }
 
         VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).ifPresent(open -> structures.add(new GradeAnchors.Structure(BlockBox.create(
                 MinecraftTypeAdapter.toBlockPos(open.origin()),
                 MinecraftTypeAdapter.toBlockPos(open.origin()).add(open.blueprint().size().x() - 1,
-                        open.blueprint().size().y() - 1, open.blueprint().size().z() - 1)), true, false, true)));
+                        open.blueprint().size().y() - 1, open.blueprint().size().z() - 1)), true, false, true,
+                PenPlans.isPen(open.blueprint().id()))));
 
         for (BlockBox piece : GeneratedVillages.structuresAt(world, hub.getX(), hub.getZ())) {
             structures.add(new GradeAnchors.Structure(piece, false, false));

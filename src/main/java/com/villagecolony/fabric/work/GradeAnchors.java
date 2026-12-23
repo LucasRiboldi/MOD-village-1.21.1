@@ -18,11 +18,11 @@ final class GradeAnchors {
     /** A faixa em volta do curral grande (autor, 2026-11-25). */
     static final int LARGE_PEN_RING = 2;
 
-    /** Uma estrutura do plano: a caixa, se é da colônia e se é o curral grande. */
-    record Structure(BlockBox box, boolean colonyBuilt, boolean largePen, boolean open) {
+    /** Uma estrutura do plano: a caixa, se é da colônia, se é o curral grande, se é obra aberta e se é curral. */
+    record Structure(BlockBox box, boolean colonyBuilt, boolean largePen, boolean open, boolean pen) {
 
         Structure(BlockBox box, boolean colonyBuilt, boolean largePen) {
-            this(box, colonyBuilt, largePen, false);
+            this(box, colonyBuilt, largePen, false, largePen);
         }
     }
 
