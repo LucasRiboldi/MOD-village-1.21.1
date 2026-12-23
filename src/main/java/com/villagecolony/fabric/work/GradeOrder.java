@@ -28,8 +28,11 @@ final class GradeOrder {
 
     static final int NEAR = 5;
 
-    /** Longe das estruturas e das ruas: só quando não resta mais nada. */
+    /** Longe das estruturas e das ruas, só quando não resta mais nada; o calombo e o buraco pequenos primeiro. */
     static final int FAR = 6;
+
+    /** O resto da margem distante. */
+    static final int FAR_REST = 7;
 
     /** Até quantos blocos de uma estrutura a coluna é perto. */
     static final int NEAR_STRUCTURE = 12;
@@ -66,7 +69,8 @@ final class GradeOrder {
 
     /** A ordem da coluna de chão livre. */
     int of(int x, int z, boolean smallFeature) {
-        return terraces[x][z] != GradeTerraces.NONE ? GAP : !near[x][z] ? FAR : smallFeature ? SMALL : NEAR;
+        return terraces[x][z] != GradeTerraces.NONE ? GAP : !near[x][z] ? smallFeature ? FAR : FAR_REST
+                : smallFeature ? SMALL : NEAR;
     }
 
     private static void mark(boolean[][] near, int minX, int minZ, int maxX, int maxZ) {

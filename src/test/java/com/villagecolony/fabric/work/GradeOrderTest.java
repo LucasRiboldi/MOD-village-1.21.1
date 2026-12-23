@@ -26,9 +26,9 @@ class GradeOrderTest {
         assertEquals(GradeOrder.GAP, order.of(8, 2, true));
         assertEquals(GradeOrder.NEAR, order.of(27, 2, false), "12 blocos da casa ainda é perto");
         assertEquals(GradeOrder.SMALL, order.of(27, 2, true));
-        assertEquals(GradeOrder.FAR, order.of(28, 2, false));
-        assertEquals(GradeOrder.FAR, order.of(28, 2, true), "o calombo pequeno longe também espera");
+        assertEquals(GradeOrder.FAR_REST, order.of(28, 2, false));
+        assertEquals(GradeOrder.FAR, order.of(28, 2, true), "o calombo pequeno longe também espera, e vem antes do resto da margem");
         assertEquals(GradeOrder.NEAR, order.of(46, 54, false), "4 blocos da rua é perto");
-        assertEquals(GradeOrder.FAR, order.of(45, 50, false));
+        assertEquals(GradeOrder.FAR_REST, order.of(45, 50, false));
     }
 }
