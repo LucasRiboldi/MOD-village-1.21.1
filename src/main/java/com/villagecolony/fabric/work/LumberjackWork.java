@@ -20,8 +20,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -111,27 +111,16 @@ public final class LumberjackWork {
     static final int REACH = 4;
 
     /**
-     * Quantas buscas por árvore cabem num tick, no servidor inteiro.
-     *
-     * <p>{@code TreeScanner} olha até mil colunas, e é de longe a coisa
-     * mais cara deste arquivo. Uma por tick já é generosa: um lenhador
-     * que acabou de derrubar uma árvore espera no máximo alguns ticks
-     * pela próxima, e vinte lenhadores nunca pagam vinte varreduras no
-     * mesmo tick. Sem este teto, a Regra 1 — que faz o lenhador querer
-     * árvore nova assim que termina uma — transformaria trabalho
-     * contínuo em varredura contínua.
+     * Quantas buscas por árvore cabem num tique, no servidor inteiro: {@code TreeScanner} olha até mil colunas, e é o
+     * mais caro deste arquivo. Quem gastou a busca vai para o fim da fila (Regra 596).
      */
     private static final int SEARCHES_PER_TICK = 1;
 
     /**
-     * O trabalho em curso de cada lenhador.
-     *
-     * <p>Em memória e não persistido, como a própria tarefa: ao
-     * reiniciar o servidor a colônia repensa e reabre o trabalho. Um
-     * contador por trabalhador é barato; é a varredura por trabalhador
-     * por tick que não seria.
+     * O trabalho em curso de cada lenhador, na ordem da vez de buscar árvore (Regra 596). Em memória, como a própria
+     * tarefa: ao reiniciar o servidor a colônia reabre o trabalho.
      */
-    static final Map<UUID, Job> JOBS = new HashMap<>();
+    static final Map<UUID, Job> JOBS = new LinkedHashMap<>();
 
     /** Como esta profissão aparece na linha de {@link IdleLog}. */
     static final String SUBJECT = "lumberjack";
@@ -273,6 +262,7 @@ public final class LumberjackWork {
         }
 
         int searches = SEARCHES_PER_TICK;
+        UUID searched = null;
 
         for (Iterator<Map.Entry<UUID, Job>> entries = JOBS.entrySet().iterator();
                 entries.hasNext(); ) {
@@ -299,12 +289,20 @@ public final class LumberjackWork {
 
             if (outcome == Outcome.SEARCHED) {
                 searches--;
+                searched = workerId;
             }
 
             if (outcome == Outcome.DONE) {
                 TreeFelling.closePlan(world, workerId, job);
                 entries.remove();
             }
+        }
+
+        // Quem buscou e não achou cede a vez: sem isto ele gasta a busca de todo tique (Regra 596).
+        Job waiting = searched == null ? null : JOBS.remove(searched);
+
+        if (waiting != null) {
+            JOBS.put(searched, waiting);
         }
     }
 
