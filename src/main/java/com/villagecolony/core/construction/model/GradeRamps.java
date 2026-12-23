@@ -87,7 +87,7 @@ public final class GradeRamps {
     }
 
     /** Traz {@code ramp} para entre o que as alturas pedem de baixo e de cima; onde as duas se cruzam, para o meio. */
-    private static void between(int[][] ramp, GradePlan.Kind[][] kinds, int[][] seeds) {
+    static void between(int[][] ramp, GradePlan.Kind[][] kinds, int[][] seeds) {
         int width = ramp.length;
         int depth = ramp[0].length;
         int[][] below = new int[width][depth];

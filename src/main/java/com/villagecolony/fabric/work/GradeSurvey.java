@@ -4,10 +4,11 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.Building;
+import com.villagecolony.core.construction.model.CutLimit;
 import com.villagecolony.core.construction.model.GradeCorridors;
 import com.villagecolony.core.construction.model.GradePlan;
+import com.villagecolony.core.construction.model.GradeTerraces;
 import com.villagecolony.core.construction.model.KeptGrade;
-import com.villagecolony.core.construction.model.LineNetwork;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.MineMouths;
 import com.villagecolony.fabric.integration.PlayerGround;
@@ -42,9 +43,10 @@ import java.util.UUID;
  * </ul>
  *
  * O vão entre duas estruturas da mesma altura, frente a frente, vira corredor nessa altura ({@link GradeCorridors},
- * Regra 527), e o chão livre vai ao patamar em volta (Regra 526).
+ * Regra 527), e o chão livre vai ao patamar em volta (Regra 526). O vão de até 12 blocos entre duas estruturas quaisquer
+ * vira patamares na altura das entradas, com os degraus juntos no meio (Regra 592, {@link GradeTerraces}).
  *
- * A coluna da linha do grafo, de chão livre ou de caminho, tem por alvo o perfil liso da rua ({@link LineProfile},
+ * A coluna da linha do grafo, de chão livre ou de caminho, tem por alvo o perfil liso da rua ({@link GradeLine},
  * Regra 443): o calombo e o buraco curtos ao longo dela somem, em todo bioma.
  *
  * O alvo sai sem corte abaixo do chão em volta (Regra 556) e fechado em rampa de degrau 1 (Regras 586 a 589,
@@ -78,10 +80,11 @@ public final class GradeSurvey {
         private final int blocked;
         private final long millis;
         private final GradeMemory.Kept kept;
+        private final GradeOrder order;
 
         Survey(int minX, int minZ, GradePlan.Kind[][] kinds, int[][] anchors, int[][] natural, boolean[][] fronts,
                boolean[][] line, boolean[][] path, GradePlan.Result result, int[][] target, int doors, int blocked,
-               long millis, GradeMemory.Kept kept) {
+               long millis, GradeMemory.Kept kept, GradeOrder order) {
             this.minX = minX;
             this.minZ = minZ;
             this.kinds = kinds;
@@ -96,6 +99,7 @@ public final class GradeSurvey {
             this.blocked = blocked;
             this.millis = millis;
             this.kept = kept;
+            this.order = order;
         }
 
         /** O que a leitura seguinte conserva deste plano (Regra 588). */
@@ -104,8 +108,8 @@ public final class GradeSurvey {
         }
 
         /**
-         * As colunas fora do alvo, na ordem do Zelador (ADR-063 §3): frente de porta, caminho, faixa das estruturas,
-         * calombo e buraco pequenos, o resto; a linha do grafo vem com o caminho. Cada item é {x, z, alvo, ordem, linha},
+         * As colunas fora do alvo, na ordem do Zelador (ADR-063 §3, Regra 593, {@link GradeOrder}): frente de porta, caminho,
+         * faixa das estruturas, vão entre elas, o resto perto e a margem distante. Cada item é {x, z, alvo, ordem, linha},
          * com linha 1 na coluna que anda com o caminho em cima: a da linha do grafo (Regra 443) e a da rua (Regra 543).
          */
         public List<int[]> work() {
@@ -126,18 +130,11 @@ public final class GradeSurvey {
 
         private int rank(int x, int z) {
             if (fronts[x][z]) {
-                return 0;
+                return GradeOrder.FRONT;
             }
 
-            if (line[x][z]) {
-                return 1;
-            }
-
-            return switch (kinds[x][z]) {
-                case PATH -> 1;
-                case ANCHOR -> 2;
-                default -> result.isSmallFeature(x, z) ? 3 : 4;
-            };
+            return line[x][z] || kinds[x][z] == GradePlan.Kind.PATH ? GradeOrder.ROAD
+                    : kinds[x][z] == GradePlan.Kind.ANCHOR ? GradeOrder.RING : order.of(x, z, result.isSmallFeature(x, z));
         }
 
         /** A altura-alvo de cada coluna da caixa, {@code [x - minX][z - minZ]} (ADR-064: a foto do terreno). */
@@ -301,9 +298,14 @@ public final class GradeSurvey {
         GradeHoles.fill(kinds, anchors, natural, minX, minZ, boxes);
 
         boolean[][] line = new boolean[width][depth];
-        int[][] lineTarget = new int[width][depth];
+        GradeLine road = GradeLine.of(world, colony, minX, minZ);
+        int[][] lineTarget = road.smooth(kinds, natural, anchors, fronts);
 
-        lineProfiles(world, colony, minX, minZ, kinds, anchors, natural, fronts, line, lineTarget);
+        for (int x = 0; x < width; x++) {
+            for (int z = 0; z < depth; z++) {
+                line[x][z] = lineTarget[x][z] != CutLimit.NONE;
+            }
+        }
 
         GradePlan plan = new GradePlan(width, depth);
 
@@ -331,63 +333,17 @@ public final class GradeSurvey {
 
         GradePlan.Result result = plan.plan();
 
+        // Entre estruturas próximas, patamares na altura das entradas, com a rua lisa por cima deles (Regra 592).
+        int[][] terraces = GradeTerraces.levels(width, depth, rooms);
         int[][] roles = new int[width][depth];
         int[][] target = finish.finish(result.target(), natural, kinds, line, plan, last == null ? null : last.grade(), roles,
-                GradeFinish.trunks(world, kinds, natural, minX, minZ), minX, minZ);
+                GradeFinish.trunks(world, kinds, natural, minX, minZ), minX, minZ,
+                settled -> GradeTerraces.follow(settled, kinds, road.smooth(kinds, settled, anchors, fronts)), terraces);
 
         return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, line, path, result, target, doors, blocked,
                 (System.nanoTime() - began) / 1_000_000,
-                new GradeMemory.Kept(new KeptGrade(minX, minZ, target, roles), levels)));
-    }
-
-    /**
-     * O perfil liso da malha do grafo dentro da caixa (Regras 443 e 492). A coluna fora do plano parte a linha em trechos.
-     * Só a frente de porta fica presa; a faixa em volta da estrutura entra na linha com a altura dela e perde o calombo.
-     */
-    private static void lineProfiles(ServerWorld world, Colony colony, int minX, int minZ, GradePlan.Kind[][] kinds,
-                                     int[][] anchors, int[][] natural, boolean[][] fronts, boolean[][] line,
-                                     int[][] target) {
-        Optional<com.villagecolony.core.construction.model.RoadGraph> graph =
-                com.villagecolony.data.save.ColonySavedData.get(world.getServer()).roadGraphs().plannedGraph(colony.id());
-
-        if (graph.isEmpty()) {
-            return;
-        }
-
-        LineNetwork network = new LineNetwork();
-
-        for (com.villagecolony.core.construction.model.RoadGraph.Edge edge : graph.get().edges()) {
-            long before = -1;
-
-            for (com.villagecolony.core.type.ColonyPos at : edge.columns()) {
-                int dx = at.x() - minX;
-                int dz = at.z() - minZ;
-
-                if (dx < 0 || dz < 0 || dx >= kinds.length || dz >= kinds[0].length || kinds[dx][dz] == GradePlan.Kind.OUT) {
-                    before = -1;
-                    continue;
-                }
-
-                long column = (long) dx * kinds[0].length + dz;
-
-                network.column(column, kinds[dx][dz] == GradePlan.Kind.ANCHOR ? anchors[dx][dz] : natural[dx][dz],
-                        fronts[dx][dz]);
-                if (before >= 0) {
-                    network.join(before, column);
-                }
-                before = column;
-            }
-        }
-
-        network.smooth().forEach((column, height) -> {
-            int dx = (int) (column / kinds[0].length);
-            int dz = (int) (column % kinds[0].length);
-
-            if (!fronts[dx][dz]) {
-                line[dx][dz] = true;
-                target[dx][dz] = height;
-            }
-        });
+                new GradeMemory.Kept(new KeptGrade(minX, minZ, target, roles), levels),
+                GradeOrder.of(rooms, terraces, line)));
     }
 
     private static List<GradeAnchors.Structure> structuresOf(ServerWorld world, Colony colony) {

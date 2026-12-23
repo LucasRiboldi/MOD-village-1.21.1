@@ -21,8 +21,8 @@ import java.util.UUID;
 
 /**
  * O Zelador executa o plano de alturas — Regra 357, ADR-063 §3. Lê o plano ({@link GradeSurvey}) uma vez por dia de jogo,
- * ou de novo quando as construções da colônia mudam (o alvo já planejado fica, Regra 588), e leva cada coluna ao alvo na ordem da fila: frente
- * de porta, caminho, faixa das estruturas, calombo e buraco pequenos, o resto. Corta e aterra pela coluna segura de
+ * ou de novo quando as construções da colônia mudam (o alvo já planejado fica, Regra 588), e leva cada coluna ao alvo na ordem da fila
+ * ({@link GradeOrder}, Regra 593). Corta e aterra pela coluna segura de
  * sempre ({@link GroundSmoothing#column}, com as recusas das Regras 156 e 356); a coluna sem acesso fica de fora até o próximo dia (Regra 441). O orçamento do dia cresce com o atraso ({@link GradeCrew#perDay}).
  */
 final class GradeWork {
@@ -375,9 +375,10 @@ final class GradeWork {
 
     /** Tira da fila a coluna escolhida e devolve o alvo do Zelador: {x, z, alvo, tiques, linha, menor distância, parado}. */
     private static int[] take(State state, int index) {
-        java.util.Collections.swap(state.queue, index, state.next);
+        // O resto da fila continua na ordem: a margem distante depende dela (Regra 593).
+        int[] item = state.queue.remove(index);
 
-        int[] item = state.queue.get(state.next++);
+        state.queue.add(state.next++, item);
 
         return new int[] {item[0], item[1], item[2], 0, onLine(item) ? 1 : 0, Integer.MAX_VALUE, 0};
     }

@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.core.construction.model.CutLimit;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.core.construction.model.GradeRamps;
+import com.villagecolony.core.construction.model.GradeTerraces;
 import com.villagecolony.core.construction.model.KeptGrade;
 import com.villagecolony.fabric.integration.TreeClearing;
 import net.minecraft.block.BlockState;
@@ -14,8 +15,9 @@ import net.minecraft.util.math.BlockPos;
 import java.util.List;
 
 /**
- * O acabamento do alvo do plano de alturas ({@link GradeSurvey}): o limite de corte (Regra 556, {@link CutLimit}) e o
- * fecho em rampa de degrau 1 (Regras 586, 587 e 589, {@link GradeRamps}). Guarda o que cada estrutura pede do chão em volta.
+ * O acabamento do alvo do plano de alturas ({@link GradeSurvey}): o limite de corte (Regra 556, {@link CutLimit}), os
+ * patamares entre estruturas (Regra 592, {@link GradeTerraces}) e o fecho em rampa de degrau 1 (Regras 586, 587 e 589,
+ * {@link GradeRamps}). Guarda o que cada estrutura pede do chão em volta.
  */
 final class GradeFinish {
 
@@ -90,9 +92,12 @@ final class GradeFinish {
      * @param kept o plano anterior, ou nulo na primeira leitura
      * @param trunks a altura do chão debaixo de cada tronco ({@link #trunks})
      * @param roles recebe o papel de cada coluna, para a leitura seguinte
+     * @param road alisa a rua do grafo sobre os patamares
+     * @param terraces a altura do patamar de cada coluna de vão ({@link GradeTerraces#levels})
      */
     int[][] finish(int[][] target, int[][] natural, GradePlan.Kind[][] kinds, boolean[][] line, GradePlan plan,
-                   @org.jspecify.annotations.Nullable KeptGrade kept, int[][] roles, int[][] trunks, int minX, int minZ) {
+                   @org.jspecify.annotations.Nullable KeptGrade kept, int[][] roles, int[][] trunks, int minX, int minZ,
+                   java.util.function.UnaryOperator<int[][]> road, int[][] terraces) {
         boolean[][] soil = new boolean[kinds.length][kinds[0].length];
 
         for (int x = 0; x < kinds.length; x++) {
@@ -113,8 +118,10 @@ final class GradeFinish {
             }
         }
 
+        // Os patamares dos vãos entram só no alvo novo (Regra 592).
         // O alvo já planejado fica onde nada mudou de papel (Regra 588); a árvore segura o chão ao lado dela (Regra 589).
-        int[][] standing = kept == null ? target : kept.over(target, roles, minX, minZ);
+        int[][] settled = road.apply(GradeTerraces.settle(target, natural, kinds, held, terraces));
+        int[][] standing = kept == null ? settled : kept.over(settled, roles, minX, minZ);
 
         GradeRamps.aroundTrees(standing, kinds, trunks);
 

@@ -27,9 +27,9 @@ import java.util.function.IntBinaryOperator;
  */
 public class GradeRampGameTest implements FabricGameTest {
 
-    private static final int SIDE = 32;
+    static final int SIDE = 32;
 
-    private static BlockPos arena(TestContext context, int away, IntBinaryOperator top) {
+    static BlockPos arena(TestContext context, int away, IntBinaryOperator top) {
         ServerWorld world = context.getWorld();
         BlockPos base = context.getAbsolutePos(BlockPos.ORIGIN).add(away, 20, 2_600_000);
 
@@ -49,7 +49,7 @@ public class GradeRampGameTest implements FabricGameTest {
         return base;
     }
 
-    private static void force(ServerWorld world, BlockPos base, boolean forced) {
+    static void force(ServerWorld world, BlockPos base, boolean forced) {
         for (int cx = (base.getX() >> 4) - 1; cx <= ((base.getX() + SIDE) >> 4) + 1; cx++) {
             for (int cz = (base.getZ() >> 4) - 1; cz <= ((base.getZ() + SIDE) >> 4) + 1; cz++) {
                 world.setChunkForced(cx, cz, forced);
@@ -57,7 +57,7 @@ public class GradeRampGameTest implements FabricGameTest {
         }
     }
 
-    private static Colony colony(UUID id, BlockPos base) {
+    static Colony colony(UUID id, BlockPos base) {
         Colony colony = Colony.create(id, MinecraftTypeAdapter.toColonyPos(base.add(4, 1, 4)));
 
         colony.restoreBounds(new VillageBounds(base.getX(), base.getY(), base.getZ(), base.getX() + SIDE - 1,
@@ -67,7 +67,7 @@ public class GradeRampGameTest implements FabricGameTest {
     }
 
     /** Uma casa maciça de 3 de altura, com a porta no meio do lado sul e a porta no chão de {@code floor}. */
-    private static UUID house(ServerWorld world, UUID colonyId, BlockPos base, int minX, int minZ, int floor) {
+    static UUID house(ServerWorld world, UUID colonyId, BlockPos base, int minX, int minZ, int floor) {
         for (int x = minX; x < minX + 5; x++) {
             for (int z = minZ; z < minZ + 5; z++) {
                 for (int y = floor + 1; y <= floor + 3; y++) {
@@ -93,7 +93,7 @@ public class GradeRampGameTest implements FabricGameTest {
     }
 
     /** O primeiro degrau maior que 1 entre colunas do plano no chão de agora, ou nulo. */
-    private static String wall(ServerWorld world, GradeSurvey.Survey plan, BlockPos base) {
+    static String wall(ServerWorld world, GradeSurvey.Survey plan, BlockPos base) {
         for (int x = 0; x < SIDE; x++) {
             for (int z = 0; z < SIDE; z++) {
                 for (int[] side : new int[][] {{1, 0}, {0, 1}}) {
@@ -118,11 +118,11 @@ public class GradeRampGameTest implements FabricGameTest {
         return null;
     }
 
-    private static int top(ServerWorld world, int x, int z) {
+    static int top(ServerWorld world, int x, int z) {
         return world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
     }
 
-    private static void apply(ServerWorld world, Colony colony) {
+    static void apply(ServerWorld world, Colony colony) {
         for (int round = 0; round < 60; round++) {
             GradeWork.apply(world, colony, 64);
         }

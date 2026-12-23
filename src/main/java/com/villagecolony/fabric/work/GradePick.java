@@ -17,11 +17,13 @@ final class GradePick {
 
     /**
      * A coluna ao alcance da mão — Regra 525: entre as que ficam a até {@code reach} blocos na horizontal e que ele pode
-     * pegar, a de prioridade mais alta da fila (o menor número), e entre essas a mais perto. -1 sem nenhuma.
+     * pegar, a de prioridade mais alta da fila (o menor número), e entre essas a mais perto. -1 sem nenhuma. A margem
+     * distante só entra quando a fila, ordenada, já chegou nela (Regra 593).
      */
     static int atHand(List<int[]> queue, int start, int x, int z, int reach, Predicate<int[]> takeable) {
         int best = -1;
-        int bestRank = Integer.MAX_VALUE;
+        // A primeira da fila é a de menor ordem: se nem ela é da margem, a margem espera.
+        int bestRank = start < queue.size() && queue.get(start)[3] < GradeOrder.FAR ? GradeOrder.FAR - 1 : Integer.MAX_VALUE;
         long bestDistance = Long.MAX_VALUE;
 
         for (int i = start; i < queue.size(); i++) {

@@ -71,8 +71,11 @@ final class GradeAnchors {
 
         cutBesideTheMine(box, minX, minZ, level, kinds, anchors, natural, guarded);
 
-        rooms.add(new GradeCorridors.Room(box.getMinX() - minX, box.getMinZ() - minZ, box.getMaxX() - minX,
-                box.getMaxZ() - minZ, level));
+        // A peça sem porta e sem chão livre em volta não tem altura de entrada: não abre corredor nem patamar.
+        if (!band.isEmpty() || !entrances.isEmpty() || structure.colonyBuilt()) {
+            rooms.add(new GradeCorridors.Room(box.getMinX() - minX, box.getMinZ() - minZ, box.getMaxX() - minX,
+                    box.getMaxZ() - minZ, level));
+        }
 
         for (DoorFronts.Entrance entrance : entrances) {
             int dx = entrance.front().getX() - minX;

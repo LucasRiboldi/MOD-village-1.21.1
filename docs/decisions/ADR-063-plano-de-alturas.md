@@ -150,3 +150,23 @@ Escolha C do autor no jogo da 0.4.294: "que todo terreno da vila seja acessível
 - **Lote e geração (Regras 590 e 591).** O lote que terminaria com mais de um quarto da volta em degrau é recusado, e a
   altura das casas da vila gerada desconta os patamares em volta delas. As duas evitam o conflito que a faixa teria de
   absorver depois.
+
+## Emenda de 2026-12-23 (Regras 592 e 593): patamares entre as estruturas
+
+Escolha B do autor no jogo da 0.4.295, com três notas sobre ruas e espaços entre casas: "retirar alturas" e "nivelar o
+espaço entre uma estrutura e outra". O plano só garantia degrau de 1, e uma encosta inteira em escadinha já contava como pronta.
+
+- **O patamar (Regra 592).** A coluna do vão de até 12 blocos entre duas estruturas vai à altura da entrada da mais
+  próxima. No encontro de dois patamares, a diferença vira uma escada curta no meio. É a conta do conflito da Regra 587,
+  com as colunas do vão no lugar da faixa.
+- **Contra cratera.** O patamar tira ou põe no máximo 3 blocos do chão de cada coluna. Ele entra só no alvo novo, antes
+  da Regra 588 conservar o já planejado: o limite conta do chão do dia do plano e não desce aos poucos.
+- **A rua.** O perfil liso (Regra 443) é refeito sobre os patamares. Sem isso, a simulação deu mais degraus na rua, de 49
+  para 58, porque ela passava de um patamar a outro.
+- **Simulação.** Em oito vilas gravadas, os degraus nos vãos caíram de 13% a 53% em relação ao mesmo plano sem patamar. A
+  menor queda foi na vila de encosta mais forte. O corte e o aterro crescem: na vila do jogo, de 533 e 2.004 blocos para
+  1.278 e 2.934.
+- **Alternativas descartadas.** A mediana do chão em volta quase não reduziu degraus. O patamar sem o limite de 3 reduziu um
+  pouco mais e cavou mais fundo na encosta.
+- **A ordem (Regra 593).** O vão entre estruturas entra depois da faixa delas, e a margem distante, a mais de 12 blocos de
+  estrutura e de 4 da rua, só quando não resta mais nada.
