@@ -128,7 +128,7 @@ Decisão do autor: opção B do jogo da 0.4.268 na taiga ("causa de todas as not
 - Na folga da boca da mina, a faixa de 1 bloco em volta da estrutura entra no plano só para o corte, até a base dela.
 - A ordem do plano vale dentro de 12 blocos do Zelador antes de valer para a vila inteira; a porta tapada e a linha que espera a calçada continuam na frente.
 
-## Emenda de 2026-12-22 (Regras 586 e 587): o alvo fecha em rampa
+## Emenda de 2026-12-22 (Regras 586 a 591): o alvo fecha em rampa
 
 Escolha C do autor no jogo da 0.4.294: "que todo terreno da vila seja acessível ao máximo por blocos de 1 de altura".
 
@@ -147,3 +147,6 @@ Escolha C do autor no jogo da 0.4.294: "que todo terreno da vila seja acessível
   planejado de novo. O alvo não vai para o save: ele se recalcula do mundo.
 - **A árvore entra no fecho (Regra 589).** O tronco segue fora do plano, e o chão ao lado dele sobe até um bloco abaixo da
   base. Na taiga do jogo, isso troca cerca de 1.900 blocos de corte por 3.800 de aterro.
+- **Lote e geração (Regras 590 e 591).** O lote que terminaria com mais de um quarto da volta em degrau é recusado, e a
+  altura das casas da vila gerada desconta os patamares em volta delas. As duas evitam o conflito que a faixa teria de
+  absorver depois.

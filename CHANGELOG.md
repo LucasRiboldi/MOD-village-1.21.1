@@ -18,6 +18,17 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.295] — candidata de 2026-12-22
+
+- [Registro da versão](docs/releases/v0.4.295.md), com evidências e o que olhar no próximo jogo.
+
+- O plano de alturas fecha em rampa de 1 em 1: o chão ao lado do corte travado sobe até ele (Regra 586), e a faixa da estrutura cede quando duas construções ficam em alturas diferentes (Regra 587).
+- O alvo de cada coluna fica de um dia para o outro; só o que mudou em volta é planejado de novo (Regra 588).
+- O chão ao lado do tronco fica no máximo 1 abaixo da base da árvore (Regra 589).
+- O lote em encosta forte é recusado com o motivo `STEEP`, visível no `/vc lotes` (Regra 590).
+- As casas da vila gerada nascem com espaço para a rampa entre elas; só em chunks novos (Regra 591).
+- `VC_GRADE` mostra `walls=`, os degraus maiores que 1 que o plano deixou.
+
 ## [0.4.294] — alpha de 2026-12-22
 
 - [Registro da versão](docs/releases/v0.4.294.md), com evidências e testes em jogo por fazer.
