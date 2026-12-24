@@ -33,13 +33,20 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🟡 **Área cercada fora do plano de alturas** — na simulação, 22 de 27 portas ficaram ligadas a pé, com ou sem a rampa. As outras 5 parecem cercadas por áreas fora do plano; conferir em jogo.
 - [ ] 🟠 **Playtest da fornalha e do carvão na 0.4.294** — criar ou abrir o mundo com comandos liberados. Pôr ferro cru na fornalha de uma casa da vila, sem combustível, e ver se ela acende e termina. Conferir se o estoque de carvão para em 16 e se ainda saem tochas para as obras. Se faltar tocha por causa da reserva (`above the reserve of 16` no log), baixar o número da Regra 584.
 - [ ] 🟡 **Procedência da arte (DEC-111)** — declarar o uso de IA no README, inventariar texturas, ícone e estruturas, e decidir o destino de `big_house_mod.nbt`, cópia editada de uma casa do jogo.
+- [ ] 🔴 **12 notas do jogo da 0.4.306 (24-12, deserto em morro); escolha A, B ou C pendente** — [Auditoria](docs/testing/relatorios/jogo-20261224-1934-04306-auditoria.md).
+  - [ ] Chão: planta no ar (2), feno (3), vaso (4) e muda (5, 6) que travam o nivelamento.
+  - [ ] Mina: pedregulho de fuga que abre buraco na escada (10); piso, paredes e teto sempre inteiros (11).
+  - [ ] Rua: um lado do centro sem rua (7) e linha por cima da borda do poço (9).
+  - [ ] Vila: escada da porta no material do solo (8); baú armadilhado fora da produção (12); Fazendeiro colhe cacto, bambu, bagas e mel (1).
+  - [ ] Achados sem nota: falta de madeira na obra com Lenhador 79% andando; Pastor preso em cova e animais que fogem; 8.685 blocos nivelados em lote quando a obra abre; baús altos do armazém como falso "fora de alcance"; Mineiro que dorme por teleporte; cinco ofícios acima de 15% de tempo perdido.
+  - [ ] Blocos surgidos sem fabricação: farinha de osso 7.760, itens de criaturas cerca de 1.560, tronco de carvalho 193, lã branca 38, corantes 168.
 - [ ] 🔴 **7 notas do jogo da 0.4.304 (24-12, deserto); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261224-1617-04304-auditoria.md).
   - [x] 0.4.305: material e pedidos curtos (1 a 4, 7 e a falta de arenito), Regras 641 a 649.
-  - [ ] Playtest 0.4.305: obra de arenito sem parar por material depois de y 0, areia cavada a mais de 12 blocos das casas, gato fora do curral, até 4 velas por cor, armazém novo com pilhas de 5 baús, 16 árvores de fora da vila.
+  - [ ] Playtest 0.4.305 (24-12: arenito não faltou, armazém de 5 baús usado, nenhum gato no curral; falta conferir velas e árvores de fora): obra de arenito sem parar por material depois de y 0, areia cavada a mais de 12 blocos das casas, gato fora do curral, até 4 velas por cor, armazém novo com pilhas de 5 baús, 16 árvores de fora da vila.
   - [ ] Conferir com o autor a quantidade de árvores de fora: 2 de cada espécie foi escolha do agente.
   - [x] 0.4.306: portas e chão (5 e 6), Regras 650 a 654, ADR-093.
-  - [ ] Playtest 0.4.306: cavar na frente de uma porta sem o chão em volta descer, chão plano que não sobe e desce perto de obra, entrar em toda casa a pé, `closed=` do `VC_GRADE` igual à conta da medição do terreno.
-  - [ ] Vila mais plana: no jogo da 0.4.304 o autor mexeu em 2.447 colunas, quase sempre baixando 1. A 0.4.306 não trata disso; medir de novo e decidir com o autor.
+  - [ ] Playtest 0.4.306 (24-12: vai e volta em 80 de 6.001 colunas; uma porta ainda acusada no fim): cavar na frente de uma porta sem o chão em volta descer, chão plano que não sobe e desce perto de obra, entrar em toda casa a pé, `closed=` do `VC_GRADE` igual à conta da medição do terreno.
+  - [ ] Vila mais plana: no jogo da 0.4.304 o autor mexeu em 2.447 colunas, quase sempre baixando 1. A 0.4.306 não trata disso. No jogo dela foram 1.465 colunas, ainda quase sempre baixando 1; decidir com o autor.
   - [ ] Blocos surgidos sem fabricação: arenito liso 805, lã branca 199, tronco de carvalho 132, itens de criaturas 2.516, corantes 46.
 - [ ] 🔴 **9 notas do jogo da 0.4.302 (24-12, deserto); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261224-1405-04302-auditoria.md).
   - [x] 0.4.303: mina (8, 9), Regras 631 a 633.

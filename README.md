@@ -14,7 +14,7 @@ plantam, mineram e constroem estruturas do próprio jogo.
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.306 alpha**, candidata sem jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+Este código corresponde à **0.4.306 alpha**, candidata jogada em 24-12 no deserto. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
 [Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.306](docs/releases/v0.4.306.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
