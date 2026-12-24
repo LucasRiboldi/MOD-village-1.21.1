@@ -177,7 +177,7 @@ public final class ValueGoods {
             }
 
             Optional<Recipe> recipe = select(world, chests, trade.get(), item -> buildNeed.applyAsInt(item) > 0,
-                    buildNeed, stockLog);
+                    buildNeed, lot -> Crusher.isWaitingFor(world, colony, lot.raw(), lot.product()), stockLog);
             int crafted = 0;
 
             if (recipe.isPresent()) {
@@ -211,7 +211,7 @@ public final class ValueGoods {
      */
     static Optional<Recipe> recipeForBuild(ServerWorld world, List<ColonyPos> chests, ProfessionType trade,
                                            java.util.function.ToIntFunction<Item> buildNeed) {
-        return select(world, chests, trade, item -> buildNeed.applyAsInt(item) > 0, buildNeed, null);
+        return select(world, chests, trade, item -> buildNeed.applyAsInt(item) > 0, buildNeed, lot -> false, null);
     }
 
     /**
@@ -260,12 +260,13 @@ public final class ValueGoods {
      */
     static Optional<Recipe> recipeFor(ServerWorld world, List<ColonyPos> chests, ProfessionType trade,
                                       java.util.function.Predicate<Item> wanted) {
-        return select(world, chests, trade, wanted, item -> 0, null);
+        return select(world, chests, trade, wanted, item -> 0, lot -> false, null);
     }
 
     private static Optional<Recipe> select(ServerWorld world, List<ColonyPos> chests, ProfessionType trade,
                                            java.util.function.Predicate<Item> wanted,
                                            java.util.function.ToIntFunction<Item> buildNeed,
+                                           java.util.function.Predicate<Recipe> waits,
                                            @Nullable ArtisanStockLog stockLog) {
         List<Recipe> recipes = switch (trade) {
             case LUMBERJACK -> charcoalFromTheMostLogs(world, chests);
@@ -277,6 +278,9 @@ public final class ValueGoods {
         ordered.sort(java.util.Comparator.comparing(recipe -> !wanted.test(recipe.product())));
 
         for (Recipe recipe : ordered) {
+            if (waits.test(recipe)) { // Regra 644
+                continue;
+            }
             int keep = recipe.keep() + buildNeed.applyAsInt(recipe.raw());
 
             int raw = ColonyChests.countIn(world, chests, recipe.raw());

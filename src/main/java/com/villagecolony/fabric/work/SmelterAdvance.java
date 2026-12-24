@@ -95,6 +95,9 @@ public final class SmelterAdvance {
             for (var ingredient : entry.value().getIngredients()) {
                 for (ItemStack option : ingredient.getMatchingStacks()) {
                     Item raw = option.getItem();
+                    if (Crusher.isWaitingFor(world, colony, raw, made)) { // Regra 644
+                        continue;
+                    }
                     int keep = raw == Items.COBBLESTONE || raw == Items.COBBLED_DEEPSLATE ? MINE_FILL : KEEP;
                     int available = ColonyChests.countIn(world, chests, raw);
                     int buildNeed = BuildReserve.buildNeedOf(colony, raw);

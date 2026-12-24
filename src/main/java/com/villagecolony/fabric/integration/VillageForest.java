@@ -249,6 +249,12 @@ public final class VillageForest {
     /** Uma árvore madura no chão natural da coluna, com a copa livre; o mato da copa volta se o jogo não a gerar. */
     private static Optional<BlockPos> plantAt(ServerWorld world, Colony colony, SaplingGenerator generator,
             BlockPos candidate, List<BlockPos> avoid, int spacing, int canopy, boolean grove) {
+        return plantAt(world, colony, generator, Blocks.AIR.getDefaultState(), candidate, avoid, spacing, canopy, grove);
+    }
+
+    /** O mesmo com a muda dada: o jogo só faz a árvore de tronco 2x2 quando há quatro blocos iguais a {@code seed}. */
+    static Optional<BlockPos> plantAt(ServerWorld world, Colony colony, SaplingGenerator generator, BlockState seed,
+            BlockPos candidate, List<BlockPos> avoid, int spacing, int canopy, boolean grove) {
         Optional<BlockPos> ground = naturalGroundAt(world, candidate);
         if (ground.isEmpty()
                 || tooCloseTo(ground.get(), avoid, spacing)
@@ -266,12 +272,15 @@ public final class VillageForest {
                 world,
                 world.getChunkManager().getChunkGenerator(),
                 ground.get().up(),
-                Blocks.AIR.getDefaultState(),
+                seed,
                 world.getRandom())) {
             VillageTrees.rememberTree(colony.id(), ground.get().up());
             PlacedLogs.scan(world, net.minecraft.util.math.BlockBox.create(ground.get().add(-3, 1, -3),
                     ground.get().add(3, 16, 3)), grove ? "lumberjack_grove" : "village_tree");
             return Optional.of(ground.get().up());
+        }
+        if (!seed.isAir()) { // o jogo devolve a muda quando a árvore não nasce
+            world.setBlockState(ground.get().up(), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
         }
         if (prepareSoil) {
             world.setBlockState(ground.get(), soil, Block.NOTIFY_LISTENERS);
@@ -280,7 +289,7 @@ public final class VillageForest {
         return Optional.empty();
     }
 
-    private static Optional<SaplingGenerator> generatorFor(TreeSpecies species) {
+    static Optional<SaplingGenerator> generatorFor(TreeSpecies species) {
         return switch (species) {
             case OAK -> Optional.of(SaplingGenerator.OAK);
             case BIRCH -> Optional.of(SaplingGenerator.BIRCH);
@@ -289,6 +298,7 @@ public final class VillageForest {
             case JUNGLE -> Optional.of(SaplingGenerator.JUNGLE);
             case CHERRY -> Optional.of(SaplingGenerator.CHERRY);
             case MANGROVE -> Optional.of(SaplingGenerator.MANGROVE);
+            case DARK_OAK -> Optional.of(SaplingGenerator.DARK_OAK);
             default -> Optional.empty();
         };
     }
@@ -413,21 +423,7 @@ public final class VillageForest {
         Optional<VillageBounds> box = colony.bounds();
 
         if (box.isPresent()) {
-            for (int gap : EDGE_GAPS) {
-                int minX = box.get().minX() - gap;
-                int maxX = box.get().maxX() + gap;
-                int minZ = box.get().minZ() - gap;
-                int maxZ = box.get().maxZ() + gap;
-
-                for (int x = minX; x <= maxX; x += EDGE_STEP) {
-                    unique.add(new BlockPos(x, center.y(), minZ));
-                    unique.add(new BlockPos(x, center.y(), maxZ));
-                }
-                for (int z = minZ; z <= maxZ; z += EDGE_STEP) {
-                    unique.add(new BlockPos(minX, center.y(), z));
-                    unique.add(new BlockPos(maxX, center.y(), z));
-                }
-            }
+            unique.addAll(OuterTreeBelt.around(box.get(), center.y(), EDGE_GAPS, EDGE_STEP));
         } else {
             for (int radius = INNER_RADIUS; radius <= OUTER_RADIUS; radius++) {
                 for (int step = 0; step < CANDIDATE_ANGLES; step++) {

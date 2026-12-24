@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.304%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.305%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.304 alpha**, candidata sem jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.304](docs/releases/v0.4.304.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.305 alpha**, candidata sem jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.305](docs/releases/v0.4.305.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,8 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.304 alpha** em um mundo novo, com comandos liberados. Confira o piso das casas do
+Comece a **0.4.305 alpha** em um mundo novo, com comandos liberados. Confira as árvores em volta da vila, o armazém de pilhas
+altas, os gatos fora do curral e se a obra de arenito não para. Da 0.4.304, confira o piso das casas do
 deserto, a areia que não cai, os baús encostados na parede e o grafo em cima do chão. Da 0.4.303, confira os mineiros no nível mais fundo, sem ir e
 voltar no mesmo lugar, e a galeria com piso onde cruza uma caverna. Da 0.4.302, confira os baús de ofício sem item alheio, a comida
 nos barris, o armazém em corredor e a carne guardada. Da 0.4.301, confira os dois construtores na mesma casa a
@@ -1074,6 +1075,15 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 638 | **Três camadas de arenito sob a areia da vila** (pedido do autor 24-12, jogo da 0.4.302: "varias camadas de arenito abaixo da primeira camada de solo"; ADR-092; emenda a Regra 92). Em toda coluna da área da vila com areia em cima, os três blocos de baixo viram arenito, também quando são vão seco. A coluna que o nivelamento mexe é firmada na hora. O vão da mina, a água e a coluna do jogador ficam: nela só a areia vira arenito. Candidata | `DesertGroundGameTest` |
 | 639 | **O piso de areia da casa do deserto não some** (opção B do autor 24-12, jogo da 0.4.302: "estrutura sem chao"; ADR-092; emenda a Regra 304). O piso dessas casas é areia no molde do jogo, e cai quando há um buraco embaixo. O Zelador põe o piso de volta em arenito e enche o vão de até 7 blocos; sobre um buraco mais fundo, põe três camadas. O aterro sob toda casa passa a ser o bloco que não cai: arenito no deserto, terra fora dele. Candidata | `UnderPieceFillGameTest` |
 | 640 | **O baú encosta em parede, e não em móvel** (opção B do autor 24-12, jogo da 0.4.302: "tem que estar encostado na parede"; completa as Regras 8, 58 e 370). Parede é o bloco cheio que continua para cima, ou que fica embaixo de uma janela. Mesinha, pedestal e balcão não valem. O baú que o mod pôs num móvel muda para a parede com o conteúdo. Candidata | `ChestWallGameTest`, `PublicChestPlacementGameTest` |
+| 641 | **O britador usa ardósia e conta o arenito** (opção B do autor 24-12, jogo da 0.4.304; completa a Regra 532). O pedregulho de ardósia, que é o que a mina dá abaixo de y 0, mói como o comum e vai antes dele. O arenito que a obra aberta ainda pede conta como quatro areias que faltam, menos o já guardado. Candidata | `DesertSupplyGameTest` |
+| 642 | **O teto de 10 pilhas vale também para a mina** (opção B do autor 24-12, jogo da 0.4.304; completa a Regra 432). A pedra que ninguém pediu e que já está no teto da vila some da galeria: não vai para o baú, não fica no chão e não para o mineiro. O item pedido entra sempre. Candidata | `DesertSupplyGameTest` |
+| 643 | **O arenito do deserto sai da superfície** (opção B do autor 24-12, jogo da 0.4.304; emenda a Regra 236). O mineiro com pedido de arenito vai à pedreira de superfície, tenha ou não ramal livre, e a areia que ele tira conta para o pedido. A pedreira começa a 12 blocos da caixa da vila, para o chão em volta das casas não descer. Candidata | `DesertSupplyGameTest`, `DesertQuarryGameTest` |
+| 644 | **O estoque espera o arenito da obra** (opção B do autor 24-12, jogo da 0.4.304). Fornalha, pedra e outra peça de estoque que gasta pedregulho não são feitas enquanto falta areia ou arenito para a obra aberta. A peça que a obra pede não espera. Candidata | `DesertSupplyGameTest` |
+| 645 | **Gato não é criação, e pula a cerca** (opção B do autor 24-12, jogo da 0.4.304: "devem ser capazes de pular a cerca do curral grande, e gatos nao entram na lista dos animais que o pastor recolhe"). Gato, cachorro e papagaio não contam no curral, não ocupam lugar, não são separados nem alimentados pelo pastor. O gato em pé e sem corda sai pulando a cerca, sem abrir porteira. Candidata | `PenGolemGameTest` |
+| 646 | **O arbusto seco não volta** (opção B do autor 24-12, jogo da 0.4.304: "nao deixar esta planta seca atrapalhar"; emenda a Regra 601). O nivelamento o tira de vez. Candidata | `GradeLayersGameTest` |
+| 647 | **Quatro velas de cada cor** (opção B do autor 24-12, jogo da 0.4.304: "reduzir a quantidade de velas guardadas para 4 de cada cor"; emenda a Regra 342). A vela tem classe própria de reserva, `FEW`, com 4 por tipo. Candidata | `BlockReserveTest` |
+| 648 | **Armazém mais alto, com pilhas de 5 baús** (opção B do autor 24-12, jogo da 0.4.304: "fazer o armazer ter blocos mais de altura e de baus dentro"; emenda a Regra 433). O `storage_small` passa a 6×7×7 e a pilha a 5 alturas, de 30 para 50 baús. O armazém já construído fica com 3 alturas, porque o teto dele é mais baixo. Candidata | `StockNetworkGameTest` |
+| 649 | **Cinturão de árvores de todas as espécies** (opção B do autor 24-12, jogo da 0.4.304: "adicionando todos tipos de arvores e colocando-as em direção ao lado de fora da vila"). A vila nasce com mais 16 árvores, 2 de cada espécie (carvalho, bétula, pinheiro, selva, acácia, carvalho escuro, cerejeira e mangue), de 14 a 26 blocos fora da borda, longe de rua, lote e porta. A linha `VC_TREE_SPECIES` conta as que nasceram. Candidata | `VillageForestGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1235,6 +1245,11 @@ precisam **concordar**.
 | 304 | Emenda de 24-12 (Regra 639) | O aterro é de bloco que não cai, e o piso de areia que caiu volta em arenito |
 | 321 | Emenda de 24-12 (Regra 635) | A porta debaixo de três blocos de chão natural não é entrada |
 | 541 | Emenda de 24-12 (jogo da 0.4.302) | O pepino-do-mar sai do molde da casa: ele guarda água dentro e a soltava quando era quebrado |
+| 236 | Emenda de 24-12 (Regra 643) | O pedido de arenito vai à pedreira mesmo com ramal livre, e ela começa a 12 blocos da caixa |
+| 342 | Emenda de 24-12 (Regra 647) | As velas têm reserva de 4 por cor |
+| 432 | Emenda de 24-12 (Regra 642) | O teto vale também para a pedra que a mina dá |
+| 433 | Emenda de 24-12 (Regra 648) | O armazém pequeno novo tem 7 de altura e pilhas de 5 baús, 50 no total |
+| 601 | Emenda de 24-12 (Regra 646) | O arbusto seco não volta |
 
 ---
 

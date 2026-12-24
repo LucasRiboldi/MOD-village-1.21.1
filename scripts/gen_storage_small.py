@@ -1,10 +1,10 @@
-"""Gera o armazém pequeno da colônia, ``storage_small.nbt`` — Regras 165 e 433.
+"""Gera o armazém pequeno da colônia, ``storage_small.nbt`` — Regras 165, 433 e 648.
 
-Corredor de 6×7 por 5 de altura, um por estilo, com os materiais do ``storage_majest`` do mesmo
+Corredor de 6×7 por 7 de altura, um por estilo, com os materiais do ``storage_majest`` do mesmo
 estilo: chão de pedra, cantos de tronco, paredes de tábua, porta ao sul, teto de laje, uma tocha
 na parede norte e dez baús (cinco em cada parede lateral, de frente para o corredor de 2 blocos).
-O molde traz só a fileira do chão; o mod empilha as outras duas depois da obra pronta, até 30 baús
-(``StorageShelves``), para a obra não esperar 240 tábuas.
+O molde traz só a fileira do chão; o mod empilha as outras quatro depois da obra pronta, até 50 baús
+(``StorageShelves``), para a obra não esperar 400 tábuas.
 
 Uso: ``python scripts/gen_storage_small.py`` (precisa de ``nbtlib``). Escreve em
 ``src/main/resources/data/villagecolony/structure/colony/`` a versão sem estilo e uma por estilo.
@@ -15,7 +15,7 @@ from pathlib import Path
 from nbtlib import Compound, File, Int, List, String
 
 DATA_VERSION = 3955  # 1.21.1
-SIZE = (6, 5, 7)
+SIZE = (6, 7, 7)
 OUT = Path(__file__).resolve().parent.parent / "src/main/resources/data/villagecolony/structure/colony"
 
 # estilo → (chão, canto, parede, laje do teto, porta)
@@ -59,7 +59,7 @@ def blocks_for(style):
                 elif x == width - 2 and 1 <= z <= depth - 2 and y == 1:
                     placed.append((x, y, z, "chest", {"facing": "west", "type": "single",
                                                       "waterlogged": "false"}, True))
-                elif x == door_x and z == 1 and y == 2:
+                elif x == door_x and z == 1 and y == 3:
                     placed.append((x, y, z, "wall_torch", {"facing": "south"}, False))
                 else:
                     placed.append((x, y, z, "air", {}, False))

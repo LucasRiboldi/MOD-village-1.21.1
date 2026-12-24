@@ -1,7 +1,9 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
+import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.VillageRoad;
@@ -21,12 +23,15 @@ import java.util.UUID;
 
 /**
  * A pedreira de superfície do deserto — Regra 236 (autor, 2026-11-11, opção M1): na vila de deserto, o mineiro sem ramal
- * livre tira areia e arenito da superfície, fora da caixa da vila e a até {@value #BAND} blocos dela, em vez de esperar a
- * escada. Só raspa a coluna que não fica abaixo das vizinhas, uma camada por vez, até {@value #DEPTH} blocos abaixo do
- * centro da vila: o chão baixa por igual, sem poço onde o aldeão fique preso. Nunca toca vila gerada, construção da
- * colônia, caminho ou bloco junto de água.
+ * livre, ou com pedido de arenito (Regra 643), tira areia e arenito da superfície, de {@value #FIRST_RING} a {@value #BAND}
+ * blocos da caixa da vila, em vez de esperar a escada. Só raspa a coluna que não fica abaixo das vizinhas, uma camada
+ * por vez, até {@value #DEPTH} blocos abaixo do centro da vila: o chão baixa por igual, sem poço onde o aldeão fique
+ * preso. Nunca toca vila gerada, construção da colônia, caminho ou bloco junto de água.
  */
 final class DesertQuarry {
+
+    /** A distância da borda da vila em que a pedreira começa: o chão em volta das casas não desce (Regra 643). */
+    static final int FIRST_RING = 12;
 
     /** Até quantos blocos fora da caixa a pedreira vai. */
     static final int BAND = 32;
@@ -49,6 +54,21 @@ final class DesertQuarry {
     private DesertQuarry() {
     }
 
+    /** Se este pedido sai da superfície nesta vila: arenito, no deserto (Regra 643). */
+    static boolean serves(ServerWorld world, UUID colonyId, ResourceType wanted) {
+        return wanted == ResourceType.SANDSTONE && VillageColonyMod.COLONIES.find(colonyId)
+                .filter(colony -> colony.bounds().isPresent() && VillageGrove.isDesert(world, colony)).isPresent();
+    }
+
+    static Optional<BlockPos> forOrder(ServerWorld world, UUID colonyId, ResourceType wanted) {
+        return VillageColonyMod.COLONIES.find(colonyId).flatMap(colony -> forOrder(world, colony, wanted));
+    }
+
+    /** Regra 643: o pedido de arenito é cavado na superfície do deserto, e não na mina, que não o dá. */
+    static Optional<BlockPos> forOrder(ServerWorld world, Colony colony, ResourceType wanted) {
+        return wanted == ResourceType.SANDSTONE ? next(world, colony) : Optional.empty();
+    }
+
     /** O próximo bloco da pedreira desta vila; vazio fora do deserto, sem caixa ou sem bloco que sirva. */
     static Optional<BlockPos> next(ServerWorld world, Colony colony) {
         if (colony.bounds().isEmpty() || !VillageGrove.isDesert(world, colony)) {
@@ -62,7 +82,7 @@ final class DesertQuarry {
     static Optional<BlockPos> pick(ServerWorld world, UUID colonyId, VillageBounds box, int centerY) {
         int total = 0;
 
-        for (int ring = 1; ring <= BAND; ring++) {
+        for (int ring = FIRST_RING; ring <= BAND; ring++) {
             total += perimeter(box, ring);
         }
 
@@ -71,10 +91,11 @@ final class DesertQuarry {
         for (int step = 0; step < Math.min(BUDGET, total); step++) {
             int index = (start + step) % total;
             BlockPos column = columnAt(box, index);
-            Optional<BlockPos> found = shavable(world, column, centerY);
+            Optional<BlockPos> found = shavable(world, column, centerY)
+                    .filter(at -> !MineMarks.isOutOfReach(world, at));
 
             if (found.isPresent()) {
-                CURSOR.put(colonyId, index);
+                CURSOR.put(colonyId, index + 1); // o mineiro seguinte pega a coluna ao lado
 
                 return found;
             }
@@ -122,7 +143,7 @@ final class DesertQuarry {
 
     /** A coluna de número {@code index}, contando os anéis de dentro para fora e cada anel em volta. */
     static BlockPos columnAt(VillageBounds box, int index) {
-        int ring = 1;
+        int ring = FIRST_RING;
         int left = index;
 
         while (left >= perimeter(box, ring)) {

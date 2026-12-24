@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
  *   <li>{@link StockClass#VILLAGE}: fabricado com {@value #VILLAGE_MIN} ou mais blocos nas vilas geradas,
  *       {@value #VILLAGE};</li>
  *   <li>{@link StockClass#SPECIAL}: fabricado com menos de {@value #VILLAGE_MIN} nas vilas, {@value #SPECIAL};</li>
+ *   <li>{@link StockClass#FEW}: as velas, {@value #FEW} de cada cor (Regra 647);</li>
  *   <li>{@link StockClass#NEVER}: as bancadas do mod, fora da fabricação das profissões.</li>
  * </ul>
  * Os pedidos das profissões e da obra passam da reserva. A contagem das vilas e os naturais com receita vêm de
@@ -30,7 +31,7 @@ import java.util.regex.Pattern;
 public final class BlockReserve {
 
     /** A classe de estoque de um bloco. */
-    public enum StockClass { RAW, CRAFTED, VILLAGE, SPECIAL, NEVER }
+    public enum StockClass { RAW, CRAFTED, VILLAGE, SPECIAL, FEW, NEVER }
 
     public static final int RAW_CEILING = 256;
 
@@ -39,6 +40,8 @@ public final class BlockReserve {
     public static final int VILLAGE = 48;
 
     public static final int SPECIAL = 2;
+
+    public static final int FEW = 4;
 
     /** A partir de quantos blocos nas vilas geradas o fabricado é da vila. */
     public static final int VILLAGE_MIN = 10;
@@ -68,6 +71,10 @@ public final class BlockReserve {
             return StockClass.NEVER;
         }
 
+        if (id.endsWith("candle")) {
+            return StockClass.FEW;
+        }
+
         if (!crafted || Data.NATURALS.contains(id)) {
             return StockClass.RAW;
         }
@@ -88,6 +95,7 @@ public final class BlockReserve {
             case CRAFTED -> CRAFTED;
             case VILLAGE -> VILLAGE;
             case SPECIAL -> SPECIAL;
+            case FEW -> FEW;
             case NEVER -> 0;
         };
     }

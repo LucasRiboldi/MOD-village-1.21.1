@@ -10,6 +10,7 @@ import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ChestWithdrawer;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.integration.ItemCeiling;
 import com.villagecolony.fabric.integration.ProfessionChestOverflow;
 import com.villagecolony.fabric.integration.BenchPresence;
 import com.villagecolony.core.worker.model.ProfessionType;
@@ -137,8 +138,13 @@ final class MinerHaul {
         int spilled = 0;
 
         for (ItemStack drop : drops) {
-            boolean isAsked = wanted != null && drop.isOf(wanted);
+            boolean isAsked = wanted != null && serves(drop, wanted);
             int before = stored;
+
+            // Regra 642: no teto da vila a pedra sai da galeria, como a que passa do teto por tipo.
+            if (!isAsked && colonyId.isPresent() && ItemCeiling.stops(colonyId.get(), drop.getItem())) {
+                continue;
+            }
 
             if (!isAsked && colonyId.isPresent()) {
                 int mined = drop.getCount();
@@ -222,6 +228,11 @@ final class MinerHaul {
         }
 
         return new Haul(stored, asked, spilled);
+    }
+
+    /** Se o que caiu atende o pedido: a areia da pedreira conta como arenito, que o pedreiro faz dela (Regra 643). */
+    private static boolean serves(ItemStack drop, Item wanted) {
+        return drop.isOf(wanted) || (wanted == Items.SANDSTONE && drop.isOf(Items.SAND));
     }
 
     /** Variante sem colônia para a prova isolada do teto por tipo. */

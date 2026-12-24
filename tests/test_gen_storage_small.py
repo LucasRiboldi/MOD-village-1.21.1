@@ -18,14 +18,14 @@ def names(structure):
 
 
 class GenStorageSmallTest(unittest.TestCase):
-    """O corredor do armazém pequeno — Regras 165 e 433."""
+    """O corredor do armazém pequeno — Regras 165, 433 e 648."""
 
     def test_every_style_is_a_corridor_with_two_chest_walls_and_a_door(self):
         for style in gen_storage_small.STYLES:
             with self.subTest(style=style):
                 counted = names(gen_storage_small.structure(style))
 
-                self.assertEqual([int(n) for n in gen_storage_small.structure(style)["size"]], [6, 5, 7])
+                self.assertEqual([int(n) for n in gen_storage_small.structure(style)["size"]], [6, 7, 7])
                 self.assertEqual(counted["minecraft:chest"], 10)
                 self.assertEqual(counted[f"minecraft:{gen_storage_small.STYLES[style][4]}"], 2)
 

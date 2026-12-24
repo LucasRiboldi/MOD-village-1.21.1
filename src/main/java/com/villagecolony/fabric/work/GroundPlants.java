@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * A planta em cima da coluna que o nivelamento mexe — Regra 601 (autor 2026-12-23): flor, baga, cogumelo, capim e muda solta
  * saem, o chão sobe ou desce, e a mesma planta volta na altura nova. A que não vive ali cai como item. A muda que a vila
- * plantou e a lavoura não são tocadas.
+ * plantou e a lavoura não são tocadas. O arbusto seco sai de vez (Regra 646).
  */
 final class GroundPlants {
 
@@ -37,7 +37,7 @@ final class GroundPlants {
                 && !(state.isIn(BlockTags.SAPLINGS) && ColonyTrees.isPlanted(pos.down()));
     }
 
-    /** Tira a planta em cima do chão em {@code top} e devolve o que ela era, de baixo para cima. */
+    /** Tira a planta em cima do chão em {@code top} e devolve o que volta no lugar dela, de baixo para cima. */
     static List<BlockState> lift(ServerWorld world, int x, int top, int z, String system) {
         List<BlockState> plant = new ArrayList<>();
         BlockPos.Mutable at = new BlockPos.Mutable(x, top + 1, z);
@@ -52,7 +52,7 @@ final class GroundPlants {
             put(world, new BlockPos(x, y, z), Blocks.AIR.getDefaultState(), system);
         }
 
-        return plant;
+        return foot.isOf(Blocks.DEAD_BUSH) ? List.of() : plant; // Regra 646: o arbusto seco não volta
     }
 
     /** Põe a planta de volta em cima do chão em {@code top}; o que não vive ali cai como item. */

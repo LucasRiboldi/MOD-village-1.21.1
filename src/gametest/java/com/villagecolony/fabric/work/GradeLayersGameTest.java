@@ -168,6 +168,31 @@ public class GradeLayersGameTest implements FabricGameTest {
         });
     }
 
+    /** Regra 646: o arbusto seco sai com o nivelamento e não volta. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_layers_dead_bush", tickLimit = 60)
+    public void theDeadBushDoesNotComeBack(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos base = GradeRampGameTest.arena(context, 3_706_000, (x, z) -> 10);
+        BlockPos bush = base.add(4, 11, 4);
+
+        context.waitAndRun(2, () -> {
+            try {
+                for (int y = 8; y <= 10; y++) {
+                    world.setBlockState(base.add(4, y, 4), Blocks.SAND.getDefaultState());
+                }
+                world.setBlockState(bush, Blocks.DEAD_BUSH.getDefaultState());
+                context.assertTrue(GroundSmoothing.column(world, bush.getX(), bush.getZ(), bush.getY() - 1, bush.getY() - 2),
+                        "Regra 646: o arbusto seco segurou a coluna");
+                context.assertTrue(world.getBlockState(bush.down()).isAir() && world.getBlockState(bush).isAir(),
+                        "Regra 646: o arbusto seco voltou para o chão nivelado");
+            } finally {
+                GradeRampGameTest.force(world, base, false);
+            }
+
+            context.complete();
+        });
+    }
+
     /** Regra 603: o buraco de 2 que o jogador deixou no caminho sobe só até dar passagem; o de 1 fica como ele deixou. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_layers_player", tickLimit = 60)
     public void thePlayersGroundOpensOnlyWhereItBlocksTheWay(TestContext context) {

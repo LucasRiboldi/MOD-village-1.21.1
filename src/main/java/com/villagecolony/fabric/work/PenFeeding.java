@@ -57,7 +57,8 @@ final class PenFeeding {
         int bred = 0;
         Map<EntityType<?>, List<AnimalEntity>> bySpecies = new LinkedHashMap<>();
 
-        for (AnimalEntity animal : world.getEntitiesByClass(AnimalEntity.class, area, AnimalEntity::isAlive)) {
+        for (AnimalEntity animal : world.getEntitiesByClass(AnimalEntity.class, area,
+                animal -> animal.isAlive() && PenFlock.isLivestock(animal))) {
             bySpecies.computeIfAbsent(animal.getType(), type -> new ArrayList<>()).add(animal);
         }
 

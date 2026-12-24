@@ -188,9 +188,10 @@ public final class ItemStock {
     }
 
     /** Se fazer este item tira material da obra aberta ou de um pedido que está esperando por ele (Regra 484). */
-    private static boolean takesWhatOthersNeed(
+    static boolean takesWhatOthersNeed(
             ServerWorld world, Colony colony, List<ColonyPos> chests, Item item, Set<Item> awaited) {
         return BuildReserve.takenFromTheBuild(world, colony, chests, item).isPresent()
+                || Crusher.needsTheCobbleOf(world, colony, chests, item) // Regra 644
                 || (!awaited.isEmpty() && spendsAwaited(world, chests, item, awaited, DEPTH));
     }
 

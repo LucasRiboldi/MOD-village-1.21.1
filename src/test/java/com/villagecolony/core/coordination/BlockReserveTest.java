@@ -28,6 +28,15 @@ class BlockReserveTest {
         assertEquals(16, BlockReserve.reserveOf("minecraft:polished_andesite", true));
     }
 
+    /** Regra 647: quatro velas de cada cor. */
+    @Test
+    void eachColourOfCandleKeepsFour() {
+        for (String candle : new String[] {"minecraft:candle", "minecraft:red_candle", "minecraft:light_blue_candle"}) {
+            assertEquals(StockClass.FEW, BlockReserve.classOf(candle, true));
+            assertEquals(4, BlockReserve.reserveOf(candle, true));
+        }
+    }
+
     @Test
     void whatTheVillagerTakesFromTheWorldIsRawUpTo256() {
         assertEquals(StockClass.RAW, BlockReserve.classOf("minecraft:oak_log", false));

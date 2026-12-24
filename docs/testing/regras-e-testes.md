@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 526
+- **Cita a regra:** 535
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -52,7 +52,7 @@ classe prova menos ainda.
 | 39 | Comida é feita pelo fazendeiro (pão do trigo acima de 32) | classe | ProfessionReviewGameTest, VillageMealsGameTest |
 | 40 | Piso de fundido só com cadeia do cru | cita | BuilderMaterialsGameTest |
 | 41 | Corante, linha, pó de osso e drops de inimigo e animal aparecem automáticos | classe | BuilderGameTest, BuilderMaterialsGameTest, CoalReserveGameTest |
-| 42 | Mineiro para de guardar um tipo aos 256 no baú (fora o pedido) | classe | BenchForTheVillageGameTest, MineShiftGameTest, MinerHaulCapGameTest |
+| 42 | Mineiro para de guardar um tipo aos 256 no baú (fora o pedido) | classe | BenchForTheVillageGameTest, DesertSupplyGameTest, MineShiftGameTest |
 | 43 | O pastor faz o rebanho procriar | classe | FlockHarvestGameTest, FlockHarvestTest, FlockSurplusGameTest |
 | 44 | Ofício do mod exclui ofício Vanilla | cita | VillagerRulesGameTest |
 | 45 | Os baús da colônia são todos os da vila, e só eles: com a vila medida, todo baú livre den… | cita | GroundPickupGameTest |
@@ -68,8 +68,8 @@ classe prova menos ainda.
 | 55 | Roça grande primeiro; fundidor ocioso adianta o cru; lenhador ocioso planta mudas até 10… | cita | GrowingPiecesGameTest |
 | 56 | Expansão do terreno: a caixa cresce só com rua e obra, nunca com faixa vazia anexada (0.3… | cita | PublicChestPlacementGameTest, VillageExpansionGameTest, VillageExpansionTest |
 | 57 | O pastor põe no máximo um poste por casa e um por cercado (nenhum poste novo a até 6 bloc… | classe | EntrancesAtTheDoorGameTest, FarmRoundGameTest, HerdHopGameTest |
-| 58 | Madeira e pedra cruas podem passar dos limites do baú do ofício e do teto por tipo: o exc… | classe | BenchForTheVillageGameTest, MineShiftGameTest, MinerHaulCapGameTest |
-| 59 | Ajudam a obra só carpinteiro e pedreiro (fazendeiro e pastor não); o carpinteiro guarda u… | classe | BuilderPavingGameTest, ConstructionZoneGameTest, GraphOnlyPathsGameTest |
+| 58 | Madeira e pedra cruas podem passar dos limites do baú do ofício e do teto por tipo: o exc… | classe | BenchForTheVillageGameTest, DesertSupplyGameTest, MineShiftGameTest |
+| 59 | Ajudam a obra só carpinteiro e pedreiro (fazendeiro e pastor não); o carpinteiro guarda u… | classe | BuilderPavingGameTest, ConstructionZoneGameTest, DesertSupplyGameTest |
 | 60 | O tipo de obra que passa uma volta inteira da varredura sem lote fica 30 min fora da vez;… | classe | BigHouseFoundationGameTest, ColonyModelsGameTest, ConstructionOrderTest |
 | 61 | A colônia só é dada como abandonada sem vila à vista do centro nem dentro da caixa, e com… | classe | ColonyAbandonmentTest, GroundPickupGameTest, test_graphify_relabel |
 | 62 | A vila trabalha com o jogador dentro da caixa ou a até 48 blocos dela (VillageFocus.PERIM… | classe | AbandonedColonyGameTest, ColonyBoundsTest, DrawnFromTest |
@@ -107,7 +107,7 @@ classe prova menos ainda.
 | 94 | Faixa de construção: o lote novo nasce ao lado da rua; muda, flor alta ou arbusto crescen… | cita | VillagerRulesGameTest |
 | 95 | Todo ofício trabalha independente do pedido (produção contínua até os tetos) | classe | StandingWorkTest |
 | 96 | Todo trabalhador de ofício tem um baú nascido para ele (emenda à Regra 8) | classe | ChestSpawnerGameTest |
-| 97 | Baú cheio chama os outros ofícios, e os 10 últimos espaços dos baús da colônia ficam semp… | classe | IdleFixesGameTest, ProfessionChestOverflowGameTest, ProfessionChestSpreadGameTest |
+| 97 | Baú cheio chama os outros ofícios, e os 10 últimos espaços dos baús da colônia ficam semp… | classe | DesertSupplyGameTest, IdleFixesGameTest, ProfessionChestOverflowGameTest |
 | 98 | O que a vila provou não ter no alcance não é mais buscado, e o raio varrido vazio espera | classe | ClayOnRequestGameTest, EmptySweepsTest, KnownAbsentTest |
 | 99 | O alcance da coleta cresce com a vila | classe | GatheringReachTest |
 | 100 | Autossuficiência: britador do pedreiro (pedra → areia), janela sem vidro, compostor do fa… | classe | BuilderMaterialsGameTest, ClayOnRequestGameTest, CrusherGameTest |
@@ -145,7 +145,7 @@ classe prova menos ainda.
 | 132 | As bancadas do mod têm painel e passivas (autor 10-27): shift+clique mostra titulares, es… | cita | BenchPassivesGameTest |
 | 133 | Estoque cheio vira obra e produto (autor 10-28, jogo da 0.3.99: lenhador 74%, pedreiro 48… | classe | BuildFirstGoodsGameTest, ColonyCycleTest, ColonyDetectionGameTest |
 | 134 | O adulto que sobra vai ao ofício que a vila espera (autor 10-28, jogo da 0.3.99: 6 de 18… | fora de vigor |  |
-| 135 | Tarefa só abre quando pode render (autor 10-28, jogo da 0.3.99): a ordem de estoque de pe… | classe | IdleFixesGameTest, ItemStockGameTest, ProfessionBalanceGameTest |
+| 135 | Tarefa só abre quando pode render (autor 10-28, jogo da 0.3.99): a ordem de estoque de pe… | classe | DesertSupplyGameTest, IdleFixesGameTest, ItemStockGameTest |
 | 136 | O fazendeiro alcança como o jogador (autor 10-28, jogo da 0.3.99: roça 2 blocos acima, a… | classe | ActionJournalGameTest, BoneMealRoundGameTest, ColonyFixture |
 | 137 | A escada da mina recomeça do topo (autor 10-28, jogo da 0.3.99: o mineiro passou 30 min n… | classe | IdleFixesGameTest |
 | 138 | A rua da colônia é só caminho e é da vila (autor 10-28; depois do jogo da 0.3.104: "volta… | cita | StreetSurfaceGameTest |
@@ -650,3 +650,12 @@ classe prova menos ainda.
 | 638 | Três camadas de arenito sob a areia da vila (pedido do autor 24-12, jogo da 0.4.302: "var… | cita | DesertGroundGameTest |
 | 639 | O piso de areia da casa do deserto não some (opção B do autor 24-12, jogo da 0.4.302: "es… | cita | UnderPieceFillGameTest |
 | 640 | O baú encosta em parede, e não em móvel (opção B do autor 24-12, jogo da 0.4.302: "tem qu… | cita | ChestWallGameTest, PublicChestPlacementGameTest |
+| 641 | O britador usa ardósia e conta o arenito (opção B do autor 24-12, jogo da 0.4.304; comple… | cita | DesertSupplyGameTest |
+| 642 | O teto de 10 pilhas vale também para a mina (opção B do autor 24-12, jogo da 0.4.304; com… | cita | DesertSupplyGameTest |
+| 643 | O arenito do deserto sai da superfície (opção B do autor 24-12, jogo da 0.4.304; emenda a… | cita | DesertSupplyGameTest |
+| 644 | O estoque espera o arenito da obra (opção B do autor 24-12, jogo da 0.4.304). Fornalha, p… | cita | DesertSupplyGameTest |
+| 645 | Gato não é criação, e pula a cerca (opção B do autor 24-12, jogo da 0.4.304: "devem ser c… | cita | PenGolemGameTest |
+| 646 | O arbusto seco não volta (opção B do autor 24-12, jogo da 0.4.304: "nao deixar esta plant… | cita | GradeLayersGameTest |
+| 647 | Quatro velas de cada cor (opção B do autor 24-12, jogo da 0.4.304: "reduzir a quantidade… | cita | BlockReserveTest |
+| 648 | Armazém mais alto, com pilhas de 5 baús (opção B do autor 24-12, jogo da 0.4.304: "fazer… | cita | StockNetworkGameTest |
+| 649 | Cinturão de árvores de todas as espécies (opção B do autor 24-12, jogo da 0.4.304: "adici… | cita | VillageForestGameTest |

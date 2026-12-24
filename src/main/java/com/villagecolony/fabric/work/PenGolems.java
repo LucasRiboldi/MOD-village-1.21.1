@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.type.ColonyPos;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.CatEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
@@ -42,7 +43,7 @@ final class PenGolems {
     private PenGolems() {
     }
 
-    /** Mede os golens de cada vila atendida, na leva {@code group} de {@code groups}. */
+    /** Mede os golens e os gatos de cada vila atendida, na leva {@code group} de {@code groups}. */
     static void scan(ServerWorld world, long group, int groups) {
         for (Colony colony : List.copyOf(VillageColonyMod.COLONIES.all())) {
             if (!PenEscape.isWorking(world, colony.id())) {
@@ -56,6 +57,13 @@ final class PenGolems {
                 if (!PenEscape.isEscaping(golem.getUuid())) {
                     PenEscape.check(world, golem);
                 }
+            }
+
+            // Regra 645: o gato em pé também sai, e só pulando a cerca.
+            for (CatEntity cat : world.getEntitiesByClass(CatEntity.class, boxOf(colony),
+                    cat -> cat.isAlive() && !cat.isInSittingPose() && !cat.isLeashed()
+                            && Math.floorMod(cat.getUuid().hashCode(), groups) == group)) {
+                PenEscape.check(world, cat);
             }
         }
     }
@@ -74,6 +82,16 @@ final class PenGolems {
 
         return new Box(center.x() - UNMEASURED_REACH, center.y() - 16, center.z() - UNMEASURED_REACH,
                 center.x() + UNMEASURED_REACH + 1, center.y() + 16, center.z() + UNMEASURED_REACH + 1);
+    }
+
+    /** As saídas que servem a este corpo: o golem só usa a porteira dupla e a cerca; o gato, só a cerca (Regra 645). */
+    static List<FencedIn.Exit> usable(ServerWorld world, MobEntity mob, List<FencedIn.Exit> exits) {
+        if (mob instanceof CatEntity) {
+            return exits.stream().filter(exit -> !exit.gate()).toList();
+        }
+
+        return !isWide(mob) ? exits
+                : exits.stream().filter(exit -> !exit.gate() || twinOf(world, exit).isPresent()).toList();
     }
 
     /** Se o corpo não cabe no vão de uma porteira simples. */

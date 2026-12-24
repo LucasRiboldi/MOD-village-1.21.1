@@ -33,10 +33,11 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🟡 **Área cercada fora do plano de alturas** — na simulação, 22 de 27 portas ficaram ligadas a pé, com ou sem a rampa. As outras 5 parecem cercadas por áreas fora do plano; conferir em jogo.
 - [ ] 🟠 **Playtest da fornalha e do carvão na 0.4.294** — criar ou abrir o mundo com comandos liberados. Pôr ferro cru na fornalha de uma casa da vila, sem combustível, e ver se ela acende e termina. Conferir se o estoque de carvão para em 16 e se ainda saem tochas para as obras. Se faltar tocha por causa da reserva (`above the reserve of 16` no log), baixar o número da Regra 584.
 - [ ] 🟡 **Procedência da arte (DEC-111)** — declarar o uso de IA no README, inventariar texturas, ícone e estruturas, e decidir o destino de `big_house_mod.nbt`, cópia editada de uma casa do jogo.
-- [ ] 🔴 **7 notas do jogo da 0.4.304 (24-12, deserto); espera a escolha do autor entre A, B e C** — [Auditoria](docs/testing/relatorios/jogo-20261224-1617-04304-auditoria.md).
-  - [ ] Falta de arenito: britador sem ardósia, teto furado na mina, pedreira do deserto sem vez, fornalha de estoque.
-  - [ ] Gato fora da conta do curral e saindo dele; planta seca retirada no nivelamento; 4 velas por cor; armazém mais alto; mais árvores fora da vila.
-  - [ ] Frente de porta que não muda, uma conta só de porta com acesso e coluna que não sobe e desce; usar a medição de terreno no nivelamento (ADR-093).
+- [ ] 🔴 **7 notas do jogo da 0.4.304 (24-12, deserto); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261224-1617-04304-auditoria.md).
+  - [x] 0.4.305: material e pedidos curtos (1 a 4, 7 e a falta de arenito), Regras 641 a 649.
+  - [ ] Playtest 0.4.305: obra de arenito sem parar por material depois de y 0, areia cavada a mais de 12 blocos das casas, gato fora do curral, até 4 velas por cor, armazém novo com pilhas de 5 baús, 16 árvores de fora da vila.
+  - [ ] Conferir com o autor a quantidade de árvores de fora: 2 de cada espécie foi escolha do agente.
+  - [ ] 0.4.306: frente de porta que não muda, uma conta só de porta com acesso e coluna que não sobe e desce; usar a medição de terreno no nivelamento (ADR-093).
   - [ ] Blocos surgidos sem fabricação: arenito liso 805, lã branca 199, tronco de carvalho 132, itens de criaturas 2.516, corantes 46.
 - [ ] 🔴 **9 notas do jogo da 0.4.302 (24-12, deserto); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261224-1405-04302-auditoria.md).
   - [x] 0.4.303: mina (8, 9), Regras 631 a 633.

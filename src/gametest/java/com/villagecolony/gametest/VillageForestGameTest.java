@@ -2,6 +2,7 @@ package com.villagecolony.gametest;
 
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.fabric.integration.OuterTreeBelt;
 import com.villagecolony.fabric.integration.TreeSpecies;
 import com.villagecolony.fabric.integration.VillageForest;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -219,6 +220,58 @@ public class VillageForestGameTest {
 
         context.assertTrue(planted == 3, "a vila medida plantou " + planted + " de 3");
         context.assertTrue(inside == 0, inside + " tronco(s) nasceram dentro da caixa da vila");
+        context.complete();
+    }
+
+    /** Regra 649: a vila nasce com um cinturão de todas as espécies, para o lado de fora. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_forest_belt", tickLimit = 100)
+    public void theVillageIsBornWithABeltOfEverySpecies(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos center = context.getAbsolutePos(new BlockPos(8, 0, 8)).add(-9_000, 100, 9_000);
+        Colony colony = Colony.create(
+                UUID.randomUUID(), new ColonyPos(center.getX(), center.getY(), center.getZ()));
+        colony.measure(new com.villagecolony.core.colony.model.VillageBounds(
+                center.getX() - 8, center.getY() - 4, center.getZ() - 8,
+                center.getX() + 8, center.getY() + 4, center.getZ() + 8));
+
+        // Metade areia, como no deserto, onde só o chão preparado aceita a árvore.
+        for (int x = -46; x <= 46; x++) {
+            for (int z = -46; z <= 46; z++) {
+                world.getChunk(center.add(x, 0, z));
+                world.setBlockState(center.add(x, -1, z), Blocks.STONE.getDefaultState(), 18);
+                world.setBlockState(center.add(x, 0, z), (x < 0 ? Blocks.SAND : Blocks.GRASS_BLOCK).getDefaultState(), 18);
+            }
+        }
+
+        int planted = OuterTreeBelt.seed(world, colony);
+        java.util.Map<TreeSpecies, Integer> trunks = new java.util.EnumMap<>(TreeSpecies.class);
+        com.villagecolony.core.colony.model.VillageBounds box = colony.bounds().orElseThrow();
+        int near = 0;
+
+        for (int x = -46; x <= 46; x++) {
+            for (int z = -46; z <= 46; z++) {
+                net.minecraft.block.BlockState foot = world.getBlockState(center.add(x, 1, z));
+                // O mangue nasce sobre raízes: o tronco dele começa alguns blocos acima.
+                for (int y = 2; y <= 10 && foot.isAir(); y++) {
+                    net.minecraft.block.BlockState higher = world.getBlockState(center.add(x, y, z));
+                    foot = higher.isOf(Blocks.MANGROVE_LOG) ? higher : foot;
+                }
+                net.minecraft.block.BlockState trunk = foot;
+                if (trunk.isIn(net.minecraft.registry.tag.BlockTags.LOGS)) {
+                    TreeSpecies.ofLog(trunk).ifPresent(species -> trunks.merge(species, 1, Integer::sum));
+                    if (box.containsColumn(center.getX() + x, center.getZ() + z, 10)) {
+                        near++;
+                    }
+                }
+            }
+        }
+
+        context.assertTrue(planted == 2 * OuterTreeBelt.SPECIES.size(),
+                "Regra 649: o cinturão devia ter 2 árvores de cada espécie e nasceram " + planted + ": " + trunks);
+        for (TreeSpecies species : OuterTreeBelt.SPECIES) {
+            context.assertTrue(trunks.containsKey(species), "Regra 649: faltou " + species + " no cinturão: " + trunks);
+        }
+        context.assertTrue(near == 0, "Regra 649: " + near + " tronco(s) do cinturão perto demais da vila");
         context.complete();
     }
 

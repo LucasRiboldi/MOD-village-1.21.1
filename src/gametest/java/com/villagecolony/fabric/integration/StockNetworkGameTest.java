@@ -283,6 +283,40 @@ public final class StockNetworkGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 648: no armazém mais alto a pilha chega a cinco baús, e o molde pequeno tem altura para ela. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "stock_network_tall_storage", tickLimit = 20)
+    public void theTallStorageStacksFiveChests(TestContext context) {
+        Village village = new Village(context, ProfessionType.CARPENTER);
+        BlockPos floor = new BlockPos(3, 1, 1);
+        List<BlockPos> pile = List.of(FIRST, FIRST.up(), FIRST.up(2), FIRST.up(3), FIRST.up(4), FIRST.up(5));
+
+        try {
+            village.put(OWN, 0, Items.CHEST, 8);
+            VillageColonyMod.BUILDINGS.register(new Building(UUID.randomUUID(), village.colony.id(),
+                    new ResourceId("villagecolony", "colony/plains/storage_small"),
+                    MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(floor)),
+                    MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(3, 9, 1)))));
+            for (int cycle = 0; cycle < 8; cycle++) {
+                village.cycle();
+            }
+
+            long high = pile.stream().filter(at -> context.getBlockState(at).isOf(Blocks.CHEST)).count();
+            context.assertTrue(high == 5, "Regra 648: a pilha do armazém devia ter 5 baús, e tem " + high);
+
+            for (String style : List.of("", "desert/", "plains/", "savanna/", "snowy/", "taiga/")) {
+                int height = StructureBlueprintReader.read(village.world, new ResourceId("villagecolony", "colony/" + style + "storage_small"))
+                        .orElseThrow().size().y();
+                context.assertTrue(height == 7, "Regra 648: o armazém pequeno " + style + " tem altura " + height + ", e cinco baús pedem 7");
+            }
+        } finally {
+            VillageColonyMod.BUILDINGS.removeOfColony(village.colony.id());
+            pile.subList(1, pile.size()).forEach(at -> context.setBlockState(at, Blocks.AIR.getDefaultState()));
+            village.cleanUp();
+        }
+
+        context.complete();
+    }
+
     private static final class Village {
 
         final TestContext context;

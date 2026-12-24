@@ -29,13 +29,13 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * As prateleiras do armazém — Regra 433. No armazém pronto, cada baú ganha outro em cima, até {@link #LEVELS} de altura,
+ * As prateleiras do armazém — Regras 433 e 648. No armazém pronto, cada baú ganha outro em cima, até {@link #LEVELS} de altura,
  * um por ciclo, com o baú pronto do estoque ou oito tábuas. O quadro na frente mostra o item que o baú mais guarda.
  */
 final class StorageShelves {
 
     /** Alturas de baú no armazém. */
-    static final int LEVELS = 3;
+    static final int LEVELS = 5;
 
     /** O nome que separa o quadro da prateleira do quadro de ofício ({@link ChestMarker}) e do quadro do jogador. */
     private static final String TAG = "villagecolony:shelf";

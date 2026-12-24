@@ -280,7 +280,7 @@ final class ShepherdPens {
 
         for (AnimalEntity animal : world.getEntitiesByClass(AnimalEntity.class,
                 areaOf(pen),
-                animal -> animal.isAlive() && pen.reach().contains(PenFeet.of(animal)))) {
+                animal -> animal.isAlive() && PenFlock.isLivestock(animal) && pen.reach().contains(PenFeet.of(animal)))) {
             count.merge(animal.getType(), 1, Integer::sum);
         }
 
@@ -423,7 +423,7 @@ final class ShepherdPens {
     /** Quantos animais estão no chão de dentro deste cercado. */
     static int animalsIn(ServerWorld world, Pen pen) {
         return world.getEntitiesByClass(AnimalEntity.class, areaOf(pen),
-                animal -> animal.isAlive() && pen.reach().contains(PenFeet.of(animal))).size();
+                animal -> animal.isAlive() && PenFlock.isLivestock(animal) && pen.reach().contains(PenFeet.of(animal))).size();
     }
 
     /** Solta a corda diante do portão aberto: daqui o animal entra andando ({@link #walkThrough}). */

@@ -18,6 +18,18 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.305] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.305.md), com evidências e o que olhar no próximo jogo.
+
+- O britador usa a ardósia e trabalha para a obra que pede arenito (Regra 641); no deserto, o pedido de arenito sai da superfície, a 12 blocos ou mais da vila (Regra 643).
+- A mina respeita o teto de 10 pilhas por item (Regra 642), e o estoque que gasta pedregulho espera o arenito da obra (Regra 644).
+- O gato não conta como criação e sai do curral pulando a cerca (Regra 645).
+- O arbusto seco não volta depois do nivelamento (Regra 646).
+- Reserva de 4 velas por cor (Regra 647).
+- Armazém pequeno com 7 de altura e pilhas de 5 baús, 50 no total (Regra 648).
+- A vila nasce com mais 16 árvores do lado de fora, 2 de cada espécie (Regra 649).
+
 ## [0.4.304] — candidata de 2026-12-24
 
 - [Registro da versão](docs/releases/v0.4.304.md), com evidências e o que olhar no próximo jogo.
