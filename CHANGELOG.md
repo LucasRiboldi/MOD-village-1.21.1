@@ -18,6 +18,16 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.299] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.299.md), com evidências e o que olhar no próximo jogo.
+
+- O vão do arco da mina fica livre, e a segunda mina procura lugar a partir do chão do centro (Regras 604 e 605).
+- A mina que chegou ao fundo alonga os corredores; esgotada, para de pedir mineiro e libera a segunda (Regra 606).
+- A fuga não abre passagem para a água, e o tampão fecha todos os furos (Regra 607).
+- Cada bunker fica com as camas dele, e a folga do mineiro acaba na hora de dormir (Regras 608 e 609).
+- A cama tem um dono só: corrige o laço que causou 97% das perdas de cama do jogo da 0.4.298 (Regra 610).
+
 ## [0.4.298] — candidata de 2026-12-24
 
 - [Registro da versão](docs/releases/v0.4.298.md), com evidências e o que olhar no próximo jogo.

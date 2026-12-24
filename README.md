@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.298%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.299%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.298 alpha**, candidata sem jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.298](docs/releases/v0.4.298.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.299 alpha**, candidata sem jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.299](docs/releases/v0.4.299.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,8 +79,8 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.298 alpha** em um mundo novo, com comandos liberados. Confira se o chão fica pronto do sino para fora,
-sem parede nova no caminho, e se flores e bagas voltam depois do nivelamento.
+Comece a **0.4.299 alpha** em um mundo novo, com comandos liberados. Confira o vão do arco da mina, as camas e a água nos
+bunkers, a segunda mina depois de 26 obras e se todos dormem de noite.
 
 Para comparar com a 0.4.289, use também os mesmos saves da Savana e da Taiga daquela versão. Ligue o histórico
 com `/vc terreno_historico ligar` e meça de novo após o nivelamento com `/vc terreno_historico medir`.

@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 24-12-2026 — 0.4.299, mina e sono
+
+- Primeira versão da opção C (Regras 604 a 610). A causa das perdas de cama foi provada no log: 7.059 de 7.257 com a cama ocupada, quase todas de noite. O jogo solta a reserva de quem dorme quando outro aldeão com a mesma cama chega, e o mod entregava essa cama a um terceiro.
+- O bunker já tinha a casca protegida. A água entrou por furos encostados nela, abertos na fuga, que o tampão deixava para trás.
+- Nove dos 16 primeiros testes falharam antes da correção, todos pela causa esperada. Os três da mina que cresce também.
+- O planalto do teste da segunda mina era oco sob o centro, e a busca descia ao fundo dele; o cenário ganhou chão.
+- Sentinela `fast` `20261224T145421Z`: 2.271 unitários, 7 testes de propriedades e 1.647 GameTests, sem falha. JAR com SHA-256 `B47220EDAC1F055D854406D7C2093FFC0A98E9F0226082D493FCA6A3CE8EB7A1` nas três cópias.
+
 ## 24-12-2026 — 0.4.298, terreno do centro para fora e em camadas
 
 - Pontos 1 a 8 das escolhas do autor (Regras 597 a 603). O vale foi definido em número com ele: a mais de 12 blocos de toda casa, nenhuma coluna recebe mais de 1 bloco de aterro.
