@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.work.TerrainChronicleCapture.Column;
 import com.villagecolony.fabric.work.TerrainChronicleCapture.Layout;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -29,6 +30,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
+import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /** Medição opcional do save, sem chamadas de planejamento ou escrita no terreno. ADR-090. */
@@ -37,6 +39,9 @@ public final class TerrainChronicle {
     private static final int COLUMNS_PER_TICK = 64;
     private static final long READ_BUDGET_NS = 2_000_000L;
     private static final long INTERVAL = 200;
+
+    /** Quantos quadros seguidos um pedido faz, no máximo (Regra 618). */
+    private static final int MAX_SERIES = 60;
 
     private static final class Survey {
         private final Colony colony;
@@ -85,7 +90,9 @@ public final class TerrainChronicle {
         private Layout layout;
         private Column[] columns;
         private boolean stable;
-        private boolean requested;
+        private int asked;
+        private long recordedAt;
+        private @org.jspecify.annotations.Nullable ServerCommandSource listener;
         private String message = "aguardando a primeira medição";
         private CompletableFuture<Void> writer;
 
@@ -96,22 +103,22 @@ public final class TerrainChronicle {
 
         private void publish(String colony, String dimension, Survey survey, Layout end, long now) {
             boolean consistent = survey.stable && survey.layout.equals(end);
-            if (!survey.layout.structures().equals(end.structures())) {
-                message = "estruturas mudaram na janela, aguardando nova medição";
+            // A obra que mudou no meio não descarta a leitura: o quadro sai com as estruturas dela, como instável (Regra 618).
+            Layout seen = survey.layout.structures().equals(end.structures()) ? end : survey.layout;
+            boolean changed = !seen.equals(layout) || consistent != stable || !Arrays.equals(survey.second, columns);
+            if (!TerrainChronicleFiles.isDue(changed, asked > 0, now - recordedAt)) {
                 return;
             }
-            if (!requested && end.equals(layout) && consistent == stable && Arrays.equals(survey.second, columns)) {
-                return;
-            }
-            requested = false;
-            Column[] previous = layout != null && layout.bounds().equals(end.bounds()) ? columns : null;
+            Column[] previous = layout != null && layout.bounds().equals(seen.bounds()) ? columns : null;
             long preceding = revision;
             long number = preceding + 1;
+            var written = new Published(number, seen, survey.second, consistent, now);
             writer = CompletableFuture.runAsync(() -> {
                 var frame = TerrainChronicleFiles.frame(colony, dimension, number, preceding, survey.firstTick, now,
-                        consistent, end, previous, survey.second);
+                        consistent, seen, previous, survey.second);
                 try {
                     TerrainChronicleFiles.write(directory, frame);
+                    written.summary = frame.summary();
                 } catch (IOException failure) {
                     throw new UncheckedIOException(failure);
                 }
@@ -121,10 +128,26 @@ public final class TerrainChronicle {
                 }
             });
             // A próxima leitura só começa após confirmar o resultado da escrita.
-            pending = new Published(number, end, survey.second, consistent);
+            written.requested = asked > 0;
+            asked = Math.max(0, asked - 1);
+            pending = written;
         }
 
         private Published pending;
+
+        /** O resultado de cada quadro pedido vai para quem pediu (Regra 618). */
+        private void answer() {
+            if (!pending.requested) {
+                return;
+            }
+            if (listener != null) {
+                String text = message + (asked > 0 ? ". Faltam " + asked + " quadros." : ".");
+                listener.sendFeedback(() -> Text.literal(text), false);
+            }
+            if (asked == 0) {
+                listener = null;
+            }
+        }
 
         private void finishWrite() {
             if (writer == null || !writer.isDone()) {
@@ -136,11 +159,14 @@ public final class TerrainChronicle {
                 layout = pending.layout;
                 columns = pending.columns;
                 stable = pending.stable;
-                long unknown = Arrays.stream(columns).filter(column -> !column.known()).count();
-                message = "quadro " + revision + (stable ? " estável na janela" : " mudou entre leituras")
-                        + ", " + unknown + " colunas pendentes";
+                recordedAt = pending.tick;
+                message = "quadro " + revision + (stable ? " estável na janela" : " mudou entre leituras") + ": "
+                        + pending.summary.steps() + " degraus maiores que 1, " + pending.summary.closedDoors()
+                        + " portas sem caminho, " + pending.summary.water() + " colunas com água, "
+                        + pending.summary.pending() + " sem leitura";
+                answer();
             } catch (CompletionException failure) {
-                requested = true;
+                asked++;
                 message = "falha de gravação, nova tentativa na próxima leitura";
             }
             writer = null;
@@ -149,16 +175,20 @@ public final class TerrainChronicle {
     }
 
     private static final class Published {
+        private final long tick;
+        private boolean requested;
+        private volatile TerrainChronicleSummary.Summary summary = new TerrainChronicleSummary.Summary(0, 0, 0, 0);
         private final long number;
         private final Layout layout;
         private final Column[] columns;
         private final boolean stable;
 
-        private Published(long number, Layout layout, Column[] columns, boolean stable) {
+        private Published(long number, Layout layout, Column[] columns, boolean stable, long tick) {
             this.number = number;
             this.layout = layout;
             this.columns = columns;
             this.stable = stable;
+            this.tick = tick;
         }
     }
 
@@ -182,7 +212,9 @@ public final class TerrainChronicle {
                         .then(literal("ligar").executes(context -> command(context.getSource(), "ligar")))
                         .then(literal("parar").executes(context -> command(context.getSource(), "parar")))
                         .then(literal("estado").executes(context -> command(context.getSource(), "estado")))
-                        .then(literal("medir").executes(context -> command(context.getSource(), "medir"))))));
+                        .then(literal("medir").executes(context -> command(context.getSource(), "medir"))
+                                .then(argument("quadros", IntegerArgumentType.integer(1, MAX_SERIES)).executes(context ->
+                                        command(context.getSource(), "medir", IntegerArgumentType.getInteger(context, "quadros"))))))));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> session = new Session());
         ServerTickEvents.END_SERVER_TICK.register(TerrainChronicle::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -203,6 +235,10 @@ public final class TerrainChronicle {
     }
 
     private static int command(ServerCommandSource source, String action) {
+        return command(source, action, 1);
+    }
+
+    private static int command(ServerCommandSource source, String action, int frames) {
         if (session == null || !source.getWorld().getRegistryKey().equals(World.OVERWORLD)) {
             source.sendError(Text.literal("Histórico disponível somente no mundo principal com servidor iniciado."));
             return 0;
@@ -244,8 +280,10 @@ public final class TerrainChronicle {
                 source.sendFeedback(() -> Text.literal("Histórico pausado. Use /vc terreno_historico ligar."), false);
             } else if ("medir".equals(action)) {
                 journal.next = 0;
-                journal.requested = true;
-                source.sendFeedback(() -> Text.literal("Leitura solicitada. A medição tem duas passadas."), false);
+                journal.asked = frames;
+                journal.listener = source;
+                source.sendFeedback(() -> Text.literal("Leitura solicitada: " + frames
+                        + (frames == 1 ? " quadro" : " quadros") + ". O resultado aparece aqui."), false);
             } else {
                 var scan = session.current == journal ? session.scan : null;
                 String status = scan == null ? journal.message : "medindo, passagem "
@@ -291,7 +329,7 @@ public final class TerrainChronicle {
                 Layout end = TerrainChronicleCapture.layout(world, scan.colony);
                 journal.publish(scan.colony.id().toString(), world.getRegistryKey().getValue().toString(), scan, end, now);
             }
-            journal.next = now + INTERVAL;
+            journal.next = journal.asked > 0 ? now : now + INTERVAL;
             return;
         }
 

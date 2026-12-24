@@ -81,6 +81,63 @@ public class LotTerraformGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 615 (autor 2026-12-24, jogo da 0.4.298: "remover toda a árvore ao ser atingida pela construção"): o corte da
+     * encosta debaixo de uma árvore leva a árvore inteira, tronco e copa, mesmo a parte fora do corte.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lot_terraform_tree")
+    public void theTreeOnTheCutHillsideLeavesWhole(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(BlockPos.ORIGIN).add(2_470_000, 20, 2_600_000);
+        BlockPos trunk = origin.add(-2, 6, 1);
+        int reach = 16;
+
+        for (int cx = (origin.getX() - reach) >> 4; cx <= (origin.getX() + reach) >> 4; cx++) {
+            for (int cz = (origin.getZ() - reach) >> 4; cz <= (origin.getZ() + reach) >> 4; cz++) {
+                world.setChunkForced(cx, cz, true);
+            }
+        }
+
+        try {
+            for (int dx = -9; dx < 0; dx++) {
+                for (int dz = -9; dz <= SIDE + 9; dz++) {
+                    for (int dy = -3; dy <= 5; dy++) {
+                        world.setBlockState(origin.add(dx, dy, dz), (dy < 5 ? Blocks.DIRT : Blocks.GRASS_BLOCK).getDefaultState());
+                    }
+                }
+            }
+            for (int y = 0; y < 5; y++) {
+                world.setBlockState(trunk.up(y), Blocks.SPRUCE_LOG.getDefaultState());
+            }
+            java.util.List<BlockPos> crown = java.util.List.of(trunk.up(5), trunk.up(4).north(), trunk.up(4).west(),
+                    trunk.up(4).north().west());
+
+            crown.forEach(leaf -> world.setBlockState(leaf, Blocks.SPRUCE_LEAVES.getDefaultState()));
+
+            LotTerraform.cutRing(world, origin.getX(), origin.getZ(), SIDE, SIDE, origin.getY());
+
+            context.assertTrue(world.getBlockState(trunk.down()).isAir(), "o chão da árvore não foi cortado: o teste não mede nada");
+            for (int y = 0; y < 5; y++) {
+                context.assertTrue(world.getBlockState(trunk.up(y)).isAir(), "Regra 615: o tronco ficou no ar, a " + y
+                        + " blocos da base antiga");
+            }
+            for (BlockPos leaf : crown) {
+                context.assertTrue(world.getBlockState(leaf).isAir(), "Regra 615: sobrou copa em " + leaf.subtract(origin));
+            }
+        } finally {
+            for (BlockPos at : BlockPos.iterate(origin.add(-9, -3, -9), origin.add(0, 13, SIDE + 9))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), 2);
+            }
+            for (int cx = (origin.getX() - reach) >> 4; cx <= (origin.getX() + reach) >> 4; cx++) {
+                for (int cz = (origin.getZ() - reach) >> 4; cz <= (origin.getZ() + reach) >> 4; cz++) {
+                    world.setChunkForced(cx, cz, false);
+                }
+            }
+        }
+
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lot_terraform")
     public void aLotTwoAboveTheRoadIsAcceptedWithTheBaseOnTheStreet(TestContext context) {
         BlockPos origin = footprint(context, new int[][] {{2, 2, 2}, {2, 2, 2}, {2, 2, 2}}, Blocks.GRASS_BLOCK);

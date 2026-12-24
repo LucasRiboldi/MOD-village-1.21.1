@@ -73,11 +73,11 @@ public class DesertGraphGroundGameTest implements FabricGameTest {
 
             UUID colony = UUID.randomUUID();
 
-            context.assertTrue(PathPaving.pave(world, colony, square.getX(), square.getZ(), square.getY(), square.getY(), false),
+            context.assertTrue(PathPaving.pave(world, colony, square.getX(), square.getZ(), square.getY(), square.getY()),
                     "Regra 440: o Zelador recusou o arenito da praça do deserto");
             context.assertTrue(world.getBlockState(square).isOf(ModContent.SAND_PATH),
                     "Regra 440: a praça virou " + world.getBlockState(square));
-            context.assertTrue(PathPaving.pave(world, colony, clay.getX(), clay.getZ(), clay.getY(), clay.getY(), false)
+            context.assertTrue(PathPaving.pave(world, colony, clay.getX(), clay.getZ(), clay.getY(), clay.getY())
                     && world.getBlockState(clay).isOf(ModContent.SAND_PATH),
                     "Regra 440: a terracota sob a linha não virou caminho de areia: " + world.getBlockState(clay));
         } finally {

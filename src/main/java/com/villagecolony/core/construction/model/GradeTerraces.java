@@ -65,6 +65,30 @@ public final class GradeTerraces {
     }
 
     /**
+     * A faixa plana em volta de cada estrutura — Regra 613: a altura da entrada da estrutura mais perto nas colunas a até
+     * {@value #MOST} blocos dela, e {@link #NONE} no resto. À mesma distância de duas, a mais baixa.
+     */
+    public static int[][] yard(int width, int depth, List<GradeCorridors.Room> rooms) {
+        int[][] level = CutLimit.noAccess(width, depth);
+        int[][] nearest = CutLimit.noAccess(width, depth);
+
+        for (GradeCorridors.Room room : rooms) {
+            for (int x = Math.max(0, room.minX() - MOST); x <= Math.min(width - 1, room.maxX() + MOST); x++) {
+                for (int z = Math.max(0, room.minZ() - MOST); z <= Math.min(depth - 1, room.maxZ() + MOST); z++) {
+                    int away = distance(room, x, z);
+
+                    if (away < nearest[x][z] || (away == nearest[x][z] && room.level() < level[x][z])) {
+                        nearest[x][z] = away;
+                        level[x][z] = room.level();
+                    }
+                }
+            }
+        }
+
+        return level;
+    }
+
+    /**
      * O alvo com os patamares: a coluna de vão vai à altura dele, e o encontro de dois patamares vira escada no meio.
      *
      * @param target o alvo de agora; não muda

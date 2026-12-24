@@ -37,10 +37,12 @@ final class GradeLine {
     /**
      * A altura lisa de cada coluna da linha, ou {@link CutLimit#NONE} fora dela e na frente de porta.
      *
+     * @param stuck as colunas que não cedem à rua: a frente de porta e a faixa do curral (Regra 612)
      * @param heights a altura de partida das colunas livres e de caminho
      * @param anchors a altura das que não se discutem
      */
-    int[][] smooth(GradePlan.Kind[][] kinds, int[][] heights, int[][] anchors, boolean[][] fronts) {
+    int[][] smooth(GradePlan.Kind[][] kinds, int[][] heights, int[][] anchors, boolean[][] fronts,
+                   boolean[][] stuck) {
         int[][] smooth = CutLimit.noAccess(kinds.length, kinds[0].length);
         LineNetwork network = new LineNetwork();
 
@@ -59,7 +61,7 @@ final class GradeLine {
                 long column = (long) dx * kinds[0].length + dz;
 
                 network.column(column, kinds[dx][dz] == GradePlan.Kind.ANCHOR ? anchors[dx][dz] : heights[dx][dz],
-                        fronts[dx][dz]);
+                        stuck[dx][dz]);
                 if (before >= 0) {
                     network.join(before, column);
                 }

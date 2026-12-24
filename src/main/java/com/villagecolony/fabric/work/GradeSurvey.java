@@ -1,23 +1,16 @@
 package com.villagecolony.fabric.work;
 
-import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.CutLimit;
+import com.villagecolony.core.construction.model.DoorAccess;
 import com.villagecolony.core.construction.model.GradeCorridors;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.core.construction.model.GradeTerraces;
 import com.villagecolony.core.construction.model.KeptGrade;
-import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
-import com.villagecolony.fabric.integration.MineMouths;
-import com.villagecolony.fabric.integration.PlayerGround;
-import com.villagecolony.fabric.integration.StreetSurface;
-import com.villagecolony.fabric.integration.VillageRoad;
-import net.minecraft.block.BlockState;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.Heightmap;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,7 +28,8 @@ import java.util.UUID;
  *   <li><b>fora:</b> a pegada das construções da colônia e das peças da vila gerada, a folga da boca da mina, o chão do
  *   jogador em que já se passa ({@link GradePlayerColumns}), a água e o que não é chão (árvore, telhado);</li>
  *   <li><b>âncora:</b> a frente de cada porta, na altura do piso dela, e a faixa de {@value GradeAnchors#RING} bloco em volta de
- *   cada estrutura ({@value GradeAnchors#LARGE_PEN_RING} no curral grande), na altura da entrada dela;</li>
+ *   cada estrutura ({@value GradeAnchors#LARGE_PEN_RING} no curral grande, com a rua que passa nela, Regra 612), na altura da
+ *   entrada dela; até {@value GradeTerraces#MOST} blocos dela o chão fica plano, mas cede (Regra 613);</li>
  *   <li><b>caminho:</b> o bloco de caminho e o material de rua no topo da coluna, moldado como o chão em volta e levado
  *   com o caminho em cima (Regra 543); o que o nivelamento não pode mexer vira âncora na altura de hoje.</li>
  * </ul>
@@ -83,10 +77,12 @@ public final class GradeSurvey {
         private final GradeOrder order;
         private final boolean[][] walked;
         private final boolean[][] opened;
+        private final DoorAccess.Reading access;
 
         Survey(int minX, int minZ, GradePlan.Kind[][] kinds, int[][] anchors, int[][] natural, boolean[][] fronts,
                boolean[][] line, boolean[][] path, GradePlan.Result result, int[][] target, int doors, int blocked,
-               long millis, GradeMemory.Kept kept, GradeOrder order, boolean[][] walked, boolean[][] opened) {
+               long millis, GradeMemory.Kept kept, GradeOrder order, boolean[][] walked, boolean[][] opened,
+               DoorAccess.Reading access) {
             this.minX = minX;
             this.minZ = minZ;
             this.kinds = kinds;
@@ -104,6 +100,7 @@ public final class GradeSurvey {
             this.order = order;
             this.walked = walked;
             this.opened = opened;
+            this.access = access;
         }
 
         /** O que a leitura seguinte conserva deste plano (Regra 588). */
@@ -112,7 +109,8 @@ public final class GradeSurvey {
         }
 
         /**
-         * As colunas fora do alvo, na ordem do Zelador (ADR-063 §3, Regras 593 e 597, {@link GradeOrder}): frente de porta e,
+         * As colunas fora do alvo, na ordem do Zelador (ADR-063 §3, Regras 593, 597 e 617, {@link GradeOrder}): frente de porta, com a
+         * ligação da que não tem caminho a pé, e,
          * anel por anel do centro para fora, caminho, faixa das estruturas, vão entre elas, o resto perto e a margem. Cada item é {x, z, alvo, ordem, linha},
          * com linha 1 na coluna que anda com o caminho em cima: a da linha do grafo (Regra 443) e a da rua (Regra 543).
          */
@@ -133,7 +131,7 @@ public final class GradeSurvey {
         }
 
         private int rank(int x, int z) {
-            return order.at(x, z, fronts[x][z] ? GradeOrder.FRONT
+            return order.at(x, z, fronts[x][z] || access.isFirst(x, z) ? GradeOrder.FRONT
                     : line[x][z] || kinds[x][z] == GradePlan.Kind.PATH ? GradeOrder.ROAD
                     : kinds[x][z] == GradePlan.Kind.ANCHOR ? GradeOrder.RING : order.of(x, z, result.isSmallFeature(x, z)));
         }
@@ -210,6 +208,11 @@ public final class GradeSurvey {
             return doors;
         }
 
+        /** As portas sem caminho a pé até a rua no chão de hoje (Regra 617). */
+        int closedDoors() {
+            return access.closed().size();
+        }
+
         public List<GradePlan.Conflict> conflicts() {
             return result.conflicts();
         }
@@ -257,7 +260,8 @@ public final class GradeSurvey {
 
         /**
          * A linha diária {@code VC_GRADE}; {@code blocked} são as portas térreas de frente tapada (Regra 528), {@code walls} os
-         * degraus do alvo e {@code rings} as colunas a mexer por anel.
+         * degraus do alvo, {@code rings} as colunas a mexer por anel e {@code closed} as portas sem caminho a pé, com as primeiras
+         * em {@code at} (Regra 617).
          */
         public String line(UUID colonyId, long day) {
             java.util.Map<GradePlan.Kind, Integer> count = new java.util.EnumMap<>(GradePlan.Kind.class);
@@ -270,11 +274,12 @@ public final class GradeSurvey {
 
             return String.format(java.util.Locale.ROOT,
                     "VC_GRADE version=1 colony=%s day=%d columns=%d anchors=%d doors=%d out=%d path=%d steps=%d "
-                            + "pending=%d conflicts=%d ms=%d blocked=%d walls=%d rings=%s",
+                            + "pending=%d conflicts=%d ms=%d blocked=%d walls=%d rings=%s closed=%d at=%s",
                     colonyId.toString().substring(0, 8), day, kinds.length * kinds[0].length,
                     count.getOrDefault(GradePlan.Kind.ANCHOR, 0), doors, count.getOrDefault(GradePlan.Kind.OUT, 0),
                     count.getOrDefault(GradePlan.Kind.PATH, 0), steps(), pending(), conflicts().size(), millis, blocked,
-                    walls(), pendingByRing());
+                    walls(), pendingByRing(), closedDoors(), access.closed().stream().limit(RINGS_SHOWN)
+                            .map(door -> (minX + door[0]) + "," + (minZ + door[1])).collect(java.util.stream.Collectors.joining(";", "[", "]")));
         }
 
         private boolean inside(int x, int z) {
@@ -313,7 +318,7 @@ public final class GradeSurvey {
         boolean[][] guarded = new boolean[width][depth];
 
         boolean[][] walked = new boolean[width][depth];
-        boolean[][] opened = readColumns(world, colony, minX, minZ, kinds, anchors, natural, path, guarded, walked, structures);
+        boolean[][] opened = GradeGround.read(world, colony, minX, minZ, kinds, anchors, natural, path, guarded, walked, structures);
 
         int doors = 0;
         int blocked = 0;
@@ -337,7 +342,8 @@ public final class GradeSurvey {
 
         boolean[][] line = new boolean[width][depth];
         GradeLine road = GradeLine.of(world, colony, minX, minZ);
-        int[][] lineTarget = road.smooth(kinds, natural, anchors, fronts);
+        boolean[][] stuck = finish.stuck();
+        int[][] lineTarget = road.smooth(kinds, natural, anchors, fronts, stuck);
 
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < depth; z++) {
@@ -373,108 +379,47 @@ public final class GradeSurvey {
 
         // Entre estruturas próximas, patamares na altura das entradas, com a rua lisa por cima deles (Regra 592).
         int[][] terraces = GradeTerraces.levels(width, depth, rooms);
+        int[][] yard = GradeTerraces.yard(width, depth, rooms);
         int[][] roles = new int[width][depth];
+
+        finish.flatten(yard, natural, kinds, line);
+
         int[][] trunks = GradeFinish.trunks(world, kinds, natural, minX, minZ);
         int[][] closed = finish.finish(result.target(), natural, kinds, line, plan, last == null ? null : last.grade(), roles,
                 trunks, minX, minZ,
-                settled -> GradeTerraces.follow(settled, kinds, road.smooth(kinds, settled, anchors, fronts)), terraces);
+                settled -> GradeTerraces.follow(settled, kinds, road.smooth(kinds, settled, anchors, fronts, stuck)), terraces);
         int[][] target = finish.shape(closed, natural, kinds, line, trunks, GradeFinish.near(boxes, width, depth, minX, minZ),
                 result.smallFeatures(), opened, terraces, minX, minZ);
+
+        DoorAccess.Reading access = accessOf(natural, target, walked, kinds, line, path, fronts);
+
+        for (int x = 0; x < width; x++) {
+            for (int z = 0; z < depth; z++) {
+                yard[x][z] = terraces[x][z] != GradeTerraces.NONE ? terraces[x][z] : yard[x][z];
+            }
+        }
 
         return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, line, path, result, target, doors, blocked,
                 (System.nanoTime() - began) / 1_000_000,
                 new GradeMemory.Kept(new KeptGrade(minX, minZ, target, roles), levels),
-                GradeOrder.of(rooms, terraces, line, colony.center().x() - minX, colony.center().z() - minZ), walked, opened));
+                GradeOrder.of(rooms, yard, line, colony.center().x() - minX, colony.center().z() - minZ), walked, opened, access));
     }
 
-    /** Lê cada coluna e devolve as do jogador que o plano mexe para dar passagem (Regra 603). */
-    private static boolean[][] readColumns(ServerWorld world, Colony colony, int minX, int minZ, GradePlan.Kind[][] kinds,
-                                           int[][] anchors, int[][] natural, boolean[][] path, boolean[][] guarded,
-                                           boolean[][] walked, List<GradeAnchors.Structure> structures) {
-        GradePlan.Kind[][] marked = new GradePlan.Kind[kinds.length][kinds[0].length];
-        boolean[][] covered = footprints(minX, minZ, kinds.length, kinds[0].length, structures);
-        Optional<BlockPos> mine = VillageColonyMod.MINES.of(colony.id())
-                .map(found -> MinecraftTypeAdapter.toBlockPos(found.shaft().entry()));
+    /** As portas sem caminho a pé até a rua e o chão que as liga (Regra 617). */
+    private static DoorAccess.Reading accessOf(int[][] natural, int[][] target, boolean[][] walked, GradePlan.Kind[][] kinds,
+                                               boolean[][] line, boolean[][] path, boolean[][] fronts) {
+        boolean[][] planned = new boolean[kinds.length][kinds[0].length];
+        boolean[][] standing = new boolean[kinds.length][kinds[0].length];
+        boolean[][] streets = new boolean[kinds.length][kinds[0].length];
 
-        for (int dx = 0; dx < kinds.length; dx++) {
-            for (int dz = 0; dz < kinds[0].length; dz++) {
-                int x = minX + dx;
-                int z = minZ + dz;
-
-                if (!world.isChunkLoaded(x >> 4, z >> 4)) {
-                    kinds[dx][dz] = GradePlan.Kind.OUT;
-                    continue;
-                }
-
-                int top = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
-                BlockPos at = new BlockPos(x, top, z);
-                BlockState state = world.getBlockState(at);
-
-                natural[dx][dz] = top;
-                anchors[dx][dz] = top;
-                kinds[dx][dz] = covered[dx][dz] ? GradePlan.Kind.OUT : kindOf(world, at, state);
-                walked[dx][dz] = kinds[dx][dz] != GradePlan.Kind.OUT;
-
-                boolean player = PlayerGround.isMarked(x, z);
-
-                path[dx][dz] = kinds[dx][dz] == GradePlan.Kind.PATH && !player;
-
-                if (walked[dx][dz] && nearMine(colony.id(), x, z, mine)) {
-                    guarded[dx][dz] = kinds[dx][dz] == GradePlan.Kind.FREE && !player;
-                    kinds[dx][dz] = GradePlan.Kind.OUT;
-                } else if (player) {
-                    marked[dx][dz] = kinds[dx][dz] == GradePlan.Kind.FREE || kinds[dx][dz] == GradePlan.Kind.PATH
-                            ? kinds[dx][dz] : null;
-                    kinds[dx][dz] = GradePlan.Kind.OUT;
-                }
+        for (int x = 0; x < kinds.length; x++) {
+            for (int z = 0; z < kinds[0].length; z++) {
+                planned[x][z] = kinds[x][z] != GradePlan.Kind.OUT;
+                standing[x][z] = walked[x][z] || planned[x][z];
+                streets[x][z] = line[x][z] || path[x][z];
             }
         }
 
-        boolean[][] opened = GradePlayerColumns.open(marked, walked, natural, kinds);
-
-        for (int dx = 0; dx < kinds.length; dx++) {
-            for (int dz = 0; dz < kinds[0].length; dz++) {
-                path[dx][dz] |= opened[dx][dz] && kinds[dx][dz] == GradePlan.Kind.PATH;
-            }
-        }
-
-        return opened;
-    }
-
-    /** As colunas dentro de alguma estrutura, marcadas de uma vez: perguntar por coluna a cada estrutura custava o plano. */
-    private static boolean[][] footprints(int minX, int minZ, int width, int depth, List<GradeAnchors.Structure> structures) {
-        boolean[][] covered = new boolean[width][depth];
-
-        for (GradeAnchors.Structure structure : structures) {
-            BlockBox box = structure.box();
-
-            for (int x = Math.max(box.getMinX(), minX); x <= Math.min(box.getMaxX(), minX + width - 1); x++) {
-                for (int z = Math.max(box.getMinZ(), minZ); z <= Math.min(box.getMaxZ(), minZ + depth - 1); z++) {
-                    covered[x - minX][z - minZ] = true;
-                }
-            }
-        }
-
-        return covered;
-    }
-
-    private static boolean nearMine(UUID colonyId, int x, int z, Optional<BlockPos> mine) {
-        return mine.filter(entry -> Math.abs(entry.getX() - x) <= GroundSmoothing.MINE_GUARD
-                && Math.abs(entry.getZ() - z) <= GroundSmoothing.MINE_GUARD).isPresent()
-                || MineMouths.isNear(colonyId, x, z);
-    }
-
-    private static GradePlan.Kind kindOf(ServerWorld world, BlockPos at, BlockState state) {
-        if (!state.getFluidState().isEmpty()) {
-            return GradePlan.Kind.OUT;
-        }
-
-        boolean ground = GroundSmoothing.isGround(world, at, state);
-
-        if (VillageRoad.isPathBlock(state) || StreetSurface.isStreetMaterial(state)) {
-            return ground ? GradePlan.Kind.PATH : GradePlan.Kind.ANCHOR;
-        }
-
-        return ground ? GradePlan.Kind.FREE : GradePlan.Kind.OUT;
+        return new DoorAccess(natural, target, standing, planned).read(streets, fronts);
     }
 }

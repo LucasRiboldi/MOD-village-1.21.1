@@ -4,8 +4,8 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 493
-- **Só usa a classe indicada:** 93
+- **Cita a regra:** 502
+- **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
 
@@ -148,7 +148,7 @@ classe prova menos ainda.
 | 135 | Tarefa só abre quando pode render (autor 10-28, jogo da 0.3.99): a ordem de estoque de pe… | classe | IdleFixesGameTest, ItemStockGameTest, ProfessionBalanceGameTest |
 | 136 | O fazendeiro alcança como o jogador (autor 10-28, jogo da 0.3.99: roça 2 blocos acima, a… | classe | ActionJournalGameTest, BoneMealRoundGameTest, ColonyFixture |
 | 137 | A escada da mina recomeça do topo (autor 10-28, jogo da 0.3.99: o mineiro passou 30 min n… | classe | IdleFixesGameTest |
-| 138 | A rua da colônia é só caminho e é da vila (autor 10-28; depois do jogo da 0.3.104: "volta… | classe | BlockProtectionGameTest, BuildSiteGameTest, GraphFloorGameTest |
+| 138 | A rua da colônia é só caminho e é da vila (autor 10-28; depois do jogo da 0.3.104: "volta… | cita | StreetSurfaceGameTest |
 | 139 | O lote sai do mapa de interesse (autor 10-28, jogo da 0.3.102: casa a 140 blocos, 24 acim… | cita | LotScoreMemoryTest |
 | 140 | A rua estica pela ponta mais perto do centro, com um bloco de largura (Regra 186), pedind… | cita | RoadExtensionGameTest |
 | 141 | O centro da vila não muda (autor 10-28, taiga simulada: o curral sem lote foi a 98 blocos… | cita | ColonyBoundsTest, ColonySavedDataTest, ConstructionPlannerReachTest |
@@ -618,3 +618,11 @@ classe prova menos ainda.
 | 608 | Cada bunker fica com as camas dele (escolha do autor 24-12, jogo da 0.4.298; emenda a Reg… | cita | MineBunkerGameTest |
 | 609 | A folga do mineiro acaba na hora de dormir (escolha do autor 24-12, jogo da 0.4.298; comp… | cita | BedReservationGameTest |
 | 610 | A cama tem um dono só (escolha do autor 24-12, jogo da 0.4.298: 7.257 perdas de cama, 97%… | cita | BedReservationGameTest |
+| 611 | Cada trabalhador tem o setor dele (escolha do autor 24-12, jogo da 0.4.298: "cada aldeão… | cita | WorkSectorsGameTest, WorkSectorsTest |
+| 612 | O curral grande tem 3 blocos livres em volta, e a rua desce até ele (escolha do autor 24-… | cita | GradeYardGameTest |
+| 613 | O chão fica plano a até 3 blocos de cada estrutura (escolha do autor 24-12, jogo da 0.4.2… | cita | GradeYardGameTest |
+| 614 | Na linha do grafo, só bloco de caminho (escolha do autor 24-12, jogo da 0.4.298: 53 colun… | cita | BiomeSiteGameTest, SandPathGameTest, StreetSurfaceGameTest |
+| 615 | A árvore no chão que a obra corta sai inteira (escolha do autor 24-12, jogo da 0.4.298: "… | cita | LotTerraformGameTest |
+| 616 | A obra que abre deixa o chão na altura do plano da vila (escolha do autor 24-12, jogo da… | cita | OpenSitePlanGameTest |
+| 617 | A porta sem caminho a pé vem antes de tudo (escolha do autor 24-12, jogo da 0.4.298: casa… | cita | DoorAccessTest, GradeYardGameTest, test_game_report |
+| 618 | O histórico de terreno não perde quadro (escolha do autor 24-12, jogo da 0.4.298: 8 quadr… | cita | TerrainChronicleGameTest |

@@ -63,7 +63,8 @@ final class GroundSmoothing {
 
     /**
      * O construtor com a obra parada limpa e nivela o lote — O2 (autor, 2026-10-29): sem tarefa (a obra espera material,
-     * Regra 128), ele alisa o chão da obra aberta e de {@link #LOT_MARGIN} em volta; a própria obra não é mexida.
+     * Regra 128), ele leva o chão a até {@link #LOT_MARGIN} da obra aberta à altura do plano da vila (Regra 616), e sem plano o
+     * alisa; a própria obra não é mexida.
      */
     static int aroundTheOpenBuild(ServerWorld world, Colony colony, VillagerEntity builder) {
         Optional<com.villagecolony.core.construction.model.ConstructionProject> open =
@@ -76,7 +77,8 @@ final class GroundSmoothing {
         BlockPos origin = MinecraftTypeAdapter.toBlockPos(open.get().origin());
         com.villagecolony.core.type.ColonyPos size = open.get().blueprint().size();
         int side = Math.max(size.x(), size.z()) + 2 * LOT_MARGIN;
-        int edits = smoothWindow(world, colony.id(), origin.getX() - LOT_MARGIN, origin.getZ() - LOT_MARGIN, side, EDITS);
+        int edits = GradeWork.applyAround(world, colony, open.get(), LOT_MARGIN, EDITS).orElseGet(() -> smoothWindow(world,
+                colony.id(), origin.getX() - LOT_MARGIN, origin.getZ() - LOT_MARGIN, side, EDITS));
 
         if (edits > 0) {
             ActionJournal.action(builder.getUuid(), "LEVELLED", "minecraft:dirt", edits, origin, "the lot of the open build");

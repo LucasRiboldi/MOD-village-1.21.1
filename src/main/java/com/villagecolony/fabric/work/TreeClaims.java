@@ -1,11 +1,18 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.core.coordination.WorkSectors;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.integration.TreeHarvester;
+import com.villagecolony.fabric.integration.VillageTrees;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * As árvores que já têm dono.
@@ -69,6 +76,30 @@ public final class TreeClaims {
         for (int i = 0; i < plan.logs(); i++) {
             CLAIMED.add(plan.blocks().get(i));
         }
+    }
+
+    /**
+     * Onde este lenhador procura — Regra 611: num setor sem outro lenhador, senão a {@value WorkSectors#SPACING} blocos dos
+     * outros, senão em qualquer lugar. Vale o primeiro em que a colônia já conhece uma árvore que serve: a busca é uma só.
+     */
+    static Predicate<BlockPos> place(ServerWorld world, UUID colonyId, VillagerEntity worker, Predicate<BlockPos> wanted) {
+        long now = world.getTime();
+        BlockPos here = worker.getBlockPos();
+
+        if (WorkSectors.isAlone(colonyId, WorkSectors.Craft.TREES, worker.getUuid(), now)) {
+            return log -> true;
+        }
+
+        for (Predicate<BlockPos> place : List.<Predicate<BlockPos>>of(
+                log -> WorkSectors.isFree(colonyId, WorkSectors.Craft.TREES, worker.getUuid(), log.getX(), log.getZ(), now),
+                log -> WorkSectors.isApart(colonyId, WorkSectors.Craft.TREES, worker.getUuid(), log.getX(), log.getZ(), now))) {
+            if (VillageTrees.nearest(world, colonyId, here, wanted.and(place)).isPresent()
+                    || VillageGrove.matureTree(colonyId, here, wanted.and(place), world).isPresent()) {
+                return place;
+            }
+        }
+
+        return log -> true;
     }
 
     static void unclaim(TreeHarvester.Plan plan) {

@@ -10,7 +10,7 @@ import net.minecraft.util.math.BlockPos;
 
 /**
  * O caminho de areia — autor, 2026-10-22: a cópia do caminho de terra com a cor do arenito, o caminho
- * exclusivo da vila do deserto. No deserto a colônia só assenta ele; fora, o caminho natural do chão.
+ * exclusivo da vila do deserto. No deserto a colônia só assenta ele; fora, o caminho de terra (Regra 614).
  * Como o de terra, coberto por bloco sólido ele volta a ser o chão — areia.
  */
 public class SandPathGameTest implements FabricGameTest {
@@ -35,13 +35,13 @@ public class SandPathGameTest implements FabricGameTest {
         world.setBlockState(plains, Blocks.SAND.getDefaultState());
         world.setBlockState(plains.east(), Blocks.GRASS_BLOCK.getDefaultState());
 
-        context.assertTrue(VillageRoad.pavingOn(world, desert, world.getBlockState(desert)) == ModContent.SAND_PATH,
+        context.assertTrue(VillageRoad.pavingOn(world, desert) == ModContent.SAND_PATH,
                 "no deserto a areia devia virar caminho de areia");
-        context.assertTrue(VillageRoad.pavingOn(world, desert.east(), world.getBlockState(desert.east())) == ModContent.SAND_PATH,
+        context.assertTrue(VillageRoad.pavingOn(world, desert.east()) == ModContent.SAND_PATH,
                 "no deserto até a grama vira caminho de areia — é o caminho exclusivo da vila");
-        context.assertTrue(VillageRoad.pavingOn(world, plains, world.getBlockState(plains)) == Blocks.SMOOTH_SANDSTONE,
-                "fora do deserto a areia segue o caminho natural dela");
-        context.assertTrue(VillageRoad.pavingOn(world, plains.east(), world.getBlockState(plains.east())) == Blocks.DIRT_PATH,
+        context.assertTrue(VillageRoad.pavingOn(world, plains) == Blocks.DIRT_PATH,
+                "Regra 614: fora do deserto a areia também vira caminho de terra");
+        context.assertTrue(VillageRoad.pavingOn(world, plains.east()) == Blocks.DIRT_PATH,
                 "fora do deserto a grama segue com o caminho de terra");
 
         world.setBlockState(desert, ModContent.SAND_PATH.getDefaultState());

@@ -81,6 +81,34 @@ final class GradeFinish {
         return new GradeFinish(soft, firm, held);
     }
 
+    /** As colunas que não cedem à rua do grafo: a frente de porta e a faixa do curral (Regra 612). */
+    boolean[][] stuck() {
+        boolean[][] stuck = new boolean[firm.length][firm[0].length];
+
+        for (int x = 0; x < firm.length; x++) {
+            for (int z = 0; z < firm[0].length; z++) {
+                stuck[x][z] = firm[x][z] != CutLimit.NONE;
+            }
+        }
+
+        return stuck;
+    }
+
+    /**
+     * Põe a faixa plana das estruturas ({@link GradeTerraces#yard}) no que elas pedem — Regra 613: ela cede no conflito, não
+     * sobe chão mais de {@value GradeTerraces#MOST} blocos, e a rua do grafo passa por ela no perfil dela.
+     */
+    void flatten(int[][] yard, int[][] natural, GradePlan.Kind[][] kinds, boolean[][] line) {
+        for (int x = 0; x < yard.length; x++) {
+            for (int z = 0; z < yard[0].length; z++) {
+                if (yard[x][z] != GradeTerraces.NONE && soft[x][z] == CutLimit.NONE && kinds[x][z] != GradePlan.Kind.OUT
+                        && !line[x][z] && !held[x][z] && natural[x][z] >= yard[x][z] - GradeTerraces.MOST) {
+                    soft[x][z] = yard[x][z];
+                }
+            }
+        }
+    }
+
     private static boolean beside(List<BlockBox> pens, int x, int z) {
         int ring = GradeAnchors.LARGE_PEN_RING;
 
@@ -112,11 +140,10 @@ final class GradeFinish {
 
         CutLimit.apply(natural, target, soil, CutLimit.access(soft, kinds));
 
-        // A rua do grafo encostada na estrutura segue o perfil dela, e não a faixa (Regra 492).
+        // A rua do grafo encostada na estrutura segue o perfil dela, e não a faixa (Regra 492); a do curral desce a ele (Regra 612).
         for (int x = 0; x < kinds.length; x++) {
             for (int z = 0; z < kinds[0].length; z++) {
                 soft[x][z] = line[x][z] ? CutLimit.NONE : soft[x][z];
-                firm[x][z] = line[x][z] ? CutLimit.NONE : firm[x][z];
             }
         }
 

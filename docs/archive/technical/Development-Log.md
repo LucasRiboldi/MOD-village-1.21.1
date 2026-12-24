@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 24-12-2026 — 0.4.300, terreno e ruas
+
+- Segunda versão da opção C (Regras 611 a 618). Dez dos 18 primeiros testes de terreno falharam antes da correção, pela causa esperada, e o do resumo do histórico também.
+- O vai e volta vinha da obra que abre: ela alisava o chão numa altura, e o plano do Zelador pedia outra. Agora a obra usa a altura do plano.
+- A primeira bateria completa achou uma regressão: com todas as árvores no mesmo setor, a busca repetida atrasava o segundo lenhador. O setor passou a valer só onde a colônia já conhece uma árvore.
+- Sentinela `fast` `20261224T152733Z`: 2.279 unitários, 7 testes de propriedades e 1.655 GameTests, sem falha. JAR com SHA-256 `D3B5A2647B34B91671D1DFE9747A0E4B3CF7E8DE3F2BDC075070DC9DC3F6C743` nas três cópias.
+
 ## 24-12-2026 — 0.4.299, mina e sono
 
 - Primeira versão da opção C (Regras 604 a 610). A causa das perdas de cama foi provada no log: 7.059 de 7.257 com a cama ocupada, quase todas de noite. O jogo solta a reserva de quem dorme quando outro aldeão com a mesma cama chega, e o mod entregava essa cama a um terceiro.

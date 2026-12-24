@@ -21,7 +21,7 @@ final class GradeOrder {
     /** A faixa colada nas estruturas. */
     static final int RING = 2;
 
-    /** O vão entre duas estruturas próximas. */
+    /** O vão entre duas estruturas próximas e a faixa plana em volta delas (Regra 613). */
     static final int GAP = 3;
 
     /** O calombo ou o buraco pequeno perto de estrutura ou rua. */

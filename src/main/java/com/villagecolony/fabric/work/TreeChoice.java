@@ -5,6 +5,7 @@ import com.villagecolony.fabric.integration.PublicChests;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.service.VillageDetector;
+import com.villagecolony.core.coordination.WorkSectors;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceGroup;
@@ -151,12 +152,17 @@ public final class TreeChoice {
                 world, job.task.colonyId(), ProfessionType.LUMBERJACK,
                 LumberjackWork.searchRadius != LumberjackWork.SEARCH_RADIUS);
 
-        // A espécie que a obra pede primeiro (T1); sem ela no alcance, a árvore mais perto, como sempre.
+        // A espécie que a obra pede primeiro (T1); sem ela no alcance, a árvore mais perto. Em cada busca, um setor sem outro
+        // lenhador antes de um com (Regra 611).
         Predicate<BlockPos> species = WantedTree.species(world, job.task);
-        Optional<BlockPos> tree = WantedTree.find(world, job, villager, search, zoned, usable, species);
+        Optional<BlockPos> tree = Optional.empty();
 
-        if (tree.isEmpty()) {
-            tree = WantedTree.find(world, job, villager, search, zoned, usable, log -> true);
+        for (Predicate<BlockPos> wanted : List.<Predicate<BlockPos>>of(species, log -> true)) {
+            if (tree.isEmpty()) {
+                Predicate<BlockPos> place = TreeClaims.place(world, job.task.colonyId(), villager, usable.and(wanted));
+
+                tree = WantedTree.find(world, job, villager, search, zoned, usable.and(place), wanted.and(place));
+            }
         }
 
         ResourceSearches.advance(job.task.colonyId(), ProfessionType.LUMBERJACK);
@@ -243,6 +249,8 @@ public final class TreeChoice {
         }
 
         TreeClaims.claim(plan);
+        WorkSectors.claim(job.task.colonyId(), WorkSectors.Craft.TREES, villager.getUuid(), plan.base().getX(),
+                plan.base().getZ(), world.getTime());
 
         job.plan = plan;
         job.index = 0;

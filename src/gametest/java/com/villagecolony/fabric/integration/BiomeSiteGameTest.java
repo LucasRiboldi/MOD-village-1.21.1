@@ -9,7 +9,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 
-import java.util.Map;
+import java.util.List;
 
 /**
  * Caminho natural de cada chão, e a limpeza do lote nos biomas de árvores juntas — pedido do autor,
@@ -21,20 +21,19 @@ import java.util.Map;
 public class BiomeSiteGameTest implements FabricGameTest {
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "biome_site")
-    public void everyGroundGetsItsNaturalPath(TestContext context) {
-        Map<Block, Block> expected = Map.of(
-                Blocks.GRASS_BLOCK, Blocks.DIRT_PATH,
-                Blocks.MYCELIUM, Blocks.DIRT_PATH,
-                Blocks.SAND, Blocks.SMOOTH_SANDSTONE,
-                Blocks.RED_SAND, Blocks.SMOOTH_RED_SANDSTONE,
-                Blocks.MUD, Blocks.PACKED_MUD,
-                Blocks.SNOW_BLOCK, Blocks.PACKED_ICE,
-                Blocks.STONE, Blocks.GRAVEL,
-                Blocks.TERRACOTTA, Blocks.TERRACOTTA);
+    public void everyGroundGetsTheDirtPath(TestContext context) {
+        // Regra 614: na linha do grafo, só bloco de caminho, qualquer que seja o chão de baixo.
+        BlockPos at = context.getAbsolutePos(new BlockPos(4, 1, 4));
 
-        expected.forEach((ground, path) -> context.assertTrue(
-                VillageRoad.pavingOn(ground.getDefaultState()).equals(path),
-                ground + " virou " + VillageRoad.pavingOn(ground.getDefaultState()) + ", e não " + path));
+        for (Block ground : List.of(Blocks.GRASS_BLOCK, Blocks.SAND, Blocks.RED_SAND, Blocks.MUD, Blocks.SNOW_BLOCK, Blocks.STONE,
+                Blocks.GRAVEL, Blocks.TERRACOTTA)) {
+            context.getWorld().setBlockState(at, ground.getDefaultState());
+
+            Block path = VillageRoad.pavingOn(context.getWorld(), at);
+
+            context.assertTrue(path == Blocks.DIRT_PATH, "Regra 614: " + ground + " virou " + path);
+        }
+        context.getWorld().setBlockState(at, Blocks.AIR.getDefaultState());
 
         // O arenito liso é a parede das casas do deserto: fora do índice de ruas não é rua — nem
         // pelo bloco, nem pela posição.

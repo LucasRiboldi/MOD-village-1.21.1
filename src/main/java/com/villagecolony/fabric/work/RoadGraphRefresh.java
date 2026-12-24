@@ -206,8 +206,7 @@ public final class RoadGraphRefresh {
             boolean plank = !underCover && VillageRoad.isStreetPlank(world, at, state)
                     && !RoofDescent.onARoof(world, at.up());
             // A pedra do pátio é terreno para o traçado, e o Zelador a calça na ligação com o arco (Regra 386).
-            if (!path && !plank && !RoadPaving.isLaidPaving(world, at, state)
-                    && !VillageRoad.isNativeBiomeStreet(world, at, state)) {
+            if (!path && !plank && !VillageRoad.isNativeBiomeStreet(world, at, state)) {
                 if (RoadGraphMigration.buries(state)) {
                     return Optional.empty();
                 }

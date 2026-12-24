@@ -95,7 +95,7 @@ public class PlayerGroundGameTest implements FabricGameTest {
 
             // O caminho no nível do chão em volta pediria aterrar o buraco.
             boolean laid = PathPaving.pave(world, fixture.colony().id(), dug.getX(), dug.getZ(), dug.getY() - 1,
-                    dug.getY(), false);
+                    dug.getY());
 
             context.assertFalse(laid, "Regra 334: a calçada aterrou o buraco do jogador");
             context.assertTrue(world.getBlockState(dug).isAir(), "Regra 334: o buraco do jogador foi aterrado");

@@ -3,6 +3,7 @@ package com.villagecolony.fabric.integration;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Blueprint;
 import com.villagecolony.core.construction.model.ConstructionProject;
+import com.villagecolony.core.type.ColonyPos;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -12,6 +13,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 
@@ -151,8 +153,9 @@ public final class LotTerraform {
 
         int baseY = project.origin().y() + blueprint.streetLayer();
         int[] filled = new int[1];
+        List<ColonyPos> chests = ColonyChests.nearestFirst(world, project.colonyId(), project.origin());
         int moved = levelFootprint(world, project.origin().x(), project.origin().z(),
-                blueprint.size().x(), blueprint.size().z(), baseY, taken, filled);
+                blueprint.size().x(), blueprint.size().z(), baseY, taken, filled, chests);
 
         // O aterro é chão que surge: uma linha por lote, com o total (Regra 111).
         Supplies.record(com.villagecolony.core.coordination.SupplyException.FOUNDATION_GROUND, project.colonyId(),
@@ -160,7 +163,7 @@ public final class LotTerraform {
 
         if (moved > 0) {
             moved += cutRing(world, project.origin().x(), project.origin().z(),
-                    blueprint.size().x(), blueprint.size().z(), baseY, taken);
+                    blueprint.size().x(), blueprint.size().z(), baseY, taken, chests);
         }
 
         if (moved > 0) {
@@ -222,11 +225,12 @@ public final class LotTerraform {
 
     /** O corredor e a rampa da Regra 131: base junto da casa, subida de um bloco por coluna. */
     static int cutRing(ServerWorld world, int originX, int originZ, int sizeX, int sizeZ, int baseY) {
-        return cutRing(world, originX, originZ, sizeX, sizeZ, baseY, new java.util.HashMap<>());
+        return cutRing(world, originX, originZ, sizeX, sizeZ, baseY, new java.util.HashMap<>(), List.of());
     }
 
+    /** @param chests para onde vai a árvore que estava no chão cortado (Regra 615) */
     static int cutRing(ServerWorld world, int originX, int originZ, int sizeX, int sizeZ, int baseY,
-            java.util.Map<Item, Integer> taken) {
+            java.util.Map<Item, Integer> taken, List<ColonyPos> chests) {
         int[] filled = new int[1];
         int moved = 0;
 
@@ -252,6 +256,8 @@ public final class LotTerraform {
                         || touchesTheVillage(world, x, z, ground.get().getY(), target)) {
                     continue;
                 }
+
+                fellTree(world, ground.get(), chests);
 
                 BlockState surface = world.getBlockState(ground.get());
                 BlockState displaced = world.getBlockState(new BlockPos(x, target, z));
@@ -294,12 +300,12 @@ public final class LotTerraform {
 
     static int levelFootprint(ServerWorld world, int originX, int originZ, int sizeX, int sizeZ, int baseY,
             java.util.Map<Item, Integer> taken) {
-        return levelFootprint(world, originX, originZ, sizeX, sizeZ, baseY, taken, new int[1]);
+        return levelFootprint(world, originX, originZ, sizeX, sizeZ, baseY, taken, new int[1], List.of());
     }
 
     /** O mesmo, contando em {@code filled[0]} quantos blocos de chão o aterro pôs (Regra 111). */
     static int levelFootprint(ServerWorld world, int originX, int originZ, int sizeX, int sizeZ, int baseY,
-            java.util.Map<Item, Integer> taken, int[] filled) {
+            java.util.Map<Item, Integer> taken, int[] filled, List<ColonyPos> chests) {
         int moved = 0;
 
         for (int dx = 0; dx < sizeX; dx++) {
@@ -313,11 +319,19 @@ public final class LotTerraform {
                     continue;
                 }
 
+                fellTree(world, ground.get(), chests);
                 moved += levelColumn(world, x, z, ground.get().getY(), baseY, taken, filled);
             }
         }
 
         return moved;
+    }
+
+    /** A árvore apoiada neste chão sai inteira, tronco e copa, antes de ele mudar de altura (Regra 615). */
+    private static void fellTree(ServerWorld world, BlockPos ground, List<ColonyPos> chests) {
+        if (TreeClearing.isTree(world.getBlockState(ground.up()))) {
+            TreeClearing.growthAbove(world, ground.getX(), ground.getZ(), ground.getY(), chests);
+        }
     }
 
     private static int levelColumn(ServerWorld world, int x, int z, int groundY, int baseY,

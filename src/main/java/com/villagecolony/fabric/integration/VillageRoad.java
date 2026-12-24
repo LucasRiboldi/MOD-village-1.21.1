@@ -39,7 +39,7 @@ public final class VillageRoad {
             Blocks.TERRACOTTA);
 
     /**
-     * Os caminhos de bioma ({@link #pavingOn}) que não são rua em qualquer lugar: o arenito liso é
+     * Os materiais de rua de bioma que não são rua em qualquer lugar: o arenito liso é
      * a parede das casas Vanilla do deserto (2.066 blocos em 28 casas, 350 no nível do chão), e o
      * gelo compactado é o pico do bioma de gelo. Só contam como rua onde a colônia os assentou —
      * a coluna no índice de ruas ({@link #isPaving(ServerWorld, BlockPos)}).
@@ -52,7 +52,7 @@ public final class VillageRoad {
 
     private static final RegistryKey<Biome> DESERT = BiomeKeys.DESERT;
 
-    /** Os biomas cujo chão é rocha: só neles a pedra vira caminho de cascalho. */
+    /** Os biomas cujo chão é rocha: só neles a pedra vira caminho fora da vila. */
     private static final Set<net.minecraft.registry.RegistryKey<net.minecraft.world.biome.Biome>> ROCKY = Set.of(
             BiomeKeys.STONY_PEAKS, BiomeKeys.STONY_SHORE, BiomeKeys.JAGGED_PEAKS,
             BiomeKeys.WINDSWEPT_HILLS, BiomeKeys.WINDSWEPT_GRAVELLY_HILLS);
@@ -66,60 +66,12 @@ public final class VillageRoad {
     }
 
     /**
-     * O caminho natural do chão que a rua cobre — pedido do autor, 2026-10-20: <i>"cada bioma
-     * possua blocos de caminho naturais do bioma"</i>.
-     *
-     * <p>O chão é o do bioma, e o caminho sai dele: terra, grama, podzol, micélio e musgo viram o
-     * caminho de terra do Vanilla ({@code fallback}); areia vira arenito liso, como a rua da vila
-     * do deserto (as ruas das outras quatro vilas Vanilla são de caminho de terra, conferido nas
-     * peças do jar); areia vermelha, arenito vermelho liso; lama, lama compactada; neve e gelo,
-     * gelo compactado; pedra e cascalho, cascalho; terracota fica terracota.
+     * O bloco que a colônia assenta na linha da rua — Regras 73 e 614 (autor 2026-12-24, jogo da 0.4.298: só bloco de caminho na
+     * linha do grafo): no deserto o caminho de areia ({@link SandPathBlock}); em todo outro bioma o caminho de terra, qualquer
+     * que seja o chão que ele substitui.
      */
-    public static Block pavingOn(BlockState ground, Block fallback) {
-        if (ground.isOf(Blocks.RED_SAND)) {
-            return Blocks.SMOOTH_RED_SANDSTONE;
-        }
-
-        if (ground.isIn(BlockTags.SAND)) {
-            return Blocks.SMOOTH_SANDSTONE;
-        }
-
-        if (ground.isOf(Blocks.MUD)) {
-            return Blocks.PACKED_MUD;
-        }
-
-        if (ground.isOf(Blocks.SNOW_BLOCK) || ground.isIn(BlockTags.ICE)) {
-            return Blocks.PACKED_ICE;
-        }
-
-        if (ground.isIn(BlockTags.BASE_STONE_OVERWORLD) || ground.isOf(Blocks.GRAVEL) || ground.isOf(Blocks.CLAY)) {
-            return Blocks.GRAVEL;
-        }
-
-        if (ground.isIn(BlockTags.TERRACOTTA)) {
-            return Blocks.TERRACOTTA;
-        }
-
-        return fallback;
-    }
-
-    /** O mesmo, com o caminho de terra como o da grama. */
-    public static Block pavingOn(BlockState ground) {
-        return pavingOn(ground, Blocks.DIRT_PATH);
-    }
-
-    /**
-     * O caminho que a colônia assenta neste lugar — autor, 2026-10-22: no deserto é sempre o caminho de
-     * areia ({@link SandPathBlock}), o caminho exclusivo da vila do deserto, sobre qualquer chão que vire
-     * caminho; fora dele, o caminho natural do chão ({@link #pavingOn(BlockState, Block)}).
-     */
-    public static Block pavingOn(ServerWorld world, BlockPos at, BlockState ground, Block fallback) {
-        return isDesert(world, at) ? ModContent.SAND_PATH : pavingOn(ground, fallback);
-    }
-
-    /** O mesmo, com o caminho de terra como o da grama. */
-    public static Block pavingOn(ServerWorld world, BlockPos at, BlockState ground) {
-        return pavingOn(world, at, ground, Blocks.DIRT_PATH);
+    public static Block pavingOn(ServerWorld world, BlockPos at) {
+        return isDesert(world, at) ? ModContent.SAND_PATH : Blocks.DIRT_PATH;
     }
 
     /** Se o bioma do bloco é deserto. */
@@ -152,7 +104,7 @@ public final class VillageRoad {
             return LotGround.isNaturalGround(state);
         }
 
-        // Regra 295: dentro da caixa de uma colônia, a pedra também vira caminho (de cascalho) — a vila na montanha liga
+        // Regra 295: dentro da caixa de uma colônia, a pedra também vira caminho — a vila na montanha liga
         // as casas cortando o morro, e a ligação não é recusada pelo calçador.
         if (state.isIn(BlockTags.BASE_STONE_OVERWORLD)) {
             return world.getBiome(at).getKey().filter(ROCKY::contains).isPresent() || isInsideAColony(at);

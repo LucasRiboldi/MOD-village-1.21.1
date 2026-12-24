@@ -19,7 +19,7 @@ item mora, então os baús se enchem de tudo e as peças que faltam ficam sem lu
   centro para fora, Regra 597). Ele só responde se o ponto está livre para este trabalhador.
 - Quando há mais trabalhadores que setores com trabalho, dois podem ficar no mesmo setor com pelo menos 6 blocos entre os
   pontos. Ninguém fica à toa por causa do setor.
-- Vale para o nivelamento, a calçada, o corte de árvores e a ajuda dos artesãos no chão. A mina já reserva ramal por
+- Vale para o nivelamento, com a ajuda dos artesãos no chão, e o corte de árvores. A calçada já tem um calçador por vila de cada vez. A mina já reserva ramal por
   mineiro (`MineClaims`), e o campo já tem dono (`FarmOwners`): os dois seguem como estão.
 - A tabela não vai para o save. Ela se refaz do mundo em um ciclo.
 
@@ -46,13 +46,13 @@ item mora, então os baús se enchem de tudo e as peças que faltam ficam sem lu
 
 - Duas tabelas novas em `core/coordination`, sem import de Minecraft, com testes de unidade.
 - A escolha do bloco passa a custar uma consulta a mais por candidato; o custo é medido em `VC_COST`.
-- O diário ganha o motivo `sector_taken`, para a auditoria separar "sem trabalho" de "setor de outro".
+- O diário ganha o motivo `grade_sector_taken`, para a auditoria separar "sem trabalho" de "setor de outro".
 
 ## Etapas
 
 | Versão | Entrega |
 |---|---|
 | 0.4.299 | Mina e sono: arco livre, segunda mina, ramais novos, bunker seco e com camas, folga à noite |
-| 0.4.300 | Setores no nivelamento, na calçada e no corte; faixa plana, ruas e árvores |
+| 0.4.300 | Setores no nivelamento e no corte; faixa plana, ruas e árvores |
 | 0.4.301 | Escolhas de 23-12 para as profissões, segundo construtor, vaga pela fila |
 | 0.4.302 | Rede de estoque, barris, armazém, teto por item e carne |

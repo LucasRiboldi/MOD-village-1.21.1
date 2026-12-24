@@ -21,8 +21,8 @@ final class GradeAnchors {
     /** A faixa em volta de cada estrutura. */
     static final int RING = 1;
 
-    /** A faixa em volta do curral grande (autor, 2026-11-25). */
-    static final int LARGE_PEN_RING = 2;
+    /** A faixa livre em volta do curral grande, com a rua que passa nela (Regra 612). */
+    static final int LARGE_PEN_RING = 3;
 
     private static final String LARGE_PEN = "colony/large_animal_pen";
 
@@ -85,7 +85,7 @@ final class GradeAnchors {
 
                 if (!covers(box, x, z, 0) && dx >= 0 && dz >= 0 && dx < kinds.length && dz < kinds[0].length
                         && kinds[dx][dz] != GradePlan.Kind.OUT && kinds[dx][dz] != GradePlan.Kind.ANCHOR
-                        && kinds[dx][dz] != GradePlan.Kind.PATH) {
+                        && (kinds[dx][dz] != GradePlan.Kind.PATH || structure.largePen())) {
                     band.add(new int[] {dx, dz});
                 }
             }
