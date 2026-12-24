@@ -360,7 +360,7 @@ final class MinerSteps {
 
             return;
         }
-        if (MineWalk.follow(world, villager, job)) {
+        if (MineWalk.follow(world, villager, job) || MineReach.dropIfUnreachable(world, villager, job)) {
             return;
         }
 

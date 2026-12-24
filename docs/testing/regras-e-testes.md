@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 516
+- **Cita a regra:** 519
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -90,7 +90,7 @@ classe prova menos ainda.
 | 77 | Cama como último recurso: preso 5 vezes no mesmo lugar, ou sem caminho para casa à noite,… | classe | BedTeleportGameTest, ClimbOutwardGameTest, MinerBedLossGameTest |
 | 78 | Caminhada longa por etapas: um trajeto de 50 a 130 blocos vira etapas na superfície | classe | WalkLegsGameTest |
 | 79 | A pedra é emprestada: o alvo do mineiro vale por um prazo curto, e só o progresso renova | classe | MineDescentLeaseGameTest, MineLeaseGameTest, MineLeaseTest |
-| 80 | Só vira alvo o bloco com posição de trabalho válida e alcançável | classe | MineSalvageGameTest, MinerPicksTest, MinerRerouteTest |
+| 80 | Só vira alvo o bloco com posição de trabalho válida e alcançável | classe | MineReachGameTest, MineSalvageGameTest, MinerPicksTest |
 | 81 | Ramal com dono: cada ramal da mina é reservado a um mineiro, com o estado dito pelo nome | classe | MineBranchTest, MineRegistryTest, MineRoundGameTest |
 | 82 | O mineiro memoriza a entrada da mina e chega por ela, por etapas, até o nível de agora | classe | IdleFixesGameTest, MineAccessGameTest, MineApproachProgressTest |
 | 83 | Espera a areia assentar antes de voltar a cavar | classe | MineGravityGameTest, MineLooseGameTest, MineSettlingGameTest |
@@ -608,7 +608,7 @@ classe prova menos ainda.
 | 596 | Os lenhadores revezam a busca de árvore (pedido do autor 23-12: "corrigir a vez"). O serv… | cita | LumberjackTurnGameTest |
 | 597 | O nivelamento vai do centro para fora (escolha do autor 23-12, jogo da 0.4.297; emenda as… | cita | GradeLayersGameTest, GradeOrderTest, GradePickTest |
 | 598 | O vale longe das casas não é aterrado (escolha do autor 23-12, jogo da 0.4.297; emenda as… | cita | GradeLayersGameTest, GradeRampGameTest, GradeValleysTest |
-| 599 | Bordas retas de 4 em 4 (escolha do autor 23-12, jogo da 0.4.297; completa a Regra 592). O… | cita | GradeLayersGameTest, GradeSquaresTest |
+| 599 | Bordas retas de 4 em 4 (escolha do autor 23-12, jogo da 0.4.297; completa a Regra 592). O… | cita | GradeLayersGameTest, GradeRampGameTest, GradeSquaresTest |
 | 600 | Nivelar nunca cria degrau de 2, nem por um momento (escolha do autor 23-12, jogo da 0.4.2… | cita | GradeLayersGameTest, GradeStepsTest |
 | 601 | A planta volta na altura nova (escolha do autor 23-12, jogo da 0.4.297; emenda a Regra 15… | cita | GradeLayersGameTest |
 | 602 | A mina limpa o céu só na folga da boca (escolha do autor 23-12, jogo da 0.4.297: 1.216 tr… | cita | GradeLayersGameTest |
@@ -640,3 +640,6 @@ classe prova menos ainda.
 | 628 | O barril é só de comida (jogo da 0.4.298, opção C; ADR-091, decisão 2). O barril da área… | cita | StockNetworkGameTest |
 | 629 | Meta de carne: uma por morador (jogo da 0.4.298, opção C; emenda as Regras 299 e 380). Co… | cita | FlockHarvestGameTest |
 | 630 | Carne assada na ceia (jogo da 0.4.298, opção C; emenda a Regra 217). A ceia serve a carne… | cita | VillageMealsGameTest |
+| 631 | O mineiro só escolhe pedra que alcança a pé (opção B do autor 24-12, jogo da 0.4.302: 25… | cita | MineReachGameTest |
+| 632 | A galeria é cavada em ordem (opção B do autor 24-12, jogo da 0.4.302; emenda a Regra 425)… | cita | MineReachGameTest |
+| 633 | A galeria atravessa a caverna com piso, teto e parede (opção B do autor 24-12, jogo da 0.… | cita | MineReachGameTest |

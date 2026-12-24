@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.302%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.303%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.302 alpha**, candidata sem jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.302](docs/releases/v0.4.302.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.303 alpha**, candidata sem jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.303](docs/releases/v0.4.303.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,8 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.302 alpha** em um mundo novo, com comandos liberados. Confira os baús de ofício sem item alheio, a comida
+Comece a **0.4.303 alpha** em um mundo novo, com comandos liberados. Confira os mineiros no nível mais fundo, sem ir e
+voltar no mesmo lugar, e a galeria com piso onde cruza uma caverna. Da 0.4.302, confira os baús de ofício sem item alheio, a comida
 nos barris, o armazém em corredor e a carne guardada. Da 0.4.301, confira os dois construtores na mesma casa a
 partir de 40 moradores e os artesãos sem pedido nivelando o chão. Da 0.4.300, confira os 3 blocos planos em volta das casas e do
 curral grande, as ruas só de caminho e os aldeões espalhados pelo chão da vila. Da 0.4.299, confira o vão do arco da mina, as camas e a água nos
@@ -1062,6 +1063,9 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 628 | **O barril é só de comida** (jogo da 0.4.298, opção C; ADR-091, decisão 2). O barril da área da vila, sem nome do jogador, guarda comida e mais nada. A colheita vai primeiro para ele, e a comida dos baús públicos também. A vila conta e gasta o que há nele. Candidata | `StockNetworkGameTest` |
 | 629 | **Meta de carne: uma por morador** (jogo da 0.4.298, opção C; emenda as Regras 299 e 380). Com menos carne guardada do que moradores, cada curral cria além dos quatro adultos: um animal a mais a cada 10 moradores, até quatro. O abate continua preservando quatro. A carne crua é assada sem combustível enquanto falta carne assada para todos; depois ficam 16 cruas de cada. O coelho entra na conta. Candidata | `FlockHarvestGameTest` |
 | 630 | **Carne assada na ceia** (jogo da 0.4.298, opção C; emenda a Regra 217). A ceia serve a carne assada antes da horta, e cada uma alimenta quatro adultos. O pão fica para quem vai procriar. Candidata | `VillageMealsGameTest` |
+| 631 | **O mineiro só escolhe pedra que alcança a pé** (opção B do autor 24-12, jogo da 0.4.302: 25 pedidos pegos e 1 entregue; emenda a ADR-080). No mesmo nível da mina circular, a pedra longe também passa pelo mapa a pé do nível, feito com a mesma regra de passo da rota (`MineReach`, `MineWalk`). A que só tem lugar de pé num bolsão fechado não vira alvo, e a que perde o caminho é largada na hora e fica de fora por um prazo. Quando o mapa não sabe, vale a geometria de antes. A rota visita até 8.192 posições. Candidata | `MineReachGameTest` |
+| 632 | **A galeria é cavada em ordem** (opção B do autor 24-12, jogo da 0.4.302; emenda a Regra 425). A galeria lateral espera o corredor chegar a pé até ela. Com o corredor parado, o mineiro passa para a rede de outra parede ou de outro salão, sem cavar de longe um bolsão atrás da rocha. Candidata | `MineReachGameTest` |
+| 633 | **A galeria atravessa a caverna com piso, teto e parede** (opção B do autor 24-12, jogo da 0.4.302; completa as Regras 427 e 566). A primeira fileira que a caverna já abriu recebe a pedra da casca em volta, e a obra segue. Líquido dentro da própria galeria continua parando o corredor ali. `VC_MINE_CAVE` (`MineCaveCrossing`). Candidata | `MineReachGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 

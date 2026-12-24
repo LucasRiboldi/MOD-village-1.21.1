@@ -33,8 +33,9 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🟡 **Área cercada fora do plano de alturas** — na simulação, 22 de 27 portas ficaram ligadas a pé, com ou sem a rampa. As outras 5 parecem cercadas por áreas fora do plano; conferir em jogo.
 - [ ] 🟠 **Playtest da fornalha e do carvão na 0.4.294** — criar ou abrir o mundo com comandos liberados. Pôr ferro cru na fornalha de uma casa da vila, sem combustível, e ver se ela acende e termina. Conferir se o estoque de carvão para em 16 e se ainda saem tochas para as obras. Se faltar tocha por causa da reserva (`above the reserve of 16` no log), baixar o número da Regra 584.
 - [ ] 🟡 **Procedência da arte (DEC-111)** — declarar o uso de IA no README, inventariar texturas, ícone e estruturas, e decidir o destino de `big_house_mod.nbt`, cópia editada de uma casa do jogo.
-- [ ] 🔴 **9 notas do jogo da 0.4.302 (24-12, deserto); espera a escolha A, B ou C do autor** — [Auditoria](docs/testing/relatorios/jogo-20261224-1405-04302-auditoria.md).
-  - [ ] Mina (8, 9): alvo em bolsão sem ligação a pé, vai e volta entre dois blocos, busca de 768 posições num salão de 1.794.
+- [ ] 🔴 **9 notas do jogo da 0.4.302 (24-12, deserto); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261224-1405-04302-auditoria.md).
+  - [x] 0.4.303: mina (8, 9), Regras 631 a 633.
+  - [ ] Playtest 0.4.303: mineiros sem vai e volta no nível mais fundo, galeria com piso onde cruza caverna, mais pedidos entregues que largados.
   - [ ] Casa (2, 4, 5): vão embaixo da casa gerada, baú encostado em móvel, pepino-do-mar com água no molde `desert_small_house_8`.
   - [ ] Árvore (6, 7): a limpeza de tocos não olha a diagonal; a muda volta onde o Lenhador não chega.
   - [ ] Grafo (3): a ponta nova nasce na altura planejada, abaixo do chão; a porta do bunker entrou no grafo da vila.

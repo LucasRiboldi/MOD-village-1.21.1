@@ -409,6 +409,7 @@ public final class MineTrouble {
      * quem ia cavar nela.
      */
     public static void pickaxeTook(UUID colonyId, UUID workerId) {
+        MineWorkSites.forWorker(colonyId, workerId).ifPresent(MineReach::dug); // Regra 631
         // Quem alarga o nível não tem ramal: a pedra dele não prova que a escada se cava (Regra 193).
         if (MineClaims.armAlreadyHeld(MineWorkSites.idOf(colonyId, workerId), workerId).isEmpty()) {
             return;

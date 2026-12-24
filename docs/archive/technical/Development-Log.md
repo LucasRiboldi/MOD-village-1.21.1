@@ -13593,3 +13593,7 @@ Opção B do autor sobre o [jogo da 0.4.295](../../testing/relatorios/jogo-20261
 ## 2026-12-23 — 0.4.297: os lenhadores revezam a busca de árvore (Regra 596)
 
 Achado na bateria da 0.4.296: `theLumberjackPlantsWhereHeCut` caiu porque o lenhador de um teste encerrado gastava a única busca de árvore do tique. Em jogo aconteceria o mesmo com um lenhador sem árvore ao alcance, porque `TreeFelling.noTreeInReach` repete a busca em todo tique e o mapa dos trabalhos tinha ordem fixa. `JOBS` guarda agora a ordem da vez, e quem buscou vai para o fim. O mineiro não tem o problema: cada um faz a própria busca. Teste: `LumberjackTurnGameTest`.
+
+## 2026-12-24 — 0.4.303: o mineiro só escolhe pedra que alcança a pé (Regras 631 a 633, emenda da ADR-080)
+
+Primeira parte da opção B do autor sobre o [jogo da 0.4.302](../../testing/relatorios/jogo-20261224-1405-04302-auditoria.md), em que 25 pedidos de pedra foram pegos e 1 entregue. Três causas somadas: a pedra longe só passava pela geometria; a rota parava em 768 posições e o passo caía no corredor antigo, que alterna entre dois blocos; e a galeria lateral era cavada de longe, por dentro da rocha, quando o corredor parava sem piso numa caverna. `MineReach` guarda o mapa a pé do nível e serve à escolha e ao abandono do alvo; `MineRounds.isReached` segura a galeria até o corredor chegar; `MineCaveCrossing` fecha a fileira que a caverna abriu. O mapa só nega quando está completo e o mineiro está na parte que liga a um salão. Testes: `MineReachGameTest`, seis casos que falharam antes.

@@ -28,3 +28,14 @@ Sem nova gravação no mundo. O saldo parcial não sobrevive à reinicializaçã
 No jogo da 0.4.276, mineiros que caíram numa fenda ficaram até 3.100 tiques num beco: `MineWalk` só sabia voltar para
 a boca. Abaixo da boca e fora das células da mina, o mineiro agora anda pela caverna até a célula aberta da mina mais
 perto, com queda de no máximo 3 blocos, e o atalho da boca não vale para ele.
+
+## Emenda de 2026-12-24 — um mapa só para escolher e andar (Regras 631 a 633, opção B do autor)
+
+No jogo da 0.4.302 o nível de y 5 tinha 41 regiões separadas a pé. A escolha da pedra só conferia o caminho de perto, a
+rota parava em 768 posições num salão de 1.794, e a galeria lateral era cavada de longe antes do corredor chegar nela.
+
+- `MineReach` guarda por 100 tiques as posições a pé do nível, até 8.192, com a regra de passo do `MineWalk`. Só responde
+  "sem caminho" quando o mapa está completo, feito no mesmo tique, e quando o mineiro está na parte que liga a um salão.
+- `MineWalk.toward` também visita até 8.192 posições. As 96 da frente lateral (Regra 476) ficam como estão.
+- `MineRounds` só entra na galeria lateral quando o corredor é passagem até ela.
+- `MineCaveCrossing` fecha piso, teto e paredes da fileira que uma caverna já abriu.

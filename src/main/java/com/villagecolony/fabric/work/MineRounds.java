@@ -112,6 +112,9 @@ final class MineRounds {
                 checks.put(round.feet(), Long.MAX_VALUE);
                 continue;
             }
+            if (!isReached(world, pieces.getFirst(), round)) {
+                continue; // Regra 632: a galeria espera o corredor chegar nela.
+            }
             Optional<BlockPos> target = nextInRound(world, mine, round);
             if (target.isPresent()) {
                 checks.remove(round.feet());
@@ -132,6 +135,27 @@ final class MineRounds {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Regra 632: a galeria lateral só é cavada depois que o corredor chegou até ela a pé. Cavada antes, de longe, ela
+     * vira um bolsão fechado atrás da rocha, e o mineiro passa a mirar pedras que ninguém alcança.
+     */
+    private static boolean isReached(ServerWorld world, MineRound corridor, MineRound round) {
+        if (corridor.feet().equals(round.feet()) || corridor.galleries().isEmpty()) {
+            return true;
+        }
+        MineRound.Gallery main = corridor.galleries().getFirst();
+        for (int row = 1; row <= main.length(); row++) {
+            ColonyPos at = main.cell(corridor.feet(), row, 0, 0);
+            if (!walkable(world, MinecraftTypeAdapter.toBlockPos(at))) {
+                return false;
+            }
+            if (at.equals(round.feet())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -316,7 +340,10 @@ final class MineRounds {
     private static Optional<BlockPos> nextInRound(ServerWorld world, Mine mine, MineRound round) {
         for (MineRound.Gallery gallery : round.galleries()) {
             for (int row = 1; row <= gallery.length(); row++) {
-                if (!safeRow(world, round.feet(), gallery, row, mine.graph().stairFloors())) {
+                Set<ColonyPos> floors = mine.graph().stairFloors();
+                if (!safeRow(world, round.feet(), gallery, row, floors)
+                        && !(MineCaveCrossing.wall(world, round.feet(), gallery, row, floors)
+                        && safeRow(world, round.feet(), gallery, row, floors))) {
                     break;
                 }
                 Optional<BlockPos> target = reachableRock(world, mine, round.feet(), gallery, row);

@@ -107,8 +107,9 @@ public final class MiningTarget {
     }
 
     /**
-     * Completo: a geometria e, ao lado da pedra, a busca a pé até um dos lugares
-     * de pé dela. Uma vez por pedra — quando ela é escolhida, ou quando ele chega perto.
+     * Completo: a geometria e a busca a pé até um dos lugares de pé dela — a local, ao lado da pedra, e o mapa do
+     * nível ({@link MineReach}, Regra 631) quando ela está longe ou a local não fecha a conta. Uma vez por pedra:
+     * quando ela é escolhida, ou quando ele chega perto.
      */
     public static Verdict judge(ServerWorld world, BlockPos target, BlockPos miner) {
         Verdict geometry = quick(world, target, miner);
@@ -118,8 +119,12 @@ public final class MiningTarget {
         // a que não fecha a conta o mantém (E1).
         boolean tooHigh = geometry.rejection() == Rejection.TOO_HIGH;
 
-        if ((!geometry.eligible() && !tooHigh) || !isNear(miner, target)) {
+        if (!geometry.eligible() && !tooHigh) {
             return geometry;
+        }
+
+        if (!isNear(miner, target)) {
+            return MineReach.judge(world, target, miner).orElse(geometry); // Regra 631
         }
 
         Set<BlockPos> spots = new LinkedHashSet<>();
@@ -190,7 +195,7 @@ public final class MiningTarget {
         }
 
         if (open) {
-            return geometry;
+            return MineReach.judge(world, target, miner).orElse(geometry); // Regra 631
         }
 
         // A busca fechou sem achar: a região onde ele anda não encosta em nenhum
