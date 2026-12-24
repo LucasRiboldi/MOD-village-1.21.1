@@ -61,8 +61,8 @@ public class TerrainChronicleGameTest implements FabricGameTest {
 
             var folder = Files.createTempDirectory("vc-terrain-chronicle");
             try {
-                var full = TerrainChronicleFiles.frame("village", "overworld", 1, 0, 1, 2, true, layout, null, before);
-                var delta = TerrainChronicleFiles.frame("village", "overworld", 2, 1, 3, 4, true, layout, before, after);
+                var full = TerrainChronicleFiles.frame("village", "overworld", 1, 0, 1, 2, true, layout, null, before, null);
+                var delta = TerrainChronicleFiles.frame("village", "overworld", 2, 1, 3, 4, true, layout, before, after, null);
                 TerrainChronicleFiles.write(folder, full);
                 TerrainChronicleFiles.write(folder, delta);
                 context.assertTrue(full.changes().size() == 3 && delta.changes().equals(List.of(after[1])),
@@ -347,7 +347,7 @@ public class TerrainChronicleGameTest implements FabricGameTest {
                 columns[i] = TerrainChronicleCapture.read(world, layout, i, names);
             }
 
-            var summary = TerrainChronicleSummary.of(layout, columns);
+            var summary = TerrainChronicleSummary.of(layout, columns, null);
 
             context.assertTrue(summary.water() == 1, "colunas de água: " + summary.water());
             context.assertTrue(summary.steps() == 2, "degraus maiores que 1 no chão seco: " + summary.steps());
@@ -361,7 +361,7 @@ public class TerrainChronicleGameTest implements FabricGameTest {
             for (int i = 0; i < columns.length; i++) {
                 columns[i] = TerrainChronicleCapture.read(world, layout, i, names);
             }
-            summary = TerrainChronicleSummary.of(layout, columns);
+            summary = TerrainChronicleSummary.of(layout, columns, null);
             context.assertTrue(summary.closedDoors() == 0 && summary.steps() == 0,
                     "com a escada: portas " + summary.closedDoors() + ", degraus " + summary.steps());
 

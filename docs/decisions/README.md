@@ -74,3 +74,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [090](ADR-090-historico-e-simulacao-da-superficie.md) | Histórico e simulação da superfície por save | Aceita, candidata | |
 | [091](ADR-091-setores-de-trabalho-e-rede-de-estoque.md) | Um distribuidor de setores para o trabalho e uma rede para o estoque | Aceita, em etapas | |
 | [092](ADR-092-arenito-que-segura-a-areia.md) | Três camadas de arenito seguram a areia da vila e o piso das casas do deserto | Aceita, candidata | |
+| [093](ADR-093-chao-pronto-fica-e-porta-medida-no-mundo.md) | O chão pronto fica, e a porta é medida no mundo | Aceita, candidata | |

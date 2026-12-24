@@ -32,10 +32,14 @@ final class GradeFinish {
     /** O que o nivelamento não mexe: a rua presa e a faixa colada na boca da mina. */
     private final boolean[][] held;
 
+    /** As colunas que já estavam no alvo do plano anterior: a forma final não as move (Regra 651). */
+    private boolean[][] ready;
+
     private GradeFinish(int[][] soft, int[][] firm, boolean[][] held) {
         this.soft = soft;
         this.firm = firm;
         this.held = held;
+        this.ready = new boolean[held.length][held[0].length];
     }
 
     static GradePlan.Kind[][] copyOf(GradePlan.Kind[][] kinds) {
@@ -150,7 +154,9 @@ final class GradeFinish {
         // Os patamares dos vãos entram só no alvo novo (Regra 592).
         // O alvo já planejado fica onde nada mudou de papel (Regra 588); a árvore segura o chão ao lado dela (Regra 589).
         int[][] settled = road.apply(GradeTerraces.settle(target, natural, kinds, held, terraces));
-        int[][] standing = kept == null ? settled : kept.over(settled, roles, minX, minZ);
+        int[][] standing = kept == null ? settled : kept.over(settled, roles, natural, minX, minZ);
+
+        ready = kept == null ? ready : kept.ready(roles, natural, minX, minZ);
 
         GradeRamps.aroundTrees(standing, kinds, trunks);
 
@@ -182,7 +188,7 @@ final class GradeFinish {
 
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < depth; z++) {
-                boolean kept = held[x][z] || line[x][z] || opened[x][z] || soft[x][z] != CutLimit.NONE
+                boolean kept = held[x][z] || ready[x][z] || line[x][z] || opened[x][z] || soft[x][z] != CutLimit.NONE
                         || firm[x][z] != CutLimit.NONE;
 
                 low[x][z] = kept ? target[x][z] : beside[x][z];

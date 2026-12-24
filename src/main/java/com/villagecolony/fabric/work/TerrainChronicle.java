@@ -113,9 +113,11 @@ public final class TerrainChronicle {
             long preceding = revision;
             long number = preceding + 1;
             var written = new Published(number, seen, survey.second, consistent, now);
+            // As portas do último plano do Zelador, lidas aqui no tique do servidor (Regra 653).
+            var doors = GradeMemory.doorsOf(survey.colony.id());
             writer = CompletableFuture.runAsync(() -> {
                 var frame = TerrainChronicleFiles.frame(colony, dimension, number, preceding, survey.firstTick, now,
-                        consistent, seen, previous, survey.second);
+                        consistent, seen, previous, survey.second, doors);
                 try {
                     TerrainChronicleFiles.write(directory, frame);
                     written.summary = frame.summary();

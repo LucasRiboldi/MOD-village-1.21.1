@@ -694,6 +694,11 @@ regra que foi emendada. O corpo de cada regra vive em
 | 647 | **Quatro velas de cada cor** (opção B do autor 24-12, jogo da 0.4.304: "reduzir a quantidade de velas guardadas para 4 de cada cor"; emenda a Regra 342). A vela tem classe própria de reserva, `FEW`, com 4 por tipo. Candidata | `BlockReserveTest` |
 | 648 | **Armazém mais alto, com pilhas de 5 baús** (opção B do autor 24-12, jogo da 0.4.304: "fazer o armazer ter blocos mais de altura e de baus dentro"; emenda a Regra 433). O `storage_small` passa a 6×7×7 e a pilha a 5 alturas, de 30 para 50 baús. O armazém já construído fica com 3 alturas, porque o teto dele é mais baixo. Candidata | `StockNetworkGameTest` |
 | 649 | **Cinturão de árvores de todas as espécies** (opção B do autor 24-12, jogo da 0.4.304: "adicionando todos tipos de arvores e colocando-as em direção ao lado de fora da vila"). A vila nasce com mais 16 árvores, 2 de cada espécie (carvalho, bétula, pinheiro, selva, acácia, carvalho escuro, cerejeira e mangue), de 14 a 26 blocos fora da borda, longe de rua, lote e porta. A linha `VC_TREE_SPECIES` conta as que nasceram. Candidata | `VillageForestGameTest` |
+| 650 | **A altura da casa é decidida uma vez** (opção B do autor 24-12, jogo da 0.4.304; completa a Regra 588). A estrutura com porta guarda a altura da entrada que tinha quando ficou pronta. O bloco que o jogador tira ou põe na frente da porta muda só aquela coluna, e não o chão em volta da casa. A memória é da sessão. ADR-093. Candidata | `GradeSettledGameTest` |
+| 651 | **O chão pronto fica** (opção B do autor 24-12, jogo da 0.4.304: colunas que subiam e desciam; emenda a Regra 588). A coluna que já chegou ao alvo não é planejada de novo quando uma obra abre ou fecha perto dela; só a rampa que a obra nova exige a move. ADR-093. Candidata | `KeptGradeTest`, `GradeSettledGameTest` |
+| 652 | **A frente da porta alcança a porta** (opção B do autor 24-12, jogo da 0.4.304: "todas portas tem acesso com um bloco na altura do chao na frente da porta do lado de fora"). O chão da frente fica no máximo 1 bloco abaixo do piso da porta, contados os degraus da casa. Mais fundo, ele sobe, e a porta conta como sem caminho até lá. A porta mais de 2 blocos acima do chão não é térrea (Regra 335). ADR-093. Candidata | `DoorAccessTest`, `GradeSettledGameTest` |
+| 653 | **Uma conta só de portas** (opção B do autor 24-12, jogo da 0.4.304: o plano acusava 2 portas fechadas e a medição do terreno, nenhuma; completa as Regras 617 e 618). O plano acha as entradas, e a medição do terreno confere as mesmas. O chão debaixo do beiral conta como chão, e a entrada fica do lado que sai da casa. ADR-093. Candidata | `GradeSettledGameTest`, `TerrainChronicleGameTest` |
+| 654 | **O degrau que corta a rua vem antes** (opção B do autor 24-12, jogo da 0.4.304: "como os dados do medir terreno e grafos podem ajudar no serviço de nivelamento"; completa a Regra 597). A coluna da linha do grafo com degrau de 2 ou mais para a vizinha entra na frente da fila do Zelador, junto das portas sem caminho. ADR-093. Candidata | `GradeSettledGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -860,6 +865,7 @@ precisam **concordar**.
 | 432 | Emenda de 24-12 (Regra 642) | O teto vale também para a pedra que a mina dá |
 | 433 | Emenda de 24-12 (Regra 648) | O armazém pequeno novo tem 7 de altura e pilhas de 5 baús, 50 no total |
 | 601 | Emenda de 24-12 (Regra 646) | O arbusto seco não volta |
+| 588 | Emenda de 24-12 (Regras 650 e 651) | A coluna pronta não é planejada de novo perto da mudança, e a estrutura com porta também guarda a altura |
 
 ---
 

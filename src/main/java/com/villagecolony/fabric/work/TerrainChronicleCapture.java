@@ -160,7 +160,7 @@ final class TerrainChronicleCapture {
                 }
             }
             boolean outdoorFloor = (structures.isEmpty() && (y >= naturalTop - 1 || (ground != null && y == ground)))
-                    || (VillageRoad.isPathBlock(state) && y >= naturalTop - 1);
+                    || (VillageRoad.isPathBlock(state) && (structures.isEmpty() || y >= naturalTop - 1));
             boolean structureFloor = !state.isAir() && structures.stream().anyMatch(box -> at.getY() >= box.min().y() - 1
                     && (at.getY() < box.max().y() || box.max().y() - box.min().y() <= 1));
             if (!state.isAir() && (outdoorFloor || structureFloor)) {

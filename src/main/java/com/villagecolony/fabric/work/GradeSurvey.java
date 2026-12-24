@@ -13,9 +13,7 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -110,7 +108,7 @@ public final class GradeSurvey {
 
         /**
          * As colunas fora do alvo, na ordem do Zelador (ADR-063 §3, Regras 593, 597 e 617, {@link GradeOrder}): frente de porta, com a
-         * ligação da que não tem caminho a pé, e,
+         * ligação da que não tem caminho a pé, o degrau que corta a linha do grafo (Regra 654) e,
          * anel por anel do centro para fora, caminho, faixa das estruturas, vão entre elas, o resto perto e a margem. Cada item é {x, z, alvo, ordem, linha},
          * com linha 1 na coluna que anda com o caminho em cima: a da linha do grafo (Regra 443) e a da rua (Regra 543).
          */
@@ -131,9 +129,24 @@ public final class GradeSurvey {
         }
 
         private int rank(int x, int z) {
-            return order.at(x, z, fronts[x][z] || access.isFirst(x, z) ? GradeOrder.FRONT
+            return order.at(x, z, fronts[x][z] || access.isFirst(x, z) || stopsTheStreet(x, z) ? GradeOrder.FRONT
                     : line[x][z] || kinds[x][z] == GradePlan.Kind.PATH ? GradeOrder.ROAD
                     : kinds[x][z] == GradePlan.Kind.ANCHOR ? GradeOrder.RING : order.of(x, z, result.isSmallFeature(x, z)));
+        }
+
+        /** Se a coluna da linha do grafo faz degrau de 2 ou mais com a seguinte: ninguém passa na rua ali (Regra 654). */
+        private boolean stopsTheStreet(int x, int z) {
+            for (int[] side : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int nextX = x + side[0];
+                int nextZ = z + side[1];
+
+                if (line[x][z] && nextX >= 0 && nextZ >= 0 && nextX < line.length && nextZ < line[0].length
+                        && line[nextX][nextZ] && Math.abs(natural[nextX][nextZ] - natural[x][z]) > 1) {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /** O anel da coluna em volta do centro (Regra 597). */
@@ -312,7 +325,7 @@ public final class GradeSurvey {
         int[][] natural = new int[width][depth];
         List<GradeAnchors.Structure> structures = GradeAnchors.structuresOf(world, colony);
         GradeMemory.Kept last = GradeMemory.of(colony.id());
-        Map<BlockBox, Integer> levels = new HashMap<>(last == null ? Map.of() : last.levels());
+        GradeMemory.Levels levels = GradeMemory.Levels.after(last);
 
         boolean[][] path = new boolean[width][depth];
         boolean[][] guarded = new boolean[width][depth];
@@ -320,14 +333,14 @@ public final class GradeSurvey {
         boolean[][] walked = new boolean[width][depth];
         boolean[][] opened = GradeGround.read(world, colony, minX, minZ, kinds, anchors, natural, path, guarded, walked, structures);
 
-        int doors = 0;
+        List<DoorFronts.Entrance> doors = new ArrayList<>();
         int blocked = 0;
         boolean[][] fronts = new boolean[width][depth];
         List<GradeCorridors.Room> rooms = new ArrayList<>();
         GradePlan.Kind[][] before = GradeFinish.copyOf(kinds);
 
         for (GradeAnchors.Structure structure : structures) {
-            doors += GradeAnchors.of(world, structure, minX, minZ, kinds, anchors, natural, fronts, guarded, rooms, levels);
+            doors.addAll(GradeAnchors.of(world, structure, minX, minZ, kinds, anchors, natural, fronts, guarded, rooms, levels));
             blocked += DoorFronts.blocked(world, new BlockPos(structure.box().getMinX(), structure.box().getMinY(),
                     structure.box().getMinZ()), new BlockPos(structure.box().getMaxX(), structure.box().getMaxY(),
                     structure.box().getMaxZ()));
@@ -391,7 +404,7 @@ public final class GradeSurvey {
         int[][] target = finish.shape(closed, natural, kinds, line, trunks, GradeFinish.near(boxes, width, depth, minX, minZ),
                 result.smallFeatures(), opened, terraces, minX, minZ);
 
-        DoorAccess.Reading access = accessOf(natural, target, walked, kinds, line, path, fronts);
+        DoorAccess.Reading access = DoorFeet.access(world, doors, minX, minZ, natural, target, walked, kinds, line, path, fronts);
 
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < depth; z++) {
@@ -399,27 +412,9 @@ public final class GradeSurvey {
             }
         }
 
-        return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, line, path, result, target, doors, blocked,
+        return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, line, path, result, target, doors.size(), blocked,
                 (System.nanoTime() - began) / 1_000_000,
-                new GradeMemory.Kept(new KeptGrade(minX, minZ, target, roles), levels),
+                new GradeMemory.Kept(new KeptGrade(minX, minZ, target, roles), levels, List.copyOf(doors)),
                 GradeOrder.of(rooms, yard, line, colony.center().x() - minX, colony.center().z() - minZ), walked, opened, access));
-    }
-
-    /** As portas sem caminho a pé até a rua e o chão que as liga (Regra 617). */
-    private static DoorAccess.Reading accessOf(int[][] natural, int[][] target, boolean[][] walked, GradePlan.Kind[][] kinds,
-                                               boolean[][] line, boolean[][] path, boolean[][] fronts) {
-        boolean[][] planned = new boolean[kinds.length][kinds[0].length];
-        boolean[][] standing = new boolean[kinds.length][kinds[0].length];
-        boolean[][] streets = new boolean[kinds.length][kinds[0].length];
-
-        for (int x = 0; x < kinds.length; x++) {
-            for (int z = 0; z < kinds[0].length; z++) {
-                planned[x][z] = kinds[x][z] != GradePlan.Kind.OUT;
-                standing[x][z] = walked[x][z] || planned[x][z];
-                streets[x][z] = line[x][z] || path[x][z];
-            }
-        }
-
-        return new DoorAccess(natural, target, standing, planned).read(streets, fronts);
     }
 }

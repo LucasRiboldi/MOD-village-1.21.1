@@ -76,6 +76,16 @@ class DoorAccessTest {
         }
     }
 
+    /** Regra 652: chega-se à frente, mas dela não se sobe à porta. */
+    @Test
+    void aSunkFrontIsClosedEvenWhenItIsReached() {
+        DoorAccess access = new DoorAccess(rows(0, 0, 0), rows(0, 1, 2), all(3), all(3));
+        DoorAccess.Reading reading = access.read(only(3, 0, 2), only(3, 2, 2), only(3, 2, 2));
+
+        assertEquals(1, reading.closed().size());
+        assertTrue(reading.isFirst(2, 2) && reading.isFirst(1, 2), "o aterro da porta e a rampa dela vêm primeiro");
+    }
+
     @Test
     void withoutAnyStreetNoDoorCounts() {
         DoorAccess access = new DoorAccess(rows(0, 5), rows(0, 5), all(2), all(2));

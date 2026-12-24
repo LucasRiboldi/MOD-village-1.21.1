@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 535
+- **Cita a regra:** 540
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -175,7 +175,7 @@ classe prova menos ainda.
 | 162 | O miolo do cercado fica livre (autor 10-29, jogo da 0.3.110: o cercado nasceu com blocos… | classe | BiomeSoilGameTest, CutLimitGameTest, DesertGroundGameTest |
 | 163 | Roça por fazendeiro e pela maior das contas (autor 10-30): a vila abre uma roça para cada… | cita | ConstructionPriorityTest, FarmOwnersTest |
 | 164 | Casa de reserva respeita teto de camas (autor 10-30): sem outro tipo com lote, a casa de… | cita | ConstructionPriorityTest, LotTypeRefusalsGameTest |
-| 165 | Armazém pequeno antes do grande (autor 10-30): quando a vila precisa de armazenamento, ab… | cita | StoragePriorityGameTest, test_gen_storage_small |
+| 165 | Armazém pequeno antes do grande (autor 10-30): quando a vila precisa de armazenamento, ab… | cita | StoragePriorityGameTest |
 | 166 | Transição em volta do lote: após cortar o terreno para a obra, o corredor de seis colunas… | classe | BuildSiteGameTest, DuneCutGameTest, LotEdgeGameTest |
 | 167 | Cuidado físico do rebanho: só pastor vivo a até 5 blocos alimenta ou abate. A bancada não… | cita | ShepherdHerdingGameTest |
 | 168 | Currais da colônia: um grande misto prioritário por vila e cinco modelos médios no rodízi… | cita | PenModelGameTest |
@@ -443,7 +443,7 @@ classe prova menos ainda.
 | 430 | Um comando liga todos os grafos (autor 09-12: "criar um único comando que liga a visibili… | cita | GraphsCommandGameTest |
 | 431 | A folha protegida não segura o tronco (autor, V2 do jogo da 0.4.184 na taiga: "troncos co… | cita | OpenSiteRingGameTest, TreeProtectedLeafGameTest |
 | 432 | Teto de 10 espaços por item na vila inteira (autor 09-12, reafirmado na opção C de 24-12)… | cita | StockCeilingTest, StockNetworkGameTest, VillageItemCapTest |
-| 433 | Armazém pequeno em corredor (autor 09-12, reafirmado na opção C de 24-12): o storage_smal… | cita | StockNetworkGameTest, test_gen_storage_small |
+| 433 | Armazém pequeno em corredor (autor 09-12, reafirmado na opção C de 24-12): o storage_smal… | cita | StockNetworkGameTest |
 | 434 | O bunker da mina (autor 09-12, M4 opção C, e 10-12, ADR-077): no salão principal do prime… | cita | MineBunkerGameTest, MineBunkerTest, MineGraphTest |
 | 435 | O bunker acompanha a frente e o mineiro folga (autor 09-12, M4 opção C, ADR-077): vale o… | cita | BedReservationGameTest, DayOffTest, MineBunkerGameTest |
 | 436 | Um grafo só (autor 09-12, L4 9🅰️ e opção B da etapa 4, ADR-065): o grafo de ruas é sempre… | cita | CityStreetsTest, StreetHubTest, TestHouse |
@@ -659,3 +659,8 @@ classe prova menos ainda.
 | 647 | Quatro velas de cada cor (opção B do autor 24-12, jogo da 0.4.304: "reduzir a quantidade… | cita | BlockReserveTest |
 | 648 | Armazém mais alto, com pilhas de 5 baús (opção B do autor 24-12, jogo da 0.4.304: "fazer… | cita | StockNetworkGameTest |
 | 649 | Cinturão de árvores de todas as espécies (opção B do autor 24-12, jogo da 0.4.304: "adici… | cita | VillageForestGameTest |
+| 650 | A altura da casa é decidida uma vez (opção B do autor 24-12, jogo da 0.4.304; completa a… | cita | GradeSettledGameTest |
+| 651 | O chão pronto fica (opção B do autor 24-12, jogo da 0.4.304: colunas que subiam e desciam… | cita | GradeSettledGameTest, KeptGradeTest |
+| 652 | A frente da porta alcança a porta (opção B do autor 24-12, jogo da 0.4.304: "todas portas… | cita | DoorAccessTest, GradeSettledGameTest |
+| 653 | Uma conta só de portas (opção B do autor 24-12, jogo da 0.4.304: o plano acusava 2 portas… | cita | GradeSettledGameTest |
+| 654 | O degrau que corta a rua vem antes (opção B do autor 24-12, jogo da 0.4.304: "como os dad… | cita | GradeSettledGameTest |

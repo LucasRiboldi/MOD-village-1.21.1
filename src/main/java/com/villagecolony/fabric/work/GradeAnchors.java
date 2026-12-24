@@ -13,7 +13,7 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import java.util.function.IntSupplier;
 
 /** As âncoras que cada estrutura põe no plano de alturas ({@link GradeSurvey}): a faixa em volta e a frente de porta. */
 final class GradeAnchors {
@@ -63,15 +63,15 @@ final class GradeAnchors {
 
     /**
      * A faixa em volta da estrutura, na altura da entrada dela, e a frente de cada porta. A entrada é o piso mais baixo
-     * das portas; sem porta, a base da construção da colônia pronta, ou a mediana do chão da faixa na peça da vila gerada
+     * das portas, no máximo 1 abaixo da soleira, e fica o mesmo depois de decidido (Regras 650 e 652); sem porta, a base da construção da colônia pronta, ou a mediana do chão da faixa na peça da vila gerada
      * e na obra aberta, cuja base fica abaixo do chão com a fundação (Regra 368).
      *
-     * @param levels a mediana já lida de cada estrutura: ela não acompanha o chão que o Zelador nivela (Regra 588)
-     * @return quantas portas a estrutura tem
+     * @param levels o nível já decidido de cada estrutura
+     * @return as entradas da estrutura
      */
-    static int of(ServerWorld world, Structure structure, int minX, int minZ, GradePlan.Kind[][] kinds,
+    static List<DoorFronts.Entrance> of(ServerWorld world, Structure structure, int minX, int minZ, GradePlan.Kind[][] kinds,
                                        int[][] anchors, int[][] natural, boolean[][] fronts, boolean[][] guarded,
-                                       List<GradeCorridors.Room> rooms, Map<BlockBox, Integer> levels) {
+                                       List<GradeCorridors.Room> rooms, GradeMemory.Levels levels) {
         BlockBox box = structure.box();
         List<DoorFronts.Entrance> entrances = DoorFronts.entrances(world, new BlockPos(box.getMinX(), box.getMinY(),
                 box.getMinZ()), new BlockPos(box.getMaxX(), box.getMaxY(), box.getMaxZ()));
@@ -91,9 +91,7 @@ final class GradeAnchors {
             }
         }
 
-        int level = entrances.stream().mapToInt(entrance -> entrance.front().getY()).min()
-                .orElseGet(() -> structure.colonyBuilt() && !structure.open() ? box.getMinY()
-                        : levels.computeIfAbsent(box, ignored -> median(band, natural)));
+        int level = levelOf(structure, entrances, () -> median(band, natural), levels);
 
         for (int[] cell : band) {
             kinds[cell[0]][cell[1]] = GradePlan.Kind.ANCHOR;
@@ -113,13 +111,29 @@ final class GradeAnchors {
             int dz = entrance.front().getZ() - minZ;
 
             if (dx >= 0 && dz >= 0 && dx < kinds.length && dz < kinds[0].length) {
+                boolean eave = natural[dx][dz] > entrance.front().getY() && DoorFronts.hasRoom(world, entrance.front());
+
+                // Debaixo do beiral a altura lida é a do telhado: ali vale o chão que está na frente da porta (Regra 653).
+                natural[dx][dz] = eave ? entrance.front().getY() : natural[dx][dz];
                 kinds[dx][dz] = GradePlan.Kind.ANCHOR;
-                anchors[dx][dz] = entrance.front().getY();
+                anchors[dx][dz] = eave ? entrance.front().getY() : entrance.level();
                 fronts[dx][dz] = true;
             }
         }
 
-        return entrances.size();
+        return entrances;
+    }
+
+    private static int levelOf(Structure structure, List<DoorFronts.Entrance> entrances, IntSupplier ground,
+                               GradeMemory.Levels levels) {
+        if (entrances.isEmpty()) {
+            return structure.colonyBuilt() && !structure.open() ? structure.box().getMinY()
+                    : levels.grounds().computeIfAbsent(structure.box(), ignored -> ground.getAsInt());
+        }
+
+        int entry = entrances.stream().mapToInt(DoorFronts.Entrance::level).min().getAsInt();
+
+        return structure.open() ? entry : levels.entries().computeIfAbsent(structure.box(), ignored -> entry);
     }
 
     /**

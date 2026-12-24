@@ -4,7 +4,7 @@ package com.villagecolony.core.construction.model;
  * O alvo que fica de uma leitura do plano de alturas para a outra — Regra 588 (autor 2026-12-22, jogo da 0.4.294: 4.714
  * colunas niveladas em seis dias e a fila só 2.241 menor, porque o alvo de umas 2.000 mudava a cada dia). O alvo sai da
  * média do chão de hoje; feito um pedaço, a média muda. Aqui a coluna já planejada guarda a altura dela, e só muda perto
- * do que mudou de papel: construção, porta ou rua do grafo. Puro, sem Minecraft.
+ * do que mudou de papel: construção, porta ou rua do grafo. A coluna pronta não muda nem ali (Regra 651). Puro, sem Minecraft.
  */
 public final class KeptGrade {
 
@@ -41,12 +41,14 @@ public final class KeptGrade {
     }
 
     /**
-     * O alvo novo com o guardado por cima, onde nada mudou de papel a até {@value #RADIUS} blocos.
+     * O alvo novo com o guardado por cima, onde nada mudou de papel a até {@value #RADIUS} blocos e na coluna pronta
+     * ({@link #ready}).
      *
      * @param fresh o alvo de agora; não muda
      * @param now o papel de agora de cada coluna
+     * @param today a altura de hoje de cada coluna
      */
-    public int[][] over(int[][] fresh, int[][] now, int atX, int atZ) {
+    public int[][] over(int[][] fresh, int[][] now, int[][] today, int atX, int atZ) {
         int width = fresh.length;
         int depth = fresh[0].length;
         int[][] changed = new int[width + 1][depth + 1];
@@ -60,17 +62,32 @@ public final class KeptGrade {
             }
         }
 
+        boolean[][] ready = ready(now, today, atX, atZ);
         int[][] merged = new int[width][depth];
 
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < depth; z++) {
-                boolean stands = now[x][z] != OUT && roleAt(x + atX, z + atZ) != OUT && !anyChanged(changed, x, z);
+                boolean stands = now[x][z] != OUT && roleAt(x + atX, z + atZ) != OUT && (ready[x][z] || !anyChanged(changed, x, z));
 
                 merged[x][z] = stands ? target[x + atX - minX][z + atZ - minZ] : fresh[x][z];
             }
         }
 
         return merged;
+    }
+
+    /** As colunas que já chegaram ao alvo guardado e não mudaram de papel: elas ficam, com obra nova ao lado ou não (Regra 651). */
+    public boolean[][] ready(int[][] now, int[][] today, int atX, int atZ) {
+        boolean[][] ready = new boolean[now.length][now[0].length];
+
+        for (int x = 0; x < now.length; x++) {
+            for (int z = 0; z < now[0].length; z++) {
+                ready[x][z] = now[x][z] != OUT && roleAt(x + atX, z + atZ) == now[x][z]
+                        && target[x + atX - minX][z + atZ - minZ] == today[x][z];
+            }
+        }
+
+        return ready;
     }
 
     private int roleAt(int x, int z) {

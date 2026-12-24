@@ -35,11 +35,12 @@ final class TerrainChronicleFiles {
     }
 
     static Frame frame(String colony, String dimension, long revision, long previous, long firstTick, long lastTick,
-                       boolean stable, Layout layout, Column[] before, Column[] after) {
+                       boolean stable, Layout layout, Column[] before, Column[] after,
+                       @org.jspecify.annotations.Nullable List<DoorFronts.Entrance> doors) {
         var changed = Arrays.stream(after).filter(column -> before == null
                 || !column.equals(before[column.index()])).toList();
         return new Frame(1, colony, dimension, revision, before == null ? 0 : previous, Instant.now().toString(),
-                firstTick, lastTick, stable, layout, changed, TerrainChronicleSummary.of(layout, after));
+                firstTick, lastTick, stable, layout, changed, TerrainChronicleSummary.of(layout, after, doors));
     }
 
     /** De quanto em quanto tempo o quadro sai mesmo sem mudança, em tiques (Regra 618). */

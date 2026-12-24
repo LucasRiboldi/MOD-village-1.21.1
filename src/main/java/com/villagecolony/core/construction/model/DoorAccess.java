@@ -61,6 +61,11 @@ public final class DoorAccess {
      * @param doors as frentes de porta
      */
     public Reading read(boolean[][] streets, boolean[][] doors) {
+        return read(streets, doors, new boolean[today.length][today[0].length]);
+    }
+
+    /** O mesmo, com as frentes fundas demais para subir à porta: elas contam como sem caminho (Regra 652). */
+    public Reading read(boolean[][] streets, boolean[][] doors, boolean[][] sunk) {
         boolean[][] reached = new boolean[today.length][today[0].length];
         ArrayDeque<int[]> open = new ArrayDeque<>();
         Reading reading = new Reading(today.length, today[0].length);
@@ -91,7 +96,7 @@ public final class DoorAccess {
 
         for (int x = 0; x < today.length; x++) {
             for (int z = 0; z < today[0].length; z++) {
-                if (doors[x][z] && walked[x][z] && !reached[x][z]) {
+                if (doors[x][z] && walked[x][z] && (!reached[x][z] || sunk[x][z])) {
                     reading.closed.add(new int[] {x, z});
                     way(new int[] {x, z}, reached).forEach(cell -> widen(cell, reading.first));
                 }
