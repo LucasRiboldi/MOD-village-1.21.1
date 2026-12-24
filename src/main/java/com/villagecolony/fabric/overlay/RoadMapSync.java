@@ -9,9 +9,12 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.data.save.ColonySavedData;
 import com.villagecolony.fabric.integration.RoadIndex;
+import com.villagecolony.fabric.integration.SiteSurroundings;
+import com.villagecolony.fabric.integration.VillageRoad;
 import com.villagecolony.fabric.work.RoadGraphRefresh;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.block.BlockState;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -32,7 +35,7 @@ import java.util.UUID;
  * com o papel de cada um, e as colunas do índice de ruas fora do grafo.
  *
  * <p>Cores, as do desenho do autor: linha amarela, nó rosa, entrada branca; nó central vermelho, ponta azul, e cinza
- * só para o índice de ruas de quem ainda não tem grafo. A aresta já travada (Regras 225 e 306) sai verde, coluna a
+ * só para o índice de ruas de quem ainda não tem grafo. Tudo sai na altura do chão que existe agora (Regra 634). A aresta já travada (Regras 225 e 306) sai verde, coluna a
  * coluna (Regra 234). Ligado por {@code /vc mae mostrar ligar}; não persiste.
  */
 public final class RoadMapSync {
@@ -51,6 +54,9 @@ public final class RoadMapSync {
 
     /** O teto de pontos e marcadores de um pacote. */
     static final int MAX_POINTS = 8_000;
+
+    /** Quantos blocos acima ou abaixo do plano se procura o chão de verdade para desenhar (Regra 634). */
+    static final int GROUND_REACH = 8;
 
     static final int LINE = 0xFFFF00;
 
@@ -134,7 +140,7 @@ public final class RoadMapSync {
             if (graph.isPresent()) {
                 Set<Long> fixed = RoadSettling.fixed(store.settled(colony.id()), today, graph);
 
-                addGraph(graph.get(), fixed, center, lines, markers, inGraph, budget, PLANNED_EDGE);
+                addGraph(world, graph.get(), fixed, center, lines, markers, inGraph, budget, PLANNED_EDGE);
             } else {
                 RoadIndex.roadsOf(colony.id())
                         .ifPresent(roads -> addIndex(world, roads, center, markers, inGraph, budget));
@@ -144,8 +150,45 @@ public final class RoadMapSync {
         return new RoadMapPayload(lines, markers);
     }
 
-    private static void addGraph(RoadGraph graph, Set<Long> fixed, BlockPos center, List<RoadMapPayload.Line> lines,
-                                 List<RoadMapPayload.Marker> markers, Set<Long> inGraph, int[] budget, int line) {
+    /**
+     * A altura em que esta coluna do grafo é desenhada — Regra 634: a do chão que existe agora. O plano manda na altura
+     * do caminho, mas o Zelador chega nela aos poucos, e até lá a linha ficaria dentro do bloco ou no ar.
+     */
+    private static long drawnAt(ServerWorld world, ColonyPos at) {
+        BlockPos.Mutable here = new BlockPos.Mutable(at.x(), at.y(), at.z());
+
+        if (!world.isChunkLoaded(at.x() >> 4, at.z() >> 4)) {
+            return here.asLong();
+        }
+
+        int y = at.y();
+
+        while (y < at.y() + GROUND_REACH && isGround(world, here.setY(y + 1))) {
+            y++;
+        }
+
+        if (y == at.y()) {
+            while (y > at.y() - GROUND_REACH && world.getBlockState(here.setY(y)).getCollisionShape(world, here).isEmpty()) {
+                y--;
+            }
+
+            if (y == at.y() - GROUND_REACH) {
+                y = at.y(); // sem chão ao alcance (vão, água funda): fica a altura do plano
+            }
+        }
+
+        return here.setY(y).asLong();
+    }
+
+    private static boolean isGround(ServerWorld world, BlockPos at) {
+        BlockState state = world.getBlockState(at);
+
+        return SiteSurroundings.isNaturalOrOre(state) || VillageRoad.isPathBlock(state);
+    }
+
+    private static void addGraph(ServerWorld world, RoadGraph graph, Set<Long> fixed, BlockPos center,
+                                 List<RoadMapPayload.Line> lines, List<RoadMapPayload.Marker> markers,
+                                 Set<Long> inGraph, int[] budget, int line) {
         for (RoadGraph.Edge edge : graph.edges()) {
             List<Long> points = new ArrayList<>();
             List<Boolean> held = new ArrayList<>();
@@ -156,7 +199,7 @@ public final class RoadMapSync {
                 inGraph.add(column);
 
                 if (near(center, at.x(), at.z()) && budget[0] > 0) {
-                    points.add(BlockPos.asLong(at.x(), at.y(), at.z()));
+                    points.add(drawnAt(world, at));
                     held.add(fixed.contains(column));
                     budget[0]--;
                 }
@@ -171,7 +214,7 @@ public final class RoadMapSync {
             inGraph.add(ColonyRoads.column(at.x(), at.z()));
 
             if (near(center, at.x(), at.z()) && budget[0] > 0) {
-                markers.add(new RoadMapPayload.Marker(colorOf(node), BlockPos.asLong(at.x(), at.y(), at.z())));
+                markers.add(new RoadMapPayload.Marker(colorOf(node), drawnAt(world, at)));
                 budget[0]--;
             }
         }

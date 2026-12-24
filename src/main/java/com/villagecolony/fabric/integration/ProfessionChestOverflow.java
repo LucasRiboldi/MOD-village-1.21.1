@@ -135,12 +135,19 @@ public final class ProfessionChestOverflow {
 
         List<Inventory> destinations = new ArrayList<>();
         List<Inventory> boxes = new ArrayList<>();
+        List<Inventory> everything = new ArrayList<>();
 
         for (ColonyPos chest : community) {
-            ChestInventories.at(world, chest).map(ChestInventories.Handle::inventory).ifPresent(boxes::add);
+            ChestInventories.at(world, chest).ifPresent(handle -> {
+                everything.add(handle.inventory());
+
+                // O barril é só de comida: conta como espaço da vila, mas não recebe a sobra dos ofícios (Regra 628).
+                if (!handle.foodOnly()) {
+                    boxes.add(handle.inventory());
+                }
+            });
         }
 
-        List<Inventory> everything = new ArrayList<>(boxes);
         for (ColonyPos chest : professionChests) {
             ChestInventories.at(world, chest).map(ChestInventories.Handle::inventory).ifPresent(everything::add);
         }

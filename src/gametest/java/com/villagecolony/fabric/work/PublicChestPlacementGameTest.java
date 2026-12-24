@@ -120,4 +120,29 @@ public class PublicChestPlacementGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /** Regra 640: numa casa só com um móvel no meio, o baú público não encosta nele. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "public_chest_furniture", tickLimit = 5)
+    public void thePublicChestDoesNotLeanOnFurniture(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos min = context.getAbsolutePos(new BlockPos(0, 1, 0));
+        BlockPos max = min.add(6, 4, 6);
+
+        for (BlockPos at : BlockPos.iterate(min, max)) {
+            boolean slab = at.getY() == min.getY() || at.getY() == max.getY();
+            world.setBlockState(at, (slab ? Blocks.STONE : Blocks.AIR).getDefaultState(), 2);
+        }
+        world.setBlockState(min.add(3, 1, 3), Blocks.CUT_SANDSTONE.getDefaultState(), 2);
+
+        try {
+            Optional<PublicChestPlacement.Spot> spot = PublicChestPlacement.spotIn(world, new Building(UUID.randomUUID(),
+                    UUID.randomUUID(), ResourceId.vanilla("village/desert/houses/test_furniture"),
+                    MinecraftTypeAdapter.toColonyPos(min), MinecraftTypeAdapter.toColonyPos(max)));
+            context.assertTrue(spot.isEmpty(), "Regra 640: o baú público encostou no móvel: " + spot);
+        } finally {
+            BlockPos.iterate(min, max).forEach(at -> world.setBlockState(at, Blocks.AIR.getDefaultState(), 2));
+        }
+
+        context.complete();
+    }
 }

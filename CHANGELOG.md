@@ -18,6 +18,18 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.304] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.304.md), com evidências e o que olhar no próximo jogo.
+
+- Três camadas de arenito sob a areia da vila, também sobre vão (Regra 638, ADR-092).
+- O piso de areia das casas do deserto volta quando cai, e o vão embaixo é enchido com bloco que não cai (Regra 639).
+- O baú encosta em parede, e não em móvel; o que já estava num móvel muda de lugar com o conteúdo (Regra 640).
+- O pepino-do-mar sai do molde das casas, e com ele a água (Regra 541).
+- A limpeza de tocos deixa a árvore que segue na diagonal para o Lenhador (Regra 636); a muda não volta onde ele não chega (Regra 637).
+- O desenho do grafo segue o chão de verdade (Regra 634), e a porta do bunker sai do grafo (Regra 635).
+- O barril não recebe mais a sobra dos baús de ofício, e o que não é comida sai dele (Regra 628).
+
 ## [0.4.303] — candidata de 2026-12-24
 
 - [Registro da versão](docs/releases/v0.4.303.md), com evidências e o que olhar no próximo jogo.

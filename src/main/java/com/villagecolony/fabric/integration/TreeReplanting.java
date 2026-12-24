@@ -7,6 +7,7 @@ import net.minecraft.block.LeavesBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.GlobalPos;
 import net.minecraft.world.chunk.WorldChunk;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -20,12 +21,28 @@ import java.util.Set;
  * espécie — separado de {@link TreeHarvester} em 2026-09-24, quando ele
  * passou de 500 linhas. Os comentários vieram junto sem mudança.
  */
-final class TreeReplanting {
+public final class TreeReplanting {
+
+    static {
+        com.villagecolony.core.type.ServerMemory.register(TreeReplanting.class, TreeReplanting::clearAll);
+    }
+
+    /** As bases que o lenhador só derrubou de longe: ali a muda não volta (Regra 637). */
+    private static final Set<GlobalPos> OUT_OF_REACH = new HashSet<>();
 
     /** Até esta distância de uma estrutura, em blocos, não se replanta. */
     private static final int STRUCTURE_CLEARANCE = 3;
 
     private TreeReplanting() {
+    }
+
+    /** Marca a base de uma árvore que o lenhador não alcançou a pé: ela sai e não volta (Regra 637). */
+    public static void refuseAt(ServerWorld world, BlockPos base) {
+        OUT_OF_REACH.add(GlobalPos.create(world.getRegistryKey(), base.toImmutable()));
+    }
+
+    static void clearAll() {
+        OUT_OF_REACH.clear();
     }
 
     /** Casa ou obra da colônia, ou peça da vila gerada; rua da vila não é estrutura. */
@@ -125,6 +142,16 @@ final class TreeReplanting {
         if (BlockProtection.isColonyBuilt(base)) {
             VillageColonyMod.LOGGER.info(
                     "No {} sapling at {} — the spot belongs to a colony build",
+                    species,
+                    base.toShortString());
+
+            return;
+        }
+
+        // Plantada de novo ali, a árvore cresceria sem caminho outra vez — Regra 637.
+        if (OUT_OF_REACH.contains(GlobalPos.create(world.getRegistryKey(), base.toImmutable()))) {
+            VillageColonyMod.LOGGER.info(
+                    "No {} sapling at {} — the lumberjack could not walk to the old tree",
                     species,
                     base.toShortString());
 

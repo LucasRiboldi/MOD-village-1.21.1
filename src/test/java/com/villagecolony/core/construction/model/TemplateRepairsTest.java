@@ -66,6 +66,14 @@ class TemplateRepairsTest {
     }
 
     @Test
+    void theSeaPickleLeavesTheHouse() {
+        List<BlueprintBlock> house = List.of(block(0, 1, 0, "cut_sandstone"), block(0, 2, 0, "sea_pickle"));
+
+        assertEquals(Map.of(new ColonyPos(0, 2, 0), Optional.empty()),
+                TemplateRepairs.of(ResourceId.vanilla("village/desert/houses/a_house"), house, 0));
+    }
+
+    @Test
     void theFarmAndTheWellKeepTheirWater() {
         List<BlueprintBlock> farm = List.of(block(0, 0, 0, "farmland"), block(1, 0, 0, "water"));
 

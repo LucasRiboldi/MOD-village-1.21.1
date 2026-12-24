@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.303%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.304%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.303 alpha**, candidata sem jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.303](docs/releases/v0.4.303.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.304 alpha**, candidata sem jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.304](docs/releases/v0.4.304.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,8 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.303 alpha** em um mundo novo, com comandos liberados. Confira os mineiros no nível mais fundo, sem ir e
+Comece a **0.4.304 alpha** em um mundo novo, com comandos liberados. Confira o piso das casas do
+deserto, a areia que não cai, os baús encostados na parede e o grafo em cima do chão. Da 0.4.303, confira os mineiros no nível mais fundo, sem ir e
 voltar no mesmo lugar, e a galeria com piso onde cruza uma caverna. Da 0.4.302, confira os baús de ofício sem item alheio, a comida
 nos barris, o armazém em corredor e a carne guardada. Da 0.4.301, confira os dois construtores na mesma casa a
 partir de 40 moradores e os artesãos sem pedido nivelando o chão. Da 0.4.300, confira os 3 blocos planos em volta das casas e do
@@ -524,7 +525,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 89 | **Degrau na frente da porta** do lote que fica um bloco acima da rua | 09-30 | ✅ no código (registrada 10-22) | `DoorStep` |
 | 90 | **Terraplanagem do lote:** no legado, corta até 8 e aterra até 4 blocos (Regra 459) do chão do bioma, com um corredor de 2 em volta da casa. No MAE (ADR-045), somente células aprovadas: corte/aterro até 2, duas camadas de apoio e transição até 6; `FOUNDATION_GROUND` inclui superfície, aterro e apoio do corredor/transição; calçamento usa `SHAPED_GROUND` | 10-20, 10-21, 11-02 | ✅ contratos locais; MAE sem ativação automática | `LotTerraform`, `TerrainPlanner`, `MaeWorldWriter` |
 | 91 | **Casa fundadora:** primeiro o lote plano exato, depois o aplainável; a vegetação do lote sai | 10-20 (G1) | ✅ no código (registrada 10-22) | `FoundationLotSearch`, `LotGrowth` |
-| 92 | **Deserto:** a areia da planta vira arenito (emenda à Regra 27), e o chão da vila de areia não desaba | 09-19, 10-21 | ✅ no código (registrada 10-22) | `DesertSand`, `DesertGround` |
+| 92 | **Deserto:** a areia da planta vira arenito (emenda à Regra 27), e o chão da vila de areia não desaba | 09-19, 10-21 | ✅ no código (registrada 10-22) | `DesertSand`, `DesertGround` (três camadas desde a Regra 638) |
 | 93 | **Obra abandonada tem retomada limitada** antes de a vila aceitar obra nova | — | ✅ no código (registrada 10-22) | `BuildingRepairPlanner` |
 | 94 | **Faixa de construção:** o lote novo nasce ao lado da rua; muda, flor alta ou arbusto crescendo ali tiram o lote da faixa | 10-11 | ✅ no código (registrada 10-22) | `ConstructionZone` |
 | 95 | **Todo ofício trabalha independente do pedido** (produção contínua até os tetos) | 09-26 | ✅ no código (registrada 10-22) | `StandingWork` |
@@ -1066,6 +1067,13 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 631 | **O mineiro só escolhe pedra que alcança a pé** (opção B do autor 24-12, jogo da 0.4.302: 25 pedidos pegos e 1 entregue; emenda a ADR-080). No mesmo nível da mina circular, a pedra longe também passa pelo mapa a pé do nível, feito com a mesma regra de passo da rota (`MineReach`, `MineWalk`). A que só tem lugar de pé num bolsão fechado não vira alvo, e a que perde o caminho é largada na hora e fica de fora por um prazo. Quando o mapa não sabe, vale a geometria de antes. A rota visita até 8.192 posições. Candidata | `MineReachGameTest` |
 | 632 | **A galeria é cavada em ordem** (opção B do autor 24-12, jogo da 0.4.302; emenda a Regra 425). A galeria lateral espera o corredor chegar a pé até ela. Com o corredor parado, o mineiro passa para a rede de outra parede ou de outro salão, sem cavar de longe um bolsão atrás da rocha. Candidata | `MineReachGameTest` |
 | 633 | **A galeria atravessa a caverna com piso, teto e parede** (opção B do autor 24-12, jogo da 0.4.302; completa as Regras 427 e 566). A primeira fileira que a caverna já abriu recebe a pedra da casca em volta, e a obra segue. Líquido dentro da própria galeria continua parando o corredor ali. `VC_MINE_CAVE` (`MineCaveCrossing`). Candidata | `MineReachGameTest` |
+| 634 | **O desenho do grafo segue o chão de verdade** (opção B do autor 24-12, jogo da 0.4.302: "pontos e partes do grafo nao podem ficar dentro de blocos"; completa a Regra 176). A linha e os nós saem na altura do chão que existe agora, até 8 blocos acima ou abaixo do plano, e não na planejada, que o Zelador ainda vai cortar ou aterrar. Candidata | `RoadMapSyncGameTest` |
+| 635 | **Porta enterrada não é entrada da vila** (opção B do autor 24-12, jogo da 0.4.302: a porta do bunker, 14 blocos abaixo, entrou no grafo; emenda a Regra 321). Com três blocos de chão natural por cima da frente, a porta fica fora do grafo das ruas. Candidata | `PlayerDoorsGameTest` |
+| 636 | **O pé da árvore que segue na diagonal não é toco** (opção B do autor 24-12, jogo da 0.4.302: "arvore nao foi totalmente cortada"; emenda a Regra 294). A limpeza de tocos só tira as toras que não têm outra tora ao lado, nem na diagonal. A acácia fica para o Lenhador, que a derruba inteira. Candidata | `StrayBlocksGameTest` |
+| 637 | **A muda não volta onde o Lenhador não chega** (opção B do autor 24-12, jogo da 0.4.302: "tronco nao foi retirado"; completa a Regra 622). A árvore derrubada de longe, por falta de caminho, não é replantada naquele lugar. A lista vale até o servidor fechar. Candidata | `TreeReplantingGameTest` |
+| 638 | **Três camadas de arenito sob a areia da vila** (pedido do autor 24-12, jogo da 0.4.302: "varias camadas de arenito abaixo da primeira camada de solo"; ADR-092; emenda a Regra 92). Em toda coluna da área da vila com areia em cima, os três blocos de baixo viram arenito, também quando são vão seco. A coluna que o nivelamento mexe é firmada na hora. O vão da mina, a água e a coluna do jogador ficam: nela só a areia vira arenito. Candidata | `DesertGroundGameTest` |
+| 639 | **O piso de areia da casa do deserto não some** (opção B do autor 24-12, jogo da 0.4.302: "estrutura sem chao"; ADR-092; emenda a Regra 304). O piso dessas casas é areia no molde do jogo, e cai quando há um buraco embaixo. O Zelador põe o piso de volta em arenito e enche o vão de até 7 blocos; sobre um buraco mais fundo, põe três camadas. O aterro sob toda casa passa a ser o bloco que não cai: arenito no deserto, terra fora dele. Candidata | `UnderPieceFillGameTest` |
+| 640 | **O baú encosta em parede, e não em móvel** (opção B do autor 24-12, jogo da 0.4.302: "tem que estar encostado na parede"; completa as Regras 8, 58 e 370). Parede é o bloco cheio que continua para cima, ou que fica embaixo de uma janela. Mesinha, pedestal e balcão não valem. O baú que o mod pôs num móvel muda para a parede com o conteúdo. Candidata | `ChestWallGameTest`, `PublicChestPlacementGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1223,6 +1231,10 @@ discordavam. A conta aceitava o substituto, a parede exigia o exato.
 Duas correções foram feitas em 08-22 (a conta deixou de aceitar) e em
 08-26 (a parede passou a aceitar). **A lição:** a conta e o consumidor
 precisam **concordar**.
+| 294 | Emenda de 24-12 (Regra 636) | A tora com outra tora ao lado, nem que seja na diagonal, não é toco |
+| 304 | Emenda de 24-12 (Regra 639) | O aterro é de bloco que não cai, e o piso de areia que caiu volta em arenito |
+| 321 | Emenda de 24-12 (Regra 635) | A porta debaixo de três blocos de chão natural não é entrada |
+| 541 | Emenda de 24-12 (jogo da 0.4.302) | O pepino-do-mar sai do molde da casa: ele guarda água dentro e a soltava quando era quebrado |
 
 ---
 

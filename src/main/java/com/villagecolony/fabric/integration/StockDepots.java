@@ -105,6 +105,12 @@ final class StockDepots {
             }
         }
 
+        // O que não é comida sai do barril (Regra 628).
+        for (ChestInventories.Handle barrel : depots.barrels()) {
+            moved += sendAway(barrel.inventory(), new Depots(Map.of(), Map.of(), depots.chests(), List.of()), budget,
+                    stack -> !isFood(stack));
+        }
+
         if (!depots.barrels().isEmpty()) {
             for (ChestInventories.Handle chest : depots.chests()) {
                 moved += sendAway(chest.inventory(), new Depots(Map.of(), Map.of(), List.of(), depots.barrels()), budget,

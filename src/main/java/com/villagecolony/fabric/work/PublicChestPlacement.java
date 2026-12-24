@@ -167,13 +167,14 @@ public final class PublicChestPlacement {
         return false;
     }
 
-    /** O lado em que há uma parede cheia, se há. */
+    /** O lado em que há uma parede cheia, se há; móvel não é parede (Regra 640). */
     private static Optional<Direction> wallBeside(ServerWorld world, BlockPos at) {
         for (Direction side : Direction.Type.HORIZONTAL) {
             BlockPos next = at.offset(side);
             BlockState state = world.getBlockState(next);
 
-            if (state.isFullCube(world, next) && world.getBlockEntity(next) == null) {
+            if (state.isFullCube(world, next) && world.getBlockEntity(next) == null
+                    && com.villagecolony.fabric.integration.HouseWalls.isWall(world, next, side)) {
                 return Optional.of(side);
             }
         }

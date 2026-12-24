@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 519
+- **Cita a regra:** 526
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -166,13 +166,13 @@ classe prova menos ainda.
 | 153 | Mais ajudas de quem está sem tarefa (autor 10-28, O1/O3/O4/O8; pedido de novo em 10-29),… | classe | BuildFirstGoodsGameTest, GroundSmoothingGameTest, IdleFixesGameTest |
 | 154 | Lenhador, fundidor e fazendeiro: os ajustes do O5–O7 (autor 10-28; pedido de novo em 10-2… | cita | VillageGroveGameTest |
 | 155 | A boca da mina ganha o portão do autor (10-29, estrutura mine_entrance.nbt, 9×7×5): no lu… | classe | BiomeBlueprintsGameTest, EntrancesAtTheDoorGameTest, MineGateTestAccess |
-| 156 | O pedreiro alisa o chão da vila (autor 10-29, 11-06): sem tarefa, uma vez por minuto ele… | classe | BiomeSoilGameTest, CutLimitGameTest, FallingSandGuardGameTest |
+| 156 | O pedreiro alisa o chão da vila (autor 10-29, 11-06): sem tarefa, uma vez por minuto ele… | classe | BiomeSoilGameTest, CutLimitGameTest, DesertGroundGameTest |
 | 157 | O mineiro não quebra o que segura algo solto (autor 10-29, jogo da 0.3.108: o cascalho pe… | classe | MineBunkerGameTest, MineCircleRouteGameTest, MineGravityGameTest |
 | 158 | Sem cama no andar de baixo da casa de escada de mão (autor 10-29, jogo da 0.3.108: 9 de 2… | classe | BedChoiceGameTest, BedPlanTest, BedReservationGameTest |
 | 159 | O aldeão da colônia pula 2 blocos e por cima da cerca (autor 10-29, depois do jogo da 0.3… | cita | LumberjackGameTest, PenEscapeGameTest |
 | 160 | O construtor trabalha do chão, e quem fica num telhado desce. Da zona da obra (pegada + 4… | cita | StreetRouteGameTest |
 | 161 | Comer enche a vida (autor 10-29): todo aldeão que come (a comida do inventário, ou para c… | cita | VillagerRulesGameTest |
-| 162 | O miolo do cercado fica livre (autor 10-29, jogo da 0.3.110: o cercado nasceu com blocos… | classe | BiomeSoilGameTest, CutLimitGameTest, FallingSandGuardGameTest |
+| 162 | O miolo do cercado fica livre (autor 10-29, jogo da 0.3.110: o cercado nasceu com blocos… | classe | BiomeSoilGameTest, CutLimitGameTest, DesertGroundGameTest |
 | 163 | Roça por fazendeiro e pela maior das contas (autor 10-30): a vila abre uma roça para cada… | cita | ConstructionPriorityTest, FarmOwnersTest |
 | 164 | Casa de reserva respeita teto de camas (autor 10-30): sem outro tipo com lote, a casa de… | cita | ConstructionPriorityTest, LotTypeRefusalsGameTest |
 | 165 | Armazém pequeno antes do grande (autor 10-30): quando a vila precisa de armazenamento, ab… | cita | StoragePriorityGameTest, test_gen_storage_small |
@@ -643,3 +643,10 @@ classe prova menos ainda.
 | 631 | O mineiro só escolhe pedra que alcança a pé (opção B do autor 24-12, jogo da 0.4.302: 25… | cita | MineReachGameTest |
 | 632 | A galeria é cavada em ordem (opção B do autor 24-12, jogo da 0.4.302; emenda a Regra 425)… | cita | MineReachGameTest |
 | 633 | A galeria atravessa a caverna com piso, teto e parede (opção B do autor 24-12, jogo da 0.… | cita | MineReachGameTest |
+| 634 | O desenho do grafo segue o chão de verdade (opção B do autor 24-12, jogo da 0.4.302: "pon… | cita | RoadMapSyncGameTest |
+| 635 | Porta enterrada não é entrada da vila (opção B do autor 24-12, jogo da 0.4.302: a porta d… | cita | PlayerDoorsGameTest |
+| 636 | O pé da árvore que segue na diagonal não é toco (opção B do autor 24-12, jogo da 0.4.302:… | cita | StrayBlocksGameTest |
+| 637 | A muda não volta onde o Lenhador não chega (opção B do autor 24-12, jogo da 0.4.302: "tro… | cita | TreeReplantingGameTest |
+| 638 | Três camadas de arenito sob a areia da vila (pedido do autor 24-12, jogo da 0.4.302: "var… | cita | DesertGroundGameTest |
+| 639 | O piso de areia da casa do deserto não some (opção B do autor 24-12, jogo da 0.4.302: "es… | cita | UnderPieceFillGameTest |
+| 640 | O baú encosta em parede, e não em móvel (opção B do autor 24-12, jogo da 0.4.302: "tem qu… | cita | ChestWallGameTest, PublicChestPlacementGameTest |

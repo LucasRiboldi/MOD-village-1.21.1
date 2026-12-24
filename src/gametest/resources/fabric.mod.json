@@ -427,6 +427,7 @@
       "com.villagecolony.fabric.work.MineNodeGameTest",
       "com.villagecolony.fabric.integration.DoorFrontsGameTest",
       "com.villagecolony.fabric.integration.UnderPieceFillGameTest",
+      "com.villagecolony.fabric.integration.ChestWallGameTest",
       "com.villagecolony.fabric.integration.VanillaTradeAfterHireGameTest",
       "com.villagecolony.fabric.integration.ItemFlowGameTest",
       "com.villagecolony.fabric.integration.EditLedgerGameTest",

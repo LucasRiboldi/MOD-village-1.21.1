@@ -142,6 +142,38 @@ public final class StockNetworkGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 628: o baú de ofício cheio não descarrega pedra no barril, e a areia que já está nele sai. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "stock_network_barrel_tight", tickLimit = 20)
+    public void theTightTradeChestNeverSpillsIntoTheBarrel(TestContext context) {
+        Village village = new Village(context, ProfessionType.MINER);
+
+        try {
+            context.setBlockState(BARREL, Blocks.BARREL.getDefaultState());
+            for (int slot = 0; slot < village.chest(OWN).size() - 1; slot++) {
+                village.put(OWN, slot, Items.COBBLESTONE, 64);
+            }
+            for (BlockPos full : List.of(FIRST, SECOND)) {
+                for (int slot = 0; slot < village.chest(full).size() - 2; slot++) {
+                    village.put(full, slot, Items.STICK, 64);
+                }
+            }
+            village.put(BARREL, 0, Items.SAND, 12);
+            village.put(BARREL, 1, Items.POTATO, 7);
+            village.cycle();
+
+            context.assertTrue(village.count(BARREL, Items.COBBLESTONE) == 0,
+                    "Regra 628: o barril recebeu " + village.count(BARREL, Items.COBBLESTONE) + " pedregulhos do baú cheio");
+            context.assertTrue(village.count(BARREL, Items.SAND) == 0
+                            && village.count(FIRST, Items.SAND) + village.count(SECOND, Items.SAND) == 12,
+                    "Regra 628: a areia continua no barril, ou se perdeu");
+            context.assertTrue(village.count(BARREL, Items.POTATO) == 7, "Regra 628: a comida saiu do barril");
+        } finally {
+            village.cleanUp();
+        }
+
+        context.complete();
+    }
+
     /** O barril com nome é do jogador. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "stock_network_named", tickLimit = 20)
     public void theNamedBarrelIsThePlayers(TestContext context) {

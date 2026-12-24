@@ -109,7 +109,7 @@ public final class PieceRepairs {
         byChunk.computeIfAbsent(ChunkPos.toLong(at), chunk -> new HashMap<>()).put(at, state);
     }
 
-    /** Aplica ao chunk: só onde a peça pôs água, ar ou planta; o resto do mundo fica como está. */
+    /** Aplica ao chunk: só onde a peça pôs água, ar, planta ou pepino-do-mar; o resto do mundo fica como está. */
     void apply(Chunk chunk) {
         byChunk.getOrDefault(chunk.getPos().toLong(), Map.of()).forEach((at, wanted) -> {
             BlockState now = chunk.getBlockState(at);
@@ -118,7 +118,8 @@ public final class PieceRepairs {
                 if (now.contains(Properties.WATERLOGGED) && now.get(Properties.WATERLOGGED)) {
                     chunk.setBlockState(at, now.with(Properties.WATERLOGGED, false), false);
                 }
-            } else if (now.isOf(Blocks.WATER) || now.isAir() || now.isReplaceable() || now.isIn(BlockTags.FLOWERS)) {
+            } else if (now.isOf(Blocks.WATER) || now.isAir() || now.isReplaceable() || now.isIn(BlockTags.FLOWERS)
+                    || now.isOf(Blocks.SEA_PICKLE)) {
                 chunk.setBlockState(at, wanted, false);
             }
         });

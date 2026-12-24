@@ -213,13 +213,16 @@ public class VillagePiecesGameTest implements FabricGameTest {
             PoolStructurePiece fisher = piece(templates, "minecraft:village/taiga/houses/taiga_fisher_cottage_1", at, rotation);
             PoolStructurePiece mason = piece(templates, "minecraft:village/taiga/houses/taiga_masons_house_1",
                     at.add(0, 30, 0), rotation);
+            // O pepino-do-mar do molde guarda água dentro dele (Regra 541).
+            PoolStructurePiece pickle = piece(templates, "minecraft:village/desert/houses/desert_small_house_8",
+                    at.add(0, 50, 0), rotation);
             StructureStart start = new StructureStart(
                     world.getRegistryManager().get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_TAIGA),
-                    new ChunkPos(at), 0, new StructurePiecesList(List.<StructurePiece>of(fisher, mason)));
+                    new ChunkPos(at), 0, new StructurePiecesList(List.<StructurePiece>of(fisher, mason, pickle)));
             PieceRepairs repairs = PieceRepairs.of(start, templates, world.getRegistryManager());
             List<BlockPos> touched = new java.util.ArrayList<>();
 
-            for (PoolStructurePiece piece : List.of(fisher, mason)) {
+            for (PoolStructurePiece piece : List.of(fisher, mason, pickle)) {
                 BlockBox box = piece.getBoundingBox();
                 piece.generate(world, world.getStructureAccessor(), world.getChunkManager().getChunkGenerator(),
                         world.getRandom(), box, new ChunkPos(at), piece.getPos());
@@ -229,6 +232,7 @@ public class VillagePiecesGameTest implements FabricGameTest {
             long before = touched.stream().filter(pos -> !world.getFluidState(pos).isEmpty()).count();
             touched.stream().map(ChunkPos::new).distinct().forEach(pos -> repairs.apply(world.getChunk(pos.x, pos.z)));
             long water = touched.stream().filter(pos -> !world.getFluidState(pos).isEmpty()).count();
+            long pickles = touched.stream().filter(pos -> world.getBlockState(pos).isOf(net.minecraft.block.Blocks.SEA_PICKLE)).count();
             List<BlockPos> traps = touched.stream().filter(pos -> world.getBlockState(pos).isAir()
                     && net.minecraft.util.math.Direction.Type.HORIZONTAL.stream().allMatch(side ->
                     ColonyPathing.uprightTrapdoor(world, pos.getX() + side.getOffsetX(), pos.getY(),
@@ -238,6 +242,7 @@ public class VillagePiecesGameTest implements FabricGameTest {
 
             context.assertTrue(before > 0, "a casa do pescador nasceu sem água: o teste não mede nada");
             context.assertTrue(water == 0, "Regra 541: sobraram " + water + " blocos de água, giro " + rotation);
+            context.assertTrue(pickles == 0, "Regra 541: o pepino-do-mar ficou na casa, giro " + rotation);
             context.assertTrue(traps.isEmpty(), "Regra 540: canteiro que prende em " + traps + ", giro " + rotation);
         }
 

@@ -32,6 +32,9 @@ public final class TemplateRepairs {
 
     private static final ResourceId WATER = ResourceId.vanilla("water");
 
+    /** Só vive encharcado: na casa que seca, sai inteiro (Regra 541). */
+    private static final ResourceId SEA_PICKLE = ResourceId.vanilla("sea_pickle");
+
     private static final ResourceId GRASS = ResourceId.vanilla("grass_block");
 
     private static final ResourceId FERN = ResourceId.vanilla("fern");
@@ -97,6 +100,8 @@ public final class TemplateRepairs {
             if (block.block().equals(WATER)) {
                 changes.put(block.offset(), block.offset().y() > ground ? Optional.empty()
                         : Optional.of(bankOf(structure, at, block.offset().y())));
+            } else if (block.block().equals(SEA_PICKLE)) {
+                changes.put(block.offset(), Optional.empty());
             }
         }
     }

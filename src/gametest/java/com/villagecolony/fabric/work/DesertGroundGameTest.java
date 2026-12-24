@@ -14,7 +14,6 @@ import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.IronRest;
-import com.villagecolony.fabric.world.DesertGround;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
@@ -32,16 +31,16 @@ import java.util.UUID;
  */
 public class DesertGroundGameTest implements FabricGameTest {
 
-    /** A areia da superfície fica; as duas camadas de baixo viram arenito; a terceira não muda. */
+    /** Regra 638: a areia da superfície fica; as três camadas de baixo viram arenito; a quarta não muda. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "desert_ground")
-    public void theTwoLayersUnderTheSandSurfaceBecomeSandstone(TestContext context) {
+    public void theThreeLayersUnderTheSandSurfaceBecomeSandstone(TestContext context) {
         ServerWorld world = context.getWorld();
         BlockPos top = context.getAbsolutePos(new BlockPos(1, 6, 1)).add(1_000_000, 0, 2_700_000);
         BlockPos roofed = top.add(3, 0, 0);
         world.getChunk(top);
 
         for (BlockPos column : new BlockPos[] {top, roofed}) {
-            for (int depth = 0; depth <= 3; depth++) {
+            for (int depth = 0; depth <= 4; depth++) {
                 world.setBlockState(column.down(depth), Blocks.SAND.getDefaultState());
             }
         }
@@ -51,19 +50,74 @@ public class DesertGroundGameTest implements FabricGameTest {
         try {
             int firmed = DesertGround.firmColumn(world, top.getX(), top.getZ());
 
-            context.assertTrue(firmed == DesertGround.LAYERS, "deviam virar " + DesertGround.LAYERS + " blocos: " + firmed);
+            context.assertTrue(firmed == 3, "deviam virar 3 blocos: " + firmed);
             context.assertTrue(world.getBlockState(top).isOf(Blocks.SAND), "a areia da superfície mudou");
             context.assertTrue(world.getBlockState(top.down()).isOf(Blocks.SANDSTONE)
-                    && world.getBlockState(top.down(2)).isOf(Blocks.SANDSTONE), "as camadas de baixo não viraram arenito");
-            context.assertTrue(world.getBlockState(top.down(3)).isOf(Blocks.SAND), "a terceira camada mudou");
+                    && world.getBlockState(top.down(2)).isOf(Blocks.SANDSTONE)
+                    && world.getBlockState(top.down(3)).isOf(Blocks.SANDSTONE), "as camadas de baixo não viraram arenito");
+            context.assertTrue(world.getBlockState(top.down(4)).isOf(Blocks.SAND), "a quarta camada mudou");
             context.assertTrue(DesertGround.firmColumn(world, roofed.getX(), roofed.getZ()) == 0
                             && world.getBlockState(roofed.down()).isOf(Blocks.SAND),
                     "controle: debaixo do chão de casa a areia virou arenito");
         } finally {
             for (BlockPos column : new BlockPos[] {top, roofed}) {
-                for (int depth = -1; depth <= 3; depth++) {
+                for (int depth = -1; depth <= 4; depth++) {
                     world.setBlockState(column.down(depth), Blocks.AIR.getDefaultState());
                 }
+            }
+        }
+
+        context.complete();
+    }
+
+    /** Regra 638: a areia sobre um vão ganha as três camadas de arenito antes de cair. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "desert_ground_gap")
+    public void theSandOverAGapIsHeldBySandstone(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos top = context.getAbsolutePos(new BlockPos(1, 8, 1)).add(1_000_100, 0, 2_700_000);
+        world.getChunk(top);
+        for (int depth = 0; depth <= 7; depth++) {
+            world.setBlockState(top.down(depth), Blocks.AIR.getDefaultState());
+        }
+        world.setBlockState(top, Blocks.SAND.getDefaultState());
+
+        try {
+            DesertGround.firmColumn(world, top.getX(), top.getZ());
+            for (int depth = 1; depth <= 3; depth++) {
+                context.assertTrue(world.getBlockState(top.down(depth)).isOf(Blocks.SANDSTONE),
+                        "Regra 638: a camada " + depth + " sob a areia ficou " + world.getBlockState(top.down(depth)).getBlock());
+            }
+            context.assertTrue(world.getBlockState(top.down(4)).isAir(), "o vão mais fundo foi enchido");
+        } finally {
+            for (int depth = 0; depth <= 7; depth++) {
+                world.setBlockState(top.down(depth), Blocks.AIR.getDefaultState());
+            }
+        }
+
+        context.complete();
+    }
+
+    /** Regra 638: o nivelamento que baixa a areia já deixa as três camadas de arenito embaixo dela. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "desert_ground_cut")
+    public void theCutSandIsHeldAtOnce(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos top = context.getAbsolutePos(new BlockPos(1, 9, 1)).add(1_000_200, 0, 2_700_000);
+        world.getChunk(top);
+        for (int depth = 0; depth <= 8; depth++) {
+            world.setBlockState(top.down(depth), (depth == 8 ? Blocks.STONE : Blocks.SAND).getDefaultState());
+        }
+
+        try {
+            context.assertTrue(GroundSmoothing.column(world, top.getX(), top.getZ(), top.getY(), top.getY() - 2),
+                    "controle: a coluna de areia não foi cortada");
+            context.assertTrue(world.getBlockState(top.down(2)).isOf(Blocks.SAND), "a superfície deixou de ser areia");
+            for (int depth = 3; depth <= 5; depth++) {
+                context.assertTrue(world.getBlockState(top.down(depth)).isOf(Blocks.SANDSTONE),
+                        "Regra 638: a camada " + (depth - 2) + " sob a areia cortada ficou solta");
+            }
+        } finally {
+            for (int depth = 0; depth <= 8; depth++) {
+                world.setBlockState(top.down(depth), Blocks.AIR.getDefaultState());
             }
         }
 

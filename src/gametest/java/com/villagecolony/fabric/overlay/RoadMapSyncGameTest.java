@@ -82,4 +82,47 @@ public class RoadMapSyncGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /** Regra 634: a linha e o nó saem na altura do chão que existe, e não na planejada, dentro ou longe dele. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "road_map_sync_ground", tickLimit = 20)
+    public void theDrawingFollowsTheRealGround(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos hub = context.getAbsolutePos(new BlockPos(1, 4, 1));
+        ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(1, 4, 1));
+        var store = ColonySavedData.get(world.getServer()).roadGraphs();
+        ColonyPos center = new ColonyPos(hub.getX(), hub.getY(), hub.getZ());
+
+        // Colunas 0 a 2 no plano, 3 e 4 com o chão dois blocos acima, 5 com o chão um abaixo.
+        int[] ground = {0, 0, 0, 2, 2, -1};
+        Set<ColonyPos> line = new HashSet<>();
+        for (int x = 0; x < 6; x++) {
+            line.add(new ColonyPos(hub.getX() + x, hub.getY(), hub.getZ()));
+            for (int y = -2; y <= 3; y++) {
+                world.setBlockState(hub.add(x, y, 0), (y <= ground[x] ? net.minecraft.block.Blocks.DIRT
+                        : net.minecraft.block.Blocks.AIR).getDefaultState());
+            }
+        }
+
+        try {
+            store.update(fixture.colony().id(), RoadGraph.from(line, center,
+                    Set.of(new ColonyPos(hub.getX() + 5, hub.getY(), hub.getZ()))));
+            RoadMapPayload map = RoadMapSync.mapAround(world, hub);
+            Set<Long> drawn = new HashSet<>();
+            map.lines().forEach(run -> drawn.addAll(run.points()));
+
+            for (int x = 0; x < 6; x++) {
+                BlockPos at = hub.add(x, ground[x], 0);
+                context.assertTrue(drawn.contains(at.asLong()), "Regra 634: a coluna " + x + " não saiu na altura do chão");
+            }
+            context.assertTrue(map.markers().stream().anyMatch(marker -> marker.color() == RoadMapSync.ENTRANCE
+                    && marker.position() == hub.add(5, -1, 0).asLong()), "Regra 634: a entrada não saiu na altura do chão");
+        } finally {
+            store.update(fixture.colony().id(), RoadGraph.from(Set.of(), center, Set.of()));
+            BlockPos.iterate(hub.add(0, -2, 0), hub.add(5, 3, 0))
+                    .forEach(at -> world.setBlockState(at, net.minecraft.block.Blocks.AIR.getDefaultState()));
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
 }

@@ -402,6 +402,7 @@ final class GroundSmoothing {
 
         world.setBlockState(at.setY(target), surface, Block.NOTIFY_ALL);
         com.villagecolony.fabric.integration.EditLedger.mod(world, at.setY(target).toImmutable(), surface, system); // Regra 345
+        DesertGround.firm(world, at.toImmutable()); // Regra 638
         GroundPlants.plant(world, x, target, z, plant, system);
 
         return true;

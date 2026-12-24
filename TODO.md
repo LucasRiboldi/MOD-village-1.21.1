@@ -36,11 +36,9 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🔴 **9 notas do jogo da 0.4.302 (24-12, deserto); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261224-1405-04302-auditoria.md).
   - [x] 0.4.303: mina (8, 9), Regras 631 a 633.
   - [ ] Playtest 0.4.303: mineiros sem vai e volta no nível mais fundo, galeria com piso onde cruza caverna, mais pedidos entregues que largados.
-  - [ ] Casa (2, 4, 5): vão embaixo da casa gerada, baú encostado em móvel, pepino-do-mar com água no molde `desert_small_house_8`.
-  - [ ] Árvore (6, 7): a limpeza de tocos não olha a diagonal; a muda volta onde o Lenhador não chega.
-  - [ ] Grafo (3): a ponta nova nasce na altura planejada, abaixo do chão; a porta do bunker entrou no grafo da vila.
-  - [ ] Pedido novo (1): camadas de arenito sob o solo da vila no deserto (ADR-092).
-  - [ ] Achados sem nota: 4 de 6 barris com areia ou tábua; 360 recusas do Construtor sem lugar de pé; sete ofícios acima de 15% de tempo perdido.
+  - [x] 0.4.304: vila (1 a 7) e barris, Regras 634 a 640, ADR-092.
+  - [ ] Playtest 0.4.304: areia que não cai, piso das casas do deserto, baú na parede, casa sem água, acácia inteira, grafo em cima do chão, barril só com comida.
+  - [ ] Achados sem nota: 360 recusas do Construtor sem lugar de pé; sete ofícios acima de 15% de tempo perdido.
 - [ ] 🟡 **Blocos que surgiram sozinhos no jogo da 0.4.302: buscar fabricação** — farinha de osso 5.568, terra arada 588, mudas 576, arenito liso 230, grama 212, tronco de carvalho 57, lã branca 39, corantes 28. Sem rota e parando a obra: atril, estante, mesa de flechas, mesa de cartografia e pepino-do-mar. [Auditoria](docs/testing/relatorios/jogo-20261224-1405-04302-auditoria.md).
 - [ ] 🟡 **`scripts/time_ledger.py` quebra no console do Windows** — `UnicodeEncodeError` no sinal de maior ou igual sem `PYTHONIOENCODING=utf-8`.
 - [ ] 🔴 **19 notas do jogo da 0.4.298 (24-12, taiga); opção C escolhida, [plano](docs/technical/Plano-0.4.299-opcao-C.md)** — causas e soluções na [auditoria](docs/testing/relatorios/jogo-20261224-0109-04298-auditoria.md).

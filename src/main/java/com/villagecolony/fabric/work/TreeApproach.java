@@ -135,12 +135,13 @@ final class TreeApproach {
                 >= FAILURES_BEFORE_AFAR;
     }
 
-    /** O lenhador corta de onde está. */
+    /** O lenhador corta de onde está, e a muda não volta ali (Regras 622 e 637). */
     static void fellFromAfar(VillagerEntity villager, LumberjackWork.Job job) {
         job.fromAfar = true;
         job.stall.reset();
         job.stalled = 0;
         WorkTargets.clear(villager.getUuid());
+        com.villagecolony.fabric.integration.TreeReplanting.refuseAt((ServerWorld) villager.getWorld(), job.plan.base());
         VillageColonyMod.LOGGER.info("VC_LUMBER_TREE_AFAR tree={} worker={} distance={} failures={} rule=622",
                 job.plan.base().toShortString(), LumberjackReport.shortId(villager.getUuid()),
                 (int) Math.sqrt(villager.getBlockPos().getSquaredDistance(job.plan.base())), FAILURES_BEFORE_AFAR);

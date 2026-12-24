@@ -570,6 +570,8 @@ public class LumberjackGameTest implements FabricGameTest {
         BlockPos base = new BlockPos(2, 2, 2);
         BlockPos canopy = base.up(3).east();
 
+        // O bosque de outro teste do lote pode cair aqui, e o tronco alheio segura a folha (Regra 378).
+        Arena.clear(context, BlockPos.ORIGIN.up(), new BlockPos(7, 8, 7));
         plantTree(context, base);
         context.setBlockState(canopy, Blocks.OAK_LEAVES.getDefaultState());
 
