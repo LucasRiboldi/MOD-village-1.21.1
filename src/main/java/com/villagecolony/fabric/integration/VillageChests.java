@@ -10,6 +10,7 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
+import net.minecraft.block.entity.BarrelBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.registry.RegistryKey;
@@ -126,7 +127,7 @@ public final class VillageChests {
     }
 
     private static void onChestChange(BlockEntity blockEntity, ServerWorld world) {
-        if (blockEntity instanceof ChestBlockEntity) {
+        if (blockEntity instanceof ChestBlockEntity || blockEntity instanceof BarrelBlockEntity) {
             generation++;
         }
     }
@@ -193,6 +194,29 @@ public final class VillageChests {
         }
 
         return found;
+    }
+
+    /** Os barris da vila sem nome do jogador, do mais perto do centro para o mais longe: guardam só comida (Regra 628). */
+    static List<ColonyPos> barrels(ServerWorld world, Colony colony) {
+        List<ColonyPos> found = new ArrayList<>();
+
+        for (BlockPos pos : villageChests(world, colony.center(), colony.bounds().orElse(null))) {
+            WorldChunk chunk = world.getChunkManager().getWorldChunk(pos.getX() >> 4, pos.getZ() >> 4);
+
+            if (chunk != null && chunk.getBlockEntities().get(pos) instanceof BarrelBlockEntity barrel
+                    && VillageChestRule.mayTake(Optional.ofNullable(barrel.getCustomName()).map(name -> name.getString()))) {
+                found.add(MinecraftTypeAdapter.toColonyPos(pos));
+            }
+        }
+
+        found.sort(java.util.Comparator.comparingLong(at -> at.horizontalDistanceSquared(colony.center())));
+
+        return found;
+    }
+
+    /** O mesmo, pelo registro da colônia. */
+    static List<ColonyPos> barrels(ServerWorld world, java.util.UUID colonyId) {
+        return VillageColonyMod.COLONIES.find(colonyId).map(colony -> barrels(world, colony)).orElse(List.of());
     }
 
     /** A varredura cara, vinda do cache enquanto ele vale. */
@@ -263,7 +287,8 @@ public final class VillageChests {
                 for (Map.Entry<BlockPos, BlockEntity> entry : chunk.getBlockEntities().entrySet()) {
                     BlockPos pos = entry.getKey();
 
-                    if (entry.getValue() instanceof ChestBlockEntity && isInside(box, pos)
+                    if ((entry.getValue() instanceof ChestBlockEntity || entry.getValue() instanceof BarrelBlockEntity)
+                            && isInside(box, pos)
                             && !VanillaBedChests.isPrivateBedChest(world, pos)) {
                         found.add(pos.toImmutable());
                     }
@@ -301,7 +326,7 @@ public final class VillageChests {
             List<BlockPos> found) {
 
         for (Map.Entry<BlockPos, BlockEntity> entry : chunk.getBlockEntities().entrySet()) {
-            if (!(entry.getValue() instanceof ChestBlockEntity)) {
+            if (!(entry.getValue() instanceof ChestBlockEntity || entry.getValue() instanceof BarrelBlockEntity)) {
                 continue;
             }
 

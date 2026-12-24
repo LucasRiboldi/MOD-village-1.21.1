@@ -85,7 +85,10 @@ public final class ColonyChests {
         // posição na lista não os privilegia nem os prejudica, e o baú do
         // próprio trabalhador continua sendo o primeiro quando é o mais
         // perto.
-        colony.ifPresent(village -> chests.addAll(VillageChests.around(world, village, chests)));
+        colony.ifPresent(village -> {
+            chests.addAll(VillageChests.around(world, village, chests));
+            chests.addAll(VillageChests.barrels(world, village)); // só comida entra neles (Regra 628)
+        });
 
         chests.sort(Comparator
                 .comparingLong((ColonyPos chest) -> squaredDistance(chest, from))

@@ -1,8 +1,10 @@
-"""Gera o armazém pequeno da colônia, ``storage_small.nbt`` — Regra 165.
+"""Gera o armazém pequeno da colônia, ``storage_small.nbt`` — Regras 165 e 433.
 
-Galpão de 7×7 por 5 de altura, um por estilo, com os materiais do ``storage_majest`` do mesmo
+Corredor de 6×7 por 5 de altura, um por estilo, com os materiais do ``storage_majest`` do mesmo
 estilo: chão de pedra, cantos de tronco, paredes de tábua, porta ao sul, teto de laje, uma tocha
-na parede norte e oito baús (quatro em cada parede lateral, de frente para o corredor).
+na parede norte e dez baús (cinco em cada parede lateral, de frente para o corredor de 2 blocos).
+O molde traz só a fileira do chão; o mod empilha as outras duas depois da obra pronta, até 30 baús
+(``StorageShelves``), para a obra não esperar 240 tábuas.
 
 Uso: ``python scripts/gen_storage_small.py`` (precisa de ``nbtlib``). Escreve em
 ``src/main/resources/data/villagecolony/structure/colony/`` a versão sem estilo e uma por estilo.
@@ -13,7 +15,7 @@ from pathlib import Path
 from nbtlib import Compound, File, Int, List, String
 
 DATA_VERSION = 3955  # 1.21.1
-SIZE = (7, 5, 7)
+SIZE = (6, 5, 7)
 OUT = Path(__file__).resolve().parent.parent / "src/main/resources/data/villagecolony/structure/colony"
 
 # estilo → (chão, canto, parede, laje do teto, porta)
@@ -30,7 +32,7 @@ def blocks_for(style):
     """[(x, y, z, nome, propriedades, é baú)] do galpão neste estilo."""
     floor, corner, wall, slab, door = STYLES[style]
     width, height, depth = SIZE
-    door_x = width // 2
+    door_x = width // 2 - 1
     placed = []
 
     for x in range(width):
@@ -51,10 +53,10 @@ def blocks_for(style):
                                                     "open": "false", "powered": "false"}, False))
                 elif edge_x or edge_z:
                     placed.append((x, y, z, wall, {}, False))
-                elif x == 1 and 1 <= z <= 4 and y == 1:
+                elif x == 1 and 1 <= z <= depth - 2 and y == 1:
                     placed.append((x, y, z, "chest", {"facing": "east", "type": "single",
                                                       "waterlogged": "false"}, True))
-                elif x == width - 2 and 1 <= z <= 4 and y == 1:
+                elif x == width - 2 and 1 <= z <= depth - 2 and y == 1:
                     placed.append((x, y, z, "chest", {"facing": "west", "type": "single",
                                                       "waterlogged": "false"}, True))
                 elif x == door_x and z == 1 and y == 2:

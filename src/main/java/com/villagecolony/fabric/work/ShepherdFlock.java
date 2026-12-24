@@ -28,7 +28,8 @@ import java.util.UUID;
 
 /**
  * O pastor alimenta pares com a comida que a espécie aceita (ADR-038 P2c e ADR-039 E2).
- * As espécies de corte têm meta de quatro adultos por curral (Regra 380). Fora desse manejo,
+ * As espécies de corte têm meta de quatro adultos por curral (Regra 380), e mais enquanto falta carne ({@link MeatGoal},
+ * Regra 629). Fora desse manejo,
  * a Regra 238 permite uma meta maior quando há alimento nos baús.
  */
 public final class ShepherdFlock {
@@ -120,12 +121,23 @@ public final class ShepherdFlock {
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
         boolean paired = false;
         Map<EntityType<?>, Integer> targets = new HashMap<>();
+        int extra = MeatGoal.extraPerPen(world, colony, chests);
 
         for (EntityType<? extends AnimalEntity> species : SPECIES) {
             List<List<AnimalEntity>> groups = breedingGroups(world, species, area, flock);
             List<AnimalEntity> adults = groups.stream().flatMap(List::stream).toList();
             int target = usesPens(species, flock) ? FLOCK_TARGET : creationTarget(world, species, adults, chests);
             targets.put(species, target);
+
+            // Falta carne: o curral cria além da reserva, contando os filhotes; o abate continua na reserva (Regra 629).
+            if (extra > 0 && usesPens(species, flock)) {
+                target += extra;
+                int full = target;
+                groups = flock.pens().stream()
+                        .filter(stock -> stock.adults(species).size() + stock.young(species) < full)
+                        .map(stock -> stock.adults(species)).toList();
+            }
+
             for (int pair = 0; pair < PAIRS_PER_ROUND; pair++) {
                 if (!pairOf(world, colony, species, groups, target, chests, null)) {
                     break;
@@ -138,6 +150,7 @@ public final class ShepherdFlock {
         // Abate um adulto por rodada no expediente, preservando as reservas da vila e do curral (Regras 68 e 194).
         if (com.villagecolony.core.coordination.WorkClock.isWorkTime(world.getTimeOfDay())) {
             FlockHarvest.step(world, colony, flock, chests, targets);
+            MeatGoal.roast(world, colony, chests);
         }
 
         return paired;

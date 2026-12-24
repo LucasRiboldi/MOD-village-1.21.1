@@ -5,7 +5,6 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ColonyChests;
-import com.villagecolony.fabric.integration.CraftingLookup;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.item.Item;
@@ -15,7 +14,6 @@ import net.minecraft.server.world.ServerWorld;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -25,8 +23,8 @@ import java.util.UUID;
  * O curral da vítima precisa manter quatro adultos da espécie depois do abate (Regra 380).
  *
  * <p>O drop de cada espécie é depositado direto no baú (o padrão da tosquia em
- * {@link ShepherdWork}, não a loot table caindo no chão), e a <b>carne crua acima da reserva de
- * item é cozida</b> ({@link CraftingLookup#smelted}, sem combustível — como o fundidor). O ovo a
+ * {@link ShepherdWork}, não a loot table caindo no chão), e a <b>carne crua é assada</b>
+ * ({@link MeatGoal#roast}, Regra 629, sem combustível — como o fundidor). O ovo a
  * galinha já larga no chão sozinha (Vanilla); quem o recolhe é a coleta do chão, não esta classe.
  */
 public final class FlockHarvest {
@@ -94,7 +92,7 @@ public final class FlockHarvest {
                             stock.pen().gate().toShortString(), victim.getBlockPos().toShortString(),
                             adults.size(), adults.size() - 1, target, local.size(), local.size() - 1,
                             flock.young(species), stock.young(species));
-                    cookSurplusMeat(world, chests);
+                    MeatGoal.roast(world, colony, chests);
                     return true;
                 }
             }
@@ -116,31 +114,6 @@ public final class FlockHarvest {
             int count = BenchYield.butchered(world, colony, drop.getItem(), drop.getCount()); // bancada do pastor, Regra 132
             deposit(world, chests, drop.getItem(), count);
             ActionJournal.action(shepherd, "BUTCHERED", ActionJournal.idOf(drop.getItem()), count, null, "");
-        }
-    }
-
-    /** Carne crua acima da reserva de item vira assada (sem combustível), guardada no baú. */
-    private static void cookSurplusMeat(ServerWorld world, List<ColonyPos> chests) {
-        for (Item raw : List.of(Items.BEEF, Items.PORKCHOP, Items.MUTTON, Items.CHICKEN)) {
-            int have = ColonyChests.countIn(world, chests, raw);
-
-            if (have <= ITEM_KEEP) {
-                continue;
-            }
-
-            Optional<ItemStack> cooked = CraftingLookup.smelted(world, new ItemStack(raw, 1));
-
-            if (cooked.isEmpty()) {
-                continue;
-            }
-
-            int toCook = have - ITEM_KEEP;
-
-            if (ColonyChests.withdraw(world, chests, raw, toCook) != toCook) {
-                continue;
-            }
-
-            deposit(world, chests, cooked.get().getItem(), cooked.get().getCount() * toCook);
         }
     }
 

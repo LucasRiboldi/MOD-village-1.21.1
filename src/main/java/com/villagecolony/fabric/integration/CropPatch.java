@@ -150,8 +150,10 @@ public final class CropPatch {
 
     private static Field survey(ServerWorld world, UUID colonyId, BlockPos center, int radius,
             Predicate<BlockPos> eligible, boolean lookForAlternative) {
-        Field crops = surveyCrops(world, colonyId, center, radius, eligible, lookForAlternative);
-        return StemFruit.include(world, colonyId, center, crops, eligible);
+        // A lavoura cujo item está no teto da vila fica no pé (Regra 432).
+        Predicate<BlockPos> wanted = at -> eligible.test(at) && !ItemCeiling.stopsCrop(colonyId, world.getBlockState(at));
+        Field crops = surveyCrops(world, colonyId, center, radius, wanted, lookForAlternative);
+        return StemFruit.include(world, colonyId, center, crops, wanted);
     }
 
     private static Field surveyCrops(ServerWorld world, UUID colonyId, BlockPos center, int radius,

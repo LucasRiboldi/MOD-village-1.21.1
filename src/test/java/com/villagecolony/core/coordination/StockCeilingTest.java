@@ -38,6 +38,21 @@ class StockCeilingTest {
         assertEquals(300, capped.get(ResourceType.COBBLESTONE));
     }
 
+    /** Regra 432: nem a obra pede mais que os 10 espaços do item na vila. */
+    @Test
+    void theOpenBuildStopsAtTheVillageCap() {
+        Map<ResourceType, Integer> capped = StockCeiling.cap(
+                Map.of(ResourceType.COBBLESTONE, 2_000), Map.of(ResourceType.COBBLESTONE, 1_500));
+
+        assertEquals(640, capped.get(ResourceType.COBBLESTONE));
+    }
+
+    /** Regra 233: a pedra que sobra o mineiro cabe abaixo do teto da vila, senão a trava nunca agiria. */
+    @Test
+    void theStoneSurplusIsBelowTheVillageCap() {
+        assertEquals(true, ColonyCycle.STONE_SURPLUS < com.villagecolony.core.storage.model.VillageItemCap.of(64));
+    }
+
     @Test
     void theOrderOfTheGoalsIsKept() {
         Map<ResourceType, Integer> goals = new LinkedHashMap<>();

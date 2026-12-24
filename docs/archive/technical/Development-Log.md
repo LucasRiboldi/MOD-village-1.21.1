@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 24-12-2026 — 0.4.302, estoque
+
+- Última versão da opção C (Regras 432, 433 e 627 a 630). Nove testes de jogo e o do molde do armazém falharam antes da correção.
+- A Regra 432 pedia a volta da produção com zero nos baús. As reservas dos ofícios nunca deixam zerar, então a volta é com menos de uma pilha.
+- Duas baterias falharam em um teste cada antes da verde. O dos patamares dependia da posição sorteada na grade de 4 em 4 e mostrou um defeito do terreno, aberto no TODO; o do balanço diário somava tábuas do baú de outro teste.
+- A semente é `AliasedBlockItem`: conta como bloco no Minecraft, e ficava no baú do construtor até o teste mostrar.
+- Sentinela `fast` `20261224T163215Z`: 2.290 unitários, 7 testes de propriedades e 1.677 GameTests, sem falha. JAR com SHA-256 `d730506a69ae8480202e0bcad8309254b1c60c075bd379b89ff98ee5b701e3ae` nas três cópias.
+
 ## 24-12-2026 — 0.4.301, profissões
 
 - Terceira versão da opção C (Regras 619 a 626). Doze testes de jogo falharam antes da correção, pela causa esperada, e os unitários da contratação e das reservas também.

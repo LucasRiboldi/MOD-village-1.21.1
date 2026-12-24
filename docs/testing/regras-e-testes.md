@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 510
+- **Cita a regra:** 516
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -143,7 +143,7 @@ classe prova menos ainda.
 | 130 | Cinco animais no mesmo poste pedem curral, com prioridade (autor 10-27): o curral do esti… | cita | CrowdedPostGameTest |
 | 131 | O chão em volta da obra nova fica na altura da rua (autor 10-27; o anel e a rampa viraram… | cita | DuneCutGameTest |
 | 132 | As bancadas do mod têm painel e passivas (autor 10-27): shift+clique mostra titulares, es… | cita | BenchPassivesGameTest |
-| 133 | Estoque cheio vira obra e produto (autor 10-28, jogo da 0.3.99: lenhador 74%, pedreiro 48… | classe | BuildFirstGoodsGameTest, ColonyCycleTest, HiringProperties |
+| 133 | Estoque cheio vira obra e produto (autor 10-28, jogo da 0.3.99: lenhador 74%, pedreiro 48… | classe | BuildFirstGoodsGameTest, ColonyCycleTest, ColonyDetectionGameTest |
 | 134 | O adulto que sobra vai ao ofício que a vila espera (autor 10-28, jogo da 0.3.99: 6 de 18… | fora de vigor |  |
 | 135 | Tarefa só abre quando pode render (autor 10-28, jogo da 0.3.99): a ordem de estoque de pe… | classe | IdleFixesGameTest, ItemStockGameTest, ProfessionBalanceGameTest |
 | 136 | O fazendeiro alcança como o jogador (autor 10-28, jogo da 0.3.99: roça 2 blocos acima, a… | classe | ActionJournalGameTest, BoneMealRoundGameTest, ColonyFixture |
@@ -243,7 +243,7 @@ classe prova menos ainda.
 | 230 | A zona alcança a ponta (autor 11-10, ADR-052): a ponta calçada que sai 7 blocos ou mais d… | cita | RoadRulesGameTest |
 | 231 | Caminho sob laje e ponta na extremidade (autor 11-10, sobre o jogo da 0.4.47): o grafo lê… | cita | RoadRulesGameTest |
 | 232 | A obra manda no artesão (autor 11-10, sobre a análise docs/audit/2026-11-10-qualidade-das… | cita | ProfessionBalanceGameTest |
-| 233 | A vaga segue a falta (autor 11-10): com comida em falta, o fazendeiro vem primeiro na lis… | cita | ColonyCycleTest, ProfessionDemandTest |
+| 233 | A vaga segue a falta (autor 11-10): com comida em falta, o fazendeiro vem primeiro na lis… | cita | ColonyCycleTest, ProfessionDemandTest, StockCeilingTest |
 | 234 | O trecho travado sai verde (só aresta travada pela Regra 306 sai verde; autor 11-11): no… | cita | RoadMapSyncGameTest |
 | 235 | Pastor pelo rebanho (autor 11-11, opção P1 de docs/audit/2026-11-11-atividade-das-profiss… | cita | ProfessionDemandTest |
 | 236 | Pedreira de superfície no deserto (autor 11-11, opção M1): na vila de deserto, o mineiro… | cita | DesertQuarryGameTest |
@@ -442,6 +442,8 @@ classe prova menos ainda.
 | 429 | Conversa só na reunião, cada povo com o seu (autor 09-12: "impedir a interação de aldeões… | cita | WorkFocusGameTest, WorkHoursGameTest, WorkHoursSocialTest |
 | 430 | Um comando liga todos os grafos (autor 09-12: "criar um único comando que liga a visibili… | cita | GraphsCommandGameTest |
 | 431 | A folha protegida não segura o tronco (autor, V2 do jogo da 0.4.184 na taiga: "troncos co… | cita | OpenSiteRingGameTest, TreeProtectedLeafGameTest |
+| 432 | Teto de 10 espaços por item na vila inteira (autor 09-12, reafirmado na opção C de 24-12)… | cita | StockCeilingTest, StockNetworkGameTest, VillageItemCapTest |
+| 433 | Armazém pequeno em corredor (autor 09-12, reafirmado na opção C de 24-12): o storage_smal… | cita | StockNetworkGameTest, test_gen_storage_small |
 | 434 | O bunker da mina (autor 09-12, M4 opção C, e 10-12, ADR-077): no salão principal do prime… | cita | MineBunkerGameTest, MineBunkerTest, MineGraphTest |
 | 435 | O bunker acompanha a frente e o mineiro folga (autor 09-12, M4 opção C, ADR-077): vale o… | cita | BedReservationGameTest, DayOffTest, MineBunkerGameTest |
 | 436 | Um grafo só (autor 09-12, L4 9🅰️ e opção B da etapa 4, ADR-065): o grafo de ruas é sempre… | cita | CityStreetsTest, StreetHubTest, TestHouse |
@@ -633,4 +635,8 @@ classe prova menos ainda.
 | 623 | O mineiro tenta um desvio curto antes de soltar a tarefa (escolha do autor 23-12, jogo da… | cita | MineDescentLeaseGameTest, TradeFlowGameTest |
 | 624 | A peça da obra só surge quando o material para de chegar (escolha do autor 23-12, jogo da… | cita | TradeFlowGameTest |
 | 625 | Estoque maior, e ajuda no chão em 30 segundos (escolha do autor 23-12, jogo da 0.4.297: "… | cita | ColonyCycleRunnerGameTest, IdleSupportGameTest, ItemStockGameTest |
-| 626 | Vaga a mais só com fila (escolha do autor 24-12, opção C; emenda as Regras 38, 189, 233 e… | cita | ProfessionDemandTest, TradeFlowGameTest |
+| 626 | Vaga a mais só com fila (escolha do autor 24-12, opção C; emenda as Regras 38, 189, 233 e… | cita | ColonyDetectionGameTest, ProfessionDemandTest, TradeFlowGameTest |
+| 627 | O baú de ofício só guarda o que é do ofício (jogo da 0.4.298, opção C; ADR-091, decisão 2… | cita | StockNetworkGameTest, TradeGoodsTest |
+| 628 | O barril é só de comida (jogo da 0.4.298, opção C; ADR-091, decisão 2). O barril da área… | cita | StockNetworkGameTest |
+| 629 | Meta de carne: uma por morador (jogo da 0.4.298, opção C; emenda as Regras 299 e 380). Co… | cita | FlockHarvestGameTest |
+| 630 | Carne assada na ceia (jogo da 0.4.298, opção C; emenda a Regra 217). A ceia serve a carne… | cita | VillageMealsGameTest |

@@ -191,6 +191,57 @@ public class FlockHarvestGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 629: sem carne para os moradores, o curral com a reserva cheia cria mais um; com carne, para na reserva. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "flock_meat_goal", tickLimit = 20)
+    public void theVillageWithoutMeatRaisesMoreThanTheReserve(TestContext context) {
+        Fixture f = setUp(context);
+        List<CowEntity> cows = spawnCows(context, ShepherdFlock.FLOCK_TARGET);
+
+        for (int i = 0; i < 12; i++) {
+            java.util.UUID resident = java.util.UUID.randomUUID();
+            VillageColonyMod.WORKERS.register(resident, f.colony.id());
+            f.owned.owning(resident);
+        }
+
+        try {
+            com.villagecolony.fabric.integration.ChestDepositor.deposit(context.getWorld(), f.chests.getFirst(),
+                    net.minecraft.item.Items.WHEAT, 32);
+            com.villagecolony.fabric.integration.ChestDepositor.deposit(context.getWorld(), f.chests.getFirst(),
+                    net.minecraft.item.Items.COOKED_BEEF, 20);
+            context.assertFalse(ShepherdFlock.tend(context.getWorld(), f.colony), "com carne para todos a reserva basta");
+
+            com.villagecolony.fabric.integration.ColonyChests.withdraw(context.getWorld(), f.chests,
+                    net.minecraft.item.Items.COOKED_BEEF, 20);
+            ShepherdFlock.clearAll();
+            context.assertTrue(ShepherdFlock.tend(context.getWorld(), f.colony) && cows.stream().anyMatch(CowEntity::isInLove),
+                    "Regra 629: sem carne, o pastor não criou além da reserva");
+        } finally {
+            tearDown(context, f, cows);
+        }
+
+        context.complete();
+    }
+
+    /** Regra 629: a carne crua é assada enquanto falta carne assada para os moradores. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "flock_meat_roast", tickLimit = 20)
+    public void theRawMeatIsRoastedWhileTheVillageLacksIt(TestContext context) {
+        Fixture f = setUp(context);
+        List<CowEntity> cows = spawnCows(context, ShepherdFlock.FLOCK_TARGET + 1);
+
+        try {
+            com.villagecolony.fabric.integration.ChestDepositor.deposit(context.getWorld(), f.chests.getFirst(),
+                    net.minecraft.item.Items.BEEF, 10);
+            context.assertTrue(harvest(context, f), "havia excedente e nada foi abatido");
+            context.assertTrue(countIn(context, f, net.minecraft.item.Items.BEEF) == 0
+                            && countIn(context, f, net.minecraft.item.Items.COOKED_BEEF) >= 12,
+                    "Regra 629: a carne crua ficou no baú: " + countIn(context, f, net.minecraft.item.Items.BEEF));
+        } finally {
+            tearDown(context, f, cows);
+        }
+
+        context.complete();
+    }
+
     /** Na reserva (FLOCK_TARGET): nada é abatido. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "flock_harvest_reserve", tickLimit = 20)
     public void theLiveReserveIsNeverButchered(TestContext context) {

@@ -40,7 +40,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] Playtest 0.4.300: aldeões espalhados, 3 blocos planos, rua só de caminho, portas a pé, `medir 5`. Antes era: Terreno e ruas (1, 6, 7, 10, 14, 16, 19): faixa plana de 3 blocos e escada reta em volta das estruturas e do curral grande, setor por trabalhador, só bloco de caminho na linha do grafo, árvore inteira quando o lote rebaixa o chão (`LotTerraform.cutRing`), histórico periódico, a porta -3018, 76, 3388.
   - [x] 0.4.301: profissões (Regras 619 a 626).
   - [ ] Playtest 0.4.301: dois construtores com 40 moradores, artesãos no chão, até 15% de tempo perdido por ofício, árvore cortada de longe, tábua suficiente para a primeira casa.
-  - [ ] Estoque (9, 11, 12, 13, 18): armazém da Regra 433, barril para comida, baú de ofício só com itens do ofício, tipos juntos, teto da Regra 432 e meta de carne.
+  - [x] Estoque (9, 11, 12, 13, 18): armazém da Regra 433, barril para comida, baú de ofício só com itens do ofício, tipos juntos, teto da Regra 432 e meta de carne. Feito na 0.4.302 (Regras 432, 433 e 627 a 630).
+  - [ ] Playtest 0.4.302: baú de ofício sem item alheio depois de um dia, comida nos barris e abaixo de 640 de cada, armazém em corredor empilhando, uma carne por morador.
   - [ ] Achados sem nota: 7.257 perdas de cama (`VillageFoundation.giveHome` grava cama ocupada), 1.329 blocos no vai e volta entre rotinas, um construtor só para 76 moradores, vagas acima da demanda, `LotTerraform` e lenhador fora do diário de blocos.
 - [ ] 🟡 **Blocos que surgiram sozinhos no jogo da 0.4.298: buscar fabricação** — farinha de osso 104.416, terra moldada 2.737, ferro cru 666, argila 568 e bola de argila 384, trigo 320, fragmento de prismarinho 303, carvão 265, lã branca 263, corantes 210, favo 158, bambu 85. O ferro e o carvão surgem porque a mina acabou. [Auditoria](docs/testing/relatorios/jogo-20261224-0109-04298-auditoria.md).
 - [x] **Profissões e materiais, pontos 9 a 14 já escolhidos em 23-12** — feitos na 0.4.301 (Regras 619 a 625). [Escolhas](docs/testing/relatorios/jogo-20261223-1944-04297-auditoria.md#escolhas-do-autor-23-12).
@@ -53,6 +54,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🟡 **Blocos que surgiram no jogo da 0.4.297** — buscar fluxo: farinha de osso 6.800, trigo 192, corantes 112, lã branca 103, cana 32, tocha 9, bambu 6, argila 4, vidraça 1, alto-forno 1.
 - [ ] 🟡 **`terrain_report.py` mede acesso a partir de um ponto fechado** — no jogo da 0.4.297 o centro caiu num pedaço de 25 colunas e o relatório deu 0%.
 - [ ] 🟠 **Fazendeiro parado longe da plantação (jogo da 0.4.295)** — 27 tarefas soltas por um só; onze delas parado em -5386, 70, -1341. Falta evidência da causa. Bloco surgido sozinho neste jogo a trocar por produção: farinha de osso 2.656, lã branca 132, corantes 57.
+- [ ] 🟠 **O plano do terreno muda quando o mundo reabre** (achado em 24-12, no código desde a 0.4.298). A memória do plano (`GradeMemory`, Regra 588) some ao fechar o mundo, e o plano refeito sobre o chão já nivelado ainda quer mexer em algumas colunas de 1 bloco: aconteceu nas 16 posições possíveis da grade de 4 em 4 (Regra 599), quase sempre fora do vão entre casas. Dentro do vão só na posição 0,1, com 3 colunas; era o que derrubava `GradeTerraceGameTest.theSlopeBetweenTwoHousesBecomesTwoTerraces` de vez em quando. A arena do teste agora nasce sempre no canto da grade, então o teste **não cobre** esse caso. Conferir no jogo se o `pending` do `VC_GRADE` sobe depois de reabrir o mundo.
 - [ ] 🟠 **Playtest de terreno e fazenda na 0.4.293** — gravar o primeiro quadro com `/vc terreno_historico ligar` e outro após o nivelamento com `/vc terreno_historico medir`. Conferir a irrigação ao amanhecer e a retomada do carvão na Savana. Na Taiga, observar se a horta só cresce com obra aprovada, se os dois fazendeiros adubam pés distintos na mesma rodada e se a escada permanece com a passagem livre. [Auditoria da 0.4.289](docs/testing/relatorios/jogo-20261221-2011-04289-savana-taiga-auditoria.md)
 - [ ] 🟠 **Playtest do Pastor na 0.4.293** — na Savana e na Taiga, acompanhar uma tosquia com uma ovelha bloqueada e outra acessível. Conferir se o mesmo Pastor entrega a lã e conserva o pedido. Cruzar `VC_SHEEP_WAIT` com `SHEARED` no diário e medir as devoluções e o tempo bloqueado com demanda. [Linha de base](docs/testing/relatorios/levantamento-profissoes-20261221-04289.md)
 - [ ] 🟠 **Playtest do Lenhador na 0.4.293** — na Savana e na Taiga, seguir um lenhador que perdeu o acesso depois de reservar a árvore. Conferir se ele deixa a primeira em pé, se corta outra com o mesmo pedido e se volta a considerar a primeira quando o caminho abre e a espera termina. Cruzar `VC_LUMBER_TREE_WAIT`, `FELLED_TREE`, devoluções da tarefa e tempo bloqueado com demanda. [Linha de base](docs/testing/relatorios/levantamento-profissoes-20261221-04289.md)
@@ -220,8 +222,8 @@ pontas (0.4.199), Regra 432, Regra 433, bunker, e o resto.
 
 - [x] 🟠 Ruas paralelas a cada 24 blocos (quarteirões) e uma ponta por lado do quadrado da vila crescendo 1 bloco por dia,
   sempre (Regra 442, candidata 0.4.199; conferir no jogo).
-- [ ] 🟠 Regra 432: teto de 10 espaços de baú por item na colônia.
-- [ ] 🟠 Regra 433: armazém em corredor.
+- [x] Regra 432: teto de 10 espaços de baú por item na colônia. Feita na 0.4.302.
+- [x] Regra 433: armazém em corredor. Feita na 0.4.302.
 - [x] 🟠 Bunker M4-C (ADR-077): etapa 1 na 0.4.222 (Regra 434), etapa 2 na 0.4.223 (Regra 435: frente e folga com ícone). Conferir no jogo.
 - [ ] 1B: o mineiro preso só cava dentro da área da mina (Regras 312 × 364).
 - [ ] 2: só a água das plantações da vila não congela; diagnosticar por que a das outras estruturas do mod não congela.

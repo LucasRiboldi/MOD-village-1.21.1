@@ -16,6 +16,8 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Regra 344, telemetria T3: o balanço diário dos itens nos baús da vila. O que entrou e saiu pelas portas do mod
@@ -38,6 +40,9 @@ public class ItemFlowGameTest implements FabricGameTest {
         owned.owning(worker);
 
         try {
+            context.setBlockState(new BlockPos(5, 2, 2), Blocks.CHEST);
+            ((Inventory) context.getWorld().getBlockEntity(context.getAbsolutePos(new BlockPos(5, 2, 2))))
+                    .setStack(0, new ItemStack(Items.OAK_PLANKS, 32));
             ItemFlow.clear();
             ItemFlow.report(context.getWorld(), 1);
 
@@ -50,8 +55,11 @@ public class ItemFlowGameTest implements FabricGameTest {
             String line = ItemFlow.report(context.getWorld(), 2);
 
             context.assertTrue(line.startsWith("VC_FLOW version=1 day=2 items="), "Regra 344: o começo: " + line);
-            context.assertTrue(line.contains(" oak_planks=10,3,0,0,12,5"),
-                    "Regra 344: entrou 10, saiu 3, recusado 0, de 0 para 12, 5 por fora: " + line);
+            // O baú que outro teste deixou por perto entra no estoque: vale a diferença, e não o total.
+            Matcher planks = Pattern.compile(" oak_planks=10,3,0,(\\d+),(\\d+),5(?: |$)").matcher(line);
+
+            context.assertTrue(planks.find() && Integer.parseInt(planks.group(2)) - Integer.parseInt(planks.group(1)) == 12,
+                    "Regra 344: entrou 10, saiu 3, recusado 0, 12 a mais no estoque, 5 por fora: " + line);
         } finally {
             ItemFlow.clear();
             owned.cleanUp();

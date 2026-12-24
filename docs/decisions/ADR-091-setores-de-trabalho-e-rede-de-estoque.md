@@ -34,6 +34,8 @@ item mora, então os baús se enchem de tudo e as peças que faltam ficam sem lu
 - Uma passada de arrumação, com orçamento por ciclo, leva o que está fora do lugar e junta as pilhas do mesmo tipo. O item
   só sai de um baú depois de caber inteiro no outro: nada some, nada é criado.
 - O teto por item (Regra 432) é da vila inteira. Quem produz um item no teto passa ao que falta no próprio ofício.
+- O item parado pelo teto volta quando sobra menos de uma pilha. O pedido de 09-12 dizia "até não restar nenhum", mas a
+  reserva dos ofícios (Regra 340) e o par de comida do rebanho nunca deixam zerar: o item ficaria parado para sempre.
 - O conteúdo dos baús no mundo continua sendo a única verdade. A rede só guarda a leitura do ciclo.
 
 ## Alternativas recusadas

@@ -54,6 +54,10 @@ public final class PublicChests {
             return 0;
         }
 
+        if (ItemCeiling.stops(colonyId, item)) {
+            return amount; // o item está no teto da vila (Regra 432)
+        }
+
         // Sem teto de compartimentos e do mais perto para o mais longe: um baú enche antes do seguinte
         // (Regra 143). O lenhador largava toras no chão com a vila a 38% (taiga simulada, 2026-10-28).
         int left = amount;

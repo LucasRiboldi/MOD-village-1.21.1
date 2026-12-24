@@ -84,6 +84,7 @@
       "com.villagecolony.fabric.work.OpenSitePlanGameTest",
       "com.villagecolony.fabric.work.BuildersGameTest",
       "com.villagecolony.fabric.work.TradeFlowGameTest",
+      "com.villagecolony.fabric.integration.StockNetworkGameTest",
       "com.villagecolony.fabric.work.GradeLayersGameTest",
       "com.villagecolony.fabric.work.GradeTerraceGameTest",
       "com.villagecolony.fabric.work.GroundSmoothingGameTest",

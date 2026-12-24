@@ -31,7 +31,9 @@ public class GradeRampGameTest implements FabricGameTest {
 
     static BlockPos arena(TestContext context, int away, IntBinaryOperator top) {
         ServerWorld world = context.getWorld();
-        BlockPos base = context.getAbsolutePos(BlockPos.ORIGIN).add(away, 20, 2_600_000);
+        BlockPos drawn = context.getAbsolutePos(BlockPos.ORIGIN).add(away, 20, 2_600_000);
+        // Sempre no canto de um quadrado da Regra 599: o servidor sorteia a posição, e a grade de 4 em 4 mudaria o caso medido.
+        BlockPos base = drawn.add(-Math.floorMod(drawn.getX(), 4), 0, -Math.floorMod(drawn.getZ(), 4));
 
         force(world, base, true);
 

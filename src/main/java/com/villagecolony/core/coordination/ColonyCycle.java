@@ -54,8 +54,8 @@ public final class ColonyCycle {
     /** O peso que a falta de comida soma ao fazendeiro na lista de contratação: passa qualquer falta de obra (Regra 233). */
     static final int FOOD_FIRST = 1_000_000;
 
-    /** Pedregulho guardado a partir do qual o mineiro sobra: 16 pilhas (Regra 233). */
-    static final int STONE_SURPLUS = 1_024;
+    /** Pedregulho guardado a partir do qual o mineiro sobra: 8 pilhas, abaixo do teto da vila (Regras 233 e 432). */
+    static final int STONE_SURPLUS = 512;
 
     private ColonyCycle() {
     }
