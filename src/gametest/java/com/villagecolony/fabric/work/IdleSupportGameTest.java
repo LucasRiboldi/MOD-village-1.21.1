@@ -57,7 +57,31 @@ public class IdleSupportGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** Regra 481: o prazo trava a volta ao ofício até completar doze minutos. */
+    /** Regra 625: a ajuda começa com trinta segundos sem pedido e acaba quando o trabalhador recebe um. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "leveling_shift_ends", tickLimit = 20)
+    public void theLevelingShiftEndsWithAnOrder(TestContext context) {
+        var world = context.getWorld();
+        var villager = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 2, 2));
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(villager.getBlockPos()));
+        var order = com.villagecolony.VillageColonyMod.TASKS.create(colony.id(),
+                com.villagecolony.core.task.model.TaskType.COLLECT_WOOD,
+                com.villagecolony.core.task.model.TaskPriority.PRODUCTION,
+                com.villagecolony.core.type.ResourceType.OAK_LOG, 4);
+
+        try {
+            context.assertTrue(LevelingShift.IDLE_BEFORE_SHIFT == 600, "trinta segundos equivalem a 600 tiques");
+            LevelingShift.begin(villager, world.getTime());
+            order.reserveFor(villager.getUuid());
+            LevelingShift.pass(world, colony, villager, false);
+            context.assertFalse(LevelingShift.isActive(villager, world.getTime()), "com pedido na mão o turno acaba");
+        } finally {
+            com.villagecolony.VillageColonyMod.TASKS.remove(order.id());
+            villager.discard();
+        }
+        context.complete();
+    }
+
+    /** Regra 481: o prazo vale enquanto não abre pedido do ofício (Regra 625). */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "idle_support")
     public void aLevelingShiftReservesTwelveMinutes(TestContext context) {
         var villager = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 2, 2));

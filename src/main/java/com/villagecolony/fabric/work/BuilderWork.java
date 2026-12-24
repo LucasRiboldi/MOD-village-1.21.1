@@ -23,13 +23,7 @@ import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ChestWithdrawer;
 import com.villagecolony.fabric.integration.ColonySupply;
 import com.villagecolony.fabric.integration.BiomeConstructionSupply;
-import net.minecraft.block.Block;
-import net.minecraft.block.enums.BedPart;
-import net.minecraft.block.enums.DoubleBlockHalf;
-import net.minecraft.state.property.Properties;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.CropBlock;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -135,6 +129,9 @@ public final class BuilderWork {
 
         /** Lugares de pé que a navegação recusou nesta tarefa — 2026-10-03. */
         final UnreachableSpots unreachable = new UnreachableSpots();
+
+        /** A peça que ele foi pôr (Regras 619 e 620). */
+        final BuilderPiece piece = new BuilderPiece();
 
         Job(Task task, UUID projectId) {
             this.task = task;
@@ -273,9 +270,12 @@ public final class BuilderWork {
             job.task.start();
         }
 
-        Optional<BlueprintBlock> next = project.nextBlock();
+        Optional<BlueprintBlock> next = BuilderPiece.next(world, project, job);
 
         if (next.isEmpty()) {
+            if (project.nextBlock().isPresent()) {
+                return true; // só resta a peça que o outro construtor foi pôr (Regra 620)
+            }
             job.unreachable.reset();
 
             if (project.isFinished()) {
@@ -339,6 +339,10 @@ public final class BuilderWork {
                                         world, project, villager, target));
 
                 return false;
+            }
+
+            if (job.piece.nearer(villager, target)) {
+                job.stalled = 0; // o contador só corre quando ele não se aproxima (Regra 619)
             }
 
             // A peça que não se alcança fica de lado, e a obra segue pela próxima — A-6.

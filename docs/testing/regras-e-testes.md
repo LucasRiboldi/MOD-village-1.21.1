@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 502
+- **Cita a regra:** 510
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -258,7 +258,7 @@ classe prova menos ainda.
 | 245 | Cama longe vem para perto (autor 11-11, opção T3b): na troca de camas do amanhecer (Regra… | cita | BedPlanTest |
 | 246 | Arrumar o chão é trabalho (autor 11-11, opção O2a): quem nivela, tapa buraco ou devolve a… | cita | WorkTimeSwingGameTest, WorkTimeTest |
 | 247 | Construtor sem obra arruma o chão (autor 11-11, opção O1b): o construtor sem obra aberta,… | cita | GroundSmoothingGameTest |
-| 248 | Um terço da madeira fica em tora (autor 11-11, opção O2c): o carpinteiro converte em tábu… | cita | ColonyGoalsTest, RawWithoutReserveTest |
+| 248 | Um terço da madeira fica em tora (autor 11-11, opção O2c): o carpinteiro converte em tábu… | cita | RawWithoutReserveTest |
 | 249 | Fundição sem cru chama o pedreiro (autor 11-11, opção O2b-1): a cada ciclo, a tarefa de f… | cita | FurnaceFeedGameTest |
 | 250 | A rua nasce no chão novo (autor 11-11, opção A): na geração, a coluna que o solo da vila… | cita | VillageGroundGameTest |
 | 251 | Flor e muda não seguram a coluna (autor 12-11, opção A): na geração, a varredura do topo… | cita | VillageGroundGameTest |
@@ -283,7 +283,7 @@ classe prova menos ainda.
 | 270 | Sem ofício fora das análises (autor 13-11, ADR-055 item 7): o aldeão sem ofício do mod nã… | cita | WorkTimeSwingGameTest, test_action_report, test_time_ledger |
 | 271 | A muda do bosque surge se faltar no estoque, também no deserto (autor 13-11, ADR-055 item… | cita | VillageGroveGameTest |
 | 272 | Corante das flores (autor 13-11, ADR-055 item 11): no ócio do ofício, o pastor colhe uma… | cita | ShepherdDyesGameTest |
-| 273 | Um construtor por vila (autor 13-11, ADR-055): a vila tem uma obra aberta por vez, então… | cita | ProfessionGrowthTest, ProfessionPolicySetTest, ProfessionShunTest |
+| 273 | Um construtor por vila (autor 13-11, ADR-055): a vila tem uma obra aberta por vez, então… | cita | ProfessionGrowthTest, ProfessionShunTest |
 | 274 | A obra conta como trabalho do construtor (autor 13-11, ADR-055 item 14): sem trabalho med… | cita | BedChoiceGameTest |
 | 275 | Soleira de casa não é curral (autor 13-11, jogo da 0.4.75): o que se alcança passando por… | cita | FencedInGameTest, PenEscapeOutTest |
 | 276 | Alçapão em pé se pula e se evita (autor 13-11, jogo da 0.4.79): o alçapão aberto prende c… | cita | FencedInGameTest |
@@ -626,3 +626,11 @@ classe prova menos ainda.
 | 616 | A obra que abre deixa o chão na altura do plano da vila (escolha do autor 24-12, jogo da… | cita | OpenSitePlanGameTest |
 | 617 | A porta sem caminho a pé vem antes de tudo (escolha do autor 24-12, jogo da 0.4.298: casa… | cita | DoorAccessTest, GradeYardGameTest, test_game_report |
 | 618 | O histórico de terreno não perde quadro (escolha do autor 24-12, jogo da 0.4.298: 8 quadr… | cita | TerrainChronicleGameTest |
+| 619 | O construtor que se aproxima não larga a peça (escolha do autor 23-12, jogo da 0.4.297: "… | cita | BuildersGameTest |
+| 620 | O segundo construtor a partir de 40 moradores (escolha do autor 24-12, opção C; emenda a… | cita | BuildersGameTest, ConstructionProjectTest, ProfessionGrowthTest |
+| 621 | O pastor segue tosquiando até 256 lãs (escolha do autor 23-12, jogo da 0.4.297: "corrigir… | cita | IdleFixesGameTest, TradeFlowGameTest |
+| 622 | Na terceira falha a árvore cai de longe (escolha do autor 23-12, jogo da 0.4.297: "depois… | cita | TradeFlowGameTest |
+| 623 | O mineiro tenta um desvio curto antes de soltar a tarefa (escolha do autor 23-12, jogo da… | cita | MineDescentLeaseGameTest, TradeFlowGameTest |
+| 624 | A peça da obra só surge quando o material para de chegar (escolha do autor 23-12, jogo da… | cita | TradeFlowGameTest |
+| 625 | Estoque maior, e ajuda no chão em 30 segundos (escolha do autor 23-12, jogo da 0.4.297: "… | cita | ColonyCycleRunnerGameTest, IdleSupportGameTest, ItemStockGameTest |
+| 626 | Vaga a mais só com fila (escolha do autor 24-12, opção C; emenda as Regras 38, 189, 233 e… | cita | ProfessionDemandTest, TradeFlowGameTest |

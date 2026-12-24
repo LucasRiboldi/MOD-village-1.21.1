@@ -50,7 +50,7 @@ import java.util.UUID;
  * descendo a receita até {@link #DEPTH} degraus, e todas as peças de madeira do jogo
  * ({@link #isWoodPiece}, autor 2026-10-12: "um pouco de todas as peças de madeira"); entram também os blocos
  * fabricáveis de pedra e metal (autor 2026-10-31), pela divisão do
- * {@link CraftFamily}. Cada um vai até a reserva da classe dele ({@link StockReserve}, ADR-062, Regra 340: 4, 12 ou 1;
+ * {@link CraftFamily}. Cada um vai até a reserva da classe dele ({@link StockReserve}, ADR-062, Regra 340: 16, 48 ou 2;
  * a bancada do mod nunca), em rodízio. A obra vem antes: a ordem de estoque é uma
  * tarefa de fabricação, e o artesão atende primeiro a peça que a obra espera
  * ({@code CraftingSteps.produceForWork}); com a obra aberta parada esperando material, nenhuma ordem de estoque abre e a

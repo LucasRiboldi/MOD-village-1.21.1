@@ -39,10 +39,10 @@ public final class ProfessionPolicySet {
             defaults.put(type, ProfessionPolicy.defaults());
         }
 
-        // Uma obra aberta por vila, um construtor (Regra 273, ADR-055).
+        // Uma obra aberta por vila: um construtor, e o segundo a partir de 40 moradores (Regra 620, HiringQuota).
         ProfessionPolicy builder = ProfessionPolicy.defaults();
 
-        defaults.put(ProfessionType.BUILDER, new ProfessionPolicy(builder.enabled(), 1, builder.searchRadius()));
+        defaults.put(ProfessionType.BUILDER, new ProfessionPolicy(builder.enabled(), 2, builder.searchRadius()));
         return new ProfessionPolicySet(defaults, List.of(
                 ProfessionType.MINER, ProfessionType.LUMBERJACK, ProfessionType.MASON,
                 ProfessionType.SMELTER, ProfessionType.CARPENTER, ProfessionType.FARMER,

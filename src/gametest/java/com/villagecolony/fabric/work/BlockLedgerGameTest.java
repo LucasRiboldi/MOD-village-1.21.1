@@ -47,7 +47,7 @@ public class BlockLedgerGameTest implements FabricGameTest {
 
             context.assertTrue(line.startsWith("VC_BLOCKS version=1 colony=" + colony.id().toString().substring(0, 8)
                     + " day=7 blocks="), "Regra 342: o começo da linha: " + line);
-            context.assertTrue(line.contains(" oak_planks=V,12,40,2,1,0"), "Regra 342: a tábua das vilas: " + line);
+            context.assertTrue(line.contains(" oak_planks=V,48,40,2,1,0"), "Regra 342: a tábua das vilas: " + line);
             context.assertTrue(line.contains(" oak_log=R,256,9,0,0,0"), "Regra 342: a tora é cru: " + line);
             context.assertTrue(line.contains(" cobblestone=R,256,0,0,0,36"), "Regra 342: o pedregulho que surgiu: " + line);
             context.assertFalse(line.contains("stick"), "Regra 342: graveto não é bloco: " + line);

@@ -234,7 +234,8 @@ public final class TreeChoice {
         }
 
         Optional<BlockPos> stand = TreeApproach.find(world, villager, plan.base());
-        if (stand.isEmpty()) {
+        boolean fromAfar = stand.isEmpty() && villager.isOnGround() && TreeApproach.failedEnough(world, plan.base());
+        if (stand.isEmpty() && !fromAfar) {
             WorkTargets.clear(villager.getUuid());
             if (villager.isOnGround()) {
                 TreeApproach.pause(world, plan.base(), trunkGroup);
@@ -259,14 +260,19 @@ public final class TreeChoice {
         job.stalled = 0;
         job.closest = Double.MAX_VALUE;
         job.noCloser = 0;
-        job.alternateStand = stand.get();
+        job.alternateStand = stand.orElse(null);
+        job.fromAfar = false;
         job.triedAlternateStand = false;
 
         if (job.task.state() == TaskState.RESERVED) {
             job.task.start();
         }
 
-        TreeApproach.walkTo(world, villager, job);
+        if (fromAfar) {
+            TreeApproach.fellFromAfar(villager, job);
+        } else {
+            TreeApproach.walkTo(world, villager, job);
+        }
 
         return LumberjackWork.Outcome.SEARCHED;
     }

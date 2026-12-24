@@ -103,9 +103,9 @@ final class ShepherdDelivery {
         if (openedAt < 0) {
             boolean atFront = animal.squaredDistanceTo(Vec3d.ofBottomCenter(pen.outside())) <= 0.75 * 0.75
                     || animal.getBoundingBox().intersects(new net.minecraft.util.math.Box(pen.gate()));
-            if (!atFront || !pen.reach().contains(shepherd.getBlockPos())) return false;
+            if (!atFront || !pen.reach().contains(PenFeet.of(shepherd))) return false;
             var residents = world.getEntitiesByClass(AnimalEntity.class, ShepherdPens.areaOf(pen),
-                    resident -> resident != animal && resident.isAlive() && pen.reach().contains(resident.getBlockPos()));
+                    resident -> resident != animal && resident.isAlive() && pen.reach().contains(PenFeet.of(resident)));
             if (!PenGateGuard.hold(pen.gate(), residents)) return false;
             openedAt = now;
         }
@@ -130,7 +130,7 @@ final class ShepherdDelivery {
             if (!PenMoves.fly(shepherd, motion, crossing, now)) return false;
             airborne = false;
         }
-        if (shepherd.isOnGround() && pen.reach().contains(shepherd.getBlockPos()) == entering
+        if (shepherd.isOnGround() && pen.reach().contains(PenFeet.of(shepherd)) == entering
                 && !FencedIn.isBarrier(world.getBlockState(shepherd.getBlockPos().down()))) {
             reset();
             return true;

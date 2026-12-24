@@ -12,20 +12,20 @@ class BlockReserveTest {
     @Test
     void aPieceTheVillagesUseByTheThousandIsAVillagePieceAndKeepsTwelve() {
         assertEquals(StockClass.VILLAGE, BlockReserve.classOf("minecraft:oak_stairs", true));
-        assertEquals(12, BlockReserve.reserveOf("minecraft:oak_stairs", true));
+        assertEquals(48, BlockReserve.reserveOf("minecraft:oak_stairs", true));
     }
 
     @Test
     void aWorkbenchTheVillagesHaveUnderTenOfIsSpecialAndKeepsOne() {
         assertEquals(StockClass.SPECIAL, BlockReserve.classOf("minecraft:crafting_table", true));
         assertEquals(StockClass.SPECIAL, BlockReserve.classOf("minecraft:stone_bricks", true));
-        assertEquals(1, BlockReserve.reserveOf("minecraft:cartography_table", true));
+        assertEquals(2, BlockReserve.reserveOf("minecraft:cartography_table", true));
     }
 
     @Test
     void aCraftedBlockOutsideTheVillagesKeepsFour() {
         assertEquals(StockClass.CRAFTED, BlockReserve.classOf("minecraft:glass", true));
-        assertEquals(4, BlockReserve.reserveOf("minecraft:polished_andesite", true));
+        assertEquals(16, BlockReserve.reserveOf("minecraft:polished_andesite", true));
     }
 
     @Test
@@ -43,8 +43,8 @@ class BlockReserveTest {
 
     @Test
     void theResourceTypesFollowTheirProduction() {
-        assertEquals(12, BlockReserve.reserveOf(ResourceType.OAK_PLANKS));
-        assertEquals(4, BlockReserve.reserveOf(ResourceType.GLASS));
+        assertEquals(48, BlockReserve.reserveOf(ResourceType.OAK_PLANKS));
+        assertEquals(16, BlockReserve.reserveOf(ResourceType.GLASS));
         assertEquals(256, BlockReserve.reserveOf(ResourceType.OAK_LOG));
     }
 }

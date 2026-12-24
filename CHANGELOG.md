@@ -18,6 +18,18 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.301] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.301.md), com evidências e o que olhar no próximo jogo.
+
+- O construtor que se aproxima não larga a peça, e a vila com 40 moradores tem dois na mesma obra (Regras 619 e 620).
+- Tosquia até 256 de cada lã; a horta do curral conta como dentro dele (Regra 621).
+- Na terceira falha de caminho a árvore cai de longe (Regra 622).
+- O mineiro tenta um desvio curto antes de largar a tarefa (Regra 623).
+- A peça da obra só surge quando o material para de chegar; a tocha da obra usa o carvão guardado (Regra 624).
+- Reservas maiores dos artesãos e ajuda no nivelamento em 30 segundos (Regra 625).
+- Vaga nova só com fila de pedidos (Regra 626).
+
 ## [0.4.300] — candidata de 2026-12-24
 
 - [Registro da versão](docs/releases/v0.4.300.md), com evidências e o que olhar no próximo jogo.

@@ -403,7 +403,7 @@ final class ShepherdHerding {
         BlockPos goal = herd.pen != null ? herd.pen.outside() : herd.fence;
 
         if (herd.pen != null && (atGate(herd.phase) || shepherd.getBlockPos().isWithinDistance(goal, REACH)
-                || herd.pen.reach().contains(shepherd.getBlockPos()))) {
+                || herd.pen.reach().contains(PenFeet.of(shepherd)))) {
             if (!(world.getBlockState(herd.fence).getBlock() instanceof net.minecraft.block.FenceGateBlock)) {
                 abort(world, shepherdId, herd, "gate_missing");
                 return false;
@@ -417,7 +417,7 @@ final class ShepherdHerding {
                             && PenJump.deliver(world, shepherdId, herd.pen, animal)))) {
                 herd.delivery.reset();
                 herd.phase = Phase.JUMP_OUT;
-                return herd.pen.reach().contains(shepherd.getBlockPos());
+                return herd.pen.reach().contains(PenFeet.of(shepherd));
             }
             if (herd.phase == Phase.LEAD) {
                 WorkTargets.clear(shepherdId);

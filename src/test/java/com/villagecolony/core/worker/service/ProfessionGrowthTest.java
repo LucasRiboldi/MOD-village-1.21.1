@@ -85,7 +85,7 @@ class ProfessionGrowthTest {
         com.villagecolony.core.worker.model.ProfessionPolicySet saved = new com.villagecolony.core.worker.model.ProfessionPolicySet(
                 old, com.villagecolony.core.worker.model.ProfessionPolicySet.defaults().hiringOrder());
 
-        assertTrue(HiringQuota.atMaximum(ProfessionType.BUILDER, java.util.Map.of(ProfessionType.BUILDER, 1), saved),
+        assertTrue(HiringQuota.atMaximum(ProfessionType.BUILDER, java.util.Map.of(ProfessionType.BUILDER, 1), saved, 39),
                 "Regra 273: com a política antiga, o segundo construtor ainda cabia");
     }
 
@@ -115,6 +115,21 @@ class ProfessionGrowthTest {
 
         assertEquals(1, assign(31));
         assertEquals(3, count(ProfessionType.LUMBERJACK));
+    }
+
+    /** Regra 620: a partir de 40 moradores a vila contrata o segundo construtor, e nunca o terceiro. */
+    @Test
+    void fortyAdultsHaveASecondBuilder() {
+        addWorkers(90);
+
+        assign(39);
+        assertEquals(1, count(ProfessionType.BUILDER), "Regra 620: com 39 adultos basta um construtor");
+
+        assign(40);
+        assertEquals(2, count(ProfessionType.BUILDER), "Regra 620: com 40 adultos cabe o segundo construtor");
+
+        assign(90);
+        assertEquals(2, count(ProfessionType.BUILDER), "Regra 620: a obra é uma só, e o terceiro não teria o que fazer");
     }
 
     @Test

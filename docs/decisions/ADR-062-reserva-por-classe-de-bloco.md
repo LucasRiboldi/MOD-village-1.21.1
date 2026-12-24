@@ -19,9 +19,9 @@ O estoque guardado nos baús segue a classe do bloco. Os pedidos das profissões
 | Classe | O que é | Guarda |
 |---|---|---|
 | **CRU** | o que o aldeão recolhe do mundo: tora, pedra, terra, areia, trigo e as colheitas, argila, neve | até 256 (teto) |
-| **FABRICADO** | o que junta cru ou outros blocos e não aparece nas vilas geradas | 4 |
-| **VILA** | fabricado com 10 ou mais blocos nas estruturas das vilas geradas | 12 |
-| **ESPECIAL** | fabricado com menos de 10 blocos nas estruturas das vilas geradas (as bancadas, a fogueira, cama e tapete de cor rara) | 1 |
+| **FABRICADO** | o que junta cru ou outros blocos e não aparece nas vilas geradas | 16 (era 4; Regra 625) |
+| **VILA** | fabricado com 10 ou mais blocos nas estruturas das vilas geradas | 48 (era 12; Regra 625) |
+| **ESPECIAL** | fabricado com menos de 10 blocos nas estruturas das vilas geradas (as bancadas, a fogueira, cama e tapete de cor rara) | 2 (era 1; Regra 625) |
 
 1. **A contagem das vilas** sai das estruturas Vanilla `village/<estilo>/...` dos cinco estilos, sem as vilas zumbi
    (`scripts/village_block_counts.py`), e fica num arquivo de dados do mod
@@ -32,8 +32,8 @@ O estoque guardado nos baús segue a classe do bloco. Os pedidos das profissões
 4. **Sai a metade.** A tora não fica mais guardada pela metade (Regra 5), e o cru vai à fornalha sem a reserva de metade:
    o cru vira fabricado para atender pedido ou completar a reserva da classe, que é pequena. O teto de 256 do cru fica.
 5. **O teto do fabricado** passa a ser a reserva da classe; a meta da obra continua passando dele. Abaixo da reserva
-   sai ao menos uma receita, mesmo que ela renda mais que a reserva: sem isso, o tijolo de pedra (receita de 4,
-   reserva 1) e a vidraça (receita de 16, reserva 12) nunca seriam feitos.
+   sai ao menos uma receita, mesmo que ela renda mais que a reserva: sem isso, com as reservas de então (1, 4 e 12), o tijolo de
+   pedra (receita de 4) e a vidraça (receita de 16) nunca seriam feitos.
 6. **Fora da decisão.** As travas pequenas de cru (lã 16, pó de osso 16, trigo 8, semente 8, areia 16, lingote 64, cru
    dos produtos de valor 64, manutenção 32, peças de bioma 32) ficam como estão até a medida da fase 4 (`VC_KEEP`).
 

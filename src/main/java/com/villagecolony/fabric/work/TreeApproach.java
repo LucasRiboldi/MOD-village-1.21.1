@@ -16,14 +16,20 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/** Regra 576: acesso verificável ao tronco e pausa breve quando a busca falha. */
+/** Regras 576 e 622: acesso verificável ao tronco, pausa breve quando a busca falha e corte de longe na terceira falha. */
 final class TreeApproach {
 
     private static final int PAUSE_TICKS = 600;
     private static final Map<GlobalPos, Long> PAUSED_UNTIL = new HashMap<>();
 
+    /** Quantas falhas de caminho a árvore soma antes de cair de longe (Regra 622). */
+    static final int FAILURES_BEFORE_AFAR = 3;
+
+    /** As falhas de caminho de cada árvore, pela base; saem quando ela cai. */
+    private static final Map<GlobalPos, Integer> FAILURES = new HashMap<>();
+
     static {
-        ServerMemory.register(TreeApproach.class, TreeApproach::clearPauses);
+        ServerMemory.register(TreeApproach.class, TreeApproach::clearAll);
     }
 
     private TreeApproach() {
@@ -123,6 +129,28 @@ final class TreeApproach {
                 && stand.isWithinDistance(path.getEnd().getBlockPos(), LumberjackWork.REACH);
     }
 
+    /** Soma uma falha de caminho; na terceira a árvore cai de longe (Regra 622). */
+    static boolean failedEnough(ServerWorld world, BlockPos base) {
+        return FAILURES.merge(GlobalPos.create(world.getRegistryKey(), base.toImmutable()), 1, Integer::sum)
+                >= FAILURES_BEFORE_AFAR;
+    }
+
+    /** O lenhador corta de onde está. */
+    static void fellFromAfar(VillagerEntity villager, LumberjackWork.Job job) {
+        job.fromAfar = true;
+        job.stall.reset();
+        job.stalled = 0;
+        WorkTargets.clear(villager.getUuid());
+        VillageColonyMod.LOGGER.info("VC_LUMBER_TREE_AFAR tree={} worker={} distance={} failures={} rule=622",
+                job.plan.base().toShortString(), LumberjackReport.shortId(villager.getUuid()),
+                (int) Math.sqrt(villager.getBlockPos().getSquaredDistance(job.plan.base())), FAILURES_BEFORE_AFAR);
+    }
+
+    /** A árvore caiu: a conta de falhas dela acaba. */
+    static void felled(ServerWorld world, BlockPos base) {
+        FAILURES.remove(GlobalPos.create(world.getRegistryKey(), base));
+    }
+
     /** O tronco inteiro sai da busca por 30 segundos de servidor. */
     static void pause(ServerWorld world, BlockPos base, List<BlockPos> trunk) {
         long now = world.getTime();
@@ -143,5 +171,10 @@ final class TreeApproach {
 
     static void clearPauses() {
         PAUSED_UNTIL.clear();
+    }
+
+    private static void clearAll() {
+        PAUSED_UNTIL.clear();
+        FAILURES.clear();
     }
 }

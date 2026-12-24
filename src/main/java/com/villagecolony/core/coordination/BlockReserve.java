@@ -34,11 +34,11 @@ public final class BlockReserve {
 
     public static final int RAW_CEILING = 256;
 
-    public static final int CRAFTED = 4;
+    public static final int CRAFTED = 16;
 
-    public static final int VILLAGE = 12;
+    public static final int VILLAGE = 48;
 
-    public static final int SPECIAL = 1;
+    public static final int SPECIAL = 2;
 
     /** A partir de quantos blocos nas vilas geradas o fabricado é da vila. */
     public static final int VILLAGE_MIN = 10;

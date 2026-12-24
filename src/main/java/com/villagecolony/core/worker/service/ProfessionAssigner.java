@@ -251,7 +251,7 @@ public final class ProfessionAssigner {
                 && index < adultPopulation; index++) {
             ProfessionType type = foundationOrder.get(index);
 
-            if (HiringQuota.atMaximum(type, counts, policies)
+            if (HiringQuota.atMaximum(type, counts, policies, adultPopulation)
                     || counts.getOrDefault(type, 0) >= 1) {
                 continue;
             }
@@ -314,8 +314,9 @@ public final class ProfessionAssigner {
         }
 
         for (ProfessionType type : growthOrder) {
-            // O ofício que já sobra não ganha vaga nova (Regra 233): a vaga passa ao seguinte.
-            if (HiringQuota.atMaximum(type, counts, policies)
+            // O ofício que já sobra (Regra 233) ou sem fila (Regra 626) não ganha vaga nova: a vaga passa ao seguinte.
+            if (HiringQuota.atMaximum(type, counts, policies, adultPopulation)
+                    || ProfessionDemand.awaitsQueue(colonyId, type, counts.getOrDefault(type, 0))
                     || ProfessionDemand.surplusOf(colonyId).contains(type)
                     || ProfessionDemand.atCap(colonyId, type, counts.getOrDefault(type, 0))
                     || counts.getOrDefault(type, 0)

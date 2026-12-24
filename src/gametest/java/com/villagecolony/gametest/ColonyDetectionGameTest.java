@@ -7,6 +7,7 @@ import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.core.worker.service.ProfessionAssigner;
+import com.villagecolony.core.worker.service.ProfessionDemand;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.event.VillageDetectionHandler;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -272,16 +273,18 @@ public class ColonyDetectionGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** Trinta adultos precisam preencher as duas vagas de cada produtor. */
+    /** Trinta adultos preenchem as duas vagas de cada produtor; quem vive de pedido só tem a segunda com fila (Regra 626). */
     private static void assertTwoWorkersPerProducer(TestContext context, List<Worker> crew) {
         for (var type : ProfessionAssigner.PRODUCER_ORDER) {
             long employed = crew.stream()
                     .filter(worker -> worker.profession().filter(type::equals).isPresent())
                     .count();
 
+            int expected = ProfessionDemand.BY_QUEUE.contains(type) ? 1 : 2;
+
             context.assertTrue(
-                    employed >= 2,
-                    type + ": esperava ao menos 2 trabalhadores, achei " + employed);
+                    employed >= expected,
+                    type + ": esperava ao menos " + expected + " trabalhadores, achei " + employed);
         }
     }
 

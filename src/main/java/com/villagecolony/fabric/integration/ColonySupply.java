@@ -69,7 +69,7 @@ public final class ColonySupply {
             return true;
         }
 
-        if (!craft(world, chests, item)) {
+        if (!CoalReserve.making(colonyId, item, () -> craft(world, chests, item))) {
             return false;
         }
 
@@ -87,7 +87,8 @@ public final class ColonySupply {
     public static boolean stock(ServerWorld world, UUID colonyId, ColonyPos near, Item item) {
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colonyId, near);
 
-        return ColonyChests.countIn(world, chests, item) > 0 || craft(world, chests, item);
+        return ColonyChests.countIn(world, chests, item) > 0
+                || CoalReserve.making(colonyId, item, () -> craft(world, chests, item));
     }
 
     /**
@@ -105,7 +106,7 @@ public final class ColonySupply {
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colonyId, near);
 
         return ColonyChests.countIn(world, chests, item) >= target
-                || craft(world, chests, item);
+                || CoalReserve.making(colonyId, item, () -> craft(world, chests, item));
     }
 
     /**
@@ -142,7 +143,7 @@ public final class ColonySupply {
             return new StockResult(StockStatus.GOAL_MET, 0);
         }
 
-        return craftResult(world, chests, item, RECIPE_DEPTH);
+        return CoalReserve.making(colonyId, item, () -> craftResult(world, chests, item, RECIPE_DEPTH));
     }
 
     /**
@@ -157,7 +158,8 @@ public final class ColonySupply {
 
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colonyId, near);
 
-        return ColonyChests.countIn(world, chests, item) > 0 || enoughFor(world, chests, item);
+        return ColonyChests.countIn(world, chests, item) > 0
+                || CoalReserve.making(colonyId, item, () -> enoughFor(world, chests, item));
     }
 
     /** Se os baús pagam mais uma receita deste item, mesmo já havendo peça guardada (Regra 484). */
@@ -168,8 +170,8 @@ public final class ColonySupply {
     /**
      * Fabrica o item com o que os baús têm.
      *
-     * <p>O carvão da reserva não conta como material (Regra 584,
-     * {@link CoalReserve}).
+     * <p>O carvão da reserva só conta como material da peça que a obra
+     * aberta pede (Regras 584 e 624, {@link CoalReserve}).
      *
      * <p>Três conferências antes de gastar qualquer coisa, e cada uma
      * evita destruir material do jogador: a receita existe com todos os

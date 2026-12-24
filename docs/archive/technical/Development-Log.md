@@ -2,6 +2,12 @@
 
 # Development-Log.md
 
+## 24-12-2026 — 0.4.301, profissões
+
+- Terceira versão da opção C (Regras 619 a 626). Doze testes de jogo falharam antes da correção, pela causa esperada, e os unitários da contratação e das reservas também.
+- O baú comum abre só 3 espaços por item (ADR-036), então 256 lãs não cabem num baú: a falta de lugar passou a encerrar a espera do pastor junto com o teto.
+- Sentinela `fast` `20261224T160135Z`: 2.282 unitários, 7 testes de propriedades e 1.667 GameTests, sem falha. JAR com SHA-256 `ef443d2973572fbb0b23ee40ccb0ad05f1e0eda34b91dd8da73c81bf040f7866` nas três cópias.
+
 ## 24-12-2026 — 0.4.300, terreno e ruas
 
 - Segunda versão da opção C (Regras 611 a 618). Dez dos 18 primeiros testes de terreno falharam antes da correção, pela causa esperada, e o do resumo do histórico também.

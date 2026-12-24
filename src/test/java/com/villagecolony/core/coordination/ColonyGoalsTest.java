@@ -63,7 +63,7 @@ class ColonyGoalsTest {
 
         Map<ResourceType, Integer> goal = ColonyGoals.of(colony(), stock, 0, 1000);
 
-        assertEquals(12, goal.get(ResourceType.OAK_PLANKS), "Regra 340: vinte toras dão só as 12 tábuas da reserva");
+        assertEquals(48, goal.get(ResourceType.OAK_PLANKS), "Regra 340: vinte toras dão só as 48 tábuas da reserva");
     }
 
     /**
@@ -132,7 +132,7 @@ class ColonyGoalsTest {
     /** Sem obra, a tora vira tábua só até a reserva da tábua (Regra 340). */
     @Test
     void withoutAWorkOnlyThePlankReserveIsConverted() {
-        assertEquals(3, StockRules.logsThatMayBeConverted(20, 0, 0, 0));
+        assertEquals(12, StockRules.logsThatMayBeConverted(20, 0, 0, 0));
     }
 
     /** A obra converte o que precisa, além da metade — mas não a tora que ela pede bruta (A-1). */
@@ -140,7 +140,7 @@ class ColonyGoalsTest {
     void theWorkConvertsPastTheHalfButKeepsItsRawLogs() {
         assertEquals(15, StockRules.logsThatMayBeConverted(20, 0, 0, 60), "60 tábuas pedem 15 toras");
         assertEquals(4, StockRules.logsThatMayBeConverted(20, 0, 16, 60), "16 toras brutas da obra ficam toras");
-        assertEquals(3, StockRules.logsThatMayBeConverted(20, 0, 0, 8), "pedido pequeno: vale a reserva da tábua (Regra 340)");
+        assertEquals(12, StockRules.logsThatMayBeConverted(20, 0, 0, 8), "pedido pequeno: vale a reserva da tábua (Regra 340)");
     }
 
     /**
@@ -168,11 +168,11 @@ class ColonyGoalsTest {
         }
     }
 
-    /** Sem tora guardada (Regra 340): a tora vira tábua até a reserva da tábua, 12, e o resto fica em tora. */
+    /** Sem tora guardada (Regra 340): a tora vira tábua até a reserva da tábua, 48, e o resto fica em tora. */
     @Test
     void logsBecomePlanksOnlyUpToThePlankReserve() {
-        assertEquals(3, StockRules.logsToConvert(20, 0), "vinte toras dão as 12 tábuas da reserva com três");
-        assertEquals(0, StockRules.logsToConvert(10, 40), "quarenta tábuas já passam da reserva");
+        assertEquals(12, StockRules.logsToConvert(20, 0), "vinte toras dão as 48 tábuas da reserva com doze");
+        assertEquals(0, StockRules.logsToConvert(10, 50), "cinquenta tábuas já passam da reserva");
         assertEquals(0, StockRules.logsToConvert(135, 1257));
         assertEquals(0, StockRules.logsToConvert(0, 0));
     }
@@ -181,8 +181,8 @@ class ColonyGoalsTest {
     @Test
     void withoutAWorkThePlanksStopAtTheReserve() {
         assertEquals(0, StockRules.logsToConvert(347, 1232), "o estoque do playtest ainda pedia conversão");
-        assertEquals(1, StockRules.logsToConvert(400, 10), "falta uma tora até a reserva");
-        assertEquals(0, StockRules.logsToConvert(400, 12), "na reserva, nada");
+        assertEquals(1, StockRules.logsToConvert(400, 46), "falta uma tora até a reserva");
+        assertEquals(0, StockRules.logsToConvert(400, 48), "na reserva, nada");
         assertEquals(30, StockRules.logsThatMayBeConverted(400, 12, 0, 132), "a obra passa da reserva");
     }
 
@@ -416,15 +416,14 @@ class ColonyGoalsTest {
      * <p><b>Eram 100 até 2026-09-05</b> — metade dos duzentos que cabem.
      * Oito toras não fazem cem tábuas, e a meta pedia assim mesmo: quem
      * respondia era o fabricante, moendo as oito e parando em trinta e
-     * duas. Agora o teto é a reserva — cinco toras convertidas, três
-     * guardadas, vinte tábuas (Regra 248).
+     * duas. Agora o teto é a reserva da tábua (Regra 340).
      */
     @Test
     void thePlankGoalIsCappedByTheLogReserve() {
         Map<ResourceType, Integer> goal = ColonyGoals.of(
-                colony(), owned(ResourceType.OAK_LOG, 8), 0, 200);
+                colony(), owned(ResourceType.OAK_LOG, 20), 0, 200);
 
-        assertEquals(12, goal.get(ResourceType.OAK_PLANKS), "Regra 340: a reserva da tábua");
+        assertEquals(48, goal.get(ResourceType.OAK_PLANKS), "Regra 340: a reserva da tábua");
     }
 
     /**
@@ -539,7 +538,7 @@ class ColonyGoalsTest {
         Map<ResourceType, Integer> missing = ResourceDemand.deficit(
                 ColonyGoals.of(colony(), stock, 0, 200), stock);
 
-        assertEquals(12, missing.get(ResourceType.OAK_PLANKS), "Regra 340: a reserva da tábua");
+        assertEquals(32, missing.get(ResourceType.OAK_PLANKS), "oito toras dão 32 tábuas, abaixo da reserva (Regra 340)");
     }
 
     // --- a segunda metade da Regra 5: a obra manda ---
@@ -571,7 +570,7 @@ class ColonyGoalsTest {
         Map<ResourceType, Integer> goal =
                 ColonyGoals.of(colony(), ResourceTally.of(counts), 0, 100, 0);
 
-        assertEquals(12, goal.get(ResourceType.OAK_PLANKS), "dez toras e quatro tábuas: duas viram tábua até 12");
+        assertEquals(44, goal.get(ResourceType.OAK_PLANKS), "dez toras e quatro tábuas dão 44, abaixo da reserva de 48");
     }
 
     /**
@@ -873,7 +872,7 @@ class ColonyGoalsTest {
         Map<ResourceType, Integer> goal = ColonyGoals.of(
                 colony(), owned(ResourceType.OAK_LOG, 100), 0, 40, WorkDemand.none());
 
-        assertEquals(12, goal.get(ResourceType.OAK_PLANKS), "Regra 340: a reserva da tábua, abaixo da metade do espaço");
+        assertEquals(20, goal.get(ResourceType.OAK_PLANKS), "a metade do espaço, abaixo da reserva da tábua");
     }
 
     /** Lã só vira meta quando alguma casa está sem cama. */

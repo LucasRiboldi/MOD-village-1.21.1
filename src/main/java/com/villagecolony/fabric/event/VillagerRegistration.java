@@ -168,6 +168,8 @@ final class VillagerRegistration {
         com.villagecolony.core.worker.service.GradeCrew.measure(colony.id(), (int) VillageColonyMod.BUILDINGS
                 .ofColony(colony.id()).stream().filter(com.villagecolony.core.construction.model.Building::finished)
                 .count());
+        // A vaga a mais de quem vive de pedido só abre com fila (Regra 626).
+        com.villagecolony.fabric.work.HiringQueue.measure(world, colony);
         int assigned = ProfessionAssigner.assignMissing(
                 VillageColonyMod.WORKERS,
                 colony.id(),

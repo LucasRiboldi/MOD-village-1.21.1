@@ -103,6 +103,9 @@ public final class TreeFelling {
         deposit(world, storage, pos, drops);
 
         job.index++;
+        if (job.isBetweenTrees()) {
+            TreeApproach.felled(world, job.plan.base());
+        }
         job.progress = 0;
         job.required = 0;
         job.stalled = 0;

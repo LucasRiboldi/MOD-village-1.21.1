@@ -14,11 +14,12 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Regra 481: quem ficou sem serviço pode assumir o nivelamento por pelo menos doze minutos. O caminho sem o grafo por cima
+ * Regras 481 e 625: quem ficou trinta segundos sem pedido assume o nivelamento por até doze minutos; o pedido do ofício dele
+ * encerra o turno. O caminho sem o grafo por cima
  * não entra no turno: só o Zelador o troca (Regra 514).
  */
 public final class LevelingShift {
-    static final int IDLE_BEFORE_SHIFT = 2 * 60 * 20;
+    static final int IDLE_BEFORE_SHIFT = 30 * 20;
     static final int MINIMUM_SHIFT = 12 * 60 * 20;
     private static final String SHIFT_TAG = "vc_leveling_until_";
     private static final Map<UUID, Idle> IDLE = new HashMap<>();
@@ -58,10 +59,12 @@ public final class LevelingShift {
         UUID id = villager.getUuid();
         long now = world.getTime();
         String tag = shiftTag(villager);
-        if (tag != null && now >= deadline(tag)) {
+        boolean ordered = !VillageColonyMod.TASKS.assignedTo(id).isEmpty();
+        if (tag != null && (ordered || now >= deadline(tag))) {
             villager.removeCommandTag(tag);
             GradeWork.release(colony.id(), id);
-            VillageColonyMod.LOGGER.info("VC_LEVEL_SHIFT colony={} worker={} event=END rule=481", colony.id(), id);
+            VillageColonyMod.LOGGER.info("VC_LEVEL_SHIFT colony={} worker={} event=END reason={} rule=481",
+                    colony.id(), id, ordered ? "order" : "time");
             return;
         }
         if (!IdleWorkers.isFree(world, villager, IdleWorkers.Help.LEVELING)) {

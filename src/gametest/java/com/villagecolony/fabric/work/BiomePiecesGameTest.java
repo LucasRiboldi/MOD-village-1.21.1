@@ -92,8 +92,8 @@ public class BiomePiecesGameTest implements FabricGameTest {
         context.assertTrue(smelter.containsAll(List.of(ResourceType.FURNACE, ResourceType.STONECUTTER,
                         ResourceType.BLAST_FURNACE)),
                 "Regra 462: a fila do fundidor devia ter fornalha, cortador de pedra e alto-forno: " + smelter);
-        context.assertTrue(com.villagecolony.core.coordination.StockCeiling.base(ResourceType.STONECUTTER) == 1
-                        && com.villagecolony.core.coordination.StockCeiling.base(ResourceType.TORCH) == 12,
+        context.assertTrue(com.villagecolony.core.coordination.StockCeiling.base(ResourceType.STONECUTTER) == 2
+                        && com.villagecolony.core.coordination.StockCeiling.base(ResourceType.TORCH) == 48,
                 "Regra 462: o teto da peça de ofício não é a reserva da Regra 340");
         context.complete();
     }

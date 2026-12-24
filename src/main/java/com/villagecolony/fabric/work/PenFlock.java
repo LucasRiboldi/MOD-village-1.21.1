@@ -31,7 +31,7 @@ record PenFlock(List<Stock> pens) {
         Set<UUID> counted = new HashSet<>();
         return new PenFlock(pens.stream().map(pen -> new Stock(pen,
                 world.getEntitiesByClass(AnimalEntity.class, ShepherdPens.areaOf(pen),
-                        animal -> animal.isAlive() && pen.reach().contains(animal.getBlockPos()))
+                        animal -> animal.isAlive() && pen.reach().contains(PenFeet.of(animal)))
                         .stream().filter(animal -> counted.add(animal.getUuid())).toList())).toList());
     }
 

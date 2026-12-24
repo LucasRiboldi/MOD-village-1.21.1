@@ -71,9 +71,13 @@ final class LumberjackDetours {
         return true;
     }
 
-    /** Regra 576: depois de perder o caminho, tente outra árvore sem devolver o pedido de madeira. */
+    /** Regras 576 e 622: sem caminho, tenta outra árvore sem devolver o pedido; na terceira falha, corta esta de longe. */
     static LumberjackWork.Outcome recoverOrGiveUp(ServerWorld world, VillagerEntity villager,
             LumberjackWork.Job job, WorkerStorage storage, String why) {
+        if (TreeChoice.shouldMarkUnreachable(job) && !job.fromAfar && TreeApproach.failedEnough(world, job.plan.base())) {
+            TreeApproach.fellFromAfar(villager, job); // Regra 622
+            return LumberjackWork.Outcome.WORKED;
+        }
         if (TreeChoice.shouldMarkUnreachable(job) && TreeChoice.canSwitchTree(job, job.plan.base())) {
             TreeHarvester.Plan blocked = job.plan;
             LumberjackWork.Outcome result = TreeChoice.tryNearbyTree(world, villager, job, storage);

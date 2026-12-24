@@ -280,7 +280,7 @@ final class ShepherdPens {
 
         for (AnimalEntity animal : world.getEntitiesByClass(AnimalEntity.class,
                 areaOf(pen),
-                animal -> animal.isAlive() && pen.reach().contains(animal.getBlockPos()))) {
+                animal -> animal.isAlive() && pen.reach().contains(PenFeet.of(animal)))) {
             count.merge(animal.getType(), 1, Integer::sum);
         }
 
@@ -309,7 +309,7 @@ final class ShepherdPens {
 
     /** Já está no chão de dentro deste cercado e não encosta mais no portão, que assim pode fechar. */
     static boolean isInside(Pen pen, AnimalEntity animal) {
-        return pen.reach().contains(animal.getBlockPos())
+        return pen.reach().contains(PenFeet.of(animal))
                 && !animal.getBoundingBox().intersects(new net.minecraft.util.math.Box(pen.gate()));
     }
 
@@ -321,7 +321,7 @@ final class ShepherdPens {
 
     /** Já saiu do cercado e está junto do lado de fora do portão. */
     static boolean isOutside(Pen pen, AnimalEntity animal) {
-        return !pen.reach().contains(animal.getBlockPos())
+        return !pen.reach().contains(PenFeet.of(animal))
                 && animal.getBlockPos().isWithinDistance(pen.outside(), 2);
     }
 
@@ -423,7 +423,7 @@ final class ShepherdPens {
     /** Quantos animais estão no chão de dentro deste cercado. */
     static int animalsIn(ServerWorld world, Pen pen) {
         return world.getEntitiesByClass(AnimalEntity.class, areaOf(pen),
-                animal -> animal.isAlive() && pen.reach().contains(animal.getBlockPos())).size();
+                animal -> animal.isAlive() && pen.reach().contains(PenFeet.of(animal))).size();
     }
 
     /** Solta a corda diante do portão aberto: daqui o animal entra andando ({@link #walkThrough}). */

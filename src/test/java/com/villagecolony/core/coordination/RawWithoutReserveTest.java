@@ -21,8 +21,8 @@ class RawWithoutReserveTest {
 
     @Test
     void logsBecomePlanksUpToThePlankReserve() {
-        assertEquals(3, StockRules.logsToConvert(100, 0), "Regra 340: 12 tábuas são 3 toras");
-        assertEquals(0, StockRules.logsToConvert(100, 12), "com a reserva cheia, nada mais vira tábua");
+        assertEquals(12, StockRules.logsToConvert(100, 0), "Regra 625: 48 tábuas são 12 toras");
+        assertEquals(0, StockRules.logsToConvert(100, 48), "com a reserva cheia, nada mais vira tábua");
         assertEquals(2, StockRules.logsToConvert(2, 0), "toda tora vira tábua, sem guardar um terço");
     }
 }

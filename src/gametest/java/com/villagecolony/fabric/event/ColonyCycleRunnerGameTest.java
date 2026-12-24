@@ -71,6 +71,32 @@ public class ColonyCycleRunnerGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 625: quem nivela por falta de pedido volta ao ofício quando o pedido abre. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "leveling_shift_order", tickLimit = 20)
+    public void anOpenOrderReachesTheWorkerWhoIsLeveling(TestContext context) {
+        var villager = context.spawnEntity(net.minecraft.entity.EntityType.VILLAGER, new BlockPos(2, 2, 2));
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(villager.getBlockPos()));
+        VillageColonyMod.COLONIES.register(colony);
+        var worker = VillageColonyMod.WORKERS.register(villager.getUuid(), colony.id());
+        worker.assign(ProfessionType.LUMBERJACK);
+        Task wood = VillageColonyMod.TASKS.create(
+                colony.id(), TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION, ResourceType.OAK_LOG, 8);
+        villager.addCommandTag("vc_leveling_until_" + (context.getWorld().getTime() + 14_400));
+
+        try {
+            context.assertTrue(com.villagecolony.fabric.work.LevelingShift.isActive(context.getWorld(), villager),
+                    "o cenário pede o lenhador no turno de nivelamento");
+            context.assertTrue(ColonyCycleRunner.canReserveTask(context.getWorld(), colony.id(), worker, wood),
+                    "o pedido de madeira esperou o turno de nivelamento acabar");
+        } finally {
+            VillageColonyMod.TASKS.remove(wood.id());
+            VillageColonyMod.WORKERS.remove(villager.getUuid());
+            VillageColonyMod.COLONIES.remove(colony.id());
+            villager.discard();
+        }
+        context.complete();
+    }
+
     /** Areia da natureza fica parada enquanto o britador dá conta — regra do autor, 2026-10-11. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "crusher", tickLimit = 20)
     public void naturalSandWaitsWhileTheCrusherCovers(TestContext context) {

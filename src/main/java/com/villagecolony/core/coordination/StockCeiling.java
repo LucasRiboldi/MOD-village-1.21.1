@@ -9,7 +9,7 @@ import java.util.Objects;
 
 /**
  * O teto geral do estoque da vila — ADR-062, Regra 340: o fabricado vai até a reserva
- * da classe dele ({@link BlockReserve}: 4, 12 ou 1), o cru até 256 (regra do autor de
+ * da classe dele ({@link BlockReserve}: 16, 48 ou 2), o cru até 256 (regra do autor de
  * 2026-10-11).
  *
  * <p>No playtest da 0.3.26 a vila guardava 363 escadas, 330 lajes de pedra lisa e

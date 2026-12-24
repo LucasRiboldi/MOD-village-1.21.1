@@ -296,8 +296,8 @@ final class MinerSteps {
                     + job.stall.ticks() + " ticks of work time");
         } else if (job.lease.outOfTimeOnRoute(villager, job.target,
                 approachingMine ? down.orElseThrow() : null, down.isPresent())) {
-            MinerDetours.giveUpStuck(world, villager, job, down, "no progress along the mine route in "
-                    + job.lease.ticks() + " ticks of work time");
+            MinerDetours.stuck(world, villager, job, down, "no progress along the mine route in "
+                    + job.lease.ticks() + " ticks of work time" + MineObstacle.ahead(world, villager));
         } else if (job.stalled >= MinerWork.STALL_LIMIT) {
             MinerDetours.stuck(world, villager, job, down, "it walked for "
                     + job.stalled + " ticks of work time without arriving");

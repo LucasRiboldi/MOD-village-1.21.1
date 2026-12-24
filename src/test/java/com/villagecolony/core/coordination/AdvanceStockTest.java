@@ -107,7 +107,7 @@ class AdvanceStockTest {
         AdvanceStock.addTo(goals, colony, "smelter", AdvanceStock.SMELTER_PIECES, type -> 0);
 
         assertEquals(5, goals.get(ResourceType.SANDSTONE_SLAB));
-        assertEquals(BlockReserve.reserveOf(ResourceType.GLASS), goals.get(ResourceType.GLASS),
+        assertEquals(Math.min(AdvanceStock.BATCH, BlockReserve.reserveOf(ResourceType.GLASS)), goals.get(ResourceType.GLASS),
                 "a fila do fundidor não andou junto com a do pedreiro (o vidro para na reserva, Regra 340)");
     }
 }

@@ -14,11 +14,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ProfessionPolicySetTest {
 
-    /** Regra 273 (ADR-055): a vila contrata no máximo um construtor, porque só há uma obra aberta por vila. */
+    /** Regra 620 (ADR-055): a política permite dois construtores; o segundo espera os 40 moradores (HiringQuota). */
     @Test
-    void theVillageHiresAtMostOneBuilder() {
-        assertEquals(1, ProfessionPolicySet.defaults().policyOf(ProfessionType.BUILDER).maximumWorkers(),
-                "Regra 273: o construtor sem teto de 1");
+    void theVillageHiresAtMostTwoBuilders() {
+        assertEquals(2, ProfessionPolicySet.defaults().policyOf(ProfessionType.BUILDER).maximumWorkers(),
+                "Regra 620: o construtor sem teto de 2");
     }
 
     @Test

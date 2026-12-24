@@ -136,6 +136,58 @@ public class MineDescentLeaseGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 623: vencido o prazo na rota, o mineiro tenta um desvio curto antes de soltar a tarefa. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_route_detour", tickLimit = 40)
+    public void theMinerTriesAShortDetourBeforeDroppingTheTask(TestContext context) {
+        ServerWorld world = context.getWorld();
+        long previousTime = world.getTimeOfDay();
+        BlockPos start = context.getAbsolutePos(new BlockPos(3, 30, 6));
+        BlockPos stone = start.east(8);
+        BlockPos chest = context.getAbsolutePos(CHEST);
+        UUID colony = UUID.randomUUID();
+        VillagerEntity miner = spawnMiner(context, colony, start, chest);
+        UUID worker = miner.getUuid();
+        Task task = VillageColonyMod.TASKS.create(colony, TaskType.COLLECT_STONE,
+                TaskPriority.PRODUCTION, ResourceType.COBBLESTONE, 16);
+        task.reserveFor(worker);
+        MinerWork.Job job = new MinerWork.Job(task, start);
+        job.target = stone;
+        job.approach = stone.west();
+        job.judged = true;
+        MinerWork.JOBS.put(worker, job);
+
+        try {
+            world.setTimeOfDay(Schedule.WORK_TIME);
+            if (WorkHours.isDayOff(world, miner)) {
+                world.setTimeOfDay(Schedule.WORK_TIME + 24000);
+            }
+            MineLease.shortenTo(LEASE);
+            world.setBlockState(chest, Blocks.CHEST.getDefaultState());
+            for (BlockPos floor : BlockPos.iterate(start.add(-1, -1, -1), stone.add(0, -1, 1))) {
+                world.setBlockState(floor, Blocks.STONE.getDefaultState());
+            }
+            world.setBlockState(stone, Blocks.STONE.getDefaultState());
+
+            for (int pass = 0; pass <= DESCENT + 2 && job.target != null && job.detour == null; pass++) {
+                BlockPos at = pass % 2 == 0 ? start : start.south();
+                miner.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                MinerSteps.step(world, worker, job, false);
+            }
+
+            context.assertTrue(job.detour != null, "o mineiro soltou a tarefa sem tentar um desvio até a pedra");
+            context.assertTrue(task.executor().filter(worker::equals).isPresent(), "no desvio a tarefa continua dele");
+        } finally {
+            world.setTimeOfDay(previousTime);
+            MineLease.restoreLimit();
+            MineMarks.dug(stone);
+            MinerWork.JOBS.remove(worker);
+            ColonyFixture.create().owning(worker).cleanUp();
+            VillageColonyMod.TASKS.remove(task.id());
+            miner.discard();
+        }
+        context.complete();
+    }
+
     private static VillagerEntity spawnMiner(TestContext context, UUID colony, BlockPos at, BlockPos chest) {
         VillagerEntity miner = context.spawnEntity(EntityType.VILLAGER, context.getRelativePos(at));
         miner.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);

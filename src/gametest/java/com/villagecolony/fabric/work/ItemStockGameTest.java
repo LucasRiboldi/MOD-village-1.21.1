@@ -44,9 +44,9 @@ public class ItemStockGameTest implements FabricGameTest {
         context.assertTrue(catalog.getOrDefault(TaskType.CRAFT_METAL_MATERIAL, List.of())
                         .containsAll(List.of(Items.CUT_COPPER_STAIRS, Items.IRON_TRAPDOOR)),
                 "o fundidor não mantém peças de metal fora das plantas da vila");
-        context.assertTrue(StockReserve.of(Items.OAK_STAIRS) == 12 && StockReserve.of(Items.CRAFTING_TABLE) == 1
-                        && StockReserve.of(Items.POLISHED_TUFF) == 4,
-                "Regra 340: a reserva devia ser 12 na peça das vilas, 1 na especial e 4 no fabricado");
+        context.assertTrue(StockReserve.of(Items.OAK_STAIRS) == 48 && StockReserve.of(Items.CRAFTING_TABLE) == 2
+                        && StockReserve.of(Items.POLISHED_TUFF) == 16,
+                "Regra 625: a reserva devia ser 48 na peça das vilas, 2 na especial e 16 no fabricado");
         context.complete();
     }
 
@@ -63,7 +63,7 @@ public class ItemStockGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** O trabalho livre repõe só até a reserva da classe (Regra 340): o tijolo de pedra das vilas é especial, 1. */
+    /** O trabalho livre repõe só até a reserva da classe (Regra 340): o tijolo de pedra das vilas é especial, 2. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "craft_stock_catalog", tickLimit = 20)
     public void valueGoodsRefillsOnlyUpToTheReserveOfTheClass(TestContext context) {
         BlockPos chestAt = new BlockPos(2, 2, 2);
@@ -71,13 +71,13 @@ public class ItemStockGameTest implements FabricGameTest {
         ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(chestAt));
         ServerWorld world = context.getWorld();
         ChestDepositor.deposit(world, chest, Items.STONE, 80);
-        ChestDepositor.deposit(world, chest, Items.STONE_BRICKS, 1);
+        ChestDepositor.deposit(world, chest, Items.STONE_BRICKS, 2);
         List<ColonyPos> chests = List.of(chest);
 
         context.assertTrue(ValueGoods.recipeFor(world, chests, ProfessionType.MASON)
                         .map(recipe -> recipe.product() != Items.STONE_BRICKS).orElse(true),
-                "Regra 340: com o tijolo de pedra na reserva (1), o pedreiro ainda faria mais");
-        context.assertTrue(ColonyChests.countIn(world, chests, Items.STONE_BRICKS) == 1,
+                "Regra 340: com o tijolo de pedra na reserva (2), o pedreiro ainda faria mais");
+        context.assertTrue(ColonyChests.countIn(world, chests, Items.STONE_BRICKS) == 2,
                 "o estoque passou da reserva do tijolo de pedra");
         context.complete();
     }

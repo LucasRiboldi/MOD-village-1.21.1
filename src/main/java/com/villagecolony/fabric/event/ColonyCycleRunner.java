@@ -45,12 +45,11 @@ import com.villagecolony.fabric.work.LumberjackWork;
 import com.villagecolony.fabric.work.BuilderWork;
 import com.villagecolony.fabric.work.BuildSiteGate;
 import com.villagecolony.fabric.work.ConstructionSupplyDispatches;
-import com.villagecolony.fabric.work.LevelingShift;
 import com.villagecolony.fabric.work.StockExchange;
 import com.villagecolony.fabric.work.ConstructionPlanner;
 import com.villagecolony.fabric.work.CraftingWork;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.chunk.WorldChunk;
@@ -424,9 +423,7 @@ final class ColonyCycleRunner {
      * {@link com.villagecolony.fabric.work.HelperReach#mayStart}.
      */
     static boolean canReserveTask(ServerWorld world, UUID colonyId, @Nullable Worker worker, Task task) {
-        if (worker != null && (!MinerWork.accessAllows(world, worker.villagerId(), task)
-                || (world.getEntity(worker.villagerId()) instanceof VillagerEntity villager
-                        && LevelingShift.isActive(world, villager)))) {
+        if (worker != null && !MinerWork.accessAllows(world, worker.villagerId(), task)) {
             return false;
         }
 

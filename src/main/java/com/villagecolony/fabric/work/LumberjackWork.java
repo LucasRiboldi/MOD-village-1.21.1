@@ -181,6 +181,7 @@ public final class LumberjackWork {
         BlockPos detourTree;
         BlockPos alternateStand;
         boolean triedAlternateStand;
+        boolean fromAfar; // corta de onde está (Regra 622)
 
         Job(Task task, BlockPos center) {
             this.task = task;
@@ -393,7 +394,7 @@ public final class LumberjackWork {
                     TreeChoice.reasonFor(false, job.stall.ticks(), job.stalled));
         }
 
-        if (!TreeChoice.touches(world, villager.getBlockPos(), job.plan.base())) {
+        if (!job.fromAfar && !TreeChoice.touches(world, villager.getBlockPos(), job.plan.base())) {
             return LumberjackDetours.approachTree(world, villager, job, storage.get());
         }
 

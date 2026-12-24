@@ -22,7 +22,7 @@ import java.util.UUID;
 public final class WoolGate {
 
     /** Acima disto da lã pedida nos baús, não se tosquia. */
-    public static final int CAP = 64;
+    public static final int CAP = 256;
 
     /** O raio do pastor em volta do centro, como na tosquia. */
     static final int RADIUS = 32;
@@ -38,10 +38,7 @@ public final class WoolGate {
             return false;
         }
 
-        Optional<Item> item = MinecraftTypeAdapter.toItem(wool);
-
-        if (item.isPresent() && ColonyChests.countIn(world,
-                ColonyChests.nearestFirst(world, colonyId, colony.get().center()), item.get()) >= CAP) {
+        if (enough(world, colony.get(), wool)) {
             return false;
         }
 
@@ -49,5 +46,19 @@ public final class WoolGate {
 
         return !world.getEntitiesByType(EntityType.SHEEP, ShepherdFlock.shearingArea(colony.get(), center, RADIUS),
                 sheep -> sheep.isAlive() && sheep.isShearable()).isEmpty();
+    }
+
+    /** Se os baús já guardam {@link #CAP} desta lã ou não têm mais lugar para ela: o pedido não é espera do pastor (Regra 621). */
+    static boolean enough(ServerWorld world, Colony colony, ResourceType wool) {
+        Optional<Item> item = MinecraftTypeAdapter.toItem(wool);
+
+        if (item.isEmpty()) {
+            return false;
+        }
+
+        var chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
+
+        return ColonyChests.countIn(world, chests, item.get()) >= CAP
+                || (!chests.isEmpty() && ColonyChests.firstWithRoomFor(world, chests, item.get(), 1).isEmpty());
     }
 }

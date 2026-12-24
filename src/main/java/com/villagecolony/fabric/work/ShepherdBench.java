@@ -81,7 +81,7 @@ final class ShepherdBench {
             for (AnimalEntity animal : world.getEntitiesByClass(AnimalEntity.class,
                     new Box(bench).expand(BenchPassives.FLOCK_REACH),
                     animal -> animal.isAlive() && !animal.isLeashed() && ShepherdFlock.SPECIES.contains(animal.getType())
-                            && pens.stream().noneMatch(pen -> pen.reach().contains(animal.getBlockPos())))) {
+                            && pens.stream().noneMatch(pen -> pen.reach().contains(PenFeet.of(animal))))) {
                 if (guided >= GUIDED_PER_PASS) {
                     return guided;
                 }
