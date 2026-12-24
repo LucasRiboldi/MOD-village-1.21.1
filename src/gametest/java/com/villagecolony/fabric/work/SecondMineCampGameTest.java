@@ -42,9 +42,17 @@ public final class SecondMineCampGameTest implements FabricGameTest {
                 center.getX() + 28, center.getY() + 8, center.getZ() + 30);
         colony.restoreBounds(bounds);
         plateau(world, center);
+        // Regra 605: o centro fica debaixo do telhado do poço, com o sino pendurado na viga.
+        for (int y = -7; y <= 0; y++) {
+            world.setBlockState(center.up(y), Blocks.STONE_BRICKS.getDefaultState());
+        }
+        world.setBlockState(center.up(), Blocks.OAK_PLANKS.getDefaultState());
+        for (BlockPos roof : BlockPos.iterate(center.add(-2, 2, -2), center.add(2, 2, 2))) {
+            world.setBlockState(roof, Blocks.OAK_PLANKS.getDefaultState());
+        }
         Mine primary = VillageColonyMod.MINES.open(id,
                 MineShaft.from(MinecraftTypeAdapter.toColonyPos(center.add(-27, 0, 0)), Side.EAST));
-        VillagerEntity miner = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, center);
+        VillagerEntity miner = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, center.east(4));
         fixture.owning(miner.getUuid());
         VillageColonyMod.WORKERS.register(miner.getUuid(), id).assign(ProfessionType.MINER);
 

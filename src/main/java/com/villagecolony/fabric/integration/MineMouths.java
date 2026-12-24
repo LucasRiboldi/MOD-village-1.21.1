@@ -153,6 +153,37 @@ public final class MineMouths {
         return Optional.empty();
     }
 
+    /** O vão do arco: as 3 pistas da boca, na linha dela e uma fileira para fora, na altura de quem passa (Regra 604). */
+    public static List<BlockPos> archway(BlockPos mouth, Direction descent) {
+        Direction across = descent.rotateYCounterclockwise();
+        List<BlockPos> cells = new ArrayList<>();
+
+        for (int lane = 0; lane < 3; lane++) {
+            for (int out = 0; out <= 1; out++) {
+                for (int height = 0; height < MineShaft.HEADROOM; height++) {
+                    cells.add(mouth.offset(across, lane).offset(descent.getOpposite(), out).up(height));
+                }
+            }
+        }
+
+        return cells;
+    }
+
+    /** Se a posição é do vão do arco de uma colônia que tem mina: ali ninguém põe bloco (Regra 604). */
+    public static boolean isArchway(BlockPos at) {
+        for (Map.Entry<UUID, Map<BlockPos, Direction>> colony : KNOWN.entrySet()) {
+            for (Map.Entry<BlockPos, Direction> mouth : colony.getValue().entrySet()) {
+                if (near(at.getX(), at.getZ(), mouth.getKey().getX(), mouth.getKey().getZ())
+                        && archway(mouth.getKey(), mouth.getValue()).contains(at)
+                        && !VillageColonyMod.MINES.of(colony.getKey()).isEmpty()) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static boolean near(int x, int z, int mouthX, int mouthZ) {
         return Math.abs(x - mouthX) <= WorldPathTerrain.MINE_CLEARANCE
                 && Math.abs(z - mouthZ) <= WorldPathTerrain.MINE_CLEARANCE;

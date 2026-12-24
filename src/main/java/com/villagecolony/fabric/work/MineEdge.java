@@ -134,8 +134,9 @@ final class MineEdge {
         }
 
         VillageBounds box = bounds.get();
-        // A boca vale onde a vila chega a pé (Regra 359); sem nenhuma assim, a escolha de antes, perto do nível do centro.
-        Set<Long> reach = MineSky.reach(world, center, box, EDGE_BAND);
+        // A boca vale onde a vila chega a pé (Regra 359), a partir do chão do centro, não do telhado do poço (Regra 605); sem nenhuma assim, a escolha de antes, perto do nível do centro.
+        Set<Long> reach = MineSky.reach(world, VillageColonyMod.COLONIES.find(colonyId)
+                .flatMap(colony -> ReachMap.startOf(world, colony)).orElse(center), box, EDGE_BAND);
         Scored best = new Scored();
         Scored fallback = new Scored();
         // Nenhuma boca nasce perto de outra, nem de uma já abandonada (Regra 182).

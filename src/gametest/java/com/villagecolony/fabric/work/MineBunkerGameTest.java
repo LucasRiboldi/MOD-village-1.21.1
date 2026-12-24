@@ -200,9 +200,9 @@ public class MineBunkerGameTest implements FabricGameTest {
         return villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME).map(GlobalPos::pos);
     }
 
-    /** Regra 435: com um bunker mais fundo, as camas do de cima vão para ele, e o mineiro se vincula ao novo. */
+    /** Regra 608: cada bunker fica com as camas dele, e o mineiro dorme no mais perto que tem lugar. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_bunker_front", tickLimit = 20)
-    public void theBedsFollowTheFrontToTheDeeperBunker(TestContext context) {
+    public void everyBunkerKeepsItsBeds(TestContext context) {
         ServerWorld world = context.getWorld();
         BlockPos base = context.getAbsolutePos(new BlockPos(0, 1, 0));
         UUID colonyId = UUID.randomUUID();
@@ -217,28 +217,31 @@ public class MineBunkerGameTest implements FabricGameTest {
         Mine mine = VillageColonyMod.MINES.open(colonyId, MineShaft.from(
                 MinecraftTypeAdapter.toColonyPos(base.add(-48, 8, 0)), Side.SOUTH));
         try {
-            context.assertTrue(MineBunkers.open(world, upper), "bunker de cima recusado");
-            MineBunkers.placeBed(world, upper, 0);
-            MineBunkers.placeBed(world, upper, 1);
+            context.assertTrue(MineBunkers.open(world, upper) && MineBunkers.open(world, deeper), "bunker recusado");
             mine.graph().recordBunker(upper);
-            VillagerEntity first = miner(world, upper, spawned);
-            context.assertTrue(MineBunkers.bind(world, mine, first), "o mineiro não ganhou a cama de cima");
-            VillageColonyMod.WORKERS.register(first.getUuid(), colonyId);
-
-            context.assertTrue(MineBunkers.open(world, deeper), "bunker de baixo recusado");
-            MineBunkers.placeBed(world, deeper, 0);
-            int carried = MineBunkers.carryBeds(world, mine, deeper);
             mine.graph().recordBunker(deeper);
+            MineBunkers.clearAll();
+            MineBunkers.pass(world);
 
-            context.assertTrue(carried == 2, "Regra 435: as camas levadas foram " + carried);
-            context.assertTrue(world.getBlockState(MinecraftTypeAdapter.toBlockPos(upper.bedFoot(0))).isAir(),
-                    "Regra 435: a cama ficou no bunker de cima");
-            context.assertTrue(home(first).isEmpty(), "Regra 435: o mineiro ficou com a cama que saiu");
-            context.assertTrue(MineBunkers.active(mine).filter(deeper::equals).isPresent(),
-                    "Regra 435: o bunker que vale não é o mais fundo");
-            context.assertTrue(MineBunkers.bind(world, mine, first)
-                            && home(first).filter(MinecraftTypeAdapter.toBlockPos(deeper.bedHead(0))::equals).isPresent(),
-                    "Regra 435: o mineiro não foi para o bunker novo " + home(first));
+            for (MineBunker room : List.of(upper, deeper)) {
+                for (int slot = 0; slot < MineBunker.BEDS; slot++) {
+                    BlockPos head = MinecraftTypeAdapter.toBlockPos(room.bedHead(slot));
+                    context.assertTrue(world.getBlockState(head).getBlock() instanceof BedBlock,
+                            "Regra 608: falta a cama " + slot + " no bunker em " + room.wall());
+                    context.assertTrue(world.getPointOfInterestStorage().getFreeTickets(head) == 0,
+                            "ADR-080: a cama " + slot + " do bunker em " + room.wall() + " ficou à vista da vila");
+                }
+            }
+
+            VillagerEntity above = miner(world, upper, spawned);
+            VillagerEntity below = miner(world, deeper, spawned);
+            VillageColonyMod.WORKERS.register(above.getUuid(), colonyId);
+            VillageColonyMod.WORKERS.register(below.getUuid(), colonyId);
+            context.assertTrue(MineBunkers.bind(world, mine, above) && MineBunkers.bind(world, mine, below),
+                    "Regra 608: um mineiro ficou sem cama");
+            context.assertTrue(home(above).filter(at -> at.getY() == upper.wall().y()).isPresent()
+                            && home(below).filter(at -> at.getY() == deeper.wall().y()).isPresent(),
+                    "Regra 608: o mineiro não ficou no bunker mais perto: " + home(above) + " e " + home(below));
         } finally {
             VillageColonyMod.MINES.removeOfColony(colonyId);
             spawned.forEach(entity -> VillageColonyMod.WORKERS.remove(entity.getUuid()));

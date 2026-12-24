@@ -266,8 +266,13 @@ public final class VillageFoundation {
      * punha um bebê na cama de um morador vivo. Com o bilhete, a cama só
      * volta a ficar livre quando o morador morre — e aí a vila pode crescer
      * de novo (N1).
+     *
+     * <p>A cama tem um dono só (Regra 610): sem reserva livre ele fica com a cama que já tinha. A do bunker já vem
+     * reservada pela mina (ADR-080), e a cama recém-posta que o jogo ainda não registrou é dele.
+     *
+     * @return se a cama é dele agora
      */
-    public static void giveHome(ServerWorld world, VillagerEntity villager, BlockPos foot) {
+    public static boolean giveHome(ServerWorld world, VillagerEntity villager, BlockPos foot) {
         PointOfInterestStorage pois = world.getPointOfInterestStorage();
 
         // O ponto de interesse da cama é a <b>cabeça</b>, e não o pé: é lá
@@ -276,23 +281,30 @@ public final class VillageFoundation {
         // Com o pé na memória, a morte não liberava cama nenhuma.
         BlockPos head = headOf(world, foot);
 
-        villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME)
+        Optional<BlockPos> current = villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME)
                 .filter(home -> home.dimension().equals(world.getRegistryKey()))
-                .map(GlobalPos::pos)
-                .filter(old -> !old.equals(head))
+                .map(GlobalPos::pos);
+        boolean reserved = pois.getPosition(
+                type -> type.matchesKey(PointOfInterestTypes.HOME),
+                (type, pos) -> pos.equals(head),
+                head,
+                1).isPresent();
+
+        if (!reserved && current.filter(head::equals).isEmpty() && pois.getType(head).isPresent()
+                && !com.villagecolony.fabric.brain.MineArea.isBunkerBed(head)) {
+            return false;
+        }
+
+        current.filter(old -> !old.equals(head))
                 .filter(old -> !com.villagecolony.fabric.brain.MineArea.isBunkerBed(old))
                 .filter(old -> pois.getType(old).isPresent())
                 .ifPresent(pois::releaseTicket);
 
-        pois.getPosition(
-                type -> type.matchesKey(PointOfInterestTypes.HOME),
-                (type, pos) -> pos.equals(head),
-                head,
-                1);
-
         villager.getBrain().remember(
                 MemoryModuleType.HOME,
                 GlobalPos.create(world.getRegistryKey(), head));
+
+        return true;
     }
 
     /** A metade da cabeça de uma cama, a partir do pé. */

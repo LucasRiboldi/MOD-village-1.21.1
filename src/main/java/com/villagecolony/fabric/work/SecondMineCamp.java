@@ -6,8 +6,10 @@ import com.villagecolony.core.construction.model.Blueprint;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
+import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.BuildSiteScanner;
 import com.villagecolony.fabric.integration.ConstructionPalette;
@@ -22,6 +24,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
 
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -32,7 +35,33 @@ final class SecondMineCamp {
 
     private static final int REQUIRED_BUILDINGS = 26;
 
+    /** Quanto se espera para procurar de novo uma boca depois de nenhuma servir: a busca anda a vila inteira a pé. */
+    private static final int RETRY = 1_200;
+
+    /** Colônia → a hora da próxima busca. */
+    private static final Map<UUID, Long> NEXT_TRY = new HashMap<>();
+
+    /** Colônia → a última recusa registrada no log. */
+    private static final Map<UUID, String> REFUSED = new HashMap<>();
+
+    static {
+        ServerMemory.register(SecondMineCamp.class, () -> {
+            NEXT_TRY.clear();
+            REFUSED.clear();
+        });
+    }
+
     private SecondMineCamp() {
+    }
+
+    /** Sem canteiro desta vez (Regra 605): o motivo vai para o log quando muda, no máximo uma vez por dia. */
+    private static Optional<ConstructionProject> refuse(ServerWorld world, UUID colonyId, String reason) {
+        String today = reason + "@" + world.getTimeOfDay() / WorkClock.DAY;
+        if (!today.equals(REFUSED.put(colonyId, today))) {
+            VillageColonyMod.LOGGER.info("VC_SECOND_MINE_WAIT colony={} reason={} buildings={} rule=605", colonyId, reason,
+                    VillageColonyMod.BUILDINGS.ofColony(colonyId).stream().filter(Building::finished).count());
+        }
+        return Optional.empty();
     }
 
     static boolean isDue(List<Building> buildings) {
@@ -48,16 +77,24 @@ final class SecondMineCamp {
         UUID colonyId = colony.id();
         List<Mine> mines = VillageColonyMod.MINES.inColony(colonyId);
         if (mines.size() != 1 || colony.bounds().isEmpty()
-                || VillageColonyMod.CONSTRUCTIONS.openOf(colonyId).isPresent()
-                || VillageColonyMod.CONSTRUCTIONS.pendingOf(colonyId).isPresent()
                 || !isDue(VillageColonyMod.BUILDINGS.ofColony(colonyId))) {
             return Optional.empty();
         }
+        if (VillageColonyMod.CONSTRUCTIONS.openOf(colonyId).isPresent()
+                || VillageColonyMod.CONSTRUCTIONS.pendingOf(colonyId).isPresent()) {
+            return refuse(world, colonyId, "another_work_open");
+        }
+        long now = world.getTime();
+        long next = NEXT_TRY.getOrDefault(colonyId, now);
+        if (now < next && next - now <= RETRY) {
+            return Optional.empty();
+        }
+        NEXT_TRY.put(colonyId, now + RETRY);
 
         Map<Direction, Blueprint> plans = plans(world, colony);
         BlockPos center = MinecraftTypeAdapter.toBlockPos(colony.center());
         BlockPos avoid = MinecraftTypeAdapter.toBlockPos(MineEntrance.surfaceOf(world, colonyId, mines.getFirst()));
-        return MineEdge.inside(world, colonyId, center, avoid, choice -> {
+        Optional<ConstructionProject> camp = MineEdge.inside(world, colonyId, center, avoid, choice -> {
             Direction descent = MinecraftTypeAdapter.toDirection(choice.side());
             Blueprint blueprint = plans.get(descent);
             return blueprint != null && MineCamp.fitsHouseApproach(world, choice.mouth(), descent)
@@ -77,6 +114,7 @@ final class SecondMineCamp {
             }
             return opened;
         });
+        return camp.isPresent() ? camp : refuse(world, colonyId, "no_mouth_on_foot_fits");
     }
 
     private static Map<Direction, Blueprint> plans(ServerWorld world, Colony colony) {
