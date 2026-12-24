@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 492
+- **Cita a regra:** 493
 - **Só usa a classe indicada:** 93
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -63,7 +63,7 @@ classe prova menos ainda.
 | 50 | Toda verificação mede o tempo dos aldeões — trabalhando, andando, bloqueado, ocioso, enca… | cita | WorkTimeTest |
 | 51 | Peça que falta aparece na 4ª tentativa sem sucesso, no baú da profissão que tentou (colet… | cita | BuilderMaterialsGameTest, WorkshopFlowGameTest, test_state_report |
 | 52 | ~~Uma roça por fazendeiro~~ | fora de vigor |  |
-| 53 | A boca da mina só nasce na faixa da borda da caixa da vila (até 8 blocos da linha, dentro… | classe | MineEdgeGameTest, MineFarCostTest, MineFluidGameTest |
+| 53 | A boca da mina só nasce na faixa da borda da caixa da vila (até 8 blocos da linha, dentro… | classe | MineEdgeGameTest, MineExtensionsGameTest, MineFarCostTest |
 | 54 | Mina em rede (ADR-042): passada a escadaria e o salão, cada nível é uma grade de nós a ca… | classe | MineAccessGameTest, MineReturnGameTest, MineReturnTest |
 | 55 | Roça grande primeiro; fundidor ocioso adianta o cru; lenhador ocioso planta mudas até 10… | cita | GrowingPiecesGameTest |
 | 56 | Expansão do terreno: a caixa cresce só com rua e obra, nunca com faixa vazia anexada (0.3… | cita | PublicChestPlacementGameTest, VillageExpansionGameTest, VillageExpansionTest |
@@ -613,6 +613,7 @@ classe prova menos ainda.
 | 603 | O chão do jogador muda só onde impede a passagem (escolha do autor 23-12, jogo da 0.4.297… | cita | GradeLayersGameTest, GradeStepsTest |
 | 604 | O vão do arco da mina fica livre (escolha do autor 24-12, jogo da 0.4.298: um bloco volta… | cita | MineArchwayGameTest |
 | 605 | A segunda mina procura a boca a partir do chão do centro (escolha do autor 24-12, jogo da… | cita | SecondMineCampGameTest |
+| 606 | A mina que chegou ao fundo cresce para os lados (escolha do autor 24-12, jogo da 0.4.298:… | cita | MineExtensionsGameTest |
 | 607 | A fuga não abre passagem para a água, e o tampão dela fecha tudo (escolha do autor 24-12,… | cita | EscapeFloodGameTest, MineBunkerFreeGameTest |
 | 608 | Cada bunker fica com as camas dele (escolha do autor 24-12, jogo da 0.4.298; emenda a Reg… | cita | MineBunkerGameTest |
 | 609 | A folga do mineiro acaba na hora de dormir (escolha do autor 24-12, jogo da 0.4.298; comp… | cita | BedReservationGameTest |

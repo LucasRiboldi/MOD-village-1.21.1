@@ -68,6 +68,9 @@ final class MineWorkSites {
         List<Mine> mines = VillageColonyMod.MINES.inColony(colony.id());
         // Cada arco de mina tem o mineiro dele (Regra 491).
         ProfessionDemand.setFloor(colony.id(), ProfessionType.MINER, mines.size());
+        // Com todas as minas esgotadas, só ficam os que ela já pede (Regra 606).
+        ProfessionDemand.setCap(colony.id(), ProfessionType.MINER, !mines.isEmpty()
+                && mines.stream().allMatch(MineExtensions::isSpent) ? mines.size() : Integer.MAX_VALUE);
         if (mines.size() < 2) {
             assign(colony.id(), null, null);
             return;

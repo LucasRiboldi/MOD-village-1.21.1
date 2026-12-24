@@ -30,7 +30,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** O segundo arco e a sua casa entram na fila comum de obra quando a vila chega a 26 construções prontas. */
+/**
+ * O segundo arco e a sua casa entram na fila comum de obra quando a vila chega a 26 construções prontas, ou antes, quando
+ * a primeira mina se esgota (Regra 606).
+ */
 final class SecondMineCamp {
 
     private static final int REQUIRED_BUILDINGS = 26;
@@ -64,8 +67,9 @@ final class SecondMineCamp {
         return Optional.empty();
     }
 
-    static boolean isDue(List<Building> buildings) {
-        return buildings.stream().filter(Building::finished).limit(REQUIRED_BUILDINGS).count() == REQUIRED_BUILDINGS
+    static boolean isDue(List<Building> buildings, Mine mine) {
+        return (MineExtensions.isSpent(mine) || buildings.stream().filter(Building::finished)
+                .limit(REQUIRED_BUILDINGS).count() == REQUIRED_BUILDINGS)
                 && buildings.stream().noneMatch(building -> building.finished() && isCamp(building));
     }
 
@@ -77,7 +81,7 @@ final class SecondMineCamp {
         UUID colonyId = colony.id();
         List<Mine> mines = VillageColonyMod.MINES.inColony(colonyId);
         if (mines.size() != 1 || colony.bounds().isEmpty()
-                || !isDue(VillageColonyMod.BUILDINGS.ofColony(colonyId))) {
+                || !isDue(VillageColonyMod.BUILDINGS.ofColony(colonyId), mines.getFirst())) {
             return Optional.empty();
         }
         if (VillageColonyMod.CONSTRUCTIONS.openOf(colonyId).isPresent()

@@ -206,6 +206,11 @@ public final class MineDigging {
             }
 
             if (advance == Mine.LevelAdvance.EXHAUSTED && !mine.get().shaft().isRamp()) {
+                Optional<BlockPos> beyond = MineExtensions.atBottom(world, mine.get(), workerId); // Regra 606
+                if (beyond.isPresent()) {
+                    IdleLog.clear(colonyId, ARM_SUBJECT);
+                    return beyond;
+                }
                 if (MineBottomRetry.isDue(mineId, world.getTime())) {
                     if (MineExit.openAtBottom(world, mine.get(), center)) {
                         MineBottomRetry.clear(mineId);

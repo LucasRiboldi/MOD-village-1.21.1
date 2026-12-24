@@ -82,54 +82,66 @@ final class MineRounds {
 
     /** A rede do salão de centro {@code center}, no nível de agora ou num de cima (Regras 425 e 564). */
     static Optional<BlockPos> hallNetwork(ServerWorld world, Mine mine, ColonyPos center) {
-        if (!walkable(world, MinecraftTypeAdapter.toBlockPos(center))) {
+        if (!isHallOpen(world, center)) {
             return Optional.empty();
         }
+        for (Side side : Side.values()) {
+            Optional<BlockPos> target = nextInPieces(world, mine, piecesFrom(mine, atWall(center, side), side));
+            if (target.isPresent()) {
+                return target;
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Se dá para ficar de pé no meio do salão: é por ele que se chega à rede. */
+    static boolean isHallOpen(ServerWorld world, ColonyPos center) {
+        return walkable(world, MinecraftTypeAdapter.toBlockPos(center));
+    }
+
+    /** A próxima pedra destas peças, na ordem de cavar; a peça pronta fecha e a bloqueada espera. */
+    static Optional<BlockPos> nextInPieces(ServerWorld world, Mine mine, List<MineRound> pieces) {
         long now = world.getTime();
         Map<ColonyPos, Long> checks = NEXT_CHECK.computeIfAbsent(mine, key -> new HashMap<>());
-        for (Side side : Side.values()) {
-            for (MineRound round : spineOf(world, mine, center, side)) {
-                if (round.galleries().isEmpty() || now < checks.getOrDefault(round.feet(), Long.MIN_VALUE)) {
-                    continue;
+        for (MineRound round : pieces) {
+            if (round.galleries().isEmpty() || now < checks.getOrDefault(round.feet(), Long.MIN_VALUE)) {
+                continue;
+            }
+            // Saves anteriores podiam fechar uma ronda bloqueada. A primeira leitura confere o piso real.
+            if (round.closed() && complete(world, round)) {
+                checks.put(round.feet(), Long.MAX_VALUE);
+                continue;
+            }
+            Optional<BlockPos> target = nextInRound(world, mine, round);
+            if (target.isPresent()) {
+                checks.remove(round.feet());
+                if (round.closed()) {
+                    mine.graph().recordRound(new MineRound(round.feet(), round.galleries(), false));
                 }
-                // Saves anteriores podiam fechar uma ronda bloqueada. A primeira leitura confere o piso real.
-                if (round.closed() && complete(world, round)) {
-                    checks.put(round.feet(), Long.MAX_VALUE);
-                    continue;
-                }
-                Optional<BlockPos> target = nextInRound(world, mine, round);
-                if (target.isPresent()) {
-                    checks.remove(round.feet());
-                    if (round.closed()) {
-                        mine.graph().recordRound(new MineRound(round.feet(), round.galleries(), false));
-                    }
-                    return target;
-                }
-                if (complete(world, round)) {
-                    VillageColonyMod.LOGGER.info("VC_MINE_ROUND_END mine={} depth=hall at={} status=complete",
-                            mine.id(), round.feet());
-                    logShape(world, mine, round);
-                    mine.graph().recordRound(round.finish());
-                    checks.put(round.feet(), Long.MAX_VALUE);
-                } else {
-                    if (checks.put(round.feet(), now + RETRY_TICKS) == null) {
-                        VillageColonyMod.LOGGER.info("VC_MINE_ROUND_WAIT mine={} depth=hall at={} retry={} status=blocked",
-                                mine.id(), round.feet(), RETRY_TICKS);
-                    }
-                }
+                return target;
+            }
+            if (complete(world, round)) {
+                VillageColonyMod.LOGGER.info("VC_MINE_ROUND_END mine={} depth=hall at={} status=complete",
+                        mine.id(), round.feet());
+                logShape(world, mine, round);
+                mine.graph().recordRound(round.finish());
+                checks.put(round.feet(), Long.MAX_VALUE);
+            } else if (checks.put(round.feet(), now + RETRY_TICKS) == null) {
+                VillageColonyMod.LOGGER.info("VC_MINE_ROUND_WAIT mine={} depth=hall at={} retry={} status=blocked",
+                        mine.id(), round.feet(), RETRY_TICKS);
             }
         }
         return Optional.empty();
     }
 
     /**
-     * A rede gravada desta parede; a primeira vez, planejada e gravada inteira. A parede sem espinha guarda uma peça
-     * vazia, para não ser planejada de novo.
+     * A rede gravada que sai de {@code wall} para {@code side}: da parede do salão, ou do fim do corredor que ela alonga
+     * (Regra 606). A primeira vez, planejada e gravada inteira; sem espinha, fica uma peça vazia, para não ser planejada
+     * de novo.
      */
-    private static List<MineRound> spineOf(ServerWorld world, Mine mine, ColonyPos center, Side side) {
-        ColonyPos wall = atWall(center, side);
+    static List<MineRound> piecesFrom(Mine mine, ColonyPos wall, Side side) {
         if (mine.graph().roundAt(wall).isEmpty()) {
-            List<MineRound> planned = spineAtWall(world, mine, center, side);
+            List<MineRound> planned = MineSpine.plan(wall, side, freeRows(mine));
             if (planned.isEmpty()) {
                 mine.graph().recordRound(new MineRound(wall, List.of(), true));
             }

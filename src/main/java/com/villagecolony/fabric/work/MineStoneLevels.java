@@ -25,11 +25,12 @@ import java.util.WeakHashMap;
  * mina já nessa altura, o mineiro que tem pedido de pedregulho cava os quatro salões e as redes dos níveis circulares
  * de cima ({@link MineGraph#isStoneLevel}); o pedido de minério continua no nível de agora.
  *
- * <p>Cada salão é de um mineiro por vez. Acabados os salões, o pedido volta à ordem de cavar do nível de agora.
+ * <p>Cada salão é de um mineiro por vez. Acabados os salões, os corredores deles se alongam ({@link MineExtensions},
+ * Regra 606); sem mais nada, o pedido volta à ordem de cavar do nível de agora.
  */
 final class MineStoneLevels {
 
-    /** O salão de cada mineiro, pelo piso do meio dele. Vale enquanto a tarefa de pedregulho dele está aberta. */
+    /** O salão de cada mineiro, pelo piso do meio dele. Vale enquanto a tarefa dele está aberta. */
     private static final Map<Mine, Map<UUID, ColonyPos>> HALLS = new WeakHashMap<>();
 
     static {
@@ -42,11 +43,19 @@ final class MineStoneLevels {
     /** A próxima pedra dos níveis de rocha comum para este mineiro; vazio quando o pedido ou a mina não são desses. */
     static Optional<BlockPos> next(ServerWorld world, Mine mine, UUID workerId) {
         if (!asksForCobblestone(workerId) || mine.shaft().hallFloor().y() >= 0) {
+            Map<UUID, ColonyPos> held = HALLS.get(mine);
+            if (held != null) {
+                held.remove(workerId);
+            }
             return Optional.empty();
         }
+        return dig(world, mine, workerId);
+    }
 
+    /** A próxima pedra dos níveis de rocha comum, qualquer que seja o pedido: é o que a mina esgotada embaixo ainda tem. */
+    static Optional<BlockPos> dig(ServerWorld world, Mine mine, UUID workerId) {
         Map<UUID, ColonyPos> held = HALLS.computeIfAbsent(mine, key -> new HashMap<>());
-        held.keySet().removeIf(worker -> !asksForCobblestone(worker));
+        held.keySet().removeIf(worker -> !isWorking(worker));
 
         for (MineShaft stage : mine.graph().previousStages()) {
             if (!MineGraph.isStoneLevel(stage)) {
@@ -70,7 +79,12 @@ final class MineStoneLevels {
         }
 
         held.remove(workerId);
-        return Optional.empty();
+        Optional<BlockPos> beyond = MineExtensions.inStoneLevels(world, mine, workerId);
+        if (beyond.isPresent()) {
+            MineClaims.release(workerId);
+            MineStairKeeper.check(world, mine, mine.arm(0));
+        }
+        return beyond;
     }
 
     /** O ramal do nível de agora fica livre para quem tem pedido de minério. */
@@ -83,8 +97,12 @@ final class MineStoneLevels {
     }
 
     private static boolean asksForCobblestone(UUID workerId) {
+        return isWorking(workerId) && MinerWork.JOBS.get(workerId).wanted == ResourceType.COBBLESTONE;
+    }
+
+    static boolean isWorking(UUID workerId) {
         MinerWork.Job job = MinerWork.JOBS.get(workerId);
-        return job != null && job.wanted == ResourceType.COBBLESTONE && MinerWork.isOngoing(job.task);
+        return job != null && MinerWork.isOngoing(job.task);
     }
 
     /** A passagem e o salão, da escada para fora; a tocha de chão do salão vai no que já está aberto (Regra 353). */
