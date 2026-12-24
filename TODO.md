@@ -33,11 +33,16 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🟡 **Área cercada fora do plano de alturas** — na simulação, 22 de 27 portas ficaram ligadas a pé, com ou sem a rampa. As outras 5 parecem cercadas por áreas fora do plano; conferir em jogo.
 - [ ] 🟠 **Playtest da fornalha e do carvão na 0.4.294** — criar ou abrir o mundo com comandos liberados. Pôr ferro cru na fornalha de uma casa da vila, sem combustível, e ver se ela acende e termina. Conferir se o estoque de carvão para em 16 e se ainda saem tochas para as obras. Se faltar tocha por causa da reserva (`above the reserve of 16` no log), baixar o número da Regra 584.
 - [ ] 🟡 **Procedência da arte (DEC-111)** — declarar o uso de IA no README, inventariar texturas, ícone e estruturas, e decidir o destino de `big_house_mod.nbt`, cópia editada de uma casa do jogo.
+- [ ] 🔴 **7 notas do jogo da 0.4.304 (24-12, deserto); espera a escolha do autor entre A, B e C** — [Auditoria](docs/testing/relatorios/jogo-20261224-1617-04304-auditoria.md).
+  - [ ] Falta de arenito: britador sem ardósia, teto furado na mina, pedreira do deserto sem vez, fornalha de estoque.
+  - [ ] Gato fora da conta do curral e saindo dele; planta seca retirada no nivelamento; 4 velas por cor; armazém mais alto; mais árvores fora da vila.
+  - [ ] Frente de porta que não muda, uma conta só de porta com acesso e coluna que não sobe e desce; usar a medição de terreno no nivelamento (ADR-093).
+  - [ ] Blocos surgidos sem fabricação: arenito liso 805, lã branca 199, tronco de carvalho 132, itens de criaturas 2.516, corantes 46.
 - [ ] 🔴 **9 notas do jogo da 0.4.302 (24-12, deserto); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261224-1405-04302-auditoria.md).
   - [x] 0.4.303: mina (8, 9), Regras 631 a 633.
-  - [ ] Playtest 0.4.303: mineiros sem vai e volta no nível mais fundo, galeria com piso onde cruza caverna, mais pedidos entregues que largados.
+  - [x] Playtest 0.4.303 (24-12): a mina foi de y 34 a y -14. Critério: mineiros sem vai e volta no nível mais fundo, galeria com piso onde cruza caverna, mais pedidos entregues que largados.
   - [x] 0.4.304: vila (1 a 7) e barris, Regras 634 a 640, ADR-092.
-  - [ ] Playtest 0.4.304: areia que não cai, piso das casas do deserto, baú na parede, casa sem água, acácia inteira, grafo em cima do chão, barril só com comida.
+  - [ ] Playtest 0.4.304: jogada em 24-12 sem reincidência; falta exercitar o barril de comida e o piso das casas. Critério: areia que não cai, piso das casas do deserto, baú na parede, casa sem água, acácia inteira, grafo em cima do chão, barril só com comida.
   - [ ] Achados sem nota: 360 recusas do Construtor sem lugar de pé; sete ofícios acima de 15% de tempo perdido.
 - [ ] 🟡 **Blocos que surgiram sozinhos no jogo da 0.4.302: buscar fabricação** — farinha de osso 5.568, terra arada 588, mudas 576, arenito liso 230, grama 212, tronco de carvalho 57, lã branca 39, corantes 28. Sem rota e parando a obra: atril, estante, mesa de flechas, mesa de cartografia e pepino-do-mar. [Auditoria](docs/testing/relatorios/jogo-20261224-1405-04302-auditoria.md).
 - [ ] 🟡 **`scripts/time_ledger.py` quebra no console do Windows** — `UnicodeEncodeError` no sinal de maior ou igual sem `PYTHONIOENCODING=utf-8`.
