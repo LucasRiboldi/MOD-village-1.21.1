@@ -170,3 +170,21 @@ espaço entre uma estrutura e outra". O plano só garantia degrau de 1, e uma en
   pouco mais e cavou mais fundo na encosta.
 - **A ordem (Regra 593).** O vão entre estruturas entra depois da faixa delas, e a margem distante, a mais de 12 blocos de
   estrutura e de 4 da rua, só quando não resta mais nada.
+
+## Emenda de 2026-12-24 (Regras 597 a 603): do centro para fora e em camadas
+
+Escolhas do autor sobre o jogo da 0.4.297. O plano era bom no papel, mas o trabalho espalhado, o vale distante e a
+ordem das colunas deixavam a vila com chão torto e paredes novas.
+
+- **A forma.** Depois do fecho em rampa entram três passos, nesta ordem: o vale longe das casas volta ao chão dele
+  (Regra 598, `GradeValleys`), as bordas vão para a grade de 4×4 (Regra 599, `GradeSquares`) e o chão do jogador muda só até
+  dar passagem (Regra 603, `GradePlayerColumns`). O resultado é o que a Regra 588 conserva: ler de novo dá o mesmo plano.
+- **A execução em camadas (Regra 600, `GradeSteps`).** Com um plano de degraus de 1, a coluna mais alta das que faltam
+  cortar nunca tem vizinha mais alta ainda por cortar, e o aterro é o espelho disso. Por isso sempre há uma coluna livre, e
+  esperar a vizinha não trava a fila. `GradeStepsTest` confere em 40 terrenos ao acaso.
+- **A fila (`GradeQueue`).** A coluna que espera continua na fila. Quando nenhuma anda e nenhum Zelador tem coluna, a fila
+  fecha até a leitura seguinte.
+- **Simulação na vila do jogo da 0.4.297.** O aterro cai de 23.615 para 1.491 blocos, com o corte igual, 4.324. O preço são
+  2.599 degraus de 2 ou mais no plano, em vez de 1.430: a beira dos vales distantes.
+- **Alternativa descartada.** Cortar a beira do vale em encosta, sem aterrar, deixaria 914 degraus, mas pediria 60.625
+  blocos de corte, até 36 de fundo.

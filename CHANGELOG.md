@@ -18,6 +18,16 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.298] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.298.md), com evidências e o que olhar no próximo jogo.
+
+- O Zelador nivela em anéis de 16 blocos do centro para fora, em camadas de 1 bloco, sem criar degrau de 2 (Regras 597 e 600).
+- O vale a mais de 12 blocos das casas não é aterrado, e as bordas do terreno seguem uma grade de 4×4 (Regras 598 e 599).
+- Flor, baga, cogumelo e muda solta saem e voltam na altura nova; antes travavam a coluna (Regra 601).
+- A limpeza da mina para de desfazer o nivelamento a mais de 8 blocos da boca (Regra 602).
+- O chão que o jogador mexeu muda só onde um degrau de 2 ou 3 impede a passagem (Regra 603).
+
 ## [0.4.297] — candidata de 2026-12-23
 
 - [Registro da versão](docs/releases/v0.4.297.md), com evidências e o que olhar no próximo jogo.

@@ -3,7 +3,9 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.core.construction.model.CutLimit;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.core.construction.model.GradeRamps;
+import com.villagecolony.core.construction.model.GradeSquares;
 import com.villagecolony.core.construction.model.GradeTerraces;
+import com.villagecolony.core.construction.model.GradeValleys;
 import com.villagecolony.core.construction.model.KeptGrade;
 import com.villagecolony.fabric.integration.TreeClearing;
 import net.minecraft.block.BlockState;
@@ -17,7 +19,7 @@ import java.util.List;
 /**
  * O acabamento do alvo do plano de alturas ({@link GradeSurvey}): o limite de corte (Regra 556, {@link CutLimit}), os
  * patamares entre estruturas (Regra 592, {@link GradeTerraces}) e o fecho em rampa de degrau 1 (Regras 586, 587 e 589,
- * {@link GradeRamps}). Guarda o que cada estrutura pede do chão em volta.
+ * {@link GradeRamps}). Depois, a forma: vales, bordas retas e chão do jogador ({@link #shape}). Guarda o que cada estrutura pede do chão em volta.
  */
 final class GradeFinish {
 
@@ -126,6 +128,59 @@ final class GradeFinish {
         GradeRamps.aroundTrees(standing, kinds, trunks);
 
         return GradeRamps.close(standing, kinds, soft, firm, held);
+    }
+
+    /**
+     * A forma final do alvo já em rampa: o vale longe das casas fica como é (Regra 598), as bordas seguem a grade de 4 em 4
+     * (Regra 599) e o chão do jogador muda só até dar passagem (Regra 603). Chamado depois de {@link #finish}.
+     *
+     * @param near se a coluna está a até {@link GradeOrder#NEAR_STRUCTURE} blocos de uma estrutura
+     * @param small se a coluna é de buraco ou calombo pequeno
+     * @param opened as colunas do jogador que o plano mexe
+     * @param terraces a altura do patamar de cada coluna de vão ({@link GradeTerraces#levels})
+     */
+    int[][] shape(int[][] closed, int[][] natural, GradePlan.Kind[][] kinds, boolean[][] line, int[][] trunks,
+                  boolean[][] near, boolean[][] small, boolean[][] opened, int[][] terraces, int minX, int minZ) {
+        int width = kinds.length;
+        int depth = kinds[0].length;
+        int[][] target = GradeValleys.leave(closed, natural, kinds, near, small);
+        int[][] low = new int[width][depth];
+        int[][] high = new int[width][depth];
+        int[][] beside = GradeRamps.none(width, depth);
+
+        for (int[] row : beside) {
+            java.util.Arrays.fill(row, Integer.MIN_VALUE);
+        }
+        GradeRamps.aroundTrees(beside, kinds, trunks);
+
+        for (int x = 0; x < width; x++) {
+            for (int z = 0; z < depth; z++) {
+                boolean kept = held[x][z] || line[x][z] || opened[x][z] || soft[x][z] != CutLimit.NONE
+                        || firm[x][z] != CutLimit.NONE;
+
+                low[x][z] = kept ? target[x][z] : beside[x][z];
+                high[x][z] = kept ? target[x][z] : near[x][z] || small[x][z] ? Integer.MAX_VALUE
+                        : Math.max(target[x][z], natural[x][z] + GradeValleys.MOST_FILL);
+            }
+        }
+
+        int[][] shaped = GradeSquares.straighten(target, kinds, low, high, terraces, minX, minZ);
+
+        GradePlayerColumns.least(shaped, natural, kinds, opened);
+
+        return shaped;
+    }
+
+    /** As colunas a até {@link GradeOrder#NEAR_STRUCTURE} blocos de uma estrutura. */
+    static boolean[][] near(List<BlockBox> structures, int width, int depth, int minX, int minZ) {
+        boolean[][] near = new boolean[width][depth];
+
+        for (BlockBox box : structures) {
+            GradeOrder.mark(near, box.getMinX() - minX - GradeOrder.NEAR_STRUCTURE, box.getMinZ() - minZ - GradeOrder.NEAR_STRUCTURE,
+                    box.getMaxX() - minX + GradeOrder.NEAR_STRUCTURE, box.getMaxZ() - minZ + GradeOrder.NEAR_STRUCTURE);
+        }
+
+        return near;
     }
 
     /** A altura do chão debaixo do tronco de cada árvore da caixa, ou {@link CutLimit#NONE} (Regra 589). */

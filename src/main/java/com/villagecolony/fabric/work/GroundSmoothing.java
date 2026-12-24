@@ -166,11 +166,16 @@ final class GroundSmoothing {
 
             int x = minX + cell[0];
             int z = minZ + cell[1];
-            String why = refusal(world, x, z, natural[cell[0]][cell[1]], surface[cell[0]][cell[1]]);
+            int top = natural[cell[0]][cell[1]];
+            String why = refusal(world, x, z, top, surface[cell[0]][cell[1]]);
+            // Em camadas: a coluna para a um bloco da vizinha, e segue na passada seguinte (Regra 600).
+            int reach = com.villagecolony.core.construction.model.GradeSteps.reach(top, surface[cell[0]][cell[1]],
+                    walkedBeside(natural, kinds, cell), 1);
 
             if (why != null) {
                 refused.merge(why, 1, Integer::sum);
-            } else if (column(world, x, z, natural[cell[0]][cell[1]], surface[cell[0]][cell[1]])) {
+            } else if (column(world, x, z, top, reach)) {
+                natural[cell[0]][cell[1]] = reach;
                 done++;
             }
         }
@@ -182,6 +187,15 @@ final class GroundSmoothing {
         }
 
         return done + supported;
+    }
+
+    /** A altura de agora das vizinhas da janela em que se anda. */
+    private static int[] walkedBeside(int[][] height, VillageSurface.Kind[][] kinds, int[] cell) {
+        return java.util.stream.Stream.of(new int[] {1, 0}, new int[] {-1, 0}, new int[] {0, 1}, new int[] {0, -1})
+                .map(side -> new int[] {cell[0] + side[0], cell[1] + side[1]})
+                .filter(at -> at[0] >= 0 && at[1] >= 0 && at[0] < height.length && at[1] < height[0].length
+                        && (kinds[at[0]][at[1]] == VillageSurface.Kind.FREE || kinds[at[0]][at[1]] == VillageSurface.Kind.FIXED))
+                .mapToInt(at -> height[at[0]][at[1]]).toArray();
     }
 
     /** Nenhuma coluna da janela desce abaixo do chão em volta dela (Regra 556). */
@@ -336,7 +350,12 @@ final class GroundSmoothing {
      * 443 e 543).
      */
     static boolean column(ServerWorld world, int x, int z, int top, int target, String system, boolean line) {
-        if (top == target || !safeColumn(world, x, z, top, target)) {
+        return column(world, x, z, top, target, system, line, false);
+    }
+
+    /** O mesmo; com {@code passage}, a coluna do jogador que o plano de alturas mexe para dar passagem (Regra 603). */
+    static boolean column(ServerWorld world, int x, int z, int top, int target, String system, boolean line, boolean passage) {
+        if (top == target || refusal(world, x, z, top, target, passage) != null) {
             return false;
         }
 
@@ -358,10 +377,13 @@ final class GroundSmoothing {
         // Sob areia, arenito; terra só fora do deserto (Regra 363).
         BlockState fill = com.villagecolony.fabric.integration.BiomeSoil.fillUnder(world, at.toImmutable(), surface, below);
 
+        // A planta sai antes do chão que a segura e volta na altura nova (Regra 601).
+        List<BlockState> plant = GroundPlants.lift(world, x, top, z, system);
+
         for (int y = top; y > target; y--) {
             at.setY(y + 1);
 
-            // A planta de cima sai junto com o chão que a segura.
+            // A neve e o cipó de cima saem junto com o chão.
             if (world.getBlockState(at).isReplaceable() && !world.getBlockState(at).isAir()) {
                 world.setBlockState(at, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
                 com.villagecolony.fabric.integration.EditLedger.mod(world, at.toImmutable(), Blocks.AIR.getDefaultState(), system); // Regra 345
@@ -378,6 +400,7 @@ final class GroundSmoothing {
 
         world.setBlockState(at.setY(target), surface, Block.NOTIFY_ALL);
         com.villagecolony.fabric.integration.EditLedger.mod(world, at.setY(target).toImmutable(), surface, system); // Regra 345
+        GroundPlants.plant(world, x, target, z, plant, system);
 
         return true;
     }
@@ -388,19 +411,22 @@ final class GroundSmoothing {
                 || com.villagecolony.fabric.integration.StreetSurface.isStreetMaterial(surface)));
     }
 
-    /** Regra 156: verifica toda a coluna antes de escrever; não corta estrutura nem cria piso sem apoio. */
-    private static boolean safeColumn(ServerWorld world, int x, int z, int top, int target) {
-        return refusal(world, x, z, top, target) == null;
+    /**
+     * Regra 156: por que a coluna não pode ser mexida (motivo:bloco), ou nulo se pode. Confere toda a coluna antes de
+     * escrever; não corta estrutura nem cria piso sem apoio.
+     */
+    static @Nullable String refusal(ServerWorld world, int x, int z, int top, int target) {
+        return refusal(world, x, z, top, target, false);
     }
 
-    /** Por que a coluna não pode ser mexida (motivo:bloco), ou nulo se pode — a mesma conferência da Regra 156. */
-    static @Nullable String refusal(ServerWorld world, int x, int z, int top, int target) {
+    /** O mesmo; com {@code passage}, a marca do jogador não segura a coluna (Regra 603). */
+    static @Nullable String refusal(ServerWorld world, int x, int z, int top, int target, boolean passage) {
         if (!world.isChunkLoaded(x >> 4, z >> 4)) {
             return "unloaded";
         }
 
-        // O chão que o jogador mexeu fica como ele deixou (Regra 334).
-        if (com.villagecolony.fabric.integration.PlayerGround.isMarked(x, z)) {
+        // O chão que o jogador mexeu fica como ele deixou (Regra 334), menos onde o plano abre passagem (Regra 603).
+        if (!passage && com.villagecolony.fabric.integration.PlayerGround.isMarked(x, z)) {
             return "player:ground";
         }
 
@@ -429,7 +455,7 @@ final class GroundSmoothing {
         for (int y = Math.min(top, target); y <= Math.max(top + 1, target); y++) {
             at.setY(y);
             BlockState state = world.getBlockState(at);
-            boolean empty = state.isAir() || state.isReplaceable();
+            boolean empty = state.isAir() || state.isReplaceable() || GroundPlants.isLoose(at, state);
 
             if (!state.getFluidState().isEmpty()) {
                 return "fluid:" + name(state);

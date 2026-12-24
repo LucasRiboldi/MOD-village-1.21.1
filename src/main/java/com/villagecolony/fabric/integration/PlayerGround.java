@@ -13,7 +13,8 @@ import java.util.List;
  * O chão que o jogador mexeu fica como ele deixou — Regra 334. A coluna em que o jogador quebrou chão natural (terra,
  * grama, pedra, areia e afins), pôs chão natural ou pôs tora fica marcada para sempre. O Zelador e todo nivelamento da vila (a
  * fila do terreno, o vão entre construções, o solo sob a peça da vila, a volta das casas e o apoio da calçada) não
- * cortam nem aterram essa coluna, e a calçada passa por ela no nível em que está. A marca vai ao save
+ * cortam nem aterram essa coluna, e a calçada passa por ela no nível em que está. Só o plano de alturas a mexe, e só onde um
+ * degrau de 2 ou 3 impede a passagem (Regra 603). A marca vai ao save
  * ({@code WorkMarksSavedData}), como a da planta que o jogador tirou (Regra 104, {@link PlayerClearedPlants}).
  */
 public final class PlayerGround {

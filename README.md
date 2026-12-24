@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.297%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.298%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.297 alpha**, candidata sem jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.297](docs/releases/v0.4.297.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.298 alpha**, candidata sem jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.298](docs/releases/v0.4.298.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,8 +79,8 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.297 alpha** em um mundo novo, com comandos liberados. Confira se o chão entre as casas ficou plano, com os poucos
-degraus juntos, e se o lenhador derruba os troncos sem copa.
+Comece a **0.4.298 alpha** em um mundo novo, com comandos liberados. Confira se o chão fica pronto do sino para fora,
+sem parede nova no caminho, e se flores e bagas voltam depois do nivelamento.
 
 Para comparar com a 0.4.289, use também os mesmos saves da Savana e da Taiga daquela versão. Ligue o histórico
 com `/vc terreno_historico ligar` e meça de novo após o nivelamento com `/vc terreno_historico medir`.
@@ -1023,6 +1023,13 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 594 | **Árvore com copa não é sobra** (nota do autor 23-12, jogo da 0.4.295: "lenhador corta tronco isolado sem copa"; emenda as Regras 504 e 553). O lenhador sem tarefa só derruba como sobra o tronco sem folha do mundo em cima da tora mais alta. A árvore com copa continua a cair pela tarefa normal de madeira. Candidata | `LeftTrunksGameTest` |
 | 595 | **O tronco sem caminho não segura o lenhador** (opção B do autor 23-12, jogo da 0.4.295: quatro bloqueios no mesmo tronco). Quem não chega mais perto do tronco em 20 segundos o larga, e ele entra na memória dos sem acesso. Candidata | `LeftTrunksGameTest` |
 | 596 | **Os lenhadores revezam a busca de árvore** (pedido do autor 23-12: "corrigir a vez"). O servidor faz uma busca de árvore por tique. Quem gastou a busca e segue sem árvore vai para o fim da fila, e o próximo lenhador procura no tique seguinte. Candidata | `LumberjackTurnGameTest` |
+| 597 | **O nivelamento vai do centro para fora** (escolha do autor 23-12, jogo da 0.4.297; emenda as Regras 441, 546 e 593). Depois das frentes de porta, o Zelador trabalha em anéis de 16 blocos em volta do centro da vila. O anel de fora só abre quando o de dentro está pronto ou sem acesso; dentro do anel vale a ordem da Regra 593. A rua de um anel ainda fechado é calçada já, e sobe ou desce depois com o caminho em cima. `VC_GRADE` mostra o que falta por anel (`rings=`). Candidata | `GradeLayersGameTest`, `GradePickTest`, `GradeOrderTest` |
+| 598 | **O vale longe das casas não é aterrado** (escolha do autor 23-12, jogo da 0.4.297; emenda as Regras 443 e 586). A mais de 12 blocos de toda estrutura, a coluna que receberia mais de 1 bloco de aterro não recebe nenhum, e o aterro em volta desce até ela em degraus de 1. Vale também para a rua. O buraco pequeno (Regra 323) ainda é tapado. O paredão que já existe na beira do vale continua lá. Candidata | `GradeLayersGameTest`, `GradeValleysTest` |
+| 599 | **Bordas retas de 4 em 4** (escolha do autor 23-12, jogo da 0.4.297; completa a Regra 592). O plano segue uma grade fixa do mundo, de 4×4. O quadrado com duas alturas seguidas fica inteiro numa delas: a do patamar da casa mais perto ou, sem ele, a mais comum. O quadrado que criaria degrau de 2 fica como estava. Rua, frente de porta, faixa das estruturas e chão do jogador não mudam por isso. Candidata | `GradeSquaresTest` |
+| 600 | **Nivelar nunca cria degrau de 2, nem por um momento** (escolha do autor 23-12, jogo da 0.4.297: 1.120 degraus desfeitos e 796 surgidos, um deles o fosso que prendeu aldeões). A coluna para a um bloco da vizinha em que se anda e espera por ela; a área sobe ou desce em camadas. O degrau que já existe pode diminuir, e não crescer. Só a frente de porta vai à altura da porta de qualquer jeito. Vale no plano da vila e no lote da obra parada (Regra 297). Candidata | `GradeLayersGameTest`, `GradeStepsTest` |
+| 601 | **A planta volta na altura nova** (escolha do autor 23-12, jogo da 0.4.297; emenda a Regra 156). Flor, flor alta, baga, cogumelo, capim e muda solta saem, o chão é nivelado e a mesma planta volta. A que não vive ali cai como item. A muda que a vila plantou e a lavoura seguram a coluna, como antes. Candidata | `GradeLayersGameTest` |
+| 602 | **A mina limpa o céu só na folga da boca** (escolha do autor 23-12, jogo da 0.4.297: 1.216 trocas de bloco entre a mina e o nivelamento; emenda a Regra 359). A mais de 8 blocos da boca, o chão por cima da escada é do nivelamento. Candidata | `GradeLayersGameTest` |
+| 603 | **O chão do jogador muda só onde impede a passagem** (escolha do autor 23-12, jogo da 0.4.297; emenda a Regra 334). A coluna que ele mexeu entra no plano quando tem degrau de 2 ou 3 com uma vizinha, e muda só até dar passagem. O degrau de 1 fica, e o buraco ou pilar de mais de 3 também: é poço ou obra dele. Candidata | `GradeLayersGameTest`, `GradeStepsTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1155,6 +1162,11 @@ Regras que o autor declarou **temporárias** e vão sair.
 | 443, 556, 587 | Emenda de 23-12 (Regra 592) | Entre estruturas a até 12 blocos, o chão vai ao patamar da entrada mais próxima, com até 3 blocos de corte ou aterro por coluna |
 | 357, 546 | Emenda de 23-12 (Regra 593) | O vão entre estruturas vem antes do resto, e a margem distante fica por último |
 | 504, 553 | Emenda de 23-12 (Regra 594) | O tronco com folha do mundo em cima é árvore, e não sobra |
+| 441, 546, 593 | Emenda de 24-12 (Regra 597) | Anéis de 16 blocos do centro para fora; a rua de anel fechado é calçada antes de nivelar |
+| 443, 586 | Emenda de 24-12 (Regra 598) | Longe das casas, o vale não é aterrado e o paredão dele fica |
+| 156 | Emenda de 24-12 (Regra 601) | A planta solta não segura a coluna: sai e volta na altura nova |
+| 359 | Emenda de 24-12 (Regra 602) | O céu da boca é limpo só a até 8 blocos dela |
+| 334 | Emenda de 24-12 (Regra 603) | O chão do jogador muda onde um degrau de 2 ou 3 impede a passagem |
 **As emendas nasceram do mesmo defeito:** a conta e o construtor
 discordavam. A conta aceitava o substituto, a parede exigia o exato.
 Duas correções foram feitas em 08-22 (a conta deixou de aceitar) e em

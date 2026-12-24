@@ -65,6 +65,17 @@ public final class GradePlan {
             return small[x][z];
         }
 
+        /** As colunas de calombo ou buraco pequeno ({@code [x][z]}). */
+        public boolean[][] smallFeatures() {
+            boolean[][] copy = new boolean[small.length][];
+
+            for (int x = 0; x < small.length; x++) {
+                copy[x] = small[x].clone();
+            }
+
+            return copy;
+        }
+
         /** A altura-alvo de cada coluna ({@code [x][z]}); a de fora do plano é a natural. */
         public int[][] target() {
             int[][] copy = new int[target.length][];

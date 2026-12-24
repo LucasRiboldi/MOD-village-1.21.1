@@ -241,8 +241,9 @@ public class GradeWorkGameTest implements FabricGameTest {
                         "Regra 458: os dois Zeladores andam atrás da mesma coluna " + java.util.Arrays.toString(mineWest));
                 context.assertTrue(!GradeWork.arrived(world, colonyId, east), "o Zelador longe contou como chegado");
 
-                east.refreshPositionAndAngles(mineEast[0] + 1, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
-                        mineEast[0] + 1, mineEast[1]), mineEast[1], 0, 0);
+                // Do lado de dentro: a coluna pode ser a última da arena.
+                east.refreshPositionAndAngles(mineEast[0] - 1, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
+                        mineEast[0] - 1, mineEast[1]), mineEast[1], 0, 0);
                 context.assertTrue(GradeWork.arrived(world, colonyId, east),
                         "Regra 458: o Zelador ao lado da coluna dele não contou como chegado");
             } finally {

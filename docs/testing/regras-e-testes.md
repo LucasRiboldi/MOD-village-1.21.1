@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 479
+- **Cita a regra:** 486
 - **Só usa a classe indicada:** 93
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -307,7 +307,7 @@ classe prova menos ainda.
 | 294 | O Zelador tira os blocos soltos e os ociosos tiram os tocos (G6 da ADR-056, emenda da Reg… | cita | StrayBlocksGameTest |
 | 295 | A ligação do grafo não some na montanha (autor 15-11, jogo da 0.4.88, opção 3). O grafo o… | cita | EntrancesAtTheDoorGameTest, GraphFloorGameTest |
 | 296 | As estruturas da vila nascem no solo suavizado (autor 15-11, jogo da 0.4.88 em montanha,… | cita | VillageBlendTest, VillagePiecesGameTest |
-| 297 | O chão em volta da obra nova é suavizado como o da vila (autor 15-11, jogo da 0.4.88 em m… | cita | CutLimitTest, SiteSurroundingsGameTest |
+| 297 | O chão em volta da obra nova é suavizado como o da vila (autor 15-11, jogo da 0.4.88 em m… | cita | CutLimitTest, GradeLayersGameTest, SiteSurroundingsGameTest |
 | 298 | A vila nova nasce enxuta (autor 15-11, jogo da 0.4.88, opção C corrigida: 9 aldeões da vi… | cita | HiringProperties, IdleFixesGameTest, ProfessionDemandTest |
 | 299 | Entrega do rebanho. O abate preserva animais na guia ou em coleta. Na entrega, abre a por… | cita | FlockHarvestGameTest, ShepherdHerdingGameTest |
 | 300 | A porta e as partes soltas entram no grafo (autor 16-11, jogo da 0.4.89, opção C com o ro… | nenhum |  |
@@ -344,7 +344,7 @@ classe prova menos ainda.
 | 331 | O caminho atravessa o feno (autor 19-11, ADR-059): no cálculo do grafo, o fardo de feno s… | cita | GroundKeeperGameTest |
 | 332 | O pasto do curral não é roça (autor 19-11, jogo da 0.4.93 em planície, ADR-060; emenda a… | cita | FarmRoundGameTest |
 | 333 | A ronda da roça (autor 19-11, ADR-060, pacote B; emenda a Regra 267): sem tarefa de comid… | cita | FarmRoundGameTest |
-| 334 | O chão que o jogador mexeu fica como ele deixou (autor 20-11, jogo da 0.4.93 em planície,… | cita | MineStairPlayerGroundGameTest, PlayerGroundGameTest |
+| 334 | O chão que o jogador mexeu fica como ele deixou (autor 20-11, jogo da 0.4.93 em planície,… | cita | GradeLayersGameTest, MineStairPlayerGroundGameTest, PlayerGroundGameTest |
 | 335 | O grafo nunca busca porta do andar de cima (autor 20-11, jogo da 0.4.93 em planície: a en… | cita | BigHouseEntranceGameTest, DoorFrontsGameTest |
 | 336 | A descida cavada (autor 20-11, jogo da 0.4.93 em planície, escolha A3 da pesquisa docs/re… | cita | MineStepDownGameTest |
 | 337 | Nada solto em cima da peça da vila (autor 20-11, jogo da 0.4.93 em montanha: pedra, terra… | cita | ClearAbovePieceGameTest |
@@ -369,7 +369,7 @@ classe prova menos ainda.
 | 356 | O chão que o Zelador mexe não estraga a vila (autor 25-11, jogo da 0.4.136 no deserto, es… | cita | BlockedDoorsGameTest, FallingSandGuardGameTest, MineCircleGameTest |
 | 357 | O plano de alturas da vila (autor 25-11, ADR-063, G5 do jogo da 0.4.136, decisões 🅲: "a v… | cita | GradeCorridorGameTest, GradeWorkGameTest, ProfessionAssignerTest |
 | 358 | Calçar não tira a vez do resto do chão (autor 25-11, jogo da 0.4.139, escolha E1 🅰️: o Ze… | cita | GroundKeeperPavingGameTest |
-| 359 | A boca da mina nasce no chão aberto e alcançado a pé (autor 25-11, jogo da 0.4.139 no des… | cita | MineMouthInsideGameTest, MineMouthSurfaceGameTest |
+| 359 | A boca da mina nasce no chão aberto e alcançado a pé (autor 25-11, jogo da 0.4.139 no des… | cita | GradeLayersGameTest, MineMouthInsideGameTest, MineMouthSurfaceGameTest |
 | 360 | O nó de entrada fica na frente da porta, e o da plantação no meio do lado (autor 25-11, n… | cita | DoorFrontsGameTest, EntrancesAtTheDoorGameTest, FallingSandGuardGameTest |
 | 361 | A foto do terreno da vila (autor 25-11, ADR-064, programa 🅲: medições profundas do estado… | cita | TerrainSnapshotGameTest |
 | 362 | Bloco de trabalho não é telhado, e a descida não vira laço (autor 25-11, nota do jogo da… | cita | RoofDescentGameTest |
@@ -599,8 +599,15 @@ classe prova menos ainda.
 | 589 | A árvore não fica em cima de uma coluna de terra (escolha C do autor 22-12). O tronco con… | cita | GradeRampGameTest, GradeRampsTest |
 | 590 | Lote em encosta forte é recusado (escolha C do autor 22-12, jogo da 0.4.294: lotes aceito… | cita | FoundationPreparationGameTest, HillLotGameTest |
 | 591 | As casas nascem com espaço para a rampa (escolha C do autor 22-12, jogo da 0.4.294: uma c… | cita | VillageBlendTest |
-| 592 | Patamares entre as estruturas (opção B do autor 23-12, jogo da 0.4.295: "retirar alturas"… | cita | GradeTerraceGameTest, GradeTerracesTest |
-| 593 | A margem distante fica por último (opção B do autor 23-12, jogo da 0.4.295: 1.122 das 1.2… | cita | GradeOrderTest, GradePickTest, GradeTerraceGameTest |
+| 592 | Patamares entre as estruturas (opção B do autor 23-12, jogo da 0.4.295: "retirar alturas"… | cita | GradeSquaresTest, GradeTerraceGameTest, GradeTerracesTest |
+| 593 | A margem distante fica por último (opção B do autor 23-12, jogo da 0.4.295: 1.122 das 1.2… | cita | GradeOrderTest, GradeTerraceGameTest |
 | 594 | Árvore com copa não é sobra (nota do autor 23-12, jogo da 0.4.295: "lenhador corta tronco… | cita | LeftTrunksGameTest |
 | 595 | O tronco sem caminho não segura o lenhador (opção B do autor 23-12, jogo da 0.4.295: quat… | cita | LeftTrunksGameTest |
 | 596 | Os lenhadores revezam a busca de árvore (pedido do autor 23-12: "corrigir a vez"). O serv… | cita | LumberjackTurnGameTest |
+| 597 | O nivelamento vai do centro para fora (escolha do autor 23-12, jogo da 0.4.297; emenda as… | cita | GradeLayersGameTest, GradeOrderTest, GradePickTest |
+| 598 | O vale longe das casas não é aterrado (escolha do autor 23-12, jogo da 0.4.297; emenda as… | cita | GradeLayersGameTest, GradeRampGameTest, GradeValleysTest |
+| 599 | Bordas retas de 4 em 4 (escolha do autor 23-12, jogo da 0.4.297; completa a Regra 592). O… | cita | GradeLayersGameTest, GradeSquaresTest |
+| 600 | Nivelar nunca cria degrau de 2, nem por um momento (escolha do autor 23-12, jogo da 0.4.2… | cita | GradeLayersGameTest, GradeStepsTest |
+| 601 | A planta volta na altura nova (escolha do autor 23-12, jogo da 0.4.297; emenda a Regra 15… | cita | GradeLayersGameTest |
+| 602 | A mina limpa o céu só na folga da boca (escolha do autor 23-12, jogo da 0.4.297: 1.216 tr… | cita | GradeLayersGameTest |
+| 603 | O chão do jogador muda só onde impede a passagem (escolha do autor 23-12, jogo da 0.4.297… | cita | GradeLayersGameTest, GradeStepsTest |

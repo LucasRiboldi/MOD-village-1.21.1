@@ -29,15 +29,26 @@ class GradePickTest {
         assertEquals(0, GradePick.nearest(queue, 0, 0, 0, item -> false, item -> true), "a frente de porta perdeu a vez");
     }
 
-    /** Regra 593: a margem distante ao lado dele espera enquanto a fila tem rua, volta de casa ou vão a fazer. */
+    /** Regra 597: o anel de fora só abre quando o de dentro está pronto ou sem acesso. */
     @Test
-    void theFarMarginWaitsWhileThereIsAnythingBeforeIt() {
-        List<int[]> queue = List.of(new int[] {60, 0, 64, GradeOrder.NEAR, 0}, new int[] {3, 0, 64, GradeOrder.FAR, 0});
+    void theOuterRingWaitsForTheInnerOne() {
+        int inner = GradeOrder.FAR_REST;
+        int outer = GradeOrder.RING_SPAN + GradeOrder.ROAD;
+        List<int[]> queue = List.of(new int[] {60, 0, 64, inner, 0}, new int[] {3, 0, 64, outer, 0});
 
-        assertEquals(0, GradePick.nearest(queue, 0, 0, 0, item -> false, item -> true), "Regra 593: ele ficou na margem");
-        assertEquals(-1, GradePick.atHand(queue, 0, 0, 0, 4, item -> true), "Regra 593: a margem veio pela mão");
-        assertEquals(1, GradePick.nearest(queue, 1, 0, 0, item -> false, item -> true), "só resta a margem: ela é feita");
-        assertEquals(1, GradePick.atHand(queue, 1, 0, 0, 4, item -> true));
+        assertEquals(0, GradePick.nearest(queue, 0, 0, 0, item -> false, item -> true), "ele ficou no anel de fora");
+        assertEquals(0, GradePick.nearest(queue, 0, 0, 0, item -> item[0] == 3, item -> true), "a rua de fora furou a fila");
+        assertEquals(-1, GradePick.atHand(queue, 0, 0, 0, 4, item -> true), "o anel de fora veio pela mão");
+        assertEquals(1, GradePick.atHand(queue, 0, 0, 0, 4, item -> item[0] == 3), "sem acesso ao de dentro, o de fora abre");
+        assertEquals(1, GradePick.nearest(queue, 1, 0, 0, item -> false, item -> true));
         assertEquals(-1, GradePick.atHand(queue, 2, 0, 0, 4, item -> true), "a fila acabou");
+    }
+
+    /** Dentro do anel, a margem ao lado dele é feita antes de ele atravessar o anel (Regra 546). */
+    @Test
+    void insideTheRingWhatIsAtHandGoesFirst() {
+        List<int[]> queue = List.of(new int[] {30, 0, 64, GradeOrder.NEAR, 0}, new int[] {3, 0, 64, GradeOrder.FAR, 0});
+
+        assertEquals(1, GradePick.nearest(queue, 0, 0, 0, item -> false, item -> true));
     }
 }

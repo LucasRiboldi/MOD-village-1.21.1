@@ -39,7 +39,7 @@ public class GradeTerraceGameTest implements FabricGameTest {
                 context.assertTrue(plan.doors() == 2, "o teste esperava duas portas e leu " + plan.doors());
                 context.assertTrue(far >= 0 && gap >= 0, "o plano não mexe no morro (" + gap + ") ou no calombo longe (" + far + ")");
                 context.assertTrue(gap < far, "Regra 593: a margem distante veio antes do vão entre as casas");
-                context.assertTrue(work.get(far)[3] == GradeOrder.FAR, "o calombo longe entrou na ordem " + work.get(far)[3]);
+                context.assertTrue(work.get(far)[3] % GradeOrder.RING_SPAN == GradeOrder.FAR, "o calombo longe entrou na ordem " + work.get(far)[3]);
 
                 GradeRampGameTest.apply(world, colony);
 

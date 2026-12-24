@@ -94,8 +94,13 @@ public class GradeRampGameTest implements FabricGameTest {
 
     /** O primeiro degrau maior que 1 entre colunas do plano no chão de agora, ou nulo. */
     static String wall(ServerWorld world, GradeSurvey.Survey plan, BlockPos base) {
+        return wall(world, plan, base, 0, SIDE);
+    }
+
+    /** O mesmo, só entre {@code fromZ} e {@code toZ}, sem contar o último. */
+    static String wall(ServerWorld world, GradeSurvey.Survey plan, BlockPos base, int fromZ, int toZ) {
         for (int x = 0; x < SIDE; x++) {
-            for (int z = 0; z < SIDE; z++) {
+            for (int z = fromZ; z < toZ; z++) {
                 for (int[] side : new int[][] {{1, 0}, {0, 1}}) {
                     int ax = base.getX() + x;
                     int az = base.getZ() + z;
@@ -128,12 +133,14 @@ public class GradeRampGameTest implements FabricGameTest {
         }
     }
 
+    /** Com uma casa a até 12 blocos; o vale longe das casas fica como é (Regra 598, {@link GradeLayersGameTest}). */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_ramp_ravine", tickLimit = 60)
     public void theRavineTheCutLimitKeepsBecomesARamp(TestContext context) {
         ServerWorld world = context.getWorld();
         UUID colonyId = UUID.randomUUID();
         BlockPos base = arena(context, 2_100_000, (x, z) -> x >= 16 && x <= 19 ? 12 : 20);
         Colony colony = colony(colonyId, base);
+        UUID house = house(world, colonyId, base, 9, 12, 20);
 
         context.waitAndRun(2, () -> {
             try {
@@ -142,12 +149,13 @@ public class GradeRampGameTest implements FabricGameTest {
                 context.assertTrue(wall(world, plan, base) != null, "a arena nasceu sem parede: o teste não mede nada");
                 apply(world, colony);
 
-                String wall = wall(world, plan, base);
+                String wall = wall(world, plan, base, 0, 20);
 
                 context.assertTrue(wall == null, "Regra 586: sobrou " + wall);
                 context.assertTrue(top(world, base.getX() + 14, base.getZ() + 16) == base.getY() + 20,
                         "Regra 556: o platô ao lado da ravina desceu");
             } finally {
+                VillageColonyMod.BUILDINGS.remove(house);
                 GradeWork.forget(colonyId);
                 force(world, base, false);
             }
@@ -174,7 +182,8 @@ public class GradeRampGameTest implements FabricGameTest {
                 context.assertTrue(!plan.conflicts().isEmpty(), "as duas casas não brigam: o teste não mede nada");
                 apply(world, colony);
 
-                String wall = wall(world, plan, base);
+                // Além daqui o pé do paredão já é vale longe das casas (Regra 598).
+                String wall = wall(world, plan, base, 0, 24);
 
                 context.assertTrue(wall == null, "Regra 587: sobrou " + wall);
                 context.assertTrue(top(world, base.getX() + 11, base.getZ() + 17) == base.getY() + 10
@@ -238,6 +247,7 @@ public class GradeRampGameTest implements FabricGameTest {
         // Um paredão de 10, com a árvore na beira de cima: o plano o corta em encosta.
         BlockPos base = arena(context, 2_250_000, (x, z) -> x >= 15 ? 20 : 10);
         Colony colony = colony(colonyId, base);
+        UUID house = house(world, colonyId, base, 2, 22, 10);
 
         for (int y = 21; y <= 25; y++) {
             world.setBlockState(base.add(16, y, 16), Blocks.OAK_LOG.getDefaultState());
@@ -255,7 +265,7 @@ public class GradeRampGameTest implements FabricGameTest {
                             + " da árvore ficou em " + height + ", com a base dela em 20");
                 }
 
-                String wall = wall(world, GradeSurvey.read(world, colony).orElseThrow(), base);
+                String wall = wall(world, GradeSurvey.read(world, colony).orElseThrow(), base, 19, SIDE);
 
                 context.assertTrue(wall == null, "Regra 589: sobrou " + wall);
                 context.assertTrue(world.getBlockState(base.add(16, 21, 16)).isOf(Blocks.OAK_LOG), "a árvore saiu do lugar");
@@ -263,6 +273,7 @@ public class GradeRampGameTest implements FabricGameTest {
                 for (int y = 21; y <= 25; y++) {
                     world.setBlockState(base.add(16, y, 16), Blocks.AIR.getDefaultState());
                 }
+                VillageColonyMod.BUILDINGS.remove(house);
                 GradeWork.forget(colonyId);
                 force(world, base, false);
             }

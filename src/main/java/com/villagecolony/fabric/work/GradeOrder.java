@@ -6,9 +6,10 @@ import com.villagecolony.core.construction.model.GradeTerraces;
 import java.util.List;
 
 /**
- * A ordem das colunas do plano de alturas — Regra 593 (autor 2026-12-23, jogo da 0.4.295: nove em cada dez colunas da fila
- * estavam a mais de 12 blocos de qualquer estrutura): o Zelador termina as ruas, a volta das estruturas e o vão entre elas
- * antes da margem distante. Número menor vem antes.
+ * A ordem das colunas do plano de alturas. Depois das frentes de porta, o Zelador nivela em anéis de {@value #RING_WIDTH}
+ * blocos do centro da vila para fora (Regra 597): o anel de fora só abre quando o de dentro está pronto ou sem acesso
+ * ({@link GradePick}). Dentro do anel, as ruas, a volta das estruturas e o vão entre elas vêm antes da margem distante
+ * (Regra 593). Número menor vem antes.
  */
 final class GradeOrder {
 
@@ -34,6 +35,12 @@ final class GradeOrder {
     /** O resto da margem distante. */
     static final int FAR_REST = 7;
 
+    /** A largura de cada anel em volta do centro, em blocos. */
+    static final int RING_WIDTH = 16;
+
+    /** A distância, em ordem, entre um anel e o seguinte: maior que toda ordem de dentro do anel. */
+    static final int RING_SPAN = 8;
+
     /** Até quantos blocos de uma estrutura a coluna é perto. */
     static final int NEAR_STRUCTURE = 12;
 
@@ -42,13 +49,18 @@ final class GradeOrder {
 
     private final int[][] terraces;
     private final boolean[][] near;
+    private final int centerX;
+    private final int centerZ;
 
-    private GradeOrder(int[][] terraces, boolean[][] near) {
+    private GradeOrder(int[][] terraces, boolean[][] near, int centerX, int centerZ) {
         this.terraces = terraces;
         this.near = near;
+        this.centerX = centerX;
+        this.centerZ = centerZ;
     }
 
-    static GradeOrder of(List<GradeCorridors.Room> rooms, int[][] terraces, boolean[][] line) {
+    /** @param centerX o centro da vila, na conta das colunas da leitura */
+    static GradeOrder of(List<GradeCorridors.Room> rooms, int[][] terraces, boolean[][] line, int centerX, int centerZ) {
         boolean[][] near = new boolean[line.length][line[0].length];
 
         for (GradeCorridors.Room room : rooms) {
@@ -64,16 +76,26 @@ final class GradeOrder {
             }
         }
 
-        return new GradeOrder(terraces, near);
+        return new GradeOrder(terraces, near, centerX, centerZ);
     }
 
-    /** A ordem da coluna de chão livre. */
+    /** A ordem da coluna de chão livre dentro do anel. */
     int of(int x, int z, boolean smallFeature) {
         return terraces[x][z] != GradeTerraces.NONE ? GAP : !near[x][z] ? smallFeature ? FAR : FAR_REST
                 : smallFeature ? SMALL : NEAR;
     }
 
-    private static void mark(boolean[][] near, int minX, int minZ, int maxX, int maxZ) {
+    /** A ordem {@code rank} da coluna, contado o anel dela; a frente de porta vem antes de todo anel. */
+    int at(int x, int z, int rank) {
+        return rank == FRONT ? FRONT : Math.max(Math.abs(x - centerX), Math.abs(z - centerZ)) / RING_WIDTH * RING_SPAN + rank;
+    }
+
+    /** O anel de uma ordem: 0 em volta do centro e na frente de porta. */
+    static int ringOf(int order) {
+        return order / RING_SPAN;
+    }
+
+    static void mark(boolean[][] near, int minX, int minZ, int maxX, int maxZ) {
         for (int x = Math.max(0, minX); x <= Math.min(near.length - 1, maxX); x++) {
             for (int z = Math.max(0, minZ); z <= Math.min(near[0].length - 1, maxZ); z++) {
                 near[x][z] = true;

@@ -1,7 +1,12 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.GradeCorridors;
 import com.villagecolony.core.construction.model.GradePlan;
+import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.world.GeneratedVillages;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
@@ -19,6 +24,8 @@ final class GradeAnchors {
     /** A faixa em volta do curral grande (autor, 2026-11-25). */
     static final int LARGE_PEN_RING = 2;
 
+    private static final String LARGE_PEN = "colony/large_animal_pen";
+
     /** Uma estrutura do plano: a caixa, se é da colônia, se é o curral grande, se é obra aberta e se é curral. */
     record Structure(BlockBox box, boolean colonyBuilt, boolean largePen, boolean open, boolean pen) {
 
@@ -28,6 +35,30 @@ final class GradeAnchors {
     }
 
     private GradeAnchors() {
+    }
+
+    /** As construções da colônia, a obra aberta e as peças da vila gerada. */
+    static List<Structure> structuresOf(ServerWorld world, Colony colony) {
+        List<Structure> structures = new ArrayList<>();
+        BlockPos hub = MinecraftTypeAdapter.toBlockPos(colony.center());
+
+        for (Building building : VillageColonyMod.BUILDINGS.ofColony(colony.id())) {
+            structures.add(new Structure(BlockBox.create(MinecraftTypeAdapter.toBlockPos(building.min()),
+                    MinecraftTypeAdapter.toBlockPos(building.max())), true, building.blueprint().path().equals(LARGE_PEN), false,
+                    PenPlans.isPen(building.blueprint())));
+        }
+
+        VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).ifPresent(open -> structures.add(new Structure(BlockBox.create(
+                MinecraftTypeAdapter.toBlockPos(open.origin()),
+                MinecraftTypeAdapter.toBlockPos(open.origin()).add(open.blueprint().size().x() - 1,
+                        open.blueprint().size().y() - 1, open.blueprint().size().z() - 1)), true, false, true,
+                PenPlans.isPen(open.blueprint().id()))));
+
+        for (BlockBox piece : GeneratedVillages.structuresAt(world, hub.getX(), hub.getZ())) {
+            structures.add(new Structure(piece, false, false));
+        }
+
+        return structures;
     }
 
     /**
