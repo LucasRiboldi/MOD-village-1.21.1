@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 24-12-2026 — 0.4.298, terreno do centro para fora e em camadas
+
+- Pontos 1 a 8 das escolhas do autor (Regras 597 a 603). O vale foi definido em número com ele: a mais de 12 blocos de toda casa, nenhuma coluna recebe mais de 1 bloco de aterro.
+- Cinco testes de `GradeLayersGameTest` falharam com as regras desligadas. O da mina e o da janela da obra falharam antes da correção. A janela criava degrau de 2 na primeira passada, defeito que o plano da vila já não tinha.
+- A borda de 4×4 encolhia o patamar da casa alta em uma coluna (`GradeTerraceGameTest`). O quadrado da borda passou a seguir o patamar da casa.
+- Duas arenas novas ocupavam o lugar de arenas já existentes e derrubavam os testes vizinhos; foram para coordenadas próprias.
+- Sentinela `fast` `20261224T035526Z`: 2.271 unitários, 7 testes de propriedades e 1.637 GameTests, sem falha. JAR com SHA-256 `E5AD227320FBEC2EB5CAD878167DA851FA9D48C5E33CD0673F6CC4C0C8DACFA7` nas três cópias.
+
 ## 22-12-2026 — 0.4.294, fornalha sem combustível e fechamento de quatro critérios da 1.0
 
 - Pedido do autor: fogo sempre automático e infinito na fornalha, carvão ainda recolhido e guardado, e só o excedente usado na fabricação. A fornalha da vila acende com um carvão criado e consumido no mesmo tique do jogo, sem mixin e sem tocar nos baús. `ColonySupply` só enxerga o carvão acima de 16, na consulta e na retirada.
