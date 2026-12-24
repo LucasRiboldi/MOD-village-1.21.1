@@ -33,6 +33,15 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🟡 **Área cercada fora do plano de alturas** — na simulação, 22 de 27 portas ficaram ligadas a pé, com ou sem a rampa. As outras 5 parecem cercadas por áreas fora do plano; conferir em jogo.
 - [ ] 🟠 **Playtest da fornalha e do carvão na 0.4.294** — criar ou abrir o mundo com comandos liberados. Pôr ferro cru na fornalha de uma casa da vila, sem combustível, e ver se ela acende e termina. Conferir se o estoque de carvão para em 16 e se ainda saem tochas para as obras. Se faltar tocha por causa da reserva (`above the reserve of 16` no log), baixar o número da Regra 584.
 - [ ] 🟡 **Procedência da arte (DEC-111)** — declarar o uso de IA no README, inventariar texturas, ícone e estruturas, e decidir o destino de `big_house_mod.nbt`, cópia editada de uma casa do jogo.
+- [ ] 🔴 **9 notas do jogo da 0.4.302 (24-12, deserto); espera a escolha A, B ou C do autor** — [Auditoria](docs/testing/relatorios/jogo-20261224-1405-04302-auditoria.md).
+  - [ ] Mina (8, 9): alvo em bolsão sem ligação a pé, vai e volta entre dois blocos, busca de 768 posições num salão de 1.794.
+  - [ ] Casa (2, 4, 5): vão embaixo da casa gerada, baú encostado em móvel, pepino-do-mar com água no molde `desert_small_house_8`.
+  - [ ] Árvore (6, 7): a limpeza de tocos não olha a diagonal; a muda volta onde o Lenhador não chega.
+  - [ ] Grafo (3): a ponta nova nasce na altura planejada, abaixo do chão; a porta do bunker entrou no grafo da vila.
+  - [ ] Pedido novo (1): camadas de arenito sob o solo da vila no deserto (ADR-092).
+  - [ ] Achados sem nota: 4 de 6 barris com areia ou tábua; 360 recusas do Construtor sem lugar de pé; sete ofícios acima de 15% de tempo perdido.
+- [ ] 🟡 **Blocos que surgiram sozinhos no jogo da 0.4.302: buscar fabricação** — farinha de osso 5.568, terra arada 588, mudas 576, arenito liso 230, grama 212, tronco de carvalho 57, lã branca 39, corantes 28. Sem rota e parando a obra: atril, estante, mesa de flechas, mesa de cartografia e pepino-do-mar. [Auditoria](docs/testing/relatorios/jogo-20261224-1405-04302-auditoria.md).
+- [ ] 🟡 **`scripts/time_ledger.py` quebra no console do Windows** — `UnicodeEncodeError` no sinal de maior ou igual sem `PYTHONIOENCODING=utf-8`.
 - [ ] 🔴 **19 notas do jogo da 0.4.298 (24-12, taiga); opção C escolhida, [plano](docs/technical/Plano-0.4.299-opcao-C.md)** — causas e soluções na [auditoria](docs/testing/relatorios/jogo-20261224-0109-04298-auditoria.md).
   - [x] 0.4.299: mina e sono (Regras 604 a 610).
   - [ ] Playtest 0.4.299: arco livre, segunda mina, bunkers com cama e sem água, todos dormindo. Antes era: Mina e sono (3, 4, 5, 8, 15, 17): bloco no vão do arco (`MineFloor.patch`), segunda mina que nunca abre (`SecondMineCamp` parte de cima do poço), mina terminada sem ramal novo e com mineiro novo, água pela fuga no bunker, bunker sem cama, folga que troca de cama de noite.

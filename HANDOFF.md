@@ -2,6 +2,7 @@
 
 ## ⭐ Retomada — comece aqui (2026-12-24)
 
+- **0.4.302 jogada em 24-12 no deserto (Claude Code, Opus 5.6, esforço alto): análise pronta, nada corrigido.** Nove notas, causas e três opções na [auditoria](docs/testing/relatorios/jogo-20261224-1405-04302-auditoria.md). Próximo passo: a escolha do autor. Próximos números livres: Regra 631, ADR-092, commit P0.45, versão 0.4.303.
 - **O autor escolheu a opção C em 24-12: quatro versões, 0.4.299 a 0.4.302 ([plano](docs/technical/Plano-0.4.299-opcao-C.md), ADR-091).** Claude Code (Opus 5.6, esforço alto), worktree `vc-0294`, branch `feat/0.4.295-terreno-em-degraus`, sem push.
 - **0.4.302 pronta para o jogo: estoque (Regras 432, 433 e 627 a 630), commit P0.43. A opção C está completa.** Classes novas: `TradeGoods` e `VillageItemCap` no núcleo; `StockDepots`, `ItemCeiling` e `StorageShelves` na integração; `MeatGoal` na obra. Sentinela `fast` `20261224T163215Z`: 2.290 unitários, 7 testes de propriedades e 1.677 GameTests, sem falha. JAR com SHA-256 `d730506a69ae8480202e0bcad8309254b1c60c075bd379b89ff98ee5b701e3ae` nas três cópias. **Próximo passo:** o autor joga num mundo novo; push e PR esperam pedido dele.
 - **0.4.301 pronta para o jogo: profissões (Regras 619 a 626), commit P0.42.** Classes novas em `fabric/work`: `BuilderPiece`, `HiringQueue`, `MineObstacle`, `PenFeet` e `SupplyArrivals`. Sentinela `fast` `20261224T160135Z`: 2.282 unitários, 7 testes de propriedades e 1.667 GameTests, sem falha. JAR com SHA-256 `ef443d2973572fbb0b23ee40ccb0ad05f1e0eda34b91dd8da73c81bf040f7866` nas três cópias.
