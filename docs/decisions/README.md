@@ -76,3 +76,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [092](ADR-092-arenito-que-segura-a-areia.md) | Três camadas de arenito seguram a areia da vila e o piso das casas do deserto | Aceita, candidata | |
 | [093](ADR-093-chao-pronto-fica-e-porta-medida-no-mundo.md) | O chão pronto fica, e a porta é medida no mundo | Aceita, candidata | |
 | [094](ADR-094-onde-o-frio-nao-entra.md) | Onde o frio não entra: curral, plantação, tocha da colônia e casas | Aceita, candidata | |
+| [095](ADR-095-nivelar-por-lado-de-construcao.md) | Nivelar por lado de construção: base inteira, escada até a vizinha e nada além de 16 blocos | Aceita, candidata | |

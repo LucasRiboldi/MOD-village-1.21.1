@@ -9,7 +9,8 @@ package com.villagecolony.core.construction.model;
  *   <li><b>O corte travado vira rampa (Regra 586):</b> o chão ao lado da coluna que ficou alta sobe, um bloco por passo,
  *   até encontrá-la.</li>
  *   <li><b>A faixa das estruturas cede no conflito (Regra 587):</b> onde duas estruturas estão mais longe em altura do que
- *   em passos, a faixa em volta de cada uma vai ao meio do caminho entre as duas, e a diferença vira rampa.</li>
+ *   em passos, a faixa em volta de cada uma vai ao meio do caminho entre as duas, e a diferença vira rampa. É só a proposta:
+ *   {@link GradeSides} devolve a base inteira a cada uma (Regra 686).</li>
  *   <li><b>O que não cede:</b> a frente de porta e a faixa do curral ({@code firm}) ficam na altura delas; o chão em volta
  *   se ajusta a elas.</li>
  * </ol>

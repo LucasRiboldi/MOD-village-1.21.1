@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.312%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.313%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.312 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.312](docs/releases/v0.4.312.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.313 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.313](docs/releases/v0.4.313.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,8 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.312 alpha** em um mundo novo na neve, com comandos liberados. Desça na mina e veja se há mineiro
+Comece a **0.4.313 alpha** em um mundo novo em morro, com comandos liberados. Dê a volta em cada casa: o chão colado nela
+fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
 adultos de cada espécie, sem raposa dentro. Da 0.4.310, confira os poços das fazendas e o curral sem gelo nem neve,
 o chão limpo por igual em volta da tocha da colônia, as casas sem neve dentro, as abóboras recolhidas e a madeira descascada feita na
@@ -1127,6 +1128,10 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 682 | **A rota de fuga dá a volta no poço** (opção B do autor 25-12, jogo da 0.4.310: um mineiro morreu de queda; completa a ADR-025). Pôr piso sobre uma queda de 4 blocos ou mais, ou sobre líquido, custa caro: a rota cava pela rocha ao lado, e só passa ali quando não há outra saída. Candidata | `DetourPlannerTest` |
 | 683 | **Quem está na mina não é chamado para nivelar** (opção B do autor 25-12, jogo da 0.4.310; emenda a Regra 481). O turno de nivelamento não começa para quem está dentro de uma mina da vila ou na caverna embaixo dela. Candidata | `MineStoneLevelsGameTest` |
 | 684 | **O lenhador para no teto de troncos** (opção B do autor 25-12, jogo da 0.4.310: 922 troncos ficaram no chão; emenda as Regras 432, 510 e 524). A árvore da espécie que já tem 10 pilhas guardadas fica em pé, no pedido de madeira e na limpeza da vila, até o estoque baixar. A árvore do lote de uma obra cai mesmo assim. Candidata | `TreeOrdersGameTest` |
+| 685 | **Só se nivela o lado das construções, até 16 blocos** (opção B do autor 25-12, jogo da 0.4.312; ADR-095: "áreas não habitadas da vila não devem ser niveladas"; emenda as Regras 357 e 598). Mais longe que isso o chão fica como é. Só a rua do grafo ainda perde degrau ali, um bloco por coluna. O corte e o aterro terminam rentes ao chão de fora. A vila ainda sem construção registrada segue o plano inteiro. Candidata | `GradeSidesTest`, `GradeSidesGameTest` |
+| 686 | **A base da construção fica inteira na altura da entrada** (opção B do autor 25-12, jogo da 0.4.312; ADR-095: "todas estruturas devem ter blocos na altura da base da porta, e blocos no seu entorno naquela mesma altura"; emenda as Regras 443, 492, 587 e 592). A faixa colada na construção, três blocos no curral grande, tem a altura da entrada nos quatro lados, e a vizinha não a muda. Dali o chão desce ou sobe um bloco por coluna, na largura inteira do lado, até a base da vizinha. A rua que encosta na casa fica a no máximo um bloco da base; na faixa do curral, fica rente. Candidata | `GradeSidesTest`, `GradeSidesGameTest`, `GradeRampGameTest` |
+| 687 | **Onde a escada não cabe, o degrau alto fica no meio do vão** (opção B do autor 25-12, jogo da 0.4.312; ADR-095; emenda as Regras 587 e 600). Duas construções mais longe em altura do que em passos guardam as duas bases. Cada lado desce ou sobe até o meio, e a diferença que sobra fica ali, longe das paredes. Por isso o nivelamento pode fazer o degrau que o próprio plano pede entre duas colunas, e nenhum maior. O paredão do terreno que a escada não vence em 16 blocos fica como é. Candidata | `GradeSidesTest`, `GradeRampGameTest` |
+| 688 | **O plano e a limpeza da porta pedem a mesma altura** (opção B do autor 25-12, jogo da 0.4.312; ADR-095: um enchia a segunda coluna de fora da porta, e a outra tirava). As duas primeiras colunas de fora de cada porta térrea nunca passam da altura da soleira. Candidata | `GradeSidesGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1314,6 +1319,9 @@ precisam **concordar**.
 | 566, 659 | Emenda de 25-12 (Regra 680) | O vão só espera o aldeão perdido que ainda volta a pé |
 | 481 | Emenda de 25-12 (Regra 683) | O turno não começa para quem está na mina |
 | 432, 510, 524 | Emenda de 25-12 (Regra 684) | No teto de troncos, a árvore da espécie fica em pé, menos a do lote de uma obra |
+| 357, 598 | Emenda de 25-12 (Regra 685) | O plano vale até 16 blocos de uma construção; o vale que fica como é começa a mais de 16, e não de 12 |
+| 443, 492, 587, 592 | Emenda de 25-12 (Regra 686) | A faixa da construção não cede mais à vizinha nem à rua; a rua encostada fica a no máximo um bloco da base |
+| 600 | Emenda de 25-12 (Regra 687) | O degrau maior que 1 só surge entre duas colunas em que o plano o pede |
 
 ---
 

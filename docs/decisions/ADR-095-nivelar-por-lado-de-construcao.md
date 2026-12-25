@@ -1,0 +1,42 @@
+# ADR-095 — Nivelar por lado de construção
+
+**Estado.** Opção B escolhida pelo autor em 2026-12-25, sobre a auditoria do jogo da 0.4.312
+(`docs/testing/relatorios/jogo-20261225-1057-04312-auditoria.md`), notas 5 a 10 e 13. Entregue na 0.4.313 (o plano) e na 0.4.314
+(o registro). Emenda a ADR-063 (plano de alturas) e a ADR-091 (setores).
+
+## Problema
+
+1. **O plano trabalhava onde ninguém mora.** 86% das colunas pendentes ficavam a 17 blocos ou mais de qualquer construção.
+2. **O plano cavava o chão colado nas casas.** Quando duas construções ficavam mais longe em altura que em passos, a faixa em
+   volta das duas ia para o meio (Regra 587). Sete casas perderam chão na altura da base.
+3. **Terminar o plano deixaria os lados piores.** Dos 160 lados de construção, 58 tinham paredão no fim do jogo, e 67 teriam se
+   todo o plano fosse cumprido.
+4. **O plano e a limpeza da porta discordavam** da segunda coluna de fora da porta: um subia, a outra tirava.
+5. **O mesmo lugar era refeito.** O plano era lido todo dia, e a zona de trabalho era um quadrado do mundo, sem relação com as casas.
+
+## Decisão
+
+O plano de sempre (ADR-063) continua a propor a altura de cada coluna. Um passo final (`GradeSides`) decide o que vale.
+
+- **Até onde (Regra 685):** só a até 16 blocos de uma construção. Mais longe, só a rua do grafo ainda perde degrau, um bloco por
+  coluna. O corte e o aterro terminam rentes ao chão de fora.
+- **A base inteira (Regra 686):** a faixa colada na construção fica na altura da entrada dela, nos quatro lados, e nenhuma vizinha a
+  muda. A partir dela o chão sobe ou desce no máximo um bloco por coluna, na largura inteira do lado. A rua que encosta na casa fica a
+  no máximo um bloco da base, para continuar lisa.
+- **Quando a escada não cabe (Regra 687):** as duas bases ficam inteiras, cada uma desce ou sobe em degraus até o meio do vão, e a
+  diferença que sobra vira um muro ali. O paredão do terreno que 16 blocos de escada não vencem fica como é.
+- **A frente da porta (Regra 688):** as duas primeiras colunas de fora de cada porta térrea nunca passam da soleira, no plano como na
+  limpeza.
+
+O registro de cada lado (Regras 689 a 691) está na segunda parte desta decisão, na 0.4.314.
+
+## Limites
+
+- Onde duas construções estão a uma coluna uma da outra, a coluna é das duas e fica na altura da mais baixa.
+- O chão do jogador, a boca da mina e o que o nivelamento não pode mexer continuam como antes, e podem deixar um degrau ao lado.
+- O muro no meio do vão não é construído: é o degrau que o próprio chão faz.
+
+## Alternativas recusadas
+
+- **Só limitar a 16 blocos e proteger a faixa (opção A):** o quadrado de trabalho e a repetição ficariam.
+- **Escrever um plano novo no lugar da ADR-063:** jogaria fora o alisamento, os patamares e as proteções que já funcionam em jogo.

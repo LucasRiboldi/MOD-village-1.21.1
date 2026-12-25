@@ -1,8 +1,8 @@
 package com.villagecolony.core.construction.model;
 
 /**
- * O vale longe das casas fica como é — Regra 598. Longe de toda estrutura, a coluna que o plano aterraria mais de um bloco
- * não recebe aterro nenhum, e o aterro em volta desce até ela em degraus de 1. O buraco pequeno (Regra 323) ainda é tapado.
+ * O vale longe das casas fica como é — Regras 598 e 685. A mais de {@value GradeSides#REACH} blocos de toda estrutura, a
+ * coluna que o plano aterraria mais de um bloco não recebe aterro nenhum, e o aterro em volta desce até ela em degraus de 1. O buraco pequeno (Regra 323) ainda é tapado.
  * Só tira aterro: nenhum corte aumenta, e o paredão que já existe na beira do vale continua lá. Puro, sem Minecraft.
  */
 public final class GradeValleys {

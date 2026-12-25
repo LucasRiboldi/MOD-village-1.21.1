@@ -6,6 +6,7 @@ import com.villagecolony.core.construction.model.CutLimit;
 import com.villagecolony.core.construction.model.DoorAccess;
 import com.villagecolony.core.construction.model.GradeCorridors;
 import com.villagecolony.core.construction.model.GradePlan;
+import com.villagecolony.core.construction.model.GradeSides;
 import com.villagecolony.core.construction.model.GradeTerraces;
 import com.villagecolony.core.construction.model.KeptGrade;
 import net.minecraft.server.world.ServerWorld;
@@ -43,6 +44,9 @@ import java.util.UUID;
  * {@link GradeFinish}), com o vale longe das casas como é, as bordas retas de 4 em 4 e o chão do jogador só até dar passagem
  * (Regras 598, 599 e 603).
  *
+ * No fim, cada coluna é decidida pelo lado da construção mais perto ({@link GradeSides}, Regras 685 a 688, ADR-095): a base
+ * inteira em toda a volta, degraus de 1 dali em diante e nada além de {@value GradeSides#REACH} blocos.
+ *
  * A linha diária {@code VC_GRADE} sai no fim do expediente, junto da {@code VC_TERRAIN} ({@link TerrainReport}).
  */
 public final class GradeSurvey {
@@ -76,11 +80,12 @@ public final class GradeSurvey {
         private final boolean[][] walked;
         private final boolean[][] opened;
         private final DoorAccess.Reading access;
+        private final GradeSides.Settled sides;
 
         Survey(int minX, int minZ, GradePlan.Kind[][] kinds, int[][] anchors, int[][] natural, boolean[][] fronts,
                boolean[][] line, boolean[][] path, GradePlan.Result result, int[][] target, int doors, int blocked,
                long millis, GradeMemory.Kept kept, GradeOrder order, boolean[][] walked, boolean[][] opened,
-               DoorAccess.Reading access) {
+               DoorAccess.Reading access, GradeSides.Settled sides) {
             this.minX = minX;
             this.minZ = minZ;
             this.kinds = kinds;
@@ -99,6 +104,7 @@ public final class GradeSurvey {
             this.walked = walked;
             this.opened = opened;
             this.access = access;
+            this.sides = sides;
         }
 
         /** O que a leitura seguinte conserva deste plano (Regra 588). */
@@ -154,7 +160,7 @@ public final class GradeSurvey {
             return GradeOrder.ringOf(order.at(x - minX, z - minZ, GradeOrder.ROAD));
         }
 
-        /** Se dá para andar em cima da coluna, dentro ou fora do plano: ao lado dela não nasce degrau de 2 (Regra 600). */
+        /** Se dá para andar em cima da coluna, dentro ou fora do plano: ao lado dela não nasce degrau que o plano não peça (Regra 600). */
         boolean isWalked(int x, int z) {
             return inside(x, z) && walked[x - minX][z - minZ];
         }
@@ -230,12 +236,12 @@ public final class GradeSurvey {
             return result.conflicts();
         }
 
-        /** Pares de vizinhas dentro do plano com degrau maior que 1 no chão de hoje. */
+        /** Pares de vizinhas com degrau maior que 1 no chão de hoje, nos lados das construções (Regra 685). */
         public int steps() {
             return stepsOf(natural);
         }
 
-        /** Os degraus maiores que 1 que sobram no próprio alvo: onde duas alturas que não cedem brigam (Regra 587). */
+        /** Os degraus maiores que 1 que sobram no próprio alvo: onde a escada entre duas bases não cabe (Regra 687). */
         public int walls() {
             return stepsOf(target);
         }
@@ -245,7 +251,7 @@ public final class GradeSurvey {
 
             for (int x = 0; x < kinds.length; x++) {
                 for (int z = 0; z < kinds[0].length; z++) {
-                    if (kinds[x][z] == GradePlan.Kind.OUT) {
+                    if (kinds[x][z] == GradePlan.Kind.OUT || sides.sideAt(x, z) == null) {
                         continue;
                     }
                     if (x + 1 < kinds.length && kinds[x + 1][z] != GradePlan.Kind.OUT
@@ -305,6 +311,19 @@ public final class GradeSurvey {
         return max - min < MAX_SIDE ? min : Math.clamp((long) center - MAX_SIDE / 2, min, max - MAX_SIDE + 1);
     }
 
+    /** As colunas de rua: a da linha do grafo e a de caminho fora dela. */
+    private static boolean[][] streets(boolean[][] line, boolean[][] path) {
+        boolean[][] street = new boolean[line.length][line[0].length];
+
+        for (int x = 0; x < line.length; x++) {
+            for (int z = 0; z < line[0].length; z++) {
+                street[x][z] = line[x][z] || path[x][z];
+            }
+        }
+
+        return street;
+    }
+
     /** A leitura desta colônia; vazia sem caixa ou acima de {@value #MAX_SIDE} por lado, a parte em volta do centro (Regra 493). */
     public static Optional<Survey> read(ServerWorld world, Colony colony) {
         Optional<VillageBounds> bounds = colony.bounds();
@@ -336,16 +355,19 @@ public final class GradeSurvey {
         List<DoorFronts.Entrance> doors = new ArrayList<>();
         int blocked = 0;
         boolean[][] fronts = new boolean[width][depth];
-        List<GradeCorridors.Room> rooms = new ArrayList<>();
+        List<GradeSides.Base> bases = new ArrayList<>();
+        int[][] caps = CutLimit.noAccess(width, depth);
         GradePlan.Kind[][] before = GradeFinish.copyOf(kinds);
 
         for (GradeAnchors.Structure structure : structures) {
-            doors.addAll(GradeAnchors.of(world, structure, minX, minZ, kinds, anchors, natural, fronts, guarded, rooms, levels));
+            doors.addAll(GradeAnchors.of(world, structure, minX, minZ, kinds, anchors, natural, fronts, guarded, bases, levels));
+            GradeAnchors.capLandings(world, structure, minX, minZ, caps);
             blocked += DoorFronts.blocked(world, new BlockPos(structure.box().getMinX(), structure.box().getMinY(),
                     structure.box().getMinZ()), new BlockPos(structure.box().getMaxX(), structure.box().getMaxY(),
                     structure.box().getMaxZ()));
         }
 
+        List<GradeCorridors.Room> rooms = bases.stream().map(GradeSides.Base::room).toList();
         GradeFinish finish = GradeFinish.of(before, kinds, anchors, fronts, guarded,
                 structures.stream().filter(GradeAnchors.Structure::pen).map(GradeAnchors.Structure::box).toList(), minX, minZ);
         List<BlockBox> boxes = structures.stream().map(GradeAnchors.Structure::box).toList();
@@ -401,8 +423,14 @@ public final class GradeSurvey {
         int[][] closed = finish.finish(result.target(), natural, kinds, line, plan, last == null ? null : last.grade(), roles,
                 trunks, minX, minZ,
                 settled -> GradeTerraces.follow(settled, kinds, road.smooth(kinds, settled, anchors, fronts, stuck)), terraces);
-        int[][] target = finish.shape(closed, natural, kinds, line, trunks, GradeFinish.near(boxes, width, depth, minX, minZ),
+        int[][] shaped = finish.shape(closed, natural, kinds, line, trunks, GradeFinish.near(boxes, width, depth, minX, minZ),
                 result.smallFeatures(), opened, terraces, minX, minZ);
+
+        // O que vale é decidido por lado de construção (Regras 685 a 688, ADR-095).
+        GradeSides.Settled sides = GradeSides.settle(shaped, natural, kinds, streets(line, path), finish.fixed(opened), caps, bases);
+        int[][] target = sides.target();
+
+        GradePlayerColumns.least(target, natural, kinds, opened);
 
         DoorAccess.Reading access = DoorFeet.access(world, doors, minX, minZ, natural, target, walked, kinds, line, path, fronts);
 
@@ -415,6 +443,6 @@ public final class GradeSurvey {
         return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, line, path, result, target, doors.size(), blocked,
                 (System.nanoTime() - began) / 1_000_000,
                 new GradeMemory.Kept(new KeptGrade(minX, minZ, target, roles), levels, List.copyOf(doors)),
-                GradeOrder.of(rooms, yard, line, colony.center().x() - minX, colony.center().z() - minZ), walked, opened, access));
+                GradeOrder.of(rooms, yard, line, colony.center().x() - minX, colony.center().z() - minZ), walked, opened, access, sides));
     }
 }

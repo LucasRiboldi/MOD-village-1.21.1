@@ -166,9 +166,12 @@ public class GradeRampGameTest implements FabricGameTest {
         });
     }
 
-    /** ADR-063, fase 4: duas casas a 3 passos e 5 de altura; a rampa liga as duas portas e nenhuma porta muda de altura. */
+    /**
+     * Regras 686 e 687: duas casas a 2 colunas e 5 de altura. A escada não cabe entre elas: cada uma guarda o chão na base, com o
+     * muro no meio, e o caminho entre as duas portas passa pela frente, em degraus de 1.
+     */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_ramp_houses", tickLimit = 60)
-    public void twoCloseHousesOfDifferentHeightsAreJoinedByARamp(TestContext context) {
+    public void twoCloseHousesOfDifferentHeightsKeepTheirBases(TestContext context) {
         ServerWorld world = context.getWorld();
         UUID colonyId = UUID.randomUUID();
         BlockPos base = arena(context, 2_150_000, (x, z) -> x >= 16 ? 15 : 10);
@@ -184,10 +187,16 @@ public class GradeRampGameTest implements FabricGameTest {
                 context.assertTrue(!plan.conflicts().isEmpty(), "as duas casas não brigam: o teste não mede nada");
                 apply(world, colony);
 
-                // Além daqui o pé do paredão já é vale longe das casas (Regra 598).
-                String wall = wall(world, plan, base, 0, 24);
+                context.assertTrue(top(world, base.getX() + 14, base.getZ() + 14) == base.getY() + 10
+                        && top(world, base.getX() + 15, base.getZ() + 14) == base.getY() + 15,
+                        "Regra 687: o chão entre as casas saiu da base de uma delas");
 
-                context.assertTrue(wall == null, "Regra 587: sobrou " + wall);
+                for (int x = 9; x < 20; x++) {
+                    int step = Math.abs(top(world, base.getX() + x, base.getZ() + 20) - top(world, base.getX() + x + 1, base.getZ() + 20));
+
+                    context.assertTrue(step <= 1, "Regra 686: degrau de " + step + " na frente das casas, em " + x + ",20");
+                }
+
                 context.assertTrue(top(world, base.getX() + 11, base.getZ() + 17) == base.getY() + 10
                         && top(world, base.getX() + 18, base.getZ() + 17) == base.getY() + 15,
                         "Regra 587: a frente de porta saiu da altura dela");

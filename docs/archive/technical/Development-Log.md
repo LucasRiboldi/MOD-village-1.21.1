@@ -2,6 +2,17 @@
 
 # Development-Log.md
 
+## 25-12-2026 — 0.4.313, nivelar por lado de construção
+
+Primeira parte da opção B do autor sobre o [jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1057-04312-auditoria.md) (Regras 685 a 688, ADR-095).
+O plano de sempre continua a propor a altura de cada coluna, e um passo final puro, `GradeSides`, decide o que vale pelo lado da
+construção mais perto. `GradeAnchors` passa a entregar cada construção com a faixa e as portas dela. A primeira bateria derrubou 18
+GameTests, por três motivos: vilas de teste sem construção nenhuma, a Regra 600 que proibia o muro planejado no meio do vão e o vale que
+começava a 12 blocos. Um teste antigo pedia rampa entre duas casas a duas colunas uma da outra, o que cavava as duas bases; ele foi
+reescrito para a regra nova. A mutação mostrou que a primeira versão do teste da frente da porta passava sem a correção; o cenário ganhou
+uma vizinha 4 blocos mais alta e agora falha sem ela.
+Sentinela `fast` `20261225T164145Z`: 2.311 unitários, 7 testes de propriedades e 1.758 GameTests, sem falha.
+
 ## 25-12-2026 — 0.4.312, mina e madeira
 
 Segunda parte da opção B do autor sobre o [jogo da 0.4.310](../../testing/relatorios/jogo-20261225-0308-04310-auditoria.md) (Regras 680 a 684).

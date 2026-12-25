@@ -131,7 +131,7 @@ public final class GradeTerraces {
     }
 
     /** A distância em blocos da coluna à pegada, em quadrado: 0 dentro dela, 1 na faixa colada. */
-    private static int distance(GradeCorridors.Room room, int x, int z) {
+    static int distance(GradeCorridors.Room room, int x, int z) {
         int dx = Math.max(0, Math.max(room.minX() - x, x - room.maxX()));
         int dz = Math.max(0, Math.max(room.minZ() - z, z - room.maxZ()));
 

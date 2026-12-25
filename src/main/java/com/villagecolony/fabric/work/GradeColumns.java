@@ -11,7 +11,7 @@ import java.util.Arrays;
 
 /**
  * Uma coluna da fila do plano de alturas no mundo: se ainda está fora do alvo, se o terreno a recusa e até onde ela vai
- * agora sem criar degrau de 2 ao lado de chão em que se anda (Regra 600). Cada item é {x, z, alvo, ordem, linha}.
+ * agora sem criar degrau maior que o do plano ao lado de chão em que se anda (Regras 600 e 687). Cada item é {x, z, alvo, ordem, linha}.
  */
 final class GradeColumns {
 
@@ -72,10 +72,12 @@ final class GradeColumns {
 
             heights[count++] = topOf(world, x, z);
 
-            // A frente de porta fica na altura da porta, mesmo ao lado do que o nivelamento não mexe.
-            if (survey.isFront(item[0], item[1])) {
-                most = Math.max(most, Math.abs(item[2] - (survey.kind(x, z) == GradePlan.Kind.OUT ? heights[count - 1]
-                        : survey.target(x, z))));
+            // O degrau que o próprio plano pede pode nascer: o muro no meio do vão (Regra 687) e a frente de porta, que fica na
+            // altura da porta mesmo ao lado do que o nivelamento não mexe.
+            if (survey.kind(x, z) != GradePlan.Kind.OUT) {
+                most = Math.max(most, Math.abs(item[2] - survey.target(x, z)));
+            } else if (survey.isFront(item[0], item[1])) {
+                most = Math.max(most, Math.abs(item[2] - heights[count - 1]));
             }
         }
 

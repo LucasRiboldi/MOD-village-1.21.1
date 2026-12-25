@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.GradeCorridors;
 import com.villagecolony.core.construction.model.GradePlan;
+import com.villagecolony.core.construction.model.GradeSides;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.world.GeneratedVillages;
 import net.minecraft.server.world.ServerWorld;
@@ -66,12 +67,13 @@ final class GradeAnchors {
      * das portas, no máximo 1 abaixo da soleira, e fica o mesmo depois de decidido (Regras 650 e 652); sem porta, a base da construção da colônia pronta, ou a mediana do chão da faixa na peça da vila gerada
      * e na obra aberta, cuja base fica abaixo do chão com a fundação (Regra 368).
      *
+     * @param bases recebe a estrutura com a faixa e as portas dela (ADR-095)
      * @param levels o nível já decidido de cada estrutura
      * @return as entradas da estrutura
      */
     static List<DoorFronts.Entrance> of(ServerWorld world, Structure structure, int minX, int minZ, GradePlan.Kind[][] kinds,
                                        int[][] anchors, int[][] natural, boolean[][] fronts, boolean[][] guarded,
-                                       List<GradeCorridors.Room> rooms, GradeMemory.Levels levels) {
+                                       List<GradeSides.Base> bases, GradeMemory.Levels levels) {
         BlockBox box = structure.box();
         List<DoorFronts.Entrance> entrances = DoorFronts.entrances(world, new BlockPos(box.getMinX(), box.getMinY(),
                 box.getMinZ()), new BlockPos(box.getMaxX(), box.getMaxY(), box.getMaxZ()));
@@ -100,10 +102,12 @@ final class GradeAnchors {
 
         cutBesideTheMine(box, minX, minZ, level, kinds, anchors, natural, guarded);
 
+        List<int[]> doorsOf = new ArrayList<>();
+
         // A peça sem porta e sem chão livre em volta não tem altura de entrada: não abre corredor nem patamar.
         if (!band.isEmpty() || !entrances.isEmpty() || structure.colonyBuilt()) {
-            rooms.add(new GradeCorridors.Room(box.getMinX() - minX, box.getMinZ() - minZ, box.getMaxX() - minX,
-                    box.getMaxZ() - minZ, level));
+            bases.add(new GradeSides.Base(new GradeCorridors.Room(box.getMinX() - minX, box.getMinZ() - minZ,
+                    box.getMaxX() - minX, box.getMaxZ() - minZ, level), ring, structure.pen(), doorsOf));
         }
 
         for (DoorFronts.Entrance entrance : entrances) {
@@ -118,10 +122,32 @@ final class GradeAnchors {
                 kinds[dx][dz] = GradePlan.Kind.ANCHOR;
                 anchors[dx][dz] = eave ? entrance.front().getY() : entrance.level();
                 fronts[dx][dz] = true;
+                doorsOf.add(new int[] {dx, dz, anchors[dx][dz]});
             }
         }
 
         return entrances;
+    }
+
+    /**
+     * As {@value DoorClearing#STEPS} primeiras colunas de fora de cada porta térrea não passam da soleira — Regra 688: o plano
+     * não sobe o que a limpeza da porta tira ({@link DoorClearing}).
+     */
+    static void capLandings(ServerWorld world, Structure structure, int minX, int minZ, int[][] caps) {
+        BlockBox box = structure.box();
+
+        for (DoorFronts.GroundDoor door : DoorFronts.groundDoors(world, new BlockPos(box.getMinX(), box.getMinY(), box.getMinZ()),
+                new BlockPos(box.getMaxX(), box.getMaxY(), box.getMaxZ()))) {
+            for (int step = 1; step <= DoorClearing.STEPS; step++) {
+                BlockPos at = door.at().offset(door.out(), step);
+                int dx = at.getX() - minX;
+                int dz = at.getZ() - minZ;
+
+                if (!covers(box, at.getX(), at.getZ(), 0) && dx >= 0 && dz >= 0 && dx < caps.length && dz < caps[0].length) {
+                    caps[dx][dz] = Math.min(caps[dx][dz], at.getY() - 1);
+                }
+            }
+        }
     }
 
     private static int levelOf(Structure structure, List<DoorFronts.Entrance> entrances, IntSupplier ground,

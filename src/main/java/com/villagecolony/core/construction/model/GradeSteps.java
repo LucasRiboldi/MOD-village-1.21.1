@@ -1,8 +1,9 @@
 package com.villagecolony.core.construction.model;
 
 /**
- * Os degraus durante o nivelamento — Regras 600 e 603. Nivelar nunca cria degrau de 2, nem por um momento: a coluna só anda
- * até onde a vizinha andável ainda fica a um bloco dela, e a área sobe ou desce em camadas. Puro, sem Minecraft.
+ * Os degraus durante o nivelamento — Regras 600 e 603. Nivelar não cria degrau maior que o do plano, nem por um momento: a
+ * coluna só anda até onde a vizinha andável ainda fica a um bloco dela, ou ao degrau que o plano pede entre as duas (Regra
+ * 687), e a área sobe ou desce em camadas. Puro, sem Minecraft.
  *
  * <p>Um plano de degraus de 1 sempre termina assim: entre as colunas a cortar, a mais alta nunca tem vizinha mais alta que
  * ela ainda por cortar; no aterro, o mesmo com a mais baixa.

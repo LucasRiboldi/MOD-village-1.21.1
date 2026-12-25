@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.core.construction.model.CutLimit;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.core.construction.model.GradeRamps;
+import com.villagecolony.core.construction.model.GradeSides;
 import com.villagecolony.core.construction.model.GradeSquares;
 import com.villagecolony.core.construction.model.GradeTerraces;
 import com.villagecolony.core.construction.model.GradeValleys;
@@ -83,6 +84,19 @@ final class GradeFinish {
         }
 
         return new GradeFinish(soft, firm, held);
+    }
+
+    /** As colunas que o passo dos lados não decide (ADR-095): o que o nivelamento não mexe e o chão do jogador. */
+    boolean[][] fixed(boolean[][] opened) {
+        boolean[][] fixed = new boolean[held.length][held[0].length];
+
+        for (int x = 0; x < held.length; x++) {
+            for (int z = 0; z < held[0].length; z++) {
+                fixed[x][z] = held[x][z] || opened[x][z];
+            }
+        }
+
+        return fixed;
     }
 
     /** As colunas que não cedem à rua do grafo: a frente de porta e a faixa do curral (Regra 612). */
@@ -167,7 +181,7 @@ final class GradeFinish {
      * A forma final do alvo já em rampa: o vale longe das casas fica como é (Regra 598), as bordas seguem a grade de 4 em 4
      * (Regra 599) e o chão do jogador muda só até dar passagem (Regra 603). Chamado depois de {@link #finish}.
      *
-     * @param near se a coluna está a até {@link GradeOrder#NEAR_STRUCTURE} blocos de uma estrutura
+     * @param near se a coluna está a até {@link GradeSides#REACH} blocos de uma estrutura
      * @param small se a coluna é de buraco ou calombo pequeno
      * @param opened as colunas do jogador que o plano mexe
      * @param terraces a altura do patamar de cada coluna de vão ({@link GradeTerraces#levels})
@@ -204,13 +218,13 @@ final class GradeFinish {
         return shaped;
     }
 
-    /** As colunas a até {@link GradeOrder#NEAR_STRUCTURE} blocos de uma estrutura. */
+    /** As colunas a até {@link GradeSides#REACH} blocos de uma estrutura (Regra 685). */
     static boolean[][] near(List<BlockBox> structures, int width, int depth, int minX, int minZ) {
         boolean[][] near = new boolean[width][depth];
 
         for (BlockBox box : structures) {
-            GradeOrder.mark(near, box.getMinX() - minX - GradeOrder.NEAR_STRUCTURE, box.getMinZ() - minZ - GradeOrder.NEAR_STRUCTURE,
-                    box.getMaxX() - minX + GradeOrder.NEAR_STRUCTURE, box.getMaxZ() - minZ + GradeOrder.NEAR_STRUCTURE);
+            GradeOrder.mark(near, box.getMinX() - minX - GradeSides.REACH, box.getMinZ() - minZ - GradeSides.REACH,
+                    box.getMaxX() - minX + GradeSides.REACH, box.getMaxZ() - minZ + GradeSides.REACH);
         }
 
         return near;
