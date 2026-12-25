@@ -11,6 +11,14 @@ primeira leitura dela; as construções de hoje saem da conta nos dois lados; e 
 Resultado nesse jogo: colunas com desnível maior que 2 foram de 1.289 para 1.031, e perto das construções de 508 para 272.
 Testes: 11 em `tests/test_terrain_evolution.py`.
 
+## 25-12-2026 — 0.4.317, população, sem ofício e água
+
+Terceira parte da opção C do autor sobre o [segundo jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md) (Regras 696 a 699, ADR-097).
+`VillagerBreedTask.getReachableHome` procura cama só a 48 blocos do casal; `VillagerBreedTaskMixin` completa a busca com `ChildBeds`, pela ponte `ChildBedSearch`.
+`LevelingShift.observe` recusava quem não tem ofício. `WalkLegs` e `ColonyPathing.legToward` marcavam a perna em linha reta, dentro ou além do lago; `DryLegs` marca a volta por terra que `DryRoute` mede.
+`WaterRescue` lembra o último resgate de cada um, e `SurfaceGatheringWork` larga o alvo na segunda queda.
+Sentinela `fast` `20261225T205545Z`: 2.338 unitários, 7 testes de propriedades e 1.774 GameTests, sem falha.
+
 ## 25-12-2026 — 0.4.316, segundo lenhador para a obra
 
 Segunda parte da opção C do autor sobre o [segundo jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md) (Regra 695).

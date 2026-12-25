@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 582
+- **Cita a regra:** 586
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -88,7 +88,7 @@ classe prova menos ainda.
 | 75 | Movimentação natural: só o mineiro remodela o terreno para subir (degrau, túnel); ninguém… | classe | ClimbReshapeTest |
 | 76 | O encalhado nunca desiste: larga o ofício e sobe até a superfície; a escada da fuga é tam… | classe | ClimbOutGameTest, ClimbOutwardGameTest, ClimbReshapeTest |
 | 77 | Cama como último recurso: preso 5 vezes no mesmo lugar, ou sem caminho para casa à noite,… | classe | BedTeleportGameTest, ClimbOutwardGameTest, MinerBedLossGameTest |
-| 78 | Caminhada longa por etapas: um trajeto de 50 a 130 blocos vira etapas na superfície | classe | WalkLegsGameTest |
+| 78 | Caminhada longa por etapas: um trajeto de 50 a 130 blocos vira etapas na superfície | classe | DryLegsGameTest, WalkLegsGameTest |
 | 79 | A pedra é emprestada: o alvo do mineiro vale por um prazo curto, e só o progresso renova | classe | MineDescentLeaseGameTest, MineLeaseGameTest, MineLeaseTest |
 | 80 | Só vira alvo o bloco com posição de trabalho válida e alcançável | classe | MineReachGameTest, MineSalvageGameTest, MinerPicksTest |
 | 81 | Ramal com dono: cada ramal da mina é reservado a um mineiro, com o estado dito pelo nome | classe | MineBranchTest, MineRegistryTest, MineRoundGameTest |
@@ -139,7 +139,7 @@ classe prova menos ainda.
 | 126 | Peça colorida sai branca (autor 10-27, item 5; jogo da 0.3.93: 64 "cama sem lã" e lã pret… | classe | BigHouseEntranceGameTest, BigHouseFoundationGameTest, BigHouseModBlueprintGameTest |
 | 127 | Ajudas de quem está sem tarefa do ofício, cada uma com um ofício fixo (autor 10-27, item… | cita | ColonyTorchesGameTest, MineLightRingGameTest |
 | 128 | Nenhuma profissão espera mais de 5 minutos por nada (autor 10-27, emenda 11-02): 300 s se… | cita | IdleWatchGameTest |
-| 129 | O nome sobre a cabeça tem a cor do estado (autor 10-27): laranja no ofício, azul em ajuda… | classe | ActionJournalGameTest, IdleRoutineGameTest, IdleWatchGameTest |
+| 129 | O nome sobre a cabeça tem a cor do estado (autor 10-27): laranja no ofício, azul em ajuda… | classe | ActionJournalGameTest, GradeWorkGameTest, IdleRoutineGameTest |
 | 130 | Cinco animais no mesmo poste pedem curral, com prioridade (autor 10-27): o curral do esti… | cita | CrowdedPostGameTest |
 | 131 | O chão em volta da obra nova fica na altura da rua (autor 10-27; o anel e a rampa viraram… | cita | DuneCutGameTest |
 | 132 | As bancadas do mod têm painel e passivas (autor 10-27): shift+clique mostra titulares, es… | cita | BenchPassivesGameTest |
@@ -705,3 +705,7 @@ classe prova menos ainda.
 | 693 | Cada pedido na altura do minério dele (opção C do autor 25-12, segundo jogo da 0.4.312; A… | cita | MineLakeGameTest, MineStairFirstGameTest |
 | 694 | A margem natural (opção C do autor 25-12, segundo jogo da 0.4.312; ADR-096: "reduzir a ca… | cita | VillageGroundGameTest, VillageShoreTest |
 | 695 | A obra que espera madeira chama o segundo lenhador (opção C do autor 25-12, segundo jogo… | cita | ColonyCycleTest, TradeFlowGameTest |
+| 696 | O filho pode ter a cama em qualquer lugar da vila (opção C do autor 25-12, segundo jogo d… | cita | ChildBedsGameTest |
+| 697 | O adulto sem ofício ajuda no nivelamento (opção C do autor 25-12, segundo jogo da 0.4.312… | cita | GradeWorkGameTest |
+| 698 | A caminhada longa contorna a água (opção C do autor 25-12, segundo jogo da 0.4.312: 328 r… | cita | DryLegsGameTest, DryRouteTest |
+| 699 | Duas quedas na mesma água largam o destino (opção C do autor 25-12, segundo jogo da 0.4.3… | cita | SurfaceGatheringGameTest, WaterRescueGameTest |

@@ -348,7 +348,7 @@ final class BedChoice {
     }
 
     /** As camas da vila sem dono. */
-    private static List<ColonyPos> freeBeds(ServerWorld world, VillageBounds box) {
+    static List<ColonyPos> freeBeds(ServerWorld world, VillageBounds box) {
         BlockPos middle = new BlockPos((box.minX() + box.maxX()) / 2, (box.minY() + box.maxY()) / 2,
                 (box.minZ() + box.maxZ()) / 2);
         int radius = (int) Math.ceil(Math.sqrt(

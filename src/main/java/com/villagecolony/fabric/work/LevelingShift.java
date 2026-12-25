@@ -16,7 +16,7 @@ import java.util.UUID;
 
 /**
  * Regras 481 e 625: quem ficou trinta segundos sem pedido assume o nivelamento por até doze minutos; o pedido do ofício dele
- * encerra o turno. O caminho sem o grafo por cima
+ * encerra o turno. O adulto sem ofício entra também (Regra 697). O caminho sem o grafo por cima
  * não entra no turno: só o Zelador o troca (Regra 514).
  */
 public final class LevelingShift {
@@ -46,7 +46,7 @@ public final class LevelingShift {
 
     static void observe(ServerWorld world, Worker worker, VillagerEntity villager, WorkTime.State state) {
         UUID id = villager.getUuid();
-        if ((state != WorkTime.State.IDLE && state != WorkTime.State.WAIT) || worker.profession().isEmpty()
+        if ((state != WorkTime.State.IDLE && state != WorkTime.State.WAIT) || villager.isBaby()
                 || GroundKeeper.isKeeper(worker) || !IdleWorkers.isFree(world, villager, null)
                 || WorkTargets.of(id).isPresent()) {
             IDLE.remove(id);

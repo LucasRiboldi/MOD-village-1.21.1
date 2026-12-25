@@ -180,7 +180,8 @@ public final class ColonyPathing {
     /**
      * Para onde o aldeão anda agora quando o cérebro do jogo o manda a {@code target}: o próximo trecho pela rede de
      * ruas no trajeto longo ({@link StreetRoute}), de pé no chão da coluna; o próprio destino quando ele não é da
-     * colônia, o trajeto é curto, a rua não serve ou o chunk do trecho não está carregado. A cada trecho percorrido o
+     * colônia, o trajeto é curto, a rua não serve ou o chunk do trecho não está carregado. Sem trecho de rua e com água no
+     * meio, ele dá a volta por terra ({@link DryLegs}, Regra 698). A cada trecho percorrido o
      * cérebro pede de novo, e recebe o seguinte.
      */
     public static BlockPos legToward(MobEntity mob, BlockPos target) {
@@ -198,7 +199,7 @@ public final class ColonyPathing {
                         mob.getBlockX(), mob.getBlockZ(), target.getX(), target.getZ()));
 
         if (next.isEmpty()) {
-            return target;
+            return DryLegs.around(world, mob.getBlockPos(), target).orElse(target);
         }
 
         int x = ColonyRoads.xOf(next.get());

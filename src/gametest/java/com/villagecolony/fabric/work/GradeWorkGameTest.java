@@ -312,4 +312,85 @@ public class GradeWorkGameTest implements FabricGameTest {
             }
         }
     }
+
+    /** Regra 697: o adulto sem ofício também assume o turno de nivelamento depois de 30 segundos parado; a criança, não. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_work_no_trade", tickLimit = 700)
+    public void theAdultWithoutATradeTakesTheLevelingShift(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos base = new BlockPos(2_800_000, 120, 2_800_000);
+
+        force(world, base, true);
+        for (int x = 0; x < SIDE; x++) {
+            for (int z = 0; z < SIDE; z++) {
+                world.setBlockState(base.add(x, 0, z), Blocks.STONE.getDefaultState());
+                world.setBlockState(base.add(x, 1, z), Blocks.GRASS_BLOCK.getDefaultState());
+                for (int y = 2; y <= 4 && x >= 14; y++) {
+                    world.setBlockState(base.add(x, y, z), y == 4 ? Blocks.GRASS_BLOCK.getDefaultState()
+                            : Blocks.DIRT.getDefaultState());
+                }
+            }
+        }
+
+        UUID colonyId = UUID.randomUUID();
+        Colony colony = Colony.create(colonyId, MinecraftTypeAdapter.toColonyPos(base.add(12, 1, 12)));
+        colony.restoreBounds(new VillageBounds(base.getX() + 2, base.getY(), base.getZ() + 2,
+                base.getX() + 21, base.getY() + 4, base.getZ() + 21));
+        net.minecraft.entity.passive.VillagerEntity adult = idler(world, base.add(5, 2, 5), false);
+        net.minecraft.entity.passive.VillagerEntity child = idler(world, base.add(7, 2, 5), true);
+        // Fora do registro: a contratação da vila não pode dar um ofício a eles no meio do teste.
+        var adultWorker = com.villagecolony.core.worker.model.Worker.register(adult.getUuid(), colonyId);
+        var childWorker = com.villagecolony.core.worker.model.Worker.register(child.getUuid(), colonyId);
+
+        for (int tick = 10; tick <= LevelingShift.IDLE_BEFORE_SHIFT + 20; tick += 10) {
+            context.runAtTick(tick, () -> atWork(world, () -> {
+                LevelingShift.observe(world, adultWorker, adult, WorkTime.State.IDLE);
+                LevelingShift.observe(world, childWorker, child, WorkTime.State.IDLE);
+            }));
+        }
+
+        context.runAtTick(LevelingShift.IDLE_BEFORE_SHIFT + 25, () -> {
+            try {
+                com.villagecolony.VillageColonyMod.COLONIES.register(colony);
+                atWork(world, () -> {
+                    LevelingShift.pass(world, colony, adult, true);
+                    LevelingShift.pass(world, colony, child, true);
+                });
+                context.assertTrue(GradeWork.hasPending(world, colonyId), "o cenário precisa de chão por nivelar");
+                context.assertTrue(LevelingShift.isActive(adult, world.getTime()),
+                        "Regra 697: o adulto sem ofício ficou parado com chão por nivelar");
+                context.assertFalse(LevelingShift.isActive(child, world.getTime()), "a criança não trabalha");
+            } finally {
+                com.villagecolony.VillageColonyMod.COLONIES.remove(colonyId);
+                com.villagecolony.fabric.brain.WorkTargets.clear(adult.getUuid());
+                com.villagecolony.fabric.brain.WorkTargets.clear(child.getUuid());
+                adult.discard();
+                child.discard();
+                GradeWork.forget(colonyId);
+                force(world, base, false);
+            }
+
+            context.complete();
+        });
+    }
+
+    /** Com o relógio no expediente só enquanto {@code act} roda: ele é de todos os testes. */
+    private static void atWork(ServerWorld world, Runnable act) {
+        long clock = world.getTimeOfDay();
+        world.setTimeOfDay(Math.floorDiv(clock, 24_000L) * 24_000L + 3_000L);
+        try {
+            act.run();
+        } finally {
+            world.setTimeOfDay(clock);
+        }
+    }
+
+    private static net.minecraft.entity.passive.VillagerEntity idler(ServerWorld world, BlockPos at, boolean baby) {
+        net.minecraft.entity.passive.VillagerEntity villager = net.minecraft.entity.EntityType.VILLAGER.create(world);
+        villager.setAiDisabled(true);
+        villager.setNoGravity(true);
+        villager.setBaby(baby);
+        villager.refreshPositionAndAngles(at, 0, 0);
+        world.spawnEntity(villager);
+        return villager;
+    }
 }

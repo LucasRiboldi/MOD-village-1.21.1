@@ -38,7 +38,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] Playtest 0.4.315: a escada chega ao fundo antes dos salões; ferro, ouro e diamante nos baús; margem do lago sem faixa de areia posta pela vila.
   - [x] 0.4.316: segundo lenhador quando a obra espera madeira, Regra 695.
   - [ ] Playtest 0.4.316: `VC_HIRED ... trade=LUMBERJACK` com a obra parada por madeira; os dois lenhadores em árvores diferentes.
-  - [ ] 0.4.317: população parada de 17 para 20 em 27 dias; 9 aldeões sem ofício; 328 resgates de aldeão na água.
+  - [x] 0.4.317: cama do filho na vila inteira, sem ofício no nivelamento e volta a seco, Regras 696 a 699 e ADR-097.
+  - [ ] Playtest 0.4.317: moradores acompanham as camas (`VC_CHILD_BED`); quem está sem ofício trabalha no chão; menos resgates na água.
   - [ ] 0.4.318: casca em toda a escada da mina e histórico do nivelamento com as edições do jogador.
   - [ ] Dois baús fora do alcance.
 - [ ] 🔴 **13 notas do jogo da 0.4.312 (25-12, deserto), foco no nivelamento; opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1057-04312-auditoria.md). Nivelar por lateral de estrutura, base nunca cavada, registro de 3 dias, quadrados coloridos, histórico com edições do jogador, casca na escada da mina e mina abaixo de y 39.

@@ -198,7 +198,7 @@ public final class SurfaceGatheringWork {
                     job.lastPosition = villager.getBlockPos().toImmutable();
                 }
             }
-            if (job.still >= STILL_LIMIT) {
+            if (job.still >= STILL_LIMIT || WaterRescue.fallsAgain(workerId)) { // Regra 699
                 SurfaceHits.unreachable(job.task.colonyId(), job.target, world.getTime()); // Regra 144
                 finish(job, workerId, "unable to reach " + job.target.toShortString());
             } else {

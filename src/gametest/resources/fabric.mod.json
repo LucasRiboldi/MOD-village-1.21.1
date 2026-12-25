@@ -359,6 +359,8 @@
       "com.villagecolony.fabric.work.MineShellGameTest",
       "com.villagecolony.fabric.work.MineStoneLevelsGameTest",
       "com.villagecolony.fabric.work.MineStairFirstGameTest",
+      "com.villagecolony.fabric.work.ChildBedsGameTest",
+      "com.villagecolony.fabric.integration.DryLegsGameTest",
       "com.villagecolony.fabric.work.MineNetworkKeeperGameTest",
       "com.villagecolony.fabric.integration.TreeProtectedLeafGameTest",
       "com.villagecolony.fabric.work.MinerDirectPathGameTest",
