@@ -192,6 +192,10 @@ public final class ColonySupply {
 
     private static StockResult craftResult(
             ServerWorld world, List<ColonyPos> chests, Item item, int depth) {
+        if (LogStripping.strip(world, chests, item, 1) > 0) {
+            return new StockResult(StockStatus.PRODUCED, 1); // Regra 674
+        }
+
         Optional<CraftingLookup.Bill> found = billFor(world, chests, item);
 
         if (missing(world, chests, found) && depth > 0 && makeWhatIsMissing(
@@ -294,6 +298,13 @@ public final class ColonySupply {
                 continue;
             }
 
+            // A peça pede a tora descascada toda de uma vez: uma por passagem nunca fechava a receita (Regra 674).
+            if (LogStripping.strip(world, chests, part.getKey(), part.getValue() - have) > 0) {
+                made = true;
+
+                continue;
+            }
+
             if (craft(world, chests, part.getKey(), depth - 1)) {
                 VillageColonyMod.LOGGER.info(
                         "The colony made {} because {} needs it", part.getKey(), item);
@@ -352,7 +363,7 @@ public final class ColonySupply {
     private static boolean enoughFor(
             ServerWorld world, List<ColonyPos> chests, Item item, int depth) {
 
-        if (!missing(world, chests, billFor(world, chests, item))) {
+        if (LogStripping.canStrip(world, chests, item) || !missing(world, chests, billFor(world, chests, item))) {
             return true;
         }
 

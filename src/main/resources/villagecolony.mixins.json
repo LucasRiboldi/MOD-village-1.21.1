@@ -15,6 +15,7 @@
     "MeetVillagerTaskMixin",
     "MoveToTargetTaskMixin",
     "NoiseChunkGeneratorMixin",
+    "ServerWorldFrostMixin",
     "VillagerDataMixin",
     "VillagerEntityMixin",
     "WorldChunkBlockChangeMixin"

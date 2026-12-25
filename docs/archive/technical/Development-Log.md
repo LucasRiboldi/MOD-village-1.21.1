@@ -2,6 +2,20 @@
 
 # Development-Log.md
 
+## 25-12-2026 — 0.4.310, frio e vila
+
+Segunda parte da opção B do autor sobre o [jogo da 0.4.308](../../testing/relatorios/jogo-20261225-0002-04308-auditoria.md) (Regras 671 a 675, ADR-094).
+`ServerWorldFrostMixin` muda o "sim" de `canSetIce` e `canSetSnow` no tique de gelo e neve, e `WarmGround` responde onde é aquecido e
+derrete o que ficou. A neve do molde sai de `BlueprintPlacement.resumedBlueprintOf`, que acha a orientação pelo que está de pé.
+A auditoria dizia que a madeira descascada nunca era feita. O log mostra 124 toras e 33 madeiras descascadas no caminho da obra
+(`CraftingSteps.strip`); o que faltava era o caminho do pedido e do estoque, `ColonySupply`, que só lê receitas (`LogStripping`).
+O arenito liso não vinha de um molde: `FurnaceGoals` abria a reserva de 16 com um arenito no baú, e o ciclo a dividia entre os fundidores;
+agora pede cru para metade dela, o que mantém o caso das 10 argilas de 30-09. A obra termina por duas portas, `BuildClosing.complete` e
+`BuilderWork.complete`, e a limpeza da neve está nas duas. Mudou de cenário o teste do ferro em `SmelterGameTest`: o fundidor ia à forja de outro
+teste, a 20 blocos. A bateria pegou um defeito da 0.4.309: `MineRelocation.climbAtRest` pedia o caminho direto à
+navegação, e o cérebro do jogo o trocava pelo passeio dele. O degrau passou a ser `WALK_TARGET`, reposto a cada tique.
+Sentinela `fast` `20261225T052305Z`: 2.297 unitários, 7 testes de propriedades e 1.745 GameTests, sem falha.
+
 ## 25-12-2026 — 0.4.309, mina
 
 Primeira parte da opção B do autor sobre o [jogo da 0.4.308](../../testing/relatorios/jogo-20261225-0002-04308-auditoria.md) (Regras 668 a 670).

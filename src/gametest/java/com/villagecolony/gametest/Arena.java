@@ -122,8 +122,10 @@ public final class Arena {
     public static void biomeAround(ServerWorld world, BlockPos at, RegistryKey<Biome> biome) {
         BlockPos from = at.add(-4, -4, -4);
         BlockPos to = at.add(4, 4, 4);
-        world.getChunk(from);
-        world.getChunk(to);
+        // Os quatro cantos: a caixa que cruza dois limites de chunk toca quatro, e o comando recusa o que não está carregado.
+        for (BlockPos corner : new BlockPos[] {from, to, new BlockPos(from.getX(), 0, to.getZ()), new BlockPos(to.getX(), 0, from.getZ())}) {
+            world.getChunk(corner);
+        }
         world.getServer().getCommandManager().executeWithPrefix(world.getServer().getCommandSource().withSilent(),
                 "fillbiome " + from.getX() + " " + from.getY() + " " + from.getZ() + " "
                         + to.getX() + " " + to.getY() + " " + to.getZ() + " " + biome.getValue());

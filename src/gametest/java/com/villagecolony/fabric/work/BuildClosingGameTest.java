@@ -7,9 +7,15 @@ import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.construction.model.ConstructionState;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
+import com.villagecolony.core.type.ResourceType;
+import com.villagecolony.core.task.model.Task;
+import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -57,6 +63,68 @@ public class BuildClosingGameTest implements FabricGameTest {
                 "a obra sem peça a pôr devia fechar");
         context.assertTrue(project.state() == ConstructionState.COMPLETED, "a obra devia estar pronta");
         context.assertTrue(!BuildClosing.closeIfDone(context.getWorld(), colony, project), "fecha uma vez só");
+        context.complete();
+    }
+
+    /** Fechada a casa, sai a neve que ficou sob o telhado; a do molde e a de cima do telhado ficam. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "build_closing_snow", tickLimit = 20)
+    public void theSnowLeftUnderTheRoofGoesWhenTheHouseCloses(TestContext context) {
+        snowGoes(context, (world, colony, project) -> context.assertTrue(BuildClosing.closeIfDone(world, colony, project),
+                "a casa pronta devia fechar"));
+    }
+
+    /** O mesmo quando é o construtor que põe a última peça. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "build_closing_snow", tickLimit = 20)
+    public void theSnowLeftUnderTheRoofGoesWhenTheBuilderFinishes(TestContext context) {
+        snowGoes(context, (world, colony, project) -> {
+            Task task = Task.create(colony.id(), TaskType.BUILD, TaskPriority.PRODUCTION, ResourceType.COBBLESTONE, 1);
+
+            BuilderWork.complete(world, project, new BuilderWork.Job(task, project.id()), UUID.randomUUID());
+        });
+    }
+
+    private interface Closing {
+        void close(ServerWorld world, Colony colony, ConstructionProject project);
+    }
+
+    private static void snowGoes(TestContext context, Closing closing) {
+        ServerWorld world = context.getWorld();
+        com.villagecolony.gametest.Arena.clear(context, new BlockPos(0, 1, 0), new BlockPos(7, 12, 7));
+        ColonyPos origin = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(2, 2, 2)));
+        Colony colony = Colony.create(UUID.randomUUID(), origin);
+        List<BlueprintBlock> pieces = new java.util.ArrayList<>();
+
+        for (int x = 0; x < 3; x++) {
+            pieces.add(new BlueprintBlock(new ColonyPos(x, 0, 0), ResourceId.vanilla("spruce_planks")));
+            pieces.add(new BlueprintBlock(new ColonyPos(x, 3, 0), ResourceId.vanilla("spruce_planks")));
+        }
+
+        pieces.add(new BlueprintBlock(new ColonyPos(2, 1, 0), ResourceId.vanilla("snow")));
+
+        ConstructionProject project = ConstructionProject.plan(colony.id(),
+                Blueprint.of(ResourceId.vanilla("test_snowed_house"), pieces), origin);
+        project.moveTo(ConstructionState.PREPARING);
+        project.moveTo(ConstructionState.BUILDING);
+
+        for (BlueprintBlock piece : List.copyOf(project.remaining())) {
+            world.setBlockState(MinecraftTypeAdapter.toBlockPos(project.worldPositionOf(piece)),
+                    MinecraftTypeAdapter.toBlock(piece.block()).orElseThrow().getDefaultState(), Block.NOTIFY_LISTENERS);
+            project.markPlaced(piece);
+        }
+
+        context.setBlockState(new BlockPos(3, 3, 2), Blocks.SNOW);
+        context.setBlockState(new BlockPos(3, 6, 2), Blocks.SNOW);
+
+        try {
+            closing.close(world, colony, project);
+            context.assertTrue(context.getBlockState(new BlockPos(3, 3, 2)).isAir(), "Regra 672: ficou neve dentro da casa");
+            context.assertTrue(context.getBlockState(new BlockPos(4, 3, 2)).isOf(Blocks.SNOW), "Regra 672: tirou a neve do molde");
+            context.assertTrue(context.getBlockState(new BlockPos(3, 6, 2)).isOf(Blocks.SNOW), "Regra 672: tirou a neve do telhado");
+        } finally {
+            com.villagecolony.VillageColonyMod.BUILDINGS.removeOfColony(colony.id());
+            com.villagecolony.gametest.Arena.clear(context, new BlockPos(0, 1, 0), new BlockPos(7, 12, 7));
+        }
+
         context.complete();
     }
 

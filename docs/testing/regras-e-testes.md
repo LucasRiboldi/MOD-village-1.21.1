@@ -4,8 +4,8 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 556
-- **Só usa a classe indicada:** 92
+- **Cita a regra:** 562
+- **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
 
@@ -487,7 +487,7 @@ classe prova menos ainda.
 | 475 | Segurança no subsolo (ADR-080). Crianças não entram pela navegação e podem sair. Adultos… | classe | MineShiftGameTest |
 | 476 | Frentes independentes (ADR-080). A descida continua com um titular. Outro mineiro já na m… | classe | MineShiftGameTest, SecondMineCampGameTest |
 | 477 | Entrega por pedido de mineração (ADR-080). Só o item pedido que entrou no baú conta para… | classe | MineShiftGameTest |
-| 478 | Colheita e plantio de melancia e abóbora (item 6 da savana, opção C). O fazendeiro recolh… | classe | FarmRoundGameTest |
+| 478 | Colheita e plantio de melancia e abóbora (item 6 da savana, opção C). O fazendeiro recolh… | cita | WildHarvestGameTest |
 | 479 | Guia curta no curral. Ao se aproximar da porteira, o pastor encurta a guia para dois bloc… | cita | PenJumpGameTest, PenTetherGameTest, ShepherdHerdingGameTest |
 | 480 | Troca de estoque 1:1. Quando faltar material à obra ou à fila de produção, um bloco de te… | cita | IdleSupportGameTest |
 | 481 | Turno de nivelamento. Um profissional livre por dois minutos pode ajudar no plano de altu… | cita | IdleSupportGameTest |
@@ -541,7 +541,7 @@ classe prova menos ainda.
 | 529 | As bancadas servem à vila, com ou sem o jogador (autor 18-12, decisão de base A da revisã… | cita | BenchForTheVillageGameTest |
 | 530 | O artesão fica na bancada (autor 18-12, revisão das bancadas, carpinteiro A e pedreiro A)… | cita | BenchApproachTest, BenchPassivesGameTest |
 | 531 | O cortador corta o que a obra espera (autor 18-12, revisão das bancadas, pedreiro B): com… | cita | BenchForTheVillageGameTest |
-| 532 | O fundidor funde na forja (autor 18-12, revisão das bancadas, fundidor A e B): havendo a… | cita | BenchForTheVillageGameTest, SmelterForgeGameTest |
+| 532 | O fundidor funde na forja (autor 18-12, revisão das bancadas, fundidor A e B): havendo a… | cita | BenchForTheVillageGameTest, SmelterForgeGameTest, SmelterGameTest |
 | 533 | O lenhador cuida do bosque dele (autor 18-12, revisão das bancadas, lenhador A e C): com… | cita | BenchGrowthGameTest |
 | 534 | A bancada do fazendeiro cuida de toda plantação (autor 18-12, revisão das bancadas, fazen… | cita | BenchGrowthGameTest |
 | 535 | O rebanho volta ao curral e a lã sai na cor da obra (autor 18-12, revisão das bancadas, p… | cita | ShepherdBenchGameTest |
@@ -680,3 +680,8 @@ classe prova menos ainda.
 | 668 | A escadaria circular não foge da água (opção B do autor 25-12, jogo da 0.4.308: a escada… | cita | MineLakeGameTest |
 | 669 | Quem espera a escada cava os níveis prontos (opção B do autor 25-12, jogo da 0.4.308: 980… | cita | MineLakeGameTest |
 | 670 | Ninguém fica na mina velha (opção B do autor 25-12, jogo da 0.4.308: mineiros presos na m… | cita | MineLakeGameTest |
+| 671 | O frio não entra no curral, na plantação nem onde a tocha da colônia ilumina (opção B do… | cita | WarmGroundGameTest |
+| 672 | Casa pronta sem neve dentro (opção B do autor 25-12, jogo da 0.4.308, nota 5; ADR-094). A… | cita | BuildClosingGameTest, WarmGroundGameTest |
+| 673 | O fazendeiro recolhe a abóbora e a melancia soltas (opção B do autor 25-12, jogo da 0.4.3… | cita | WildHarvestGameTest |
+| 674 | A oficina descasca a tora também no pedido e no estoque (opção B do autor 25-12, jogo da… | cita | LogStrippingGameTest |
+| 675 | Resto de cru não abre reserva de fornalha (opção B do autor 25-12, jogo da 0.4.308; emend… | cita | ColonyGoalsTest |

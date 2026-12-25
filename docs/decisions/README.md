@@ -75,3 +75,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [091](ADR-091-setores-de-trabalho-e-rede-de-estoque.md) | Um distribuidor de setores para o trabalho e uma rede para o estoque | Aceita, em etapas | |
 | [092](ADR-092-arenito-que-segura-a-areia.md) | Três camadas de arenito seguram a areia da vila e o piso das casas do deserto | Aceita, candidata | |
 | [093](ADR-093-chao-pronto-fica-e-porta-medida-no-mundo.md) | O chão pronto fica, e a porta é medida no mundo | Aceita, candidata | |
+| [094](ADR-094-onde-o-frio-nao-entra.md) | Onde o frio não entra: curral, plantação, tocha da colônia e casas | Aceita, candidata | |

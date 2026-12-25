@@ -852,6 +852,18 @@ class ColonyGoalsTest {
                 "a obra pediu 60 e o piso ganhou dela — o foco deixou de ser da obra");
     }
 
+    /** Um resto de arenito não abre a reserva de arenito liso: ele acaba na primeira fornada e o fundidor fica preso à ordem. */
+    @Test
+    void aCrumbOfRawDoesNotOpenTheFurnaceReserve() {
+        Map<ResourceType, Integer> crumb = ColonyGoals.of(
+                colony(), owned(ResourceType.SANDSTONE, ColonyGoals.SMELTED_FLOOR / 2 - 1), 0, 0, WorkDemand.none());
+        Map<ResourceType, Integer> batch = ColonyGoals.of(
+                colony(), owned(ResourceType.SANDSTONE, ColonyGoals.SMELTED_FLOOR / 2), 0, 0, WorkDemand.none());
+
+        assertFalse(crumb.containsKey(ResourceType.SMOOTH_SANDSTONE), "Regra 675: um resto de arenito abriu uma reserva de 16");
+        assertEquals(ColonyGoals.SMELTED_FLOOR, batch.get(ResourceType.SMOOTH_SANDSTONE));
+    }
+
     // --- valores exatos da meta, 2026-09-25 (sobreviventes do PIT) ---
 
     private static WorkDemand work(int wool, int iron,

@@ -190,10 +190,7 @@ public class MineLakeGameTest implements FabricGameTest {
             miner.discard();
             MineEntrance.forget(colony);
             VillageColonyMod.MINES.removeOfColony(colony);
-            open.forEach(cell -> {
-                world.setBlockState(cell, Blocks.AIR.getDefaultState(), 18);
-                world.setBlockState(cell.down(), Blocks.AIR.getDefaultState(), 18);
-            });
+            removeLevel(world, open);
         }
         context.complete();
     }
@@ -227,10 +224,7 @@ public class MineLakeGameTest implements FabricGameTest {
             MineEntrance.forget(colony);
             VillageColonyMod.MINES.removeOfColony(colony);
             world.setTimeOfDay(time);
-            open.forEach(cell -> {
-                world.setBlockState(cell, Blocks.AIR.getDefaultState(), 18);
-                world.setBlockState(cell.down(), Blocks.AIR.getDefaultState(), 18);
-            });
+            removeLevel(world, open);
             chunks.forEach(at -> world.setChunkForced(at.getX(), at.getZ(), false));
         };
         boolean[] done = {false};
@@ -387,10 +381,26 @@ public class MineLakeGameTest implements FabricGameTest {
                 }
             }
         }
-        open.stream().map(BlockPos::down).filter(at -> !open.contains(at))
-                .forEach(at -> world.setBlockState(at, Blocks.STONE.getDefaultState(), 18));
+        shellOf(open).forEach(at -> world.setBlockState(at, Blocks.STONE.getDefaultState(), 18));
         open.forEach(at -> world.setBlockState(at, Blocks.AIR.getDefaultState(), 18));
         return open;
+    }
+
+    /** Piso, paredes e teto do que está aberto: solto no ar, o mineiro caía da escada. */
+    private static Set<BlockPos> shellOf(Set<BlockPos> open) {
+        Set<BlockPos> shell = new LinkedHashSet<>();
+        for (BlockPos cell : open) {
+            for (Direction side : Direction.values()) {
+                if (!open.contains(cell.offset(side))) {
+                    shell.add(cell.offset(side));
+                }
+            }
+        }
+        return shell;
+    }
+
+    private static void removeLevel(ServerWorld world, Set<BlockPos> open) {
+        shellOf(open).forEach(at -> world.setBlockState(at, Blocks.AIR.getDefaultState(), 18));
     }
 
     private static List<MineRound> network(Mine mine) {

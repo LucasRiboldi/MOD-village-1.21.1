@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.309%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.310%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.309 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.309](docs/releases/v0.4.309.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.310 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.310](docs/releases/v0.4.310.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,9 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.309 alpha** em um mundo novo, com comandos liberados. Confira a mina que passa por um lago sem mudar de boca, mais de
+Comece a **0.4.310 alpha** em um mundo novo na neve, com comandos liberados. Confira os poços das fazendas e o curral sem gelo nem neve,
+o chão limpo por igual em volta da tocha da colônia, as casas sem neve dentro, as abóboras recolhidas e a madeira descascada feita na
+oficina. Da 0.4.309, confira a mina que passa por um lago sem mudar de boca, mais de
 um mineiro cavando ao mesmo tempo e ninguém preso na mina velha. Da 0.4.308, confira uma rua para cada lado do centro, sem passar por
 cima do poço, o Fazendeiro colhendo cacto, bambu, bagas e mel, o Pastor que larga o animal difícil e a obra sem esperar tronco. Da 0.4.307, confira o chão sem planta no ar, feno ou vaso soltos, o
 degrau das portas na pedra do bioma e a mina com piso, paredes e teto inteiros até o fundo. Da 0.4.306, confira o chão perto das obras e das portas, que não
@@ -1109,6 +1111,11 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 668 | **A escadaria circular não foge da água** (opção B do autor 25-12, jogo da 0.4.308: a escada bateu num lago no terceiro nível, gastou 20 tentativas em um segundo e a mina mudou de boca, a uns 175 blocos; emenda as Regras 348, 421 e 468). A escada circular é uma só em qualquer nível: diante da água ou da lava que não é da vila nem da colônia, ela veda, seca e segue na mesma descida. Barrada de vez, não gira nem muda de boca: tenta de novo a cada 30 s, e os mineiros cavam os níveis prontos. Candidata | `MineLakeGameTest` |
 | 669 | **Quem espera a escada cava os níveis prontos** (opção B do autor 25-12, jogo da 0.4.308: 980 avisos de espera de ramal; emenda as Regras 193, 421, 564 e 606). Com a escada ocupada por outro, alagada ou barrada, o mineiro cava os salões, as redes e as extensões dos níveis de cima, seja qual for o pedido de pedra ou minério, um salão ou parede por mineiro. Sem nenhum deles, alarga o salão. A coleta só fica suspensa quando nada disso tem pedra. Candidata | `MineLakeGameTest` |
 | 670 | **Ninguém fica na mina velha** (opção B do autor 25-12, jogo da 0.4.308: mineiros presos na mina antiga e dormindo no bunker dela; emenda as Regras 434, 580 e 608). A subida procura o próximo degrau na rede inteira da mina, até 8.192 lugares, e não só nos 256 mais perto. Quando a mina muda, a cama do bunker velho deixa de ser a casa do mineiro e fica reservada, para ninguém da vila descer até ela. Fora do expediente ele também sobe pela escada velha. Candidata | `MineLakeGameTest` |
+| 671 | **O frio não entra no curral, na plantação nem onde a tocha da colônia ilumina** (opção B do autor 25-12, jogo da 0.4.308, notas 2 e 3; ADR-094). A água desses lugares não congela e a neve não assenta neles; o que já estava gelado derrete, um lugar por vez, uma vez por minuto de jogo. A tocha aquece por igual até 24 blocos. Nenhuma luz é acrescentada. Ficam a neve e o gelo do jogador, a neve do molde das casas, o bloco de neve, o gelo compactado e o azul. `VC_THAW`. Candidata | `WarmGroundGameTest` |
+| 672 | **Casa pronta sem neve dentro** (opção B do autor 25-12, jogo da 0.4.308, nota 5; ADR-094). Ao fechar a obra, sai a camada de neve que ficou sob o telhado e não é do molde; as casas da colônia já de pé passam pela mesma limpeza. Candidata | `BuildClosingGameTest`, `WarmGroundGameTest` |
+| 673 | **O fazendeiro recolhe a abóbora e a melancia soltas** (opção B do autor 25-12, jogo da 0.4.308, nota 1; completa a Regra 662 e emenda a 478). As que estão no chão dentro da vila, sem haste, saem inteiras para os baús, até 64 de cada. Ficam as de casa e de roça, as que têm algo apoiado em cima e as do jogador. Candidata | `WildHarvestGameTest` |
+| 674 | **A oficina descasca a tora também no pedido e no estoque** (opção B do autor 25-12, jogo da 0.4.308; completa as Regras 340 e 484). Descascar é o machado na tora, e não receita; a peça que leva tora descascada parava em falta de receita com tora no baú. Agora a oficina descasca de uma vez as toras que a peça pede. Candidata | `LogStrippingGameTest` |
+| 675 | **Resto de cru não abre reserva de fornalha** (opção B do autor 25-12, jogo da 0.4.308; emenda a Regra 340). O fundido que nenhuma obra pede só entra no estoque quando a vila busca o cru dele, ou quando os baús já têm cru para metade da reserva (8). Um arenito solto prendia dois fundidores à ordem de arenito liso. Candidata | `ColonyGoalsTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1289,6 +1296,8 @@ precisam **concordar**.
 | 348, 421, 468 | Emenda de 25-12 (Regra 668) | A escadaria circular veda a água em qualquer nível e nunca gira nem muda de boca |
 | 193, 564, 606 | Emenda de 25-12 (Regra 669) | Quem espera a escada cava os níveis prontos antes de alargar o salão, com qualquer pedido |
 | 434, 580, 608 | Emenda de 25-12 (Regra 670) | A mina que muda solta a cama do bunker velho, e o mineiro sobe de qualquer galeria, também fora do expediente |
+| 478 | Emenda de 25-12 (Regra 673) | A abóbora e a melancia sem haste, soltas no chão da vila, são recolhidas |
+| 340 | Emenda de 25-12 (Regras 674 e 675) | A oficina descasca a tora do estoque; resto de cru não abre reserva de fornalha |
 
 ---
 

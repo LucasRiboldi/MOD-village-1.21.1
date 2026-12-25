@@ -4,24 +4,40 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
+import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 /** Regra 580, ADR-089. A mudança guarda a escada que ainda pode ter mineiros dentro. */
 final class MineRelocation {
     private static final int RAMP_LEG = 6;
-    private static final double SPEED = 0.6;
+    private static final float SPEED = 0.5F;
+    /** Por quanto tempo o degrau escolhido vale antes de ser procurado de novo; sem degrau, de quanto em quanto procurar. */
+    private static final long LEG_FOR = 100;
+    private static final long LOOK_AGAIN = 20;
+    private static final Map<UUID, Leg> LEGS = new HashMap<>();
+
+    static {
+        ServerMemory.register(MineRelocation.class, LEGS::clear);
+    }
+
+    /** O degrau para onde o mineiro sobe fora do expediente; vazio quando não há para onde subir. */
+    private record Leg(Optional<BlockPos> to, long until) { }
 
     private MineRelocation() {
     }
@@ -72,12 +88,33 @@ final class MineRelocation {
         for (Worker worker : VillageColonyMod.WORKERS.ofColony(colonyId)) {
             if (worker.profession().filter(ProfessionType.MINER::equals).isPresent()
                     && world.getEntity(worker.villagerId()) instanceof VillagerEntity miner && miner.isAlive()
-                    && !miner.isSleeping() && !WorkHours.isWorkTime(world, miner)
-                    && !miner.getNavigation().isFollowingPath()) {
-                wayOut(world, miner, colonyId).ifPresent(next -> miner.getNavigation()
-                        .startMovingTo(next.getX() + 0.5, next.getY(), next.getZ() + 0.5, SPEED));
+                    && !miner.isSleeping() && !WorkHours.isWorkTime(world, miner) && WorkHours.isCalm(miner)) {
+                climb(world, miner, colonyId);
             }
         }
+    }
+
+    /**
+     * O degrau vira o destino do cérebro, reposto a cada tique: o passeio do jogo, que corre nessa hora, tomava o caminho
+     * pedido direto à navegação e o mineiro ficava rodando no salão.
+     */
+    private static void climb(ServerWorld world, VillagerEntity miner, UUID colonyId) {
+        long now = world.getTime();
+        Leg leg = LEGS.get(miner.getUuid());
+
+        if (leg == null || now >= leg.until() || leg.to().filter(miner.getBlockPos()::equals).isPresent()) {
+            Optional<BlockPos> next = wayOut(world, miner, colonyId).map(BlockPos::toImmutable);
+            leg = new Leg(next, now + (next.isPresent() ? LEG_FOR : LOOK_AGAIN));
+            LEGS.put(miner.getUuid(), leg);
+        }
+
+        leg.to().filter(to -> !to.equals(miner.getBlockPos())).ifPresent(to -> {
+            var brain = miner.getBrain();
+            if (brain.getOptionalRegisteredMemory(MemoryModuleType.WALK_TARGET)
+                    .filter(walk -> walk.getLookTarget().getBlockPos().equals(to)).isEmpty()) {
+                brain.remember(MemoryModuleType.WALK_TARGET, new WalkTarget(to, SPEED, 0));
+            }
+        });
     }
 
     static boolean guide(ServerWorld world, VillagerEntity miner, UUID colonyId) {

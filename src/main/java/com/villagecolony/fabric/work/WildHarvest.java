@@ -10,7 +10,9 @@ import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.integration.EditLedger;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.world.GeneratedVillages;
 import net.minecraft.block.BeehiveBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -23,6 +25,7 @@ import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
 
 import java.util.ArrayList;
@@ -38,7 +41,7 @@ import java.util.UUID;
 /**
  * A colheita do mato pelo fazendeiro — Regra 662: sem lavoura madura nem canteiro a semear, ele colhe cacto e bambu acima
  * da base, baga madura e colmeia cheia, dentro da vila e a até {@value #MARGIN} blocos dela, até {@value #KEEP} de cada
- * nos baús. A base, o arbusto e a colmeia ficam, e as abelhas não se irritam. Só a colmeia
+ * nos baús; e a abóbora e a melancia soltas dentro da vila, inteiras (Regra 673). A base, o arbusto e a colmeia ficam, e as abelhas não se irritam. Só a colmeia
  * que nasceu no mundo conta: a feita na bancada é do jogador. Da colheita sai uma muda para um lugar livre
  * perto, só fora da vila, até {@value #PATCH} plantas no mesmo canto.
  */
@@ -115,6 +118,7 @@ final class WildHarvest {
         Optional<BlockPos> target = known.stream()
                 .map(foot -> ripeAt(world, foot))
                 .flatMap(Optional::stream)
+                .filter(at -> !isGourd(world.getBlockState(at)) || colony.get().bounds().get().containsColumn(at.getX(), at.getZ()))
                 .filter(at -> !FarmerSetAside.isSetAside(id, at, now) && HomeLeash.within(world, id, at)
                         && ActiveArea.covers(world, at))
                 .filter(at -> !full.computeIfAbsent(yieldOf(world.getBlockState(at)),
@@ -179,7 +183,7 @@ final class WildHarvest {
             BlockState state = world.getBlockState(at);
 
             if (yieldOf(state) != Items.AIR) {
-                return Optional.of(footOf(world, at));
+                return isGourd(state) && isOfAStructure(world, at) ? Optional.empty() : Optional.of(footOf(world, at));
             }
 
             // Só a copa e o que cresce solto deixam ver o que há embaixo.
@@ -217,7 +221,46 @@ final class WildHarvest {
             return Items.SWEET_BERRIES;
         }
 
+        if (state.isOf(Blocks.PUMPKIN)) {
+            return Items.PUMPKIN;
+        }
+        if (state.isOf(Blocks.MELON)) {
+            return Items.MELON_SLICE;
+        }
+
         return state.isOf(Blocks.BEE_NEST) ? Items.HONEYCOMB : Items.AIR;
+    }
+
+    private static boolean isGourd(BlockState state) {
+        return state.isOf(Blocks.PUMPKIN) || state.isOf(Blocks.MELON);
+    }
+
+    /** Se a abóbora ou a melancia é de uma casa ou de uma roça da vila gerada. */
+    private static boolean isOfAStructure(ServerWorld world, BlockPos at) {
+        return GeneratedVillages.structuresAt(world, at.getX(), at.getZ()).stream().anyMatch(box -> box.contains(at))
+                || GeneratedVillages.piecesAt(world, at.getX(), at.getZ(), "farm").stream().anyMatch(box -> box.contains(at));
+    }
+
+    /**
+     * Se a abóbora ou a melancia está solta (Regra 673): sem haste ligada a ela, que é da roça (Regra 478), sem nada
+     * apoiado em cima, e nem da colônia nem do jogador.
+     */
+    private static boolean isLoose(ServerWorld world, BlockPos at, BlockState state) {
+        BlockState above = world.getBlockState(at.up());
+
+        if (!(above.isAir() || above.isOf(Blocks.SNOW)) || BlockProtection.isColonyBuilt(at) || EditLedger.isPlayers(at)) {
+            return false;
+        }
+
+        Block stem = state.isOf(Blocks.MELON) ? Blocks.ATTACHED_MELON_STEM : Blocks.ATTACHED_PUMPKIN_STEM;
+
+        for (Direction side : Direction.Type.HORIZONTAL) {
+            if (world.getBlockState(at.offset(side)).isOf(stem)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /** O bloco a colher neste pé: o segundo do cacto e do bambu, o arbusto maduro ou a colmeia cheia. */
@@ -242,6 +285,10 @@ final class WildHarvest {
             return state.get(SweetBerryBushBlock.AGE) == SweetBerryBushBlock.MAX_AGE;
         }
 
+        if (isGourd(state)) {
+            return isLoose(world, at, state);
+        }
+
         return state.isOf(Blocks.BEE_NEST) && state.get(BeehiveBlock.HONEY_LEVEL) == BeehiveBlock.FULL_HONEY_LEVEL;
     }
 
@@ -252,8 +299,9 @@ final class WildHarvest {
         Item item = yieldOf(state);
         List<BlockPos> stalk = growsUp(state) ? stalkFrom(world, at) : List.of();
         int amount = growsUp(state) ? stalk.size()
-                : item == Items.HONEYCOMB ? HONEYCOMBS : 2 + world.getRandom().nextInt(2);
-        Optional<BlockPos> spot = item == Items.HONEYCOMB || amount < 2 ? Optional.empty()
+                : item == Items.HONEYCOMB ? HONEYCOMBS : item == Items.PUMPKIN ? 1
+                : item == Items.MELON_SLICE ? 3 + world.getRandom().nextInt(5) : 2 + world.getRandom().nextInt(2);
+        Optional<BlockPos> spot = item == Items.HONEYCOMB || isGourd(state) || amount < 2 ? Optional.empty()
                 : placeFor(world, job.task.colonyId(), at, seedling(item));
         int stored = amount - (spot.isPresent() ? 1 : 0);
 
@@ -268,6 +316,8 @@ final class WildHarvest {
 
         if (growsUp(state)) {
             stalk.forEach(block -> world.setBlockState(block, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL));
+        } else if (isGourd(state)) {
+            world.setBlockState(at, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
         } else if (item == Items.HONEYCOMB) {
             world.setBlockState(at, state.with(BeehiveBlock.HONEY_LEVEL, 0), Block.NOTIFY_ALL);
         } else {

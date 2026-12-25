@@ -276,6 +276,8 @@
       "com.villagecolony.fabric.integration.CoalReserveGameTest",
       "com.villagecolony.fabric.integration.CropRegistryGameTest",
       "com.villagecolony.fabric.integration.ColonyTorchesGameTest",
+      "com.villagecolony.fabric.integration.WarmGroundGameTest",
+      "com.villagecolony.fabric.integration.LogStrippingGameTest",
       "com.villagecolony.fabric.integration.BlueprintResumeGameTest",
       "com.villagecolony.gametest.BlueprintReaderGameTest",
       "com.villagecolony.gametest.BuildSiteGameTest",

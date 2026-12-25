@@ -36,9 +36,9 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🔴 **7 notas do jogo da 0.4.308 (25-12, planície nevada); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-0002-04308-auditoria.md).
   - [x] 0.4.309: mina no lago, mineiros à espera da escada e mineiros presos na mina velha, Regras 668 a 670.
   - [ ] Playtest 0.4.309: a boca da mina fica no lugar quando a escada passa por um lago; mais de um mineiro cavando; ninguém embaixo da mina velha.
-  - [ ] Notas 2, 3 e 5: curral, fazenda grande e área da tocha do mod sem gelo e neve; casa pronta sem neve no chão. Pede a ADR-094.
-  - [ ] Nota 1: abóbora e melancia soltas na colheita do Fazendeiro.
-  - [ ] Madeira descascada nunca fabricada; vila de neve pedindo arenito liso; baú do Pastor cheio 15 vezes; dois aldeões sufocados.
+  - [x] 0.4.310: notas 1, 2, 3 e 5, madeira descascada e arenito liso, Regras 671 a 675 e ADR-094.
+  - [ ] Playtest 0.4.310, na neve: poços da fazenda e curral sem gelo nem neve; chão limpo por igual em volta da tocha; casas sem neve dentro; abóboras recolhidas; madeira descascada feita na oficina.
+  - [ ] Baú do Pastor cheio 15 vezes; dois aldeões sufocados.
   - [ ] Blocos surgidos sem fabricação: neve (730), camada de neve (432), gelo azul (42), gelo compactado (41), madeira de pinheiro descascada (207).
   - [ ] A tabela de alcance do `terrain_report.py` marca uma coluna só quando o centro da vila não é pisável.
   - Notas 4, 6 e 7 (fornalha transparente): conflito entre os pacotes Redstone Tweaks e Nautilus3D, fora do mod.

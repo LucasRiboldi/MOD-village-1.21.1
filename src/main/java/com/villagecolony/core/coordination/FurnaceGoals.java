@@ -21,8 +21,10 @@ final class FurnaceGoals {
 
         for (ResourceType made : StockRules.everythingTheFurnaceMakes()) {
             int asked = work.smelted().getOrDefault(made, 0);
+            // O cru que ninguém busca só abre a reserva quando paga metade dela: um resto não rende a ordem e prende o
+            // fundidor (Regra 675).
             boolean chained = StockRules.rawOf(made)
-                    .map(raw -> goals.containsKey(raw) || owned.amountOf(raw) > 0)
+                    .map(raw -> goals.containsKey(raw) || owned.amountOf(raw) >= ColonyGoals.SMELTED_FLOOR / 2)
                     .orElse(true);
 
             if (chained) {

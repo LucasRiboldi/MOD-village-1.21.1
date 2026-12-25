@@ -2,11 +2,13 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.VillageBounds;
+import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskPriority;
 import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
@@ -23,11 +25,14 @@ import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 
 import java.util.List;
+import java.util.UUID;
 
 /** Regra 662: o fazendeiro sem roça a cuidar colhe cacto, bambu, baga e mel, e deixa a planta viva. */
 public class WildHarvestGameTest implements FabricGameTest {
@@ -112,6 +117,55 @@ public class WildHarvestGameTest implements FabricGameTest {
             context.assertTrue(rounds == 2, "Regra 662: esperava duas colheitas, foram " + rounds);
             context.assertTrue(count(world, inside, Blocks.BAMBOO_SAPLING) == 0, "Regra 662: plantou dentro da vila");
             context.assertTrue(count(world, outside, Blocks.BAMBOO_SAPLING) == 1, "Regra 662: não plantou fora da vila");
+        });
+    }
+
+    /** Abóbora e melancia soltas dentro da vila saem inteiras; ficam a de fora, a da haste e a que faz parte de uma casa. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wild_harvest_gourds", tickLimit = 20)
+    public void theFarmerGathersTheLoosePumpkinsOfTheVillage(TestContext context) {
+        run(context, new BlockPos(2_483_000, FLOOR, 2_000_000), (world, middle, farmer, job, storage) -> {
+            BlockPos pumpkin = middle.add(3, 1, 0);
+            BlockPos melon = middle.add(-3, 1, 0);
+            BlockPos outside = middle.add(10, 1, 0);
+            BlockPos grown = middle.add(0, 1, 3);
+            BlockPos ofAHouse = middle.add(0, 1, -4);
+            UUID colony = job.task.colonyId();
+            Building house = new Building(UUID.randomUUID(), colony, new ResourceId("minecraft", "test_house"),
+                    MinecraftTypeAdapter.toColonyPos(ofAHouse), MinecraftTypeAdapter.toColonyPos(ofAHouse.up(2)));
+
+            for (BlockPos at : List.of(pumpkin, outside, grown, ofAHouse)) {
+                world.setBlockState(at, Blocks.PUMPKIN.getDefaultState());
+            }
+
+            world.setBlockState(pumpkin.up(), Blocks.SNOW.getDefaultState());
+            world.setBlockState(melon, Blocks.MELON.getDefaultState());
+            world.setBlockState(grown.east().down(), Blocks.FARMLAND.getDefaultState());
+            world.setBlockState(grown.east(), Blocks.ATTACHED_PUMPKIN_STEM.getDefaultState()
+                    .with(Properties.HORIZONTAL_FACING, Direction.WEST), Block.NOTIFY_LISTENERS);
+            VillageColonyMod.BUILDINGS.register(house);
+            // A casa registrada alarga a caixa da vila; o cenário precisa da caixa pequena.
+            VillageColonyMod.COLONIES.find(colony).orElseThrow().restoreBounds(new VillageBounds(middle.getX() - 6,
+                    middle.getY() - 4, middle.getZ() - 6, middle.getX() + 6, middle.getY() + 8, middle.getZ() + 6));
+
+            try {
+                int rounds = 0;
+
+                while (WildHarvest.aim(world, farmer, job, storage) && rounds++ < 10) {
+                    WildHarvest.harvest(world, farmer, job, storage);
+                }
+
+                context.assertTrue(rounds == 2, "Regra 673: esperava duas colheitas, foram " + rounds
+                        + "; na abóbora ficou " + world.getBlockState(pumpkin) + " e na melancia " + world.getBlockState(melon));
+                context.assertTrue(world.isAir(pumpkin) && world.isAir(pumpkin.up()) && world.isAir(melon),
+                        "Regra 673: a abóbora ou a melancia solta ficou no chão");
+                context.assertTrue(stored(world, job, storage, Items.PUMPKIN) == 1
+                        && stored(world, job, storage, Items.MELON_SLICE) >= 3, "Regra 673: a colheita não foi toda para o baú");
+                context.assertTrue(world.getBlockState(outside).isOf(Blocks.PUMPKIN), "Regra 673: colheu fora da vila");
+                context.assertTrue(world.getBlockState(grown).isOf(Blocks.PUMPKIN), "Regra 673: colheu a fruta da haste (Regra 478)");
+                context.assertTrue(world.getBlockState(ofAHouse).isOf(Blocks.PUMPKIN), "Regra 673: tirou a abóbora de uma casa");
+            } finally {
+                VillageColonyMod.BUILDINGS.remove(house.id());
+            }
         });
     }
 

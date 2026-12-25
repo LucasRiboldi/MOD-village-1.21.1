@@ -433,6 +433,7 @@ public final class BuilderWork {
 
         VillageColonyMod.BUILDINGS.registerOrMerge(building);
         LargeFarmSeeds.sowAtCompletion(world, project);
+        com.villagecolony.fabric.integration.WarmGround.clearIndoors(world, building, project.blueprint()); // Regra 672
         com.villagecolony.fabric.integration.TradeHouseSign.mark(world, building); // Regra 392
 
         // As peças contadas no mundo, não as do último construtor (Regra 147).

@@ -18,6 +18,17 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.310] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.310.md), com evidências e o que olhar no próximo jogo.
+
+- O curral, a plantação e tudo o que a tocha da colônia ilumina não congelam nem recebem neve, e o que estava gelado derrete (Regra 671, ADR-094).
+- A casa pronta fica sem neve sob o telhado (Regra 672).
+- O fazendeiro recolhe a abóbora e a melancia soltas na vila (Regra 673).
+- A oficina descasca a tora também para o pedido e o estoque (Regra 674).
+- Resto de cru não abre reserva de fornalha (Regra 675).
+- A subida da mina velha à noite segue pela memória de destino do aldeão, e o passeio do jogo não a interrompe mais (Regra 670).
+
 ## [0.4.309] — candidata de 2026-12-25
 
 - [Registro da versão](docs/releases/v0.4.309.md), com evidências e o que olhar no próximo jogo.

@@ -254,6 +254,9 @@ public class SmelterGameTest implements FabricGameTest {
         VillageColonyMod.STORAGES.register(WorkerStorage.of(villager.getUuid(), chest));
 
         owned.owning(villager.getUuid());
+        // A forja do cenário: sem ela o fundidor anda até a de um teste vizinho, a 20 blocos (Regra 532).
+        BlockPos forge = new BlockPos(4, 2, 4);
+        context.setBlockState(forge, com.villagecolony.fabric.content.ModContent.BLACKSMITH_FORGE);
         registerWorkshop(context, colony);
 
         Task task = VillageColonyMod.TASKS.create(
@@ -283,6 +286,7 @@ public class SmelterGameTest implements FabricGameTest {
                         inChest.amountOf(ResourceType.SAND) == 4,
                         "o fundidor queimou a areia numa tarefa de ferro");
             } finally {
+                context.setBlockState(forge, Blocks.AIR);
                 owned.cleanUp();
 
             }

@@ -233,6 +233,7 @@ public class VillageColonyMod implements ModInitializer {
         com.villagecolony.fabric.integration.ItemFlow.register();
         com.villagecolony.fabric.work.VillagerDay.register();
         com.villagecolony.fabric.integration.EditLedger.register();
+        com.villagecolony.fabric.integration.WarmGround.register();
         com.villagecolony.fabric.work.IdleRoutine.register();
         com.villagecolony.fabric.work.LeafPassage.register();
         com.villagecolony.fabric.work.ClericHealing.register(); // Regra 499
