@@ -147,7 +147,7 @@ public final class ShepherdFlock {
             }
         }
 
-        // Abate um adulto por rodada no expediente, preservando as reservas da vila e do curral (Regras 68 e 194).
+        // Abate a sobra ao alcance no expediente (Regra 676), preservando as reservas da vila e do curral (Regras 68 e 194).
         if (com.villagecolony.core.coordination.WorkClock.isWorkTime(world.getTimeOfDay())) {
             FlockHarvest.step(world, colony, flock, chests, targets);
             MeatGoal.roast(world, colony, chests);

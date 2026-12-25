@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.CowEntity;
+import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -296,6 +297,128 @@ public class FlockHarvestGameTest implements FabricGameTest {
         }
 
         context.complete();
+    }
+
+    /** Regra 676: toda a sobra ao alcance do pastor sai de uma vez, de todas as espécies, e ficam quatro de cada. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "flock_harvest_all_surplus", tickLimit = 20)
+    public void theWholeSurplusWithinReachIsButcheredAtOnce(TestContext context) {
+        Fixture f = setUp(context);
+        List<CowEntity> cows = spawnCows(context, ShepherdFlock.FLOCK_TARGET + 1);
+        List<PigEntity> pigs = spawnPigs(context, ShepherdFlock.FLOCK_TARGET + 5);
+
+        try {
+            var world = context.getWorld();
+            FlockHarvest.step(world, f.colony, PenFlock.read(world, f.colony), f.chests, Map.of());
+            long pigsAlive = pigs.stream().filter(PigEntity::isAlive).count();
+            long cowsAlive = cows.stream().filter(CowEntity::isAlive).count();
+            context.assertTrue(pigsAlive == 4 && cowsAlive == 4,
+                    "Regra 676: sobraram " + pigsAlive + " porcos e " + cowsAlive + " vacas, e a reserva é 4");
+        } finally {
+            pigs.forEach(net.minecraft.entity.Entity::discard);
+            tearDown(context, f, cows);
+        }
+
+        context.complete();
+    }
+
+    /** Regra 677: o pastor livre anda até o curral com sobra, abate e só depois sai para buscar animal. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "flock_cull_visit", tickLimit = 1_600)
+    public void theFreeShepherdWalksToThePenAndButchersTheSurplus(TestContext context) {
+        Arena.holdWorkTime(context, 2_000);
+        Fixture f = setUp(context);
+        List<CowEntity> cows = spawnCows(context, ShepherdFlock.FLOCK_TARGET);
+        List<PigEntity> pigs = spawnPigs(context, ShepherdFlock.FLOCK_TARGET + 3);
+        // Longe dos dois currais: do canto da arena nenhum porco fica a cinco blocos.
+        context.getWorld().getEntity(f.shepherd).setPosition(
+                context.getAbsolutePos(new BlockPos(1, FEET_Y, 11)).toBottomCenterPos());
+
+        context.runAtEveryTick(() -> {
+            if (context.getTick() % 20 == 0) {
+                ShepherdHerding.plan(context.getWorld(), f.colony, id -> false);
+            }
+
+            long alive = pigs.stream().filter(PigEntity::isAlive).count();
+            boolean done = alive == ShepherdFlock.FLOCK_TARGET && cows.stream().allMatch(CowEntity::isAlive);
+
+            if (done || context.getTick() == 1_500) {
+                pigs.forEach(net.minecraft.entity.Entity::discard);
+                tearDown(context, f, cows);
+                context.assertTrue(done, "Regra 677: o pastor livre deixou " + alive + " porcos no curral");
+                context.complete();
+            }
+        });
+    }
+
+    /** Regra 678: a lã que não cabe no baú do pastor vai para os baús da vila. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "flock_wool_overflow", tickLimit = 20)
+    public void theWoolThatDoesNotFitGoesToTheVillageChests(TestContext context) {
+        Fixture f = setUp(context);
+        BlockPos shared = new BlockPos(2, FEET_Y, 10);
+        context.setBlockState(shared, Blocks.CHEST.getDefaultState());
+
+        try {
+            var own = (net.minecraft.inventory.Inventory) context.getBlockEntity(CHEST);
+
+            for (int slot = 0; slot < own.size(); slot++) {
+                own.setStack(slot, new net.minecraft.item.ItemStack(net.minecraft.item.Items.COBBLESTONE, 64));
+            }
+
+            int lost = ShepherdWool.store(context.getWorld(), f.colony.id(), f.chests.getFirst(),
+                    net.minecraft.item.Items.BROWN_WOOL, 3);
+            int kept = com.villagecolony.fabric.integration.ColonyChests.countIn(context.getWorld(),
+                    List.of(MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(shared))),
+                    net.minecraft.item.Items.BROWN_WOOL);
+            context.assertTrue(lost == 0 && kept == 3,
+                    "Regra 678: com o baú do pastor cheio perderam-se " + lost + " lãs e o baú da vila tem " + kept);
+        } finally {
+            context.setBlockState(shared, Blocks.AIR.getDefaultState());
+            tearDown(context, f, List.of());
+        }
+
+        context.complete();
+    }
+
+    /** Regra 679: a raposa que pula a cerca volta para fora; a que está na corda entra com quem a leva. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "flock_fox_out", tickLimit = 20)
+    public void theFoxThatLeapsTheFenceIsSentBack(TestContext context) {
+        Fixture f = setUp(context);
+        var world = context.getWorld();
+        ShepherdPens.pensOf(world, f.colony); // o chão dos currais é relido aqui
+        var fox = context.spawnEntity(EntityType.FOX, new BlockPos(2, FEET_Y, 6));
+        fox.setAiDisabled(true);
+        var inside = context.getAbsolutePos(new BlockPos(6, FEET_Y, 6)).toBottomCenterPos();
+
+        try {
+            fox.setOnGround(true);
+            BlockPos before = fox.getBlockPos();
+            PenFoxes.tick(world);
+            fox.setPosition(inside.add(0, 1, 0)); // no ar, por cima do pasto, no meio do pulo
+            PenFoxes.tick(world);
+            context.assertTrue(fox.getBlockPos().equals(before),
+                    "Regra 679: a raposa ficou no curral, em " + fox.getBlockPos().toShortString());
+
+            fox.attachLeash(world.getEntity(f.shepherd), true);
+            fox.setPosition(inside);
+            PenFoxes.tick(world);
+            context.assertTrue(fox.getBlockPos().equals(BlockPos.ofFloored(inside)), "Regra 679: a raposa na corda foi tirada do curral");
+        } finally {
+            fox.discard();
+            tearDown(context, f, List.of());
+        }
+
+        context.complete();
+    }
+
+    private List<PigEntity> spawnPigs(TestContext context, int count) {
+        List<PigEntity> pigs = new ArrayList<>();
+
+        for (int i = 0; i < count; i++) {
+            PigEntity pig = context.spawnEntity(EntityType.PIG, new BlockPos(5 + i % 2, FEET_Y, 5 + (i / 2) % 3));
+            pig.setBreedingAge(0);
+            pigs.add(pig);
+        }
+
+        return pigs;
     }
 
     private boolean harvest(TestContext context, Fixture f) {

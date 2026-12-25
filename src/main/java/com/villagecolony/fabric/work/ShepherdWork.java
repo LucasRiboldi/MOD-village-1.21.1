@@ -11,14 +11,11 @@ import com.villagecolony.core.task.model.TaskState;
 import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.data.save.ProfessionPolicySavedData;
-import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.VillageFocus;
-import com.villagecolony.fabric.integration.ChestDepositor;
-import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -205,6 +202,7 @@ public final class ShepherdWork {
     public static void tick(ServerWorld world) {
         ShepherdHerding.tick(world);
         ShepherdRound.tick(world);
+        ShepherdCull.tick(world);
 
         if (JOBS.isEmpty()) {
             return;
@@ -226,8 +224,9 @@ public final class ShepherdWork {
                 continue;
             }
 
-            // Com um animal na corda ou na ronda do dia (Regra 329), a tosquia espera.
-            if (ShepherdHerding.isHerding(entry.getKey()) || ShepherdRound.isWalking(entry.getKey())) {
+            // Com um animal na corda, na ronda do dia (Regra 329) ou na visita de abate (Regra 677), a tosquia espera.
+            if (ShepherdHerding.isHerding(entry.getKey()) || ShepherdRound.isWalking(entry.getKey())
+                    || ShepherdCull.isWalking(entry.getKey())) {
                 continue;
             }
 
@@ -337,7 +336,7 @@ public final class ShepherdWork {
     }
 
     /**
-     * Tosquia, e guarda a lã no baú do pastor.
+     * Tosquia, e guarda a lã no baú do pastor ou, sem lugar ali, nos da vila ({@link ShepherdWool}).
      *
      * <p>A lã sai da própria ovelha — a cor dela, e não branco sempre.
      * Uma colônia que só contasse lã branca ignoraria o rebanho preto do
@@ -352,7 +351,7 @@ public final class ShepherdWork {
 
         villager.swingHand(Hand.MAIN_HAND);
 
-        Item wool = woolOf(sheep);
+        Item wool = ShepherdWool.of(sheep);
 
         sheep.setSheared(true);
 
@@ -361,19 +360,9 @@ public final class ShepherdWork {
 
         int dropped = 1 + world.random.nextInt(3);
 
-        ColonyPos chest = storage.chestPosition();
-
-        int leftOver = ChestDepositor.deposit(world, chest, wool, dropped);
+        int leftOver = ShepherdWool.store(world, job.task.colonyId(), storage.chestPosition(), wool, dropped);
 
         job.collected += dropped - leftOver;
-
-        if (leftOver > 0) {
-            VillageColonyMod.LOGGER.warn(
-                    "Chest of shepherd at {} filled up — {} of {} lost",
-                    chest,
-                    leftOver,
-                    dropped);
-        }
 
         VillageColonyMod.LOGGER.info(
                 "Shepherd {} sheared {} of {} — {} this task",
@@ -385,34 +374,6 @@ public final class ShepherdWork {
         WorkerStrikes.worked(villager.getUuid(), job.task);
 
         release(villager.getUuid(), job);
-    }
-
-    /**
-     * A lã da cor desta ovelha.
-     *
-     * <p>A tabela é do jogo, e não uma escrita aqui: uma colônia que
-     * contasse só lã branca ignoraria o rebanho preto do jogador e
-     * mandaria tosquiar para sempre, porque a meta nunca fecharia.
-     */
-    private static Item woolOf(SheepEntity sheep) {
-        return switch (sheep.getColor()) {
-            case WHITE -> Blocks.WHITE_WOOL.asItem();
-            case ORANGE -> Blocks.ORANGE_WOOL.asItem();
-            case MAGENTA -> Blocks.MAGENTA_WOOL.asItem();
-            case LIGHT_BLUE -> Blocks.LIGHT_BLUE_WOOL.asItem();
-            case YELLOW -> Blocks.YELLOW_WOOL.asItem();
-            case LIME -> Blocks.LIME_WOOL.asItem();
-            case PINK -> Blocks.PINK_WOOL.asItem();
-            case GRAY -> Blocks.GRAY_WOOL.asItem();
-            case LIGHT_GRAY -> Blocks.LIGHT_GRAY_WOOL.asItem();
-            case CYAN -> Blocks.CYAN_WOOL.asItem();
-            case PURPLE -> Blocks.PURPLE_WOOL.asItem();
-            case BLUE -> Blocks.BLUE_WOOL.asItem();
-            case BROWN -> Blocks.BROWN_WOOL.asItem();
-            case GREEN -> Blocks.GREEN_WOOL.asItem();
-            case RED -> Blocks.RED_WOOL.asItem();
-            case BLACK -> Blocks.BLACK_WOOL.asItem();
-        };
     }
 
     private static boolean isWoolly(SheepEntity sheep) {

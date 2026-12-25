@@ -173,15 +173,15 @@ final class ShepherdHerding {
             UUID id = worker.villagerId();
 
             if (worker.profession().filter(ProfessionType.SHEPHERD::equals).isEmpty() || worker.isStranded() // Regra 665
-                    || PenEscape.isEscaping(id) || shearing.test(id) || HERDS.containsKey(id) || ShepherdRound.isWalking(id)
+                    || PenEscape.isEscaping(id) || shearing.test(id) || HERDS.containsKey(id) || ShepherdRound.isWalking(id) || ShepherdCull.isWalking(id)
                     || now < NEXT_TRY.getOrDefault(id, Long.MIN_VALUE)
                     || !(world.getEntity(id) instanceof VillagerEntity shepherd)
                     || !WorkHours.isWorkTime(world, shepherd) || LevelingShift.isActive(world, shepherd)) {
                 continue;
             }
 
-            // A ronda do dia vem antes da coleta (Regra 329).
-            if (ShepherdRound.due(world, id) && ShepherdRound.start(world, colony, shepherd)) {
+            // A ronda do dia (Regra 329) e a visita de abate (Regra 677) vêm antes da coleta.
+            if ((ShepherdRound.due(world, id) && ShepherdRound.start(world, colony, shepherd)) || ShepherdCull.start(world, colony, shepherd)) {
                 continue;
             }
 

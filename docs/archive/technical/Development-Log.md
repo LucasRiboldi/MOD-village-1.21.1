@@ -2,6 +2,15 @@
 
 # Development-Log.md
 
+## 25-12-2026 — 0.4.311, rebanho
+
+Primeira parte da opção B do autor sobre o [jogo da 0.4.310](../../testing/relatorios/jogo-20261225-0308-04310-auditoria.md) (Regras 676 a 679).
+`FlockHarvest.surplusOf` ordena as sobras por espécie e por curral, e `step` abate todas as que um pastor alcança. `ShepherdCull` segue o
+modelo de `ShepherdRound`: entra em `ShepherdHerding.plan` depois da ronda e antes da coleta, e a tosquia espera. O destino é o próprio
+animal, como na tosquia. A cor e o depósito da lã saíram de `ShepherdWork` para `ShepherdWool`. A raposa pula a cerca pela caça do jogo
+base; em vez de mexer nos objetivos dela, `PenFoxes` guarda o último lugar firme fora do curral e a devolve para lá, sem mixin.
+Sentinela `fast` `20261225T070146Z`: 2.297 unitários, 7 testes de propriedades e 1.749 GameTests, sem falha.
+
 ## 25-12-2026 — 0.4.310, frio e vila
 
 Segunda parte da opção B do autor sobre o [jogo da 0.4.308](../../testing/relatorios/jogo-20261225-0002-04308-auditoria.md) (Regras 671 a 675, ADR-094).

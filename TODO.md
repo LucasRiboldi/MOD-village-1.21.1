@@ -33,12 +33,16 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🟡 **Área cercada fora do plano de alturas** — na simulação, 22 de 27 portas ficaram ligadas a pé, com ou sem a rampa. As outras 5 parecem cercadas por áreas fora do plano; conferir em jogo.
 - [ ] 🟠 **Playtest da fornalha e do carvão na 0.4.294** — criar ou abrir o mundo com comandos liberados. Pôr ferro cru na fornalha de uma casa da vila, sem combustível, e ver se ela acende e termina. Conferir se o estoque de carvão para em 16 e se ainda saem tochas para as obras. Se faltar tocha por causa da reserva (`above the reserve of 16` no log), baixar o número da Regra 584.
 - [ ] 🟡 **Procedência da arte (DEC-111)** — declarar o uso de IA no README, inventariar texturas, ícone e estruturas, e decidir o destino de `big_house_mod.nbt`, cópia editada de uma casa do jogo.
+- [ ] 🔴 **1 nota do jogo da 0.4.310 (25-12, taiga); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-0308-04310-auditoria.md).
+  - [x] 0.4.311: abate dos porcos, visita ao curral, lã nos baús da vila e raposa fora do curral, Regras 676 a 679.
+  - [ ] Playtest 0.4.311: perto de quatro adultos de cada espécie a partir do terceiro dia; `VC_CULL` no log; mais carne assada que moradores; nenhuma raposa no curral.
+  - [ ] Sem nota: mineiros presos na caverna sob o nível de y 42, morte por queda na rota de fuga, Lenhador corta no teto de troncos, nivelamento chama mineiro do fundo da mina (0.4.312).
 - [ ] 🔴 **7 notas do jogo da 0.4.308 (25-12, planície nevada); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-0002-04308-auditoria.md).
   - [x] 0.4.309: mina no lago, mineiros à espera da escada e mineiros presos na mina velha, Regras 668 a 670.
   - [ ] Playtest 0.4.309: a boca da mina fica no lugar quando a escada passa por um lago; mais de um mineiro cavando; ninguém embaixo da mina velha.
   - [x] 0.4.310: notas 1, 2, 3 e 5, madeira descascada e arenito liso, Regras 671 a 675 e ADR-094.
   - [ ] Playtest 0.4.310, na neve: poços da fazenda e curral sem gelo nem neve; chão limpo por igual em volta da tocha; casas sem neve dentro; abóboras recolhidas; madeira descascada feita na oficina.
-  - [ ] Baú do Pastor cheio 15 vezes; dois aldeões sufocados.
+  - [ ] Dois aldeões sufocados.
   - [ ] Blocos surgidos sem fabricação: neve (730), camada de neve (432), gelo azul (42), gelo compactado (41), madeira de pinheiro descascada (207).
   - [ ] A tabela de alcance do `terrain_report.py` marca uma coluna só quando o centro da vila não é pisável.
   - Notas 4, 6 e 7 (fornalha transparente): conflito entre os pacotes Redstone Tweaks e Nautilus3D, fora do mod.

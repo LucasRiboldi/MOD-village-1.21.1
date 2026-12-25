@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 562
+- **Cita a regra:** 566
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -67,7 +67,7 @@ classe prova menos ainda.
 | 54 | Mina em rede (ADR-042): passada a escadaria e o salão, cada nível é uma grade de nós a ca… | classe | MineAccessGameTest, MineReturnGameTest, MineReturnTest |
 | 55 | Roça grande primeiro; fundidor ocioso adianta o cru; lenhador ocioso planta mudas até 10… | cita | GrowingPiecesGameTest |
 | 56 | Expansão do terreno: a caixa cresce só com rua e obra, nunca com faixa vazia anexada (0.3… | cita | PublicChestPlacementGameTest, VillageExpansionGameTest, VillageExpansionTest |
-| 57 | O pastor põe no máximo um poste por casa e um por cercado (nenhum poste novo a até 6 bloc… | classe | EntrancesAtTheDoorGameTest, FarmRoundGameTest, HerdHopGameTest |
+| 57 | O pastor põe no máximo um poste por casa e um por cercado (nenhum poste novo a até 6 bloc… | classe | EntrancesAtTheDoorGameTest, FarmRoundGameTest, FlockHarvestGameTest |
 | 58 | Madeira e pedra cruas podem passar dos limites do baú do ofício e do teto por tipo: o exc… | classe | BenchForTheVillageGameTest, DesertSupplyGameTest, MineShiftGameTest |
 | 59 | Ajudam a obra só carpinteiro e pedreiro (fazendeiro e pastor não); o carpinteiro guarda u… | classe | BuilderPavingGameTest, ConstructionZoneGameTest, DesertSupplyGameTest |
 | 60 | O tipo de obra que passa uma volta inteira da varredura sem lote fica 30 min fora da vez;… | classe | BigHouseFoundationGameTest, ColonyModelsGameTest, ConstructionOrderTest |
@@ -685,3 +685,7 @@ classe prova menos ainda.
 | 673 | O fazendeiro recolhe a abóbora e a melancia soltas (opção B do autor 25-12, jogo da 0.4.3… | cita | WildHarvestGameTest |
 | 674 | A oficina descasca a tora também no pedido e no estoque (opção B do autor 25-12, jogo da… | cita | LogStrippingGameTest |
 | 675 | Resto de cru não abre reserva de fornalha (opção B do autor 25-12, jogo da 0.4.308; emend… | cita | ColonyGoalsTest |
+| 676 | O abate tira toda a sobra ao alcance (opção B do autor 25-12, jogo da 0.4.310, a nota dos… | cita | FlockHarvestGameTest |
+| 677 | O pastor vai ao curral abater a sobra (opção B do autor 25-12, jogo da 0.4.310, a nota do… | cita | FlockHarvestGameTest |
+| 678 | A lã que não cabe vai para os baús da vila (opção B do autor 25-12, jogo da 0.4.310: baú… | cita | FlockHarvestGameTest |
+| 679 | A raposa não entra no curral (opção B do autor 25-12, jogo da 0.4.310: uma raposa entrou… | cita | FlockHarvestGameTest |

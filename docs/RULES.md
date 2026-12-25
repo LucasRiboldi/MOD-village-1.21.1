@@ -720,6 +720,10 @@ regra que foi emendada. O corpo de cada regra vive em
 | 673 | **O fazendeiro recolhe a abóbora e a melancia soltas** (opção B do autor 25-12, jogo da 0.4.308, nota 1; completa a Regra 662 e emenda a 478). As que estão no chão dentro da vila, sem haste, saem inteiras para os baús, até 64 de cada. Ficam as de casa e de roça, as que têm algo apoiado em cima e as do jogador. Candidata | `WildHarvestGameTest` |
 | 674 | **A oficina descasca a tora também no pedido e no estoque** (opção B do autor 25-12, jogo da 0.4.308; completa as Regras 340 e 484). Descascar é o machado na tora, e não receita; a peça que leva tora descascada parava em falta de receita com tora no baú. Agora a oficina descasca de uma vez as toras que a peça pede. Candidata | `LogStrippingGameTest` |
 | 675 | **Resto de cru não abre reserva de fornalha** (opção B do autor 25-12, jogo da 0.4.308; emenda a Regra 340). O fundido que nenhuma obra pede só entra no estoque quando a vila busca o cru dele, ou quando os baús já têm cru para metade da reserva (8). Um arenito solto prendia dois fundidores à ordem de arenito liso. Candidata | `ColonyGoalsTest` |
+| 676 | **O abate tira toda a sobra ao alcance** (opção B do autor 25-12, jogo da 0.4.310, a nota dos porcos; emenda as Regras 68 e 380). Começa pela espécie que mais sobra nos currais, e não por uma ordem fixa, e abate todos os adultos acima de quatro por curral que o pastor alcança, em vez de um por rodada. Candidata | `FlockHarvestGameTest` |
+| 677 | **O pastor vai ao curral abater a sobra** (opção B do autor 25-12, jogo da 0.4.310, a nota dos porcos; completa as Regras 68 e 329). No expediente, depois da ronda do dia e antes de buscar outro animal, o pastor livre anda até o curral com mais sobra e abate. Um pastor por curral; o curral que ele não alcança em um minuto espera dois minutos e meio. A tosquia espera a visita. `VC_CULL`. Candidata | `FlockHarvestGameTest` |
+| 678 | **A lã que não cabe vai para os baús da vila** (opção B do autor 25-12, jogo da 0.4.310: baú do pastor cheio 48 vezes). Primeiro o baú do pastor, depois os baús da vila que nenhum ofício usa, como o lenhador faz com a tora. Candidata | `FlockHarvestGameTest` |
+| 679 | **A raposa não entra no curral** (opção B do autor 25-12, jogo da 0.4.310: uma raposa entrou 23 vezes). A que pula a cerca volta para o último lugar em que pisou fora dele e larga a caça. A raposa na corda ou num veículo entra com quem a leva. Candidata | `FlockHarvestGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -902,6 +906,8 @@ precisam **concordar**.
 | 434, 580, 608 | Emenda de 25-12 (Regra 670) | A mina que muda solta a cama do bunker velho, e o mineiro sobe de qualquer galeria, também fora do expediente |
 | 478 | Emenda de 25-12 (Regra 673) | A abóbora e a melancia sem haste, soltas no chão da vila, são recolhidas |
 | 340 | Emenda de 25-12 (Regras 674 e 675) | A oficina descasca a tora do estoque; resto de cru não abre reserva de fornalha |
+| 68, 380 | Emenda de 25-12 (Regras 676 e 677) | O abate tira de uma vez toda a sobra ao alcance, da espécie que mais sobra, e o pastor livre vai ao curral para isso |
+| 329 | Emenda de 25-12 (Regra 677) | Entre a ronda do dia e a coleta, o pastor faz a visita de abate |
 
 ---
 
