@@ -74,6 +74,54 @@ public class VillageSquareGroundGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 663: a borda do poço, com água encostada, não é passagem da rua; a tábua da ponte continua sendo. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_square_ground", tickLimit = 5)
+    public void theRimOfTheWellIsNoGroundForTheStreet(TestContext context) {
+        var world = context.getWorld();
+        BlockPos square = context.getAbsolutePos(new BlockPos(3, 2, 3));
+        var chunk = world.getChunk(square);
+        var village = world.getRegistryManager().get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_DESERT);
+        var element = StructurePoolElement.ofSingle("minecraft:village/desert/town_centers/desert_meeting_point_1")
+                .apply(StructurePool.Projection.RIGID);
+        var piece = new PoolStructurePiece(world.getStructureTemplateManager(), element, square, 1,
+                BlockRotation.NONE, BlockBox.create(square.add(-1, -1, -1), square.add(1, 2, 1)),
+                StructureLiquidSettings.APPLY_WATERLOGGING);
+        var start = new StructureStart(village, chunk.getPos(), 0, new StructurePiecesList(List.of(piece)));
+
+        var previousStarts = new HashMap<>(chunk.getStructureStarts());
+        var previousReferences = new HashMap<>(chunk.getStructureReferences());
+        previousReferences.computeIfPresent(village, (key, references) -> new LongOpenHashSet(references));
+        chunk.setStructureStart(village, start);
+        chunk.addStructureReference(village, chunk.getPos().toLong());
+        world.setBlockState(square.down(), Blocks.SANDSTONE.getDefaultState());
+        world.setBlockState(square, Blocks.SMOOTH_SANDSTONE.getDefaultState());
+
+        try {
+            context.assertTrue(BlockProtection.isVillageOriginal(world, square), "a fixture não registrou a praça da vila");
+            context.assertFalse(BlockProtection.isVillageStreet(world, square), "a praça não é peça de rua: o teste não mede nada");
+
+            world.setBlockState(square.east(), Blocks.WATER.getDefaultState());
+
+            WorldPathTerrain terrain = new WorldPathTerrain(world, UUID.randomUUID());
+            OptionalInt ground = terrain.groundY(square.getX(), square.getZ(), square.getY());
+
+            context.assertTrue(ground.isEmpty(), "Regra 663: a rua passa por cima da borda do poço: " + ground);
+
+            world.setBlockState(square, Blocks.OAK_PLANKS.getDefaultState());
+            context.assertFalse(com.villagecolony.fabric.integration.WellRim.isRim(world, square),
+                    "Regra 663: a tábua da ponte sobre a água não é borda de poço");
+        } finally {
+            chunk.setStructureStarts(previousStarts);
+            chunk.setStructureReferences(previousReferences);
+
+            for (BlockPos at : BlockPos.iterate(0, 1, 0, 7, 7, 7)) {
+                context.setBlockState(at.toImmutable(), Blocks.AIR);
+            }
+        }
+
+        context.complete();
+    }
+
     /** Regra 438: a rua do deserto nascida em caminho de areia é chão da linha e já conta como calçada. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_square_ground", tickLimit = 5)
     public void theDesertSandPathStreetIsGround(TestContext context) {

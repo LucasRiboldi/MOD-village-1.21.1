@@ -58,6 +58,11 @@ final class CityStreets {
 
     private final Set<Long> dirty;
 
+    private final StreetHeights heights;
+
+    /** Por que o último braço tentado não passou (Regra 664). */
+    private String armStop = "";
+
     private final Map<Long, Integer> network = new LinkedHashMap<>();
 
     private final Set<List<Long>> considered = new HashSet<>();
@@ -75,7 +80,9 @@ final class CityStreets {
     /** As entradas em que um braço desta montagem acabou de falhar: o ramal delas traça de novo com a busca larga. */
     private final Set<Long> armFailures = new HashSet<>();
 
-    private CityStreets(NeighborhoodRoutes routes, Map<Long, Integer> physical, PathTerrain terrain, Set<Long> dirty) {
+    private CityStreets(NeighborhoodRoutes routes, Map<Long, Integer> physical, PathTerrain terrain, Set<Long> dirty,
+                        ColonyPos hub) {
+        this.heights = new StreetHeights(hub, terrain);
         this.routes = routes;
         this.physical = physical;
         this.terrain = terrain;
@@ -90,7 +97,7 @@ final class CityStreets {
                       NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow,
                       int @org.jspecify.annotations.Nullable [] edge, Optional<MineHomeWay.Ends> mineHome,
                       Set<ColonyPos> mineFronts) {
-        CityStreets city = new CityStreets(routes, physical, terrain, dirty);
+        CityStreets city = new CityStreets(routes, physical, terrain, dirty, hub);
 
         fronts.forEach(front -> city.frontColumns.add(ColonyRoads.column(front.x(), front.z())));
         mineFronts.forEach(front -> city.mineFronts.add(ColonyRoads.column(front.x(), front.z())));
@@ -108,7 +115,7 @@ final class CityStreets {
             city.arm(hub, side, Math.max(need[side], reach), reach, limit, fronts.isEmpty() ? Long.MIN_VALUE : today, grow[side]);
         }
 
-        parallels.forEach((line, span) -> city.parallel(hub, line.get(0), line.get(1), span));
+        parallels.forEach((line, span) -> city.parallel(line.get(0), line.get(1), span));
 
         nearestFirst(hub, fronts).forEach(city::spur);
         mineHome.ifPresent(city::mineHome);
@@ -220,8 +227,8 @@ final class CityStreets {
     }
 
     /** A rua paralela, do braço que a cruza até cada ponta do trecho; não nasce se o braço não chegou até ela. */
-    private void parallel(ColonyPos hub, int axis, int offset, int[] span) {
-        ColonyPos cross = pointAt(hub, axis == 0 ? 0 : offset, axis == 0 ? offset : 0);
+    private void parallel(int axis, int offset, int[] span) {
+        ColonyPos cross = heights.at(axis == 0 ? 0 : offset, axis == 0 ? offset : 0);
 
         if (!network.containsKey(ColonyRoads.column(cross.x(), cross.z()))) {
             return;
@@ -232,9 +239,9 @@ final class CityStreets {
                 continue;
             }
 
-            ColonyPos tip = pointAt(hub, axis == 0 ? end : offset, axis == 0 ? offset : end);
+            ColonyPos tip = heights.at(axis == 0 ? end : offset, axis == 0 ? offset : end);
 
-            if (StreetRouter.groundOf(physical, network, terrain, tip.x(), tip.z(), hub.y()).isEmpty()) {
+            if (StreetRouter.groundOf(physical, network, terrain, tip.x(), tip.z(), tip.y()).isEmpty()) {
                 continue;
             }
 
@@ -245,13 +252,6 @@ final class CityStreets {
 
             link(cross, tip, List.of(box, corridor), -1);
         }
-    }
-
-    private ColonyPos pointAt(ColonyPos hub, int dx, int dz) {
-        int x = hub.x() + dx;
-        int z = hub.z() + dz;
-
-        return new ColonyPos(x, terrain.groundY(x, z, hub.y()).orElse(hub.y()), z);
     }
 
     private static int along(int side, int dx, int dz) {
@@ -277,7 +277,7 @@ final class CityStreets {
             return;
         }
 
-        routes.lastEdge.put(side, endOf(hub, side, length));
+        routes.lastEdge.put(side, heights.at(SIDES[side][0] * length, SIDES[side][1] * length));
 
         for (int reach = length; reach > 0; reach = nextReach(reach, edge)) {
             ColonyPos end = armEnd(hub, side, reach, edge > 0 && reach >= edge);
@@ -289,6 +289,8 @@ final class CityStreets {
                 return;
             }
         }
+
+        routes.closedSides.put(side, armStop);
     }
 
     private static int nextReach(int reach, int edge) {
@@ -297,7 +299,7 @@ final class CityStreets {
     }
 
     private @org.jspecify.annotations.Nullable ColonyPos armEnd(ColonyPos hub, int side, int reach, boolean outer) {
-        ColonyPos axis = endOf(hub, side, reach);
+        ColonyPos axis = heights.at(SIDES[side][0] * reach, SIDES[side][1] * reach);
         int dx = SIDES[side][1];
         int dz = SIDES[side][0];
         StreetRouter.Box box = new StreetRouter.Box(Math.min(hub.x(), axis.x()) - Math.abs(dx) * CORRIDOR,
@@ -313,7 +315,7 @@ final class CityStreets {
         if (outer) {
             for (int distance = 1; distance <= CORRIDOR; distance++) {
                 for (int offset : new int[] {-distance, distance}) {
-                    ColonyPos end = pointAt(hub, axis.x() - hub.x() + offset * dx, axis.z() - hub.z() + offset * dz);
+                    ColonyPos end = heights.at(axis.x() - hub.x() + offset * dx, axis.z() - hub.z() + offset * dz);
 
                     if (!terrain.blocked(end.x(), end.z()) && linkArm(hub, end, box)) {
                         return end;
@@ -327,9 +329,17 @@ final class CityStreets {
 
     /** A reta exata primeiro (Regra 518); antes de encurtar, o braço contorna o que fecha o corredor (Regras 177, 264 e 454). */
     private boolean linkArm(ColonyPos hub, ColonyPos end, StreetRouter.Box box) {
-        return StreetRouter.groundOf(physical, network, terrain, end.x(), end.z(), hub.y()).isPresent()
-                && link(hub, end, List.of(StreetRouter.Box.around(hub, end, 0), box,
-                        StreetRouter.Box.around(hub, end, SEARCH_MARGIN)), -1);
+        if (StreetRouter.groundOf(physical, network, terrain, end.x(), end.z(), end.y()).isEmpty()) {
+            armStop = "no_ground@" + end.x() + "," + end.z();
+            return false;
+        }
+        boolean linked = link(hub, end, List.of(StreetRouter.Box.around(hub, end, 0), box,
+                StreetRouter.Box.around(hub, end, SEARCH_MARGIN)), -1);
+
+        if (!linked) {
+            armStop = routes.whyFailed(pairOf(ColonyRoads.column(hub.x(), hub.z()), ColonyRoads.column(end.x(), end.z())));
+        }
+        return linked;
     }
 
     /** Do centro até a borda da caixa {minX, minZ, maxX, maxZ} deste lado. */
@@ -340,13 +350,6 @@ final class CityStreets {
             case 2 -> box[3] - hub.z();
             default -> hub.z() - box[1];
         };
-    }
-
-    private ColonyPos endOf(ColonyPos hub, int side, int length) {
-        int x = hub.x() + SIDES[side][0] * length;
-        int z = hub.z() + SIDES[side][1] * length;
-
-        return new ColonyPos(x, terrain.groundY(x, z, hub.y()).orElse(hub.y()), z);
     }
 
     /** O ramal desta entrada: em reta à linha mais perto na mesma coluna ou linha; sem reta, ao ponto mais perto. */

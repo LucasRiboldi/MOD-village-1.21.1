@@ -18,6 +18,17 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.308] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.308.md), com evidências e o que olhar no próximo jogo.
+
+- O Fazendeiro sem roça a cuidar colhe cacto, bambu, baga e mel do mato, e deixa a planta viva (Regra 662).
+- A rua contorna a borda do poço e não nasce nela (Regra 663).
+- Cada lado do centro ganha rua também em encosta, e o lado sem rua sai no log com o motivo (Regra 664).
+- O animal que o Pastor larga três vezes fica um dia fora da coleta, e o Pastor preso não recebe animal (Regra 665).
+- O tronco que a obra vai pôr não vira tábua, baú nem defumador de estoque (Regra 666).
+- O Lenhador corta a árvore ao lado dele antes da que custa uma volta longa (Regra 667).
+
 ## [0.4.307] — candidata de 2026-12-24
 
 - [Registro da versão](docs/releases/v0.4.307.md), com evidências e o que olhar no próximo jogo.

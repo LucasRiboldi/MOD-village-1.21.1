@@ -384,9 +384,19 @@ final class CraftingSteps {
 
         ColonyPos chest = null;
         List<ItemStack> logs = List.of();
+        List<ColonyPos> chests = ColonyChests.nearestFirst(world, job.task.colonyId(), output.get());
+
+        // Regra 666: o tronco que a obra vai pôr não vira tábua de estoque.
+        if (job.task.targetResource().group() == ResourceGroup.PLANKS && VillageColonyMod.COLONIES.find(job.task.colonyId())
+                .filter(colony -> ColonyChests.countGroup(world, chests, ResourceGroup.WOOD) > 0
+                        && !BuildReserve.mayMakePlanks(world, colony, chests)).isPresent()) {
+            CraftingWork.finish(job, workerId, "the open build still needs the logs", "planks", "RESERVED_FOR_BUILD");
+
+            return false;
+        }
 
         // Regra 497: a tora de qualquer baú da vila, também a do armazém — os mesmos baús que a meta de madeira conta.
-        for (ColonyPos candidate : ColonyChests.nearestFirst(world, job.task.colonyId(), output.get())) {
+        for (ColonyPos candidate : chests) {
             logs = ChestWithdrawer.withdrawGroup(world, candidate, ResourceGroup.WOOD, 1);
 
             if (!logs.isEmpty()) {

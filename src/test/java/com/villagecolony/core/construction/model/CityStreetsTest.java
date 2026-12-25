@@ -409,4 +409,52 @@ class CityStreetsTest {
                 "Regra 437: a praça original entrou no calçamento");
         assertFalse(result.toPave().isEmpty(), "o resto da linha devia ser calçado: o teste não mede nada");
     }
+
+    /** O deserto do jogo da 0.4.306: a encosta desce 1 bloco a cada 3, e a ponta fica fora da janela de altura do centro. */
+    private static final PathTerrain HILLSIDE = new PathTerrain() {
+        @Override
+        public OptionalInt groundY(int x, int z, int nearY) {
+            int ground = Y - Math.max(0, x) / 3 + Math.max(0, -x) / 3;
+
+            return ground > nearY + 3 || ground < nearY - 6 ? OptionalInt.empty() : OptionalInt.of(ground);
+        }
+
+        @Override
+        public boolean blocked(int x, int z) {
+            return false;
+        }
+    };
+
+    @Test
+    @DisplayName("Regra 664: o braço desce e sobe a encosta até a ponta pedida")
+    void theArmFollowsTheHillsideToItsEnd() {
+        int[] edge = {-60, -60, 60, 60};
+        Set<ColonyPos> columns = columnsOf(NeighborhoodRoads.build(Set.of(), at(0, 0), Set.of(at(0, 12)), HILLSIDE,
+                new NeighborhoodRoutes(), Set.of(), WIDE, 0, none(), edge, java.util.Optional.empty(), Set.of()));
+
+        assertTrue(columns.contains(new ColonyPos(60, Y - 20, 0)), "Regra 664: o braço leste não desceu a encosta: " + columns);
+        assertTrue(columns.contains(new ColonyPos(-60, Y + 20, 0)), "Regra 664: o braço oeste não subiu a encosta: " + columns);
+    }
+
+    @Test
+    @DisplayName("Regra 664: o lado sem rua fica anotado com o motivo")
+    void theSideWithoutAStreetSaysWhy() {
+        PathTerrain lake = new PathTerrain() {
+            @Override
+            public OptionalInt groundY(int x, int z, int nearY) {
+                return x > 0 ? OptionalInt.empty() : OptionalInt.of(Y);
+            }
+
+            @Override
+            public boolean blocked(int x, int z) {
+                return false;
+            }
+        };
+        NeighborhoodRoutes routes = new NeighborhoodRoutes();
+
+        NeighborhoodRoads.build(Set.of(), at(0, 0), Set.of(at(0, 12)), lake, routes, Set.of(), WIDE, 0, none(),
+                new int[] {-40, -40, 40, 40}, java.util.Optional.empty(), Set.of());
+
+        assertEquals(Set.of(0), routes.closedSides().keySet(), "Regra 664: só o lado do lago fica sem rua");
+    }
 }

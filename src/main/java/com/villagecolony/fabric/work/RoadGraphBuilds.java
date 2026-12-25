@@ -44,6 +44,11 @@ final class RoadGraphBuilds {
     /** Onde a rua nasceu fora da ilha do centro na última montagem, por colônia (Regra 516). */
     private static final Map<UUID, Optional<ColonyPos>> LAST_HUB = new HashMap<>();
 
+    /** Os lados do centro sem rua na última montagem, por colônia, com o motivo (Regra 664). */
+    private static final Map<UUID, Map<Integer, String>> LAST_CLOSED = new HashMap<>();
+
+    private static final List<String> SIDE_NAMES = List.of("east", "west", "south", "north");
+
     /** Quantos quadrados a última montagem refez, por colônia; -1 antes da primeira. */
     private static final Map<UUID, Integer> LAST_DIRTY = new HashMap<>();
 
@@ -85,6 +90,7 @@ final class RoadGraphBuilds {
                 routes.size());
         logTraces(in.colonyId(), routes);
         logMovedHub(in.colonyId(), routes.movedHub());
+        logClosedSides(in.colonyId(), routes.closedSides());
 
         return result;
     }
@@ -116,6 +122,20 @@ final class RoadGraphBuilds {
         LAST_HUB.put(colonyId, moved);
         SnapshotHistory.info(colonyId, "VC_ROAD_HUB_MOVED colony={} hub={} rule=516", colonyId.toString().substring(0, 8),
                 moved.map(at -> at.x() + "," + at.y() + "," + at.z()).orElse("center"));
+    }
+
+    /** Diz no log qual lado do centro ficou sem rua, e por quê (Regra 664); só quando muda. */
+    private static void logClosedSides(UUID colonyId, Map<Integer, String> closed) {
+        Map<Integer, String> now = Map.copyOf(closed);
+
+        if (now.equals(java.util.Objects.requireNonNullElse(LAST_CLOSED.put(colonyId, now), Map.of()))) {
+            return;
+        }
+
+        String sides = closed.entrySet().stream().map(side -> SIDE_NAMES.get(side.getKey()) + "=" + side.getValue())
+                .collect(java.util.stream.Collectors.joining(";"));
+        SnapshotHistory.info(colonyId, "VC_ROAD_SIDES version=1 colony={} closed={} rule=664",
+                colonyId.toString().substring(0, 8), sides.isEmpty() ? "-" : sides);
     }
 
     /** A área da vila (Regra 413), onde fica a ponta de cada lado (Regra 444); vazia sem área medida. */
@@ -205,6 +225,7 @@ final class RoadGraphBuilds {
         LAST_DIRTY.clear();
         LAST_QUEUED.clear();
         LAST_HUB.clear();
+        LAST_CLOSED.clear();
         ROUTES.clear();
     }
 
@@ -213,6 +234,7 @@ final class RoadGraphBuilds {
         PRINTS.remove(colony);
         LAST_DIRTY.remove(colony);
         LAST_QUEUED.remove(colony);
+        LAST_CLOSED.remove(colony);
         ROUTES.remove(colony);
     }
 }

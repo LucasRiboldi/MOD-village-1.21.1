@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.307%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.308%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.307 alpha**, candidata de 24-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.307](docs/releases/v0.4.307.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.308 alpha**, candidata de 24-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.308](docs/releases/v0.4.308.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,8 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.307 alpha** em um mundo novo, com comandos liberados. Confira o chão sem planta no ar, feno ou vaso soltos, o
+Comece a **0.4.308 alpha** em um mundo novo, com comandos liberados. Confira uma rua para cada lado do centro, sem passar por
+cima do poço, o Fazendeiro colhendo cacto, bambu, bagas e mel, o Pastor que larga o animal difícil e a obra sem esperar tronco. Da 0.4.307, confira o chão sem planta no ar, feno ou vaso soltos, o
 degrau das portas na pedra do bioma e a mina com piso, paredes e teto inteiros até o fundo. Da 0.4.306, confira o chão perto das obras e das portas, que não
 deve subir e descer, e se dá para entrar em toda casa a pé. Da 0.4.305, confira as árvores em volta da vila, o armazém de pilhas
 altas, os gatos fora do curral e se a obra de arenito não para. Da 0.4.304, confira o piso das casas do
@@ -1098,6 +1099,12 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 659 | **A mina aberta fica fechada** (opção B do autor 24-12, jogo da 0.4.306: "a mina toda sempre com chão, paredes e teto"; completa as Regras 428, 566 e 633). A galeria já aberta que perdeu piso, parede ou teto para uma caverna é fechada de novo. A parede do salão que dá numa caverna fecha; o alargamento da Regra 193 fica aberto, e quem alarga não corta a pedra que abre para uma caverna. Com um aldeão perdido a até 16 blocos, o vão espera. Candidata | `MineNetworkKeeperGameTest`, `MineStoneLevelsGameTest` |
 | 660 | **Baú armadilhado só para a obra** (opção B do autor 24-12, jogo da 0.4.306). Nenhuma oficina o faz para o estoque. A obra que o pede continua recebendo. Candidata | `ItemStockGameTest` |
 | 661 | **O baú do alto da pilha se alcança do pé dela** (opção B do autor 24-12, jogo da 0.4.306: o mapa de alcance acusava os baús altos do armazém). O alcance a pé do baú empilhado é medido do baú de baixo. Candidata | `ReachMapGameTest` |
+| 662 | **O fazendeiro colhe o mato** (opção B do autor 24-12, jogo da 0.4.306, nota 1: "coletar também cacto, bambu, bagas e mel"). Sem lavoura madura nem canteiro a semear, ele colhe cacto e bambu acima da base, baga madura e colmeia cheia, dentro da vila e a até 16 blocos dela, até 64 de cada nos baús. A base, o arbusto e a colmeia ficam, e as abelhas não se irritam. Uma muda da colheita vai para um lugar livre perto, só fora da vila, até 6 plantas no canto. A colmeia feita na bancada é do jogador e fica de fora. Candidata | `WildHarvestGameTest` |
+| 663 | **A rua não passa por cima do poço** (opção B do autor 24-12, jogo da 0.4.306, nota 7; emenda a Regra 437). O bloco de construção com água encostada, na altura dele ou logo abaixo, é borda: a rua contorna e não nasce nela. Chão natural, caminho, tábua de ponte e rua da colônia à beira da água continuam valendo. Candidata | `VillageSquareGroundGameTest`, `WalkCenterGameTest` |
+| 664 | **Uma rua para cada lado do centro, também em encosta** (opção B do autor 24-12, jogo da 0.4.306, nota 9; completa as Regras 389 e 444). A ponta do braço e da rua paralela acompanha o chão desde o centro, coluna a coluna, em vez de procurar chão só perto da altura do centro. O lado que ficou sem rua sai no log com o motivo (`VC_ROAD_SIDES`). Candidata | `CityStreetsTest` |
+| 665 | **O pastor não insiste no animal que não consegue levar** (opção B do autor 24-12, jogo da 0.4.306; emenda as Regras 328 e 572). O animal largado porque o prazo da condução venceu também espera 6.000 tiques; o largado três vezes fica um dia fora da coleta. O pastor preso não recebe animal para buscar. Candidata | `ShepherdSetAsideGameTest` |
+| 666 | **O tronco da obra não vira estoque** (opção B do autor 24-12, jogo da 0.4.306: 142 baús de estoque enquanto a obra esperava tronco; emenda as Regras 484 e 497). A peça de estoque conta também o tronco que as tábuas e os gravetos dela gastariam, e a tábua de estoque só usa o tronco que sobra acima do que a obra vai pôr. A obra que espera tábua, ou peça feita de tábua, libera qualquer tronco. Candidata | `BuildReserveGameTest` |
+| 667 | **A árvore ao lado dele antes da que custa uma volta longa** (opção B do autor 24-12, jogo da 0.4.306: 74 blocos, em média, entre uma árvore e a seguinte; emenda as Regras 404, 410 e 457). Se a árvore da vez fica 40 blocos mais longe que a mais perto do lenhador, ou 16 com a obra pedindo tora, ele corta a de perto. As árvores de lote e de ordem de limpeza seguem primeiro; as do centro também, enquanto a obra não pede tora. Candidata | `TreeNearestGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1270,6 +1277,11 @@ precisam **concordar**.
 | 566 | Emenda de 24-12 (Regra 659) | A parede do salão que dá numa caverna também fecha |
 | 193 | Emenda de 24-12 (Regra 659) | Quem alarga o salão não corta a pedra que abre para uma caverna |
 | 601 | Emenda de 24-12 (Regra 656) | A muda que a vila plantou anda com o chão |
+| 437 | Emenda de 24-12 (Regra 663) | A borda do poço e da fonte não é passagem da rua |
+| 389, 444 | Emenda de 24-12 (Regra 664) | A altura da ponta de cada braço acompanha o chão desde o centro |
+| 328, 572 | Emenda de 24-12 (Regra 665) | O prazo vencido também põe o animal de lado; na terceira vez, por um dia |
+| 484, 497 | Emenda de 24-12 (Regra 666) | O tronco que a obra vai pôr não vira tábua nem peça de estoque |
+| 404, 410, 457 | Emenda de 24-12 (Regra 667) | A árvore ao lado do lenhador vence a da vez quando a volta é longa: 40 blocos, ou 16 com a obra pedindo tora |
 
 ---
 

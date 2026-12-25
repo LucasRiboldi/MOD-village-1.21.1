@@ -36,9 +36,10 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🔴 **12 notas do jogo da 0.4.306 (24-12, deserto em morro); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261224-1934-04306-auditoria.md).
   - [x] 0.4.307: chão e mina (2 a 6, 8, 10 a 12 e os baús altos), Regras 655 a 661.
   - [ ] Playtest 0.4.307: chão sem planta no ar, feno nem vaso; muda que acompanha o chão; degrau de arenito no deserto; escada da mina sem buraco; galeria e salão fechados onde cruzam caverna; nenhum baú armadilhado novo no estoque.
-  - [ ] Rua: um lado do centro sem rua (7) e linha por cima da borda do poço (9).
-  - [ ] Vila: Fazendeiro colhe cacto, bambu, bagas e mel (1).
-  - [ ] Achados sem nota: falta de madeira na obra com Lenhador 79% andando; Pastor preso em cova e animais que fogem; 8.685 blocos nivelados em lote quando a obra abre; Mineiro que dorme por teleporte; cinco ofícios acima de 15% de tempo perdido.
+  - [x] 0.4.308: ruas (7 e 9), colheita do mato (1), Pastor preso, madeira da obra e árvore mais perto, Regras 662 a 667.
+  - [ ] Playtest 0.4.308: uma rua para cada lado do centro e nenhuma por cima do poço (`VC_ROAD_SIDES` com `closed=-`); Fazendeiro colhendo cacto, bambu, bagas e mel; animal largado três vezes fora da coleta por um dia; obra sem esperar tronco; distância média entre árvores abaixo dos 74 blocos do jogo da 0.4.306.
+  - [ ] Conferir com o autor a troca de árvore a 40 blocos (16 com a obra pedindo tora) e a colmeia de bancada fora da colheita: escolhas do agente.
+  - [ ] Achados sem nota: animais que fogem; 8.685 blocos nivelados em lote quando a obra abre; Mineiro que dorme por teleporte; cinco ofícios acima de 15% de tempo perdido.
   - [ ] Blocos surgidos sem fabricação: farinha de osso 7.760, itens de criaturas cerca de 1.560, tronco de carvalho 193, lã branca 38, corantes 168.
 - [ ] 🔴 **7 notas do jogo da 0.4.304 (24-12, deserto); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261224-1617-04304-auditoria.md).
   - [x] 0.4.305: material e pedidos curtos (1 a 4, 7 e a falta de arenito), Regras 641 a 649.

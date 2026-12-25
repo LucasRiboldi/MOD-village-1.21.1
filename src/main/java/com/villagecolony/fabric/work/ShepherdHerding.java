@@ -172,7 +172,7 @@ final class ShepherdHerding {
         for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
             UUID id = worker.villagerId();
 
-            if (worker.profession().filter(ProfessionType.SHEPHERD::equals).isEmpty()
+            if (worker.profession().filter(ProfessionType.SHEPHERD::equals).isEmpty() || worker.isStranded() // Regra 665
                     || PenEscape.isEscaping(id) || shearing.test(id) || HERDS.containsKey(id) || ShepherdRound.isWalking(id)
                     || now < NEXT_TRY.getOrDefault(id, Long.MIN_VALUE)
                     || !(world.getEntity(id) instanceof VillagerEntity shepherd)
@@ -317,6 +317,7 @@ final class ShepherdHerding {
 
         if (toPen && world.getTime() - herd.since > HerdDeadline.of(herd, shepherd, animal)
                 && herd.phase == Phase.LEAD) {
+            HerdPatience.setAside(world, shepherdId, herd.animal, "the lead took too long");
             abort(world, shepherdId, herd, "lead_deadline");
             return false;
         }

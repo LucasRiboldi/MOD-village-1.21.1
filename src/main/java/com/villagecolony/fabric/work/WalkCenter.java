@@ -8,6 +8,7 @@ import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.RoadNetwork;
 import com.villagecolony.fabric.integration.StreetSurface;
+import com.villagecolony.fabric.integration.WellRim;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -78,9 +79,15 @@ public final class WalkCenter {
 
     /**
      * A célula de pé mais perto de {@code bell}, anel a anel, a de menor distância em cada anel; em cada coluna, na ordem
-     * de {@link #HEIGHTS}. Com {@code roads}, só a coluna da rede, com piso de rua.
+     * de {@link #HEIGHTS}. Com {@code roads}, só a coluna da rede, com piso de rua. A borda do poço e a viga do telhado dele
+     * só servem quando não há outro chão perto (Regra 663).
      */
     static Optional<BlockPos> near(ServerWorld world, BlockPos bell, @org.jspecify.annotations.Nullable Set<Long> roads) {
+        return near(world, bell, roads, false).or(() -> near(world, bell, roads, true));
+    }
+
+    private static Optional<BlockPos> near(ServerWorld world, BlockPos bell,
+            @org.jspecify.annotations.Nullable Set<Long> roads, boolean anywhere) {
         for (int radius = 0; radius <= REACH; radius++) {
             BlockPos best = null;
             int bestDistance = Integer.MAX_VALUE;
@@ -100,7 +107,8 @@ public final class WalkCenter {
                         continue;
                     }
 
-                    Optional<BlockPos> cell = inColumn(world, x, z, bell.getY(), roads != null);
+                    Optional<BlockPos> cell = inColumn(world, x, z, bell.getY(), roads != null)
+                            .filter(at -> anywhere || (!WellRim.isRim(world, at.down()) && !ReachMap.isRoof(world, at)));
 
                     if (cell.isPresent()) {
                         best = cell.get();

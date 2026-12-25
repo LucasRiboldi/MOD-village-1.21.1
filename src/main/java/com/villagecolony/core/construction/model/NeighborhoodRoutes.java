@@ -24,6 +24,14 @@ public final class NeighborhoodRoutes {
 
     final Map<Integer, Long> lastDay = new HashMap<>();
 
+    /** Os lados do centro que ficaram sem rua na última montagem, com o motivo (Regra 664). */
+    final Map<Integer, String> closedSides = new java.util.TreeMap<>();
+
+    /** Os lados (0 leste, 1 oeste, 2 sul, 3 norte) que ficaram sem rua na última montagem, com o motivo (Regra 664). */
+    public Map<Integer, String> closedSides() {
+        return Collections.unmodifiableMap(closedSides);
+    }
+
     /** Quantas ligações esperaram a vez na última montagem (ADR-065: fila não é falha). */
     int queued;
 
@@ -61,6 +69,7 @@ public final class NeighborhoodRoutes {
         queued = 0;
         routed = 0;
         outcomes.clear();
+        closedSides.clear();
         today = day;
     }
 
@@ -143,6 +152,13 @@ public final class NeighborhoodRoutes {
         } else {
             failures.remove(pair);
         }
+    }
+
+    /** Por que esta ligação não passou; {@code queued} quando ela ainda espera a vez (Regra 664). */
+    String whyFailed(List<Long> pair) {
+        RoadLink link = byPair.get(pair);
+
+        return link == null || link.reason().isEmpty() ? "queued" : link.reason();
     }
 
     void retainConsidered(Set<List<Long>> considered) {

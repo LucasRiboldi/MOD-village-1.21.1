@@ -13,7 +13,8 @@ import java.util.UUID;
  * A paciência do pastor com o desgarrado — Regra 328. Na ida até o animal, ele desiste se fica {@link #PATIENCE}
  * tiques sem chegar mais perto; rumo ao curral, desiste também depois de {@link #ENTRIES} vezes em que o animal não
  * entrou. O animal largado fica {@link #SET_ASIDE} tiques fora da coleta, e ele passa ao próximo. Com o animal na
- * corda, a condução segue até o prazo da Regra 572.
+ * corda, a condução segue até o prazo da Regra 572. O animal largado {@link #TIMES} vezes fica um dia inteiro fora
+ * (Regra 665).
  */
 final class HerdPatience {
 
@@ -29,6 +30,12 @@ final class HerdPatience {
 
     /** Cinco minutos fora da coleta. */
     static final long SET_ASIDE = 6_000;
+
+    /** Quantas vezes o mesmo animal é largado antes do descanso longo (Regra 665). */
+    static final int TIMES = 3;
+
+    /** Um dia de jogo fora da coleta, para o animal largado {@link #TIMES} vezes. */
+    static final long LONG_ASIDE = 24_000;
 
     /** Quanto mais perto conta como avanço, em blocos. */
     private static final double STEP = 1.0;
@@ -50,6 +57,9 @@ final class HerdPatience {
 
     /** Animal → até quando fica fora da coleta. */
     private static final Map<UUID, Long> ASIDE = new HashMap<>();
+
+    /** Animal → quantas vezes já foi largado desde o último descanso longo. */
+    private static final Map<UUID, Integer> LEFT = new HashMap<>();
 
     private HerdPatience() {
     }
@@ -96,12 +106,18 @@ final class HerdPatience {
         return ++progress.failedEntries >= ENTRIES;
     }
 
-    /** Ele largou este animal: fica fora da coleta por {@link #SET_ASIDE}. */
+    /** Ele largou este animal: fica fora da coleta por {@link #SET_ASIDE}, ou {@link #LONG_ASIDE} na {@link #TIMES}ª vez. */
     static void setAside(ServerWorld world, UUID shepherd, UUID animal, String why) {
         PROGRESS.remove(shepherd);
-        ASIDE.put(animal, world.getTime() + SET_ASIDE);
+        boolean tooOften = LEFT.merge(animal, 1, Integer::sum) >= TIMES;
+        long rest = tooOften ? LONG_ASIDE : SET_ASIDE;
+
+        if (tooOften) {
+            LEFT.remove(animal);
+        }
+        ASIDE.put(animal, world.getTime() + rest);
         VillageColonyMod.LOGGER.info("Shepherd {} set the {} aside for {} ticks — {}",
-                shepherd.toString().substring(0, 8), animal.toString().substring(0, 8), SET_ASIDE, why);
+                shepherd.toString().substring(0, 8), animal.toString().substring(0, 8), rest, why);
     }
 
     /** A coleta acabou, entregue ou largada: a conta recomeça na próxima. */
@@ -125,8 +141,14 @@ final class HerdPatience {
         return true;
     }
 
+    /** Até quando este animal fica fora da coleta; zero se nunca ficou. */
+    static long asideUntil(UUID animal) {
+        return ASIDE.getOrDefault(animal, 0L);
+    }
+
     static void clearAll() {
         PROGRESS.clear();
         ASIDE.clear();
+        LEFT.clear();
     }
 }

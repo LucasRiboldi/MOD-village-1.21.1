@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 24-12-2026 — 0.4.308, vila
+
+- Segunda versão da opção B do jogo da 0.4.306 (Regras 662 a 667). Dois testes unitários e nove de jogo falharam antes da correção, pela causa esperada.
+- O lado do centro sem rua vinha da altura: a ponta da rua procurava chão só perto da altura do centro, e o deserto descia 28 blocos.
+- Tirar a borda do poço da partida da rua fez o centro da taiga subir na viga do telhado do poço; a viga também ficou de fora.
+- Duas baterias falharam antes da verde: a primeira porque testes novos dividiam lote com vizinhos; a segunda em `MinePlaytestGameTest`, que conferia o mineiro num tique fixo, antes de o pedaço do mapa voltar a atualizar. O teste agora espera o mineiro acordar; a falha não foi reproduzida isolada.
+- Sentinela `fast` `20261225T004149Z`: 2.296 unitários, 7 testes de propriedades e 1.731 GameTests, sem falha. JAR com SHA-256 `ee54f04f0debd12df5c028552f0984f61b374ff216af31bce5967713c4225471` nas três cópias.
+
 ## 24-12-2026 — 0.4.307, chão e mina
 
 - Primeira versão da opção B do jogo da 0.4.306 (Regras 655 a 661). Onze testes de jogo falharam antes da correção, pela causa esperada.

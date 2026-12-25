@@ -443,7 +443,9 @@
       "com.villagecolony.fabric.work.MineSalvageGameTest",
       "com.villagecolony.fabric.work.DesertSupplyGameTest",
       "com.villagecolony.fabric.work.GradeSettledGameTest",
-      "com.villagecolony.fabric.work.GroundClutterGameTest"
+      "com.villagecolony.fabric.work.GroundClutterGameTest",
+      "com.villagecolony.fabric.work.ShepherdSetAsideGameTest",
+      "com.villagecolony.fabric.work.WildHarvestGameTest"
     ]
   },
   "depends": {

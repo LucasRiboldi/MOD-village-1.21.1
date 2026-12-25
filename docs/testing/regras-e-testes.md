@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 547
+- **Cita a regra:** 553
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -671,3 +671,9 @@ classe prova menos ainda.
 | 659 | A mina aberta fica fechada (opção B do autor 24-12, jogo da 0.4.306: "a mina toda sempre… | cita | MineNetworkKeeperGameTest, MineStoneLevelsGameTest |
 | 660 | Baú armadilhado só para a obra (opção B do autor 24-12, jogo da 0.4.306). Nenhuma oficina… | cita | ItemStockGameTest |
 | 661 | O baú do alto da pilha se alcança do pé dela (opção B do autor 24-12, jogo da 0.4.306: o… | cita | ReachMapGameTest |
+| 662 | O fazendeiro colhe o mato (opção B do autor 24-12, jogo da 0.4.306, nota 1: "coletar tamb… | cita | WildHarvestGameTest |
+| 663 | A rua não passa por cima do poço (opção B do autor 24-12, jogo da 0.4.306, nota 7; emenda… | cita | VillageSquareGroundGameTest, WalkCenterGameTest |
+| 664 | Uma rua para cada lado do centro, também em encosta (opção B do autor 24-12, jogo da 0.4.… | cita | CityStreetsTest |
+| 665 | O pastor não insiste no animal que não consegue levar (opção B do autor 24-12, jogo da 0.… | cita | ShepherdSetAsideGameTest |
+| 666 | O tronco da obra não vira estoque (opção B do autor 24-12, jogo da 0.4.306: 142 baús de e… | cita | BuildReserveGameTest |
+| 667 | A árvore ao lado dele antes da que custa uma volta longa (opção B do autor 24-12, jogo da… | cita | TreeNearestGameTest |

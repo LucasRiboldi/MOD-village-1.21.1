@@ -125,6 +125,11 @@ public class WalkCenterGameTest implements FabricGameTest {
             return "a rua nasce em " + seed + ", não no chão do alcance " + floor.toShortString();
         }
 
+        // Regra 663: a rua não nasce na borda do poço.
+        if (com.villagecolony.fabric.integration.WellRim.isRim(world, floor)) {
+            return "a rua nasce na borda do poço, em " + floor.toShortString();
+        }
+
         return "";
     }
 

@@ -115,7 +115,7 @@ public final class MinePlaytestGameTest implements FabricGameTest {
         }
     }
 
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_playtest_old_tunnel", tickLimit = 620)
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_playtest_old_tunnel", tickLimit = 820)
     public void theMinerLeavesTheOldTunnelAfterTheEntranceMoves(TestContext context) {
         ServerWorld world = context.getWorld();
         int steps = 40;
@@ -177,8 +177,15 @@ public final class MinePlaytestGameTest implements FabricGameTest {
         boolean[] keptTask = {false};
         GoToWorkTargetTask order = new GoToWorkTargetTask();
         MoveToTargetTask move = new MoveToTargetTask();
-        int initialAge = miner.age;
-        context.runAtTick(10, () -> {
+        int[] startAge = {-1};
+        boolean[] done = {false};
+        // O fim de outro lote solta os pedaços forçados: o mineiro só conta depois de voltar a ser atualizado (Arena.alive).
+        context.runAtEveryTick(() -> {
+            if (startAge[0] >= 0 || context.getTick() < 10
+                    || (context.getTick() < 200 && !(Arena.alive(context, miner) && miner.isOnGround()))) {
+                return;
+            }
+            startAge[0] = miner.age;
             try {
                 context.assertTrue(miner.getBlockPos().equals(landing) && miner.isOnGround()
                         && WorkHours.isWorkTime(world, miner), "o mineiro precisa estar no patamar em expediente: "
@@ -197,6 +204,7 @@ public final class MinePlaytestGameTest implements FabricGameTest {
                         "a tarefa nova precisa apontar para a nova mina, com boca transitável na superfície");
                 job.target = stone;
             } catch (RuntimeException | AssertionError failure) {
+                done[0] = true;
                 cleanup.run();
                 throw failure;
             }
@@ -229,9 +237,13 @@ public final class MinePlaytestGameTest implements FabricGameTest {
             }
         });
 
-        context.runAtTick(600, () -> {
+        context.runAtEveryTick(() -> {
+            if (done[0] || startAge[0] < 0 || (miner.age - startAge[0] < 590 && context.getTick() < 800)) {
+                return;
+            }
+            done[0] = true;
             try {
-                context.assertTrue(miner.age - initialAge >= 550, "o aldeão precisa ficar ativo durante o teste");
+                context.assertTrue(miner.age - startAge[0] >= 550, "o aldeão precisa ficar ativo durante o teste");
                 context.assertTrue(firstOrder[0] != null, "o mineiro precisa receber uma ordem após a troca da mina");
                 context.assertTrue(usedOldMouth[0],
                         "o mineiro não saiu pela escada antiga e ficou em " + miner.getBlockPos().toShortString()

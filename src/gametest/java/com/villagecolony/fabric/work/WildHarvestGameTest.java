@@ -1,0 +1,186 @@
+package com.villagecolony.fabric.work;
+
+import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.colony.model.VillageBounds;
+import com.villagecolony.core.storage.model.WorkerStorage;
+import com.villagecolony.core.task.model.Task;
+import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskType;
+import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.type.ResourceType;
+import com.villagecolony.core.worker.model.ProfessionType;
+import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.ChestDepositor;
+import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.gametest.ColonyFixture;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.BeehiveBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.SweetBerryBushBlock;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
+
+import java.util.List;
+
+/** Regra 662: o fazendeiro sem roça a cuidar colhe cacto, bambu, baga e mel, e deixa a planta viva. */
+public class WildHarvestGameTest implements FabricGameTest {
+
+    /** A altura da plataforma: nenhum teto de arena acima dela. */
+    private static final int FLOOR = 190;
+
+    private static final int HALF = 12;
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wild_harvest_gather", tickLimit = 20)
+    public void theFarmerGathersCactusBambooBerriesAndHoney(TestContext context) {
+        run(context, new BlockPos(2_480_000, FLOOR, 2_000_000), (world, middle, farmer, job, storage) -> {
+            BlockPos cactus = middle.add(3, 1, 0);
+            BlockPos bamboo = middle.add(-3, 1, 0);
+            BlockPos bush = middle.add(0, 1, 3);
+            BlockPos hive = middle.add(0, 1, -3);
+
+            world.setBlockState(cactus.down(), Blocks.SAND.getDefaultState());
+            stack(world, cactus, Blocks.CACTUS, 3);
+            stack(world, bamboo, Blocks.BAMBOO, 5);
+            world.setBlockState(bush, Blocks.SWEET_BERRY_BUSH.getDefaultState().with(SweetBerryBushBlock.AGE, 3));
+            world.setBlockState(hive, Blocks.BEE_NEST.getDefaultState().with(BeehiveBlock.HONEY_LEVEL, 5));
+
+            int rounds = 0;
+
+            while (WildHarvest.aim(world, farmer, job, storage) && rounds++ < 10) {
+                WildHarvest.harvest(world, farmer, job, storage);
+            }
+
+            context.assertTrue(rounds == 4, "Regra 662: esperava quatro colheitas, foram " + rounds);
+            context.assertTrue(world.getBlockState(cactus).isOf(Blocks.CACTUS) && world.isAir(cactus.up())
+                    && world.isAir(cactus.up(2)), "Regra 662: o cacto não ficou só com a base");
+            context.assertTrue(world.getBlockState(bamboo).isOf(Blocks.BAMBOO) && world.isAir(bamboo.up()),
+                    "Regra 662: o bambu não ficou só com a base");
+            context.assertTrue(world.getBlockState(bush).isOf(Blocks.SWEET_BERRY_BUSH)
+                    && world.getBlockState(bush).get(SweetBerryBushBlock.AGE) == 1, "Regra 662: o arbusto não ficou vivo");
+            context.assertTrue(world.getBlockState(hive).get(BeehiveBlock.HONEY_LEVEL) == 0, "Regra 662: o mel ficou");
+            context.assertTrue(stored(world, job, storage, Items.CACTUS) == 2 && stored(world, job, storage, Items.BAMBOO) == 4
+                            && stored(world, job, storage, Items.SWEET_BERRIES) >= 2
+                            && stored(world, job, storage, Items.HONEYCOMB) == 3,
+                    "Regra 662: a colheita não foi toda para o baú");
+        });
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wild_harvest_reserve", tickLimit = 20)
+    public void theFarmerLeavesTheYoungPlantAndStopsAtTheReserve(TestContext context) {
+        run(context, new BlockPos(2_481_000, FLOOR, 2_000_000), (world, middle, farmer, job, storage) -> {
+            BlockPos lone = middle.add(3, 1, 0);
+            BlockPos bush = middle.add(0, 1, 3);
+
+            world.setBlockState(lone.down(), Blocks.SAND.getDefaultState());
+            stack(world, lone, Blocks.CACTUS, 1);
+            world.setBlockState(bush, Blocks.SWEET_BERRY_BUSH.getDefaultState().with(SweetBerryBushBlock.AGE, 1));
+            context.assertFalse(WildHarvest.aim(world, farmer, job, storage), "Regra 662: ele foi colher planta nova");
+
+            stack(world, lone, Blocks.CACTUS, 3);
+            context.assertTrue(WildHarvest.aim(world, farmer, job, storage), "Regra 662: o cacto crescido ficou sem colheita");
+
+            FarmerWork.release(farmer.getUuid(), job);
+            ChestDepositor.deposit(world, storage.chestPosition(), Items.CACTUS, WildHarvest.KEEP);
+            context.assertFalse(WildHarvest.aim(world, farmer, job, storage),
+                    "Regra 662: com " + WildHarvest.KEEP + " cactos guardados, ele foi buscar mais");
+        });
+    }
+
+    /** Fora da vila, uma parte da colheita volta para o chão como muda nova; dentro dela, não. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wild_harvest_seedling", tickLimit = 20)
+    public void aSeedlingIsPlantedOnlyOutsideTheVillage(TestContext context) {
+        run(context, new BlockPos(2_482_000, FLOOR, 2_000_000), (world, middle, farmer, job, storage) -> {
+            BlockPos inside = middle.add(0, 1, 0);
+            BlockPos outside = middle.add(9, 1, 0);
+
+            stack(world, inside, Blocks.BAMBOO, 4);
+            stack(world, outside, Blocks.BAMBOO, 4);
+
+            int rounds = 0;
+
+            while (WildHarvest.aim(world, farmer, job, storage) && rounds++ < 10) {
+                WildHarvest.harvest(world, farmer, job, storage);
+            }
+
+            context.assertTrue(rounds == 2, "Regra 662: esperava duas colheitas, foram " + rounds);
+            context.assertTrue(count(world, inside, Blocks.BAMBOO_SAPLING) == 0, "Regra 662: plantou dentro da vila");
+            context.assertTrue(count(world, outside, Blocks.BAMBOO_SAPLING) == 1, "Regra 662: não plantou fora da vila");
+        });
+    }
+
+    private interface Scene {
+        void play(ServerWorld world, BlockPos middle, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage);
+    }
+
+    /** Uma plataforma de grama no alto, com a vila de 13 por 13 no meio, o fazendeiro e o baú dele. */
+    private static void run(TestContext context, BlockPos middle, Scene scene) {
+        ServerWorld world = context.getWorld();
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle.up());
+        VillagerEntity farmer = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, middle.up().south());
+
+        try {
+            for (int x = -HALF; x <= HALF; x++) {
+                for (int z = -HALF; z <= HALF; z++) {
+                    world.setBlockState(middle.add(x, 0, z), Blocks.GRASS_BLOCK.getDefaultState(), Block.NOTIFY_LISTENERS);
+                }
+            }
+
+            farmer.setAiDisabled(true);
+            fixture.colony().restoreBounds(new VillageBounds(middle.getX() - 6, middle.getY() - 4, middle.getZ() - 6,
+                    middle.getX() + 6, middle.getY() + 8, middle.getZ() + 6));
+            BlockPos chest = middle.add(2, 1, 2);
+            world.setBlockState(chest, Blocks.CHEST.getDefaultState());
+            WorkerStorage storage = WorkerStorage.of(farmer.getUuid(), MinecraftTypeAdapter.toColonyPos(chest));
+
+            fixture.owning(farmer.getUuid());
+            VillageColonyMod.WORKERS.register(farmer.getUuid(), fixture.colony().id()).assign(ProfessionType.FARMER);
+            VillageColonyMod.STORAGES.register(storage);
+
+            Task task = Task.create(fixture.colony().id(), TaskType.COLLECT_FOOD, TaskPriority.PRODUCTION,
+                    ResourceType.WHEAT, 64);
+
+            WildHarvest.clearAll();
+            scene.play(world, middle, farmer, new FarmerWork.Job(task, middle.up()), storage);
+        } finally {
+            WildHarvest.clearAll();
+            FarmerSetAside.clearAll();
+            fixture.cleanUp();
+            farmer.discard();
+
+            for (BlockPos at : BlockPos.iterate(middle.add(-HALF, 0, -HALF), middle.add(HALF, 8, HALF))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            }
+        }
+
+        context.complete();
+    }
+
+    private static void stack(ServerWorld world, BlockPos foot, Block block, int height) {
+        for (int up = 0; up < height; up++) {
+            world.setBlockState(foot.up(up), block.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        }
+    }
+
+    private static int stored(ServerWorld world, FarmerWork.Job job, WorkerStorage storage, Item item) {
+        List<ColonyPos> chests = ColonyChests.nearestFirst(world, job.task.colonyId(), storage.chestPosition());
+
+        return ColonyChests.countIn(world, chests, item);
+    }
+
+    private static int count(ServerWorld world, BlockPos around, Block block) {
+        int found = 0;
+
+        for (BlockPos at : BlockPos.iterate(around.add(-3, -2, -3), around.add(3, 2, 3))) {
+            found += world.getBlockState(at).isOf(block) ? 1 : 0;
+        }
+
+        return found;
+    }
+}
