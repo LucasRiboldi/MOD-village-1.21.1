@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 581
+- **Cita a regra:** 582
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -704,3 +704,4 @@ classe prova menos ainda.
 | 692 | A mina vai primeiro ao fundo (opção C do autor 25-12, segundo jogo da 0.4.312; ADR-096: "… | cita | MineDescentTest, MineExtensionsGameTest, MineStairFirstGameTest |
 | 693 | Cada pedido na altura do minério dele (opção C do autor 25-12, segundo jogo da 0.4.312; A… | cita | MineLakeGameTest, MineStairFirstGameTest |
 | 694 | A margem natural (opção C do autor 25-12, segundo jogo da 0.4.312; ADR-096: "reduzir a ca… | cita | VillageGroundGameTest, VillageShoreTest |
+| 695 | A obra que espera madeira chama o segundo lenhador (opção C do autor 25-12, segundo jogo… | cita | ColonyCycleTest, TradeFlowGameTest |

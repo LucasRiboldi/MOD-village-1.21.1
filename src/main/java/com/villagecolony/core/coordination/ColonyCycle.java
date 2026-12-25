@@ -308,8 +308,7 @@ public final class ColonyCycle {
             TaskType type = typeFor(resource);
 
             int hands = WorkAssignment.countCapableOf(colonyId, type.required(), workers);
-            int deficit = Math.max(0,
-                    constructionMaterials.getOrDefault(resource, 0) - owned.amountOf(resource));
+            int deficit = buildDeficit(resource, constructionMaterials, owned);
 
             // Fundir sem o cru em baú nenhum não pede mão nova (regra do autor,
             // 2026-10-11): no playtest da 0.3.25 a colônia contratou um terceiro
@@ -339,9 +338,7 @@ public final class ColonyCycle {
 
             int open = countOpenRequestsFor(colonyId, resource, tasks);
             int share = Math.max(1, (entry.getValue() + hands - 1) / hands);
-            int workDeficit = Math.max(0,
-                    constructionMaterials.getOrDefault(resource, 0) - owned.amountOf(resource));
-            int constructionHands = Math.min(hands, (workDeficit + share - 1) / share);
+            int constructionHands = Math.min(hands, (deficit + share - 1) / share);
 
             prioritizeOpenRequests(colonyId, resource, constructionHands, tasks);
 
@@ -366,6 +363,19 @@ public final class ColonyCycle {
         // Pedra acima do teto: o mineiro sobra e não ganha vaga nova (Regra 233).
         ProfessionDemand.setSurplus(colonyId, owned.amountOf(ResourceType.COBBLESTONE) >= STONE_SURPLUS
                 ? List.of(ProfessionType.MINER) : List.of());
+    }
+
+    /** Quanto deste recurso a obra espera; a tora conta também pelas tábuas que faltam a ela (Regra 695). */
+    private static int buildDeficit(
+            ResourceType resource, Map<ResourceType, Integer> constructionMaterials, ResourceTally owned) {
+        int needed = constructionMaterials.getOrDefault(resource, 0);
+
+        if (resource == ResourceType.OAK_LOG) {
+            int planks = constructionMaterials.getOrDefault(ResourceType.OAK_PLANKS, 0) - owned.amountOf(ResourceType.OAK_PLANKS);
+            needed += Math.ceilDiv(Math.max(0, planks), StockRules.PLANKS_PER_LOG);
+        }
+
+        return Math.max(0, needed - owned.amountOf(resource));
     }
 
     private static void prioritizeOpenRequests(

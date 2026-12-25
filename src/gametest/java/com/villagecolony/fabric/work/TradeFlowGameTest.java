@@ -225,6 +225,33 @@ public final class TradeFlowGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 695: com o único lenhador ocupado na madeira que a obra espera, o adulto sem ofício pega o machado, mesmo sem
+     * outro pedido em aberto; na madeira de reserva, não.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "trade_flow_wood_for_the_build", tickLimit = 20)
+    public void theBuildThatWaitsForWoodCallsTheSecondLumberjack(TestContext context) {
+        Village village = new Village(context, ProfessionType.LUMBERJACK);
+        UUID colony = village.colony.id();
+        UUID worker = VillageColonyMod.WORKERS.ofColony(colony).iterator().next().villagerId();
+        Task wood = VillageColonyMod.TASKS.create(colony, TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION, ResourceType.OAK_LOG, 4);
+
+        try {
+            wood.reserveFor(worker);
+            context.assertFalse(HiringQueue.of(village.world, village.colony).contains(ProfessionType.LUMBERJACK),
+                    "a madeira de reserva não chama outro lenhador");
+            com.villagecolony.core.worker.service.ProfessionDemand.set(colony, List.of(ProfessionType.LUMBERJACK));
+            context.assertTrue(HiringQueue.of(village.world, village.colony).contains(ProfessionType.LUMBERJACK),
+                    "Regra 695: a obra espera madeira e o único lenhador está ocupado");
+        } finally {
+            com.villagecolony.core.worker.service.ProfessionDemand.set(colony, List.of());
+            VillageColonyMod.TASKS.remove(wood.id());
+            village.cleanUp();
+        }
+
+        context.complete();
+    }
+
     private static void check(TestContext context, Village village, boolean holds, String message) {
         if (!holds) {
             village.cleanUp();

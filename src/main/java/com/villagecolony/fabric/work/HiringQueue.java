@@ -9,7 +9,10 @@ import net.minecraft.server.world.ServerWorld;
 import java.util.EnumSet;
 import java.util.Set;
 
-/** A fila de pedidos que abre vaga nova — Regra 626. */
+/**
+ * A fila de pedidos que abre vaga nova — Regra 626. A colônia abre um pedido de madeira por lenhador, então o único
+ * lenhador ocupado nunca deixa pedido em aberto: com a obra à espera de madeira, ele ocupado já é fila (Regra 695).
+ */
 public final class HiringQueue {
 
     private HiringQueue() {
@@ -20,7 +23,7 @@ public final class HiringQueue {
         ProfessionDemand.setQueue(colony.id(), of(world, colony));
     }
 
-    /** Os ofícios com todos ocupados e pedido em aberto que se pode fazer agora. */
+    /** Os ofícios com todos ocupados e pedido em aberto que se pode fazer agora, ou a obra à espera de madeira. */
     static Set<ProfessionType> of(ServerWorld world, Colony colony) {
         Set<ProfessionType> queued = EnumSet.copyOf(ProfessionDemand.BY_QUEUE);
 
@@ -30,7 +33,9 @@ public final class HiringQueue {
 
         if (!queued.isEmpty()) {
             TradeDemand demand = TradeDemand.of(world, colony.id());
-            queued.removeIf(trade -> demand.levelFor(trade) != TradeDemand.Level.OPEN);
+            boolean buildWaitsForWood = ProfessionDemand.of(colony.id()).contains(ProfessionType.LUMBERJACK);
+            queued.removeIf(trade -> demand.levelFor(trade) != TradeDemand.Level.OPEN
+                    && !(trade == ProfessionType.LUMBERJACK && buildWaitsForWood));
         }
 
         return queued;

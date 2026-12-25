@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.315%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.316%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.315 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.315](docs/releases/v0.4.315.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.316 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.316](docs/releases/v0.4.316.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.315 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+Comece a **0.4.316 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
 lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
@@ -1139,6 +1139,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 692 | **A mina vai primeiro ao fundo** (opção C do autor 25-12, segundo jogo da 0.4.312; ADR-096: "a mina está no andar 88 e pode descer até 130 mas não desceu, por que?"; emenda as Regras 425, 468, 564 e 669). Enquanto a escadaria circular tem nível por descer, um mineiro cava só a escada, qualquer que seja o pedido dele, e os outros trabalham nos níveis prontos. O patamar passa direto, sem salões nem redes; no nível de bunker (Regra 434) o salão principal é aberto antes. O último lance pode ter de 12 a 23 blocos, para o patamar chegar a y -58. Os salões e as redes que ficaram para trás são cavados depois. Candidata | `MineDescentTest`, `MineStairFirstGameTest` |
 | 693 | **Cada pedido na altura do minério dele** (opção C do autor 25-12, segundo jogo da 0.4.312; ADR-096; emenda as Regras 564 e 606). O pedido de ferro é cavado nos salões do nível pronto mais perto de y 16, o de carvão no mais alto e o de pedregulho nos de rocha comum, um salão por mineiro. Com a mina no fundo e menos de 16 de ouro ou de diamante no baú, cada mineiro passa um dia sim, outro não, no nível do que falta mais: o ouro perto de y -16, o diamante no fundo; os mineiros da vila se alternam. Candidata | `MineStairFirstGameTest` |
 | 694 | **A margem natural** (opção C do autor 25-12, segundo jogo da 0.4.312; ADR-096: "reduzir a camada de areia para parecer mais natural"; emenda a ADR-063). Onde o chão da vila aterra a água, a grama chega à beira, e a areia fica em manchas: cerca de um terço da beira e da rampa submersa, com um bloco terra adentro só no meio da mancha. Fora delas a rampa submersa é de terra. A faixa seca tem de 3 a 5,9 blocos e muda de largura a cada poucos passos. No deserto e na terra vermelha o chão já é areia. Vale para a vila que nasce. Candidata | `VillageShoreTest`, `VillageGroundGameTest` |
+| 695 | **A obra que espera madeira chama o segundo lenhador** (opção C do autor 25-12, segundo jogo da 0.4.312: obra parada sem madeira com 9 aldeões sem ofício; emenda a Regra 626). Cada lenhador tem um pedido de madeira só dele, então o único lenhador ocupado nunca deixava pedido em aberto, e a vaga não abria. Agora, com todos os lenhadores ocupados e a obra à espera de madeira, a vaga abre para quem está sem ofício. A obra espera madeira quando falta a tora que ela assenta, ou a tora das tábuas que faltam. O pedido dessa madeira passa na frente do estoque. Madeira só de reserva não abre vaga. Candidata | `ColonyCycleTest`, `TradeFlowGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1333,6 +1334,7 @@ precisam **concordar**.
 | 357 | Emenda de 25-12 (Regra 690) | O lado pronto sai da fila por três dias, e não volta a cada leitura diária |
 | 425, 468 | Emenda de 25-12 (Regra 692) | A escadaria não espera os salões nem as redes do nível para descer, e o último lance pode ser mais curto |
 | 564, 606, 669 | Emenda de 25-12 (Regras 692 e 693) | Com a escada livre, quem tem pedido de pedregulho também a cava; o pedido de minério sai do nível da altura dele, e os salões deixados pela descida vêm antes de alongar corredor |
+| 189, 626 | Emenda de 25-12 (Regra 695) | A obra à espera de madeira conta como fila do lenhador, mesmo sem pedido em aberto; a tora das tábuas que faltam também é madeira da obra |
 
 ---
 

@@ -36,7 +36,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🔴 **2 notas do segundo jogo da 0.4.312 (25-12, savana, 35 dias); opção C escolhida, em quatro versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md). A mina só desce depois de cavar o nível inteiro; a margem nasce com faixa de areia de 1 a 4 blocos.
   - [x] 0.4.315: escada da mina até o fundo, minério na altura dele e margem natural, Regras 692 a 694 e ADR-096.
   - [ ] Playtest 0.4.315: a escada chega ao fundo antes dos salões; ferro, ouro e diamante nos baús; margem do lago sem faixa de areia posta pela vila.
-  - [ ] 0.4.316: segundo lenhador quando a obra espera madeira.
+  - [x] 0.4.316: segundo lenhador quando a obra espera madeira, Regra 695.
+  - [ ] Playtest 0.4.316: `VC_HIRED ... trade=LUMBERJACK` com a obra parada por madeira; os dois lenhadores em árvores diferentes.
   - [ ] 0.4.317: população parada de 17 para 20 em 27 dias; 9 aldeões sem ofício; 328 resgates de aldeão na água.
   - [ ] 0.4.318: casca em toda a escada da mina e histórico do nivelamento com as edições do jogador.
   - [ ] Dois baús fora do alcance.

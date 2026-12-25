@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 25-12-2026 — 0.4.316, segundo lenhador para a obra
+
+Segunda parte da opção C do autor sobre o [segundo jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md) (Regra 695).
+A colônia abre um pedido de madeira por lenhador. Com um só, o pedido estava sempre na mão dele, e a fila da Regra 626 nunca via pedido em aberto.
+`HiringQueue` passa a olhar também a demanda da obra (`ProfessionDemand`), e `ColonyCycle.buildDeficit` conta a tora das tábuas que faltam.
+Sentinela `fast` `20261225T203806Z`: 2.330 unitários, 7 testes de propriedades e 1.769 GameTests, sem falha.
+
 ## 25-12-2026 — 0.4.315, mina ao fundo primeiro e margem natural
 
 Primeira parte da opção C do autor sobre o [segundo jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md) (Regras 692 a 694, ADR-096).
