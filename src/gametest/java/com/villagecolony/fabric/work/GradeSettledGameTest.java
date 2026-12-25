@@ -63,8 +63,8 @@ public class GradeSettledGameTest implements FabricGameTest {
 
             for (int x = 0; x < SIDE; x++) {
                 for (int z = 0; z < SIDE; z++) {
-                    // Até 3 blocos da obra nova o chão é dela.
-                    if (x >= 15 && x <= 25 && z >= 11 && z <= 21) {
+                    // Até 8 blocos da obra nova o chão é dela (Regra 708).
+                    if (x >= 10 && x <= 30 && z >= 6 && z <= 26) {
                         continue;
                     }
                     moved += done[x][z] != start[x][z] ? 1 : 0;

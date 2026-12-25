@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.320%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.321%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.320 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.320](docs/releases/v0.4.320.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.321 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.321](docs/releases/v0.4.321.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.320 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+Comece a **0.4.321 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
 lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
@@ -1152,6 +1152,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 705 | **Todos os baús são contados em um minuto** (opção C do autor 25-12, jogo da 0.4.318: a contagem levava 6.000 tiques em média, e uma vez 22.320). Cada baú é lido no máximo uma vez por minuto, e a fatia de cada ciclo cresce com o número de baús. O que se viu em cada baú vale até a leitura seguinte dele. O baú novo é lido no próprio ciclo; ele, ou um dono novo, não recomeça a contagem. Candidata | `ColonyChestSurveyGameTest`, `StorageGameTest` |
 | 706 | **A oficina confere o baú antes de repetir um pedido** (opção C do autor 25-12, jogo da 0.4.318: 2.058 lajes de carvalho em 343 pedidos seguidos, com o baú cheio). A peça para na meta da vila. Com a meta já no baú, o pedido fecha sem gastar material, não se repete e não conta como falha. Candidata | `WorkshopFlowGameTest` |
 | 707 | **O estoque guarda só o que a vila usa** (opção C do autor 25-12, jogo da 0.4.318, notas 1 a 7: prismarinho, magma, TNT, favo, caixa de shulker e lanterna marinha; substitui o pedido de 31-10 dos blocos fabricáveis de pedra e metal; emenda a Regra 340). As oficinas guardam as peças das construções do estilo da vila, os ingredientes delas e as peças de madeira das árvores (Regra 59). Itens de mar, Nether e End saem, com a madeira do Nether. A obra que pede uma peça dessas continua recebendo. Candidata | `ItemStockGameTest` |
+| 708 | **O chão fica reto a até 8 blocos da construção** (opção C do autor 25-12, jogo da 0.4.318: 2.035 colunas mexidas à mão, 87% com um bloco só; emenda as Regras 527, 592, 613 e 686). A faixa inteira fica na altura da entrada, nos quatro lados, e só depois dela o chão sobe ou desce um bloco por coluna. Na encosta a faixa encolhe um bloco por bloco de desnível acima de 3, até o mínimo de 3. Entre duas construções de alturas diferentes, as faixas se encontram no meio do vão. Onde o chão segura uma árvore mais alta, vale a Regra 589. Candidata | `GradeSidesTest`, `GradeYardGameTest`, `GradeSettledGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1354,6 +1355,7 @@ precisam **concordar**.
 | 157, 489 | Emenda de 25-12 (Regra 703) | O que endurece não faz mais o mineiro contornar, em qualquer altura até 8 blocos e também dentro da caixa do acampamento |
 | 124, 415 | Emenda de 25-12 (Regra 704) | A folga de 3 blocos vale também para as casas originais da vila |
 | 59, 340 | Emenda de 25-12 (Regra 707) | O estoque guarda só peças das construções da vila, os ingredientes delas e a madeira das árvores |
+| 527, 592, 613, 686 | Emenda de 25-12 (Regra 708) | A faixa plana em volta da construção vai a 8 blocos, e a 3 na encosta |
 
 ---
 

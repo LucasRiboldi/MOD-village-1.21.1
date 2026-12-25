@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * O plano de alturas por lado de construção — Regras 685 a 688, ADR-095. Último passo do plano: recebe a altura que ele propõe
+ * O plano de alturas por lado de construção — Regras 685 a 688 e 708, ADR-095. Último passo do plano: recebe a altura que ele propõe
  * para cada coluna e decide o que vale. Puro, sem Minecraft.
  *
  * <ul>
@@ -14,6 +14,8 @@ import java.util.List;
  *   coluna. O corte e o aterro terminam rentes ao chão de fora.</li>
  *   <li><b>A base inteira (Regra 686):</b> a faixa colada fica na altura da entrada, nos quatro lados, e dali o chão sobe ou desce
  *   no máximo um bloco por coluna. A rua na faixa fica a no máximo um bloco da base.</li>
+ *   <li><b>O chão plano (Regra 708):</b> até {@value #FLAT} blocos dela o chão fica na mesma altura, e só depois faz degraus. Na
+ *   encosta são {@value #LEAST_FLAT}, para o corte não crescer. No vão entre duas bases a escada divide o espaço.</li>
  *   <li><b>Quando a escada não cabe (Regra 687):</b> cada base faz a escada dela até o meio do vão, e a diferença que sobra é um
  *   muro ali. O paredão do terreno que a escada não vence fica como é.</li>
  *   <li><b>A frente da porta (Regra 688):</b> as colunas de {@code caps} não passam da altura dada.</li>
@@ -23,6 +25,10 @@ public final class GradeSides {
 
     /** Até quantos blocos de uma construção o chão é nivelado. */
     public static final int REACH = 16;
+
+    /** Até quantos blocos da construção o chão fica na altura dela (Regra 708), e o mínimo na encosta. */
+    static final int FLAT = 8;
+    static final int LEAST_FLAT = 3;
 
     /** Um lado da construção; a coluna do canto é do lado de que ela está mais longe. */
     public enum Face {
@@ -129,9 +135,10 @@ public final class GradeSides {
      * @param street se a coluna é de rua
      * @param held se a coluna não é decidida aqui: ela fica com a altura proposta
      * @param caps a maior altura da coluna, ou {@link CutLimit#NONE}
+     * @param trunks a altura do chão debaixo de cada tronco, ou {@link CutLimit#NONE}
      */
     public static Settled settle(int[][] target, int[][] natural, GradePlan.Kind[][] kinds, boolean[][] street,
-                                 boolean[][] held, int[][] caps, List<Base> bases) {
+                                 boolean[][] held, int[][] caps, int[][] trunks, List<Base> bases) {
         GradeSides sides = new GradeSides(target, natural, kinds, bases);
 
         sides.share();
@@ -141,7 +148,7 @@ public final class GradeSides {
             return new Settled(target, sides.owner, bases);
         }
 
-        return new Settled(sides.decide(street, held, caps), sides.owner, bases);
+        return new Settled(sides.decide(street, held, caps, trunks), sides.owner, bases);
     }
 
     /** A construção mais perto de cada coluna; à mesma distância, a mais baixa. */
@@ -167,7 +174,7 @@ public final class GradeSides {
         }
     }
 
-    private int[][] decide(boolean[][] street, boolean[][] held, int[][] caps) {
+    private int[][] decide(boolean[][] street, boolean[][] held, int[][] caps, int[][] trunks) {
         int[][] rings = rings(held);
         int[][] ceilings = new int[width][depth];
         int[][] outside = CutLimit.noAccess(width, depth);
@@ -191,7 +198,7 @@ public final class GradeSides {
             }
         }
 
-        int[][] stairs = stairs(cliff);
+        int[][] stairs = stairs(cliff, yard(held, cliff, trunks, lowOutside, highOutside));
         int[][] settled = new int[width][depth];
 
         for (int x = 0; x < width; x++) {
@@ -228,8 +235,47 @@ public final class GradeSides {
         return settled;
     }
 
-    /** A altura proposta em degraus de 1 dentro dos lados: a média do maior relevo assim abaixo dela e do menor acima. */
-    private int[][] stairs(boolean[][] cliff) {
+    /**
+     * O chão plano em volta de cada construção, na altura da base dela, e {@link CutLimit#NONE} no resto — Regra 708. São
+     * {@value #FLAT} blocos; na encosta a faixa encolhe um bloco por bloco de desnível acima de {@value #LEAST_FLAT}, até
+     * {@value #LEAST_FLAT}. O chão que segura uma árvore mais alta fica fora dela (Regra 589).
+     */
+    private int[][] yard(boolean[][] held, boolean[][] cliff, int[][] trunks, int[][] lowOutside, int[][] highOutside) {
+        int[][] yard = CutLimit.noAccess(width, depth);
+        int[][] roots = CutLimit.noAccess(width, depth);
+
+        for (int[] row : roots) {
+            java.util.Arrays.fill(row, -CutLimit.NONE);
+        }
+
+        GradeRamps.aroundTrees(roots, kinds, trunks);
+        roots = GradeSpread.spread(roots, kinds, -1);
+
+        for (int x = 0; x < width; x++) {
+            for (int z = 0; z < depth; z++) {
+                if (owner[x][z] < 0 || away[x][z] == 0 || kinds[x][z] == GradePlan.Kind.OUT || held[x][z] || cliff[x][z]) {
+                    continue;
+                }
+
+                int level = bases.get(owner[x][z]).room().level();
+                int toTheEdge = REACH + 1 - away[x][z];
+                int drop = Math.max(lowOutside[x][z] - level, level - highOutside[x][z]) + toTheEdge;
+                int flat = Math.clamp(FLAT + LEAST_FLAT - (long) drop, LEAST_FLAT, FLAT);
+
+                if (away[x][z] <= flat && roots[x][z] <= level) {
+                    yard[x][z] = level;
+                }
+            }
+        }
+
+        return yard;
+    }
+
+    /**
+     * A altura proposta, com a faixa plana de {@code yard}, em degraus de 1 dentro dos lados: a média do maior relevo assim
+     * abaixo dela e do menor acima.
+     */
+    private int[][] stairs(boolean[][] cliff, int[][] yard) {
         GradePlan.Kind[][] inside = new GradePlan.Kind[width][depth];
 
         for (int x = 0; x < width; x++) {
@@ -238,8 +284,16 @@ public final class GradeSides {
             }
         }
 
-        int[][] cut = GradeSpread.spread(target, inside, 1);
-        int[][] fill = GradeSpread.spread(target, inside, -1);
+        int[][] wanted = new int[width][];
+
+        for (int x = 0; x < width; x++) {
+            wanted[x] = target[x].clone();
+        }
+
+        GradeRamps.between(wanted, inside, yard);
+
+        int[][] cut = GradeSpread.spread(wanted, inside, 1);
+        int[][] fill = GradeSpread.spread(wanted, inside, -1);
 
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < depth; z++) {

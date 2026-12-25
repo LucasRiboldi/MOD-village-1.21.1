@@ -13,9 +13,10 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] Playtest 0.4.319: quatro salões e bunker no primeiro nível; escada que não para embaixo da areia; nenhuma casa nova encostada nas originais.
   - [x] 0.4.320: contagem dos baús em um minuto, oficina que para na meta e estoque só do que a vila usa, Regras 705 a 707.
   - [ ] Playtest 0.4.320: laje de carvalho parando perto de 48; nenhum item de mar, Nether ou End no baú sem obra que o peça; ócio do pedreiro e do fundidor.
-  - [ ] Vila mais plana, terceiro jogo seguido: 2.035 colunas mexidas à mão, 87% com um bloco. Decidir com o autor.
+  - [x] 0.4.321: chão reto na altura da porta a até 8 blocos de cada construção, Regra 708.
+  - [ ] Playtest 0.4.321: nenhum degrau a até 8 blocos das casas em chão plano, depois de 2 a 4 dias; contar de novo as colunas mexidas à mão.
   - [ ] Moradores presos no vale do rio, pedreiro no vaso de flor sem argila, lenhador sem caminho até a árvore.
-  - [ ] `terrain_evolution.py`: aceitar o caminho do save em `--mundo` e medir o chão a pé a partir de uma rua.
+  - [x] `terrain_evolution.py`: aceitar o caminho do save em `--mundo` e medir o chão a pé a partir de uma rua.
   - [ ] Blocos surgidos sem fabricação: farinha de osso 8.272, itens de criaturas e do mar cerca de 1.590, lã branca 155, cana 90, corantes 66, arenito liso 18.
 - [ ] 🔴 **Playtests do ciclo da opção C do autor (19-12)** — [plano](docs/technical/Plano-0.4.280-opcao-C.md), [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md), [causas](docs/testing/relatorios/jogo-20261219-1320-causas.md). Uma versão por item:
   - [x] 0.4.280: aldeão sem cama é resgatado, pastor com animal na corda tem prazo e `VC_BED_LOST` registra a perda da memória (Regra 572).

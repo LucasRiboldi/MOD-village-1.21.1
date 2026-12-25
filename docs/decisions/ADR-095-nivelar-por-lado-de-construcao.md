@@ -51,3 +51,18 @@ A chave de um lado é o retângulo da construção, a altura da entrada e a face
 
 - **Só limitar a 16 blocos e proteger a faixa (opção A):** o quadrado de trabalho e a repetição ficariam.
 - **Escrever um plano novo no lugar da ADR-063:** jogaria fora o alisamento, os patamares e as proteções que já funcionam em jogo.
+
+## Emenda de 2026-12-25 — o chão reto em volta da casa (Regra 708)
+
+O autor escolheu a opção C da auditoria do jogo da 0.4.318
+(`docs/testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md`). Pelo terceiro jogo seguido ele tirou à mão os degraus perto das casas: 2.035 colunas, 87% delas com um
+bloco só. O plano fazia o degrau começar na quarta coluna.
+
+A faixa plana de cada lado passa de 3 para 8 blocos, na altura da entrada. Na encosta ela encolhe um bloco para cada bloco de desnível
+acima de 3, até o mínimo de 3, para não abrir um barranco. A escada de um bloco por coluna começa onde a faixa acaba.
+
+**O que custa.** Medido nos quadros do jogo da 0.4.318, os degraus a 4 a 8 blocos das bases caem de 2.797 para 1.460 colunas, e o
+trabalho do plano sobe de cerca de 1.160 para 4.900 blocos. A vila moveu de 1.500 a 2.700 por dia naquele jogo, ou seja, de 2 a 4 dias.
+A leitura seguinte do plano mexe em 5 colunas, e antes mexia em 17: a faixa não anda sozinha.
+
+**Alternativa recusada:** plano só onde já é quase plano. Na encosta o autor tira os mesmos degraus.

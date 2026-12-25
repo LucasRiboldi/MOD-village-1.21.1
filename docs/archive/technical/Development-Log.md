@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 25-12-2026 — 0.4.321, chão reto em volta das casas
+
+Terceira parte da opção C do autor sobre o [jogo da 0.4.318](../../testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md) (Regra 708, emenda da ADR-095).
+`GradeSides.yard` marca a faixa plana de cada base, de 8 blocos, que encolhe na encosta até 3, e `GradeSides.stairs` só espalha os degraus de fora dela.
+Medido nos quadros do jogo: 1.460 colunas com degrau a 4 a 8 blocos das bases, contra 2.797. O trabalho do plano sobe de cerca de 1.160 para 4.900 blocos.
+Antes dela, `terrain_evolution.py` (P0.64) passou a aceitar o caminho do save e a medir o chão a pé a partir de uma rua.
+Sentinela `fast` `20261225T234410Z`: 2.344 unitários, 7 testes de propriedades e 1.781 GameTests, sem falha.
+
 ## 25-12-2026 — 0.4.320, contagem dos baús, meta da oficina e estoque
 
 Segunda parte da opção C do autor sobre o [jogo da 0.4.318](../../testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md) (Regras 705 a 707).

@@ -5,7 +5,7 @@ abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Cita
 classe prova menos ainda.
 
 - **Cita a regra:** 594
-- **Só usa a classe indicada:** 91
+- **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
 
@@ -598,7 +598,7 @@ classe prova menos ainda.
 | 586 | O corte travado vira rampa (escolha C do autor 22-12, jogo da 0.4.294: "que todo terreno… | cita | GradeRampGameTest, GradeRampsTest, GradeTerraceGameTest |
 | 587 | Estruturas próximas de alturas diferentes se ligam por rampa (escolha C do autor 22-12; A… | cita | GradeRampGameTest, GradeRampsTest |
 | 588 | O alvo planejado fica (escolha C do autor 22-12, jogo da 0.4.294: 4.714 colunas niveladas… | cita | GradeRampGameTest, KeptGradeTest |
-| 589 | A árvore não fica em cima de uma coluna de terra (escolha C do autor 22-12). O tronco con… | cita | GradeRampGameTest, GradeRampsTest |
+| 589 | A árvore não fica em cima de uma coluna de terra (escolha C do autor 22-12). O tronco con… | cita | GradeRampGameTest, GradeRampsTest, GradeSidesTest |
 | 590 | Lote em encosta forte é recusado (escolha C do autor 22-12, jogo da 0.4.294: lotes aceito… | cita | FoundationPreparationGameTest, HillLotGameTest |
 | 591 | As casas nascem com espaço para a rampa (escolha C do autor 22-12, jogo da 0.4.294: uma c… | cita | VillageBlendTest |
 | 592 | Patamares entre as estruturas (opção B do autor 23-12, jogo da 0.4.295: "retirar alturas"… | cita | GradeSquaresTest, GradeTerraceGameTest, GradeTerracesTest |
@@ -622,7 +622,7 @@ classe prova menos ainda.
 | 610 | A cama tem um dono só (escolha do autor 24-12, jogo da 0.4.298: 7.257 perdas de cama, 97%… | cita | BedReservationGameTest |
 | 611 | Cada trabalhador tem o setor dele (escolha do autor 24-12, jogo da 0.4.298: "cada aldeão… | cita | WorkSectorsGameTest, WorkSectorsTest |
 | 612 | O curral grande tem 3 blocos livres em volta, e a rua desce até ele (escolha do autor 24-… | cita | GradeYardGameTest |
-| 613 | O chão fica plano a até 3 blocos de cada estrutura (escolha do autor 24-12, jogo da 0.4.2… | cita | GradeYardGameTest |
+| 613 | O chão fica plano a até 3 blocos de cada estrutura (escolha do autor 24-12, jogo da 0.4.2… | classe | GradeYardGameTest |
 | 614 | Na linha do grafo, só bloco de caminho (escolha do autor 24-12, jogo da 0.4.298: 53 colun… | cita | BiomeSiteGameTest, SandPathGameTest, StreetSurfaceGameTest |
 | 615 | A árvore no chão que a obra corta sai inteira (escolha do autor 24-12, jogo da 0.4.298: "… | cita | LotTerraformGameTest |
 | 616 | A obra que abre deixa o chão na altura do plano da vila (escolha do autor 24-12, jogo da… | cita | OpenSitePlanGameTest |
@@ -717,3 +717,4 @@ classe prova menos ainda.
 | 705 | Todos os baús são contados em um minuto (opção C do autor 25-12, jogo da 0.4.318: a conta… | cita | ColonyChestSurveyGameTest |
 | 706 | A oficina confere o baú antes de repetir um pedido (opção C do autor 25-12, jogo da 0.4.3… | cita | WorkshopFlowGameTest |
 | 707 | O estoque guarda só o que a vila usa (opção C do autor 25-12, jogo da 0.4.318, notas 1 a… | cita | ItemStockGameTest |
+| 708 | O chão fica reto a até 8 blocos da construção (opção C do autor 25-12, jogo da 0.4.318: 2… | cita | GradeSettledGameTest, GradeSidesTest, GradeYardGameTest |

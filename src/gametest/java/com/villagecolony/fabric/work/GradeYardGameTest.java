@@ -24,14 +24,14 @@ import java.util.UUID;
 import java.util.stream.IntStream;
 
 /**
- * Regras 612, 613 e 617 (autor 2026-12-24, jogo da 0.4.298): o chão em volta das estruturas fica plano em 3 blocos, a rua desce
+ * Regras 612, 617 e 708: o chão em volta das estruturas fica plano, a rua desce
  * até o curral grande e a porta sem caminho a pé vem antes de tudo na fila do Zelador.
  */
 public class GradeYardGameTest implements FabricGameTest {
 
-    /** Regra 613: uma casa sozinha ao pé de um morro de 4 tem 3 colunas na altura da base, e só depois os degraus. */
+    /** Regra 708: uma casa sozinha ao pé de um morro de 4 tem 8 colunas na altura da base, e só depois os degraus. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_yard_hill", tickLimit = 60)
-    public void theHillBesideALoneHouseStartsThreeBlocksAway(TestContext context) {
+    public void theHillBesideALoneHouseStartsEightBlocksAway(TestContext context) {
         ServerWorld world = context.getWorld();
         UUID colonyId = UUID.randomUUID();
         BlockPos base = GradeRampGameTest.arena(context, 2_410_000, (x, z) -> x >= 17 ? 14 : 10);
@@ -46,12 +46,12 @@ public class GradeYardGameTest implements FabricGameTest {
 
                 StringBuilder row = new StringBuilder();
 
-                for (int x = 17; x <= 24; x++) {
+                for (int x = 17; x <= 27; x++) {
                     row.append(height(world, base, x, 14)).append(' ');
                 }
 
-                context.assertTrue(row.toString().startsWith("10 10 10 11 12 13 14 "),
-                        "Regra 613: do lado da casa para o morro o chão ficou em " + row);
+                context.assertTrue(row.toString().startsWith("10 10 10 10 10 10 10 10 11 12 13 "),
+                        "Regra 708: do lado da casa para o morro o chão ficou em " + row);
 
                 // Só perto da casa: longe dela o vale fica como é (Regra 598).
                 String wall = GradeRampGameTest.wall(world, plan, base, 0, 28);

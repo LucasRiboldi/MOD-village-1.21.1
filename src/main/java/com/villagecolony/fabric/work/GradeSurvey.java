@@ -29,7 +29,7 @@ import java.util.UUID;
  *   jogador em que já se passa ({@link GradePlayerColumns}), a água e o que não é chão (árvore, telhado);</li>
  *   <li><b>âncora:</b> a frente de cada porta, na altura do piso dela, e a faixa de {@value GradeAnchors#RING} bloco em volta de
  *   cada estrutura ({@value GradeAnchors#LARGE_PEN_RING} no curral grande, com a rua que passa nela, Regra 612), na altura da
- *   entrada dela; até {@value GradeTerraces#MOST} blocos dela o chão fica plano, mas cede (Regra 613);</li>
+ *   entrada dela; até {@value GradeTerraces#MOST} blocos dela a proposta é chão plano, que cede (Regra 613); {@link GradeSides} o leva a oito (Regra 708);</li>
  *   <li><b>caminho:</b> o bloco de caminho e o material de rua no topo da coluna, moldado como o chão em volta e levado
  *   com o caminho em cima (Regra 543); o que o nivelamento não pode mexer vira âncora na altura de hoje.</li>
  * </ul>
@@ -445,7 +445,8 @@ public final class GradeSurvey {
                 result.smallFeatures(), opened, terraces, minX, minZ);
 
         // O que vale é decidido por lado de construção (Regras 685 a 688, ADR-095).
-        GradeSides.Settled sides = GradeSides.settle(shaped, natural, kinds, streets(line, path), finish.fixed(opened), caps, bases);
+        GradeSides.Settled sides = GradeSides.settle(shaped, natural, kinds, streets(line, path), finish.fixed(opened), caps, trunks,
+                bases);
         int[][] target = sides.target();
 
         GradePlayerColumns.least(target, natural, kinds, opened);

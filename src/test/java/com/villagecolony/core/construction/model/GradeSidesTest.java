@@ -21,6 +21,7 @@ class GradeSidesTest {
     private final boolean[][] street = new boolean[WIDTH][DEPTH];
     private final boolean[][] held = new boolean[WIDTH][DEPTH];
     private final int[][] caps = CutLimit.noAccess(WIDTH, DEPTH);
+    private final int[][] trunks = CutLimit.noAccess(WIDTH, DEPTH);
 
     GradeSidesTest() {
         for (GradePlan.Kind[] row : kinds) {
@@ -52,7 +53,7 @@ class GradeSidesTest {
     }
 
     private int[][] settle(GradeSides.Base... bases) {
-        return GradeSides.settle(target, natural, kinds, street, held, caps, List.of(bases)).target();
+        return GradeSides.settle(target, natural, kinds, street, held, caps, trunks, List.of(bases)).target();
     }
 
     @Test
@@ -64,7 +65,8 @@ class GradeSidesTest {
         int[][] settled = settle(wall(0, 4, 80));
 
         assertEquals(80, settled[5][10], "a faixa colada fica na base");
-        assertEquals(78, settled[8][10], "perto da casa o plano vale");
+        assertEquals(80, settled[8][10], "perto da casa o chão fica na base");
+        assertEquals(78, settled[15][10], "depois da faixa plana o plano vale");
         assertEquals(80, settled[21][10], "a 17 blocos da casa nada muda");
         assertEquals(80, settled[50][10]);
         assertEquals(79, settled[20][10], "o corte termina rente ao chão de fora, sem paredão");
@@ -108,6 +110,56 @@ class GradeSidesTest {
         }
     }
 
+    /** Regra 708: o chão baixo ou alto até 3 blocos fica todo na altura da entrada por oito blocos, e só depois faz degrau. */
+    @Test
+    void eightBlocksAroundTheHouseStayAtTheHeightOfItsEntrance() {
+        for (int height : new int[] {77, 82}) {
+            GradeSidesTest fresh = new GradeSidesTest();
+
+            for (int x = 0; x < WIDTH; x++) {
+                Arrays.fill(fresh.natural[x], height);
+                Arrays.fill(fresh.target[x], height);
+            }
+
+            int step = height > 80 ? 1 : -1;
+            int[] side = row(fresh.settle(fresh.wall(0, 4, 80)), 5, 16);
+
+            assertArrayEquals(new int[] {80, 80, 80, 80, 80, 80, 80, 80}, Arrays.copyOf(side, 8), "chão em " + height);
+            assertEquals(80 + step, side[8]);
+            assertEquals(height, side[11]);
+        }
+    }
+
+    /** Regra 708: na encosta a faixa plana encolhe, para o corte não crescer com ela. */
+    @Test
+    void onASlopeTheFlatGroundShrinksDownToThreeBlocks() {
+        for (int x = 0; x < WIDTH; x++) {
+            int height = 80 + Math.max(0, x - 4) / 2;
+
+            Arrays.fill(natural[x], height);
+            Arrays.fill(target[x], height);
+        }
+
+        assertArrayEquals(new int[] {80, 80, 80, 81, 82}, row(settle(wall(0, 4, 80)), 5, 9));
+    }
+
+    /** Regra 589: a árvore em chão mais alto não fica em cima de uma coluna de terra. */
+    @Test
+    void theFlatGroundGoesAroundATreeOnHigherGround() {
+        for (int x = 0; x < WIDTH; x++) {
+            Arrays.fill(natural[x], 83);
+            Arrays.fill(target[x], 83);
+        }
+
+        kinds[10][10] = GradePlan.Kind.OUT;
+        trunks[10][10] = 83;
+
+        int[][] settled = settle(wall(0, 4, 80));
+
+        assertTrue(settled[9][10] >= 82, "o chão ao lado do tronco foi a " + settled[9][10]);
+        assertEquals(80, settled[9][20], "longe da árvore a faixa é plana");
+    }
+
     /** O paredão natural que a escada não vence em 16 blocos fica como é: só a faixa colada vai à base. */
     @Test
     void aCliffTooHighForTheStairIsLeftAlone() {
@@ -123,15 +175,15 @@ class GradeSidesTest {
         assertEquals(110, side[15]);
     }
 
-    /** A rua que encosta na casa segue lisa, a no máximo um bloco da base. */
+    /** A rua que passa ao lado da casa fica no chão plano dela. */
     @Test
-    void theStreetBesideTheHouseStaysWithinOneBlockOfItsBase() {
+    void theStreetBesideTheHouseRunsOnItsFlatGround() {
         for (int z = 0; z < DEPTH; z++) {
             street[5][z] = true;
             target[5][z] = 77;
         }
 
-        assertEquals(79, settle(wall(0, 4, 80))[5][10]);
+        assertEquals(80, settle(wall(0, 4, 80))[5][10]);
     }
 
     /** Longe das casas só a rua ainda perde o degrau, um bloco por coluna. */
@@ -159,7 +211,6 @@ class GradeSidesTest {
         int[][] settled = settle(wall(0, 4, 80));
 
         assertEquals(80, settled[6][10]);
-        assertEquals(81, settled[6][14]);
     }
 
     /** A porta alta de um lado tem a faixa em degraus até ela. */
@@ -183,6 +234,20 @@ class GradeSidesTest {
         assertEquals(77, settle(wall(0, 4, 80))[5][10]);
     }
 
+    /** Regra 708: a faixa plana de cada leitura é a mesma, na encosta também. */
+    @Test
+    void theFlatGroundDoesNotCreepOnTheNextReading() {
+        for (int x = 0; x < WIDTH; x++) {
+            Arrays.fill(natural[x], 80 + Math.max(0, x - 4) / 3);
+            Arrays.fill(target[x], 80 + Math.max(0, x - 4) / 3);
+        }
+
+        GradeSides.Base house = wall(0, 4, 80);
+        int[][] once = settle(house);
+
+        assertArrayEquals(once, GradeSides.settle(once, once, kinds, street, held, caps, trunks, List.of(house)).target());
+    }
+
     /** O plano feito de novo sobre o chão já pronto não muda nada. */
     @Test
     void theFinishedGroundIsNotPlannedAgain() {
@@ -194,7 +259,7 @@ class GradeSidesTest {
         GradeSides.Base low = wall(0, 4, 74);
         GradeSides.Base high = wall(14, 19, 80);
         int[][] once = settle(low, high);
-        int[][] twice = GradeSides.settle(once, once, kinds, street, held, caps, List.of(low, high)).target();
+        int[][] twice = GradeSides.settle(once, once, kinds, street, held, caps, trunks, List.of(low, high)).target();
 
         for (int x = 0; x < WIDTH; x++) {
             assertArrayEquals(once[x], twice[x], "coluna " + x);
@@ -210,7 +275,7 @@ class GradeSidesTest {
         }
 
         GradeSides.Base house = new GradeSides.Base(new GradeCorridors.Room(20, 8, 24, 12, 80), 1, false, List.of());
-        GradeSides.Settled settled = GradeSides.settle(target, natural, kinds, street, held, caps, List.of(house));
+        GradeSides.Settled settled = GradeSides.settle(target, natural, kinds, street, held, caps, trunks, List.of(house));
 
         assertEquals(new GradeSides.Side(0, GradeSides.Face.NORTH), settled.sideAt(22, 3));
         assertEquals(new GradeSides.Side(0, GradeSides.Face.SOUTH), settled.sideAt(22, 20));
