@@ -70,11 +70,7 @@ final class MineExtensions {
         }
 
         List<MineShaft> halls = new ArrayList<>(hallsOf(mine.shaft(), true));
-        for (MineShaft stage : List.copyOf(mine.graph().previousStages()).reversed()) {
-            if (!MineGraph.isStoneLevel(stage)) {
-                halls.addAll(hallsOf(stage, false));
-            }
-        }
+        halls.addAll(deepHalls(mine));
 
         Optional<BlockPos> stone = next(world, mine, workerId, halls)
                 .or(() -> MineStoneLevels.dig(world, mine, workerId));
@@ -84,6 +80,21 @@ final class MineExtensions {
             VillageColonyMod.LOGGER.info("VC_MINE_SPENT mine={} rule=606", mine.id());
         }
         return stone;
+    }
+
+    /** Os corredores dos níveis prontos de ardósia, do mais fundo para cima: o trabalho de quem espera (Regra 669). */
+    static Optional<BlockPos> inReadyLevels(ServerWorld world, Mine mine, UUID workerId) {
+        return next(world, mine, workerId, deepHalls(mine));
+    }
+
+    private static List<MineShaft> deepHalls(Mine mine) {
+        List<MineShaft> halls = new ArrayList<>();
+        for (MineShaft stage : List.copyOf(mine.graph().previousStages()).reversed()) {
+            if (!MineGraph.isStoneLevel(stage)) {
+                halls.addAll(hallsOf(stage, false));
+            }
+        }
+        return halls;
     }
 
     /** Se o alcance inteiro destes salões e dos de rocha comum está carregado: sem isso, não achar pedra não diz nada. */

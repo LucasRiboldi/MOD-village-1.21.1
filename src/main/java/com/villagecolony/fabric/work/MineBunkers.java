@@ -198,7 +198,9 @@ public final class MineBunkers {
         for (Mine mine : VillageColonyMod.MINES.all()) {
             if (check) {
                 MineBunkerCare.keepArchways(world, mine.colonyId());
+                mine.retired().forEach(site -> leave(world, site.layout()));
             }
+            MineRelocation.climbAtRest(world, mine.colonyId());
             if (mine.graph().bunkers().isEmpty()) {
                 continue;
             }
@@ -270,6 +272,34 @@ public final class MineBunkers {
             }
         }
         return false;
+    }
+
+    /**
+     * Regra 670. A mina mudou de lugar: a cama do bunker velho deixa de ser a casa do mineiro e continua reservada, para
+     * ninguém da vila descer até ela. Ele ganha a cama do bunker novo, ou uma da superfície.
+     */
+    static void leave(ServerWorld world, Mine old) {
+        var storage = world.getPointOfInterestStorage();
+        for (MineBunker room : old.graph().bunkers()) {
+            Set<BlockPos> heads = new HashSet<>();
+            for (int slot = 0; slot < MineBunker.BEDS; slot++) {
+                heads.add(MinecraftTypeAdapter.toBlockPos(room.bedHead(slot)));
+            }
+            for (Worker worker : VillageColonyMod.WORKERS.ofColony(old.colonyId())) {
+                if (world.getEntity(worker.villagerId()) instanceof VillagerEntity miner
+                        && BedChoice.homeOf(world, miner).filter(heads::contains).isPresent()) {
+                    if (miner.isSleeping()) {
+                        miner.wakeUp();
+                    }
+                    miner.getBrain().forget(net.minecraft.entity.ai.brain.MemoryModuleType.HOME);
+                }
+            }
+            if (loaded(world, room)) {
+                heads.stream().filter(head -> storage.getFreeTickets(head) > 0).forEach(head -> storage.getPosition(
+                        type -> type.matchesKey(net.minecraft.world.poi.PointOfInterestTypes.HOME),
+                        (type, at) -> at.equals(head), head, 1));
+            }
+        }
     }
 
     private static boolean matchesBed(ServerWorld world, MineBunker room, int slot) {

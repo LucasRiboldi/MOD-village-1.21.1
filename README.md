@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.308%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.309%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.308 alpha**, candidata de 24-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.308](docs/releases/v0.4.308.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.309 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.309](docs/releases/v0.4.309.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,8 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.308 alpha** em um mundo novo, com comandos liberados. Confira uma rua para cada lado do centro, sem passar por
+Comece a **0.4.309 alpha** em um mundo novo, com comandos liberados. Confira a mina que passa por um lago sem mudar de boca, mais de
+um mineiro cavando ao mesmo tempo e ninguém preso na mina velha. Da 0.4.308, confira uma rua para cada lado do centro, sem passar por
 cima do poço, o Fazendeiro colhendo cacto, bambu, bagas e mel, o Pastor que larga o animal difícil e a obra sem esperar tronco. Da 0.4.307, confira o chão sem planta no ar, feno ou vaso soltos, o
 degrau das portas na pedra do bioma e a mina com piso, paredes e teto inteiros até o fundo. Da 0.4.306, confira o chão perto das obras e das portas, que não
 deve subir e descer, e se dá para entrar em toda casa a pé. Da 0.4.305, confira as árvores em volta da vila, o armazém de pilhas
@@ -1105,6 +1106,9 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 665 | **O pastor não insiste no animal que não consegue levar** (opção B do autor 24-12, jogo da 0.4.306; emenda as Regras 328 e 572). O animal largado porque o prazo da condução venceu também espera 6.000 tiques; o largado três vezes fica um dia fora da coleta. O pastor preso não recebe animal para buscar. Candidata | `ShepherdSetAsideGameTest` |
 | 666 | **O tronco da obra não vira estoque** (opção B do autor 24-12, jogo da 0.4.306: 142 baús de estoque enquanto a obra esperava tronco; emenda as Regras 484 e 497). A peça de estoque conta também o tronco que as tábuas e os gravetos dela gastariam, e a tábua de estoque só usa o tronco que sobra acima do que a obra vai pôr. A obra que espera tábua, ou peça feita de tábua, libera qualquer tronco. Candidata | `BuildReserveGameTest` |
 | 667 | **A árvore ao lado dele antes da que custa uma volta longa** (opção B do autor 24-12, jogo da 0.4.306: 74 blocos, em média, entre uma árvore e a seguinte; emenda as Regras 404, 410 e 457). Se a árvore da vez fica 40 blocos mais longe que a mais perto do lenhador, ou 16 com a obra pedindo tora, ele corta a de perto. As árvores de lote e de ordem de limpeza seguem primeiro; as do centro também, enquanto a obra não pede tora. Candidata | `TreeNearestGameTest` |
+| 668 | **A escadaria circular não foge da água** (opção B do autor 25-12, jogo da 0.4.308: a escada bateu num lago no terceiro nível, gastou 20 tentativas em um segundo e a mina mudou de boca, a uns 175 blocos; emenda as Regras 348, 421 e 468). A escada circular é uma só em qualquer nível: diante da água ou da lava que não é da vila nem da colônia, ela veda, seca e segue na mesma descida. Barrada de vez, não gira nem muda de boca: tenta de novo a cada 30 s, e os mineiros cavam os níveis prontos. Candidata | `MineLakeGameTest` |
+| 669 | **Quem espera a escada cava os níveis prontos** (opção B do autor 25-12, jogo da 0.4.308: 980 avisos de espera de ramal; emenda as Regras 193, 421, 564 e 606). Com a escada ocupada por outro, alagada ou barrada, o mineiro cava os salões, as redes e as extensões dos níveis de cima, seja qual for o pedido de pedra ou minério, um salão ou parede por mineiro. Sem nenhum deles, alarga o salão. A coleta só fica suspensa quando nada disso tem pedra. Candidata | `MineLakeGameTest` |
+| 670 | **Ninguém fica na mina velha** (opção B do autor 25-12, jogo da 0.4.308: mineiros presos na mina antiga e dormindo no bunker dela; emenda as Regras 434, 580 e 608). A subida procura o próximo degrau na rede inteira da mina, até 8.192 lugares, e não só nos 256 mais perto. Quando a mina muda, a cama do bunker velho deixa de ser a casa do mineiro e fica reservada, para ninguém da vila descer até ela. Fora do expediente ele também sobe pela escada velha. Candidata | `MineLakeGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1282,6 +1286,9 @@ precisam **concordar**.
 | 328, 572 | Emenda de 24-12 (Regra 665) | O prazo vencido também põe o animal de lado; na terceira vez, por um dia |
 | 484, 497 | Emenda de 24-12 (Regra 666) | O tronco que a obra vai pôr não vira tábua nem peça de estoque |
 | 404, 410, 457 | Emenda de 24-12 (Regra 667) | A árvore ao lado do lenhador vence a da vez quando a volta é longa: 40 blocos, ou 16 com a obra pedindo tora |
+| 348, 421, 468 | Emenda de 25-12 (Regra 668) | A escadaria circular veda a água em qualquer nível e nunca gira nem muda de boca |
+| 193, 564, 606 | Emenda de 25-12 (Regra 669) | Quem espera a escada cava os níveis prontos antes de alargar o salão, com qualquer pedido |
+| 434, 580, 608 | Emenda de 25-12 (Regra 670) | A mina que muda solta a cama do bunker velho, e o mineiro sobe de qualquer galeria, também fora do expediente |
 
 ---
 

@@ -2,6 +2,16 @@
 
 # Development-Log.md
 
+## 25-12-2026 — 0.4.309, mina
+
+Primeira parte da opção B do autor sobre o [jogo da 0.4.308](../../testing/relatorios/jogo-20261225-0002-04308-auditoria.md) (Regras 668 a 670).
+`MineShaft.rerouted` devolve a mesma escada quando ela é circular, então as 20 tentativas de girar gastavam-se em um segundo e
+`MineTrouble` mudava a mina de boca. `MineDigging` trata a escada circular de qualquer nível como a do topo: veda, seca e tenta de novo.
+`MineWaiting` reúne o que faz quem espera: níveis de pedra, extensões dos níveis prontos e trabalho de lado. `MineCircleLegs` procura a
+subida na rede inteira (8.192 lugares; antes, 256), e `MineRelocation` leva para cima também quem descansa. `MineBunkers.leave` solta
+a casa do mineiro no bunker velho e mantém a cama, reservada, porque `MinePlaytestGameTest` exige que ela fique.
+Sentinela `fast` `20261225T043931Z`: 2.296 unitários, 7 testes de propriedades e 1.737 GameTests, sem falha.
+
 ## 24-12-2026 — 0.4.308, vila
 
 - Segunda versão da opção B do jogo da 0.4.306 (Regras 662 a 667). Dois testes unitários e nove de jogo falharam antes da correção, pela causa esperada.

@@ -29,7 +29,7 @@ final class MineWalk {
     private static final int ANOTHER_LEVEL = 4;
 
     /** Quantos lugares a rota até uma pedra visita: a rede inteira de um nível com quatro salões (Regra 631). */
-    private static final int ROUTE_LIMIT = 8192;
+    static final int ROUTE_LIMIT = 8192;
 
     private MineWalk() {
     }

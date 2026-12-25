@@ -435,7 +435,7 @@ final class MinerSteps {
         if (found.isEmpty()) {
             job.nextProspect = surface ? world.getTime() + 60 : job.nextProspect;
             if (!sand && MineWorkSites.forWorker(colonyId, workerId)
-                    .filter(mine -> MineRounds.stairIdles(world, mine)).isPresent()) {
+                    .filter(mine -> MineWaiting.idles(world, mine)).isPresent()) {
                 job.task.release("mine stair blocked by fluid");
                 MinerWork.forget(workerId);
             }

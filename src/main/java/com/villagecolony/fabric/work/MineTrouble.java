@@ -298,7 +298,7 @@ public final class MineTrouble {
     }
 
     /**
-     * A escada do topo fechou antes do salão — Regra 348: a mina não gira a escada nem abre outra; a cada
+     * A escada única fechou antes do salão — Regras 348 e 668: a mina não gira a escada nem abre outra; a cada
      * {@link MineBottomRetry#RETRY_TICKS} tiques os ramais recomeçam na mesma escada, que sai dos três blocos sob o
      * arco.
      */

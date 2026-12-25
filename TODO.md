@@ -33,9 +33,9 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🟡 **Área cercada fora do plano de alturas** — na simulação, 22 de 27 portas ficaram ligadas a pé, com ou sem a rampa. As outras 5 parecem cercadas por áreas fora do plano; conferir em jogo.
 - [ ] 🟠 **Playtest da fornalha e do carvão na 0.4.294** — criar ou abrir o mundo com comandos liberados. Pôr ferro cru na fornalha de uma casa da vila, sem combustível, e ver se ela acende e termina. Conferir se o estoque de carvão para em 16 e se ainda saem tochas para as obras. Se faltar tocha por causa da reserva (`above the reserve of 16` no log), baixar o número da Regra 584.
 - [ ] 🟡 **Procedência da arte (DEC-111)** — declarar o uso de IA no README, inventariar texturas, ícone e estruturas, e decidir o destino de `big_house_mod.nbt`, cópia editada de uma casa do jogo.
-- [ ] 🔴 **7 notas do jogo da 0.4.308 (25-12, planície nevada); espera a escolha do autor (A, B ou C)** — [Auditoria](docs/testing/relatorios/jogo-20261225-0002-04308-auditoria.md).
-  - [ ] Mina: a escada circular que bate em água gasta as 20 tentativas sem girar e muda de boca; os mineiros ficam presos na mina velha e voltam a dormir nela.
-  - [ ] Mina: enquanto a escada desce, um mineiro cava e os outros esperam.
+- [ ] 🔴 **7 notas do jogo da 0.4.308 (25-12, planície nevada); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-0002-04308-auditoria.md).
+  - [x] 0.4.309: mina no lago, mineiros à espera da escada e mineiros presos na mina velha, Regras 668 a 670.
+  - [ ] Playtest 0.4.309: a boca da mina fica no lugar quando a escada passa por um lago; mais de um mineiro cavando; ninguém embaixo da mina velha.
   - [ ] Notas 2, 3 e 5: curral, fazenda grande e área da tocha do mod sem gelo e neve; casa pronta sem neve no chão. Pede a ADR-094.
   - [ ] Nota 1: abóbora e melancia soltas na colheita do Fazendeiro.
   - [ ] Madeira descascada nunca fabricada; vila de neve pedindo arenito liso; baú do Pastor cheio 15 vezes; dois aldeões sufocados.

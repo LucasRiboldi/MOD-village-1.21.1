@@ -459,7 +459,7 @@ public final class MinerWork {
             return true;
         }
         if (MineWorkSites.forWorker(task.colonyId(), workerId)
-                .filter(mine -> MineRounds.stairIdles(world, mine)).isPresent()) {
+                .filter(mine -> MineWaiting.idles(world, mine)).isPresent()) {
             return false;
         }
         return !(world.getEntity(workerId) instanceof VillagerEntity miner)

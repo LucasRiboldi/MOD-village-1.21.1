@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 553
+- **Cita a regra:** 556
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -677,3 +677,6 @@ classe prova menos ainda.
 | 665 | O pastor não insiste no animal que não consegue levar (opção B do autor 24-12, jogo da 0.… | cita | ShepherdSetAsideGameTest |
 | 666 | O tronco da obra não vira estoque (opção B do autor 24-12, jogo da 0.4.306: 142 baús de e… | cita | BuildReserveGameTest |
 | 667 | A árvore ao lado dele antes da que custa uma volta longa (opção B do autor 24-12, jogo da… | cita | TreeNearestGameTest |
+| 668 | A escadaria circular não foge da água (opção B do autor 25-12, jogo da 0.4.308: a escada… | cita | MineLakeGameTest |
+| 669 | Quem espera a escada cava os níveis prontos (opção B do autor 25-12, jogo da 0.4.308: 980… | cita | MineLakeGameTest |
+| 670 | Ninguém fica na mina velha (opção B do autor 25-12, jogo da 0.4.308: mineiros presos na m… | cita | MineLakeGameTest |
