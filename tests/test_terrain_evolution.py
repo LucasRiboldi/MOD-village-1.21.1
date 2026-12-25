@@ -1,4 +1,6 @@
+from contextlib import redirect_stderr, redirect_stdout
 import gzip
+import io
 import json
 from pathlib import Path
 import tempfile
@@ -107,6 +109,34 @@ class TerrainEvolutionTest(unittest.TestCase):
         self.assertEqual((1, 0, None), tuple(result["start"]["ways"][k] for k in ("buildings", "linked", "steps")))
         self.assertEqual((1, 1, 5), tuple(result["end"]["ways"][k] for k in ("buildings", "linked", "steps")))
         self.assertIn("Passos do centro até a construção", evolution.markdown(result))
+
+    def test_the_way_starts_on_the_widest_ground_near_the_centre(self):
+        """O sino fica no telhado do poço, um piso solto: a conta parte do chão em volta dele."""
+        folder = write(self.root / COLONY, frame(1, 0, 0, [68, 64, 64, 64, 64, 64], structures=[box("smelter", 5)]))
+        start = evolution.evaluate(evolution.read_chronicle(folder))["start"]
+        self.assertEqual(4, start["reached"])
+        self.assertEqual((1, 1), (start["ways"]["buildings"], start["ways"]["linked"]))
+
+    def test_the_block_of_the_mod_loses_its_wrapper(self):
+        self.assertEqual("sand_path", evolution.block_name("Block{villagecolony:sand_path}"))
+        self.assertEqual("grass_block", evolution.block_name("minecraft:grass_block"))
+
+    def test_the_world_can_be_given_by_its_folder(self):
+        folder = write(self.root / "outro" / "Novo mundo" / "villagecolony" / "terrain-chronicle" / COLONY, frame(1, 0, 0, [64, 64]))
+        world = str(folder.parents[2])
+        self.assertEqual(folder, evolution.newest_chronicle(self.root, world))
+        self.assertIsNone(evolution.newest_chronicle(self.root, "Novo mundo"))
+
+    def test_a_world_without_history_is_said_before_the_photos(self):
+        logs = self.root / "logs"
+        logs.mkdir()
+        photo(logs, "day0", 1_200, [64, 64])
+        photo(logs, "last", 24_000, [64, 65])
+        said, shown = io.StringIO(), io.StringIO()
+        with redirect_stderr(said), redirect_stdout(shown):
+            evolution.main(["--jogo", str(self.root), "--mundo", "Novo mundo"])
+        self.assertIn("Novo mundo", said.getvalue())
+        self.assertIn("fotos", said.getvalue())
 
     def test_who_changed_a_place_is_said_once(self):
         folder = write(self.root / COLONY, frame(1, 0, 0, [64] * 5),

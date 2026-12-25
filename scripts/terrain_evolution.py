@@ -69,7 +69,7 @@ class Record:
 
 
 def block_name(state):
-    found = re.search(r"minecraft:(\w+)", state)
+    found = re.search(r"(?:^|\{)[\w.-]+:(\w+)", state)
     return found.group(1) if found else state
 
 
@@ -182,6 +182,22 @@ def steps_from(floors, origin):
     return steps
 
 
+def steps_from_center(floors, center, ground):
+    """Os passos desde o centro. O sino pode ficar num piso solto, como o telhado do poço: vale o chão mais largo a até 8 blocos."""
+    x, z, y = center[0], center[2], center[1] * UNIT
+    left = {floor for dx in range(-8, 9) for dz in range(-8, 9) if abs(dx) + abs(dz) <= 8
+            for floor in floors.get((x + dx, z + dz), ()) if abs(floor.y - y) <= 4 * UNIT}
+    best, widest = {}, -1
+    while left:
+        origin = min(left, key=lambda f: (abs(f.x - x) + abs(f.z - z), abs(f.y - y), f.x, f.z))
+        steps = steps_from(floors, origin)
+        left -= steps.keys()
+        wide = len({(floor.x, floor.z) for floor in steps} & ground.keys())
+        if wide > widest:
+            best, widest = steps, wide
+    return best
+
+
 def ways(steps, ground, boxes):
     """Quantas construções da vila têm chão ligado ao centro em volta, e a distância média em passos."""
     nearest = {}
@@ -199,8 +215,7 @@ def measure(cells, area, near, center, boxes, doors=None):
     ground = {key: cells[key].height for key in area if key in cells and cells[key].height is not None}
     drops = drops_of(ground)
     floors = {key: cell.floors for key, cell in cells.items()}
-    origin = chronicle.closest(floors, center[0], center[2], center[1] * UNIT, 8, 4 * UNIT)
-    steps = steps_from(floors, origin)
+    steps = steps_from_center(floors, center, ground)
     reached = {(floor.x, floor.z) for floor in steps} & ground.keys()
     beside = ground.keys() & near
     return dict(dry=len(ground), water=sum(key in cells and cells[key].water for key in area),
@@ -389,9 +404,11 @@ def markdown(result):
 
 
 def newest_chronicle(game, world=None, colony=None):
-    """A pasta da vila com o quadro mais recente entre os saves."""
-    found = [folder for folder in Path(game, "saves").glob("*/villagecolony/terrain-chronicle/*")
-             if (world is None or folder.parents[2].name == world) and (colony is None or folder.name.startswith(colony))
+    """A pasta da vila com o quadro mais recente entre os saves; `world` é o nome do save ou a pasta dele."""
+    away = world is not None and Path(world).is_dir() and Path(world).is_absolute()
+    saves = [Path(world)] if away else [save for save in Path(game, "saves").glob("*") if world is None or save.name == world]
+    found = [folder for save in saves for folder in save.glob("villagecolony/terrain-chronicle/*")
+             if (colony is None or folder.name.startswith(colony))
              and any(folder.glob("*.json.gz"))]
     return max(found, key=lambda folder: max(path.stat().st_mtime for path in folder.glob("*.json.gz")), default=None)
 
@@ -414,7 +431,7 @@ def add_marks(record, logs, colony):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Avalia como o terreno da vila evoluiu.")
     parser.add_argument("--jogo", type=Path, default=Path(os.environ.get("APPDATA", "."), ".minecraft"), help="Pasta do Minecraft")
-    parser.add_argument("--mundo", help="Nome da pasta do save")
+    parser.add_argument("--mundo", help="Nome da pasta do save, ou o caminho dela")
     parser.add_argument("--colonia", help="Começo do id da vila")
     parser.add_argument("--pasta", type=Path, help="Pasta da vila dentro de terrain-chronicle")
     parser.add_argument("--fotos", action="store_true", help="Usa as fotos diárias da pasta de logs")
@@ -430,6 +447,8 @@ def main(argv=None):
         if not record.marks:
             add_marks(record, args.jogo / "logs", folder.name[:8])
     else:
+        if not args.fotos:
+            print(f"Sem histórico do terreno em {args.mundo or args.jogo / 'saves'}: a conta usa as fotos diárias.", file=sys.stderr)
         logs, colony = newest_photos(args.jogo, args.colonia)
         if colony is None:
             raise SystemExit("Sem registro do terreno. No jogo, dentro da vila, use /vc terreno_historico ligar.")
