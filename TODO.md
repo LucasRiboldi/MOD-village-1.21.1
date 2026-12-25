@@ -8,6 +8,14 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **9 notas do jogo da 0.4.318 (25-12, deserto); opção C escolhida, em quatro versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md).
+  - [ ] Bunker no primeiro nível com salões, areia solta sobre a escada da mina e casa nova colada nas casas originais da vila.
+  - [ ] Contagem velha dos baús (média de 6.000 tiques, e não 1.200): 2.058 lajes de carvalho repetidas.
+  - [ ] Estoque de "um pouco de tudo" com itens de mar, Nether e End: decidir com o autor.
+  - [ ] Vila mais plana, terceiro jogo seguido: 2.035 colunas mexidas à mão, 87% com um bloco. Decidir com o autor.
+  - [ ] Moradores presos no vale do rio, pedreiro no vaso de flor sem argila, lenhador sem caminho até a árvore.
+  - [ ] `terrain_evolution.py`: aceitar o caminho do save em `--mundo` e medir o chão a pé a partir de uma rua.
+  - [ ] Blocos surgidos sem fabricação: farinha de osso 8.272, itens de criaturas e do mar cerca de 1.590, lã branca 155, cana 90, corantes 66, arenito liso 18.
 - [ ] 🔴 **Playtests do ciclo da opção C do autor (19-12)** — [plano](docs/technical/Plano-0.4.280-opcao-C.md), [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md), [causas](docs/testing/relatorios/jogo-20261219-1320-causas.md). Uma versão por item:
   - [x] 0.4.280: aldeão sem cama é resgatado, pastor com animal na corda tem prazo e `VC_BED_LOST` registra a perda da memória (Regra 572).
   - [ ] Playtest 0.4.280: confirmar o resgate no deserto com falta real de camas.
