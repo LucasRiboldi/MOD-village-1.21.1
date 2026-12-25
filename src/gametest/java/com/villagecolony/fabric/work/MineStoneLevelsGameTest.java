@@ -290,4 +290,64 @@ public class MineStoneLevelsGameTest implements FabricGameTest {
         }
         context.complete();
     }
+
+    /** Regra 680: quem caiu numa caverna de onde não se volta a pé não segura o vão aberto para os outros caírem. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stone_levels", tickLimit = 40)
+    public void theHoleOverADeepCaveClosesAboveTheFallenMiner(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        MineShaft top = topLevel(context);
+        Mine mine = deepMine(colonyId, top);
+        List<BlockPos> box = new ArrayList<>(rock(world, top, true));
+        ColonyPos floor = top.hallFloor();
+        BlockPos hole = new BlockPos(floor.x(), floor.y(), floor.z());
+        // O poço: seis blocos abaixo do piso do salão, com um quarto no fundo e pedra em volta.
+        for (BlockPos at : BlockPos.iterate(hole.add(-3, -9, -3), hole.add(3, -1, 3))) {
+            box.add(at.toImmutable());
+            world.setBlockState(at, Blocks.STONE.getDefaultState(), 18);
+        }
+        for (int depth = 0; depth <= 6; depth++) {
+            world.setBlockState(hole.down(depth), Blocks.AIR.getDefaultState(), 18);
+        }
+        VillagerEntity miner = EntityType.VILLAGER.create(world);
+
+        try {
+            miner.setAiDisabled(true);
+            miner.refreshPositionAndAngles(hole.down(6), 0, 0);
+            world.spawnEntity(miner);
+            context.assertTrue(MineWalk.isLost(world, mine, hole.down(6)) && MineWalk.wayBack(world, mine, hole.down(6)).isEmpty(),
+                    "o fundo do poço devia estar fora da mina e sem volta a pé");
+
+            closeAll(world, mine);
+
+            context.assertTrue(!world.getBlockState(hole).isAir(),
+                    "Regra 680: o buraco no piso do salão ficou aberto por causa de quem já caiu nele");
+        } finally {
+            miner.discard();
+            cleanUp(world, colonyId, box);
+        }
+        context.complete();
+    }
+
+    /** Regra 683: quem está dentro da mina, longe do chão da vila, não entra no turno de nivelamento. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stone_levels", tickLimit = 40)
+    public void theMinerDownInTheMineIsNotCalledToLevelTheVillage(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        MineShaft top = topLevel(context);
+        Mine mine = deepMine(colonyId, top);
+        List<BlockPos> box = rock(world, top, true);
+        BlockPos hall = MinecraftTypeAdapter.toBlockPos(top.hallFloor()).up();
+
+        try {
+            context.assertTrue(MineWalk.inside(mine, hall) && LevelingShift.isDownTheMine(world, colonyId, hall),
+                    "Regra 683: o salão da mina, a " + (MOUTH_Y - hall.getY()) + " blocos da boca, contou como chão da vila");
+            context.assertFalse(LevelingShift.isDownTheMine(world, colonyId, world.getTopPosition(
+                    net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, context.getAbsolutePos(new BlockPos(3, 2, 3)))),
+                    "Regra 683: quem está no chão da vila ficou sem o turno");
+        } finally {
+            cleanUp(world, colonyId, box);
+        }
+        context.complete();
+    }
 }

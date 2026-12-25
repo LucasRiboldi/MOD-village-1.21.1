@@ -16,6 +16,7 @@ import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.BuildSiteScanner;
+import com.villagecolony.fabric.integration.ItemCeilingTestHooks;
 import com.villagecolony.fabric.integration.SweepPersistence;
 import com.villagecolony.fabric.integration.TreeHarvester;
 import com.villagecolony.gametest.ColonyFixture;
@@ -192,5 +193,46 @@ public class TreeOrdersGameTest implements FabricGameTest {
                 context.setBlockState(at.toImmutable(), Blocks.AIR);
             }
         }
+    }
+
+    /** Regra 684: com o teto de troncos cheio, o lenhador deixa em pé a árvore que não atrapalha obra. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "tree_orders_ceiling", tickLimit = 5)
+    public void theFullCeilingOfLogsStopsTheAxe(TestContext context) {
+        scene(context, true, (world, colony, lumberjack) -> {
+            BlockPos tree = context.getAbsolutePos(TREE);
+
+            context.assertTrue(TreeOrders.treeFor(world, colony, tree).isPresent(), "a cena não tem árvore a limpar");
+            ItemCeilingTestHooks.stop(colony.id(), net.minecraft.item.Items.OAK_LOG);
+            try {
+                LumberjackWork.run(world, colony);
+
+                context.assertTrue(VillageColonyMod.TASKS.assignedTo(lumberjack.villagerId()).isEmpty(),
+                        "Regra 684: com 640 troncos guardados, o lenhador recebeu ordem de derrubar mais");
+                context.assertTrue(TreeOrders.treeFor(world, colony, tree).isEmpty(),
+                        "Regra 684: a ordem ainda escolhe árvore da espécie que está no teto");
+                context.assertTrue(open(context, colony).isEmpty() && LotFelling.treeFor(world, colony.id(), tree).isPresent(),
+                        "Regra 684: a árvore do lote da obra continua saindo, com teto ou sem");
+            } finally {
+                ItemCeilingTestHooks.clear(colony.id());
+            }
+        });
+        context.complete();
+    }
+
+    /** Regra 684: o pedido de madeira também respeita o teto da espécie. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "tree_orders_ceiling", tickLimit = 5)
+    public void theWoodOrderSkipsTheSpeciesAtTheCeiling(TestContext context) {
+        scene(context, true, (world, colony, lumberjack) -> {
+            BlockPos tree = context.getAbsolutePos(TREE);
+
+            context.assertTrue(TreeOrders.fits(world, colony.id(), tree), "a tora de carvalho devia caber");
+            ItemCeilingTestHooks.stop(colony.id(), net.minecraft.item.Items.OAK_LOG);
+            try {
+                context.assertFalse(TreeOrders.fits(world, colony.id(), tree), "Regra 684: a tora no teto ainda é derrubada");
+            } finally {
+                ItemCeilingTestHooks.clear(colony.id());
+            }
+        });
+        context.complete();
     }
 }

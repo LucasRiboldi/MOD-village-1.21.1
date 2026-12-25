@@ -43,7 +43,8 @@ final class WantedTree {
         }
 
         java.util.function.Predicate<BlockPos> wanted = usable.and(species);
-        java.util.function.Predicate<BlockPos> groveTree = log -> species.test(log) && !TreeClaims.isTaken(log)
+        java.util.function.Predicate<BlockPos> groveTree = log -> species.test(log)
+                && TreeOrders.fits(world, job.task.colonyId(), log) && !TreeClaims.isTaken(log)
                 && !TreeMarks.isRejected(world, log) && !TreeMarks.isOutOfReach(world, log);
 
         boolean buildAsks = buildAsksForLogs(job.task.colonyId());

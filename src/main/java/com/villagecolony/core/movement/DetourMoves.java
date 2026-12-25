@@ -37,6 +37,12 @@ public final class DetourMoves {
     /** Pôr bloco custa cinco passos — Baritone cobra caro pelo mesmo motivo: gasta material. */
     static final int PLACE = 10;
 
+    /** Pôr piso sobre um poço custa isto a mais: a rota dá a volta pela rocha, e só passa ali sem outra saída (Regra 682). */
+    static final int PIT = 60;
+
+    /** De quantos blocos a queda já fere: o vão de menos que isso não é poço. */
+    static final int PIT_DEPTH = 4;
+
     private DetourMoves() {
     }
 
@@ -142,10 +148,31 @@ public final class DetourMoves {
             }
 
             place.add(floor);
+
+            if (isPit(terrain, floor)) {
+                cost += PIT;
+            }
         }
 
         return Optional.of(new Actions(dig, place,
                 cost + dig.size() * costs.dig(dy) + place.size() * costs.place()));
+    }
+
+    /** Se quem cair por este vão cai {@value #PIT_DEPTH} blocos ou mais, ou cai em líquido. */
+    private static boolean isPit(Terrain terrain, ColonyPos floor) {
+        for (int depth = 1; depth < PIT_DEPTH; depth++) {
+            Cell below = terrain.at(up(floor, -depth));
+
+            if (below == Cell.FLUID) {
+                return true;
+            }
+
+            if (!below.passable()) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

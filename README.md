@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.311%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.312%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.311 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.311](docs/releases/v0.4.311.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.312 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.312](docs/releases/v0.4.312.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,8 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.311 alpha** em um mundo novo na neve, com comandos liberados. Confira o curral a partir do terceiro dia: perto de quatro
+Comece a **0.4.312 alpha** em um mundo novo na neve, com comandos liberados. Desça na mina e veja se há mineiro
+parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
 adultos de cada espécie, sem raposa dentro. Da 0.4.310, confira os poços das fazendas e o curral sem gelo nem neve,
 o chão limpo por igual em volta da tocha da colônia, as casas sem neve dentro, as abóboras recolhidas e a madeira descascada feita na
 oficina. Da 0.4.309, confira a mina que passa por um lago sem mudar de boca, mais de
@@ -1121,6 +1122,11 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 677 | **O pastor vai ao curral abater a sobra** (opção B do autor 25-12, jogo da 0.4.310, a nota dos porcos; completa as Regras 68 e 329). No expediente, depois da ronda do dia e antes de buscar outro animal, o pastor livre anda até o curral com mais sobra e abate. Um pastor por curral; o curral que ele não alcança em um minuto espera dois minutos e meio. A tosquia espera a visita. `VC_CULL`. Candidata | `FlockHarvestGameTest` |
 | 678 | **A lã que não cabe vai para os baús da vila** (opção B do autor 25-12, jogo da 0.4.310: baú do pastor cheio 48 vezes). Primeiro o baú do pastor, depois os baús da vila que nenhum ofício usa, como o lenhador faz com a tora. Candidata | `FlockHarvestGameTest` |
 | 679 | **A raposa não entra no curral** (opção B do autor 25-12, jogo da 0.4.310: uma raposa entrou 23 vezes). A que pula a cerca volta para o último lugar em que pisou fora dele e larga a caça. A raposa na corda ou num veículo entra com quem a leva. Candidata | `FlockHarvestGameTest` |
+| 680 | **Quem caiu sem volta não segura o vão aberto** (opção B do autor 25-12, jogo da 0.4.310: três mineiros caíram na mesma caverna; emenda as Regras 566 e 659). O vão entre a mina e uma caverna só espera o aldeão perdido que ainda volta a pé. Se ele caiu fundo demais, o vão fecha na conferência seguinte, e ele sai cavando. A pedra nunca fecha em cima de alguém. Candidata | `MineStoneLevelsGameTest` |
+| 681 | **O mineiro sai da água da caverna** (opção B do autor 25-12, jogo da 0.4.310: mineiros até 25.000 tiques no mesmo canto). Na água corrente o aldeão boia, não encosta no chão e não pula o degrau. Depois de 40 tiques sem subir, o desvio e a fuga do encalhado o põem no degrau vizinho, um bloco. `VC_DETOUR_FLOAT`. Candidata | `MineCaveEscapeGameTest` |
+| 682 | **A rota de fuga dá a volta no poço** (opção B do autor 25-12, jogo da 0.4.310: um mineiro morreu de queda; completa a ADR-025). Pôr piso sobre uma queda de 4 blocos ou mais, ou sobre líquido, custa caro: a rota cava pela rocha ao lado, e só passa ali quando não há outra saída. Candidata | `DetourPlannerTest` |
+| 683 | **Quem está na mina não é chamado para nivelar** (opção B do autor 25-12, jogo da 0.4.310; emenda a Regra 481). O turno de nivelamento não começa para quem está dentro de uma mina da vila ou na caverna embaixo dela. Candidata | `MineStoneLevelsGameTest` |
+| 684 | **O lenhador para no teto de troncos** (opção B do autor 25-12, jogo da 0.4.310: 922 troncos ficaram no chão; emenda as Regras 432, 510 e 524). A árvore da espécie que já tem 10 pilhas guardadas fica em pé, no pedido de madeira e na limpeza da vila, até o estoque baixar. A árvore do lote de uma obra cai mesmo assim. Candidata | `TreeOrdersGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1305,6 +1311,9 @@ precisam **concordar**.
 | 340 | Emenda de 25-12 (Regras 674 e 675) | A oficina descasca a tora do estoque; resto de cru não abre reserva de fornalha |
 | 68, 380 | Emenda de 25-12 (Regras 676 e 677) | O abate tira de uma vez toda a sobra ao alcance, da espécie que mais sobra, e o pastor livre vai ao curral para isso |
 | 329 | Emenda de 25-12 (Regra 677) | Entre a ronda do dia e a coleta, o pastor faz a visita de abate |
+| 566, 659 | Emenda de 25-12 (Regra 680) | O vão só espera o aldeão perdido que ainda volta a pé |
+| 481 | Emenda de 25-12 (Regra 683) | O turno não começa para quem está na mina |
+| 432, 510, 524 | Emenda de 25-12 (Regra 684) | No teto de troncos, a árvore da espécie fica em pé, menos a do lote de uma obra |
 
 ---
 

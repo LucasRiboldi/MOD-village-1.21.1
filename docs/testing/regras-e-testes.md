@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 566
+- **Cita a regra:** 571
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -689,3 +689,8 @@ classe prova menos ainda.
 | 677 | O pastor vai ao curral abater a sobra (opção B do autor 25-12, jogo da 0.4.310, a nota do… | cita | FlockHarvestGameTest |
 | 678 | A lã que não cabe vai para os baús da vila (opção B do autor 25-12, jogo da 0.4.310: baú… | cita | FlockHarvestGameTest |
 | 679 | A raposa não entra no curral (opção B do autor 25-12, jogo da 0.4.310: uma raposa entrou… | cita | FlockHarvestGameTest |
+| 680 | Quem caiu sem volta não segura o vão aberto (opção B do autor 25-12, jogo da 0.4.310: trê… | cita | MineStoneLevelsGameTest |
+| 681 | O mineiro sai da água da caverna (opção B do autor 25-12, jogo da 0.4.310: mineiros até 2… | cita | MineCaveEscapeGameTest |
+| 682 | A rota de fuga dá a volta no poço (opção B do autor 25-12, jogo da 0.4.310: um mineiro mo… | cita | DetourPlannerTest |
+| 683 | Quem está na mina não é chamado para nivelar (opção B do autor 25-12, jogo da 0.4.310; em… | cita | MineStoneLevelsGameTest |
+| 684 | O lenhador para no teto de troncos (opção B do autor 25-12, jogo da 0.4.310: 922 troncos… | cita | TreeOrdersGameTest |

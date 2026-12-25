@@ -146,7 +146,7 @@ public final class TreeChoice {
                 world, job.task.colonyId(), ProfessionType.LUMBERJACK, job.center,
                 LumberjackWork.searchRadius, LumberjackWork.searchRadius != LumberjackWork.SEARCH_RADIUS);
 
-        Predicate<BlockPos> usable = usableTrees(world, search);
+        Predicate<BlockPos> usable = usableTrees(world, job.task.colonyId(), search);
 
         Optional<com.villagecolony.core.colony.model.VillageBounds> zoned = ResourceSearches.zonedBox(
                 world, job.task.colonyId(), ProfessionType.LUMBERJACK,
@@ -277,8 +277,9 @@ public final class TreeChoice {
         return LumberjackWork.Outcome.SEARCHED;
     }
 
-    private static Predicate<BlockPos> usableTrees(ServerWorld world, ResourceSearches.Plan search) {
+    private static Predicate<BlockPos> usableTrees(ServerWorld world, java.util.UUID colonyId, ResourceSearches.Plan search) {
         return log -> search.inside().test(log)
+                && TreeOrders.fits(world, colonyId, log) // Regra 684
                 && !TreeClaims.isTaken(log)
                 && !TreeMarks.isRejected(world, log)
                 && !TreeMarks.isOutOfReach(world, log);
@@ -302,7 +303,7 @@ public final class TreeChoice {
         ResourceSearches.Plan search = ResourceSearches.current(
                 world, job.task.colonyId(), ProfessionType.LUMBERJACK, job.center,
                 LumberjackWork.searchRadius, LumberjackWork.searchRadius != LumberjackWork.SEARCH_RADIUS);
-        Predicate<BlockPos> usable = usableTrees(world, search);
+        Predicate<BlockPos> usable = usableTrees(world, job.task.colonyId(), search);
         Predicate<BlockPos> species = WantedTree.species(world, job.task);
         return nearbyKnownTree(world, villager, job, usable, species)
                 .map(tree -> tryTree(world, villager, job, storage, tree, usable, species, false))

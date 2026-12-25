@@ -18,6 +18,16 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.312] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.312.md), com evidências e o que olhar no próximo jogo.
+
+- O buraco entre a mina e uma caverna funda fecha mesmo com um mineiro caído nele (Regra 680).
+- O mineiro que boia na água de uma caverna sai pelo degrau vizinho (Regra 681).
+- A rota de fuga dá a volta em quedas de quatro blocos ou mais (Regra 682).
+- Quem está na mina não é chamado para nivelar o chão da vila (Regra 683).
+- O lenhador para de derrubar a espécie que já tem 640 troncos guardados (Regra 684).
+
 ## [0.4.311] — candidata de 2026-12-25
 
 - [Registro da versão](docs/releases/v0.4.311.md), com evidências e o que olhar no próximo jogo.

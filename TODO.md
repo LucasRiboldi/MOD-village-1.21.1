@@ -36,7 +36,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🔴 **1 nota do jogo da 0.4.310 (25-12, taiga); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-0308-04310-auditoria.md).
   - [x] 0.4.311: abate dos porcos, visita ao curral, lã nos baús da vila e raposa fora do curral, Regras 676 a 679.
   - [ ] Playtest 0.4.311: perto de quatro adultos de cada espécie a partir do terceiro dia; `VC_CULL` no log; mais carne assada que moradores; nenhuma raposa no curral.
-  - [ ] Sem nota: mineiros presos na caverna sob o nível de y 42, morte por queda na rota de fuga, Lenhador corta no teto de troncos, nivelamento chama mineiro do fundo da mina (0.4.312).
+  - [x] 0.4.312: mineiros presos na caverna, queda na rota de fuga, Lenhador no teto de troncos e nivelamento que chamava mineiro, Regras 680 a 684.
+  - [ ] Playtest 0.4.312: nenhum mineiro parado embaixo do primeiro nível; `VC_DETOUR_FLOAT` no log; nenhum tronco no chão com 640 guardados.
 - [ ] 🔴 **7 notas do jogo da 0.4.308 (25-12, planície nevada); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-0002-04308-auditoria.md).
   - [x] 0.4.309: mina no lago, mineiros à espera da escada e mineiros presos na mina velha, Regras 668 a 670.
   - [ ] Playtest 0.4.309: a boca da mina fica no lugar quando a escada passa por um lago; mais de um mineiro cavando; ninguém embaixo da mina velha.

@@ -8,6 +8,7 @@ import com.villagecolony.fabric.brain.WorkTargets;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -74,6 +75,9 @@ public final class LevelingShift {
             return;
         }
         if (tag == null) {
+            if (isDownTheMine(world, colony.id(), villager.getBlockPos())) {
+                return;
+            }
             Idle idle = IDLE.get(id);
             if (!full || idle == null || now - idle.last() > 20 || now - idle.since() < IDLE_BEFORE_SHIFT
                     || WorkTargets.of(id).isPresent() || !GradeWork.hasPending(world, colony.id())) return;
@@ -93,6 +97,12 @@ public final class LevelingShift {
             villager.swingHand(Hand.MAIN_HAND);
             WorkTime.groundWork(id, now);
         }
+    }
+
+    /** Se este lugar fica dentro de uma mina da colônia, ou na caverna embaixo dela (Regra 683). */
+    static boolean isDownTheMine(ServerWorld world, UUID colonyId, BlockPos at) {
+        return VillageColonyMod.MINES.inColony(colonyId).stream()
+                .anyMatch(mine -> MineWalk.inside(mine, at) || MineWalk.isLost(world, mine, at));
     }
 
     static long begin(VillagerEntity villager, long now) {

@@ -17,6 +17,7 @@ import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.PublicChests;
+import com.villagecolony.fabric.integration.ItemCeiling;
 import com.villagecolony.fabric.integration.TreeHarvester;
 import com.villagecolony.fabric.integration.TreeScanner;
 import com.villagecolony.fabric.integration.VillageTrees;
@@ -31,8 +32,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * A ordem de limpeza — Regra 510, ADR-085: o lenhador sem pedido derruba as árvores e os troncos de dentro da vila, mesmo
- * com o teto de madeira cheio, e a tarefa fecha quando não sobra nenhuma. O bosque, o viveiro em volta do baú dele e as
+ * A ordem de limpeza — Regra 510, ADR-085: o lenhador sem pedido derruba as árvores e os troncos de dentro da vila, menos os
+ * da espécie que está no teto de 10 pilhas (Regra 684), e a tarefa fecha quando não sobra nenhuma. O bosque, o viveiro em volta do baú dele e as
  * árvores da casa do ofício ficam, menos a até {@value #CENTER_RADIUS} blocos do centro, que sai primeiro (Regra 524). As
  * mudas do que ele limpa não voltam para o lugar.
  */
@@ -133,17 +134,22 @@ final class TreeOrders {
 
         Optional<BlockPos> central = TreeScanner.findNearestLog(world, MinecraftTypeAdapter.toBlockPos(colony.center()),
                 CENTER_RADIUS, log -> isCentral(colony.id(), log) && colony.bounds().filter(box -> box.containsColumn(log.getX(),
-                        log.getZ())).isPresent() && free(world, log) && !TreeHarvester.plan(world, log).isEmpty());
+                        log.getZ())).isPresent() && free(world, colony.id(), log) && !TreeHarvester.plan(world, log).isEmpty());
 
         return central.isPresent() ? central : colony.bounds().flatMap(box -> insideTree(world, colony, box, here));
     }
 
-    private static boolean free(ServerWorld world, BlockPos log) {
-        return !TreeClaims.isTaken(log) && !TreeMarks.isRejected(world, log) && !TreeMarks.isOutOfReach(world, log);
+    /** Se a vila ainda guarda a tora desta árvore: a espécie não está no teto de 10 pilhas (Regras 432 e 684). */
+    static boolean fits(ServerWorld world, UUID colonyId, BlockPos log) {
+        return !ItemCeiling.stops(colonyId, world.getBlockState(log).getBlock().asItem());
+    }
+
+    private static boolean free(ServerWorld world, UUID colonyId, BlockPos log) {
+        return fits(world, colonyId, log) && !TreeClaims.isTaken(log) && !TreeMarks.isRejected(world, log) && !TreeMarks.isOutOfReach(world, log);
     }
 
     private static Optional<BlockPos> insideTree(ServerWorld world, Colony colony, VillageBounds box, BlockPos here) {
-        java.util.function.Predicate<BlockPos> wanted = log -> box.containsColumn(log.getX(), log.getZ()) && free(world, log)
+        java.util.function.Predicate<BlockPos> wanted = log -> box.containsColumn(log.getX(), log.getZ()) && free(world, colony.id(), log)
                 && !isKept(colony.id(), log);
 
         TreeScanner.findNearestLog(world, MinecraftTypeAdapter.toBlockPos(colony.center()),

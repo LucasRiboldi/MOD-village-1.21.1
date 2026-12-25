@@ -2,6 +2,17 @@
 
 # Development-Log.md
 
+## 25-12-2026 — 0.4.312, mina e madeira
+
+Segunda parte da opção B do autor sobre o [jogo da 0.4.310](../../testing/relatorios/jogo-20261225-0308-04310-auditoria.md) (Regras 680 a 684).
+Três mineiros ficaram no canto de uma caverna diante de um degrau livre. A caverna foi copiada do mundo salvo para um GameTest: no seco o
+mineiro sobe em 10 tiques; com água no pé do degrau, o desvio falha com a mensagem do jogo. Duas pistas no log apontam para a água: o
+encalhado ficou 25.000 tiques sem uma linha de subida, o que só acontece com quem não está no chão (`ClimbOut.pass`), e o preso se soltou
+dois segundos depois de a mina fechar 28 vãos. O mundo salvo já estava seco. O vão ficava aberto porque `MineCeilings` esperava quem estava
+perdido a até 16 blocos, mesmo sem volta a pé; agora `lostOf` só conta quem tem `MineWalk.wayBack`.
+`DetourMoves` cobra 60 a mais pelo piso sobre poço. `TreeOrders.fits` consulta `ItemCeiling` nas buscas de árvore, menos na do lote.
+Sentinela `fast` `20261225T072039Z`: 2.299 unitários, 7 testes de propriedades e 1.755 GameTests, sem falha.
+
 ## 25-12-2026 — 0.4.311, rebanho
 
 Primeira parte da opção B do autor sobre o [jogo da 0.4.310](../../testing/relatorios/jogo-20261225-0308-04310-auditoria.md) (Regras 676 a 679).

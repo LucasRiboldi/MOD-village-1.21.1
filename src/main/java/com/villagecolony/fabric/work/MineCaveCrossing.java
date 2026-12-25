@@ -9,6 +9,7 @@ import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.FallingBlock;
+import net.minecraft.block.ShapeContext;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -68,7 +69,7 @@ final class MineCaveCrossing {
             return false;
         }
         Optional<Block> stone = MineShell.wallFor(world, at, state);
-        if (stone.isEmpty()) {
+        if (stone.isEmpty() || !world.canPlace(stone.get().getDefaultState(), at, ShapeContext.absent())) {
             return false;
         }
         ColonyEdits.remember(MinecraftTypeAdapter.toColonyPos(at));

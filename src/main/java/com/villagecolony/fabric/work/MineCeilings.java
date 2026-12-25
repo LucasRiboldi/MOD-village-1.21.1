@@ -9,6 +9,7 @@ import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.core.construction.model.ColonyEdits;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -25,7 +26,7 @@ import java.util.WeakHashMap;
  *
  * <p>A parede do salão fecha quando o vão dela dá numa caverna (Regra 659, {@link MineHallWalls}); a que foi cavada de
  * propósito por quem o alarga fica aberta (Regra 193). Com um aldeão da mina
- * perdido a até {@value #NEAR} blocos, o vão espera ele voltar ({@link MineWalk#wayBack}).
+ * perdido a até {@value #NEAR} blocos e com volta a pé, o vão espera ele voltar ({@link MineWalk#wayBack}).
  */
 final class MineCeilings {
 
@@ -73,7 +74,8 @@ final class MineCeilings {
         int closed = 0;
         for (BlockPos at : holes) {
             var wall = MineShell.wallFor(world, at, world.getBlockState(at));
-            if (wall.isEmpty() || isNear(lost, at)) {
+            if (wall.isEmpty() || isNear(lost, at)
+                    || !world.canPlace(wall.get().getDefaultState(), at, ShapeContext.absent())) {
                 continue;
             }
             ColonyEdits.remember(MinecraftTypeAdapter.toColonyPos(at));
@@ -87,9 +89,13 @@ final class MineCeilings {
         return closed;
     }
 
-    /** Os aldeões fora da mina, na fenda ou na caverna que ela cruzou (Regra 565). */
+    /**
+     * Os aldeões fora da mina, na fenda ou na caverna que ela cruzou, que ainda voltam a pé (Regra 565). Quem caiu onde não
+     * há volta não segura o vão aberto, por onde os outros cairiam: ele sai cavando (Regra 680).
+     */
     static List<? extends VillagerEntity> lostOf(ServerWorld world, Mine mine) {
-        return world.getEntitiesByType(EntityType.VILLAGER, villager -> MineWalk.isLost(world, mine, villager.getBlockPos()));
+        return world.getEntitiesByType(EntityType.VILLAGER, villager -> MineWalk.isLost(world, mine, villager.getBlockPos())
+                && MineWalk.wayBack(world, mine, villager.getBlockPos()).isPresent());
     }
 
     static boolean isNear(List<? extends VillagerEntity> lost, BlockPos at) {
