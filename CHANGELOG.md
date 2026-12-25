@@ -18,6 +18,18 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.307] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.307.md), com evidências e o que olhar no próximo jogo.
+
+- Feno solto, vaso em buraco e planta sem apoio saem do chão da vila antes do nivelamento (Regra 655).
+- A muda da vila sobe ou desce com o chão (Regra 656).
+- O degrau da porta sai na pedra do bioma (Regra 657).
+- O bloco de fuga que virou piso da mina vira enchimento, e a escada é conferida em qualquer ramal (Regra 658).
+- Túnel e salão que dão em caverna ganham parede (Regra 659).
+- O baú armadilhado só é feito para a obra (Regra 660).
+- O baú do alto da pilha conta como alcançado do pé dela (Regra 661).
+
 ## [0.4.306] — candidata de 2026-12-24
 
 - [Registro da versão](docs/releases/v0.4.306.md), com evidências e o que olhar no próximo jogo.

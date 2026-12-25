@@ -147,4 +147,16 @@ public class ItemStockGameTest implements FabricGameTest {
             context.complete();
         });
     }
+
+    /** Regra 660: o baú armadilhado não entra no estoque de nenhuma oficina; o baú comum entra. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "craft_stock_catalog", tickLimit = 20)
+    public void noWorkshopStocksTrappedChests(TestContext context) {
+        Colony colony = Colony.create(UUID.randomUUID(),
+                MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(2, 2, 2))));
+        List<Item> all = ItemStock.read(context.getWorld(), colony).values().stream().flatMap(List::stream).toList();
+
+        context.assertTrue(!all.contains(Items.TRAPPED_CHEST), "Regra 660: o baú armadilhado está no estoque");
+        context.assertTrue(all.contains(Items.CHEST), "o baú comum saiu do estoque");
+        context.complete();
+    }
 }

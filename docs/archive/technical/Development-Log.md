@@ -2,6 +2,12 @@
 
 # Development-Log.md
 
+## 24-12-2026 — 0.4.307, chão e mina
+
+- Primeira versão da opção B do jogo da 0.4.306 (Regras 655 a 661). Onze testes de jogo falharam antes da correção, pela causa esperada.
+- O buraco da escada da mina vinha da própria limpeza: o pedregulho de fuga virava piso e era recolhido depois.
+- Sentinela `fast` `20261225T000808Z`: 2.294 unitários, 7 testes de propriedades e 1.722 GameTests, sem falha. JAR com SHA-256 `b7390b0de8e1b6b348b3e2fa9fbb1f77ff222ddde0ac6c36ca495602b62f90f3` nas três cópias.
+
 ## 24-12-2026 — 0.4.302, estoque
 
 - Última versão da opção C (Regras 432, 433 e 627 a 630). Nove testes de jogo e o do molde do armazém falharam antes da correção.

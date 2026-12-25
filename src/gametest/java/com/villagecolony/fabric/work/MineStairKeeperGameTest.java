@@ -135,4 +135,38 @@ public class MineStairKeeperGameTest implements FabricGameTest {
             world.setBlockState(cell, block.getDefaultState());
         }
     }
+
+    /** Regra 658: o pedregulho de fuga que virou degrau da mina não some, e a escada é conferida de qualquer ramal. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stair_keeper", tickLimit = 20)
+    public void theEscapeStepInTheStairBecomesItsFloor(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos start = context.getAbsolutePos(new BlockPos(0, HEIGHT - 40, 0));
+        MineShaft shaft = MineShaft.from(MinecraftTypeAdapter.toColonyPos(start), Side.EAST);
+        UUID colonyId = UUID.randomUUID();
+        int flight = MineShaft.HELIX_SIDE * MineShaft.STAIR_STEP_BLOCKS;
+        Mine mine = Mine.restore(colonyId, shaft, flight);
+        VillageColonyMod.MINES.restore(mine);
+        long placed = 5_000_000;
+        try {
+            fill(world, start, Blocks.STONE);
+            cut(world, shaft, 0, flight);
+            BlockPos step = MinecraftTypeAdapter.toBlockPos(shaft.positionAt(MineShaft.STAIR_STEP_BLOCKS)).down();
+            BlockPos broken = MinecraftTypeAdapter.toBlockPos(shaft.positionAt(2 * MineShaft.STAIR_STEP_BLOCKS)).down();
+            world.setBlockState(step, Blocks.COBBLESTONE.getDefaultState());
+            world.setBlockState(broken, Blocks.AIR.getDefaultState());
+            TemporarySteps.placed(step, placed);
+
+            TemporarySteps.sweep(world, placed + TemporarySteps.LIFETIME + 1);
+            context.assertTrue(world.getBlockState(step).isSolidBlock(world, step),
+                    "Regra 658: o pedregulho de fuga deixou um buraco na escada");
+
+            MineStairKeeper.next(world, mine, mine.arm(1));
+            context.assertTrue(world.getBlockState(broken).isSolidBlock(world, broken),
+                    "Regra 658: com o mineiro em outro ramal, o degrau sem piso ficou aberto");
+        } finally {
+            VillageColonyMod.MINES.removeOfColony(colonyId);
+            fill(world, start, Blocks.AIR);
+        }
+        context.complete();
+    }
 }

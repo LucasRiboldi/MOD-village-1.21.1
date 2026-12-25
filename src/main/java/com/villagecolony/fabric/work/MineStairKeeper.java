@@ -48,8 +48,8 @@ final class MineStairKeeper {
 
     /** O próximo corte que a escada pede antes de qualquer outro: o conserto, depois o patamar devido. */
     static Optional<BlockPos> next(ServerWorld world, Mine mine, MineArm arm) {
+        check(world, mine, mine.arm(0)); // Regra 658: a escada é de todos, de qualquer ramal
         if (arm == mine.arm(0)) {
-            check(world, mine, arm);
             Optional<BlockPos> repair = pendingRepair(world, mine);
             if (repair.isPresent()) {
                 return repair;
@@ -126,6 +126,7 @@ final class MineStairKeeper {
         }
         CHECKED.put(mine.id(), now);
         MineCeilings.close(world, mine); // Regra 566
+        int sealed = MineNetworkKeeper.seal(world, mine); // Regra 659
 
         Set<ColonyPos> stairFloors = new HashSet<>();
         for (MineShaft stage : mine.graph().previousStages()) {
@@ -170,9 +171,9 @@ final class MineStairKeeper {
             }
         }
         BLOCKED.put(mine.id(), blocked);
-        if (filled > 0 || walls > 0 || !blocked.isEmpty()) {
-            VillageColonyMod.LOGGER.info("VC_MINE_STAIR_CHECK mine={} floors={} network={} filled={} walls={} blocked={} rule=423,428",
-                    mine.id(), floors.size(), network.size(), filled, walls, blocked.size());
+        if (filled > 0 || walls > 0 || sealed > 0 || !blocked.isEmpty()) {
+            VillageColonyMod.LOGGER.info("VC_MINE_STAIR_CHECK mine={} floors={} network={} filled={} walls={} sealed={} blocked={} rule=423,428,659",
+                    mine.id(), floors.size(), network.size(), filled, walls, sealed, blocked.size());
         }
     }
 }

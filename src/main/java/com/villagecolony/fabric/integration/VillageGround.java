@@ -390,12 +390,10 @@ public final class VillageGround {
 
     /**
      * Plantas soltas não sobrevivem ao nivelamento; lavoura não é flora espontânea. Flor e muda no topo não são o chão:
-     * a varredura passa por elas, ou a coluna fica de pé (Regra 251).
+     * a varredura passa por elas, ou a coluna fica de pé (Regra 251). O arbusto seco, a baga e o cogumelo contam (Regra 655).
      */
     private static boolean isFlora(BlockState state) {
-        return state.isOf(Blocks.SHORT_GRASS) || state.isOf(Blocks.TALL_GRASS)
-                || state.isOf(Blocks.FERN) || state.isOf(Blocks.LARGE_FERN) || state.isIn(BlockTags.FLOWERS)
-                || state.isIn(BlockTags.SAPLINGS);
+        return LoosePlants.isLoose(state) || state.isIn(BlockTags.FLOWERS) || state.isIn(BlockTags.SAPLINGS);
     }
 
     /**

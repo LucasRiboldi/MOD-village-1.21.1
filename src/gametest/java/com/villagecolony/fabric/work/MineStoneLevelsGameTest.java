@@ -241,4 +241,53 @@ public class MineStoneLevelsGameTest implements FabricGameTest {
             MineCeilings.close(world, mine);
         }
     }
+
+    /** Regra 659: a parede do salão que dá para uma caverna fecha; o que o mineiro alargou de propósito fica (Regra 193). */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stone_levels", tickLimit = 40)
+    public void theHallWallOverACaveCloses(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        MineShaft top = topLevel(context);
+        Mine mine = deepMine(colonyId, top);
+        List<BlockPos> box = rock(world, top, true);
+        List<BlockPos> hall = new ArrayList<>();
+        for (int index = top.shared(); index < top.armEnd(); index++) {
+            hall.add(MinecraftTypeAdapter.toBlockPos(top.positionAt(index)));
+        }
+
+        try {
+            // De cada lado do salão, um vão de pedra que não é passagem: um dá numa caverna sem chão, o outro só foi alargado.
+            List<BlockPos> gaps = new ArrayList<>();
+            for (Direction side : Direction.Type.HORIZONTAL) {
+                hall.stream().filter(cell -> cell.getY() == top.hallFloor().y() + 1).map(cell -> cell.offset(side))
+                        .filter(at -> !hall.contains(at) && !MineFlooding.isPassage(at) && !MineFlooding.isPassage(at.offset(side))
+                                && MineShell.wallFor(world, at, Blocks.AIR.getDefaultState()).isPresent()
+                                && world.getBlockState(at).isOf(Blocks.STONE)
+                                && world.getBlockState(at.offset(side)).isOf(Blocks.STONE)
+                                && gaps.stream().noneMatch(gap -> gap.isWithinDistance(at, 4)))
+                        .findFirst().ifPresent(at -> {
+                            gaps.add(at);
+                            world.setBlockState(at, Blocks.AIR.getDefaultState());
+                            world.setBlockState(at.offset(side), Blocks.AIR.getDefaultState());
+                            if (gaps.size() == 1) {
+                                world.setBlockState(at.offset(side).down(), Blocks.AIR.getDefaultState());
+                                world.setBlockState(at.offset(side).down(2), Blocks.AIR.getDefaultState());
+                            }
+                        });
+            }
+            context.assertTrue(gaps.size() >= 2, "a arena não tem dois lados do salão livres: " + gaps.size());
+            BlockPos gap = gaps.get(0);
+            BlockPos widened = gaps.get(1);
+
+            closeAll(world, mine);
+
+            context.assertTrue(world.getBlockState(widened).isAir(), "Regra 193: o alargamento do salão foi tapado");
+
+            context.assertTrue(!world.getBlockState(gap).isAir(), "Regra 659: a parede do salão em " + gap.toShortString()
+                    + " ficou aberta para a caverna");
+        } finally {
+            cleanUp(world, colonyId, box);
+        }
+        context.complete();
+    }
 }

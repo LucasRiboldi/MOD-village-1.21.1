@@ -11,6 +11,7 @@ import com.villagecolony.fabric.integration.RoadIndex;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ChestBlock;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -261,6 +262,17 @@ public final class ReachMap {
         return false;
     }
 
+    /** Se se chega a pé a este baú; o empilhado é alcançado do pé da pilha (Regra 661). */
+    static boolean chestReached(ServerWorld world, Set<BlockPos> seen, BlockPos chest) {
+        BlockPos foot = chest;
+
+        while (world.getBlockState(foot.down()).getBlock() instanceof ChestBlock) {
+            foot = foot.down();
+        }
+
+        return reaches(seen, foot, 1);
+    }
+
     static void finish(ServerWorld world, Colony colony, Sweep sweep) {
         Map<String, BlockPos> places = new LinkedHashMap<>();
 
@@ -281,9 +293,10 @@ public final class ReachMap {
         List<String> unreached = new ArrayList<>();
 
         for (Map.Entry<String, BlockPos> place : places.entrySet()) {
-            int around = place.getKey().startsWith("chest") ? 1 : 2;
+            boolean reached = place.getKey().startsWith("chest") ? chestReached(world, sweep.seen, place.getValue())
+                    : reaches(sweep.seen, place.getValue(), 2);
 
-            if (!reaches(sweep.seen, place.getValue(), around)) {
+            if (!reached) {
                 unreached.add(place.getKey());
             }
         }

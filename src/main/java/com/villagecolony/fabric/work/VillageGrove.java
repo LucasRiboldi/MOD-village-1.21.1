@@ -282,6 +282,11 @@ public final class VillageGrove {
         return "desert".equals(HousePlans.paletteOf(world, colony.center()).style());
     }
 
+    /** O nivelamento levou a muda para outra altura (Regra 656): ela continua no bosque. */
+    static void moved(BlockPos from, BlockPos to) {
+        GROVES.values().forEach(grove -> grove.replaceAll(ground -> ground.equals(from) ? to : ground));
+    }
+
     /** As mudas de agora, para o teste. */
     static List<BlockPos> of(UUID colonyId) {
         return List.copyOf(GROVES.getOrDefault(colonyId, List.of()));

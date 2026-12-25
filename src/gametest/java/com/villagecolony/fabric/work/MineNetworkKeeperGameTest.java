@@ -89,4 +89,50 @@ public class MineNetworkKeeperGameTest implements FabricGameTest {
     private static BlockPos at(MineRound.Gallery gallery, ColonyPos feet, int row, int lane, int height) {
         return MinecraftTypeAdapter.toBlockPos(gallery.cell(feet, row, lane, height));
     }
+
+    /** Regra 659: a galeria aberta que perdeu piso, parede ou teto para uma caverna é fechada de novo. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_network_cave")
+    public void theGalleryOpenedToACaveIsClosedAgain(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        ColonyPos feet = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(2, 170, 6)));
+        MineRound.Gallery gallery = new MineRound.Gallery(Side.EAST, 8);
+        MineRound round = new MineRound(feet, List.of(gallery), false);
+        BlockPos origin = MinecraftTypeAdapter.toBlockPos(feet);
+        BlockPos low = origin.add(-2, -4, -5);
+        BlockPos high = origin.add(12, 6, 5);
+        Mine mine = Mine.restore(colonyId, MineShaft.from(new ColonyPos(feet.x(), feet.y() + 40, feet.z()), Side.NORTH), 0);
+
+        try {
+            for (BlockPos at : BlockPos.iterate(low, high)) {
+                world.setBlockState(at, Blocks.STONE.getDefaultState());
+            }
+            for (int row = 1; row <= 5; row++) {
+                for (int lane = -1; lane <= 1; lane++) {
+                    for (int height = 0; height < MineShaft.HEADROOM; height++) {
+                        world.setBlockState(at(gallery, feet, row, lane, height), Blocks.AIR.getDefaultState());
+                    }
+                }
+            }
+            List<BlockPos> holes = List.of(at(gallery, feet, 4, 0, -1), at(gallery, feet, 4, 2, 0), at(gallery, feet, 4, -2, 1),
+                    at(gallery, feet, 4, 0, MineShaft.HEADROOM), at(gallery, feet, 5, 2, 1));
+            holes.forEach(at -> world.setBlockState(at, Blocks.AIR.getDefaultState()));
+            mine.graph().recordRound(round);
+            VillageColonyMod.MINES.restore(mine);
+
+            MineStairKeeper.check(world, mine, mine.arm(0));
+
+            for (BlockPos hole : holes) {
+                context.assertTrue(!world.getBlockState(hole).isAir(), "Regra 659: o vão em "
+                        + hole.subtract(origin).toShortString() + " da galeria aberta ficou aberto");
+            }
+            context.assertTrue(world.getBlockState(at(gallery, feet, 4, 0, 0)).isAir(), "a passagem foi tapada");
+        } finally {
+            for (BlockPos at : BlockPos.iterate(low, high)) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState());
+            }
+            VillageColonyMod.MINES.removeOfColony(colonyId);
+        }
+        context.complete();
+    }
 }

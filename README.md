@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.306%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.307%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.306 alpha**, candidata jogada em 24-12 no deserto. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.306](docs/releases/v0.4.306.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.307 alpha**, candidata de 24-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.307](docs/releases/v0.4.307.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,8 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.306 alpha** em um mundo novo, com comandos liberados. Confira o chão perto das obras e das portas, que não
+Comece a **0.4.307 alpha** em um mundo novo, com comandos liberados. Confira o chão sem planta no ar, feno ou vaso soltos, o
+degrau das portas na pedra do bioma e a mina com piso, paredes e teto inteiros até o fundo. Da 0.4.306, confira o chão perto das obras e das portas, que não
 deve subir e descer, e se dá para entrar em toda casa a pé. Da 0.4.305, confira as árvores em volta da vila, o armazém de pilhas
 altas, os gatos fora do curral e se a obra de arenito não para. Da 0.4.304, confira o piso das casas do
 deserto, a areia que não cai, os baús encostados na parede e o grafo em cima do chão. Da 0.4.303, confira os mineiros no nível mais fundo, sem ir e
@@ -1090,6 +1091,13 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 652 | **A frente da porta alcança a porta** (opção B do autor 24-12, jogo da 0.4.304: "todas portas tem acesso com um bloco na altura do chao na frente da porta do lado de fora"). O chão da frente fica no máximo 1 bloco abaixo do piso da porta, contados os degraus da casa. Mais fundo, ele sobe, e a porta conta como sem caminho até lá. A porta mais de 2 blocos acima do chão não é térrea (Regra 335). ADR-093. Candidata | `DoorAccessTest`, `GradeSettledGameTest` |
 | 653 | **Uma conta só de portas** (opção B do autor 24-12, jogo da 0.4.304: o plano acusava 2 portas fechadas e a medição do terreno, nenhuma; completa as Regras 617 e 618). O plano acha as entradas, e a medição do terreno confere as mesmas. O chão debaixo do beiral conta como chão, e a entrada fica do lado que sai da casa. ADR-093. Candidata | `GradeSettledGameTest`, `TerrainChronicleGameTest` |
 | 654 | **O degrau que corta a rua vem antes** (opção B do autor 24-12, jogo da 0.4.304: "como os dados do medir terreno e grafos podem ajudar no serviço de nivelamento"; completa a Regra 597). A coluna da linha do grafo com degrau de 2 ou mais para a vizinha entra na frente da fila do Zelador, junto das portas sem caminho. ADR-093. Candidata | `GradeSettledGameTest` |
+| 655 | **O chão solto da vila sai antes do nivelamento** (opção B do autor 24-12, jogo da 0.4.306: planta seca, feno e vaso que travavam o chão; completa as Regras 251, 331 e 601). Antes de cada leitura do plano, o fardo de feno fora das estruturas vai para os baús, a planta sem apoio some e o vaso caído num buraco sai, com o buraco tapado pelo chão da vizinha. No nascimento da vila, o arbusto seco, a baga e o cogumelo não contam como chão. Ficam a coluna do jogador, o que a colônia construiu e o vaso no nível do chão. `VC_GROUND_CLUTTER`. Candidata | `GroundClutterGameTest`, `VillageGroundGameTest` |
+| 656 | **A muda da vila anda com o chão** (opção B do autor 24-12, jogo da 0.4.306: muda no fundo de um poço; emenda a Regra 601). A coluna da muda que a vila plantou é nivelada como as outras, e a muda volta em cima, com a marca de árvore da vila e o lugar no bosque. Candidata | `GroundClutterGameTest` |
+| 657 | **A escada da porta é da pedra do bioma** (opção B do autor 24-12, jogo da 0.4.306; troca a escada de madeira de 02-10). O degrau na frente da porta alta é de arenito no deserto e na praia, de arenito vermelho nos ermos e de pedregulho no resto. A escada já posta fica. Candidata | `FoundationPreparationGameTest` |
+| 658 | **O degrau de fuga não abre buraco na escada** (opção B do autor 24-12, jogo da 0.4.306; emenda as Regras 377 e 423). O pedregulho de fuga que ficou no lugar de um piso da mina vira o enchimento dela em vez de sumir. A escada é conferida de qualquer ramal, e não só do primeiro. Candidata | `MineStairKeeperGameTest` |
+| 659 | **A mina aberta fica fechada** (opção B do autor 24-12, jogo da 0.4.306: "a mina toda sempre com chão, paredes e teto"; completa as Regras 428, 566 e 633). A galeria já aberta que perdeu piso, parede ou teto para uma caverna é fechada de novo. A parede do salão que dá numa caverna fecha; o alargamento da Regra 193 fica aberto, e quem alarga não corta a pedra que abre para uma caverna. Com um aldeão perdido a até 16 blocos, o vão espera. Candidata | `MineNetworkKeeperGameTest`, `MineStoneLevelsGameTest` |
+| 660 | **Baú armadilhado só para a obra** (opção B do autor 24-12, jogo da 0.4.306). Nenhuma oficina o faz para o estoque. A obra que o pede continua recebendo. Candidata | `ItemStockGameTest` |
+| 661 | **O baú do alto da pilha se alcança do pé dela** (opção B do autor 24-12, jogo da 0.4.306: o mapa de alcance acusava os baús altos do armazém). O alcance a pé do baú empilhado é medido do baú de baixo. Candidata | `ReachMapGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1257,6 +1265,11 @@ precisam **concordar**.
 | 433 | Emenda de 24-12 (Regra 648) | O armazém pequeno novo tem 7 de altura e pilhas de 5 baús, 50 no total |
 | 601 | Emenda de 24-12 (Regra 646) | O arbusto seco não volta |
 | 588 | Emenda de 24-12 (Regras 650 e 651) | A coluna pronta não é planejada de novo perto da mudança, e a estrutura com porta também guarda a altura |
+| 377 | Emenda de 24-12 (Regra 658) | O degrau de fuga que virou piso da mina não some: vira o enchimento dela |
+| 428 | Emenda de 24-12 (Regra 659) | Depois da primeira fileira de túnel, a fileira aberta para uma caverna também é da rede, e é fechada |
+| 566 | Emenda de 24-12 (Regra 659) | A parede do salão que dá numa caverna também fecha |
+| 193 | Emenda de 24-12 (Regra 659) | Quem alarga o salão não corta a pedra que abre para uma caverna |
+| 601 | Emenda de 24-12 (Regra 656) | A muda que a vila plantou anda com o chão |
 
 ---
 

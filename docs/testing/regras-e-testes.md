@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 540
+- **Cita a regra:** 547
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -203,7 +203,7 @@ classe prova menos ainda.
 | 190 | Cru na reserva (jogo 11-05): com o cru nos baús e a reserva impedindo assar, o fundidor l… | classe | CrusherGameTest, FurnaceFeedGameTest, SmelterGathersGameTest |
 | 191 | Pedido sem resultado espera (autor 11-05): 3 fechamentos seguidos sem peça seguram o pedi… | cita | TaskLoopGuardTest |
 | 192 | Tora é do carpinteiro (autor 11-05): sem peça a fazer, os outros ofícios fecham a tarefa… | classe | BuilderMaterialsGameTest, ChainRootsGameTest, ColonyFixture |
-| 193 | Mineiro alarga o nível (autor 11-05): quem espera ramal cava em volta do salão, até 6 ané… | cita | MinerGameTest |
+| 193 | Mineiro alarga o nível (autor 11-05): quem espera ramal cava em volta do salão, até 6 ané… | cita | MineStoneLevelsGameTest, MinerGameTest |
 | 194 | Coleta no expediente (autor 11-05): abate do pastor e item do chão só no expediente; emen… | classe | FlockHarvestGameTest, FlockHarvestTest, FlockSurplusGameTest |
 | 195 | Reunião do fim do dia (autor 11-05): o expediente acaba em 10000 tiques; até 11000 os ald… | cita | ShepherdGameTest, WorkClockTest |
 | 196 | Curral antes do poste (autor 11-05): o pastor leva o animal solto ou amarrado ao curral c… | cita | PenAccessGameTest, ShepherdGameTest |
@@ -664,3 +664,10 @@ classe prova menos ainda.
 | 652 | A frente da porta alcança a porta (opção B do autor 24-12, jogo da 0.4.304: "todas portas… | cita | DoorAccessTest, GradeSettledGameTest |
 | 653 | Uma conta só de portas (opção B do autor 24-12, jogo da 0.4.304: o plano acusava 2 portas… | cita | GradeSettledGameTest |
 | 654 | O degrau que corta a rua vem antes (opção B do autor 24-12, jogo da 0.4.304: "como os dad… | cita | GradeSettledGameTest |
+| 655 | O chão solto da vila sai antes do nivelamento (opção B do autor 24-12, jogo da 0.4.306: p… | cita | GroundClutterGameTest, VillageGroundGameTest |
+| 656 | A muda da vila anda com o chão (opção B do autor 24-12, jogo da 0.4.306: muda no fundo de… | cita | GroundClutterGameTest |
+| 657 | A escada da porta é da pedra do bioma (opção B do autor 24-12, jogo da 0.4.306; troca a e… | cita | FoundationPreparationGameTest |
+| 658 | O degrau de fuga não abre buraco na escada (opção B do autor 24-12, jogo da 0.4.306; emen… | cita | MineStairKeeperGameTest |
+| 659 | A mina aberta fica fechada (opção B do autor 24-12, jogo da 0.4.306: "a mina toda sempre… | cita | MineNetworkKeeperGameTest, MineStoneLevelsGameTest |
+| 660 | Baú armadilhado só para a obra (opção B do autor 24-12, jogo da 0.4.306). Nenhuma oficina… | cita | ItemStockGameTest |
+| 661 | O baú do alto da pilha se alcança do pé dela (opção B do autor 24-12, jogo da 0.4.306: o… | cita | ReachMapGameTest |

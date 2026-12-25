@@ -442,7 +442,8 @@
       "com.villagecolony.fabric.work.MineBunkerFreeGameTest",
       "com.villagecolony.fabric.work.MineSalvageGameTest",
       "com.villagecolony.fabric.work.DesertSupplyGameTest",
-      "com.villagecolony.fabric.work.GradeSettledGameTest"
+      "com.villagecolony.fabric.work.GradeSettledGameTest",
+      "com.villagecolony.fabric.work.GroundClutterGameTest"
     ]
   },
   "depends": {

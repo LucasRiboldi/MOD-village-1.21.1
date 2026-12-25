@@ -43,27 +43,32 @@ public final class PathObstacles {
                 continue;
             }
 
-            for (ItemStack drop : Block.getDroppedStacks(state, world, at, world.getBlockEntity(at))) {
-                int left = drop.getCount();
-
-                for (ColonyPos chest : chests) {
-                    left = ChestDepositor.deposit(world, chest, drop.getItem(), left);
-
-                    if (left == 0) {
-                        break;
-                    }
-                }
-
-                if (left > 0) {
-                    world.spawnEntity(new ItemEntity(world, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5,
-                            drop.copyWithCount(left)));
-                }
-            }
-
-            world.setBlockState(at, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+            take(world, at, chests);
             cleared++;
         }
 
         return cleared;
+    }
+
+    /** Tira este bloco e guarda o que ele solta nos baús; o que não couber fica no chão. */
+    public static void take(ServerWorld world, BlockPos at, List<ColonyPos> chests) {
+        for (ItemStack drop : Block.getDroppedStacks(world.getBlockState(at), world, at, world.getBlockEntity(at))) {
+            int left = drop.getCount();
+
+            for (ColonyPos chest : chests) {
+                left = ChestDepositor.deposit(world, chest, drop.getItem(), left);
+
+                if (left == 0) {
+                    break;
+                }
+            }
+
+            if (left > 0) {
+                world.spawnEntity(new ItemEntity(world, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5,
+                        drop.copyWithCount(left)));
+            }
+        }
+
+        world.setBlockState(at, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
     }
 }

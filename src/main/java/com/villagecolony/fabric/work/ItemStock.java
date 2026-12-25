@@ -341,6 +341,8 @@ public final class ItemStock {
         Registries.ITEM.stream().filter(item -> item instanceof BlockItem)
                 .filter(item -> FAMILIES.contains(CraftFamily.of(pathOf(item)))).forEach(seen::add);
 
+        seen.remove(Items.TRAPPED_CHEST); // Regra 660: só a obra que o pede o faz
+
         // Sem argila, a reserva das oficinas acompanha a troca da obra (Regra 352).
         if (!ConstructionPalette.hasClay(world, colony)) {
             seen.removeIf(item -> item instanceof BlockItem block && ConstructionPalette.isTerracotta(block.getBlock()));

@@ -403,7 +403,7 @@ final class GroundSmoothing {
         world.setBlockState(at.setY(target), surface, Block.NOTIFY_ALL);
         com.villagecolony.fabric.integration.EditLedger.mod(world, at.setY(target).toImmutable(), surface, system); // Regra 345
         DesertGround.firm(world, at.toImmutable()); // Regra 638
-        GroundPlants.plant(world, x, target, z, plant, system);
+        GroundPlants.plant(world, x, top, target, z, plant, system);
 
         return true;
     }
@@ -458,7 +458,7 @@ final class GroundSmoothing {
         for (int y = Math.min(top, target); y <= Math.max(top + 1, target); y++) {
             at.setY(y);
             BlockState state = world.getBlockState(at);
-            boolean empty = state.isAir() || state.isReplaceable() || GroundPlants.isLoose(at, state);
+            boolean empty = state.isAir() || state.isReplaceable() || GroundPlants.isLoose(state);
 
             if (!state.getFluidState().isEmpty()) {
                 return "fluid:" + name(state);

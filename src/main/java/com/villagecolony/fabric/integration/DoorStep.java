@@ -1,12 +1,16 @@
 package com.villagecolony.fabric.integration;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.fabric.world.MineFill;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StairsBlock;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.biome.Biome;
 
 /**
  * O degrau na frente da porta de um lote elevado — decisão do autor,
@@ -18,11 +22,10 @@ import net.minecraft.util.math.Direction;
  * voltar a um. Na frente de rua comum a diferença já é um, e nada é posto
  * sobre a rua.
  *
- * <p><b>O degrau de cima é escada de madeira</b> — pedido do autor,
- * 2026-10-02: <i>"se a entrada da estrutura tiver 2 blocos em relação à rua,
- * adicionar automaticamente uma escada de madeira"</i>. O último bloco de cada
- * coluna é {@code oak_stairs}, subindo para a casa; o que vai por baixo dele,
- * quando a diferença passa de dois, continua solo do bioma.
+ * <p><b>O degrau de cima é a escada da pedra do bioma</b> (Regra 657): arenito no
+ * deserto e na praia, arenito vermelho nos ermos e pedregulho no resto, subindo
+ * para a casa; o que vai por baixo dele, quando a diferença passa de dois,
+ * continua solo do bioma.
  */
 public final class DoorStep {
 
@@ -58,11 +61,19 @@ public final class DoorStep {
 
         if (placed > 0) {
             VillageColonyMod.LOGGER.info(
-                    "Laid {} step blocks (oak stairs on top) in front of the door of the lot at {} — it sits above the street",
+                    "Laid {} step blocks (biome stairs on top) in front of the door of the lot at {} — it sits above the street",
                     placed, site.origin());
         }
 
         return placed;
+    }
+
+    /** A escada da frente da porta neste bioma. */
+    static Block stairFor(RegistryEntry<Biome> biome) {
+        Block stone = MineFill.fillFor(biome).getBlock();
+
+        return stone == Blocks.SANDSTONE ? Blocks.SANDSTONE_STAIRS
+                : stone == Blocks.RED_SANDSTONE ? Blocks.RED_SANDSTONE_STAIRS : Blocks.COBBLESTONE_STAIRS;
     }
 
     /**
@@ -100,7 +111,7 @@ public final class DoorStep {
             boolean last = floor - (top + 2) < 2;
 
             world.setBlockState(at, last
-                    ? Blocks.OAK_STAIRS.getDefaultState().with(StairsBlock.FACING, up)
+                    ? stairFor(world.getBiome(at)).getDefaultState().with(StairsBlock.FACING, up)
                     : VillageBiomes.foundationGroundAt(world, at).getDefaultState());
             top++;
             placed++;

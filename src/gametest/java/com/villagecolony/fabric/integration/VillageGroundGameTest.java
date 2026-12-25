@@ -346,4 +346,35 @@ public class VillageGroundGameTest implements FabricGameTest {
                 "a coluna com minério não desceu até o alvo");
         context.complete();
     }
+
+    /** Regra 655: o arbusto seco e o cogumelo do chão cortado saem com ele no nascimento da vila, e não ficam no ar. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_ground_height", tickLimit = 5)
+    public void thePlantOfTheCutGroundDoesNotFloat(TestContext context) {
+        ServerWorld world = context.getWorld();
+        ProtoChunk chunk = new ProtoChunk(new ChunkPos(90_004, 90_004), UpgradeData.NO_UPGRADE_DATA, world,
+                world.getRegistryManager().get(RegistryKeys.BIOME), null);
+        int x = chunk.getPos().getStartX();
+        int z = chunk.getPos().getStartZ();
+        net.minecraft.block.Block[] plants = {Blocks.DEAD_BUSH, Blocks.SWEET_BERRY_BUSH, Blocks.RED_MUSHROOM};
+
+        for (int dx = 0; dx < plants.length; dx++) {
+            for (int y = 55; y < 70; y++) {
+                chunk.setBlockState(new BlockPos(x + dx, y, z), Blocks.DIRT.getDefaultState(), false);
+            }
+            chunk.setBlockState(new BlockPos(x + dx, 70, z), Blocks.GRASS_BLOCK.getDefaultState(), false);
+            chunk.setBlockState(new BlockPos(x + dx, 71, z), plants[dx].getDefaultState(), false);
+        }
+        Heightmap.populateHeightmaps(chunk, EnumSet.of(Heightmap.Type.WORLD_SURFACE_WG, Heightmap.Type.OCEAN_FLOOR_WG));
+        chunk.setStatus(ChunkStatus.CARVERS);
+
+        for (int dx = 0; dx < plants.length; dx++) {
+            int top = VillageGround.topOf(chunk, x + dx, z, 80);
+
+            context.assertTrue(top == 70, plants[dx] + " contou como chão, em " + top);
+            VillageGround.column(world, chunk, x + dx, z, top, 66, false);
+            context.assertTrue(chunk.getBlockState(new BlockPos(x + dx, 71, z)).isAir(), plants[dx] + " ficou no ar");
+        }
+
+        context.complete();
+    }
 }

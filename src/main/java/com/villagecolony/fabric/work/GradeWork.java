@@ -469,6 +469,7 @@ final class GradeWork {
             return Optional.of(known);
         }
 
+        GroundClutter.clear(world, colony); // Regra 655: o que está solto sai antes de o plano ler as alturas
         Optional<GradeSurvey.Survey> survey = GradeSurvey.read(world, colony);
 
         if (survey.isEmpty()) {

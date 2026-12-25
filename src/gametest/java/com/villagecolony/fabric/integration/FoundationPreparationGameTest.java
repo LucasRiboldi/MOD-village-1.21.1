@@ -192,10 +192,10 @@ public final class FoundationPreparationGameTest implements FabricGameTest {
         context.assertTrue(context.getWorld().getBlockState(context.getAbsolutePos(front.up(2))).isAir(),
                 "o degrau subiu até a altura do piso e fechou a porta");
 
-        // Pedido do autor, 2026-10-02: o degrau é escada de madeira, subindo para a casa.
+        // Regra 657: o degrau é a escada da pedra do bioma, subindo para a casa.
         net.minecraft.block.BlockState step = context.getWorld().getBlockState(context.getAbsolutePos(front.up()));
 
-        context.assertTrue(step.isOf(Blocks.OAK_STAIRS), "o degrau devia ser escada de madeira, é " + step);
+        context.assertTrue(step.isOf(Blocks.COBBLESTONE_STAIRS), "Regra 657: o degrau devia ser escada de pedregulho, é " + step);
         context.assertTrue(step.get(net.minecraft.block.StairsBlock.FACING) == net.minecraft.util.math.Direction.SOUTH,
                 "a escada devia subir para a casa (sul), sobe para " + step.get(net.minecraft.block.StairsBlock.FACING));
         context.complete();
@@ -203,7 +203,7 @@ public final class FoundationPreparationGameTest implements FabricGameTest {
 
     /** Três abaixo do piso: terra embaixo, escada em cima. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "foundation_preparation")
-    public void aDeeperFrontGetsGroundUnderTheWoodenStair(TestContext context) {
+    public void aDeeperFrontGetsGroundUnderTheStair(TestContext context) {
         BlockPos floor = new BlockPos(5, 5, 5);
         BlockPos front = floor.north().down(4);
         context.setBlockState(front, Blocks.GRASS_BLOCK);
@@ -223,9 +223,9 @@ public final class FoundationPreparationGameTest implements FabricGameTest {
         net.minecraft.block.BlockState below = context.getWorld().getBlockState(context.getAbsolutePos(front.up()));
         net.minecraft.block.BlockState top = context.getWorld().getBlockState(context.getAbsolutePos(front.up(2)));
 
-        context.assertTrue(!below.isAir() && !below.isOf(Blocks.OAK_STAIRS),
+        context.assertTrue(!below.isAir() && !below.isOf(Blocks.COBBLESTONE_STAIRS),
                 "embaixo da escada devia ir solo, foi " + below);
-        context.assertTrue(top.isOf(Blocks.OAK_STAIRS), "o degrau de cima devia ser escada de madeira, é " + top);
+        context.assertTrue(top.isOf(Blocks.COBBLESTONE_STAIRS), "Regra 657: o degrau de cima devia ser escada, é " + top);
         context.assertTrue(context.getWorld().getBlockState(context.getAbsolutePos(front.up(3))).isAir(),
                 "o degrau subiu até a altura do piso");
         context.complete();
@@ -296,5 +296,19 @@ public final class FoundationPreparationGameTest implements FabricGameTest {
         )).withStreetLayer(0);
         ColonyPos origin = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(relativeOrigin));
         return ConstructionProject.plan(UUID.randomUUID(), blueprint, origin);
+    }
+
+    /** Regra 657: a escada da porta é da pedra do bioma — arenito no deserto, arenito vermelho nos ermos, pedregulho no resto. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "foundation_preparation")
+    public void theDoorStepFollowsTheBiome(TestContext context) {
+        var biomes = context.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.BIOME);
+
+        java.util.Map.of(net.minecraft.world.biome.BiomeKeys.DESERT, Blocks.SANDSTONE_STAIRS,
+                net.minecraft.world.biome.BiomeKeys.BADLANDS, Blocks.RED_SANDSTONE_STAIRS,
+                net.minecraft.world.biome.BiomeKeys.TAIGA, Blocks.COBBLESTONE_STAIRS).forEach((biome, stairs) ->
+                context.assertTrue(DoorStep.stairFor(biomes.entryOf(biome)) == stairs,
+                        "Regra 657: em " + biome.getValue() + " a escada devia ser " + stairs + ", é "
+                                + DoorStep.stairFor(biomes.entryOf(biome))));
+        context.complete();
     }
 }

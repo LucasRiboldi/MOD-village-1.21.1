@@ -4,7 +4,6 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineGraph;
 import com.villagecolony.core.construction.model.MineShaft;
-import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.core.construction.model.ColonyEdits;
@@ -24,7 +23,8 @@ import java.util.WeakHashMap;
  * O teto e o chão da mina fecham também onde ela cruzou uma caverna — Regra 566. A casca (Regra 427) só vai em volta da
  * célula que o mineiro corta; a célula que já era vão nunca é cortada, e a fenda acima dela ficava aberta.
  *
- * <p>Só em cima e embaixo: a parede do salão é cavada de propósito por quem o alarga (Regra 193). Com um aldeão da mina
+ * <p>A parede do salão fecha quando o vão dela dá numa caverna (Regra 659, {@link MineHallWalls}); a que foi cavada de
+ * propósito por quem o alarga fica aberta (Regra 193). Com um aldeão da mina
  * perdido a até {@value #NEAR} blocos, o vão espera ele voltar ({@link MineWalk#wayBack}).
  */
 final class MineCeilings {
@@ -35,6 +35,9 @@ final class MineCeilings {
     private static final int NEAR = 16;
 
     private record Span(MineShaft shaft, int from, int to) {
+    }
+
+    private record Cell(MineShaft shaft, int index) {
     }
 
     private static final Map<Mine, Integer> CURSOR = new WeakHashMap<>();
@@ -57,20 +60,20 @@ final class MineCeilings {
         int start = CURSOR.getOrDefault(mine, 0) % total;
         int looks = Math.min(CELLS, total);
         List<BlockPos> holes = new ArrayList<>();
+        MineHallWalls walls = new MineHallWalls(world, mine);
         for (int look = 0; look < looks; look++) {
-            collect(world, cellAt(spans, (start + look) % total), holes);
+            collect(world, cellAt(spans, (start + look) % total), walls, holes);
         }
         CURSOR.put(mine, (start + looks) % total);
         if (holes.isEmpty() || (MineAnnexes.touch(world, mine, holes) > 0)) {
             return 0; // A estrutura encostada entrou no mapa (Regra 558): a próxima passagem confere de novo.
         }
 
-        List<? extends VillagerEntity> lost = world.getEntitiesByType(EntityType.VILLAGER,
-                villager -> MineWalk.isLost(world, mine, villager.getBlockPos()));
+        List<? extends VillagerEntity> lost = lostOf(world, mine);
         int closed = 0;
         for (BlockPos at : holes) {
             var wall = MineShell.wallFor(world, at, world.getBlockState(at));
-            if (wall.isEmpty() || lost.stream().anyMatch(villager -> villager.getBlockPos().isWithinDistance(at, NEAR))) {
+            if (wall.isEmpty() || isNear(lost, at)) {
                 continue;
             }
             ColonyEdits.remember(MinecraftTypeAdapter.toColonyPos(at));
@@ -78,15 +81,24 @@ final class MineCeilings {
             closed++;
         }
         if (closed > 0) {
-            VillageColonyMod.LOGGER.info("VC_MINE_CEILING mine={} closed={} first={} rule=566",
+            VillageColonyMod.LOGGER.info("VC_MINE_CEILING mine={} closed={} first={} rule=566,659",
                     mine.id().toString().substring(0, 8), closed, holes.getFirst().toShortString());
         }
         return closed;
     }
 
-    /** O vão em cima e embaixo de uma célula aberta da mina, quando ele é ar ou líquido. */
-    private static void collect(ServerWorld world, ColonyPos cell, List<BlockPos> holes) {
-        BlockPos at = MinecraftTypeAdapter.toBlockPos(cell);
+    /** Os aldeões fora da mina, na fenda ou na caverna que ela cruzou (Regra 565). */
+    static List<? extends VillagerEntity> lostOf(ServerWorld world, Mine mine) {
+        return world.getEntitiesByType(EntityType.VILLAGER, villager -> MineWalk.isLost(world, mine, villager.getBlockPos()));
+    }
+
+    static boolean isNear(List<? extends VillagerEntity> lost, BlockPos at) {
+        return lost.stream().anyMatch(villager -> villager.getBlockPos().isWithinDistance(at, NEAR));
+    }
+
+    /** O vão em cima e embaixo de uma célula aberta da mina, quando ele é ar ou líquido, e o da parede do salão na caverna. */
+    private static void collect(ServerWorld world, Cell cell, MineHallWalls walls, List<BlockPos> holes) {
+        BlockPos at = MinecraftTypeAdapter.toBlockPos(cell.shaft().positionAt(cell.index()));
         if (!world.isChunkLoaded(at) || !MineRock.isOpenSpace(world, at, world.getBlockState(at))) {
             return;
         }
@@ -97,14 +109,17 @@ final class MineCeilings {
                 holes.add(near);
             }
         }
+        if (cell.index() >= cell.shaft().shared()) {
+            walls.collect(at, cell.shaft().hallFloor(), holes);
+        }
     }
 
-    private static ColonyPos cellAt(List<Span> spans, int index) {
+    private static Cell cellAt(List<Span> spans, int index) {
         int left = index;
         for (Span span : spans) {
             int size = span.to() - span.from();
             if (left < size) {
-                return span.shaft().positionAt(span.from() + left);
+                return new Cell(span.shaft(), span.from() + left);
             }
             left -= size;
         }
