@@ -40,7 +40,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] Playtest 0.4.316: `VC_HIRED ... trade=LUMBERJACK` com a obra parada por madeira; os dois lenhadores em árvores diferentes.
   - [x] 0.4.317: cama do filho na vila inteira, sem ofício no nivelamento e volta a seco, Regras 696 a 699 e ADR-097.
   - [ ] Playtest 0.4.317: moradores acompanham as camas (`VC_CHILD_BED`); quem está sem ofício trabalha no chão; menos resgates na água.
-  - [ ] 0.4.318: casca em toda a escada da mina e histórico do nivelamento com as edições do jogador.
+  - [x] 0.4.318: casca em toda a escada da mina e histórico do terreno com quem mexeu em cada coluna, Regras 700 e 701.
+  - [ ] Playtest 0.4.318: escada com a pedra da mina até o fundo; `/vc terreno_historico medir` conta as colunas que o jogador mexeu.
   - [ ] Dois baús fora do alcance.
 - [ ] 🔴 **13 notas do jogo da 0.4.312 (25-12, deserto), foco no nivelamento; opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1057-04312-auditoria.md). Nivelar por lateral de estrutura, base nunca cavada, registro de 3 dias, quadrados coloridos, histórico com edições do jogador, casca na escada da mina e mina abaixo de y 39.
   - [x] 0.4.313: base inteira, escada até a vizinha, nada além de 16 blocos e frente da porta, Regras 685 a 688.

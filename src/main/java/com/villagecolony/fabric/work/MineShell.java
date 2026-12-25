@@ -37,6 +37,9 @@ import java.util.Set;
  * ({@link BlockProtection#mayBreak}), bloco com conteúdo (baú, gerador), leito de rocha, a casca da vila, o lugar
  * onde há alguém de pé e o bloco que não é cheio nem vão (tocha, escada de mão, trilho). Só as seis faces: líquido
  * só entra por face.
+ *
+ * <p>A escada que abriu sem casca a recebe na conferência ({@link MineStairKeeper}, Regra 700): a rampa que cruza um vão,
+ * o trecho de um save antigo e o que um aldeão abriu para sair dali.
  */
 final class MineShell {
 
@@ -101,26 +104,39 @@ final class MineShell {
         return ores;
     }
 
-    /** Fecha as faces vazias de um trecho de escada já aberto (Regras 423 e 427). */
-    static int repairStairWalls(ServerWorld world, BlockPos cell, Set<ColonyPos> minePassages) {
-        int repaired = 0;
-        for (Direction face : Direction.Type.HORIZONTAL) {
+    /** O que a conferência fez num trecho: os vãos fechados e as pedras naturais trocadas pela casca. */
+    record Repair(int closed, int cased) {
+    }
+
+    /**
+     * Completa a casca de um trecho de escada já aberto: fecha o vão dos lados (Regras 423 e 427) e troca a rocha natural
+     * das paredes e do teto pela pedra da mina, até {@code most} blocos (Regra 700). O minério fica para o mineiro, e o vão
+     * do teto é da {@link MineCeilings}.
+     */
+    static Repair finishStairWalls(ServerWorld world, BlockPos cell, Set<ColonyPos> minePassages, int most) {
+        int closed = 0;
+        int cased = 0;
+        for (Direction face : Direction.values()) {
             BlockPos at = cell.offset(face);
-            if (!MineRounds.loaded(world, at) || minePassages.contains(MinecraftTypeAdapter.toColonyPos(at))) {
+            if (face == Direction.DOWN || !MineRounds.loaded(world, at)
+                    || minePassages.contains(MinecraftTypeAdapter.toColonyPos(at))) {
                 continue;
             }
             BlockState state = world.getBlockState(at);
-            if (!state.isAir() && !(state.getBlock() instanceof net.minecraft.block.FluidBlock)) {
+            boolean open = state.isAir() || state.getBlock() instanceof net.minecraft.block.FluidBlock;
+            if (open ? face == Direction.UP : cased >= most || state.isIn(ConventionalBlockTags.ORES)
+                    || !state.isOpaqueFullCube(world, at)) {
                 continue;
             }
             Optional<Block> wall = wallFor(world, at, state);
             if (wall.isPresent()) {
                 ColonyEdits.remember(MinecraftTypeAdapter.toColonyPos(at));
                 world.setBlockState(at, wall.get().getDefaultState());
-                repaired++;
+                closed += open ? 1 : 0;
+                cased += open ? 0 : 1;
             }
         }
-        return repaired;
+        return new Repair(closed, cased);
     }
 
     /** Se a posição é a superfície ou está acima dela: a boca e o chão de cima não viram parede. */

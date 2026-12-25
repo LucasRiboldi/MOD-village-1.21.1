@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 586
+- **Cita a regra:** 588
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -709,3 +709,5 @@ classe prova menos ainda.
 | 697 | O adulto sem ofício ajuda no nivelamento (opção C do autor 25-12, segundo jogo da 0.4.312… | cita | GradeWorkGameTest |
 | 698 | A caminhada longa contorna a água (opção C do autor 25-12, segundo jogo da 0.4.312: 328 r… | cita | DryLegsGameTest, DryRouteTest |
 | 699 | Duas quedas na mesma água largam o destino (opção C do autor 25-12, segundo jogo da 0.4.3… | cita | SurfaceGatheringGameTest, WaterRescueGameTest |
+| 700 | A escada da mina tem casca do começo ao fim (opção C do autor 25-12, segundo jogo da 0.4.… | cita | MineStairKeeperGameTest |
+| 701 | O histórico do terreno diz quem mexeu em cada coluna (opção C do autor 25-12, segundo jog… | cita | TerrainChronicleGameTest, test_terrain_chronicle |

@@ -11,6 +11,13 @@ primeira leitura dela; as construções de hoje saem da conta nos dois lados; e 
 Resultado nesse jogo: colunas com desnível maior que 2 foram de 1.289 para 1.031, e perto das construções de 508 para 272.
 Testes: 11 em `tests/test_terrain_evolution.py`.
 
+## 25-12-2026 — 0.4.318, casca da escada e histórico com as edições
+
+Última parte da opção C do autor sobre o [segundo jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md) (Regras 700 e 701).
+`MineShell.wrap` só age no corte do mineiro. `MineStairKeeper.check` chama agora `MineShell.finishStairWalls`, que também troca a rocha natural, com teto de 64 blocos por conferência.
+`TerrainChronicleCapture.Column` ganha `by`, com os bits de `TerrainEdits` e a marca salva de `PlayerGround`; `scripts/terrain_chronicle.py` soma a marca entre os quadros e a mostra no mapa.
+Sentinela `fast` `20261225T210840Z`: 2.338 unitários, 7 testes de propriedades e 1.776 GameTests, sem falha.
+
 ## 25-12-2026 — 0.4.317, população, sem ofício e água
 
 Terceira parte da opção C do autor sobre o [segundo jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md) (Regras 696 a 699, ADR-097).

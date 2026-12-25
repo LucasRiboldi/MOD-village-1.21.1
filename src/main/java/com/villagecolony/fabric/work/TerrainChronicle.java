@@ -165,7 +165,8 @@ public final class TerrainChronicle {
                 message = "quadro " + revision + (stable ? " estável na janela" : " mudou entre leituras") + ": "
                         + pending.summary.steps() + " degraus maiores que 1, " + pending.summary.closedDoors()
                         + " portas sem caminho, " + pending.summary.water() + " colunas com água, "
-                        + pending.summary.pending() + " sem leitura";
+                        + pending.summary.pending() + " sem leitura, " + pending.summary.player() + " mexidas pelo jogador, "
+                        + pending.summary.mod() + " mexidas pela vila";
                 answer();
             } catch (CompletionException failure) {
                 asked++;
@@ -179,7 +180,7 @@ public final class TerrainChronicle {
     private static final class Published {
         private final long tick;
         private boolean requested;
-        private volatile TerrainChronicleSummary.Summary summary = new TerrainChronicleSummary.Summary(0, 0, 0, 0);
+        private volatile TerrainChronicleSummary.Summary summary = new TerrainChronicleSummary.Summary(0, 0, 0, 0, 0, 0);
         private final long number;
         private final Layout layout;
         private final Column[] columns;

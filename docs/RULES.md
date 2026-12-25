@@ -744,6 +744,8 @@ regra que foi emendada. O corpo de cada regra vive em
 | 697 | **O adulto sem ofício ajuda no nivelamento** (opção C do autor 25-12, segundo jogo da 0.4.312: 9 dos 20 moradores sem ofício, parados; emenda as Regras 481 e 625). Depois de 30 segundos parado ele assume o mesmo turno dos profissionais livres. A criança não trabalha. Candidata | `GradeWorkGameTest` |
 | 698 | **A caminhada longa contorna a água** (opção C do autor 25-12, segundo jogo da 0.4.312: 328 resgates de aldeão parado na água; completa a Regra 278). A caminhada vai por pernas de 24 blocos em linha reta, e a perna seguinte caía do outro lado do lago. Com água no meio, a perna segue a volta por terra, medida numa janela de até 208 blocos, com degraus de até 2. Sem volta a seco ele atravessa, como antes. Vale na superfície, com e sem rua. Candidata | `DryRouteTest`, `DryLegsGameTest` |
 | 699 | **Duas quedas na mesma água largam o destino** (opção C do autor 25-12, segundo jogo da 0.4.312: um fundidor voltou à mesma água atrás da mesma areia). O segundo resgate a até 4 blocos do primeiro, em um minuto, diz que o destino fica além daquela água. O coletor de superfície larga aquela areia e procura outra. Candidata | `WaterRescueGameTest`, `SurfaceGatheringGameTest` |
+| 700 | **A escada da mina tem casca do começo ao fim** (opção C do autor 25-12, segundo jogo da 0.4.312: o fim da descida reta e um trecho do caracol estavam em rocha natural; completa as Regras 423 e 427). A casca só entrava na célula que o mineiro cortava. Agora a conferência da escada, a cada 10 segundos, troca também a rocha natural das paredes e do teto pela pedra da mina, até 64 blocos de cada vez. O minério fica para o mineiro. O que a vila ou o jogador puseram, os baús e a superfície não mudam. Candidata | `MineStairKeeperGameTest` |
+| 701 | **O histórico do terreno diz quem mexeu em cada coluna** (opção C do autor 25-12, segundo jogo da 0.4.312; completa as Regras 583 e 618 e a ADR-090). Cada coluna leva a marca do jogador, da vila ou do mundo. A do jogador vem do save (Regra 334); as outras valem desde que o save abriu, e o relatório as soma entre os quadros. O chat e o relatório contam as colunas do jogador e da vila, e o mapa ganha a visão de quem mexeu. Candidata | `TerrainChronicleGameTest`, `test_terrain_chronicle.py` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -941,6 +943,7 @@ precisam **concordar**.
 | 189, 626 | Emenda de 25-12 (Regra 695) | A obra à espera de madeira conta como fila do lenhador, mesmo sem pedido em aberto; a tora das tábuas que faltam também é madeira da obra |
 | 481, 625 | Emenda de 25-12 (Regra 697) | O turno de nivelamento vale também para o adulto sem ofício |
 | 278 | Emenda de 25-12 (Regra 698) | A volta a seco vale também entre as pernas da caminhada longa, e não só dentro da busca do jogo |
+| 427 | Emenda de 25-12 (Regra 700) | A casca entra também na escada já aberta, na conferência da Regra 423, e não só antes do corte |
 
 ---
 

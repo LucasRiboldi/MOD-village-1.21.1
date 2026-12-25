@@ -25,10 +25,14 @@ import java.util.UUID;
 /**
  * A escada da mina fica inteira, contínua e com 3 de largura (Regra 423): o patamar de cada dobra abre logo depois
  * do seu lance, e a escada já cavada é conferida de tempos em tempos — o degrau sem piso recebe o enchimento da mina,
- * e o bloco que surgiu no caminho vira o próximo corte do mineiro. A mesma conferência cobre as fileiras abertas da
+ * o bloco que surgiu no caminho vira o próximo corte do mineiro, e a parede ou o teto de rocha natural ganha a casca da
+ * mina (Regra 700). A mesma conferência cobre as fileiras abertas da
  * rede gravada (Regra 428, {@link MineNetworkKeeper}).
  */
 final class MineStairKeeper {
+
+    /** Quantas pedras naturais uma conferência troca pela casca: a escada inteira leva uns minutos (Regra 700). */
+    static final int SHELL_PER_CHECK = 64;
 
     /** De quanto em quanto tempo a escada cavada é conferida. */
     static final int CHECK_TICKS = 200;
@@ -146,6 +150,7 @@ final class MineStairKeeper {
 
         int filled = 0;
         int walls = 0;
+        int cased = 0;
         Set<ColonyPos> passages = MineFlooding.passagesOf(mine);
         ArrayDeque<BlockPos> blocked = new ArrayDeque<>();
         for (ColonyPos floor : floors) {
@@ -163,7 +168,9 @@ final class MineStairKeeper {
                 BlockState passage = world.getBlockState(cell);
                 if (MineRock.isOpenSpace(world, cell, passage)) {
                     if (stairFloors.contains(floor)) {
-                        walls += MineShell.repairStairWalls(world, cell, passages);
+                        MineShell.Repair repair = MineShell.finishStairWalls(world, cell, passages, SHELL_PER_CHECK - cased);
+                        walls += repair.closed();
+                        cased += repair.cased(); // Regra 700
                     }
                 } else if (MineRock.isDiggableRock(world, mine, cell)) {
                     blocked.add(cell);
@@ -171,9 +178,9 @@ final class MineStairKeeper {
             }
         }
         BLOCKED.put(mine.id(), blocked);
-        if (filled > 0 || walls > 0 || sealed > 0 || !blocked.isEmpty()) {
-            VillageColonyMod.LOGGER.info("VC_MINE_STAIR_CHECK mine={} floors={} network={} filled={} walls={} sealed={} blocked={} rule=423,428,659",
-                    mine.id(), floors.size(), network.size(), filled, walls, sealed, blocked.size());
+        if (filled > 0 || walls > 0 || cased > 0 || sealed > 0 || !blocked.isEmpty()) {
+            VillageColonyMod.LOGGER.info("VC_MINE_STAIR_CHECK mine={} floors={} network={} filled={} walls={} cased={} sealed={} blocked={} rule=423,428,659,700",
+                    mine.id(), floors.size(), network.size(), filled, walls, cased, sealed, blocked.size());
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.fabric.integration.TerrainEdits;
 import com.villagecolony.core.construction.model.DoorAccess;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.work.TerrainChronicleCapture.Column;
@@ -21,8 +22,10 @@ final class TerrainChronicleSummary {
      * @param closedDoors entradas sem caminho a pé desde a rua, as mesmas que o plano de alturas achou (Regra 653)
      * @param water colunas com água
      * @param pending colunas sem leitura
+     * @param player colunas em que o jogador mexeu (Regra 701)
+     * @param mod colunas em que a vila mexeu desde que o save abriu (Regra 701)
      */
-    record Summary(int steps, int closedDoors, int water, int pending) {
+    record Summary(int steps, int closedDoors, int water, int pending, int player, int mod) {
     }
 
     /** Quanto o chão da porta pode ter mudado desde o plano e ainda ser o mesmo, em blocos. */
@@ -92,7 +95,12 @@ final class TerrainChronicleSummary {
         // Sem alvo: só interessa o que se alcança no chão de hoje.
         int closed = new DoorAccess(today, today, walked, new boolean[width][depth]).read(streets, fronts, sunk).closed().size();
 
-        return new Summary(steps, closed + blocked, water, pending);
+        return new Summary(steps, closed + blocked, water, pending, changedBy(columns, TerrainEdits.PLAYER),
+                changedBy(columns, TerrainEdits.MOD));
+    }
+
+    private static int changedBy(Column[] columns, int who) {
+        return (int) java.util.Arrays.stream(columns).filter(column -> (column.by() & who) != 0).count();
     }
 
     /** Põe na coluna o piso medido mais perto do que o plano leu; falso quando não há piso a até {@value #NEAR} blocos dele. */

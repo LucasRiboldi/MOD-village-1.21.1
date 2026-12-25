@@ -1,5 +1,7 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.fabric.integration.PlayerGround;
+import com.villagecolony.fabric.integration.TerrainEdits;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
@@ -57,7 +59,8 @@ final class TerrainChronicleCapture {
     record Floor(int y16, int rise16, String axis) {}
     record Entrance(int y, String facing, String structure) {}
     record Column(int index, boolean known, int low, Integer ground, Integer top, List<Run> runs,
-                  List<Fluid> fluids, List<Floor> floors, List<Entrance> entrances, List<Integer> edits) {}
+                  List<Fluid> fluids, List<Floor> floors, List<Entrance> entrances, List<Integer> edits,
+                  int by) {}
 
     private TerrainChronicleCapture() {}
 
@@ -90,7 +93,7 @@ final class TerrainChronicleCapture {
         int x = layout.bounds().minX() + index / layout.depth();
         int z = layout.bounds().minZ() + index % layout.depth();
         if (world.getChunkManager().getWorldChunk(x >> 4, z >> 4) == null) {
-            return new Column(index, false, 0, null, null, List.of(), List.of(), List.of(), List.of(), List.of());
+            return new Column(index, false, 0, null, null, List.of(), List.of(), List.of(), List.of(), List.of(), whoChanged(x, z));
         }
 
         int bottom = world.getBottomY();
@@ -175,7 +178,12 @@ final class TerrainChronicleCapture {
         }
         List<Integer> edits = editable(world, x, z, ground, naturalTop, structures, fluids, floors);
         return new Column(index, true, low, ground, top, List.copyOf(runs), List.copyOf(fluids),
-                List.copyOf(floors), List.copyOf(entrances), edits);
+                List.copyOf(floors), List.copyOf(entrances), edits, whoChanged(x, z));
+    }
+
+    /** Quem mexeu nesta coluna, nos bits de {@link TerrainEdits}; a marca do jogador vem também do save (Regra 701). */
+    private static int whoChanged(int x, int z) {
+        return TerrainEdits.of(x, z) | (PlayerGround.isMarked(x, z) ? TerrainEdits.PLAYER : 0);
     }
 
     /** O corpo tem folga também no lado mais baixo de um degrau. Portas de madeira têm eixo de passagem. */

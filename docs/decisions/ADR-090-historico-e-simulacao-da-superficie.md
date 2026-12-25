@@ -25,7 +25,8 @@ A data e os tiques delimitam a janela. Mudanças desfeitas entre leituras podem 
 
 A primeira gravação da sessão, ou após mudança de limites, é completa. As demais trazem as colunas alteradas em relação
 ao quadro anterior. Sem alteração, sai um quadro a cada 6.000 tiques (Regra 618). O jogador pode pedir até 60 quadros seguidos, com o resultado no chat.
-Cada quadro traz o resumo de degraus maiores que 1, portas sem caminho, colunas com água e colunas sem leitura. Os quadros comprimidos são publicados por
+Cada quadro traz o resumo de degraus maiores que 1, portas sem caminho, colunas com água, colunas sem leitura e colunas
+em que o jogador e a vila mexeram. Cada coluna guarda quem mexeu nela (Regra 701). Os quadros comprimidos são publicados por
 arquivo temporário e renomeação, no diretório `villagecolony/terrain-chronicle/<id-da-colônia>/` do save. A sequência
 sobrevive ao reinício. O histórico cresce enquanto a vila estiver sendo monitorada.
 

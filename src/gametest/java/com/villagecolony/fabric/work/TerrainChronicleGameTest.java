@@ -407,4 +407,42 @@ public class TerrainChronicleGameTest implements FabricGameTest {
         villager.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
         villager.setOnGround(true);
     }
+
+    /** Regra 701: cada coluna do histórico diz quem mexeu nela, e a marca do jogador volta com o save. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 40)
+    public void theFrameSaysWhoChangedEachColumn(TestContext context) {
+        var world = context.getWorld();
+        var base = remote(context, 2_760_000);
+        var kept = com.villagecolony.fabric.integration.PlayerGround.snapshot();
+        force(world, base, true);
+        try {
+            var names = new HashMap<BlockState, String>();
+            var layout = layout(base, 4, 1, List.of());
+            for (int x = 0; x < 4; x++) {
+                world.setBlockState(base.east(x), Blocks.STONE.getDefaultState());
+            }
+            com.villagecolony.fabric.integration.TerrainEdits.record(base.east(), com.villagecolony.fabric.integration.TerrainEdits.PLAYER);
+            com.villagecolony.fabric.integration.TerrainEdits.record(base.east(2), com.villagecolony.fabric.integration.TerrainEdits.MOD);
+            // Depois de reabrir o save só esta marca existe: a dos outros vive na memória.
+            com.villagecolony.fabric.integration.PlayerGround.broke(base.east(3), Blocks.DIRT.getDefaultState());
+
+            var columns = new Column[4];
+            for (int i = 0; i < columns.length; i++) {
+                columns[i] = TerrainChronicleCapture.read(world, layout, i, names);
+            }
+
+            context.assertTrue(columns[0].by() == 0 && columns[1].by() == 1 && columns[2].by() == 2 && columns[3].by() == 1,
+                    "Regra 701: quem mexeu em cada coluna: " + java.util.Arrays.stream(columns).map(Column::by).toList());
+            var summary = TerrainChronicleSummary.of(layout, columns, null);
+            context.assertTrue(summary.player() == 2 && summary.mod() == 1,
+                    "Regra 701: o resumo conta 2 do jogador e 1 da vila: " + summary);
+        } finally {
+            for (int x = 0; x < 4; x++) {
+                world.setBlockState(base.east(x), Blocks.AIR.getDefaultState());
+            }
+            com.villagecolony.fabric.integration.PlayerGround.restore(kept);
+            force(world, base, false);
+        }
+        context.complete();
+    }
 }
