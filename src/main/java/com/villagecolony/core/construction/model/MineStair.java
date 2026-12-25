@@ -16,7 +16,8 @@ import java.util.List;
  * dos setores {@value #LANDING_FIRST} até 0, por onde passam as quatro saídas (norte, leste, sul e oeste). O vão de 60°
  * sem patamar fica a nordeste. Assim cada nível desce {@value #LEVEL_DROP} blocos e, em toda coluna do anel, duas
  * passagens ficam pelo menos {@value #MIN_GAP} blocos uma da outra: 3 de altura livre e 1 de piso. Um patamar de uma
- * volta inteira não cabe numa escada que gira sem sair do lugar.
+ * volta inteira não cabe numa escada que gira sem sair do lugar. O último nível pode descer menos, a partir de
+ * {@value #SHORTEST_DROP} (Regra 692): os 48 setores são os mesmos, e o descanso do meio fica mais comprido.
  */
 public final class MineStair {
 
@@ -25,6 +26,9 @@ public final class MineStair {
 
     /** Quanto a escada desce de um nível ao seguinte. */
     public static final int LEVEL_DROP = 24;
+
+    /** O lance mais curto que ainda vira nível: o último, quando o fundo não comporta um inteiro (Regra 692). */
+    public static final int SHORTEST_DROP = 12;
 
     /** Primeiro setor do patamar; o patamar vai até o setor 0, no sentido horário. */
     public static final int LANDING_FIRST = 5;
@@ -49,9 +53,6 @@ public final class MineStair {
 
     /** Raio de fora do anel, em blocos a partir do centro, nos quatro rumos. */
     public static final int OUTER = 6;
-
-    /** O ciclo de um nível, setor a setor: {@code true} desce um bloco, {@code false} fica plano. */
-    private static final boolean[] CYCLE = cycle();
 
     private MineStair() {
     }
@@ -100,14 +101,30 @@ public final class MineStair {
     public static List<Step> descent(int mouthFeet, int levels) {
         List<Step> steps = new ArrayList<>();
         steps.add(new Step(0, mouthFeet, false));
-        int feet = mouthFeet;
         for (int level = 0; level < levels; level++) {
-            for (int index = 0; index < CYCLE.length; index++) {
-                if (CYCLE[index]) {
-                    feet--;
-                }
-                steps.add(new Step((index + 1) % SECTORS, feet, index >= CYCLE.length - LANDING_SECTORS));
+            List<Step> leg = level(mouthFeet - level * LEVEL_DROP, LEVEL_DROP);
+            steps.addAll(leg.subList(1, leg.size()));
+        }
+        return List.copyOf(steps);
+    }
+
+    /**
+     * Os degraus de um nível que desce {@code drop} blocos a partir dos pés {@code firstFeet}: o setor 0 de partida e os
+     * 48 setores do ciclo. O lance mais curto (Regra 692) tem os mesmos setores e o mesmo patamar; só o descanso do meio
+     * cresce.
+     */
+    public static List<Step> level(int firstFeet, int drop) {
+        List<Step> steps = new ArrayList<>();
+        steps.add(new Step(0, firstFeet, false));
+        int rest = 2 * SECTORS - LANDING_SECTORS - drop;
+        int restFrom = (2 * SECTORS - LANDING_SECTORS - rest) / 2;
+        int feet = firstFeet;
+        for (int index = 0; index < 2 * SECTORS; index++) {
+            boolean flat = index >= 2 * SECTORS - LANDING_SECTORS || (index >= restFrom && index < restFrom + rest);
+            if (!flat) {
+                feet--;
             }
+            steps.add(new Step((index + 1) % SECTORS, feet, index >= 2 * SECTORS - LANDING_SECTORS));
         }
         return List.copyOf(steps);
     }
@@ -115,13 +132,5 @@ public final class MineStair {
     /** Se o setor fica no patamar: dos setores {@value #LANDING_FIRST} a 23 e o 0. */
     public static boolean inLanding(int sector) {
         return sector == 0 || sector >= LANDING_FIRST;
-    }
-
-    private static boolean[] cycle() {
-        boolean[] cycle = new boolean[2 * SECTORS];
-        for (int index = 0; index < cycle.length; index++) {
-            cycle[index] = index < 12 || (index >= 16 && index < 28);
-        }
-        return cycle;
     }
 }

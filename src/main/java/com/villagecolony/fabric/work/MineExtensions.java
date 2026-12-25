@@ -26,8 +26,9 @@ import java.util.WeakHashMap;
 /**
  * A mina que não desce mais cresce para os lados — Regra 606. Quando o corredor de uma parede de salão
  * ({@link MineSpine}) está pronto e tem o comprimento inteiro, ele segue por mais um corredor igual, com as galerias
- * dele, até {@value #GENERATIONS} vezes. No fundo, o pedido de minério alonga do nível mais fundo para cima; o de
- * pedregulho alonga os níveis de rocha comum (Regra 564).
+ * dele, até {@value #GENERATIONS} vezes. No fundo, os salões e as redes que a descida deixou para trás vêm antes
+ * (Regra 692); depois o pedido de minério alonga do nível mais fundo para cima, e o de pedregulho alonga os níveis de
+ * rocha comum (Regra 564).
  *
  * <p>Cada parede é de um mineiro por vez. O desenho novo é gravado no mapa da mina como o primeiro.
  */
@@ -69,10 +70,11 @@ final class MineExtensions {
             return Optional.empty();
         }
 
-        List<MineShaft> halls = new ArrayList<>(hallsOf(mine.shaft(), true));
+        List<MineShaft> halls = new ArrayList<>(hallsOf(mine.shaft()));
         halls.addAll(deepHalls(mine));
 
-        Optional<BlockPos> stone = next(world, mine, workerId, halls)
+        Optional<BlockPos> stone = deepRooms(world, mine, workerId)
+                .or(() -> next(world, mine, workerId, halls))
                 .or(() -> MineStoneLevels.dig(world, mine, workerId));
         if (stone.isPresent()) {
             SPENT.remove(mine.id());
@@ -82,26 +84,30 @@ final class MineExtensions {
         return stone;
     }
 
-    /** Os corredores dos níveis prontos de ardósia, do mais fundo para cima: o trabalho de quem espera (Regra 669). */
+    /** Os salões, as redes e os corredores dos níveis prontos de ardósia, do mais fundo para cima (Regra 669). */
     static Optional<BlockPos> inReadyLevels(ServerWorld world, Mine mine, UUID workerId) {
-        return next(world, mine, workerId, deepHalls(mine));
+        return deepRooms(world, mine, workerId).or(() -> next(world, mine, workerId, deepHalls(mine)));
+    }
+
+    /** Os salões e as redes que a descida deixou para trás nos níveis de ardósia (Regra 692). */
+    private static Optional<BlockPos> deepRooms(ServerWorld world, Mine mine, UUID workerId) {
+        return MineStoneLevels.rooms(world, mine, workerId, deepStages(mine));
+    }
+
+    private static List<MineShaft> deepStages(Mine mine) {
+        return List.copyOf(mine.graph().previousStages()).reversed().stream()
+                .filter(stage -> MineGraph.hasHalls(stage) && !MineGraph.isStoneLevel(stage)).toList();
     }
 
     private static List<MineShaft> deepHalls(Mine mine) {
-        List<MineShaft> halls = new ArrayList<>();
-        for (MineShaft stage : List.copyOf(mine.graph().previousStages()).reversed()) {
-            if (!MineGraph.isStoneLevel(stage)) {
-                halls.addAll(hallsOf(stage, false));
-            }
-        }
-        return halls;
+        return deepStages(mine).stream().flatMap(stage -> hallsOf(stage).stream()).toList();
     }
 
     /** Se o alcance inteiro destes salões e dos de rocha comum está carregado: sem isso, não achar pedra não diz nada. */
     private static boolean isLoaded(ServerWorld world, Mine mine, List<MineShaft> deep) {
         List<MineShaft> halls = new ArrayList<>(deep);
         mine.graph().previousStages().stream().filter(MineGraph::isStoneLevel)
-                .forEach(stage -> halls.addAll(hallsOf(stage, true)));
+                .forEach(stage -> halls.addAll(hallsOf(stage)));
         for (MineShaft hall : halls) {
             ColonyPos center = hall.hallFloor();
             for (Side side : Side.values()) {
@@ -122,14 +128,14 @@ final class MineExtensions {
     /** A próxima pedra dos níveis de rocha comum, para o pedido de pedregulho. */
     static Optional<BlockPos> inStoneLevels(ServerWorld world, Mine mine, UUID workerId) {
         return next(world, mine, workerId, mine.graph().previousStages().stream().filter(MineGraph::isStoneLevel)
-                .flatMap(stage -> hallsOf(stage, true).stream()).toList());
+                .flatMap(stage -> hallsOf(stage).stream()).toList());
     }
 
-    /** O salão deste rumo e, com {@code all}, os dos outros ramais do nível: só os da mina são passagem dela. */
-    private static List<MineShaft> hallsOf(MineShaft stage, boolean all) {
+    /** Os quatro salões do nível. */
+    private static List<MineShaft> hallsOf(MineShaft stage) {
         List<MineShaft> halls = new ArrayList<>();
         MineShaft arm = stage;
-        for (int side = 0; side < (all ? Mine.ARMS : 1); side++, arm = arm.turned()) {
+        for (int side = 0; side < Mine.ARMS; side++, arm = arm.turned()) {
             if (!arm.isRamp() && arm.armEnd() > arm.shared()) {
                 halls.add(arm);
             }

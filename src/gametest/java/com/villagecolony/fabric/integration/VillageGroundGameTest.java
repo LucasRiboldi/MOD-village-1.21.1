@@ -6,6 +6,7 @@ import com.villagecolony.core.construction.model.VillageShore;
 import com.villagecolony.core.construction.model.VillageSurface;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
@@ -301,8 +302,9 @@ public class VillageGroundGameTest implements FabricGameTest {
                 "a rua ficou submersa");
         context.assertTrue(chunk.getBlockState(new BlockPos(x, bed + 1, z)).isOf(Blocks.DIRT),
                 "a rua ficou sem base contínua até o leito");
-        context.assertTrue(chunk.getBlockState(new BlockPos(x + lastDry, water, z)).isOf(Blocks.SAND),
-                "a borda seca ficou sem areia");
+        boolean sandy = VillageShore.isSandy(x + lastDry, z, shore.offset(lastDry, 0));
+        context.assertTrue(chunk.getBlockState(new BlockPos(x + lastDry, water, z))
+                .isOf(sandy ? Blocks.SAND : Blocks.GRASS_BLOCK), "Regra 694: a borda seca ficou com o chão errado");
         int previous = water;
         for (int dx = lastDry + 1; dx < width; dx++) {
             int floor = chunk.sampleHeightmap(Heightmap.Type.OCEAN_FLOOR_WG, dx, 0);
@@ -317,6 +319,50 @@ public class VillageGroundGameTest implements FabricGameTest {
             previous = floor;
         }
         context.assertTrue(previous == bed, "o aterro passou da faixa da margem");
+        context.complete();
+    }
+
+    /** Regra 694 (jogo da 0.4.312 na savana): a grama chega à água, com manchas de areia, e a rampa submersa é de terra. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_ground_height", tickLimit = 5)
+    public void theBankIsGrassWithPatchesOfSand(TestContext context) {
+        ServerWorld world = context.getWorld();
+        int sand = 0;
+        int grass = 0;
+
+        for (int away = 0; away < 4; away++) {
+            ProtoChunk chunk = new ProtoChunk(new ChunkPos(90_010, 90_010 + away), UpgradeData.NO_UPGRADE_DATA, world,
+                    world.getRegistryManager().get(RegistryKeys.BIOME), null);
+            chunk.setStatus(ChunkStatus.CARVERS);
+            int x = chunk.getPos().getStartX();
+            int z = chunk.getPos().getStartZ();
+
+            for (int dx = 0; dx < 16; dx++) {
+                for (int dz = 0; dz < 16; dz++) {
+                    chunk.setBlockState(new BlockPos(x + dx, 56, z + dz), Blocks.STONE.getDefaultState(), false);
+                    for (int y = 57; y <= 62; y++) {
+                        chunk.setBlockState(new BlockPos(x + dx, y, z + dz), Blocks.WATER.getDefaultState(), false);
+                    }
+                    int offset = 4 - dx;
+                    VillageSoil.GRASS.fillShore(chunk, x + dx, z + dz, 62, 64, offset);
+                    int top = VillageShore.target(56, 62, 64, offset);
+                    BlockState state = chunk.getBlockState(new BlockPos(x + dx, top, z + dz));
+
+                    if (offset < -7) {
+                        continue;
+                    }
+                    context.assertTrue(offset < 2 || state.isOf(Blocks.GRASS_BLOCK),
+                            "Regra 694: areia longe da beira, a " + offset);
+                    context.assertTrue(offset >= 0 || !state.isOf(Blocks.GRASS_BLOCK), "grama debaixo d'água");
+                    if (offset == 0) {
+                        sand += state.isOf(Blocks.SAND) ? 1 : 0;
+                        grass += state.isOf(Blocks.GRASS_BLOCK) ? 1 : 0;
+                    }
+                }
+            }
+        }
+
+        context.assertTrue(sand + grass == 64 && sand > 0 && grass > sand,
+                "Regra 694: na beira devia haver mais grama que areia: " + grass + " de grama, " + sand + " de areia");
         context.complete();
     }
 

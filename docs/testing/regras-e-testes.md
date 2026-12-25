@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 578
+- **Cita a regra:** 581
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -475,7 +475,7 @@ classe prova menos ainda.
 | 462 | As peças de ofício têm quem as faça (autor 10-12, H5, escolha 🅲; emenda a Regra 26): toch… | cita | BiomePiecesGameTest, CraftFamilyTest, ProfessionReviewGameTest |
 | 463 | O nome do aldeão diz o estado e o motivo (autor 10-12, N23, escolha 🅲): o nome sobre a ca… | cita | ShownStateTest, StateOverlayGameTest |
 | 464 | Sem namoro no expediente (autor 10-12: "nenhum aldeão namora em horário de serviço, nenhu… | cita | CourtshipGameTest |
-| 465 | A mina debaixo da terra (autor 11-12, escolha 🅲 do jogo da 0.4.223, ADR-079: "precisa apr… | cita | MineCircleGameTest, MinePlanTest |
+| 465 | A mina debaixo da terra (autor 11-12, escolha 🅲 do jogo da 0.4.223, ADR-079: "precisa apr… | cita | MineCircleGameTest, MineExtensionsGameTest, MinePlanTest |
 | 467 | Luz fora da mina (autor 11-12, ADR-079 item 9; jogo da 0.4.223 na taiga: o bloco de luz d… | cita | MineLightRingGameTest, MineStepDownGameTest, MineVolumeTest |
 | 468 | Escadaria circular (autor 11-12, ADR-079: "a descida deve formar uma escadaria circular l… | cita | MineCircleGameTest, MineCircleRouteGameTest, MineCircleTest |
 | 469 | O pedreiro faz o pedregulho da obra (autor 11-12, mesma análise: na 0.4.223 a obra espero… | cita | BuildFirstGoodsGameTest |
@@ -701,3 +701,6 @@ classe prova menos ainda.
 | 689 | A zona de quem nivela é um lado de construção (opção B do autor 25-12, jogo da 0.4.312; A… | cita | GradeSideRestGameTest |
 | 690 | O lado pronto descansa três dias (opção B do autor 25-12, jogo da 0.4.312; ADR-095: "luga… | cita | GradeSideRestGameTest, LevelledSidesSavedDataTest, LevelledSidesTest |
 | 691 | Obra nova reabre os lados em volta, e a cor mostra o dia (opção B do autor 25-12, jogo da… | cita | GradeSideRestGameTest, LevelledSidesTest, RoadMapSyncGameTest |
+| 692 | A mina vai primeiro ao fundo (opção C do autor 25-12, segundo jogo da 0.4.312; ADR-096: "… | cita | MineDescentTest, MineExtensionsGameTest, MineStairFirstGameTest |
+| 693 | Cada pedido na altura do minério dele (opção C do autor 25-12, segundo jogo da 0.4.312; A… | cita | MineLakeGameTest, MineStairFirstGameTest |
+| 694 | A margem natural (opção C do autor 25-12, segundo jogo da 0.4.312; ADR-096: "reduzir a ca… | cita | VillageGroundGameTest, VillageShoreTest |

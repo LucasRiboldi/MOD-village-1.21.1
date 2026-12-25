@@ -62,7 +62,7 @@ public final class MineCuts {
             if (round.isPresent()) {
                 return round;
             }
-            if (arm.reachedTheEndOfTheArm()) {
+            if (arm.reachedTheEndOfTheArm() || MineStairFirst.passesTheHalls(world, mine, arm)) { // Regra 692
                 // <b>O teto de raio do autor</b> — 2026-09-04: "o mineiro
                 // deve priorizar o perímetro da vila". Ver MineShaft.ARM.
                 //

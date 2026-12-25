@@ -138,8 +138,9 @@ public final class MineDigging {
         }
 
         UUID mineId = mine.get().id();
-        // Regra 564: o pedido de pedregulho com a mina já na ardósia é cavado nos níveis de cima.
-        Optional<BlockPos> stone = MineStoneLevels.next(world, mine.get(), workerId);
+        // Regra 692: a escada até o fundo vem antes de qualquer pedido. Regras 564 e 693: cada pedido no nível dele.
+        Optional<BlockPos> stone = MineStairFirst.takesTheStair(world, mine.get(), workerId)
+                ? Optional.empty() : MineOreLevels.next(world, mine.get(), workerId);
         if (stone.isPresent()) {
             return stone;
         }

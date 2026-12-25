@@ -23,7 +23,7 @@ import java.util.WeakHashMap;
 /**
  * O pedregulho sai dos níveis de rocha comum — Regra 564: abaixo de y 0 a rocha é ardósia e não serve ao pedido. Com a
  * mina já nessa altura, o mineiro que tem pedido de pedregulho cava os quatro salões e as redes dos níveis circulares
- * de cima ({@link MineGraph#isStoneLevel}); o pedido de minério continua no nível de agora.
+ * de cima ({@link MineGraph#isStoneLevel}); o pedido de minério vai ao nível dele ({@link MineOreLevels}).
  *
  * <p>Cada salão é de um mineiro por vez. Acabados os salões, os corredores deles se alongam ({@link MineExtensions},
  * Regra 606); sem mais nada, o pedido volta à ordem de cavar do nível de agora.
@@ -43,10 +43,7 @@ final class MineStoneLevels {
     /** A próxima pedra dos níveis de rocha comum para este mineiro; vazio quando o pedido ou a mina não são desses. */
     static Optional<BlockPos> next(ServerWorld world, Mine mine, UUID workerId) {
         if (!asksForCobblestone(workerId) || mine.shaft().hallFloor().y() >= 0) {
-            Map<UUID, ColonyPos> held = HALLS.get(mine);
-            if (held != null) {
-                held.remove(workerId);
-            }
+            leaveHall(mine, workerId);
             return Optional.empty();
         }
         return dig(world, mine, workerId);
@@ -54,13 +51,33 @@ final class MineStoneLevels {
 
     /** A próxima pedra dos níveis de rocha comum, qualquer que seja o pedido: é o que a mina esgotada embaixo ainda tem. */
     static Optional<BlockPos> dig(ServerWorld world, Mine mine, UUID workerId) {
+        Optional<BlockPos> room = rooms(world, mine, workerId,
+                mine.graph().previousStages().stream().filter(MineGraph::isStoneLevel).toList());
+        if (room.isPresent()) {
+            return room;
+        }
+        Optional<BlockPos> beyond = MineExtensions.inStoneLevels(world, mine, workerId);
+        if (beyond.isPresent()) {
+            MineClaims.release(workerId);
+            MineStairKeeper.check(world, mine, mine.arm(0));
+        }
+        return beyond;
+    }
+
+    /** O mineiro deixa o salão que tinha: ele foi para a escada ou para o nível de agora. */
+    static void leaveHall(Mine mine, UUID workerId) {
+        Map<UUID, ColonyPos> held = HALLS.get(mine);
+        if (held != null) {
+            held.remove(workerId);
+        }
+    }
+
+    /** A próxima pedra dos quatro salões destes níveis prontos e das redes deles, na ordem dada (Regras 564 e 693). */
+    static Optional<BlockPos> rooms(ServerWorld world, Mine mine, UUID workerId, List<MineShaft> stages) {
         Map<UUID, ColonyPos> held = HALLS.computeIfAbsent(mine, key -> new HashMap<>());
         held.keySet().removeIf(worker -> !isWorking(worker));
 
-        for (MineShaft stage : mine.graph().previousStages()) {
-            if (!MineGraph.isStoneLevel(stage)) {
-                continue;
-            }
+        for (MineShaft stage : stages) {
             MineShaft arm = stage;
             for (int side = 0; side < Mine.ARMS; side++, arm = arm.turned()) {
                 ColonyPos hall = arm.hallFloor();
@@ -68,8 +85,12 @@ final class MineStoneLevels {
                         entry -> !entry.getKey().equals(workerId) && entry.getValue().equals(hall))) {
                     continue;
                 }
-                Optional<BlockPos> stone = inHall(world, mine, arm)
-                        .or(() -> MineRounds.hallNetwork(world, mine, new ColonyPos(hall.x(), hall.y() + 1, hall.z())));
+                Optional<BlockPos> stone = inHall(world, mine, arm);
+                ColonyPos center = new ColonyPos(hall.x(), hall.y() + 1, hall.z());
+                if (stone.isEmpty() && MineRounds.isHallOpen(world, center)
+                        && (side > 0 || MineBunkers.atMainHall(world, mine, stage, center))) {
+                    stone = MineRounds.hallNetwork(world, mine, center);
+                }
                 if (stone.isPresent()) {
                     claim(mine, workerId, held, hall);
                     MineStairKeeper.check(world, mine, mine.arm(0));
@@ -79,12 +100,7 @@ final class MineStoneLevels {
         }
 
         held.remove(workerId);
-        Optional<BlockPos> beyond = MineExtensions.inStoneLevels(world, mine, workerId);
-        if (beyond.isPresent()) {
-            MineClaims.release(workerId);
-            MineStairKeeper.check(world, mine, mine.arm(0));
-        }
-        return beyond;
+        return Optional.empty();
     }
 
     /** O ramal do nível de agora fica livre para quem tem pedido de minério. */

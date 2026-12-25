@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.314%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.315%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.314 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.314](docs/releases/v0.4.314.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.315 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.315](docs/releases/v0.4.315.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.314 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+Comece a **0.4.315 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
 lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
@@ -1136,6 +1136,9 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 689 | **A zona de quem nivela é um lado de construção** (opção B do autor 25-12, jogo da 0.4.312; ADR-095: "a sua zona de trabalho que hoje é um quadrado de blocos, deve ser mudada para um lado de uma estrutura da vila"; emenda as Regras 597 e 611). Cada trabalhador fica num lado até não haver mais coluna a fazer nele, e ninguém mais entra. O próximo lado livre é o do anel mais perto do centro. A frente de porta e o degrau que corta a rua continuam antes de tudo. Longe das construções, onde só a rua muda, vale o setor de 16 blocos. `VC_GRADE_SIDE`. Candidata | `GradeSideRestGameTest`, `WorkSectorsGameTest` |
 | 690 | **O lado pronto descansa três dias** (opção B do autor 25-12, jogo da 0.4.312; ADR-095: "lugar já nivelado pode ser reavaliado a cada 3 dias"; emenda a Regra 357). O dia em que cada lado ficou pronto é guardado com o mundo. O lado em que a leitura do dia não acha nada a fazer também entra no registro. Até o terceiro dia ninguém o mexe, menos a frente de porta e o degrau que corta a rua; depois ele é lido de novo. A coluna que o trabalhador não alcançou deixa o lado aberto para o dia seguinte. `VC_GRADE_SIDES`. Candidata | `LevelledSidesTest`, `LevelledSidesSavedDataTest`, `GradeSideRestGameTest` |
 | 691 | **Obra nova reabre os lados em volta, e a cor mostra o dia** (opção B do autor 25-12, jogo da 0.4.312; ADR-095: "criar um outro símbolo e cor que aparece quando ligo a lista de todos grafos"). A construção que nasce, muda ou termina a até 16 blocos põe de volta na fila os lados das vizinhas. Com `/vc grafos ligar`, a faixa colada em cada lado pronto ganha quadrados transparentes: vermelhos no dia em que ficou pronto, laranja no segundo dia, brancos no terceiro. Depois eles somem. Candidata | `LevelledSidesTest`, `GradeSideRestGameTest`, `RoadMapSyncGameTest` |
+| 692 | **A mina vai primeiro ao fundo** (opção C do autor 25-12, segundo jogo da 0.4.312; ADR-096: "a mina está no andar 88 e pode descer até 130 mas não desceu, por que?"; emenda as Regras 425, 468, 564 e 669). Enquanto a escadaria circular tem nível por descer, um mineiro cava só a escada, qualquer que seja o pedido dele, e os outros trabalham nos níveis prontos. O patamar passa direto, sem salões nem redes; no nível de bunker (Regra 434) o salão principal é aberto antes. O último lance pode ter de 12 a 23 blocos, para o patamar chegar a y -58. Os salões e as redes que ficaram para trás são cavados depois. Candidata | `MineDescentTest`, `MineStairFirstGameTest` |
+| 693 | **Cada pedido na altura do minério dele** (opção C do autor 25-12, segundo jogo da 0.4.312; ADR-096; emenda as Regras 564 e 606). O pedido de ferro é cavado nos salões do nível pronto mais perto de y 16, o de carvão no mais alto e o de pedregulho nos de rocha comum, um salão por mineiro. Com a mina no fundo e menos de 16 de ouro ou de diamante no baú, cada mineiro passa um dia sim, outro não, no nível do que falta mais: o ouro perto de y -16, o diamante no fundo; os mineiros da vila se alternam. Candidata | `MineStairFirstGameTest` |
+| 694 | **A margem natural** (opção C do autor 25-12, segundo jogo da 0.4.312; ADR-096: "reduzir a camada de areia para parecer mais natural"; emenda a ADR-063). Onde o chão da vila aterra a água, a grama chega à beira, e a areia fica em manchas: cerca de um terço da beira e da rampa submersa, com um bloco terra adentro só no meio da mancha. Fora delas a rampa submersa é de terra. A faixa seca tem de 3 a 5,9 blocos e muda de largura a cada poucos passos. No deserto e na terra vermelha o chão já é areia. Vale para a vila que nasce. Candidata | `VillageShoreTest`, `VillageGroundGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1328,6 +1331,8 @@ precisam **concordar**.
 | 600 | Emenda de 25-12 (Regra 687) | O degrau maior que 1 só surge entre duas colunas em que o plano o pede |
 | 597, 611 | Emenda de 25-12 (Regra 689) | A zona de quem nivela é um lado de construção, terminado antes do próximo; o setor de 16 blocos vale só para a rua longe delas |
 | 357 | Emenda de 25-12 (Regra 690) | O lado pronto sai da fila por três dias, e não volta a cada leitura diária |
+| 425, 468 | Emenda de 25-12 (Regra 692) | A escadaria não espera os salões nem as redes do nível para descer, e o último lance pode ser mais curto |
+| 564, 606, 669 | Emenda de 25-12 (Regras 692 e 693) | Com a escada livre, quem tem pedido de pedregulho também a cava; o pedido de minério sai do nível da altura dele, e os salões deixados pela descida vêm antes de alongar corredor |
 
 ---
 

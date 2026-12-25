@@ -300,7 +300,7 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
     /** Não propõe posições abaixo da faixa minerável do mundo. */
     public boolean mayDeepen() {
         if (isCircle()) {
-            return MineCircle.landingFeet(deepened()) >= MinePlan.LOWEST_FEET;
+            return MinePlan.dropFrom(MineCircle.landingFeet(this)) > 0;
         }
 
         return !isRamp() && deepened().lowestPlannedY() >= MINEABLE_BOTTOM;

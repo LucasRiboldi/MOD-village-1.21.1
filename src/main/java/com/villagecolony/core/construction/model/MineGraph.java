@@ -108,12 +108,14 @@ public final class MineGraph {
         return Collections.unmodifiableCollection(stepsTo.values());
     }
 
-    /**
-     * Se o nível é de rocha comum e tem salões (Regra 564): a circular com o piso do salão em y 0 ou acima. Nele os
-     * quatro salões são da mina; nos outros níveis de cima, só o do ramal por onde ela desceu.
-     */
+    /** Se o nível é circular e tem salões: os quatro são da mina, em qualquer altura (Regra 692). */
+    public static boolean hasHalls(MineShaft stage) {
+        return stage.isCircle() && stage.armEnd() > stage.shared();
+    }
+
+    /** Se o nível é de rocha comum e tem salões (Regra 564): a circular com o piso do salão em y 0 ou acima. */
     public static boolean isStoneLevel(MineShaft stage) {
-        return stage.isCircle() && stage.armEnd() > stage.shared() && stage.hallFloor().y() >= 0;
+        return hasHalls(stage) && stage.hallFloor().y() >= 0;
     }
 
     /** As células planejadas dos níveis de cima. */
@@ -122,7 +124,7 @@ public final class MineGraph {
         for (MineShaft stage : stepsTo.values()) {
             cells.addAll(stage.plannedCells());
             MineShaft arm = stage;
-            for (int side = 1; side < Mine.ARMS && isStoneLevel(stage); side++) {
+            for (int side = 1; side < Mine.ARMS && hasHalls(stage); side++) {
                 arm = arm.turned();
                 cells.addAll(arm.plannedCells());
             }

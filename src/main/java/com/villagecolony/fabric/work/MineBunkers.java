@@ -4,6 +4,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineBunker;
 import com.villagecolony.core.construction.model.MineRound;
+import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.type.Side;
@@ -66,7 +67,7 @@ public final class MineBunkers {
     }
 
     /** Tenta abrir o bunker do salão. Retorna falso quando falta carregar uma parede candidata (Regra 434). */
-    static boolean atMainHall(ServerWorld world, Mine mine, ColonyPos center) {
+    static boolean atMainHall(ServerWorld world, Mine mine, MineShaft stage, ColonyPos center) {
         if (DECIDED.contains(center)) {
             return true;
         }
@@ -75,7 +76,7 @@ public final class MineBunkers {
             DECIDED.add(center);
             return true;
         }
-        if (!MineBunker.atLevel(MineEntrance.levelsDown(world, mine.colonyId(), mine))) {
+        if (!MineBunker.atLevel(MineStairFirst.depthOf(world, mine, stage))) {
             DECIDED.add(center);
             return true;
         }

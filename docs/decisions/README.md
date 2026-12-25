@@ -77,3 +77,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [093](ADR-093-chao-pronto-fica-e-porta-medida-no-mundo.md) | O chão pronto fica, e a porta é medida no mundo | Aceita, candidata | |
 | [094](ADR-094-onde-o-frio-nao-entra.md) | Onde o frio não entra: curral, plantação, tocha da colônia e casas | Aceita, candidata | |
 | [095](ADR-095-nivelar-por-lado-de-construcao.md) | Nivelar por lado de construção: base inteira, escada até a vizinha e nada além de 16 blocos | Aceita, candidata | |
+| [096](ADR-096-mina-ao-fundo-primeiro-e-margem-natural.md) | A mina vai ao fundo primeiro, cada pedido sai da altura do minério dele, e a margem da vila é natural | Aceita, candidata | |

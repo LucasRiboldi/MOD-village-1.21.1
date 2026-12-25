@@ -13,7 +13,7 @@ import java.util.UUID;
 /**
  * O trabalho de quem espera a escada — Regra 669: com a escada ocupada por outro, alagada ou barrada, o mineiro cava os
  * salões, as redes e as extensões dos níveis prontos ({@link MineStoneLevels}, {@link MineExtensions}) e, sem nenhum
- * deles, alarga o salão ({@link MineSideWork}). Vale para qualquer pedido de pedra ou minério.
+ * deles, alarga o salão ({@link MineSideWork}). Primeiro vem o nível do pedido dele ({@link MineOreLevels}).
  */
 final class MineWaiting {
 
@@ -30,7 +30,8 @@ final class MineWaiting {
     }
 
     static Optional<BlockPos> next(ServerWorld world, UUID workerId, UUID colonyId, Mine mine) {
-        Optional<BlockPos> stone = MineStoneLevels.dig(world, mine, workerId)
+        Optional<BlockPos> stone = MineOreLevels.next(world, mine, workerId)
+                .or(() -> MineStoneLevels.dig(world, mine, workerId))
                 .or(() -> MineExtensions.inReadyLevels(world, mine, workerId))
                 .or(() -> MineSideWork.nextCut(world, workerId, colonyId, mine));
         if (stone.isPresent()) {

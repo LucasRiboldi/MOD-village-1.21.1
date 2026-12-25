@@ -225,7 +225,7 @@ public final class Mine {
      * do topo, só o ramal zero, que leva ao nível seguinte (Regra 348).
      */
     public int branchesOpenNow() {
-        if (shaft.isRamp() || oneDescent) {
+        if (shaft.isRamp() || oneDescent || isDescending()) {
             return 1;
         }
 
@@ -236,6 +236,11 @@ public final class Mine {
                 .anyMatch(arm -> !arm.isDone() && arm.cut() > shaft.shared());
 
         return pastShared || othersStarted || (!zero.isDone() && zero.cut() >= shaft.carved()) ? ARMS : 1;
+    }
+
+    /** Se a mina circular ainda tem nível embaixo: até o fundo só se cava a escada (Regra 692). */
+    public boolean isDescending() {
+        return shaft.isCircle() && shaft.mayDeepen();
     }
 
     /** Com a escada aberta, os ramais 1 a 3 ainda no trecho comum pulam para a própria galeria. */

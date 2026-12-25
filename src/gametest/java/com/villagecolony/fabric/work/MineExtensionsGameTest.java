@@ -75,6 +75,7 @@ public class MineExtensionsGameTest implements FabricGameTest {
             BlockPos hall = MinecraftTypeAdapter.toBlockPos(mine.arm(arm).shaft().hallFloor()).up();
             world.setBlockState(hall, Blocks.BEDROCK.getDefaultState(), 18);
         }
+        roof(world, bottom, Blocks.STONE);
         VillageColonyMod.MINES.restore(mine);
         UUID miner = UUID.randomUUID();
 
@@ -97,9 +98,21 @@ public class MineExtensionsGameTest implements FabricGameTest {
                 world.setBlockState(MinecraftTypeAdapter.toBlockPos(mine.arm(arm).shaft().hallFloor()).up(),
                         Blocks.AIR.getDefaultState(), 18);
             }
+            roof(world, bottom, Blocks.AIR);
             fixture.cleanUp();
         }
         context.complete();
+    }
+
+    /**
+     * O teto de rocha da mina deste teste: a mina no ar perde os salões na conferência da Regra 465, e a resposta passava
+     * a depender de os pedaços do mapa em volta estarem carregados.
+     */
+    private static void roof(ServerWorld world, MineShaft bottom, net.minecraft.block.Block block) {
+        BlockPos center = MinecraftTypeAdapter.toBlockPos(bottom.hallFloor()).up(10);
+        for (BlockPos at : BlockPos.iterate(center.add(-45, 0, -45), center.add(45, 0, 45))) {
+            world.setBlockState(at, block.getDefaultState(), 18);
+        }
     }
 
     private static MineShaft opening(TestContext context, int away, int mouthY) {
@@ -145,6 +158,10 @@ public class MineExtensionsGameTest implements FabricGameTest {
             }
             order(colony, miner, wanted);
             order(colony, second, wanted);
+            if (mine.isDescending()) {
+                // A escada já é de outro mineiro (Regra 692): estes dois trabalham nos níveis prontos.
+                context.assertTrue(MineClaims.claimArm(mine.id(), UUID.randomUUID(), 1).isPresent(), "escada ocupada");
+            }
 
             Optional<BlockPos> next = MineDigging.nextTarget(world, miner, colony, BlockPos.ORIGIN);
             BlockPos expected = MinecraftTypeAdapter.toBlockPos(ahead(wall, out, MineSpine.MAIN_LENGTH + 1));

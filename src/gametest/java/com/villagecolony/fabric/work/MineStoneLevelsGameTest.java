@@ -125,6 +125,8 @@ public class MineStoneLevelsGameTest implements FabricGameTest {
             order(colonyId, smelter, ResourceType.RAW_IRON);
             BlockPos first = MinecraftTypeAdapter.toBlockPos(top.positionAt(top.shared()));
 
+            // A escada é de outro mineiro (Regra 692): o pedido de pedregulho sobe ao nível de cima.
+            context.assertTrue(MineClaims.claimArm(mine.id(), smelter, 1).isPresent(), "a escada devia estar livre");
             Optional<BlockPos> stone = MineDigging.nextTarget(world, mason, colonyId, BlockPos.ORIGIN);
             context.assertTrue(stone.filter(at -> at.getY() >= 8 && at.isWithinDistance(first, 3)).isPresent(),
                     "Regra 564: o pedido de pedregulho devia sair do salão de rocha comum em " + first.toShortString()

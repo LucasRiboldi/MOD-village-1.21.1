@@ -141,7 +141,7 @@ final class MineCeilings {
             }
             spans.add(new Span(stage, belowTheRun(stage), stage.armEnd()));
             MineShaft arm = stage;
-            for (int side = 1; side < Mine.ARMS && MineGraph.isStoneLevel(stage); side++) {
+            for (int side = 1; side < Mine.ARMS && MineGraph.hasHalls(stage); side++) {
                 arm = arm.turned();
                 spans.add(new Span(arm, arm.shared(), arm.armEnd()));
             }

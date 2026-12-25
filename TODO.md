@@ -33,8 +33,13 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🟡 **Área cercada fora do plano de alturas** — na simulação, 22 de 27 portas ficaram ligadas a pé, com ou sem a rampa. As outras 5 parecem cercadas por áreas fora do plano; conferir em jogo.
 - [ ] 🟠 **Playtest da fornalha e do carvão na 0.4.294** — criar ou abrir o mundo com comandos liberados. Pôr ferro cru na fornalha de uma casa da vila, sem combustível, e ver se ela acende e termina. Conferir se o estoque de carvão para em 16 e se ainda saem tochas para as obras. Se faltar tocha por causa da reserva (`above the reserve of 16` no log), baixar o número da Regra 584.
 - [ ] 🟡 **Procedência da arte (DEC-111)** — declarar o uso de IA no README, inventariar texturas, ícone e estruturas, e decidir o destino de `big_house_mod.nbt`, cópia editada de uma casa do jogo.
-- [ ] 🔴 **2 notas do segundo jogo da 0.4.312 (25-12, savana, 35 dias); espera a escolha A/B/C do autor** — [Auditoria](docs/testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md). A mina só desce depois de cavar o nível inteiro; a margem nasce com faixa de areia de 1 a 4 blocos.
-  - [ ] Achados sem nota: obra sem madeira com 9 aldeões sem ofício; população parada de 17 para 20 em 27 dias; 328 resgates de aldeão na água; dois baús fora do alcance.
+- [ ] 🔴 **2 notas do segundo jogo da 0.4.312 (25-12, savana, 35 dias); opção C escolhida, em quatro versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md). A mina só desce depois de cavar o nível inteiro; a margem nasce com faixa de areia de 1 a 4 blocos.
+  - [x] 0.4.315: escada da mina até o fundo, minério na altura dele e margem natural, Regras 692 a 694 e ADR-096.
+  - [ ] Playtest 0.4.315: a escada chega ao fundo antes dos salões; ferro, ouro e diamante nos baús; margem do lago sem faixa de areia posta pela vila.
+  - [ ] 0.4.316: segundo lenhador quando a obra espera madeira.
+  - [ ] 0.4.317: população parada de 17 para 20 em 27 dias; 9 aldeões sem ofício; 328 resgates de aldeão na água.
+  - [ ] 0.4.318: casca em toda a escada da mina e histórico do nivelamento com as edições do jogador.
+  - [ ] Dois baús fora do alcance.
 - [ ] 🔴 **13 notas do jogo da 0.4.312 (25-12, deserto), foco no nivelamento; opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1057-04312-auditoria.md). Nivelar por lateral de estrutura, base nunca cavada, registro de 3 dias, quadrados coloridos, histórico com edições do jogador, casca na escada da mina e mina abaixo de y 39.
   - [x] 0.4.313: base inteira, escada até a vizinha, nada além de 16 blocos e frente da porta, Regras 685 a 688.
   - [ ] Playtest 0.4.313: chão reto colado em cada casa, também depois de uma obra ao lado; nada mexido longe das construções.

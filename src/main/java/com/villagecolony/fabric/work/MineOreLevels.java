@@ -1,0 +1,122 @@
+package com.villagecolony.fabric.work;
+
+import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.construction.model.Mine;
+import com.villagecolony.core.construction.model.MineGraph;
+import com.villagecolony.core.construction.model.MinePlan;
+import com.villagecolony.core.construction.model.MineShaft;
+import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.core.type.ResourceType;
+import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.core.worker.model.ProfessionType;
+import com.villagecolony.core.worker.model.Worker;
+import com.villagecolony.fabric.integration.ColonyChests;
+import net.minecraft.item.Items;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.UUID;
+
+/**
+ * Cada pedido na altura em que o minério dele é mais comum — Regra 693, ADR-096. O ferro sai do nível mais perto de
+ * y {@value #IRON_FEET}, o carvão do nível mais alto e o pedregulho dos níveis de rocha comum (Regra 564). Com a mina no
+ * fundo e menos de {@value #TREASURE_WANTED} de ouro ou de diamante no baú, cada mineiro passa um dia sim, outro não, no
+ * nível do que falta mais: o ouro perto de y {@value #GOLD_FEET}, o diamante no fundo.
+ */
+final class MineOreLevels {
+
+    static final int IRON_FEET = 16;
+
+    static final int COAL_FEET = 96;
+
+    static final int GOLD_FEET = -16;
+
+    /** Ouro (cru mais lingote) ou diamante no baú abaixo do qual a vila manda buscar mais. */
+    static final int TREASURE_WANTED = 16;
+
+    private static final long DAY = 24_000L;
+
+    /** Por quanto tempo a leitura dos baús vale. */
+    private static final long KEEP_TICKS = 200;
+
+    private record Seen(long at, OptionalInt feet) {
+    }
+
+    private static final Map<UUID, Seen> TREASURE = new HashMap<>();
+
+    static {
+        ServerMemory.register(MineOreLevels.class, TREASURE::clear);
+    }
+
+    private MineOreLevels() {
+    }
+
+    /** A próxima pedra do nível pronto que serve ao pedido; vazio quando ele é cavado no nível de agora. */
+    static Optional<BlockPos> next(ServerWorld world, Mine mine, UUID workerId) {
+        if (!mine.shaft().isCircle() || !MineStoneLevels.isWorking(workerId)) {
+            return MineStoneLevels.next(world, mine, workerId);
+        }
+
+        OptionalInt treasure = mine.isDescending() || !isTreasureDay(world, mine, workerId)
+                ? OptionalInt.empty() : treasureFeet(world, mine);
+        if (treasure.isPresent()) {
+            return MineStoneLevels.rooms(world, mine, workerId, nearerThanNow(mine, treasure.getAsInt()));
+        }
+
+        ResourceType wanted = MinerWork.JOBS.get(workerId).wanted;
+        if (wanted == ResourceType.RAW_IRON || wanted == ResourceType.COAL) {
+            return MineStoneLevels.rooms(world, mine, workerId,
+                    nearerThanNow(mine, wanted == ResourceType.COAL ? COAL_FEET : IRON_FEET));
+        }
+        return MineStoneLevels.next(world, mine, workerId);
+    }
+
+    /** Os níveis prontos com salões, do mais perto de {@code feet} ao mais longe, até o de agora ser o mais perto. */
+    static List<MineShaft> nearerThanNow(Mine mine, int feet) {
+        int now = distance(mine.shaft(), feet);
+        return mine.graph().previousStages().stream().filter(MineGraph::hasHalls)
+                .filter(stage -> mine.isDescending() || distance(stage, feet) < now)
+                .sorted(Comparator.comparingInt(stage -> distance(stage, feet))).toList();
+    }
+
+    private static int distance(MineShaft stage, int feet) {
+        return Math.abs(stage.hallFloor().y() + 1 - feet);
+    }
+
+    /** Um dia sim, outro não; os mineiros da vila se alternam, para um cavar o tesouro e o outro o pedido. */
+    static boolean isTreasureDay(ServerWorld world, Mine mine, UUID workerId) {
+        long before = VillageColonyMod.WORKERS.ofColony(mine.colonyId()).stream()
+                .filter(worker -> worker.profession().filter(ProfessionType.MINER::equals).isPresent())
+                .map(Worker::villagerId).filter(other -> other.compareTo(workerId) < 0).count();
+        return Math.floorMod(world.getTimeOfDay() / DAY + before, 2L) == 1L;
+    }
+
+    /** A altura do que falta mais entre ouro e diamante; no empate, o diamante. */
+    static OptionalInt treasureFeet(ServerWorld world, Mine mine) {
+        Seen seen = TREASURE.get(mine.id());
+        if (seen != null && world.getTime() >= seen.at() && world.getTime() - seen.at() < KEEP_TICKS) {
+            return seen.feet();
+        }
+        OptionalInt feet = VillageColonyMod.COLONIES.find(mine.colonyId()).map(colony -> {
+            List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
+            return scarcer(ColonyChests.countIn(world, chests, Items.RAW_GOLD)
+                    + ColonyChests.countIn(world, chests, Items.GOLD_INGOT),
+                    ColonyChests.countIn(world, chests, Items.DIAMOND));
+        }).orElse(OptionalInt.empty());
+        TREASURE.put(mine.id(), new Seen(world.getTime(), feet));
+        return feet;
+    }
+
+    static OptionalInt scarcer(int gold, int diamonds) {
+        if (Math.min(gold, diamonds) >= TREASURE_WANTED) {
+            return OptionalInt.empty();
+        }
+        return OptionalInt.of(gold < diamonds ? GOLD_FEET : MinePlan.LOWEST_FEET);
+    }
+}

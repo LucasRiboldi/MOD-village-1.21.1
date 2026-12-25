@@ -12,7 +12,8 @@ import java.util.Set;
 /**
  * O plano inteiro da mina, feito na abertura — Regras 465 e 468, ADR-079.
  *
- * <p>A escadaria circular ({@link MineStair}) desce da boca até o último nível acima do fundo. Em cada nível, do
+ * <p>A escadaria circular ({@link MineStair}) desce da boca até o último nível acima do fundo, que pode ser um lance
+ * mais curto para chegar perto dele ({@link #dropFrom}, Regra 692). Em cada nível, do
  * patamar saem quatro salões, um por lado: uma passagem 3 x 3 de {@value #PASSAGE} blocos a partir da borda do anel e
  * um salão de {@value MineShaft#HALL_SIDE} x {@value MineShaft#HALL_SIDE} com o meio a {@value #HALL_DISTANCE} blocos do
  * centro. Um nível só ganha salões se toda coluna das passagens e dos salões tiver pelo menos {@value #COVER} blocos
@@ -56,11 +57,22 @@ public record MinePlan(ColonyPos center, int mouthFeet, List<Level> levels) {
     /** O plano da mina com a boca em {@code mouth} (o centro da escada, nos pés). */
     public static MinePlan of(ColonyPos mouth, Surface surface) {
         List<Level> levels = new ArrayList<>();
-        for (int index = 1; mouth.y() - index * MineStair.LEVEL_DROP >= LOWEST_FEET; index++) {
-            int feet = mouth.y() - index * MineStair.LEVEL_DROP;
+        int above = mouth.y();
+        for (int index = 1; dropFrom(above) > 0; index++) {
+            int feet = above - dropFrom(above);
             levels.add(new Level(index, feet, covered(mouth, feet, surface)));
+            above = feet;
         }
         return new MinePlan(mouth, mouth.y(), levels);
+    }
+
+    /**
+     * Quanto desce o lance que sai dos pés {@code feet} (Regra 692): {@value MineStair#LEVEL_DROP}, ou o que falta até
+     * {@value #LOWEST_FEET} quando isso dá pelo menos {@value MineStair#SHORTEST_DROP}; zero quando não cabe outro nível.
+     */
+    public static int dropFrom(int feet) {
+        int left = feet - LOWEST_FEET;
+        return left >= MineStair.LEVEL_DROP ? MineStair.LEVEL_DROP : left >= MineStair.SHORTEST_DROP ? left : 0;
     }
 
     /** O primeiro nível com salões, se houver. */
@@ -70,7 +82,15 @@ public record MinePlan(ColonyPos center, int mouthFeet, List<Level> levels) {
 
     /** Os degraus da boca ao patamar do último nível, na ordem de cavar. */
     public List<MineStair.Step> descent() {
-        return MineStair.descent(mouthFeet, levels.size());
+        List<MineStair.Step> steps = new ArrayList<>();
+        steps.add(new MineStair.Step(0, mouthFeet, false));
+        int above = mouthFeet;
+        for (Level level : levels) {
+            List<MineStair.Step> leg = MineStair.level(above, above - level.feet());
+            steps.addAll(leg.subList(1, leg.size()));
+            above = level.feet();
+        }
+        return List.copyOf(steps);
     }
 
     /** O meio do salão do lado {@code side} do nível {@code level}, nos pés. */

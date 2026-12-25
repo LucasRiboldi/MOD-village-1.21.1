@@ -97,7 +97,9 @@ public class MineLakeGameTest implements FabricGameTest {
         List<BlockPos> cells = stairCells(stair);
         List<BlockPos> box = stairRock(world, cells, top.deepened());
         box.addAll(hallRock(world, top));
+        // O ferro sai do salão pronto mais perto de y 16 (Regra 693): o do segundo nível, ou o do primeiro.
         List<BlockPos> hall = hallCells(top);
+        hall.addAll(hallCells(top.deepened()));
 
         try {
             cells.subList(DUG, DUG + 90).forEach(
@@ -135,7 +137,9 @@ public class MineLakeGameTest implements FabricGameTest {
         List<BlockPos> cells = stairCells(mine.shaft());
         List<BlockPos> box = stairRock(world, cells, top.deepened());
         box.addAll(hallRock(world, top));
+        // O ferro sai do salão pronto mais perto de y 16 (Regra 693): o do segundo nível, ou o do primeiro.
         List<BlockPos> hall = hallCells(top);
+        hall.addAll(hallCells(top.deepened()));
 
         try {
             order(colony, digger, ResourceType.RAW_IRON);

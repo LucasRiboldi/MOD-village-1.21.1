@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 25-12-2026 — 0.4.315, mina ao fundo primeiro e margem natural
+
+Primeira parte da opção C do autor sobre o [segundo jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md) (Regras 692 a 694, ADR-096).
+A mina parada tinha duas causas somadas: a rede inteira antes de descer e os pedidos de pedregulho mandando os mineiros para cima.
+`MineStairFirst` diz quem é da escada e quais patamares passam direto; `MineOreLevels` escolhe o nível de cada pedido. `VillageShore.isSandy` faz as manchas.
+Sentinela `fast` `20261225T202626Z`: 2.328 unitários, 7 testes de propriedades e 1.768 GameTests, sem falha.
+
 ## 25-12-2026 — 0.4.314, registro dos lados nivelados
 
 Segunda parte da opção B do autor sobre o [jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1057-04312-auditoria.md) (Regras 689 a 691, ADR-095).
