@@ -83,6 +83,12 @@ public final class MineCamp {
                         MinecraftTypeAdapter.toDirection(camp.descent())).contains(at));
     }
 
+    /** Se a posição está na caixa do arco e da casa de uma mina pronta. */
+    public static boolean covers(BlockPos at) {
+        return VillageColonyMod.BUILDINGS.at(MinecraftTypeAdapter.toColonyPos(at))
+                .filter(building -> descentOf(building.blueprint()).isPresent()).isPresent();
+    }
+
     static ResourceId templateOf(ResourceId model, Direction descent) {
         return new ResourceId(model.namespace(), model.path().substring(0, model.path().length()
                 - descent.asString().length() - 1));

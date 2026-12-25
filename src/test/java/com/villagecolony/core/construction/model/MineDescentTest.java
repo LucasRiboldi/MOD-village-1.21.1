@@ -101,9 +101,47 @@ class MineDescentTest {
         }
     }
 
+    /** Regra 702: o primeiro nível com salões abre os quatro, e só então a escada segue; os outros passam direto. */
     @Test
-    void whileThereIsALevelBelowOnlyTheStairIsOpen() {
+    void theFirstLevelWithHallsOpensTheFourBeforeTheStairGoesOn() {
         Mine mine = Mine.open(UUID.randomUUID(), opening(Side.SOUTH));
+        mine.keepOneDescent(true);
+        assertEquals(1, mine.branchesOpenNow(), "a escada até o patamar é de um mineiro só");
+        mine.arm(0).rewindTo(mine.shaft().shared());
+        assertTrue(mine.isFirstWithHalls());
+        assertEquals(Mine.ARMS, mine.branchesOpenNow(), "Regra 702: os quatro salões abrem no primeiro nível com salões");
+
+        mine.arm(0).rewindTo(mine.shaft().armEnd());
+        mine.arm(0).finish();
+        assertEquals(Mine.LevelAdvance.WAITING, mine.advanceIfEveryOpenArmIsDone(), "a escada não espera os salões");
+        mine.arms().forEach(MineArm::finish);
+        assertEquals(Mine.LevelAdvance.DEEPENED, mine.advanceIfEveryOpenArmIsDone());
+
+        mine.arm(0).rewindTo(mine.shaft().armEnd());
+        assertFalse(mine.isFirstWithHalls());
+        assertEquals(1, mine.branchesOpenNow(), "Regra 692: do segundo em diante a escada segue até o fundo");
+    }
+
+    /** Regra 702: o patamar sem rocha por cima (Regra 465) não conta como o primeiro nível com salões. */
+    @Test
+    void theLandingWithoutHallsLeavesTheTurnToTheNextLevel() {
+        Mine mine = Mine.open(UUID.randomUUID(), opening(Side.SOUTH));
+        mine.bareLevel();
+        assertFalse(mine.isFirstWithHalls());
+        mine.arm(0).rewindTo(mine.shaft().shared());
+        assertEquals(1, mine.branchesOpenNow());
+        mine.arm(0).finish();
+        assertEquals(Mine.LevelAdvance.DEEPENED, mine.advanceIfEveryOpenArmIsDone());
+
+        assertTrue(mine.isFirstWithHalls());
+        mine.arm(0).rewindTo(mine.shaft().shared());
+        assertEquals(Mine.ARMS, mine.branchesOpenNow(), "Regra 702: o direito aos salões se perdeu no patamar sem rocha");
+    }
+
+    @Test
+    void afterTheFirstLevelWithHallsOnlyTheStairIsOpen() {
+        Mine mine = Mine.open(UUID.randomUUID(), opening(Side.SOUTH).deepened());
+        mine.graph().recordStage(opening(Side.SOUTH));
         mine.arm(0).rewindTo(mine.shaft().armEnd());
         assertTrue(mine.isDescending());
         assertEquals(1, mine.branchesOpenNow(), "Regra 692: os outros ramais abriram antes de a mina chegar ao fundo");
@@ -115,7 +153,7 @@ class MineDescentTest {
             assertEquals(Mine.LevelAdvance.DEEPENED, mine.advanceIfEveryOpenArmIsDone());
             levels++;
         }
-        assertEquals(MinePlan.of(MineCircle.center(opening(Side.SOUTH)), (x, z) -> 300).levels().size() - 1,
+        assertEquals(MinePlan.of(MineCircle.center(opening(Side.SOUTH)), (x, z) -> 300).levels().size() - 2,
                 levels);
         assertEquals(1, mine.branchesOpenNow());
         mine.arm(0).rewindTo(mine.shaft().armEnd());

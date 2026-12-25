@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 588
+- **Cita a regra:** 591
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -91,7 +91,7 @@ classe prova menos ainda.
 | 78 | Caminhada longa por etapas: um trajeto de 50 a 130 blocos vira etapas na superfície | classe | DryLegsGameTest, WalkLegsGameTest |
 | 79 | A pedra é emprestada: o alvo do mineiro vale por um prazo curto, e só o progresso renova | classe | MineDescentLeaseGameTest, MineLeaseGameTest, MineLeaseTest |
 | 80 | Só vira alvo o bloco com posição de trabalho válida e alcançável | classe | MineReachGameTest, MineSalvageGameTest, MinerPicksTest |
-| 81 | Ramal com dono: cada ramal da mina é reservado a um mineiro, com o estado dito pelo nome | classe | MineBranchTest, MineRegistryTest, MineRoundGameTest |
+| 81 | Ramal com dono: cada ramal da mina é reservado a um mineiro, com o estado dito pelo nome | classe | MineBranchTest, MineDescentTest, MineRegistryTest |
 | 82 | O mineiro memoriza a entrada da mina e chega por ela, por etapas, até o nível de agora | classe | IdleFixesGameTest, MineAccessGameTest, MineApproachProgressTest |
 | 83 | Espera a areia assentar antes de voltar a cavar | classe | MineGravityGameTest, MineLooseGameTest, MineSettlingGameTest |
 | 84 | Tapa e escora com o bloco do bioma (arenito no deserto) | classe | BiomeCoverageGameTest, MineGravityGameTest |
@@ -134,7 +134,7 @@ classe prova menos ainda.
 | 121 | A roça conhecida responde primeiro, sempre (autor 10-27, jogo da 0.3.93: 622 "still sweep… | cita | CropRegistryGameTest |
 | 122 | O curral é do pastor (autor 10-27, jogo da 0.3.93: 217 entradas em curral na planície e o… | cita | PenFloorsGameTest |
 | 123 | A rede de caminhos da vila: toda porta se liga à rede pelo grafo, com o trajeto mais curt… | cita | PathNetworkGameTest, VillagePathPlannerTest |
-| 124 | Construção nova nasce a no mínimo 3 blocos de qualquer construção (autor 10-27, D1): o lo… | cita | PathNetworkGameTest |
+| 124 | Construção nova nasce a no mínimo 3 blocos de qualquer construção (autor 10-27, D1): o lo… | cita | OriginalHouseGapGameTest, PathNetworkGameTest |
 | 125 | Quem assenta o caminho (autor 10-27, D6): o pedreiro, o carpinteiro e o fundidor sem tare… | classe | DesertGraphGroundGameTest, GraphOnlyPathsGameTest, GroundKeeperGameTest |
 | 126 | Peça colorida sai branca (autor 10-27, item 5; jogo da 0.3.93: 64 "cama sem lã" e lã pret… | classe | BigHouseEntranceGameTest, BigHouseFoundationGameTest, BigHouseModBlueprintGameTest |
 | 127 | Ajudas de quem está sem tarefa do ofício, cada uma com um ofício fixo (autor 10-27, item… | cita | ColonyTorchesGameTest, MineLightRingGameTest |
@@ -475,7 +475,7 @@ classe prova menos ainda.
 | 462 | As peças de ofício têm quem as faça (autor 10-12, H5, escolha 🅲; emenda a Regra 26): toch… | cita | BiomePiecesGameTest, CraftFamilyTest, ProfessionReviewGameTest |
 | 463 | O nome do aldeão diz o estado e o motivo (autor 10-12, N23, escolha 🅲): o nome sobre a ca… | cita | ShownStateTest, StateOverlayGameTest |
 | 464 | Sem namoro no expediente (autor 10-12: "nenhum aldeão namora em horário de serviço, nenhu… | cita | CourtshipGameTest |
-| 465 | A mina debaixo da terra (autor 11-12, escolha 🅲 do jogo da 0.4.223, ADR-079: "precisa apr… | cita | MineCircleGameTest, MineExtensionsGameTest, MinePlanTest |
+| 465 | A mina debaixo da terra (autor 11-12, escolha 🅲 do jogo da 0.4.223, ADR-079: "precisa apr… | cita | MineCircleGameTest, MineDescentTest, MineExtensionsGameTest |
 | 467 | Luz fora da mina (autor 11-12, ADR-079 item 9; jogo da 0.4.223 na taiga: o bloco de luz d… | cita | MineLightRingGameTest, MineStepDownGameTest, MineVolumeTest |
 | 468 | Escadaria circular (autor 11-12, ADR-079: "a descida deve formar uma escadaria circular l… | cita | MineCircleGameTest, MineCircleRouteGameTest, MineCircleTest |
 | 469 | O pedreiro faz o pedregulho da obra (autor 11-12, mesma análise: na 0.4.223 a obra espero… | cita | BuildFirstGoodsGameTest |
@@ -711,3 +711,6 @@ classe prova menos ainda.
 | 699 | Duas quedas na mesma água largam o destino (opção C do autor 25-12, segundo jogo da 0.4.3… | cita | SurfaceGatheringGameTest, WaterRescueGameTest |
 | 700 | A escada da mina tem casca do começo ao fim (opção C do autor 25-12, segundo jogo da 0.4.… | cita | MineStairKeeperGameTest |
 | 701 | O histórico do terreno diz quem mexeu em cada coluna (opção C do autor 25-12, segundo jog… | cita | TerrainChronicleGameTest, test_terrain_chronicle |
+| 702 | O primeiro nível com salões abre inteiro antes de a escada seguir (opção C do autor 25-12… | cita | MineDescentTest, MineStairFirstGameTest |
+| 703 | O que cai do teto endurece antes do corte, colado ou pendurado (opção C do autor 25-12, j… | cita | MineGravityGameTest, MineLooseGameTest, SecondMineCampGameTest |
+| 704 | A casa nova fica a 3 blocos das casas originais da vila (opção C do autor 25-12, jogo da… | cita | OriginalHouseGapGameTest |

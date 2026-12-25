@@ -127,6 +127,18 @@ public final class SecondMineCampGameTest implements FabricGameTest {
                         && cell.getZ() >= camp.min().z() && cell.getZ() <= camp.max().z()).toList();
 
         context.assertTrue(!open.isEmpty(), "o teste precisa de degraus dentro da caixa do canteiro");
+        // Regra 703 (jogo da 0.4.318): a areia acima do degrau está na caixa do canteiro, e nem por isso é da casa.
+        java.util.Set<BlockPos> stair = java.util.Set.copyOf(MineMouths.stairCells(mouth, descent));
+        BlockPos under = open.stream().filter(cell -> !stair.contains(cell.up()) && BlockProtection.isColonyBuilt(cell.up()))
+                .findFirst().orElseThrow(() -> new AssertionError("o teste precisa de um degrau sob a caixa do canteiro"));
+        world.setBlockState(under, Blocks.SANDSTONE.getDefaultState());
+        world.setBlockState(under.up(), Blocks.SAND.getDefaultState());
+        context.assertFalse(MineSettling.looseAbove(world, under),
+                "Regra 703: o mineiro larga o degrau " + under.toShortString() + " por causa da areia do canteiro");
+        context.assertTrue(MineSettling.shoreUp(world, under) && world.getBlockState(under.up()).isOf(Blocks.SANDSTONE),
+                "Regra 703: a areia acima do degrau não virou arenito");
+        world.setBlockState(under.up(), Blocks.AIR.getDefaultState());
+
         for (BlockPos cell : open) {
             context.assertFalse(BlockProtection.isColonyBuilt(cell),
                     "o piso do canteiro protege o degrau " + cell.toShortString() + " contra a picareta");

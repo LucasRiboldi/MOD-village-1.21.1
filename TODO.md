@@ -9,7 +9,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
 - [ ] 🔴 **9 notas do jogo da 0.4.318 (25-12, deserto); opção C escolhida, em quatro versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md).
-  - [ ] Bunker no primeiro nível com salões, areia solta sobre a escada da mina e casa nova colada nas casas originais da vila.
+  - [x] 0.4.319: bunker no primeiro nível com salões, areia solta sobre a escada da mina e casa nova a 3 blocos das originais, Regras 702 a 704 e ADR-098.
+  - [ ] Playtest 0.4.319: quatro salões e bunker no primeiro nível; escada que não para embaixo da areia; nenhuma casa nova encostada nas originais.
   - [ ] Contagem velha dos baús (média de 6.000 tiques, e não 1.200): 2.058 lajes de carvalho repetidas.
   - [ ] Estoque de "um pouco de tudo" com itens de mar, Nether e End: decidir com o autor.
   - [ ] Vila mais plana, terceiro jogo seguido: 2.035 colunas mexidas à mão, 87% com um bloco. Decidir com o autor.

@@ -2,6 +2,15 @@
 
 # Development-Log.md
 
+## 25-12-2026 — 0.4.319, primeiro nível da mina, areia na escada e folga das casas originais
+
+Primeira parte da opção C do autor sobre o [jogo da 0.4.318](../../testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md) (Regras 702 a 704, ADR-098).
+`Mine.isFirstWithHalls` abre os quatro ramais no primeiro nível com salões, e `MineStairFirst.depthOf` deixa de contar o patamar sem salões.
+`MineSettling.shoreUp` procura o bloco que cai até 8 blocos acima, pelo ar, e `mayFirm` aceita a caixa do acampamento da mina.
+`LotSpacing.tooCloseToOriginal` e `FreeZoneMap` aplicam a folga às peças de casa de `GeneratedVillages`, que passaram a ficar guardadas por vila.
+A causa da nota 9 no relatório foi corrigida: a areia estava colada no alvo e protegida pela caixa do acampamento.
+Sentinela `fast` `20261225T231746Z`: 2.340 unitários, 7 testes de propriedades e 1.778 GameTests, sem falha.
+
 ## 25-12-2026 — Leitor da evolução do terreno
 
 Pedido do autor: um jeito de o agente ler os registros de `/vc terreno_historico` e avaliar como o chão começou, evoluiu e mudou.

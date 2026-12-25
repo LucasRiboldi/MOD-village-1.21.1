@@ -138,6 +138,28 @@ public class MineStairFirstGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 702: o patamar sem salões não gasta a vez do bunker; ela é do primeiro nível que tem salões. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stair_first", tickLimit = 40)
+    public void theBareLandingDoesNotCountForTheBunker(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colony = UUID.randomUUID();
+        MineShaft bare = top(2_350_000).bare();
+        Mine mine = Mine.restore(colony, bare.deepened(), 0);
+        mine.graph().recordStage(bare);
+        VillageColonyMod.MINES.restore(mine);
+
+        try {
+            mine.arm(0).rewindTo(mine.shaft().shared());
+            context.assertTrue(MineStairFirst.depthOf(world, mine, mine.shaft()) == 0,
+                    "Regra 702: o patamar sem salões contou como nível: " + MineStairFirst.depthOf(world, mine, mine.shaft()));
+            context.assertFalse(MineStairFirst.passesTheHalls(world, mine, mine.arm(0)),
+                    "Regra 702: a escada passou pelo primeiro nível com salões sem abri-los");
+        } finally {
+            cleanUp(colony);
+        }
+        context.complete();
+    }
+
     /** Regra 692: enquanto a mina desce, o salão aberto não ganha rede. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stair_first", tickLimit = 40)
     public void theNetworkWaitsForTheBottom(TestContext context) {

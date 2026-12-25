@@ -79,3 +79,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [095](ADR-095-nivelar-por-lado-de-construcao.md) | Nivelar por lado de construção: base inteira, escada até a vizinha e nada além de 16 blocos | Aceita, candidata | |
 | [096](ADR-096-mina-ao-fundo-primeiro-e-margem-natural.md) | A mina vai ao fundo primeiro, cada pedido sai da altura do minério dele, e a margem da vila é natural | Aceita, candidata | |
 | [097](ADR-097-cama-do-filho-na-vila-inteira.md) | O filho pode ter a cama em qualquer lugar da vila a que se chegue a pé | Aceita, candidata | |
+| [098](ADR-098-primeiro-nivel-da-mina-inteiro.md) | O primeiro nível com salões da mina abre inteiro, com o bunker, antes de a escada seguir | Aceita, candidata | |

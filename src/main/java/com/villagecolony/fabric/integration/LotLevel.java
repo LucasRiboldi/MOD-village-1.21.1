@@ -113,9 +113,10 @@ public final class LotLevel {
             ServerWorld world, UUID colonyId, int originX, int originZ, int aroundY,
             int roadY, ColonyPos size) {
 
-        if (LotSpacing.tooClose(colonyId, originX, originZ, size)) {
+        boolean besideOriginal = LotSpacing.tooCloseToOriginal(world, originX, originZ, size);
+        if (besideOriginal || LotSpacing.tooClose(colonyId, originX, originZ, size)) {
             refuse(world, colonyId, LotRefusals.Reason.TOO_CLOSE, originX, originZ, size,
-                    new BlockPos(originX, aroundY, originZ), "spacing");
+                    new BlockPos(originX, aroundY, originZ), besideOriginal ? "original house" : "spacing");
 
             return Optional.empty();
         }

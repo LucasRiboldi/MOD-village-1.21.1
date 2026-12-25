@@ -12,6 +12,7 @@
     ],
     "fabric-gametest": [
       "com.villagecolony.fabric.integration.MaeSitesGameTest",
+      "com.villagecolony.fabric.integration.OriginalHouseGapGameTest",
       "com.villagecolony.gametest.WaterTerrainControlGameTest",
       "com.villagecolony.fabric.integration.RoadGraphMigrationGameTest",
       "com.villagecolony.gametest.TreeNurseryGameTest",

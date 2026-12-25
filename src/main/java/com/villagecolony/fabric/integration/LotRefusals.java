@@ -78,7 +78,7 @@ public final class LotRefusals {
         /** A coluna tem coisa dentro do volume da casa. A Regra 22. */
         OCCUPIED("something stands inside the house's volume"),
 
-        /** O lote fica a menos de 3 blocos de outra construção. A Regra 124. */
+        /** O lote fica a menos de 3 blocos de outra construção. As Regras 124 e 704. */
         TOO_CLOSE("closer than 3 blocks to another construction"),
 
         /** Pronto o lote, mais de um quarto da volta dele fica em degrau maior que 1. A Regra 590. */

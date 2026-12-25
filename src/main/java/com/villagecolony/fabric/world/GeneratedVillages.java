@@ -3,10 +3,12 @@ package com.villagecolony.fabric.world;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
+import com.villagecolony.core.type.ServerMemory;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.StructureTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.PoolStructurePiece;
+import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
@@ -14,8 +16,11 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.Heightmap;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.WeakHashMap;
 
 /**
  * O que o mundo diz da vila sem o mod perguntar ao resto do mod — ADR-003
@@ -28,6 +33,14 @@ import java.util.Optional;
  * Recebe coordenada em inteiro, sem passar pelo adaptador.
  */
 public final class GeneratedVillages {
+
+    /** As estruturas de cada vila gerada: a busca de lote pergunta por candidato, e a vila pronta não muda. */
+    private static final Map<StructureStart, List<BlockBox>> STRUCTURES =
+            Collections.synchronizedMap(new WeakHashMap<>());
+
+    static {
+        ServerMemory.register(GeneratedVillages.class, STRUCTURES::clear);
+    }
 
     private GeneratedVillages() {
     }
@@ -183,14 +196,16 @@ public final class GeneratedVillages {
         List<BlockBox> structures = new ArrayList<>();
 
         for (StructureStart start : villagesReaching(world, x >> 4, z >> 4)) {
-            for (var piece : start.getChildren()) {
-                if (piece instanceof PoolStructurePiece pool && isStructure(pool.getPoolElement().toString())) {
-                    structures.add(piece.getBoundingBox());
-                }
-            }
+            structures.addAll(STRUCTURES.computeIfAbsent(start, GeneratedVillages::structuresOf));
         }
 
         return structures;
+    }
+
+    private static List<BlockBox> structuresOf(StructureStart start) {
+        return start.getChildren().stream()
+                .filter(piece -> piece instanceof PoolStructurePiece pool && isStructure(pool.getPoolElement().toString()))
+                .map(StructurePiece::getBoundingBox).toList();
     }
 
     /** As caixas dos enfeites da vila gerada que alcança esta coluna (Regra 223). */

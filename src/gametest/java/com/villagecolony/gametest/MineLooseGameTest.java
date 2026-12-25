@@ -41,10 +41,10 @@ public class MineLooseGameTest implements FabricGameTest {
             VillageColonyMod.MINES.restore(Mine.restore(colony.id(), shaft, 0));
             BlockPos first = MinecraftTypeAdapter.toBlockPos(shaft.positionAt(0));
 
-            // Cascalho a dois blocos, com vão no meio: o solto pendurado de MineSettling.looseAbove. Lido no mesmo
-            // tique, antes de o cascalho cair.
+            // Pó de concreto, que não se compacta (Regra 703), a dois blocos, com vão no meio: o solto pendurado de
+            // MineSettling.looseAbove. Lido no mesmo tique, antes de ele cair.
             context.getWorld().setBlockState(first.up(), Blocks.AIR.getDefaultState());
-            context.getWorld().setBlockState(first.up(2), Blocks.GRAVEL.getDefaultState());
+            context.getWorld().setBlockState(first.up(2), Blocks.WHITE_CONCRETE_POWDER.getDefaultState());
             context.assertTrue(MineSettling.looseAbove(context.getWorld(), first),
                     "o cenário não pôs solto pendurado sobre o primeiro corte");
 

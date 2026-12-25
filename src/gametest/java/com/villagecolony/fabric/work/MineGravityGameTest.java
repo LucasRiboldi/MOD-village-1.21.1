@@ -114,9 +114,9 @@ public class MineGravityGameTest implements FabricGameTest {
     }
 
     /**
-     * O mineiro não quebra o bloco com cascalho pendurado acima, através do ar — jogo da 0.3.108: o
-     * cascalho de y 56–57 caiu pelo vão de y 55 sobre o mineiro que acabara de cavar y 54, e o matou; o
-     * escoramento só olha o bloco logo acima. Água e lava acima, pelo vão, também seguram o bloco.
+     * O cascalho pendurado acima, através do ar, vira pedregulho antes de o alvo sair (Regra 703) — jogo da 0.3.108: o
+     * de y 56–57 caiu pelo vão de y 55 sobre o mineiro que acabara de cavar y 54, e o matou. O que não se compacta, a
+     * água e a lava seguram o bloco.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_gravity")
     public void aBlockUnderLooseGravelWaterOrLavaIsNotBroken(TestContext context) {
@@ -128,9 +128,17 @@ public class MineGravityGameTest implements FabricGameTest {
         BlockPos roofed = column(context, 7, Blocks.STONE.getDefaultState(), Blocks.GRAVEL.getDefaultState());
         BlockPos shored = column(context, 9, Blocks.GRAVEL.getDefaultState(), Blocks.GRAVEL.getDefaultState());
         BlockPos open = column(context, 11, air, air, air);
+        BlockPos stuck = column(context, 13, air, Blocks.WHITE_CONCRETE_POWDER.getDefaultState());
 
         try {
-            context.assertTrue(MineSettling.looseAbove(world, hanging), "o cascalho pendurado acima do vão passou");
+            context.assertTrue(MineSettling.looseAbove(world, stuck), "o pó de concreto pendurado, que não se compacta, passou");
+            context.assertFalse(MineSettling.shoreUp(world, stuck), "o pó de concreto virou outra coisa");
+            context.assertFalse(MineSettling.looseAbove(world, hanging),
+                    "Regra 703: o cascalho pendurado acima do vão ainda faz o mineiro largar a pedra");
+            context.assertTrue(MineSettling.shoreUp(world, hanging)
+                    && world.getBlockState(hanging.up(2)).isOf(Blocks.COBBLESTONE)
+                    && world.getBlockState(hanging.up()).isAir() && world.getBlockState(hanging.up(3)).isOf(Blocks.GRAVEL),
+                    "Regra 703: o cascalho pendurado não virou pedregulho no lugar dele");
             context.assertTrue(MineSettling.looseAbove(world, water), "a água acima do vão passou");
             context.assertTrue(MineSettling.looseAbove(world, lava), "a lava logo acima passou");
             context.assertFalse(MineSettling.looseAbove(world, roofed), "a pedra firme acima segura o cascalho");
@@ -138,7 +146,7 @@ public class MineGravityGameTest implements FabricGameTest {
                     "o cascalho logo acima é escorado antes de o alvo sair, como pediu o autor em 2026-10-20");
             context.assertFalse(MineSettling.looseAbove(world, open), "ar acima não segura nada");
         } finally {
-            for (BlockPos target : new BlockPos[] {hanging, water, lava, roofed, shored, open}) {
+            for (BlockPos target : new BlockPos[] {hanging, water, lava, roofed, shored, open, stuck}) {
                 for (BlockPos pos : BlockPos.iterate(target.down(), target.up(4))) {
                     world.setBlockState(pos, Blocks.AIR.getDefaultState(), net.minecraft.block.Block.FORCE_STATE);
                 }

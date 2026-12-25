@@ -4,7 +4,7 @@
 
 - **Prismarinho, magma, TNT, favo, caixa de shulker e lanterna marinha não foram achados no mundo.** As oficinas têm a regra de guardar 16 de cada bloco que sabem fazer. O ingrediente que só vem de bicho ou de estrutura distante aparece sozinho no baú.
 - **O bunker nasceu tarde.** Ele deveria estar no primeiro nível com salões, em y 46. Nasceu em y -2, um minuto e meio depois da nota.
-- **A descida da segunda mina ficou tapada** porque o mineiro se recusa a cortar pedra com areia solta logo acima, e nada fecha essa areia.
+- **A descida da segunda mina ficou tapada** porque a caixa do acampamento da mina protegia a areia acima do degrau, e o mineiro se recusa a cortar a pedra embaixo dela.
 - **A vila gastou cerca de 257 troncos em 2.058 lajes que já tinha.** Ela decide com uma contagem velha dos baús.
 - **Uma casa nasceu com a porta contra a parede da vizinha** e prendeu um mineiro por dias de jogo.
 - **Deu certo:** a população foi de 11 para 42 moradores, e a mina chegou ao fundo.
@@ -61,7 +61,9 @@ A nota também muda a escolha de 25-12 (Regra 692, ADR-096), que manda a escada 
 
 🔴 **Confirmado, com causa no código.** É a segunda mina, aberta às 19:24:36 em 115, 106, 367. A conferência da escada achou 5 e depois 6 pontos tapados. O mineiro foi até eles e largou 119, 104, 366 a 368 duas vezes: "something loose hangs above it".
 
-`MinerHands` consulta `MineSettling.looseAbove` e recusa o bloco quando há areia de 2 a 8 blocos acima pelo ar. A recusa vale 6.000 tiques. Só a areia colada no alvo é endurecida; a que está mais alta não tem quem feche. O autor quebrou os três blocos às 19:29:30, e a escada desceu até o bunker de y 74 às 19:31:20.
+`MinerHands` consulta `MineSettling.looseAbove` antes de cortar. A areia colada no alvo é endurecida e não impede o corte, a não ser que alguém a proteja. Ali a proteção era a do próprio acampamento da mina: a caixa dele vai de y 105 a 110 e cobre a areia de y 105, logo acima do degrau. A Regra 489 já tirava dessa proteção os degraus, mas não o que está por cima deles. A recusa vale 6.000 tiques. O autor quebrou os três blocos às 19:29:30, a areia de cima caiu na escada (ele a quebrou em y 102), e a escada desceu até o bunker de y 74 às 19:31:20.
+
+Correção de 25-12, ao implementar: a primeira versão deste relatório dizia que a areia estava de 2 a 8 blocos acima, pelo ar. O save mostra que ela estava colada.
 
 Contribuiu, sem prova de quanto: o morador escolhido estava no fundo da primeira mina, ficou preso no caminho e só chegou no dia seguinte.
 
