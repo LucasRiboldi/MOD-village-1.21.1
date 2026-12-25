@@ -1,10 +1,16 @@
 package com.villagecolony.fabric.overlay;
 
+import com.villagecolony.core.construction.model.GradeSides;
+import com.villagecolony.core.construction.model.LevelledSides;
 import com.villagecolony.core.construction.model.RoadGraph;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.data.save.ColonySavedData;
+import com.villagecolony.data.save.LevelledSidesSavedData;
 import com.villagecolony.gametest.ColonyFixture;
+import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
+import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -15,6 +21,54 @@ import java.util.Set;
 
 /** O sinalizador dos caminhos — Regra 176: desenha o que a vila guarda, com as cores do autor, e é só para operador. */
 public class RoadMapSyncGameTest implements FabricGameTest {
+
+    /**
+     * Regra 691: vermelho no dia em que o lado ficou pronto, laranja no segundo, branco no terceiro e nada depois, e o pacote
+     * chega igual ao cliente.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "road_map_squares", tickLimit = 20)
+    public void theSquaresShowTheDayOfEachLevelledSide(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos floor = context.getAbsolutePos(new BlockPos(1, 2, 1));
+        ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(1, 2, 1));
+        LevelledSides levelled = LevelledSidesSavedData.get(world.getServer()).sides();
+        GradeSides.Face[] faces = GradeSides.Face.values();
+
+        try {
+            for (int age = 0; age < faces.length; age++) {
+                // Uma casa de 3 por 3 no meio da arena; cada lado tem três colunas coladas, no chão de grama.
+                LevelledSides.Side side = new LevelledSides.Side(floor.getX() + 2, floor.getZ() + 2, floor.getX() + 4, floor.getZ() + 4,
+                        floor.getY(), faces[age]);
+
+                side.strip().forEach(at -> {
+                    world.setBlockState(new BlockPos(at[0], floor.getY(), at[1]), Blocks.GRASS_BLOCK.getDefaultState());
+                    world.setBlockState(new BlockPos(at[0], floor.getY() + 1, at[1]), Blocks.AIR.getDefaultState());
+                });
+                levelled.finish(fixture.colony().id(), side, 20 - age);
+            }
+
+            RoadMapPayload map = RoadMapSync.mapAround(world, floor, 20);
+
+            for (int color : new int[] {0xFF2020, 0xFF8C00, 0xFFFFFF}) {
+                context.assertTrue(map.squares().stream().filter(square -> square.color() == color).count() == 3,
+                        "Regra 691: faltam quadrados da cor " + Integer.toHexString(color) + " em " + map.squares());
+            }
+
+            context.assertTrue(map.squares().size() == 9, "Regra 691: o lado pronto há três dias ainda tem quadrado");
+            context.assertTrue(map.squares().stream().allMatch(square -> BlockPos.fromLong(square.position()).getY() == floor.getY()),
+                    "Regra 691: há quadrado fora do chão");
+
+            RegistryByteBuf buffer = new RegistryByteBuf(Unpooled.buffer(), world.getRegistryManager());
+
+            RoadMapPayload.CODEC.encode(buffer, map);
+            context.assertTrue(RoadMapPayload.CODEC.decode(buffer).equals(map), "o desenho não chegou igual ao cliente");
+        } finally {
+            levelled.forget(fixture.colony().id());
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "road_map_sync", tickLimit = 20)
     public void itDrawsWhatTheVillageKeeps(TestContext context) {

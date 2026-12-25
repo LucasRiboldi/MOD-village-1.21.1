@@ -23,7 +23,7 @@ public class GradeSidesGameTest implements FabricGameTest {
     public void aLowerNeighbourDoesNotDigTheGroundBesideTheHouse(TestContext context) {
         ServerWorld world = context.getWorld();
         UUID colonyId = UUID.randomUUID();
-        BlockPos base = GradeRampGameTest.arena(context, 2_400_000, (x, z) -> x <= 8 ? 16 : 10);
+        BlockPos base = GradeRampGameTest.arena(context, 1_510_000, (x, z) -> x <= 8 ? 16 : 10);
         Colony colony = GradeRampGameTest.colony(colonyId, base);
         List<UUID> houses = new ArrayList<>(List.of(GradeRampGameTest.house(world, colonyId, base, 2, 12, 16)));
 
@@ -55,7 +55,7 @@ public class GradeSidesGameTest implements FabricGameTest {
     public void theGroundBeyondSixteenBlocksIsLeftAlone(TestContext context) {
         ServerWorld world = context.getWorld();
         UUID colonyId = UUID.randomUUID();
-        BlockPos base = GradeRampGameTest.arena(context, 2_450_000, (x, z) -> (x == 28 || x == 12) && z >= 8 && z <= 9 ? 12 : 10);
+        BlockPos base = GradeRampGameTest.arena(context, 1_520_000, (x, z) -> (x == 28 || x == 12) && z >= 8 && z <= 9 ? 12 : 10);
         Colony colony = GradeRampGameTest.colony(colonyId, base);
         List<UUID> houses = List.of(GradeRampGameTest.house(world, colonyId, base, 2, 6, 10));
 
@@ -80,7 +80,7 @@ public class GradeSidesGameTest implements FabricGameTest {
     public void thePlanAndTheDoorClearingAgreeOnTheLanding(TestContext context) {
         ServerWorld world = context.getWorld();
         UUID colonyId = UUID.randomUUID();
-        BlockPos base = GradeRampGameTest.arena(context, 2_500_000, (x, z) -> z <= 13 ? 10 : 14);
+        BlockPos base = GradeRampGameTest.arena(context, 1_530_000, (x, z) -> z <= 13 ? 10 : 14);
         Colony colony = GradeRampGameTest.colony(colonyId, base);
         List<UUID> houses = List.of(GradeRampGameTest.house(world, colonyId, base, 12, 8, 10),
                 GradeRampGameTest.house(world, colonyId, base, 12, 16, 14));

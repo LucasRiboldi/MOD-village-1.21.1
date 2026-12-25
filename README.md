@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.313%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.314%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.313 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.313](docs/releases/v0.4.313.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.314 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.314](docs/releases/v0.4.314.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,8 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.313 alpha** em um mundo novo em morro, com comandos liberados. Dê a volta em cada casa: o chão colado nela
+Comece a **0.4.314 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
 adultos de cada espécie, sem raposa dentro. Da 0.4.310, confira os poços das fazendas e o curral sem gelo nem neve,
@@ -1132,6 +1133,9 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 686 | **A base da construção fica inteira na altura da entrada** (opção B do autor 25-12, jogo da 0.4.312; ADR-095: "todas estruturas devem ter blocos na altura da base da porta, e blocos no seu entorno naquela mesma altura"; emenda as Regras 443, 492, 587 e 592). A faixa colada na construção, três blocos no curral grande, tem a altura da entrada nos quatro lados, e a vizinha não a muda. Dali o chão desce ou sobe um bloco por coluna, na largura inteira do lado, até a base da vizinha. A rua que encosta na casa fica a no máximo um bloco da base; na faixa do curral, fica rente. Candidata | `GradeSidesTest`, `GradeSidesGameTest`, `GradeRampGameTest` |
 | 687 | **Onde a escada não cabe, o degrau alto fica no meio do vão** (opção B do autor 25-12, jogo da 0.4.312; ADR-095; emenda as Regras 587 e 600). Duas construções mais longe em altura do que em passos guardam as duas bases. Cada lado desce ou sobe até o meio, e a diferença que sobra fica ali, longe das paredes. Por isso o nivelamento pode fazer o degrau que o próprio plano pede entre duas colunas, e nenhum maior. O paredão do terreno que a escada não vence em 16 blocos fica como é. Candidata | `GradeSidesTest`, `GradeRampGameTest` |
 | 688 | **O plano e a limpeza da porta pedem a mesma altura** (opção B do autor 25-12, jogo da 0.4.312; ADR-095: um enchia a segunda coluna de fora da porta, e a outra tirava). As duas primeiras colunas de fora de cada porta térrea nunca passam da altura da soleira. Candidata | `GradeSidesGameTest` |
+| 689 | **A zona de quem nivela é um lado de construção** (opção B do autor 25-12, jogo da 0.4.312; ADR-095: "a sua zona de trabalho que hoje é um quadrado de blocos, deve ser mudada para um lado de uma estrutura da vila"; emenda as Regras 597 e 611). Cada trabalhador fica num lado até não haver mais coluna a fazer nele, e ninguém mais entra. O próximo lado livre é o do anel mais perto do centro. A frente de porta e o degrau que corta a rua continuam antes de tudo. Longe das construções, onde só a rua muda, vale o setor de 16 blocos. `VC_GRADE_SIDE`. Candidata | `GradeSideRestGameTest`, `WorkSectorsGameTest` |
+| 690 | **O lado pronto descansa três dias** (opção B do autor 25-12, jogo da 0.4.312; ADR-095: "lugar já nivelado pode ser reavaliado a cada 3 dias"; emenda a Regra 357). O dia em que cada lado ficou pronto é guardado com o mundo. O lado em que a leitura do dia não acha nada a fazer também entra no registro. Até o terceiro dia ninguém o mexe, menos a frente de porta e o degrau que corta a rua; depois ele é lido de novo. A coluna que o trabalhador não alcançou deixa o lado aberto para o dia seguinte. `VC_GRADE_SIDES`. Candidata | `LevelledSidesTest`, `LevelledSidesSavedDataTest`, `GradeSideRestGameTest` |
+| 691 | **Obra nova reabre os lados em volta, e a cor mostra o dia** (opção B do autor 25-12, jogo da 0.4.312; ADR-095: "criar um outro símbolo e cor que aparece quando ligo a lista de todos grafos"). A construção que nasce, muda ou termina a até 16 blocos põe de volta na fila os lados das vizinhas. Com `/vc grafos ligar`, a faixa colada em cada lado pronto ganha quadrados transparentes: vermelhos no dia em que ficou pronto, laranja no segundo dia, brancos no terceiro. Depois eles somem. Candidata | `LevelledSidesTest`, `GradeSideRestGameTest`, `RoadMapSyncGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1322,6 +1326,8 @@ precisam **concordar**.
 | 357, 598 | Emenda de 25-12 (Regra 685) | O plano vale até 16 blocos de uma construção; o vale que fica como é começa a mais de 16, e não de 12 |
 | 443, 492, 587, 592 | Emenda de 25-12 (Regra 686) | A faixa da construção não cede mais à vizinha nem à rua; a rua encostada fica a no máximo um bloco da base |
 | 600 | Emenda de 25-12 (Regra 687) | O degrau maior que 1 só surge entre duas colunas em que o plano o pede |
+| 597, 611 | Emenda de 25-12 (Regra 689) | A zona de quem nivela é um lado de construção, terminado antes do próximo; o setor de 16 blocos vale só para a rua longe delas |
+| 357 | Emenda de 25-12 (Regra 690) | O lado pronto sai da fila por três dias, e não volta a cada leitura diária |
 
 ---
 
@@ -1466,7 +1472,7 @@ as opções disponíveis na versão instalada. Textos entre `< >` indicam valore
 |---|---|
 | `/vc legenda` | Mostra no chat a cor de cada estado no nome dos aldeões: trabalhando, caminhando, esperando, bloqueado, à toa, encalhado, dormindo, fora do expediente e de folga (Regras 435 e 463) |
 | `/vc lotes ligar` e `/vc lotes desligar` | Exibe ou oculta as marcações dos lotes de construção, incluindo áreas livres e motivos de recusa |
-| `/vc grafos ligar` e `/vc grafos desligar` | Liga ou desliga de uma vez os desenhos de lotes, das ruas e do grafo da mina mais próxima (Regra 430) |
+| `/vc grafos ligar` e `/vc grafos desligar` | Liga ou desliga de uma vez os desenhos de lotes, das ruas, do grafo da mina mais próxima (Regra 430) e dos lados nivelados: vermelho hoje, laranja ontem, branco anteontem (Regra 691) |
 | `/vc mina grafo ligar` e `/vc mina grafo desligar` | Exibe ou oculta o grafo da mina mais próxima. Ciano indica o traçado planejado, verde indica passagem aberta, laranja indica o alvo do mineiro e vermelho indica bloqueio |
 
 **Comandos de operador**

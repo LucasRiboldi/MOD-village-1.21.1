@@ -10,7 +10,8 @@ import java.util.function.Predicate;
 /**
  * Quem trabalha em cada pedaço da vila — Regra 611, ADR-091. O chão é dividido em setores de {@value #SIDE} por {@value #SIDE}
  * blocos, e cada um é de um trabalhador por atividade. Cada ofício continua dono da própria fila: aqui só se diz se o
- * ponto está livre para este trabalhador.
+ * ponto está livre para este trabalhador. No nivelamento perto das construções, a zona é o lado de uma construção (Regra 689),
+ * e daqui valem só a distância entre os trabalhadores e a rua longe delas.
  *
  * <p>Vive na memória do servidor e não vai para o save: a tabela se refaz sozinha em um ciclo.
  */

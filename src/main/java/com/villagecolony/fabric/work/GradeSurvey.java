@@ -8,6 +8,7 @@ import com.villagecolony.core.construction.model.GradeCorridors;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.core.construction.model.GradeSides;
 import com.villagecolony.core.construction.model.GradeTerraces;
+import com.villagecolony.core.construction.model.LevelledSides;
 import com.villagecolony.core.construction.model.KeptGrade;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
@@ -172,6 +173,23 @@ public final class GradeSurvey {
 
         boolean isFront(int x, int z) {
             return inside(x, z) && fronts[x - minX][z - minZ];
+        }
+
+        /** O lado de construção de que a coluna é (Regra 689); nulo longe de todas. */
+        LevelledSides.@org.jspecify.annotations.Nullable Side sideAt(int x, int z) {
+            GradeSides.Side side = sides.sideAt(x - minX, z - minZ);
+
+            return side == null ? null : sides.inTheWorld(side, minX, minZ);
+        }
+
+        /** Se a coluna vem antes de tudo: frente de porta, ligação da porta fechada ou degrau que corta a rua. */
+        boolean isUrgent(int x, int z) {
+            return inside(x, z) && rank(x - minX, z - minZ) == GradeOrder.FRONT;
+        }
+
+        /** Os quatro lados de cada construção da vila. */
+        List<LevelledSides.Side> sides() {
+            return sides.sides(minX, minZ);
         }
 
         /** A altura-alvo da coluna, que está na caixa. */

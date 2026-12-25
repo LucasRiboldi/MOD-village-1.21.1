@@ -8,6 +8,7 @@ import com.villagecolony.core.coordination.WorkSectors;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.fabric.brain.WorkTargets;
 import net.minecraft.util.math.BlockPos;
+import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -39,7 +40,7 @@ final class GradeWork {
         private final GradeSurvey.Survey survey;
         private final long readAt;
         private final int buildings;
-        private final @org.jspecify.annotations.Nullable Object open;
+        private final @org.jspecify.annotations.Nullable ColonyPos open;
         private final int budget;
         private int ring;
         private long day = -1;
@@ -47,7 +48,7 @@ final class GradeWork {
         private boolean crowded;
 
         State(List<int[]> queue, GradeSurvey.Survey survey, long readAt, int buildings,
-              @org.jspecify.annotations.Nullable Object open, int budget) {
+              @org.jspecify.annotations.Nullable ColonyPos open, int budget) {
             this.queue = new GradeQueue(queue);
             this.survey = survey;
             this.readAt = readAt;
@@ -147,6 +148,7 @@ final class GradeWork {
 
             if (target == null) {
                 WorkSectors.release(colony.id(), WorkSectors.Craft.GRADE, keeper.getUuid());
+                GradeSideJobs.release(colony.id(), keeper.getUuid());
                 return 0;
             }
 
@@ -183,8 +185,9 @@ final class GradeWork {
         return 0;
     }
 
-    /** A coluna fica com este Zelador, e o setor dela também (Regra 611). */
+    /** A coluna fica com este Zelador, e o lado de construção dela também (Regra 689). */
     private static void assign(ServerWorld world, UUID colonyId, State state, VillagerEntity keeper, int[] target) {
+        GradeSideJobs.claim(colonyId, keeper.getUuid(), state.survey, target, world.getTime());
         TARGETS.computeIfAbsent(colonyId, ignored -> new HashMap<>()).put(keeper.getUuid(), target);
         WorkSectors.claim(colonyId, WorkSectors.Craft.GRADE, keeper.getUuid(), target[0], target[1], world.getTime());
         KeeperLog.picked(colonyId, keeper, "grade", target[0], target[1], state.queue.left());
@@ -279,7 +282,7 @@ final class GradeWork {
 
         GradeSurvey.Survey survey = found.get().survey;
 
-        if (survey.ring(x, z) > found.get().ring || !GradeColumns.doable(world, survey,
+        if (survey.ring(x, z) > found.get().ring || GradeSideJobs.rests(world, colonyId, survey, x, z) || !GradeColumns.doable(world, survey,
                 new int[] {x, z, survey.target(x, z), 0, survey.carriesPath(x, z) ? 1 : 0})) {
             return false;
         }
@@ -305,7 +308,7 @@ final class GradeWork {
         Set<Long> skipped = taken(colonyId, state);
         BlockPos from = keeper.getBlockPos();
         int best = GradePick.atHand(state.queue.items(), state.queue.next(), from.getX(), from.getZ(), PathPaving.REACH + 1,
-                item -> GradeSectors.allows(colonyId, keeper.getUuid(), item, world.getTime())
+                item -> GradeSectors.allows(colonyId, keeper.getUuid(), state.survey, item, world.getTime())
                         && canTake(world, state, item, skipped) && beside(from, new BlockPos(item[0],
                         GradeColumns.topOf(world, item[0], item[1]), item[1])));
 
@@ -323,6 +326,8 @@ final class GradeWork {
         state.queue.skip(item -> !GradeColumns.pending(world, item) || GradeNotes.refusalsOn(colonyId, state.day).contains(GradeNotes.column(item[0],
                 item[1])) || GradeColumns.refused(world, state.survey, item));
 
+        GradeSideJobs.leaveWhenDone(world, colonyId, keeper.getUuid(), state.survey, state.queue, item -> canTake(world, state, item, skipped));
+
         int first = state.queue.first(item -> canTake(world, state, item, skipped));
 
         state.crowded = false;
@@ -338,7 +343,7 @@ final class GradeWork {
 
         state.ring = Math.max(state.ring, GradeOrder.ringOf(items.get(first)[3]));
 
-        int picked = GradeSectors.choose(colonyId, keeper.getUuid(), state.queue, first, keeper.getBlockPos(), world.getTime(),
+        int picked = GradeSectors.choose(colonyId, keeper.getUuid(), state.survey, state.queue, first, keeper.getBlockPos(), world.getTime(),
                 item -> GradeNotes.awaitsPaving(colonyId, item[0], item[1]), item -> canTake(world, state, item, skipped));
 
         state.crowded = picked < 0;
@@ -369,8 +374,8 @@ final class GradeWork {
      */
     static java.util.OptionalInt applyAround(ServerWorld world, Colony colony, com.villagecolony.core.construction.model.ConstructionProject project,
                                              int margin, int columns) {
-        com.villagecolony.core.type.ColonyPos from = project.origin();
-        com.villagecolony.core.type.ColonyPos size = project.blueprint().size();
+        ColonyPos from = project.origin();
+        ColonyPos size = project.blueprint().size();
 
         return stateOf(world, colony).map(state -> java.util.OptionalInt.of(work(world, state, columns,
                 item -> item[0] >= from.x() - margin && item[0] < from.x() + size.x() + margin
@@ -419,6 +424,7 @@ final class GradeWork {
     static void forget(UUID colonyId) {
         STATES.remove(colonyId);
         TARGETS.remove(colonyId);
+        GradeSideJobs.forget(colonyId);
         GradeNotes.forget(colonyId);
         GradeMemory.forget(colonyId);
     }
@@ -459,7 +465,7 @@ final class GradeWork {
         State known = STATES.get(colony.id());
         int buildings = VillageColonyMod.BUILDINGS.ofColony(colony.id()).size();
         // A obra que abre entra no plano já: a volta dela é do Zelador desde a abertura (Regra 364).
-        Object open = VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).map(project -> (Object) project.origin()).orElse(null);
+        ColonyPos open = VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).map(project -> project.origin()).orElse(null);
 
         long today = Math.floorDiv(world.getTimeOfDay(), WorkClock.DAY);
 
@@ -477,8 +483,9 @@ final class GradeWork {
             return Optional.empty();
         }
 
-        State fresh = new State(survey.get().work(), survey.get(), world.getTime(), buildings, open,
-                GradeCrew.perDay(survey.get().pending()));
+        List<int[]> work = GradeSideJobs.open(world, colony.id(), survey.get(), known == null ? null : known.survey,
+                known == null || java.util.Objects.equals(known.open, open) ? null : known.open);
+        State fresh = new State(work, survey.get(), world.getTime(), buildings, open, GradeCrew.perDay(work.size()));
 
         GradeMemory.keep(colony.id(), survey.get());
         fresh.day = today;

@@ -28,13 +28,24 @@ O plano de sempre (ADR-063) continua a propor a altura de cada coluna. Um passo 
 - **A frente da porta (Regra 688):** as duas primeiras colunas de fora de cada porta térrea nunca passam da soleira, no plano como na
   limpeza.
 
-O registro de cada lado (Regras 689 a 691) está na segunda parte desta decisão, na 0.4.314.
+Na segunda parte, o trabalho segue os mesmos lados.
+
+- **Um trabalhador por lado (Regra 689):** `GradeSideJobs` guarda na memória do servidor quem está em cada lado. Ele fica até acabar, e
+  o lado de quem para de render fica livre depois de 2.400 tiques.
+- **Descanso de três dias (Regra 690):** `LevelledSides` guarda o dia em que cada lado ficou pronto, e `LevelledSidesSavedData` o grava
+  num arquivo próprio do mundo. O lado que descansa nem entra na fila do dia.
+- **Reabrir e mostrar (Regra 691):** a construção que nasce, muda ou termina reabre os lados a até 16 blocos dela. A mesma mensagem que
+  leva o grafo das ruas ao cliente leva os quadrados coloridos.
+
+A chave de um lado é o retângulo da construção, a altura da entrada e a face. Se um deles muda, o lado é outro e é avaliado de novo.
 
 ## Limites
 
 - Onde duas construções estão a uma coluna uma da outra, a coluna é das duas e fica na altura da mais baixa.
 - O chão do jogador, a boca da mina e o que o nivelamento não pode mexer continuam como antes, e podem deixar um degrau ao lado.
 - O muro no meio do vão não é construído: é o degrau que o próprio chão faz.
+- Um estrago no chão de um lado pronto espera até três dias, menos na frente de porta e na rua.
+- O arquivo dos lados pode ser perdido sem estragar nada: eles são só avaliados de novo.
 
 ## Alternativas recusadas
 

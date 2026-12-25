@@ -36,7 +36,9 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🔴 **13 notas do jogo da 0.4.312 (25-12, deserto), foco no nivelamento; opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1057-04312-auditoria.md). Nivelar por lateral de estrutura, base nunca cavada, registro de 3 dias, quadrados coloridos, histórico com edições do jogador, casca na escada da mina e mina abaixo de y 39.
   - [x] 0.4.313: base inteira, escada até a vizinha, nada além de 16 blocos e frente da porta, Regras 685 a 688.
   - [ ] Playtest 0.4.313: chão reto colado em cada casa, também depois de uma obra ao lado; nada mexido longe das construções.
-  - [ ] 0.4.314: registro por lado, um trabalhador por lado e quadrados coloridos, Regras 689 a 691.
+  - [x] 0.4.314: registro por lado, um trabalhador por lado e quadrados coloridos, Regras 689 a 691.
+  - [ ] Playtest 0.4.314: quadrados vermelhos, laranja e brancos com `/vc grafos ligar`; dois aldeões nunca no mesmo lado; `resting=` no `VC_GRADE_SIDES` subindo a cada dia.
+  - [ ] Das 13 notas, ainda sem correção: histórico do nivelamento com as edições do jogador, casca na escada da mina e mina abaixo de y 39.
 - [ ] 🔴 **1 nota do jogo da 0.4.310 (25-12, taiga); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-0308-04310-auditoria.md).
   - [x] 0.4.311: abate dos porcos, visita ao curral, lã nos baús da vila e raposa fora do curral, Regras 676 a 679.
   - [ ] Playtest 0.4.311: perto de quatro adultos de cada espécie a partir do terceiro dia; `VC_CULL` no log; mais carne assada que moradores; nenhuma raposa no curral.

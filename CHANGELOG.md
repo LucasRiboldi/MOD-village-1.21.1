@@ -18,6 +18,14 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.314] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.314.md), com evidências e o que olhar no próximo jogo.
+
+- Quem nivela fica num lado de uma construção até terminar, um trabalhador por lado (Regra 689).
+- O lado pronto é guardado com o mundo e só é avaliado de novo no terceiro dia (Regra 690).
+- A obra nova reabre os lados em volta, e `/vc grafos ligar` mostra o dia de cada lado em vermelho, laranja e branco (Regra 691).
+
 ## [0.4.313] — candidata de 2026-12-25
 
 - [Registro da versão](docs/releases/v0.4.313.md), com evidências e o que olhar no próximo jogo.

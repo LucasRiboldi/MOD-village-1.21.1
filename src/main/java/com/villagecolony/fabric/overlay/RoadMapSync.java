@@ -3,11 +3,13 @@ package com.villagecolony.fabric.overlay;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.ColonyRoads;
+import com.villagecolony.core.construction.model.LevelledSides;
 import com.villagecolony.core.construction.model.RoadGraph;
 import com.villagecolony.core.construction.model.RoadSettling;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.data.save.ColonySavedData;
+import com.villagecolony.data.save.LevelledSidesSavedData;
 import com.villagecolony.fabric.integration.RoadIndex;
 import com.villagecolony.fabric.integration.SiteSurroundings;
 import com.villagecolony.fabric.integration.VillageRoad;
@@ -69,9 +71,12 @@ public final class RoadMapSync {
     static final int JUNCTION = 0xFFC000;
     static final int OTHER = 0x80C0FF;
 
+    /** A cor do lado nivelado hoje, ontem e anteontem (Regra 691). */
+    private static final int[] LEVELLED = {0xFF2020, 0xFF8C00, 0xFFFFFF};
+
     private static final Map<UUID, RoadMapPayload> WATCHERS = new HashMap<>();
 
-    private static final RoadMapPayload NOTHING = new RoadMapPayload(List.of(), List.of());
+    private static final RoadMapPayload NOTHING = new RoadMapPayload(List.of(), List.of(), List.of());
 
     private RoadMapSync() {
     }
@@ -147,7 +152,32 @@ public final class RoadMapSync {
             }
         }
 
-        return new RoadMapPayload(lines, markers);
+        return new RoadMapPayload(lines, markers, squares(world, center, today, budget));
+    }
+
+    /**
+     * Os quadrados dos lados nivelados — Regra 691: a faixa colada na construção, vermelha no dia em que o lado ficou pronto,
+     * laranja no segundo dia e branca no terceiro. Depois disso o lado é avaliado de novo, e o quadrado some.
+     */
+    private static List<RoadMapPayload.Marker> squares(ServerWorld world, BlockPos center, long today, int[] budget) {
+        List<RoadMapPayload.Marker> squares = new ArrayList<>();
+        LevelledSides levelled = LevelledSidesSavedData.get(world.getServer()).sides();
+        Map<UUID, Map<LevelledSides.Side, Long>> finished = levelled.all();
+
+        for (Colony colony : VillageColonyMod.COLONIES.all()) {
+            for (LevelledSides.Side side : finished.getOrDefault(colony.id(), Map.of()).keySet()) {
+                int age = levelled.age(colony.id(), side, today);
+
+                for (int[] at : age < 0 ? List.<int[]>of() : side.strip()) {
+                    if (near(center, at[0], at[1]) && budget[0] > 0) {
+                        squares.add(new RoadMapPayload.Marker(LEVELLED[age], drawnAt(world, new ColonyPos(at[0], side.level(), at[1]))));
+                        budget[0]--;
+                    }
+                }
+            }
+        }
+
+        return squares;
     }
 
     /**

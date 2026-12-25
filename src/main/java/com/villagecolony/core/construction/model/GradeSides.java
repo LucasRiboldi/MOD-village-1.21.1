@@ -2,6 +2,7 @@ package com.villagecolony.core.construction.model;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -59,6 +60,27 @@ public final class GradeSides {
 
         public int[][] target() {
             return target;
+        }
+
+        /** Os quatro lados de cada construção, no mundo; {@code minX} e {@code minZ} são o canto da leitura. */
+        public List<LevelledSides.Side> sides(int minX, int minZ) {
+            List<LevelledSides.Side> sides = new ArrayList<>();
+
+            for (int base = 0; base < bases.size(); base++) {
+                for (Face face : Face.values()) {
+                    sides.add(inTheWorld(new Side(base, face), minX, minZ));
+                }
+            }
+
+            return sides;
+        }
+
+        /** O lado como o registro o guarda, em colunas do mundo (Regra 690). */
+        public LevelledSides.Side inTheWorld(Side side, int minX, int minZ) {
+            GradeCorridors.Room room = bases.get(side.base()).room();
+
+            return new LevelledSides.Side(minX + room.minX(), minZ + room.minZ(), minX + room.maxX(), minZ + room.maxZ(), room.level(),
+                    side.face());
         }
 
         /** O lado de que a coluna é; nulo a mais de {@value #REACH} blocos de toda construção e dentro delas. */

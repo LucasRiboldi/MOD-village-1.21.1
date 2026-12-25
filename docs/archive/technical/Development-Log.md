@@ -2,6 +2,16 @@
 
 # Development-Log.md
 
+## 25-12-2026 — 0.4.314, registro dos lados nivelados
+
+Segunda parte da opção B do autor sobre o [jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1057-04312-auditoria.md) (Regras 689 a 691, ADR-095).
+`GradeSideJobs` diz quem está em cada lado e filtra a fila do dia; `LevelledSides` é o registro puro, e `LevelledSidesSavedData` o grava.
+`GradeSectors` escolhe por lado e deixa o setor de 16 blocos só para a rua longe das construções. `RoadMapPayload` ganhou os quadrados.
+Três coisas que os testes ensinaram: o teste de um trabalhador por lado passava sem a regra, porque os dois lados eram curtos, e ganhou um
+lado de 15 blocos; dois testes novos usavam o terreno distante de testes antigos e derrubaram um deles, então mudaram de lugar; e a lista de
+foco não aceita a mesma classe duas vezes.
+Sentinela `fast` `20261225T170224Z`: 2.319 unitários, 7 testes de propriedades e 1.762 GameTests, sem falha.
+
 ## 25-12-2026 — 0.4.313, nivelar por lado de construção
 
 Primeira parte da opção B do autor sobre o [jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1057-04312-auditoria.md) (Regras 685 a 688, ADR-095).
