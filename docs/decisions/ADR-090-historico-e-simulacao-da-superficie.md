@@ -44,5 +44,10 @@ os limites impedem uma solução completa. Ambas conferem novamente o alcance co
 candidata admite até dois blocos de alteração. Estruturas, ruas e a vizinhança imediata de líquidos ou de colunas
 descarregadas ficam protegidas. A previsão geométrica não escreve no save nem simula o fluxo de líquidos.
 
+`scripts/terrain_evolution.py` resume o histórico em texto para o agente. A área comparada é a mesma em todos os momentos:
+as colunas fora das construções de hoje, cada uma com a primeira leitura dela como começo, porque a vila cresce durante o
+jogo. O desnível conta em relação aos oito vizinhos. O veredito compara proporções sobre o chão seco e trata mudança
+abaixo de 2% como igual.
+
 O veredito vale para o modelo e para a janela lida. A navegação real trata saltos, escadas e outras geometrias de mais
 formas. Um jogo do autor com o histórico ligado continua necessário para medir cobertura e custo nos saves de biomas.

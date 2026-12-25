@@ -22,6 +22,8 @@ Use trechos do `logs/latest.log` mais recente, `crash-reports/crash-*.txt`, saí
 
 Liste cada achado com prioridade, tipo de falha, trecho literal e regra ou sistema afetado. Cite o logger `villagecolony` ou o marcador `VC_*` quando presente. Para `runGametest`, inclua o nome do teste. Se o material estiver incompleto, peça só o recorte que falta.
 
+Em todo playtest, rode `python scripts/terrain_evolution.py` e leia o resumo antes de falar do terreno: veredito, desníveis de 2 e maiores que 2, portas sem caminho, linha do tempo e lista de lugares. Leve ao autor o começo, o fim e os piores lugares que restam, com coordenadas. O script usa o histórico de `/vc terreno_historico` mais recente dos saves. Sem histórico, ele usa as fotos diárias. Para conferir uma versão, compare trechos com `--desde` e `--ate`.
+
 ## 2. Diagnosticar
 
 Correlacione o recorte com código, testes e regras vigentes. Siga o §2.1 para levantar hipóteses com arquivo e linha. Identifique a causa mais bem sustentada e confira se explica o recorte. Se faltar evidência, escreva `EVIDÊNCIA_INSUFICIENTE` e indique qual observação distinguiria as hipóteses. Se a solução exigir uma decisão arquitetural sem ADR aplicável, pare e peça deliberação.

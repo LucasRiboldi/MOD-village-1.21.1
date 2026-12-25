@@ -2,6 +2,15 @@
 
 # Development-Log.md
 
+## 25-12-2026 — Leitor da evolução do terreno
+
+Pedido do autor: um jeito de o agente ler os registros de `/vc terreno_historico` e avaliar como o chão começou, evoluiu e mudou.
+`scripts/terrain_evolution.py` lê os quadros do save, ou as fotos diárias quando não há histórico, e escreve um resumo em Markdown.
+Três coisas mudaram na conferência com o jogo da savana (461 quadros): a área cresce durante o jogo, então o começo de cada coluna é a
+primeira leitura dela; as construções de hoje saem da conta nos dois lados; e as fotos contavam tronco de árvore como paredão.
+Resultado nesse jogo: colunas com desnível maior que 2 foram de 1.289 para 1.031, e perto das construções de 508 para 272.
+Testes: 11 em `tests/test_terrain_evolution.py`.
+
 ## 25-12-2026 — 0.4.316, segundo lenhador para a obra
 
 Segunda parte da opção C do autor sobre o [segundo jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md) (Regra 695).

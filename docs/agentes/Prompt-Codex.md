@@ -134,8 +134,8 @@ dele.
 3. Confira primeiro, nesta ordem: Marcador de Entrada da Vila (nó no mapa, travessia, `VC_ROAD_MARKERS`), escada e
    ligação física da rua ao arco, depósito direto no baú do mineiro; depois bosque e obra na Savana e no Deserto.
    Separe o que veio de versões anteriores do que é da 0.4.243.
-4. Rode `game_report.py`, `time_ledger.py` (com `$env:PYTHONIOENCODING='utf-8'`), `action_report.py`, `cost_ledger.py`
-   e `stock_report.py`.
+4. Rode `game_report.py`, `time_ledger.py` (com `$env:PYTHONIOENCODING='utf-8'`), `action_report.py`, `cost_ledger.py`,
+   `stock_report.py` e `terrain_evolution.py`.
 5. Enumere os erros, com placar (visto em jogo, candidato, aberto), 3 opções e a pergunta. Proponha também como deixar
    os aldeões mais ativos (Regra 51: parado ≤ 15% por profissão).
 

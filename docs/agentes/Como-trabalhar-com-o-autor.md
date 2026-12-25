@@ -74,8 +74,8 @@ Autorizações que ele já deu:
    volta por PR. Outra branch viva no mesmo sistema: pare e pergunte.
 2. **Jogo do autor:** use a skill `vc-log-driven-fix`. Leia primeiro as notas `VC_BIOME_NOTE` e os dados de `/vc dados`,
    `/vc bioma` e `/vc log`. Confirme a versão carregada (`villagecolony 0.4.X` no log) antes de atribuir qualquer
-   ganho a uma correção. Rode `game_report.py`, `time_ledger.py`, `action_report.py`, `cost_ledger.py` e
-   `stock_report.py` (`CLAUDE.md` §0.4) e mostre ao autor também a saída do `action_report.py`. A cada leitura de log,
+   ganho a uma correção. Rode `game_report.py`, `time_ledger.py`, `action_report.py`, `cost_ledger.py`,
+   `stock_report.py` e `terrain_evolution.py` (`CLAUDE.md` §0.4) e mostre ao autor também a saída do `action_report.py`. A cada leitura de log,
    traga opções para os aldeões ficarem mais ativos (Regra 51: parado ≤ 15% por profissão). Liste todo bloco que surgiu
    sozinho no `TODO.md`, para buscar o fluxo de fabricação.
 3. **Antes de mexer em comportamento Vanilla:** skill `minecraft-code-research`; mostre como o Vanilla 1.21.1 faz, com

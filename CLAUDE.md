@@ -163,6 +163,8 @@ ADR-035 §5): média, p95 e máximo de cada fase do ciclo por faixa de colônias
 Nenhuma otimização de desempenho começa sem esse número.
 E `python scripts/stock_report.py` (linhas `VC_BLOCKS` e `VC_KEEP`, Regras 342 e 343): por bloco, se a reserva sobe,
 desce ou falta cru; por trava de cru, se ela não age ou segura demais.
+E `python scripts/terrain_evolution.py` (pedido do autor, 2026-12-25): como o chão da vila começou, o que mudou e se ficou
+mais fácil de andar, com os piores lugares que restam. Ele acha sozinho o histórico mais recente nos saves.
 Toda análise de Spark mostra ao autor também a saída do `action_report.py`, com os motivos de
 recusa e desistência por profissão (pedido do autor, 2026-10-08).
 

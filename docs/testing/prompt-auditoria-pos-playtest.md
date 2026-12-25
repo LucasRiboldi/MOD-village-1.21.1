@@ -48,6 +48,7 @@ python scripts/time_ledger.py "<log-da-sessao>"
 python scripts/action_report.py "<diario-de-acoes-da-sessao>"
 python scripts/cost_ledger.py "<log-da-sessao>"
 python scripts/stock_report.py "<log-da-sessao>"
+python scripts/terrain_evolution.py --mundo "<save-da-sessao>" --saida "<pasta-temporaria>/terreno.md"
 ```
 
 Expanda a análise quando houver a fonte correspondente:
@@ -56,7 +57,7 @@ Expanda a análise quando houver a fonte correspondente:
 | --- | --- |
 | Atividade, ações, tarefas e ordem dos eventos | `activity_report.py`, `action_report.py`, `task_report.py` e a linha do tempo por aldeão no relatório combinado |
 | Estoques, cadeia de itens e suprimento excepcional | `stock_report.py`, `flow_report.py`, `supply_report.py` |
-| Lotes, blocos modificados e fotos do terreno | `lot_report.py`, `block_report.py`, `terrain_report.py`. Use `--colony` e `--out` no relatório de terreno quando aplicável |
+| Lotes, blocos modificados e fotos do terreno | `lot_report.py`, `block_report.py`, `terrain_report.py`, `terrain_evolution.py` (começo, linha do tempo e fim do chão, com o que melhorou, o que piorou e os piores lugares). Use `--colony` e `--out` no relatório de terreno quando aplicável |
 | Bioma, notas, ações do jogador e estado persistido | `biome_report.py`, `player_report.py`, `state_report.py`. Restrinja mundos e arquivos à sessão |
 | Desempenho observado | `cost_ledger.py` para `VC_COST`. Confira `VC_COST_PHASES`, Spark, TPS ou MSPT quando houver medição da mesma sessão |
 

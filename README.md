@@ -1466,6 +1466,21 @@ Use `--ultimos 1` para abrir só o quadro mais recente, `--revisao <número>` pa
 `--destino <X> <Y> <Z>` para indicar o destino da rota.
 [Detalhes da medição e dos limites](docs/decisions/ADR-090-historico-e-simulacao-da-superficie.md)
 
+#### Avaliar como o terreno evoluiu
+
+O comando abaixo escreve um resumo em texto, feito para o Claude ou o Codex lerem depois do jogo. Você também pode ler.
+
+```powershell
+python scripts/terrain_evolution.py --saida evolucao-do-terreno.md
+```
+
+Sem argumentos, ele procura nos saves o histórico mais recente. Sem histórico, usa as fotos diárias da pasta de logs.
+O resumo compara a mesma área no começo e no fim: colunas com desnível de 2 e maior que 2 em relação às oito vizinhas,
+chão a que se chega a pé, portas sem caminho e passos do centro até as construções. Ele mostra a linha do tempo, quanto
+subiu e desceu, quem mexeu e os lugares que melhoraram, pioraram ou continuam ruins, com coordenadas.
+Use `--mundo "<save>"` e `--colonia <id>` para escolher a vila, `--desde` e `--ate` para um trecho do jogo, `--fotos` para
+as fotos diárias e `--json <arquivo>` para os números.
+
 ### Todos os comandos do mod
 
 A maioria dos comandos usa a vila em que você está. Os que exibem desenhos afetam a sua tela.
@@ -1570,6 +1585,7 @@ Os outros relatórios:
 | `supply_report.py` | O que surgiu sem um ofício obter (`VC_SUPPLY`) |
 | `biome_report.py` | O boletim por bioma (`VC_BIOME`) |
 | `stock_report.py` | Reservas de bloco e travas de cru (`VC_BLOCKS`, `VC_KEEP`): o que subir, descer ou tirar |
+| `terrain_evolution.py` | A evolução do chão da vila: começo, linha do tempo, fim, o que mudou e os piores lugares |
 | `game_report.py` | **O relatório único do jogo:** roda todos os outros e põe no topo os achados mais graves, a começar pelo que o jogador insistiu (Regras 344 e 345) |
 | `task_report.py` | Cada tarefa pelo número: tempo até começar, até a 1ª peça e até o fim; por que foi solta |
 | `villager_timeline.py` | O dia de cada aldeão: parte de cada estado e os trechos parados mais longos, com lugar e motivo |
