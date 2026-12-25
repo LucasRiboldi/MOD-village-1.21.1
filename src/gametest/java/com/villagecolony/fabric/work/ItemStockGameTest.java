@@ -33,17 +33,26 @@ import java.util.UUID;
 public class ItemStockGameTest implements FabricGameTest {
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "craft_stock_catalog", tickLimit = 20)
-    public void allThreeWorkshopsStockBlocksBeyondTheVillagePalette(TestContext context) {
+    public void theWorkshopsStockOnlyWhatTheVillageBuildsWith(TestContext context) {
         Colony colony = Colony.create(UUID.randomUUID(),
                 MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(2, 2, 2))));
         var catalog = ItemStock.read(context.getWorld(), colony);
 
-        context.assertTrue(catalog.getOrDefault(TaskType.CRAFT_STONE_MATERIAL, List.of())
-                        .containsAll(List.of(Items.POLISHED_TUFF, Items.DEEPSLATE_BRICK_STAIRS)),
-                "o pedreiro não mantém peças de pedra fora das plantas da vila");
-        context.assertTrue(catalog.getOrDefault(TaskType.CRAFT_METAL_MATERIAL, List.of())
-                        .containsAll(List.of(Items.CUT_COPPER_STAIRS, Items.IRON_TRAPDOOR)),
-                "o fundidor não mantém peças de metal fora das plantas da vila");
+        List<Item> all = catalog.values().stream().flatMap(List::stream).toList();
+        List<Item> strange = List.of(Items.PRISMARINE, Items.DARK_PRISMARINE, Items.SEA_LANTERN, Items.MAGMA_BLOCK, Items.TNT,
+                Items.HONEYCOMB_BLOCK, Items.HONEY_BLOCK, Items.SHULKER_BOX, Items.PURPUR_BLOCK, Items.RED_NETHER_BRICKS,
+                Items.CRIMSON_DOOR, Items.WARPED_STAIRS, Items.POLISHED_TUFF, Items.CUT_COPPER_STAIRS);
+
+        context.assertTrue(strange.stream().noneMatch(all::contains), "Regra 707: a vila não usa e a oficina guarda "
+                + strange.stream().filter(all::contains).map(ItemStock::pathOf).toList());
+
+        for (TaskType family : ItemStock.FAMILIES) {
+            context.assertTrue(!catalog.getOrDefault(family, List.of()).isEmpty(),
+                    "Regra 707: a oficina ficou sem nada das plantas da vila: " + family);
+        }
+
+        context.assertTrue(all.containsAll(List.of(Items.SPRUCE_DOOR, Items.BIRCH_STAIRS, Items.LADDER)),
+                "a peça de madeira das outras madeiras saiu do estoque");
         context.assertTrue(StockReserve.of(Items.OAK_STAIRS) == 48 && StockReserve.of(Items.CRAFTING_TABLE) == 2
                         && StockReserve.of(Items.POLISHED_TUFF) == 16,
                 "Regra 625: a reserva devia ser 48 na peça das vilas, 2 na especial e 16 no fabricado");

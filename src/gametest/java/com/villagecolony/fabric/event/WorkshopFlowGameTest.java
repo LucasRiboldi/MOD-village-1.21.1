@@ -3,6 +3,7 @@ package com.villagecolony.fabric.event;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.Blueprint;
+import com.villagecolony.core.coordination.LastShortage;
 import com.villagecolony.core.construction.model.BlueprintBlock;
 import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.construction.model.ConstructionState;
@@ -101,6 +102,27 @@ public final class WorkshopFlowGameTest implements FabricGameTest {
         context.runAtTick(390, () -> shop.finish(() -> context.assertTrue(shop.count(Items.IRON_INGOT) == 4,
                 "Regra 484: o estoque gastou o ferro que o alto-forno espera; sobraram "
                         + shop.count(Items.IRON_INGOT) + " de 4")));
+    }
+
+    /** Regra 706: a contagem do ciclo dizia que faltavam 6 lajes; o baú já tem a meta, e a oficina não faz mais. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "workshop_checks_the_chest", tickLimit = 400)
+    public void theWorkshopChecksTheChestBeforeRepeatingAnOrder(TestContext context) {
+        Shop shop = new Shop(context, ProfessionType.CARPENTER, 1);
+        shop.stock(Items.OAK_PLANKS, 64);
+        shop.stock(Items.OAK_SLAB, 48);
+        LastShortage.measured(shop.colony.id(), java.util.Map.of(ResourceType.OAK_SLAB, 48));
+        Task slabs = shop.order(TaskType.CRAFT_WOOD_MATERIAL, ResourceType.OAK_SLAB, 6);
+        slabs.reserveFor(shop.workers.get(0));
+        CraftingWork.run(context.getWorld(), shop.colony);
+
+        context.runAtTick(380, () -> shop.finish(() -> {
+            long open = VillageColonyMod.TASKS.ofColony(shop.colony.id()).stream()
+                    .filter(task -> task.targetResource() == ResourceType.OAK_SLAB && task.isOpen()).count();
+            context.assertTrue(shop.count(Items.OAK_SLAB) == 48 && open == 0,
+                    "Regra 706: com a meta no baú, a oficina foi a " + shop.count(Items.OAK_SLAB) + " lajes e deixou "
+                            + open + " pedido(s) aberto(s)");
+            context.assertFalse(TaskLoopGuard.isHeld(slabs), "Regra 706: a meta cumprida pôs o pedido em espera");
+        }));
     }
 
     /** Regra 485: um pedido de estoque por artesão, e o seguinte nasce quando um termina. */

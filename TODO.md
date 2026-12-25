@@ -11,8 +11,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🔴 **9 notas do jogo da 0.4.318 (25-12, deserto); opção C escolhida, em quatro versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md).
   - [x] 0.4.319: bunker no primeiro nível com salões, areia solta sobre a escada da mina e casa nova a 3 blocos das originais, Regras 702 a 704 e ADR-098.
   - [ ] Playtest 0.4.319: quatro salões e bunker no primeiro nível; escada que não para embaixo da areia; nenhuma casa nova encostada nas originais.
-  - [ ] Contagem velha dos baús (média de 6.000 tiques, e não 1.200): 2.058 lajes de carvalho repetidas.
-  - [ ] Estoque de "um pouco de tudo" com itens de mar, Nether e End: decidir com o autor.
+  - [x] 0.4.320: contagem dos baús em um minuto, oficina que para na meta e estoque só do que a vila usa, Regras 705 a 707.
+  - [ ] Playtest 0.4.320: laje de carvalho parando perto de 48; nenhum item de mar, Nether ou End no baú sem obra que o peça; ócio do pedreiro e do fundidor.
   - [ ] Vila mais plana, terceiro jogo seguido: 2.035 colunas mexidas à mão, 87% com um bloco. Decidir com o autor.
   - [ ] Moradores presos no vale do rio, pedreiro no vaso de flor sem argila, lenhador sem caminho até a árvore.
   - [ ] `terrain_evolution.py`: aceitar o caminho do save em `--mundo` e medir o chão a pé a partir de uma rua.

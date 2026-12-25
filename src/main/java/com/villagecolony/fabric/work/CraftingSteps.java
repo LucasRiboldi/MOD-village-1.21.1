@@ -13,6 +13,7 @@ import com.villagecolony.core.colony.service.VillageDetector;
 import com.villagecolony.core.coordination.ColonyGoals;
 import com.villagecolony.core.coordination.StockRules;
 import com.villagecolony.core.coordination.IdleReason;
+import com.villagecolony.core.coordination.LastShortage;
 import com.villagecolony.core.coordination.WorkAssignment;
 import com.villagecolony.core.resource.model.ResourceTally;
 import com.villagecolony.core.storage.model.WorkerStorage;
@@ -150,8 +151,8 @@ final class CraftingSteps {
      * A peça da própria tarefa, quando a obra não pede nada — ADR-039 D1. A meta
      * de adiantamento pede escada, laje, tijolo; sem este passo a tarefa caía na
      * conversão de tora em tábua e a peça nunca saía. O alvo fica fixo desde a
-     * primeira passagem (estoque mais a quantidade da tarefa): entre um ciclo e
-     * outro ela não passa da meta.
+     * primeira passagem (estoque mais a quantidade da tarefa) e não passa da meta da
+     * vila: com ela já no baú, o pedido fecha sem fazer nada (Regra 706).
      *
      * @return vazio quando a tarefa é de tábua, tora ou viga (segue o caminho
      *     antigo); senão, se a peça foi feita ou já está no alvo
@@ -177,7 +178,8 @@ final class CraftingSteps {
         int have = ColonyChests.countIn(world, chests, item.get());
 
         if (job.goalTarget < 0) {
-            job.goalTarget = have + job.task.amount();
+            job.goalTarget = Math.min(have + job.task.amount(),
+                    LastShortage.goalOf(colony.get().id(), piece).orElse(Integer.MAX_VALUE));
         }
 
         if (have >= job.goalTarget) {

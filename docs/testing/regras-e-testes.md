@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 591
+- **Cita a regra:** 594
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -714,3 +714,6 @@ classe prova menos ainda.
 | 702 | O primeiro nível com salões abre inteiro antes de a escada seguir (opção C do autor 25-12… | cita | MineDescentTest, MineStairFirstGameTest |
 | 703 | O que cai do teto endurece antes do corte, colado ou pendurado (opção C do autor 25-12, j… | cita | MineGravityGameTest, MineLooseGameTest, SecondMineCampGameTest |
 | 704 | A casa nova fica a 3 blocos das casas originais da vila (opção C do autor 25-12, jogo da… | cita | OriginalHouseGapGameTest |
+| 705 | Todos os baús são contados em um minuto (opção C do autor 25-12, jogo da 0.4.318: a conta… | cita | ColonyChestSurveyGameTest |
+| 706 | A oficina confere o baú antes de repetir um pedido (opção C do autor 25-12, jogo da 0.4.3… | cita | WorkshopFlowGameTest |
+| 707 | O estoque guarda só o que a vila usa (opção C do autor 25-12, jogo da 0.4.318, notas 1 a… | cita | ItemStockGameTest |

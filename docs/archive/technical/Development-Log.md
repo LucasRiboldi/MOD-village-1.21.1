@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 25-12-2026 — 0.4.320, contagem dos baús, meta da oficina e estoque
+
+Segunda parte da opção C do autor sobre o [jogo da 0.4.318](../../testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md) (Regras 705 a 707).
+`ColonyChestSurvey` guarda uma leitura por baú, no lugar da volta que recomeçava. `LastShortage` guarda a meta de cada recurso, e `CraftingSteps.produceForGoal` para nela.
+`ItemStock.read` deixa de incluir todo bloco fabricável de pedra e metal e passa cada planta por `ConstructionPalette.forStock`, para o tijolo de pedra continuar no estoque da vila sem argila.
+Sentinela `fast` `20261225T233127Z`: 2.340 unitários, 7 testes de propriedades e 1.781 GameTests, sem falha.
+
 ## 25-12-2026 — 0.4.319, primeiro nível da mina, areia na escada e folga das casas originais
 
 Primeira parte da opção C do autor sobre o [jogo da 0.4.318](../../testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md) (Regras 702 a 704, ADR-098).

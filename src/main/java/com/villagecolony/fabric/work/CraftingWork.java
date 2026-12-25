@@ -439,7 +439,8 @@ public final class CraftingWork {
 
         if ((job.crafted > 0 || job.delivered > 0) && !barred) {
             TaskOutcome.fruitful(job.task);
-        } else if (!ItemStock.isStockOrder(job.task)) { // o item de estoque já tem a espera dele (Regra 232)
+        } else if (!ItemStock.isStockOrder(job.task) && !"GOAL_MET".equals(status)) {
+            // O item de estoque já tem a espera dele (Regra 232), e a meta já cumprida não é falha (Regra 706).
             TaskOutcome.fruitless(job.task, why);
         }
 

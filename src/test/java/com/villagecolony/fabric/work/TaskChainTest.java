@@ -10,7 +10,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -48,7 +48,7 @@ class TaskChainTest {
 
     @Test
     void aDoneRequestWhoseShortageRemainsOpensTheNextOneAtOnce() {
-        LastShortage.measured(COLONY, Set.of(ResourceType.OAK_LOG));
+        LastShortage.measured(COLONY, Map.of(ResourceType.OAK_LOG, 64));
 
         Task done = doneWood();
 
@@ -65,7 +65,7 @@ class TaskChainTest {
 
     @Test
     void itNeverPilesUpRequests() {
-        LastShortage.measured(COLONY, Set.of(ResourceType.OAK_LOG));
+        LastShortage.measured(COLONY, Map.of(ResourceType.OAK_LOG, 64));
 
         TaskChain.next(doneWood());
         TaskChain.next(doneWood());
@@ -75,7 +75,7 @@ class TaskChainTest {
 
     @Test
     void withoutTheShortageNothingIsChained() {
-        LastShortage.measured(COLONY, Set.of(ResourceType.SAND));
+        LastShortage.measured(COLONY, Map.of(ResourceType.SAND, 64));
 
         TaskChain.next(doneWood());
 
@@ -84,7 +84,7 @@ class TaskChainTest {
 
     @Test
     void aBuildTaskIsNotARequestAndIsNeverChained() {
-        LastShortage.measured(COLONY, Set.of(ResourceType.OAK_LOG));
+        LastShortage.measured(COLONY, Map.of(ResourceType.OAK_LOG, 64));
 
         Task build = VillageColonyMod.TASKS.create(
                 COLONY, TaskType.BUILD, TaskPriority.CONSTRUCTION, ResourceType.OAK_LOG, 1);
@@ -100,7 +100,7 @@ class TaskChainTest {
 
     @Test
     void aRequestThatEndedWithNothingMadeIsNotChained() {
-        LastShortage.measured(COLONY, Set.of(ResourceType.OAK_LOG));
+        LastShortage.measured(COLONY, Map.of(ResourceType.OAK_LOG, 64));
 
         TaskChain.nextAfter(doneWood(), 0);
 
@@ -110,7 +110,7 @@ class TaskChainTest {
 
     @Test
     void aRequestThatMadeSomethingIsChainedAsBefore() {
-        LastShortage.measured(COLONY, Set.of(ResourceType.OAK_LOG));
+        LastShortage.measured(COLONY, Map.of(ResourceType.OAK_LOG, 64));
 
         TaskChain.nextAfter(doneWood(), 4);
 

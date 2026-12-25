@@ -203,8 +203,11 @@ public final class ColonyCycle {
         Map<ResourceType, Integer> missing =
                 ResourceDemand.deficit(StockCeiling.cap(goal, constructionMaterials), owned);
 
-        // Para quem concluir um pedido antes do próximo ciclo — F-2.
-        LastShortage.measured(colonyId, missing.keySet());
+        // Para quem concluir um pedido antes do próximo ciclo (F-2), com a meta que a oficina confere no baú (Regra 706).
+        Map<ResourceType, Integer> goals = new EnumMap<>(ResourceType.class);
+
+        missing.forEach((resource, amount) -> goals.put(resource, owned.amountOf(resource) + amount));
+        LastShortage.measured(colonyId, goals);
 
         cancelSatisfied(colonyId, missing, tasks);
         requestMissing(colonyId, owned, missing, constructionMaterials, tasks, workers, hands);

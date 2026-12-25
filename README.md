@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.319%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.320%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.319 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.319](docs/releases/v0.4.319.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.320 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.320](docs/releases/v0.4.320.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.319 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+Comece a **0.4.320 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
 lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
@@ -1149,6 +1149,9 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 702 | **O primeiro nível com salões abre inteiro antes de a escada seguir** (opção C do autor 25-12, jogo da 0.4.318, nota 8: "o primeiro bunker já devia ter surgido"; ADR-098; emenda as Regras 348, 434, 507 e 692 e a ADR-096). Os quatro salões e o bunker desse nível vêm antes; só depois a escada vai direto ao fundo. O patamar sem salões da Regra 465 não conta na vez do bunker (1º, 4º, 7º). Candidata | `MineDescentTest`, `MineStairFirstGameTest` |
 | 703 | **O que cai do teto endurece antes do corte, colado ou pendurado** (opção C do autor 25-12, jogo da 0.4.318, nota 9: "descida da mina estava com bloqueios"; emenda as Regras 157 e 489). O primeiro bloco que cai acima do alvo, até 8 blocos pelo ar, vira a pedra dele: areia vira arenito, cascalho vira pedregulho. Vale também dentro da caixa do acampamento da mina, que protegia a areia logo acima do degrau. Água, lava e o que não endurece continuam fazendo o mineiro contornar. Candidata | `MineGravityGameTest`, `MineLooseGameTest`, `SecondMineCampGameTest` |
 | 704 | **A casa nova fica a 3 blocos das casas originais da vila** (opção C do autor 25-12, jogo da 0.4.318: uma casa nasceu com a porta contra a parede da vizinha e prendeu um mineiro; emenda as Regras 124 e 415). A folga entre construções vale também para as casas que o jogo gerou. Rua, plantação e enfeite não contam. Candidata | `OriginalHouseGapGameTest` |
+| 705 | **Todos os baús são contados em um minuto** (opção C do autor 25-12, jogo da 0.4.318: a contagem levava 6.000 tiques em média, e uma vez 22.320). Cada baú é lido no máximo uma vez por minuto, e a fatia de cada ciclo cresce com o número de baús. O que se viu em cada baú vale até a leitura seguinte dele. O baú novo é lido no próprio ciclo; ele, ou um dono novo, não recomeça a contagem. Candidata | `ColonyChestSurveyGameTest`, `StorageGameTest` |
+| 706 | **A oficina confere o baú antes de repetir um pedido** (opção C do autor 25-12, jogo da 0.4.318: 2.058 lajes de carvalho em 343 pedidos seguidos, com o baú cheio). A peça para na meta da vila. Com a meta já no baú, o pedido fecha sem gastar material, não se repete e não conta como falha. Candidata | `WorkshopFlowGameTest` |
+| 707 | **O estoque guarda só o que a vila usa** (opção C do autor 25-12, jogo da 0.4.318, notas 1 a 7: prismarinho, magma, TNT, favo, caixa de shulker e lanterna marinha; substitui o pedido de 31-10 dos blocos fabricáveis de pedra e metal; emenda a Regra 340). As oficinas guardam as peças das construções do estilo da vila, os ingredientes delas e as peças de madeira das árvores (Regra 59). Itens de mar, Nether e End saem, com a madeira do Nether. A obra que pede uma peça dessas continua recebendo. Candidata | `ItemStockGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1350,6 +1353,7 @@ precisam **concordar**.
 | 348, 434, 507, 692 | Emenda de 25-12 (Regra 702) | O primeiro nível com salões abre os quatro e o bunker antes de a escada seguir; o patamar sem salões não conta na vez do bunker |
 | 157, 489 | Emenda de 25-12 (Regra 703) | O que endurece não faz mais o mineiro contornar, em qualquer altura até 8 blocos e também dentro da caixa do acampamento |
 | 124, 415 | Emenda de 25-12 (Regra 704) | A folga de 3 blocos vale também para as casas originais da vila |
+| 59, 340 | Emenda de 25-12 (Regra 707) | O estoque guarda só peças das construções da vila, os ingredientes delas e a madeira das árvores |
 
 ---
 

@@ -45,3 +45,11 @@ O estoque guardado nos baús segue a classe do bloco. Os pedidos das profissões
   `/vc blocos`) mede o gasto de cada bloco para essa revisão.
 - Risco: obra que espera peça de fabricado agora começa com menos estoque pronto. A medida da fase 3 mostra se a obra
   passou a esperar mais.
+
+## Emenda de 2026-12-25 — o que entra no estoque (Regra 707)
+
+O autor escolheu a opção C da auditoria do jogo da 0.4.318
+(`docs/testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md`). No deserto, as oficinas fizeram 303 itens diferentes, e o ingrediente
+que só vem de bicho ou de estrutura distante surgiu no baú para isso. Sai do estoque todo bloco fabricável de pedra e metal que as
+construções da vila não usam. Ficam as peças das plantas do estilo, os ingredientes delas até três degraus de receita e as peças de
+madeira das árvores. As classes e as reservas desta ADR não mudam.
