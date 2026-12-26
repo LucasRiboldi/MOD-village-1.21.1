@@ -126,7 +126,7 @@ public final class VillageBlend {
         boolean[] attached = new boolean[floors.length];
         java.util.Arrays.fill(attached, true);
 
-        return settle(natural, kinds, core, reach, footprints, floors, attached, new int[floors.length]);
+        return settle(natural, kinds, core, reach, footprints, floors, attached, new int[floors.length], VillageTerraces.NONE);
     }
 
     /**
@@ -135,9 +135,10 @@ public final class VillageBlend {
      * @param attached se a peça nasce de outra peça rígida, e não da rua, na ordem das pegadas
      * @param aprons quantas colunas de patamar plano cada peça tem em volta: a rampa entre duas peças só cabe no chão que
      *     sobra entre os patamares (Regra 591)
+     * @param terraces as faixas de altura da vila em morro, em que a peça assenta (Regra 747)
      */
     public static int[] settle(int[][] natural, VillageSurface.Kind[][] kinds, VillageCore core, Area reach,
-                               java.util.List<Area> footprints, int[] floors, boolean[] attached, int[] aprons) {
+                               java.util.List<Area> footprints, int[] floors, boolean[] attached, int[] aprons, VillageTerraces terraces) {
         VillageSurface.Kind[][] free = new VillageSurface.Kind[kinds.length][];
 
         for (int x = 0; x < kinds.length; x++) {
@@ -190,7 +191,7 @@ public final class VillageBlend {
             }
 
             int wanted = median(ground, natural, piece);
-            settledFloors[i] = low > high ? Math.floorDiv(low + high, 2) : Math.max(low, Math.min(high, wanted));
+            settledFloors[i] = low > high ? Math.floorDiv(low + high, 2) : terraces.floorFor(wanted, low, high);
             settled.add(i);
         }
 

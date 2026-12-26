@@ -85,4 +85,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [101](ADR-101-dono-da-mina-e-niveis-de-cima.md) | A mina nova tem dono contratado quando a obra começa, e os ajudantes abrem os níveis de cima para baixo | Aceita, candidata | |
 | [102](ADR-102-agua-com-parede-e-dia-da-colonia.md) | A água da vila tem parede, o dia da colônia vira com a hora posta por comando e o Zelador não tem cota | Aceita, candidata | |
 | [103](ADR-103-altura-da-rua-e-trabalho-perto.md) | A casa nasce e é nivelada na altura da rua da planta; roça dividida e trabalho perto | Aceita, candidata | |
-| [104](ADR-104-vila-em-patamares.md) | No morro, menos chão plano à força, e a vila nasce em patamares | Aceita, em andamento | |
+| [104](ADR-104-vila-em-patamares.md) | No morro, menos chão plano à força, e a vila nasce em patamares | Aceita | |

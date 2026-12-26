@@ -791,6 +791,7 @@ regra que foi emendada. O corpo de cada regra vive em
 | 744 | **A planta a que ninguém chega sai da lista de todos** (opção C do autor 26-12, jogo da 0.4.332; ADR-104: 21 desistências da mesma planta em 12 dias). Na terceira vez que um fazendeiro desiste de andar até o alvo, qualquer que seja ele, todos o deixam por um dia, e cada nova desistência soma um dia. Quem chega lá limpa a conta. O log diz `VC_FARM_OUT_OF_REACH`. Completa a Regra 315. Candidata | `FarmerSetAsideTest`, `FarmRoundGameTest` |
 | 745 | **O nivelamento não cria degrau onde o chão não tem** (opção C do autor 26-12, jogo da 0.4.332; ADR-104: 490 dos 600 degraus novos da neve eram pedidos pelo próprio plano). Quando o plano abre um degrau de 2 ou mais entre duas colunas que hoje têm no máximo 1, uma delas volta na direção do chão de hoje, bloco a bloco, e a rua é a última a ceder. O trecho só muda se sobrar menos degrau do que no plano. As 3 colunas coladas na construção e a frente de porta não mudam, e o muro da Regra 687 continua. Candidata | `GradeNewStepsTest`, `GradeSidesTest` |
 | 746 | **O lote que pediria muro é recusado** (opção C do autor 26-12, jogo da 0.4.332; ADR-104: casas em morro ficavam com barranco a poucos blocos). O lote é recusado (`STEEP`) quando, em mais de um quarto do chão que fica de 13 a 16 blocos dele, uma escada de um bloco por coluna não chega à altura do terreno. Só conta o chão do bioma em pedaço carregado. Completa a Regra 590. Candidata | `HillLotGameTest` |
+| 747 | **A vila em morro nasce em patamares** (opção C do autor 26-12, jogo da 0.4.332; ADR-104: casas vizinhas nasciam 1, 2 ou 3 blocos fora de altura). Na criação do mundo, o chão da vila é arredondado em faixas de 4 em 4 blocos de altura, e cada casa assenta na faixa dela. Se as vizinhas não deixam, vale a outra faixa a até 4 blocos do pedido ou, sem ela, a altura mais perto. Entre duas faixas o próprio chão desce de 1 em 1, sem bloco de escada. Nenhuma coluna anda mais de 4 blocos por isso, a margem da água fica natural, a casa em chão seco não vai para uma faixa abaixo do mar, e a vila com menos de 4 blocos de desnível não muda. O `VC_GROUND` diz em `levels` quantas alturas de casa a vila tem. Candidata | `VillageTerracesTest`, `VillagePiecesGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1037,6 +1038,7 @@ precisam **concordar**.
 | 708, 727 | Emenda de 26-12 (Regra 745) | O chão reto de 8 blocos também encolhe, até o mínimo de 3, onde ele abriria um degrau novo |
 | 600, 687 | Emenda de 26-12 (Regra 745) | O plano só pede degrau novo onde a volta ao chão de hoje deixaria mais degraus |
 | 590 | Emenda de 26-12 (Regra 746) | O lote também é recusado pelo morro que fica de 13 a 16 blocos dele |
+| 296, 591 | Emenda de 26-12 (Regra 747) | No morro, o piso da peça é o do patamar mais perto, dentro do que as peças vizinhas deixam |
 
 ---
 

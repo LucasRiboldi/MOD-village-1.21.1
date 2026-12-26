@@ -1,7 +1,9 @@
 package com.villagecolony.fabric.integration;
 
 import com.villagecolony.core.construction.model.VillageBlend;
+import com.villagecolony.core.construction.model.VillageCore;
 import com.villagecolony.core.construction.model.VillageSurface;
+import com.villagecolony.core.construction.model.VillageTerraces;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.structure.PoolStructurePiece;
@@ -83,6 +85,53 @@ public class VillagePiecesGameTest implements FabricGameTest {
     }
 
     /**
+     * Regra 747: numa ladeira de 1 bloco a cada 4, as casas nascem em patamares de 4 em 4, e as da mesma faixa, na mesma altura. Sem
+     * os patamares, cada casa ficava na altura do meio dela.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_pieces_terraces", tickLimit = 5)
+    public void theHousesOfAHillAreBornOnTerraces(TestContext context) {
+        StructureTemplateManager templates = context.getWorld().getStructureTemplateManager();
+        int size = 96;
+        List<StructurePiece> houses = new java.util.ArrayList<>();
+
+        for (int x = 6; x < 84; x += 20) {
+            houses.add(house(templates, new BlockPos(x, 80, 20)));
+            houses.add(house(templates, new BlockPos(x, 80, 50)));
+        }
+
+        StructureStart start = new StructureStart(
+                context.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_PLAINS),
+                new ChunkPos(0, 0), 0, new StructurePiecesList(houses));
+        int[][] natural = new int[size][size];
+        VillageSurface.Kind[][] kinds = new VillageSurface.Kind[size][size];
+
+        for (int x = 0; x < size; x++) {
+            java.util.Arrays.fill(natural[x], 80 + x / 4);
+            java.util.Arrays.fill(kinds[x], VillageSurface.Kind.FREE);
+        }
+
+        VillageBlend.Area all = new VillageBlend.Area(0, 0, size - 1, size - 1);
+        VillageCore core = VillageCore.of(all, size, size);
+        java.util.Map<Long, Integer> aprons = new java.util.HashMap<>();
+
+        VillagePieces.settle(start, natural, kinds, core, all, 0, 0, templates, context.getWorld().getRegistryManager(),
+                new java.util.HashMap<>(), aprons, VillageTerraces.cut(natural, kinds, core, 63));
+
+        java.util.Set<Integer> levels = new java.util.TreeSet<>(aprons.values());
+
+        context.assertTrue(levels.size() > 1, "a ladeira de 23 blocos ficou com um patamar só: " + levels);
+        context.assertTrue(levels.stream().map(level -> Math.floorMod(level, VillageTerraces.STEP)).distinct().count() == 1,
+                "Regra 747: casa fora do patamar, nas alturas " + levels);
+
+        for (int i = 0; i < houses.size(); i += 2) {
+            context.assertTrue(houses.get(i).getBoundingBox().getMinY() == houses.get(i + 1).getBoundingBox().getMinY(),
+                    "Regra 747: as duas casas da mesma faixa ficaram em alturas diferentes");
+        }
+
+        context.complete();
+    }
+
+    /**
      * Regra 305: a casa ganha pelo menos 2 colunas de patamar no piso em volta (até 8, Regra 730), e a entrada de cada porta
      * é a primeira coluna à frente dela sem bloco da estrutura, também no piso — mesmo dentro da caixa do molde.
      */
@@ -110,7 +159,7 @@ public class VillagePiecesGameTest implements FabricGameTest {
 
         VillagePieces.settle(start, natural, kinds, com.villagecolony.core.construction.model.VillageCore.of(all, size,
                 size), all, 0, 0, templates, context.getWorld().getRegistryManager(),
-                doors, aprons);
+                doors, aprons, VillageTerraces.NONE);
 
         BlockBox box = house.getBoundingBox();
         int floor = box.getMinY() + house.getGroundLevelDelta() - 1;
@@ -160,7 +209,8 @@ public class VillagePiecesGameTest implements FabricGameTest {
         java.util.Map<Long, Integer> aprons = new java.util.HashMap<>();
         var core = VillagePieces.coreOf(start, 0, 0, size, size, templates, registries);
 
-        VillagePieces.settle(start, natural, kinds, core, all, 0, 0, templates, registries, doors, aprons);
+        VillagePieces.settle(start, natural, kinds, core, all, 0, 0, templates, registries, doors, aprons,
+                VillageTerraces.NONE);
 
         VillageBlend.Shape shape = VillageBlend.shape(natural, kinds, core, all);
         BlockBox box = house.getBoundingBox();

@@ -32,12 +32,12 @@ import java.util.Map;
  * postas: as ruas do Minecraft seguem a altura de geração da coluna, que o corte leva junto (Regra 250), então nascem
  * sobre o chão novo.
  *
- * <p>A conta é do {@link VillageBlend}: na vila (cada peça + {@link #CORE_PAD}, e a casa com o patamar dela, Regras 347 e 730), degrau de 1 e buraco tampado; em
- * volta, até {@link #REACH}, a mistura suave do topo de verdade com o nível da vila, numa faixa de 4 vezes o desnível. Calculada uma
- * vez por vila, com a planta inteira dela e a altura natural do gerador, e guardada: todos os chunks da vila veem a
- * mesma. Cada chunk só mexe nas próprias colunas — corta ou aterra com o bloco de cima e o de baixo da própria
- * coluna, tampa os vãos de caverna logo abaixo, e a árvore em pé sobre o chão cortado sai inteira. A faixa de praia
- * segue as peças, incluindo ruas, e desce até o leito. Cada peça sobre água ganha solo (Regra 288 e ADR-063, decisão 4).
+ * <p>A conta é do {@link VillageBlend}: na vila (cada peça + {@link #CORE_PAD}, e a casa com o patamar dela, Regras 347 e 730), degrau
+ * de 1 e buraco tampado, em faixas de altura no morro (Regra 747); em volta, até {@link #REACH}, a mistura suave do topo de verdade com o
+ * nível da vila, numa faixa de 4 vezes o desnível. Calculada uma vez por vila, com a planta inteira dela e a altura natural do gerador, e
+ * guardada: todos os chunks da vila veem a mesma. Cada chunk só mexe nas próprias colunas — corta ou aterra com o bloco de cima e o de
+ * baixo da própria coluna, tampa os vãos de caverna logo abaixo, e a árvore em pé sobre o chão cortado sai inteira. A faixa de praia segue
+ * as peças, incluindo ruas, e desce até o leito. Cada peça sobre água ganha solo (Regra 288 e ADR-063, decisão 4).
  */
 public final class VillageGround {
 
@@ -284,11 +284,12 @@ public final class VillageGround {
             }
         }
 
-        // As peças rígidas (as casas) descem ou sobem ao solo suavizado e viram o piso fixo (Regra 296).
+        // As peças rígidas (as casas) assentam no solo suavizado, em patamares no morro, e viram o piso fixo (Regras 296 e 747).
         Map<Long, Integer> doorFronts = new java.util.HashMap<>();
         Map<Long, Integer> aprons = new java.util.HashMap<>();
         String placed = VillagePieces.settle(start, natural, kinds, core, reach, minX, minZ,
-                world.toServerWorld().getStructureTemplateManager(), world.getRegistryManager(), doorFronts, aprons);
+                world.toServerWorld().getStructureTemplateManager(), world.getRegistryManager(), doorFronts, aprons,
+                com.villagecolony.core.construction.model.VillageTerraces.cut(natural, kinds, core, generator.getSeaLevel() - 1));
         VillageBlend.Shape shape = VillageBlend.shape(natural, kinds, core, reach);
 
         // A área moldada, o miolo, as peças fixas e quanto andaram, para medir o chão depois (scripts/ground_report.py).
@@ -327,10 +328,9 @@ public final class VillageGround {
     }
 
     /**
-     * Corta ou aterra a coluna de {@code top} até {@code target}, com o bloco de cima e o de baixo que a coluna já
-     * tinha, e tampa os vãos logo abaixo. A coluna com água fica como está fora da vila e, dentro dela
-     * ({@code drainWater}), vira chão ({@link VillageSoil#fill}, Regra 288). A árvore em pé sobre o chão cortado sai
-     * inteira (autor, 2026-10-29).
+     * Corta ou aterra a coluna de {@code top} até {@code target}, com o bloco de cima e o de baixo que a coluna já tinha, e tampa os
+     * vãos logo abaixo. A coluna com água fica como está fora da vila e, dentro dela ({@code drainWater}), vira chão
+     * ({@link VillageSoil#fill}, Regra 288). A árvore em pé sobre o chão cortado sai inteira.
      */
     static void column(StructureWorldAccess world, Chunk chunk, int x, int z, int top, int target, boolean drainWater,
                        VillageSoil soil) {

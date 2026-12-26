@@ -2,7 +2,7 @@
 
 **Estado.** Opção C escolhida pelo autor em 2026-12-26, sobre a auditoria do jogo da 0.4.332
 (`docs/testing/relatorios/jogo-20261226-1257-04332-taiga-neve-auditoria.md`). São três ou quatro versões. A 0.4.333 entrega as Regras 742
-a 744, e a 0.4.334, as Regras 745 e 746. A última está em "Próximas partes".
+a 744, a 0.4.334, as Regras 745 e 746, e a 0.4.335, a Regra 747.
 
 ## Problema
 
@@ -34,13 +34,38 @@ a 744, e a 0.4.334, as Regras 745 e 746. A última está em "Próximas partes".
 Nos 12 retratos do chão dos dois jogos, os degraus que cada plano abria caíram de 117 para 3, no pior dia da neve, e de 25 para 4, no pior
 da taiga. O total de degraus ficou menor em todos, com até 19% menos blocos mexidos. A conta leva de 1 a 3 ms.
 
+## Patamares na criação do mundo (0.4.335, Regra 747)
+
+A vila em morro nascia com cada casa na altura do pedaço de chão embaixo dela. Duas casas vizinhas ficavam 1, 2 ou 3 blocos fora de altura,
+e o nivelamento passava os dias tentando ligar uma à outra.
+
+- **Faixas de 4 em 4 blocos** (`VillageTerraces`). Antes de assentar as peças, o chão da vila é arredondado para a faixa mais perto. Quem
+  decide a faixa é a média do terreno em volta, e um calombo não vira patamar. As faixas começam na altura em que já há mais chão pronto.
+- **A casa assenta no patamar dela.** Se as vizinhas não deixam, vale o outro patamar a até 4 blocos do pedido. Sem nenhum, a altura mais
+  perto do pedido.
+- **Entre duas faixas, o próprio chão desce de 1 em 1.** Não há bloco de escada: o autor pediu, em 21-10, movimentação natural e sem escada
+  fixa. As ruas seguem o chão, como já seguiam.
+- **Limites:** nenhuma coluna anda mais de 4 blocos por causa da faixa, e a margem da água fica natural. O chão seco e a casa sobre ele não
+  descem abaixo da água do mar. A vila com menos de 4 blocos de desnível nasce como antes.
+- **Os lotes novos não mudaram.** O piso do lote já é o da rua (Regra 459), e a rua agora fica no patamar.
+
+Medida em 36 morros sorteados para cada uma das duas vilas do jogo, com ladeira de até 1 bloco a cada 2: as casas vizinhas na mesma altura
+passaram de 13 a 51% para 24 a 100%. O preço: até 26% mais terra mexida na criação, e os degraus de 2 ou mais blocos, por vila, foram de 16
+para 17,5 em média.
+
+As duas vilas do jogo da 0.4.332 foram geradas de novo no servidor de teste, com a mesma semente. Na neve, as alturas de porta caíram de 8
+para 5, e os pares de casas vizinhas na mesma altura passaram de 3 em 7 para 6 em 7. Na taiga, quase plana, o chão plano perto das casas
+passou de 62% para 76%, e as vizinhas ficaram como estavam (12 em 12 antes, 12 em 13 agora). Nas mesmas colunas da neve, os degraus de 2 ou
+mais foram de 443 para 425. Os patamares igualam as casas; quem segura o barranco são as Regras 742 a 746.
+
 ## Alternativas recusadas
+
+- **Prender a casa ao patamar permitido mais perto, sem limite:** numa fila de casas coladas, todas desciam para o patamar da primeira, e o
+  alto do morro era cortado em 20 blocos.
+- **Arredondar só o chão, sem prender a casa:** ela continuava caindo no meio da rampa. As vizinhas na mesma altura iam só de 13 para 19%.
+- **Bloco de escada entre as faixas:** contraria o pedido de 21-10.
 
 - **Descanso fixo de 1 segundo desde a primeira busca vazia:** atrasava quem acabou de cortar e replantar.
 - **Encolher só o pátio, sem olhar os degraus:** nos mesmos retratos, cortava blocos mexidos e quase nenhum degrau.
 - **Voltar toda coluna de degrau novo ao chão de hoje, sem conferir:** partia em dois o muro da Regra 687.
 - **Guardar a planta fora de alcance no save:** o mundo é a fonte da verdade, e a cova pode ter sido aterrada.
-
-## Próximas partes
-
-- **0.4.335:** a vila em morro nasce em patamares.

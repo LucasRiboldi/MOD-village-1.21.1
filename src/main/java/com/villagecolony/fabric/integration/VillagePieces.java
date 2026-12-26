@@ -4,6 +4,7 @@ import com.villagecolony.core.construction.model.VillageAprons;
 import com.villagecolony.core.construction.model.VillageBlend;
 import com.villagecolony.core.construction.model.VillageCore;
 import com.villagecolony.core.construction.model.VillageSurface;
+import com.villagecolony.core.construction.model.VillageTerraces;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
@@ -47,7 +48,7 @@ final class VillagePieces {
     static String settle(StructureStart start, int[][] natural, VillageSurface.Kind[][] kinds, VillageBlend.Area core,
                          VillageBlend.Area reach, int minX, int minZ) {
         return settle(start, natural, kinds, VillageCore.of(core, natural.length, natural[0].length), reach, minX, minZ,
-                null, null, new java.util.HashMap<>(), new java.util.HashMap<>());
+                null, null, new java.util.HashMap<>(), new java.util.HashMap<>(), VillageTerraces.NONE);
     }
 
     /**
@@ -97,13 +98,14 @@ final class VillagePieces {
 
     /**
      * O mesmo, e a frente de cada porta das peças, fora delas, fica fixa no piso da porta e entra em {@code doorFronts}
-     * (Regra 303); sem moldes ({@code templates} nulo), nenhuma porta é lida.
+     * (Regra 303); sem moldes ({@code templates} nulo), nenhuma porta é lida. Na vila em morro, a peça assenta num dos patamares de
+     * {@code terraces} (Regra 747).
      */
     static String settle(StructureStart start, int[][] natural, VillageSurface.Kind[][] kinds, VillageCore core,
                          VillageBlend.Area reach, int minX, int minZ,
                          net.minecraft.structure.StructureTemplateManager templates,
                          net.minecraft.registry.DynamicRegistryManager registries, java.util.Map<Long, Integer> doorFronts,
-                         java.util.Map<Long, Integer> aprons) {
+                         java.util.Map<Long, Integer> aprons, VillageTerraces terraces) {
         List<Rigid> rigid = new ArrayList<>();
 
         for (StructurePiece piece : start.getChildren()) {
@@ -123,7 +125,7 @@ final class VillagePieces {
         // A casa assenta pela altura da rua dela, e não pela base (Regra 731).
         int[] streets = VillageBlend.settle(natural, kinds, core, reach, rigid.stream().map(Rigid::footprint).toList(),
                 rigid.stream().mapToInt(Rigid::street).toArray(), attached(rigid),
-                rigid.stream().mapToInt(one -> one.house() ? VillageAprons.LEAST : 0).toArray());
+                rigid.stream().mapToInt(one -> one.house() ? VillageAprons.LEAST : 0).toArray(), terraces);
         int moved = 0;
         int most = 0;
 
@@ -202,7 +204,10 @@ final class VillagePieces {
             }
         }
 
-        return "\"moved\":" + moved + ",\"most\":" + most + ",\"doors\":" + doors + ",\"fixed\":[" + fixed + "]";
+        long levels = java.util.stream.IntStream.range(0, streets.length).filter(i -> rigid.get(i).house()).map(i -> streets[i]).distinct()
+                .count();
+
+        return "\"levels\":" + levels + ",\"moved\":" + moved + ",\"most\":" + most + ",\"doors\":" + doors + ",\"fixed\":[" + fixed + "]";
     }
 
     /**

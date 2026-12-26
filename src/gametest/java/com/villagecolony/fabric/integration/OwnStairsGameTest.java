@@ -4,6 +4,7 @@ import com.villagecolony.core.construction.model.ColonyRoads;
 import com.villagecolony.core.construction.model.VillageBlend;
 import com.villagecolony.core.construction.model.VillageCore;
 import com.villagecolony.core.construction.model.VillageSurface;
+import com.villagecolony.core.construction.model.VillageTerraces;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -90,7 +91,7 @@ public class OwnStairsGameTest implements FabricGameTest {
         Map<Long, Integer> doors = new HashMap<>();
 
         VillagePieces.settle(start, natural, kinds, VillageCore.of(all, SIZE, SIZE), all, corner.getX(), corner.getZ(), templates,
-                world.getRegistryManager(), doors, new HashMap<>());
+                world.getRegistryManager(), doors, new HashMap<>(), VillageTerraces.NONE);
 
         BlockBox box = piece.getBoundingBox();
 

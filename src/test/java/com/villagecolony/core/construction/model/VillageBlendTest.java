@@ -336,7 +336,7 @@ class VillageBlendTest {
         java.util.List<VillageBlend.Area> pieces = java.util.List.of(new VillageBlend.Area(5, 5, 22, 26),
                 new VillageBlend.Area(8, 10, 16, 16), new VillageBlend.Area(10, 12, 10, 12));
         int[] floors = VillageBlend.settle(natural, kinds, VillageCore.of(core, size, size), reach, pieces,
-                new int[] {64, 66, 67}, new boolean[] {false, false, true}, new int[3]);
+                new int[] {64, 66, 67}, new boolean[] {false, false, true}, new int[3], VillageTerraces.NONE);
 
         assertEquals(62, floors[0], "a praça no chão plano");
         assertEquals(62, floors[1], "a casa da rua ficou fora do chão da praça");
@@ -367,7 +367,7 @@ class VillageBlendTest {
             VillageBlend.Area low = new VillageBlend.Area(8, 14, 14, 22);
             VillageBlend.Area high = new VillageBlend.Area(15 + between, 14, 21 + between, 22);
             int[] floors = VillageBlend.settle(natural, kinds, VillageCore.of(core, size, size), reach,
-                    java.util.List.of(low, high), new int[] {90, 120}, new boolean[2], new int[] {apron, apron});
+                    java.util.List.of(low, high), new int[] {90, 120}, new boolean[2], new int[] {apron, apron}, VillageTerraces.NONE);
             int free = Math.max(0, between - 2 * apron);
 
             assertTrue(Math.abs(floors[1] - floors[0]) <= free + 1, "com " + between + " colunas entre as casas sobram "

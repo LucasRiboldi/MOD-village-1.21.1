@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.335, vila em patamares
+
+Última parte da opção C do jogo da 0.4.332 (Regra 747, ADR-104). Classe nova: `VillageTerraces`, usada em `VillageGround` antes de as peças
+assentarem e em `VillageBlend.settle` para o piso de cada uma. O primeiro desenho prendia a casa ao patamar mais perto que as vizinhas
+deixavam; o GameTest mostrou uma fila de casas inteira no patamar da primeira, e o alcance passou a ser de uma faixa. As duas vilas do jogo da 0.4.332 foram geradas de novo no servidor de teste, com a mesma semente. Na neve, as alturas de porta caíram de 8 para 5, e os pares de casas vizinhas na mesma altura passaram de 3 em 7 para 6 em 7. Na taiga, quase plana, o chão plano perto das casas passou de 62% para 76%, e as vizinhas ficaram como estavam (12 em 12 antes, 12 em 13 agora). Nas mesmas colunas da neve, os degraus de 2 ou mais foram de 443 para 425.
+Sentinela `fast` `20261226T183820Z`: 2405 unitários, 7 testes de propriedades e 1855 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.334, nenhum degrau novo no plano e lote sem muro
 
 Segunda parte da opção C do jogo da 0.4.332 (Regras 745 e 746, ADR-104). Classe nova: `GradeNewSteps`, último passo de `GradeSides`. A
