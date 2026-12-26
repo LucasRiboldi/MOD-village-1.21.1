@@ -8,9 +8,9 @@ import unittest
 from scripts import playtest_score as score
 
 BEST = dict(a_pe=100, a_pe_perto=100, anda_maior2=0, anda_de2=0, perdido=10, andando=10, oficios_fora=0,
-            paradas=0, obras_dia=4, ligadas=100, camas=100, ciclo_medio=10, ciclo_p95=20, surgidos=0, defeitos=0, regressoes=0)
+            paradas=0, obras_dia=4, ligadas=100, camas=100, ciclo_medio=10, ciclo_p95=20, surgidos=0, mina_parada=0, defeitos=0, regressoes=0)
 WORST = dict(a_pe=50, a_pe_perto=50, anda_maior2=20, anda_de2=50, perdido=100, andando=100, oficios_fora=100,
-             paradas=50, obras_dia=0, ligadas=0, camas=0, ciclo_medio=900, ciclo_p95=900, surgidos=900, defeitos=9, regressoes=9)
+             paradas=50, obras_dia=0, ligadas=0, camas=0, ciclo_medio=900, ciclo_p95=900, surgidos=900, mina_parada=90, defeitos=9, regressoes=9)
 
 
 def state(tick, villagers, beds, mod="0.4.329"):
@@ -32,6 +32,9 @@ LOG = [
     "x VC_STUCK colony=9cfab189 villager=a profession=NONE pos=1,2,3 ticks=200",
     'x VC_EVENT {"type":"build_finished"}',
     'x VC_EVENT {"type":"build_finished"}',
+    "x Mine 9cfab189 closed its stair before the hall — it keeps its one stair under the arch and tries it again",
+    "x Mine 9cfab189 closed its stair before the hall — it keeps its one stair under the arch and tries it again",
+    "x Mine aaaaaaaa closed its stair before the hall — it keeps its one stair under the arch and tries it again",
     "x VC_SUPPLY version=1 exception=WAITED_TOO_LONG rule=128 colony=9cfab189 item=dirt count=30",
     state(73_200, 20, 19),
 ]
@@ -69,6 +72,14 @@ class PlaytestScoreTest(unittest.TestCase):
         self.assertEqual(99, values["a_pe_perto"])
         self.assertEqual(16, values["perto_maior2"])
         self.assertEqual((2, 4), (values["anda_maior2"], values["anda_de2"]))
+
+    def test_each_barren_retry_of_the_stair_counts_half_a_minute_of_a_stopped_mine(self):
+        # Duas retomadas desta vila, de 600 tiques cada, em 72.000; a da vila vizinha não conta.
+        self.assertEqual(1.7, score.measure(LOG, terrain())["medidas"]["mina_parada"])
+
+        stopped = score.measure(LOG + ["x Mine 9cfab189 closed its stair before the hall"] * 200, terrain())
+        self.assertEqual(100, stopped["medidas"]["mina_parada"])
+        self.assertEqual([0, 8], score.finish(stopped)["grupos"]["Mina"])
 
     def test_a_slope_that_is_only_steep_on_the_diagonal_costs_no_point(self):
         walked = dict(BEST, perto_de2=50, perto_maior2=20)

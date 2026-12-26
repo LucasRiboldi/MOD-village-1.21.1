@@ -4,8 +4,8 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 636
-- **Só usa a classe indicada:** 92
+- **Cita a regra:** 639
+- **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
 
@@ -622,7 +622,7 @@ classe prova menos ainda.
 | 610 | A cama tem um dono só (escolha do autor 24-12, jogo da 0.4.298: 7.257 perdas de cama, 97%… | cita | BedReservationGameTest |
 | 611 | Cada trabalhador tem o setor dele (escolha do autor 24-12, jogo da 0.4.298: "cada aldeão… | cita | WorkSectorsGameTest, WorkSectorsTest |
 | 612 | O curral grande tem 3 blocos livres em volta, e a rua desce até ele (escolha do autor 24-… | cita | GradeYardGameTest |
-| 613 | O chão fica plano a até 3 blocos de cada estrutura (escolha do autor 24-12, jogo da 0.4.2… | classe | GradeYardGameTest |
+| 613 | O chão fica plano a até 3 blocos de cada estrutura (escolha do autor 24-12, jogo da 0.4.2… | cita | GradeTerracesTest |
 | 614 | Na linha do grafo, só bloco de caminho (escolha do autor 24-12, jogo da 0.4.298: 53 colun… | cita | BiomeSiteGameTest, SandPathGameTest, StreetSurfaceGameTest |
 | 615 | A árvore no chão que a obra corta sai inteira (escolha do autor 24-12, jogo da 0.4.298: "… | cita | LotTerraformGameTest |
 | 616 | A obra que abre deixa o chão na altura do plano da vila (escolha do autor 24-12, jogo da… | cita | GradeRefreshGameTest, OpenSitePlanGameTest |
@@ -699,7 +699,7 @@ classe prova menos ainda.
 | 687 | Onde a escada não cabe, o degrau alto fica no meio do vão (opção B do autor 25-12, jogo d… | cita | GradeNewStepsTest, GradeRampGameTest, GradeSidesGameTest |
 | 688 | O plano e a limpeza da porta pedem a mesma altura (opção B do autor 25-12, jogo da 0.4.31… | cita | GradeSidesGameTest, GradeSidesTest |
 | 689 | A zona de quem nivela é um lado de construção (opção B do autor 25-12, jogo da 0.4.312; A… | cita | GradeSideRestGameTest |
-| 690 | O lado pronto descansa três dias (opção B do autor 25-12, jogo da 0.4.312; ADR-095: "luga… | cita | GradeSideRestGameTest, LevelledSidesSavedDataTest, LevelledSidesTest |
+| 690 | O lado pronto descansa três dias (opção B do autor 25-12, jogo da 0.4.312; ADR-095: "luga… | cita | GradeSideRestGameTest, GradeSidesTest, LevelledSidesSavedDataTest |
 | 691 | Obra nova reabre os lados em volta, e a cor mostra o dia (opção B do autor 25-12, jogo da… | cita | GradeSideRestGameTest, LevelledSidesTest, RoadMapSyncGameTest |
 | 692 | A mina vai primeiro ao fundo (opção C do autor 25-12, segundo jogo da 0.4.312; ADR-096: "… | cita | MineDescentTest, MineExtensionsGameTest, MineStairFirstGameTest |
 | 693 | Cada pedido na altura do minério dele (opção C do autor 25-12, segundo jogo da 0.4.312; A… | cita | MineLakeGameTest, MineStairFirstGameTest |
@@ -760,3 +760,5 @@ classe prova menos ainda.
 | 748 | A escadaria ganha casca na caverna antes de o mineiro seguir (opção C do autor 26-12, jog… | cita | MineCaveStairGameTest, MineOneDescentTest |
 | 749 | O canteiro já arado com mato também é limpo e semeado (opção C do autor 26-12, jogo da 0.… | cita | LargeFarmBedsGameTest |
 | 750 | O chão da vila é medido em cada coluna (opção C do autor 26-12, jogo da 0.4.335; corrige… | cita | MineCaveStairGameTest |
+| 751 | Uma guarda só cuida da casca da mina inteira (opção C do autor 26-12, jogo da 0.4.335; AD… | cita | MineGuardGameTest |
+| 752 | A mina parada abre a segunda mina (opção C do autor 26-12, jogo da 0.4.335; ADR-105: outr… | cita | MineStoppedTest |

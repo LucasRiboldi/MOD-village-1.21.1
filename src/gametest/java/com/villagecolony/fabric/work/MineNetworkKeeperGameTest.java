@@ -65,15 +65,14 @@ public class MineNetworkKeeperGameTest implements FabricGameTest {
             mine.graph().recordRound(round);
             VillageColonyMod.MINES.restore(mine);
 
-            MineStairKeeper.check(world, mine, mine.arm(0));
+            MineGuard.check(world, mine);
             Optional<BlockPos> repair = MineStairKeeper.next(world, mine, mine.arm(0));
 
             context.assertTrue(!world.getBlockState(hole).isAir(),
                     "Regra 428: o chão furado da galeria aberta devia ser tapado: " + world.getBlockState(hole));
             context.assertTrue(repair.filter(appeared::equals).isPresent(),
                     "Regra 428: o bloco que surgiu na galeria aberta devia ser o próximo corte: " + repair);
-            context.assertTrue(MineNetworkKeeper.openedFloors(world, mine).stream()
-                            .noneMatch(floor -> floor.equals(MinecraftTypeAdapter.toColonyPos(at(gallery, feet, 7, 0, -1)))),
+            context.assertTrue(MineGuard.opened(world, round, gallery) == 4,
                     "a caverna além da parte aberta não é fileira aberta");
             context.assertTrue(world.getBlockState(caveFloor).isAir(),
                     "Regra 428: a caverna aberta na boca da galeria não é túnel e não devia ser aterrada");
@@ -120,7 +119,7 @@ public class MineNetworkKeeperGameTest implements FabricGameTest {
             mine.graph().recordRound(round);
             VillageColonyMod.MINES.restore(mine);
 
-            MineStairKeeper.check(world, mine, mine.arm(0));
+            MineGuard.check(world, mine);
 
             for (BlockPos hole : holes) {
                 context.assertTrue(!world.getBlockState(hole).isAir(), "Regra 659: o vão em "

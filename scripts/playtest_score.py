@@ -29,11 +29,14 @@ from scripts import cost_ledger, supply_report, terrain_evolution, time_ledger
 
 ROOT = Path(__file__).resolve().parent.parent
 HISTORY = ROOT / "docs" / "testing" / "notas-playtest.json"
-RULER_VERSION = 2
+RULER_VERSION = 3
 TICKS_PER_MINUTE = 1_200
 MINUTES_PER_DAY = 20
 RECORD = re.compile(r"VC_(?:STATE|EVENT) (\{.*\})")
 STUCK = re.compile(r"\bVC_STUCK colony=")
+# Uma linha por retomada da escada que parou antes do salão, e a retomada seguinte vem 600 tiques depois.
+STAIR_RETRY = re.compile(r"\bMine (\w{8}) closed its stair before the hall")
+RETRY_TICKS = 600
 # Diferença menor que esta, em relação ao valor anterior, é "igual".
 SAME = 0.05
 
@@ -46,22 +49,23 @@ class Item(namedtuple("Item", "id group label points best worst unit", defaults=
 
 
 RULER = (
-    Item("a_pe", "Terreno", "Chão da vila a que se chega a pé", 6, 100, 80, "%"),
+    Item("a_pe", "Terreno", "Chão da vila a que se chega a pé", 5, 100, 80, "%"),
     Item("a_pe_perto", "Terreno", "Chão perto das casas a que se chega a pé", 5, 100, 95, "%"),
     # Nas quatro direções em que se anda: a ladeira de 1 em 1 em diagonal não é degrau.
     Item("anda_maior2", "Terreno", "Degrau maior que 2 perto das casas", 7, 0, 3, "%"),
-    Item("anda_de2", "Terreno", "Degrau de 2 perto das casas", 7, 0, 5, "%"),
-    Item("perdido", "Aldeões", "Tempo perdido (ócio, bloqueio e falha)", 12, 15, 60, "%"),
-    Item("andando", "Aldeões", "Tempo andando", 6, 15, 75, "%"),
+    Item("anda_de2", "Terreno", "Degrau de 2 perto das casas", 6, 0, 5, "%"),
+    Item("perdido", "Aldeões", "Tempo perdido (ócio, bloqueio e falha)", 10, 15, 60, "%"),
+    Item("andando", "Aldeões", "Tempo andando", 5, 15, 75, "%"),
     Item("oficios_fora", "Aldeões", "Ofícios acima de 15% de tempo perdido", 6, 0, 100, "%"),
     Item("paradas", "Aldeões", "Paradas por aldeão e hora", 6, 0, 8),
     Item("obras_dia", "Vila", "Obras prontas por dia de jogo", 7, 3, 0),
     Item("ligadas", "Vila", "Construções ligadas ao centro", 4, 100, 80, "%"),
-    Item("camas", "Vila", "Camas para cada 100 aldeões", 4, 100, 50),
+    Item("camas", "Vila", "Camas para cada 100 aldeões", 3, 100, 50),
     Item("ciclo_medio", "Peso no jogo", "Ciclo da vila, média", 5, 25, 150, " ms"),
     Item("ciclo_p95", "Peso no jogo", "Ciclo da vila, 95% abaixo de", 5, 50, 500, " ms"),
-    Item("surgidos", "Blocos com origem", "Blocos surgidos por aldeão e hora", 5, 0, 150),
-    Item("defeitos", "Notas do autor", "Defeitos confirmados nas notas", 9, 0, 6),
+    Item("surgidos", "Blocos com origem", "Blocos surgidos por aldeão e hora", 4, 0, 150),
+    Item("mina_parada", "Mina", "Tempo com a escada da mina parada", 8, 0, 25, "%"),
+    Item("defeitos", "Notas do autor", "Defeitos confirmados nas notas", 8, 0, 6),
     Item("regressoes", "Notas do autor", "Defeitos criados por versão nossa", 6, 0, 2),
 )
 
@@ -119,6 +123,12 @@ def time_of(lines):
     return share(lost, demand), share(walked, demand), share(out, len(seconds))
 
 
+def mine_stopped(lines, colony, ticks):
+    """Quanto da sessão a escada da mina passou parada, em %: ela só recomeça quando não achou o que cavar."""
+    retries = sum(found.group(1) == colony for text in lines if (found := STAIR_RETRY.search(text)))
+    return min(100, share(retries * RETRY_TICKS, ticks) or 0)
+
+
 def measure(lines, terrain, defects=0, regressions=0):
     """As medidas de uma sessão, a partir das linhas do log e do resultado de `terrain_evolution`."""
     lines = list(lines)
@@ -138,7 +148,8 @@ def measure(lines, terrain, defects=0, regressions=0):
         camas=share(last["people"]["beds"], last["people"]["villagers"]),
         ciclo_medio=round(sum(cycles) / len(cycles), 1) if cycles else None,
         ciclo_p95=round(cost_ledger.percentile(cycles, 0.95), 1) if cycles else None,
-        surgidos=round(surged / hours, 1), defeitos=defects, regressoes=regressions)
+        surgidos=round(surged / hours, 1), mina_parada=mine_stopped(lines, last["colony"][:8], end - begin),
+        defeitos=defects, regressoes=regressions)
     return dict(versao=last["mod"], vila=last["colony"][:8], bioma=last["biome"], minutos=round(minutes),
                 aldeoes=round(villagers), nasceu=ground_of(terrain["start"]), medidas=values)
 

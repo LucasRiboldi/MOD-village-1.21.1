@@ -246,7 +246,7 @@ public class SavanaTaigaGameTest implements FabricGameTest {
             context.assertTrue(sideGap != null && inside != null, "a arena precisa de uma face externa");
             world.setBlockState(sideGap, Blocks.AIR.getDefaultState());
             world.setBlockState(inside, Blocks.AIR.getDefaultState());
-            MineStairKeeper.check(world, mine, arm);
+            MineGuard.check(world, mine);
             context.assertTrue(world.getBlockState(inside).isAir(), "o reparo fechou a passagem prevista");
             context.assertTrue(world.getBlockState(sideGap).isFullCube(world, sideGap),
                     "a escada já aberta ficou com a face lateral vazia para a caverna");

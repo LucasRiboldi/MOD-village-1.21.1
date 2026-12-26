@@ -58,21 +58,11 @@ final class MineBunkerCare {
         });
     }
 
-    /** Fecha a casca aberta e seca a sala: a água sai depois que a parede está de pé (Regra 607). */
-    private static int closeShell(ServerWorld world, MineBunker bunker) {
-        int closed = 0;
+    /** Fecha a casca (Regra 751) e seca a sala: a água sai depois que a parede está de pé (Regra 607). */
+    private static int closeShell(ServerWorld world, Mine mine, MineBunker bunker) {
+        MineCasing casing = new MineCasing(world, mine, 0);
+        casing.around(bunker);
 
-        for (ColonyPos cell : bunker.shell()) {
-            BlockPos at = MinecraftTypeAdapter.toBlockPos(cell);
-            BlockState state = world.getBlockState(at);
-
-            if (state.isAir() || state.getBlock() instanceof FluidBlock) {
-                BlockState wall = MineShell.stoneAt(at).getDefaultState();
-                world.setBlockState(at, wall);
-                EditLedger.mod(world, at, wall, "bunker"); // Regra 345
-                closed++;
-            }
-        }
         for (ColonyPos cell : bunker.room()) {
             BlockPos at = MinecraftTypeAdapter.toBlockPos(cell);
 
@@ -81,7 +71,7 @@ final class MineBunkerCare {
             }
         }
 
-        return closed;
+        return casing.closed();
     }
 
     /** Tira o entulho, repõe a porta e fecha a casca. Chamado com a sala carregada. */
@@ -102,7 +92,7 @@ final class MineBunkerCare {
         }
 
         boolean door = restoreDoor(world, bunker);
-        int closed = closeShell(world, bunker);
+        int closed = closeShell(world, mine, bunker);
 
         if (cleared > 0 || closed > 0 || door) {
             VillageColonyMod.LOGGER.info("VC_MINE_BUNKER_CARE mine={} at={} cleared={} closed={} door={} rule=557",

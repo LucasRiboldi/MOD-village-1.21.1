@@ -101,7 +101,7 @@ public class MineCaveStairGameTest implements FabricGameTest {
             cave(world, mine.shaft(), CAVE_FROM, CAVE_TO, 0);
             mine.retryTheStair();
             context.assertTrue(mine.arm(0).cut() == 0, "o ramal recomeça no primeiro degrau");
-            MineStairKeeper.check(world, mine, mine.arm(0));
+            MineGuard.check(world, mine);
 
             List<BlockPos> gaps = gaps(world, mine.shaft(), CAVE_FROM, CAVE_TO);
             context.assertTrue(gaps.isEmpty(), "Regra 748: a conferência deixou " + gaps.size()
@@ -131,7 +131,7 @@ public class MineCaveStairGameTest implements FabricGameTest {
         context.runAtTick(10, () -> world.spawnEntity(miner));
         context.runAtTick(20, () -> {
             try {
-                context.assertTrue(MineCeilings.lostOf(world, mine).contains(miner),
+                context.assertTrue(MineCasing.lostOf(world, mine).contains(miner),
                         "cenário: o mineiro devia estar fora da mina, com volta a pé");
                 MineArm arm = mine.arm(0);
                 digOn(world, mine, arm, CAVE_TO + 30);

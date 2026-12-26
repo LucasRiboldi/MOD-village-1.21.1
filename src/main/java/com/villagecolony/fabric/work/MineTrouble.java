@@ -308,6 +308,7 @@ public final class MineTrouble {
         }
 
         MineBottomRetry.defer(mine.id(), now);
+        MineStopped.retried(mine);
         mine.retryTheStair();
 
         VillageColonyMod.LOGGER.info("Mine {} closed its stair before the hall — it keeps its one stair under the arch"

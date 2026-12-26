@@ -240,7 +240,7 @@ public class MineStoneLevelsGameTest implements FabricGameTest {
 
     private static void closeAll(ServerWorld world, Mine mine) {
         for (int pass = 0; pass < 12; pass++) {
-            MineCeilings.close(world, mine);
+            MineGuard.pass(world, mine);
         }
     }
 

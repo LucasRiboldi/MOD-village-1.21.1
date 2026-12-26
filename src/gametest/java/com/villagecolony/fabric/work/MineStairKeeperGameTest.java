@@ -209,16 +209,16 @@ public class MineStairKeeperGameTest implements FabricGameTest {
         shell.removeAll(Set.of(ore, chest, gravel));
 
         context.runAtTick(2, () -> {
-            MineStairKeeper.check(world, mine, mine.arm(0));
+            MineGuard.check(world, mine);
             long left = shell.stream().filter(at -> world.getBlockState(at).isOf(Blocks.GRANITE)).count();
             context.assertTrue(left < shell.size(), "Regra 700: a escada aberta ficou sem casca nenhuma: " + left);
             context.assertTrue(left > 0 && shell.size() - left <= 64,
                     "Regra 700: a casca entra aos poucos, até 64 por conferência: " + left + " de " + shell.size());
         });
         for (int pass = 1; pass <= 3; pass++) {
-            context.runAtTick(2 + pass * (MineStairKeeper.CHECK_TICKS + 1L), () -> MineStairKeeper.check(world, mine, mine.arm(0)));
+            context.runAtTick(2 + pass * (MineGuard.CHECK_TICKS + 1L), () -> MineGuard.check(world, mine));
         }
-        context.runAtTick(5 + 3 * (MineStairKeeper.CHECK_TICKS + 1L), () -> {
+        context.runAtTick(5 + 3 * (MineGuard.CHECK_TICKS + 1L), () -> {
             try {
                 for (BlockPos at : shell) {
                     context.assertTrue(world.getBlockState(at).isOf(MineShell.stoneAt(at)),

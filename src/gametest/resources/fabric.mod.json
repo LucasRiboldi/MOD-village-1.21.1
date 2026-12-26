@@ -112,6 +112,7 @@
       "com.villagecolony.fabric.work.MineArchwayGameTest",
       "com.villagecolony.fabric.work.MineExtensionsGameTest",
       "com.villagecolony.fabric.work.MineCaveStairGameTest",
+      "com.villagecolony.fabric.work.MineGuardGameTest",
       "com.villagecolony.fabric.work.MineLakeGameTest",
       "com.villagecolony.fabric.work.EscapeFloodGameTest",
       "com.villagecolony.fabric.work.BedReservationGameTest",

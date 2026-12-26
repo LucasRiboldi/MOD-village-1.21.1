@@ -151,7 +151,7 @@ python scripts/playtest_score.py --log "<log-da-sessao>" --defeitos <n> --regres
 ```
 
 - `--defeitos` conta os defeitos distintos das notas que a auditoria confirmou. Pedido novo não conta. `--regressoes` conta quantos deles uma versão nossa criou.
-- A régua é fixa e está em `RULER`, no script. Desde a régua 2, o degrau perto das casas só conta nas quatro direções em que se anda: a ladeira de 1 em 1 em diagonal não é degrau. A sessão fica guardada em `docs/testing/notas-playtest.json`, e a comparação sai da linha anterior. Para recuperar uma sessão antiga, use `--fotos` e `--colonia`.
+- A régua é fixa e está em `RULER`, no script. Desde a régua 2, o degrau perto das casas só conta nas quatro direções em que se anda: a ladeira de 1 em 1 em diagonal não é degrau. Desde a régua 3, o tempo com a escada da mina parada vale 8 pontos. A sessão fica guardada em `docs/testing/notas-playtest.json`, e a comparação sai da linha anterior. Para recuperar uma sessão antiga, use `--fotos` e `--colonia`.
 - Abra o relatório com a nota, a anterior e a tabela **O que piorou**, com a causa de cada linha. Mostre o que piorou mesmo quando a nota sobe.
 - Diferença de até 2 pontos é empate. Diga quando a mudança vem do lugar, como um mundo que já nasceu com mais barranco: o script mostra como o chão nasceu e como ficou.
 

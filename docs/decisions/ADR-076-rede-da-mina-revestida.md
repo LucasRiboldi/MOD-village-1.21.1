@@ -50,7 +50,7 @@ Pesquisa: `docs/research/2026-12-09-rede-da-mina-revestida.md`.
    rocha, a casca da vila, o vão onde há alguém e o bloco que não é cheio nem vão (tocha, escada de mão, trilho). Só as
    seis faces: líquido só passa por face.
 8. **A guarda da rede** (parte 3, Regra 428): a conferência da escada (`MineStairKeeper.check`, a cada 200 tiques)
-   cobre também as fileiras abertas de cada galeria gravada (`MineNetworkKeeper.openedFloors`): o chão furado recebe o
+   cobre também as fileiras abertas de cada galeria gravada (`MineGuard`, desde a ADR-105): o chão furado recebe o
    enchimento da mina, e o bloco que surgiu no vão entra na fila de conserto, antes de qualquer outro corte. Fileira
    aberta é a do começo da galeria em diante enquanto ela é túnel: o meio livre nos pés e na cabeça, com parede dos dois
    lados e teto. A primeira que não é encerra a galeria, para a caverna ou o céu que cruzam uma galeria por abrir não

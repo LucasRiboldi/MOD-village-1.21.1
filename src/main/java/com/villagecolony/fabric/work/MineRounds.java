@@ -341,11 +341,20 @@ final class MineRounds {
     }
 
     private static Optional<BlockPos> nextInRound(ServerWorld world, Mine mine, MineRound round) {
+        MineCasing casing = new MineCasing(world, mine, 0);
+        try {
+            return nextInRound(world, mine, round, casing);
+        } finally {
+            casing.log("step");
+        }
+    }
+
+    private static Optional<BlockPos> nextInRound(ServerWorld world, Mine mine, MineRound round, MineCasing casing) {
         for (MineRound.Gallery gallery : round.galleries()) {
             for (int row = 1; row <= gallery.length(); row++) {
                 Set<ColonyPos> floors = mine.graph().stairFloors();
                 if (!safeRow(world, round.feet(), gallery, row, floors)
-                        && !(MineCaveCrossing.wall(world, round.feet(), gallery, row, floors)
+                        && !(casing.around(round.feet(), gallery, row)
                         && safeRow(world, round.feet(), gallery, row, floors))) {
                     break;
                 }

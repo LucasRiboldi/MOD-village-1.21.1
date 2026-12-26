@@ -8,10 +8,10 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **Jogo da 0.4.335 (26-12, savana e taiga no morro), notas 76 e 68; opção C escolhida, 0.4.336 pronta (Regras 748 a 750), segue a 0.4.337** — [Auditoria](docs/testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md).
-  - [ ] 🔴 A escada da mina que cruza uma caverna fica sem piso e sem parede, e a retomada confere zero degraus: 152 tentativas iguais, 185 pedras no jogo inteiro (nota do autor, taiga).
-  - [ ] 🟠 Mato sobre canteiro já arado da plantação grande não sai: 74 canteiros da savana sem planta (nota do autor).
-  - [ ] 🟠 A mina parada para fundidor, carpinteiro, pedreiro e construtor: não há segunda fonte de pedra.
+- [ ] 🔴 **Jogo da 0.4.335 (26-12, savana e taiga no morro), notas 76 e 68; opção C pronta nas 0.4.336 e 0.4.337 (Regras 748 a 752, ADR-105), espera jogo** — [Auditoria](docs/testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md).
+  - [x] A escada da mina que cruza uma caverna fica sem piso e sem parede, e a retomada confere zero degraus: 152 tentativas iguais, 185 pedras no jogo inteiro (nota do autor, taiga).
+  - [x] Mato sobre canteiro já arado da plantação grande não sai: 74 canteiros da savana sem planta (nota do autor).
+  - [x] A mina parada para fundidor, carpinteiro, pedreiro e construtor: não há segunda fonte de pedra.
   - [ ] 🟡 14 adultos sem ofício na savana; o plano de alturas desfaz o que o jogador preenche; dois moradores a dois blocos da cama sem entrar.
 - [ ] 🔴 **Jogo da 0.4.332 (26-12, taiga e neve), notas 57 e 59 contra 70 (régua 2); opção C pronta nas 0.4.333 a 0.4.335 (Regras 742 a 747, ADR-104), espera jogo** — [Auditoria](docs/testing/relatorios/jogo-20261226-1257-04332-taiga-neve-auditoria.md).
   - [x] 0.4.333: busca de árvore sem resultado repetia a cada tique: até 138 s de servidor em 236 s.

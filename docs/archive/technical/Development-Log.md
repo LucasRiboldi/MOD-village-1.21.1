@@ -2,6 +2,15 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.337, guarda única da mina e segunda fonte de pedra
+
+Segunda parte da opção C do [jogo da 0.4.335](../../testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md)
+([ADR-105](../../decisions/ADR-105-guarda-da-mina-e-segunda-fonte.md), Regras 751 e 752). Classes novas: `MineCasing` (a regra da casca),
+`MineGuard` (quem percorre o mapa) e `MineStopped` (a escada parada). Saíram `MineCeilings`, `MineCaveCrossing`, `MineNetworkKeeper`,
+`MineStairCrossing` e `MineShell.finishStairWalls`. A régua da nota passou à 3, e as notas guardadas foram refeitas: a taiga da 0.4.335
+caiu de 68 para 63, com a mina parada em 49% do jogo. A mesma taiga foi refeita no servidor de teste com a 0.4.337, por dois dias. A escada chegou ao salão e abriu o bunker sem nenhuma retomada; no jogo foram 152. A casca fechou 390 vãos antes do passo do mineiro, e a guarda trocou 24 rochas naturais e não achou vão aberto. O custo do ciclo da vila ficou igual ao da bancada da 0.4.336: 8,7 contra 8,0 ms por ciclo.
+Sentinela `fast` `20261226T214325Z`: 2426 unitários, 7 testes de propriedades e 1863 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.336, casca da mina na caverna e debaixo do morro
 
 Primeira parte da opção C do [jogo da 0.4.335](../../testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md) (Regras 748 a 750).

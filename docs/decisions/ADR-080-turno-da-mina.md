@@ -38,4 +38,4 @@ rota parava em 768 posições num salão de 1.794, e a galeria lateral era cavad
   "sem caminho" quando o mapa está completo, feito no mesmo tique, e quando o mineiro está na parte que liga a um salão.
 - `MineWalk.toward` também visita até 8.192 posições. As 96 da frente lateral (Regra 476) ficam como estão.
 - `MineRounds` só entra na galeria lateral quando o corredor é passagem até ela.
-- `MineCaveCrossing` fecha piso, teto e paredes da fileira que uma caverna já abriu.
+- `MineCasing` (ADR-105) fecha piso, teto e paredes da fileira que uma caverna já abriu.

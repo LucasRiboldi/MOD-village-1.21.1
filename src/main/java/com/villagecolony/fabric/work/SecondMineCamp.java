@@ -68,7 +68,7 @@ final class SecondMineCamp {
     }
 
     static boolean isDue(List<Building> buildings, Mine mine) {
-        return (MineExtensions.isSpent(mine) || buildings.stream().filter(Building::finished)
+        return (MineExtensions.isSpent(mine) || MineStopped.isStopped(mine) || buildings.stream().filter(Building::finished)
                 .limit(REQUIRED_BUILDINGS).count() == REQUIRED_BUILDINGS)
                 && buildings.stream().noneMatch(building -> building.finished() && isCamp(building));
     }

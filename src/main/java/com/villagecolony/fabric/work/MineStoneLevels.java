@@ -59,7 +59,7 @@ final class MineStoneLevels {
         Optional<BlockPos> beyond = MineExtensions.inStoneLevels(world, mine, workerId);
         if (beyond.isPresent()) {
             MineClaims.release(workerId);
-            MineStairKeeper.check(world, mine, mine.arm(0));
+            MineGuard.check(world, mine);
         }
         return beyond;
     }
@@ -93,7 +93,7 @@ final class MineStoneLevels {
                 }
                 if (stone.isPresent()) {
                     claim(mine, workerId, held, hall);
-                    MineStairKeeper.check(world, mine, mine.arm(0));
+                    MineGuard.check(world, mine);
                     return stone;
                 }
             }

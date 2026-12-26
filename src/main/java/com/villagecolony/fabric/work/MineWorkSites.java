@@ -67,6 +67,7 @@ final class MineWorkSites {
         MineOwners.update(world, colony);
         SecondMineCamp.activate(world, colony);
         List<Mine> mines = VillageColonyMod.MINES.inColony(colony.id());
+        mines.forEach(mine -> MineGuard.check(world, mine)); // Regra 751: a mina parada também é cuidada
         // Cada arco de mina tem o mineiro dele (Regra 491), e a mina em obra também (Regra 720).
         int miningPosts = mines.size() + (MineOwners.isWanted(colony.id()) && mines.size() < 2 ? 1 : 0);
         ProfessionDemand.setFloor(colony.id(), ProfessionType.MINER, miningPosts);

@@ -28,37 +28,42 @@
    "ciclo_medio": 35.5,
    "ciclo_p95": 84.0,
    "surgidos": 105.2,
-   "defeitos": 3,
-   "regressoes": 0,
    "anda_de2": 1.7,
-   "anda_maior2": 0.5
+   "anda_maior2": 0.5,
+   "mina_parada": 0.0,
+   "defeitos": 3,
+   "regressoes": 0
   },
-  "regua": 2,
-  "nota": 71,
+  "regua": 3,
+  "nota": 73,
   "grupos": {
    "Terreno": [
-    21.0,
-    25
+    19.4,
+    23
    ],
    "Aldeões": [
-    16.8,
-    30
+    14.8,
+    27
    ],
    "Vila": [
-    11.7,
-    15
+    10.9,
+    14
    ],
    "Peso no jogo": [
     9.2,
     10
    ],
    "Blocos com origem": [
-    1.5,
-    5
+    1.2,
+    4
+   ],
+   "Mina": [
+    8.0,
+    8
    ],
    "Notas do autor": [
-    10.5,
-    15
+    10.0,
+    14
    ]
   }
  },
@@ -91,37 +96,42 @@
    "ciclo_medio": 95.1,
    "ciclo_p95": 353.7,
    "surgidos": 69.5,
-   "defeitos": 3,
-   "regressoes": 1,
    "anda_de2": 0.3,
-   "anda_maior2": 0.3
+   "anda_maior2": 0.3,
+   "mina_parada": 0.0,
+   "defeitos": 3,
+   "regressoes": 1
   },
-  "regua": 2,
-  "nota": 67,
+  "regua": 3,
+  "nota": 69,
   "grupos": {
    "Terreno": [
-    21.4,
-    25
+    19.9,
+    23
    ],
    "Aldeões": [
-    18.5,
-    30
+    16.2,
+    27
    ],
    "Vila": [
-    13.1,
-    15
+    12.2,
+    14
    ],
    "Peso no jogo": [
     3.8,
     10
    ],
    "Blocos com origem": [
-    2.7,
-    5
+    2.1,
+    4
+   ],
+   "Mina": [
+    8.0,
+    8
    ],
    "Notas do autor": [
-    7.5,
-    15
+    7.0,
+    14
    ]
   }
  },
@@ -154,34 +164,39 @@
    "ciclo_medio": 85.7,
    "ciclo_p95": 141.0,
    "surgidos": 66.0,
-   "defeitos": null,
-   "regressoes": null,
    "anda_de2": 2.0,
-   "anda_maior2": 2.4
+   "anda_maior2": 2.4,
+   "mina_parada": 0.0,
+   "defeitos": null,
+   "regressoes": null
   },
   "observacao": "Dois jogos gravaram no mesmo latest.log. O log guardou 63% desta vila: paradas e surgidos divididos por essa parte. O autor não deixou notas: as medidas de notas ficam sem dado.",
-  "regua": 2,
-  "nota": 57,
+  "regua": 3,
+  "nota": 61,
   "grupos": {
    "Terreno": [
-    11.6,
-    25
+    10.8,
+    23
    ],
    "Aldeões": [
-    16.1,
-    30
+    14.0,
+    27
    ],
    "Vila": [
-    11.4,
-    15
+    10.5,
+    14
    ],
    "Peso no jogo": [
     6.6,
     10
    ],
    "Blocos com origem": [
-    2.8,
-    5
+    2.2,
+    4
+   ],
+   "Mina": [
+    8.0,
+    8
    ]
   }
  },
@@ -214,34 +229,39 @@
    "ciclo_medio": 45.1,
    "ciclo_p95": 108.9,
    "surgidos": 59.3,
-   "defeitos": null,
-   "regressoes": null,
    "anda_de2": 6.1,
-   "anda_maior2": 6.8
+   "anda_maior2": 6.8,
+   "mina_parada": 0.0,
+   "defeitos": null,
+   "regressoes": null
   },
   "observacao": "Dois jogos gravaram no mesmo latest.log. O log guardou 57% desta vila: paradas e surgidos divididos por essa parte. O autor não deixou notas: as medidas de notas ficam sem dado.",
-  "regua": 2,
-  "nota": 59,
+  "regua": 3,
+  "nota": 62,
   "grupos": {
    "Terreno": [
-    9.4,
-    25
+    8.5,
+    23
    ],
    "Aldeões": [
-    17.2,
-    30
+    14.9,
+    27
    ],
    "Vila": [
-    12.1,
-    15
+    11.2,
+    14
    ],
    "Peso no jogo": [
     8.5,
     10
    ],
    "Blocos com origem": [
-    3.0,
-    5
+    2.4,
+    4
+   ],
+   "Mina": [
+    8.0,
+    8
    ]
   }
  },
@@ -276,23 +296,24 @@
    "ciclo_medio": 41.0,
    "ciclo_p95": 103.0,
    "surgidos": 153.9,
+   "mina_parada": 49.4,
    "defeitos": 1,
    "regressoes": 0
   },
-  "regua": 2,
-  "nota": 68,
+  "regua": 3,
+  "nota": 63,
   "grupos": {
    "Terreno": [
-    20.7,
-    25
+    19.0,
+    23
    ],
    "Aldeões": [
-    13.8,
-    30
+    12.2,
+    27
    ],
    "Vila": [
-    11.0,
-    15
+    10.0,
+    14
    ],
    "Peso no jogo": [
     8.8,
@@ -300,11 +321,15 @@
    ],
    "Blocos com origem": [
     0.0,
-    5
+    4
+   ],
+   "Mina": [
+    0.0,
+    8
    ],
    "Notas do autor": [
-    13.5,
-    15
+    12.7,
+    14
    ]
   }
  },
@@ -339,35 +364,40 @@
    "ciclo_medio": 48.9,
    "ciclo_p95": 121.3,
    "surgidos": 69.0,
+   "mina_parada": 0.0,
    "defeitos": 1,
    "regressoes": 0
   },
-  "regua": 2,
-  "nota": 76,
+  "regua": 3,
+  "nota": 78,
   "grupos": {
    "Terreno": [
-    21.2,
-    25
+    19.7,
+    23
    ],
    "Aldeões": [
-    18.0,
-    30
+    15.6,
+    27
    ],
    "Vila": [
-    12.9,
-    15
+    12.0,
+    14
    ],
    "Peso no jogo": [
     8.3,
     10
    ],
    "Blocos com origem": [
-    2.7,
-    5
+    2.2,
+    4
+   ],
+   "Mina": [
+    8.0,
+    8
    ],
    "Notas do autor": [
-    13.5,
-    15
+    12.7,
+    14
    ]
   }
  }
