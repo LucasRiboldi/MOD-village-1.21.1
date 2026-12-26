@@ -30,7 +30,7 @@ import java.util.Optional;
  * fundidor 80% e pedreiro 64% parados com 1.209 pedras, porque o produto batia no teto de 128). O titular
  * sem tarefa do ofício, no expediente, repõe até 16 por tipo: o lenhador faz carvão vegetal da tora; o
  * pedreiro faz tijolo, pedra polida, arenito cortado e as peças de pedregulho das obras; o carpinteiro faz tábua,
- * escada e laje da tora que a vila tem mais (O4), nas madeiras das vilas (Regra 714); o que a obra aberta pede vem primeiro (O1); o fazendeiro faz composto da
+ * escada e laje da tora que a vila tem mais (O4), em toda madeira da lista da vila (Regras 714 e 715); o que a obra aberta pede vem primeiro (O1); o fazendeiro faz composto da
  * semente de sobra (O7); o fundidor funde o
  * minério cru, assa a carne, e faz pedra, pedra lisa, vidro, vidraça (T5, autor 2026-10-29), tijolo e terracota. Cada receita guarda uma
  * reserva do cru ({@link Recipe#keep}) e para com o produto na reserva da classe dele ({@link StockReserve}, Regra 340):
@@ -65,8 +65,11 @@ public final class ValueGoods {
                     new Recipe(Items.COBBLESTONE, 6, Items.COBBLESTONE_STAIRS, 4, KEEP_RAW),
                     new Recipe(Items.COBBLESTONE, 3, Items.COBBLESTONE_SLAB, 6, KEEP_RAW),
                     new Recipe(Items.COBBLESTONE, 6, Items.COBBLESTONE_WALL, 6, KEEP_RAW),
+                    new Recipe(Items.STONE_BRICKS, 1, Items.CHISELED_STONE_BRICKS, 1, 8),
                     Recipe.oneToOne(Items.SANDSTONE, Items.CUT_SANDSTONE),
+                    Recipe.oneToOne(Items.RED_SANDSTONE, Items.CUT_RED_SANDSTONE),
                     Recipe.oneToOne(Items.ANDESITE, Items.POLISHED_ANDESITE),
+                    Recipe.oneToOne(Items.GRANITE, Items.POLISHED_GRANITE),
                     Recipe.oneToOne(Items.DIORITE, Items.POLISHED_DIORITE),
                     Recipe.oneToOne(Items.COBBLED_DEEPSLATE, Items.POLISHED_DEEPSLATE)),
             ProfessionType.SMELTER, List.of(
@@ -301,7 +304,7 @@ public final class ValueGoods {
 
     /**
      * A madeira adiantada do carpinteiro — O4: da tora de que a vila tem mais, a tábua (1 dá 4), e da tábua a escada
-     * (6 dão 4) e a laje (3 dão 6), da mesma espécie, quando as vilas usam a peça dela (Regra 714).
+     * (6 dão 4) e a laje (3 dão 6), da mesma espécie, quando a peça está na lista da vila (Regras 714 e 715).
      */
     private static List<Recipe> woodFromTheMostLogs(ServerWorld world, List<ColonyPos> chests) {
         Item most = null;

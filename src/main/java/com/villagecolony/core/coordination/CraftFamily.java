@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * Quem fabrica cada peça, pelo material — regra do autor, 2026-10-11: madeira é do
- * carpinteiro; pedra, barro e terracota, do pedreiro; metal, vidro,
+ * carpinteiro; pedra, barro, terracota e pó de concreto, do pedreiro; metal, vidro,
  * lampião, gelo e neve, do fundidor; as peças de ofício pela Regra 462 (fornalha,
  * alto-forno e cortador de pedra do fundidor; defumador do carpinteiro); lã colorida, tapete, cama, estandarte e
  * corante, do pastor; papel, livro, farinha de osso e feno, do fazendeiro.
@@ -27,7 +27,7 @@ public final class CraftFamily {
     /** As marcas da pedra; {@code sandstone} entra por {@code stone}. */
     static final List<String> MASONRY = List.of(
             "stone", "cobble", "brick", "granite", "diorite", "andesite", "deepslate", "tuff", "quartz",
-            "terracotta", "basalt", "calcite", "furnace", "smoker", "clay", "flower_pot");
+            "terracotta", "basalt", "calcite", "furnace", "smoker", "clay", "flower_pot", "concrete");
 
     static final List<String> METAL = List.of(
             "iron", "gold", "copper", "lantern", "chain", "cauldron", "anvil", "hopper", "bucket", "glass",

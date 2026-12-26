@@ -130,7 +130,7 @@ final class ShepherdDyes {
         return true;
     }
 
-    /** A primeira cor da vila (Regra 714) sem corante nos baús, entre as que {@code flowers} dão ou, vazio, todas. */
+    /** A primeira das 16 cores (Regra 715) sem corante nos baús, entre as que {@code flowers} dão ou, vazio, todas. */
     private static Optional<DyeColor> missing(ServerWorld world, List<ColonyPos> chests, Map<DyeColor, BlockPos> flowers) {
         for (DyeColor color : DyeColor.values()) {
             if ((flowers.isEmpty() || flowers.containsKey(color)) && VillageGoods.mayCreate(DyeItem.byColor(color))

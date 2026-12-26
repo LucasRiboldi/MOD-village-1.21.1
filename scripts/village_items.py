@@ -1,13 +1,15 @@
-"""Gera a lista dos itens que a vila pode criar — ADR-099, Regra 714.
+"""Gera a lista dos itens que a vila pode criar — ADR-099, Regras 714 e 715.
 
-Lê a versão mais nova do Minecraft (nomes e receitas) e a que o mod usa, e junta quatro origens:
+Lê a versão mais nova do Minecraft (nomes e receitas) e a que o mod usa, e junta cinco origens:
 
 * ``village``: os blocos das vilas geradas pelo jogo, sem as vilas zumbi, nas duas versões;
 * ``structure``: os blocos das estruturas do mod, já com a madeira e a pedra de cada bioma, e o que o mod põe por fora;
 * ``ingredient``: o que a receita de um deles pede, descendo até o que se recolhe do mundo;
 * ``upkeep``: a comida, o adubo, a ferramenta do ofício e a muda do bosque, que não são peça de construção.
+* ``variation``: a mesma peça em toda madeira, pedra e cor que a vila consegue fazer com o que recolhe.
 
-O id gravado é o da versão mais nova. ``renamed`` liga o nome antigo ao novo, e ``since`` marca o que a versão do mod
+``family`` diz de que variação o item é (``wood``, ``stone`` ou ``colour``), seja qual for a origem dele: é o que as oficinas
+guardam além das peças do estilo da vila. O id gravado é o da versão mais nova. ``renamed`` liga o nome antigo ao novo, e ``since`` marca o que a versão do mod
 ainda não tem.
 
 Uso:
@@ -36,6 +38,8 @@ DOC = ROOT / "docs/technical/Itens-da-vila.md"
 VILLAGES = "data/minecraft/structure/village/"
 
 VILLAGE, STRUCTURE, INGREDIENT, UPKEEP = "village", "structure", "ingredient", "upkeep"
+VARIATION = "variation"
+WOOD, STONE, COLOUR = "wood", "stone", "colour"
 
 #: Nome que mudou entre a versão do mod e a mais nova.
 RENAMED = {"minecraft:chain": "minecraft:iron_chain"}
@@ -52,6 +56,31 @@ UPKEEP_ITEMS = ["minecraft:bread", "minecraft:bone_meal", "minecraft:cooked_beef
 #: A bancada de ofício nasce com a casa e só o jogador a fabrica; o marcador de entrada é do jogador.
 NEVER_MADE = ("_bench", "_forge", "_cutter")
 PLAYER_ONLY = {"villagecolony:road_marker"}
+
+#: As árvores do mundo de cima, na versão mais nova. A mais longa vem antes: ``dark_oak`` antes de ``oak``.
+TREES = ["dark_oak", "pale_oak", "oak", "spruce", "birch", "jungle", "acacia", "cherry", "mangrove", "bamboo", "poplar"]
+#: O que toda árvore tem. O bambu tem ainda o mosaico, e a jangada no lugar do barco.
+TREE_PIECES = ["log", "wood", "block", "planks", "stairs", "slab", "fence", "fence_gate", "door", "trapdoor",
+               "pressure_plate", "button", "sign", "hanging_sign", "shelf", "boat", "chest_boat", "raft", "chest_raft",
+               "mosaic", "mosaic_stairs", "mosaic_slab", "leaves", "sapling"]
+#: O que se tira da árvore sem receita; descascar é o machado na tora (Regra 674).
+FROM_TREE = ("_log", "_leaves", "_sapling", "bamboo_block", "_wood")
+
+#: As dezesseis cores, com ``light_blue`` e ``light_gray`` antes das curtas.
+COLOURS = ["light_blue", "light_gray", "white", "orange", "magenta", "yellow", "lime", "pink", "gray", "cyan", "purple",
+           "blue", "brown", "green", "red", "black"]
+#: As peças que só mudam pelo corante. Fora: a caixa de shulker, que pede concha, e o concreto, que não tem receita.
+COLOUR_PIECES = ["wool", "carpet", "bed", "banner", "candle", "stained_glass", "stained_glass_pane", "terracotta",
+                 "glazed_terracotta", "concrete_powder", "bundle", "wool_slab", "wool_stairs", "cushion", "harness"]
+
+#: As pedras que a vila recolhe; as do enxofre só existem na versão nova. As variações saem delas pelas receitas.
+STONES = ["stone", "cobblestone", "andesite", "diorite", "granite", "deepslate", "cobbled_deepslate", "tuff", "calcite",
+          "sandstone", "red_sandstone", "bricks", "packed_mud", "cinnabar", "sulfur"]
+#: O que cobre a pedra de musgo.
+MOSS = ["vine", "moss_block"]
+#: Recolhidos que só as variações pedem: o favo da vela e a pedra das cavernas de enxofre.
+GATHERED = ["honeycomb", "cinnabar", "sulfur"]
+NATURAL = ROOT / "src/main/resources/data/villagecolony/stock/natural_blocks.json"
 
 #: Sem item: marcador de estrutura, fluido e ar.
 NOT_ITEMS = {"air", "cave_air", "void_air", "jigsaw", "structure_void", "structure_block", "water", "lava", "fire"}
@@ -167,6 +196,12 @@ class Game:
                 self.recipes.setdefault(made, []).extend(ways)
 
     def items(self) -> set[str]:
+        """Os itens da versão: a pasta de itens, que existe na 26, ou os nomes traduzidos, na 1.21.1."""
+        folder = "assets/minecraft/items/"
+        found = {"minecraft:" + name[len(folder):-5] for name in self.names
+                 if name.startswith(folder) and name.endswith(".json")}
+        if found:
+            return found
         lang = json.loads(self.jar.read("assets/minecraft/lang/en_us.json"))
         return {"minecraft:" + key.split(".")[2] for key in lang
                 if key.startswith(("item.minecraft.", "block.minecraft.")) and key.count(".") == 2}
@@ -191,10 +226,15 @@ class Game:
 
     def add_recipe(self, recipe: dict) -> None:
         kind = recipe.get("type", "").split(":")[-1]
+        if kind == "crafting_transmute":
+            recipe = {**recipe, "ingredients": [recipe["input"], recipe["material"]]}
+            kind = "crafting_shapeless"
         if kind not in {"crafting_shaped", "crafting_shapeless", "smelting", "stonecutting"}:
             return
         result = recipe["result"]
         made = result if isinstance(result, str) else result.get("id") or result.get("item")
+        if made is None:  # só muda o item que entra, sem fazer outro
+            return
         raw = recipe.get("ingredients") or list(recipe.get("key", {}).values()) or [recipe.get("ingredient")]
         slots = [self.options(slot) for slot in raw]
         if all(slots):
@@ -267,6 +307,53 @@ def structure_items() -> set[str]:
     return found - PLAYER_ONLY
 
 
+def coloured(item: str) -> bool:
+    return any(item.split(":", 1)[1] == f"{colour}_{piece}" for colour in COLOURS for piece in COLOUR_PIECES)
+
+
+def wooden(item: str) -> bool:
+    name = item.split(":", 1)[1].removeprefix("stripped_")
+    return any(name == f"{tree}_{piece}" for tree in TREES for piece in TREE_PIECES) \
+        or name.endswith(tuple(f"_{tree}_leaves" for tree in TREES))
+
+
+def makeable(game: Game, wanted, known: set[str]) -> set[str]:
+    """Os itens que ``wanted`` aceita e que uma receita faz de ``known`` e deles mesmos, sem ponto de partida que não há."""
+    found: set[str] = set()
+    grew = True
+    while grew:
+        grew = False
+        for made, ways in game.recipes.items():
+            if made not in found and wanted(made) and any(
+                    slots and all(any(item in known or item in found for item in slot) for slot in slots) for slots in ways):
+                found.add(made)
+                grew = True
+    return found
+
+
+def variations(game: Game, known: set[str]) -> dict[str, str]:
+    """Toda madeira, pedra e cor das peças que a vila faz com o que recolhe — Regra 715. Item e família."""
+    items = game.items()
+    trees = {item for item in items if wooden(item) and item.endswith(FROM_TREE)} - {"minecraft:bamboo_sapling"}
+    gathered = {f"minecraft:{name}" for name in GATHERED} & items
+    dyes = {f"minecraft:{colour}_dye" for colour in COLOURS}
+    have = known | trees | gathered | dyes
+    wood = trees | makeable(game, wooden, have)
+    stones = {f"minecraft:{name}" for name in STONES} & items
+    moss = {f"minecraft:{name}" for name in MOSS}
+    stone = makeable(game, lambda item: item not in stones and not item.endswith(("furnace", "potent_sulfur")), stones)
+    stone |= makeable(game, lambda item: "mossy" in item, stones | stone | moss)
+    colour = dyes | makeable(game, coloured, have | wood)
+    plain = {f"minecraft:{name}" for name in ("candle", "bundle")}
+    colour |= makeable(game, lambda item: item in plain, have) & items
+    colour |= makeable(game, coloured, have | wood | colour)
+    natural = set(json.loads(NATURAL.read_text(encoding="utf-8")))
+    found = {item: "" for item in gathered}
+    for family, group in ((WOOD, wood), (STONE, stone), (COLOUR, colour)):
+        found.update({item: "" if item in natural else family for item in group})
+    return found
+
+
 def build(new: Game, old: Game) -> dict:
     """A lista pronta: cada item com a origem mais forte e a versão em que aparece."""
     def current(items: set[str]) -> set[str]:
@@ -279,12 +366,18 @@ def build(new: Game, old: Game) -> dict:
     needed = current(ingredients(new, base) | ingredients(old, base | set(RENAMED))) - base
     in_old, in_new = current(old.items()), new.items()
     upkeep = set(UPKEEP_ITEMS) - base - needed
+    known = base | needed | upkeep
+    family = {**{RENAMED.get(item, item): kind for item, kind in variations(old, known | set(RENAMED)).items()},
+              **variations(new, known)}
     items = {}
-    for use, group in ((VILLAGE, village), (STRUCTURE, structure), (INGREDIENT, needed), (UPKEEP, upkeep)):
+    for use, group in ((VILLAGE, village), (STRUCTURE, structure), (INGREDIENT, needed), (UPKEEP, upkeep),
+                       (VARIATION, set(family) - known)):
         for item in group:
             if item.startswith("minecraft:") and item not in in_new:
                 raise SystemExit(f"{item} não existe na {new.version}")
             items[item] = {"use": use}
+            if family.get(item):
+                items[item]["family"] = family[item]
             if item.startswith("minecraft:") and item not in in_old:
                 items[item]["since"] = new.version
     return {"minecraft": new.version, "runs_on": old.version, "renamed": RENAMED,
@@ -292,7 +385,8 @@ def build(new: Game, old: Game) -> dict:
 
 
 TITLES = {VILLAGE: "Blocos das vilas do jogo", STRUCTURE: "Peças das estruturas do mod",
-          INGREDIENT: "Ingredientes das receitas", UPKEEP: "Comida, adubo, ferramentas e mudas"}
+          INGREDIENT: "Ingredientes das receitas", UPKEEP: "Comida, adubo, ferramentas e mudas",
+          VARIATION: "Variações de madeira, pedra e cor"}
 
 
 def to_json(data: dict) -> str:
@@ -315,7 +409,7 @@ def to_doc(data: dict, names: dict[str, str]) -> str:
              f"São {count} itens, com os nomes do Minecraft {data['minecraft']}. O mod roda na {data['runs_on']}: o item",
              "marcado como novo ainda não existe nela e fica pronto para a atualização. O que não está aqui a vila não",
              "fabrica, não funde, não tinge e não faz surgir. Ela ainda pode recolher do mundo e guardar.",
-             "Regra 714, [ADR-099](../decisions/ADR-099-a-vila-cria-so-o-que-usa.md).", ""]
+             "Regras 714 e 715, [ADR-099](../decisions/ADR-099-a-vila-cria-so-o-que-usa.md).", ""]
     for use, title in TITLES.items():
         group = sorted((label(item), item) for item, entry in data["items"].items() if entry["use"] == use)
         lines += [f"## {title} ({len(group)})", "", "| Item | Id | Observação |", "|---|---|---|"]

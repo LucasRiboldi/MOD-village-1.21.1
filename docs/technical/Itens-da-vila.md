@@ -2,10 +2,10 @@
 
 > Arquivo gerado por `scripts/village_items.py`. Não editar à mão.
 
-São 317 itens, com os nomes do Minecraft 26.3. O mod roda na 1.21.1: o item
+São 735 itens, com os nomes do Minecraft 26.3. O mod roda na 1.21.1: o item
 marcado como novo ainda não existe nela e fica pronto para a atualização. O que não está aqui a vila não
 fabrica, não funde, não tinge e não faz surgir. Ela ainda pode recolher do mundo e guardar.
-Regra 714, [ADR-099](../decisions/ADR-099-a-vila-cria-so-o-que-usa.md).
+Regras 714 e 715, [ADR-099](../decisions/ADR-099-a-vila-cria-so-o-que-usa.md).
 
 ## Blocos das vilas do jogo (154)
 
@@ -343,3 +343,426 @@ Regra 714, [ADR-099](../decisions/ADR-099-a-vila-cria-so-o-que-usa.md).
 | Pá de Ferro | `minecraft:iron_shovel` |  |
 | Pão | `minecraft:bread` |  |
 | Tesoura | `minecraft:shears` |  |
+
+## Variações de madeira, pedra e cor (418)
+
+| Item | Id | Observação |
+|---|---|---|
+| Almofada Amarela | `minecraft:yellow_cushion` | novo, só na 26.3 |
+| Almofada Azul | `minecraft:blue_cushion` | novo, só na 26.3 |
+| Almofada Azul-Clara | `minecraft:light_blue_cushion` | novo, só na 26.3 |
+| Almofada Branca | `minecraft:white_cushion` | novo, só na 26.3 |
+| Almofada Ciano | `minecraft:cyan_cushion` | novo, só na 26.3 |
+| Almofada Cinza | `minecraft:gray_cushion` | novo, só na 26.3 |
+| Almofada Cinza-Clara | `minecraft:light_gray_cushion` | novo, só na 26.3 |
+| Almofada Laranja | `minecraft:orange_cushion` | novo, só na 26.3 |
+| Almofada Magenta | `minecraft:magenta_cushion` | novo, só na 26.3 |
+| Almofada Marrom | `minecraft:brown_cushion` | novo, só na 26.3 |
+| Almofada Preta | `minecraft:black_cushion` | novo, só na 26.3 |
+| Almofada Rosa | `minecraft:pink_cushion` | novo, só na 26.3 |
+| Almofada Roxa | `minecraft:purple_cushion` | novo, só na 26.3 |
+| Almofada Verde | `minecraft:green_cushion` | novo, só na 26.3 |
+| Almofada Verde-Limão | `minecraft:lime_cushion` | novo, só na 26.3 |
+| Almofada Vermelha | `minecraft:red_cushion` | novo, só na 26.3 |
+| Alçapão de Bambu | `minecraft:bamboo_trapdoor` |  |
+| Alçapão de Bétula | `minecraft:birch_trapdoor` |  |
+| Alçapão de Carvalho Escuro | `minecraft:dark_oak_trapdoor` |  |
+| Alçapão de Carvalho Pálido | `minecraft:pale_oak_trapdoor` | novo, só na 26.3 |
+| Alçapão de Cerejeira | `minecraft:cherry_trapdoor` |  |
+| Alçapão de Mangue | `minecraft:mangrove_trapdoor` |  |
+| Alçapão de Álamo | `minecraft:poplar_trapdoor` | novo, só na 26.3 |
+| Ardosiabissal Talhada | `minecraft:chiseled_deepslate` |  |
+| Arenito Vermelho Lapidado | `minecraft:cut_red_sandstone` |  |
+| Arenito Vermelho Liso | `minecraft:smooth_red_sandstone` |  |
+| Arenito Vermelho Talhado | `minecraft:chiseled_red_sandstone` |  |
+| Arreio Amarelo | `minecraft:yellow_harness` | novo, só na 26.3 |
+| Arreio Azul | `minecraft:blue_harness` | novo, só na 26.3 |
+| Arreio Azul-Claro | `minecraft:light_blue_harness` | novo, só na 26.3 |
+| Arreio Branco | `minecraft:white_harness` | novo, só na 26.3 |
+| Arreio Ciano | `minecraft:cyan_harness` | novo, só na 26.3 |
+| Arreio Cinza | `minecraft:gray_harness` | novo, só na 26.3 |
+| Arreio Cinza-Claro | `minecraft:light_gray_harness` | novo, só na 26.3 |
+| Arreio Laranja | `minecraft:orange_harness` | novo, só na 26.3 |
+| Arreio Magenta | `minecraft:magenta_harness` | novo, só na 26.3 |
+| Arreio Marrom | `minecraft:brown_harness` | novo, só na 26.3 |
+| Arreio Preto | `minecraft:black_harness` | novo, só na 26.3 |
+| Arreio Rosa | `minecraft:pink_harness` | novo, só na 26.3 |
+| Arreio Roxo | `minecraft:purple_harness` | novo, só na 26.3 |
+| Arreio Verde | `minecraft:green_harness` | novo, só na 26.3 |
+| Arreio Verde-Limão | `minecraft:lime_harness` | novo, só na 26.3 |
+| Arreio Vermelho | `minecraft:red_harness` | novo, só na 26.3 |
+| Bote da Selva | `minecraft:jungle_boat` |  |
+| Bote da Selva com Baú | `minecraft:jungle_chest_boat` |  |
+| Bote de Abeto | `minecraft:spruce_boat` |  |
+| Bote de Abeto com Baú | `minecraft:spruce_chest_boat` |  |
+| Bote de Acácia | `minecraft:acacia_boat` |  |
+| Bote de Acácia com Baú | `minecraft:acacia_chest_boat` |  |
+| Bote de Bétula | `minecraft:birch_boat` |  |
+| Bote de Bétula com Baú | `minecraft:birch_chest_boat` |  |
+| Bote de Carvalho | `minecraft:oak_boat` |  |
+| Bote de Carvalho Escuro | `minecraft:dark_oak_boat` |  |
+| Bote de Carvalho Escuro com Baú | `minecraft:dark_oak_chest_boat` |  |
+| Bote de Carvalho Pálido | `minecraft:pale_oak_boat` | novo, só na 26.3 |
+| Bote de Carvalho Pálido com Baú | `minecraft:pale_oak_chest_boat` | novo, só na 26.3 |
+| Bote de Carvalho com Baú | `minecraft:oak_chest_boat` |  |
+| Bote de Cerejeira | `minecraft:cherry_boat` |  |
+| Bote de Cerejeira com Baú | `minecraft:cherry_chest_boat` |  |
+| Bote de Mangue | `minecraft:mangrove_boat` |  |
+| Bote de Mangue com Baú | `minecraft:mangrove_chest_boat` |  |
+| Bote de Álamo | `minecraft:poplar_boat` | novo, só na 26.3 |
+| Bote de Álamo com Baú | `minecraft:poplar_chest_boat` | novo, só na 26.3 |
+| Botão de Abeto | `minecraft:spruce_button` |  |
+| Botão de Acácia | `minecraft:acacia_button` |  |
+| Botão de Bambu | `minecraft:bamboo_button` |  |
+| Botão de Bétula | `minecraft:birch_button` |  |
+| Botão de Carvalho | `minecraft:oak_button` |  |
+| Botão de Carvalho Escuro | `minecraft:dark_oak_button` |  |
+| Botão de Carvalho Pálido | `minecraft:pale_oak_button` | novo, só na 26.3 |
+| Botão de Cerejeira | `minecraft:cherry_button` |  |
+| Botão de Mangue | `minecraft:mangrove_button` |  |
+| Botão de Álamo | `minecraft:poplar_button` | novo, só na 26.3 |
+| Cama Azul-Clara | `minecraft:light_blue_bed` |  |
+| Cama Cinza | `minecraft:gray_bed` |  |
+| Cama Cinza-Clara | `minecraft:light_gray_bed` |  |
+| Cama Magenta | `minecraft:magenta_bed` |  |
+| Cama Marrom | `minecraft:brown_bed` |  |
+| Cama Preta | `minecraft:black_bed` |  |
+| Cama Rosa | `minecraft:pink_bed` |  |
+| Cerca de Bambu | `minecraft:bamboo_fence` |  |
+| Cerca de Carvalho Pálido | `minecraft:pale_oak_fence` | novo, só na 26.3 |
+| Cerca de Cerejeira | `minecraft:cherry_fence` |  |
+| Cerca de Álamo | `minecraft:poplar_fence` | novo, só na 26.3 |
+| Cimento Amarelo | `minecraft:yellow_concrete_powder` |  |
+| Cimento Azul | `minecraft:blue_concrete_powder` |  |
+| Cimento Azul-Claro | `minecraft:light_blue_concrete_powder` |  |
+| Cimento Branco | `minecraft:white_concrete_powder` |  |
+| Cimento Ciano | `minecraft:cyan_concrete_powder` |  |
+| Cimento Cinza | `minecraft:gray_concrete_powder` |  |
+| Cimento Cinza-Claro | `minecraft:light_gray_concrete_powder` |  |
+| Cimento Laranja | `minecraft:orange_concrete_powder` |  |
+| Cimento Magenta | `minecraft:magenta_concrete_powder` |  |
+| Cimento Marrom | `minecraft:brown_concrete_powder` |  |
+| Cimento Preto | `minecraft:black_concrete_powder` |  |
+| Cimento Rosa | `minecraft:pink_concrete_powder` |  |
+| Cimento Roxo | `minecraft:purple_concrete_powder` |  |
+| Cimento Verde | `minecraft:green_concrete_powder` |  |
+| Cimento Verde-Limão | `minecraft:lime_concrete_powder` |  |
+| Cimento Vermelho | `minecraft:red_concrete_powder` |  |
+| Cinábrio | `minecraft:cinnabar` | novo, só na 26.3 |
+| Cinábrio Polido | `minecraft:polished_cinnabar` | novo, só na 26.3 |
+| Cinábrio Talhado | `minecraft:chiseled_cinnabar` | novo, só na 26.3 |
+| Corante Cinza | `minecraft:gray_dye` |  |
+| Corante Magenta | `minecraft:magenta_dye` |  |
+| Corante Preto | `minecraft:black_dye` |  |
+| Corante Rosa | `minecraft:pink_dye` |  |
+| Enxofre | `minecraft:sulfur` | novo, só na 26.3 |
+| Enxofre Polido | `minecraft:polished_sulfur` | novo, só na 26.3 |
+| Enxofre Talhado | `minecraft:chiseled_sulfur` | novo, só na 26.3 |
+| Escadas da Selva | `minecraft:jungle_stairs` |  |
+| Escadas de Andesito | `minecraft:andesite_stairs` |  |
+| Escadas de Andesito Polido | `minecraft:polished_andesite_stairs` |  |
+| Escadas de Arenito Vermelho | `minecraft:red_sandstone_stairs` |  |
+| Escadas de Arenito Vermelho Liso | `minecraft:smooth_red_sandstone_stairs` |  |
+| Escadas de Bambu | `minecraft:bamboo_stairs` |  |
+| Escadas de Bétula | `minecraft:birch_stairs` |  |
+| Escadas de Carvalho Pálido | `minecraft:pale_oak_stairs` | novo, só na 26.3 |
+| Escadas de Cerejeira | `minecraft:cherry_stairs` |  |
+| Escadas de Cinábrio | `minecraft:cinnabar_stairs` | novo, só na 26.3 |
+| Escadas de Cinábrio Polido | `minecraft:polished_cinnabar_stairs` | novo, só na 26.3 |
+| Escadas de Diorito Polido | `minecraft:polished_diorite_stairs` |  |
+| Escadas de Enxofre | `minecraft:sulfur_stairs` | novo, só na 26.3 |
+| Escadas de Enxofre Polido | `minecraft:polished_sulfur_stairs` | novo, só na 26.3 |
+| Escadas de Granito Polido | `minecraft:polished_granite_stairs` |  |
+| Escadas de Lã Amarela | `minecraft:yellow_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Azul | `minecraft:blue_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Azul-Clara | `minecraft:light_blue_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Branca | `minecraft:white_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Ciano | `minecraft:cyan_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Cinza | `minecraft:gray_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Cinza-Clara | `minecraft:light_gray_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Laranja | `minecraft:orange_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Magenta | `minecraft:magenta_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Marrom | `minecraft:brown_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Preta | `minecraft:black_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Rosa | `minecraft:pink_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Roxa | `minecraft:purple_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Verde | `minecraft:green_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Verde-Limão | `minecraft:lime_wool_stairs` | novo, só na 26.3 |
+| Escadas de Lã Vermelha | `minecraft:red_wool_stairs` | novo, só na 26.3 |
+| Escadas de Mangue | `minecraft:mangrove_stairs` |  |
+| Escadas de Mosaico de Bambu | `minecraft:bamboo_mosaic_stairs` |  |
+| Escadas de Pedra | `minecraft:stone_stairs` |  |
+| Escadas de Pedregulho Musgoso | `minecraft:mossy_cobblestone_stairs` |  |
+| Escadas de Pedregulho de Ardosiabissal | `minecraft:cobbled_deepslate_stairs` |  |
+| Escadas de Tijolos | `minecraft:brick_stairs` |  |
+| Escadas de Tijolos de Barro | `minecraft:mud_brick_stairs` |  |
+| Escadas de Tijolos de Cinábrio | `minecraft:cinnabar_brick_stairs` | novo, só na 26.3 |
+| Escadas de Tijolos de Enxofre | `minecraft:sulfur_brick_stairs` | novo, só na 26.3 |
+| Escadas de Tijolos de Pedra Musgosos | `minecraft:mossy_stone_brick_stairs` |  |
+| Escadas de Tufo | `minecraft:tuff_stairs` |  |
+| Escadas de Tufo Polido | `minecraft:polished_tuff_stairs` |  |
+| Escadas de Álamo | `minecraft:poplar_stairs` | novo, só na 26.3 |
+| Estandarte Amarelo | `minecraft:yellow_banner` |  |
+| Estandarte Azul | `minecraft:blue_banner` |  |
+| Estandarte Azul-Claro | `minecraft:light_blue_banner` |  |
+| Estandarte Ciano | `minecraft:cyan_banner` |  |
+| Estandarte Cinza | `minecraft:gray_banner` |  |
+| Estandarte Cinza-Claro | `minecraft:light_gray_banner` |  |
+| Estandarte Laranja | `minecraft:orange_banner` |  |
+| Estandarte Magenta | `minecraft:magenta_banner` |  |
+| Estandarte Preto | `minecraft:black_banner` |  |
+| Estandarte Rosa | `minecraft:pink_banner` |  |
+| Estandarte Roxo | `minecraft:purple_banner` |  |
+| Estandarte Verde | `minecraft:green_banner` |  |
+| Estandarte Verde-Limão | `minecraft:lime_banner` |  |
+| Estandarte Vermelho | `minecraft:red_banner` |  |
+| Favo de Mel | `minecraft:honeycomb` |  |
+| Folhas da Selva | `minecraft:jungle_leaves` |  |
+| Folhas de Bétula | `minecraft:birch_leaves` |  |
+| Folhas de Carvalho Escuro | `minecraft:dark_oak_leaves` |  |
+| Folhas de Carvalho Pálido | `minecraft:pale_oak_leaves` | novo, só na 26.3 |
+| Folhas de Cerejeira | `minecraft:cherry_leaves` |  |
+| Folhas de Mangue | `minecraft:mangrove_leaves` |  |
+| Folhas de Álamo Amarelas | `minecraft:yellow_poplar_leaves` | novo, só na 26.3 |
+| Folhas de Álamo Laranjas | `minecraft:orange_poplar_leaves` | novo, só na 26.3 |
+| Folhas de Álamo Vermelhas | `minecraft:red_poplar_leaves` | novo, só na 26.3 |
+| Granito Polido | `minecraft:polished_granite` |  |
+| Jangada de Bambu | `minecraft:bamboo_raft` |  |
+| Jangada de Bambu com Baú | `minecraft:bamboo_chest_raft` |  |
+| Ladrilhos de Ardosiabissal Rachados | `minecraft:cracked_deepslate_tiles` |  |
+| Laje da Selva | `minecraft:jungle_slab` |  |
+| Laje de Andesito | `minecraft:andesite_slab` |  |
+| Laje de Andesito Polido | `minecraft:polished_andesite_slab` |  |
+| Laje de Arenito Vermelho | `minecraft:red_sandstone_slab` |  |
+| Laje de Arenito Vermelho Lapidado | `minecraft:cut_red_sandstone_slab` |  |
+| Laje de Arenito Vermelho Liso | `minecraft:smooth_red_sandstone_slab` |  |
+| Laje de Bambu | `minecraft:bamboo_slab` |  |
+| Laje de Bétula | `minecraft:birch_slab` |  |
+| Laje de Carvalho Pálido | `minecraft:pale_oak_slab` | novo, só na 26.3 |
+| Laje de Cerejeira | `minecraft:cherry_slab` |  |
+| Laje de Cinábrio | `minecraft:cinnabar_slab` | novo, só na 26.3 |
+| Laje de Cinábrio Polido | `minecraft:polished_cinnabar_slab` | novo, só na 26.3 |
+| Laje de Diorito Polido | `minecraft:polished_diorite_slab` |  |
+| Laje de Enxofre | `minecraft:sulfur_slab` | novo, só na 26.3 |
+| Laje de Enxofre Polido | `minecraft:polished_sulfur_slab` | novo, só na 26.3 |
+| Laje de Granito | `minecraft:granite_slab` |  |
+| Laje de Granito Polido | `minecraft:polished_granite_slab` |  |
+| Laje de Lã Amarela | `minecraft:yellow_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Azul | `minecraft:blue_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Azul-Clara | `minecraft:light_blue_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Branca | `minecraft:white_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Ciano | `minecraft:cyan_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Cinza | `minecraft:gray_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Cinza-Clara | `minecraft:light_gray_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Laranja | `minecraft:orange_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Magenta | `minecraft:magenta_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Marrom | `minecraft:brown_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Preta | `minecraft:black_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Rosa | `minecraft:pink_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Roxa | `minecraft:purple_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Verde | `minecraft:green_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Verde-Limão | `minecraft:lime_wool_slab` | novo, só na 26.3 |
+| Laje de Lã Vermelha | `minecraft:red_wool_slab` | novo, só na 26.3 |
+| Laje de Mangue | `minecraft:mangrove_slab` |  |
+| Laje de Mosaico de Bambu | `minecraft:bamboo_mosaic_slab` |  |
+| Laje de Pedregulho Musgoso | `minecraft:mossy_cobblestone_slab` |  |
+| Laje de Pedregulho de Ardosiabissal | `minecraft:cobbled_deepslate_slab` |  |
+| Laje de Tijolos | `minecraft:brick_slab` |  |
+| Laje de Tijolos de Barro | `minecraft:mud_brick_slab` |  |
+| Laje de Tijolos de Cinábrio | `minecraft:cinnabar_brick_slab` | novo, só na 26.3 |
+| Laje de Tijolos de Enxofre | `minecraft:sulfur_brick_slab` | novo, só na 26.3 |
+| Laje de Tijolos de Pedra Musgosos | `minecraft:mossy_stone_brick_slab` |  |
+| Laje de Tijolos de Tufo | `minecraft:tuff_brick_slab` |  |
+| Laje de Tufo | `minecraft:tuff_slab` |  |
+| Laje de Tufo Polido | `minecraft:polished_tuff_slab` |  |
+| Laje de Álamo | `minecraft:poplar_slab` | novo, só na 26.3 |
+| Lã Azul-Clara | `minecraft:light_blue_wool` |  |
+| Lã Cinza | `minecraft:gray_wool` |  |
+| Lã Magenta | `minecraft:magenta_wool` |  |
+| Lã Preta | `minecraft:black_wool` |  |
+| Lã Rosa | `minecraft:pink_wool` |  |
+| Madeira da Selva | `minecraft:jungle_wood` |  |
+| Madeira da Selva Descascada | `minecraft:stripped_jungle_wood` |  |
+| Madeira de Acácia Descascada | `minecraft:stripped_acacia_wood` |  |
+| Madeira de Bétula | `minecraft:birch_wood` |  |
+| Madeira de Bétula Descascada | `minecraft:stripped_birch_wood` |  |
+| Madeira de Carvalho Escuro | `minecraft:dark_oak_wood` |  |
+| Madeira de Carvalho Escuro Descascada | `minecraft:stripped_dark_oak_wood` |  |
+| Madeira de Carvalho Pálido | `minecraft:pale_oak_wood` | novo, só na 26.3 |
+| Madeira de Carvalho Pálido Descascada | `minecraft:stripped_pale_oak_wood` | novo, só na 26.3 |
+| Madeira de Cerejeira | `minecraft:cherry_wood` |  |
+| Madeira de Cerejeira Descascada | `minecraft:stripped_cherry_wood` |  |
+| Madeira de Mangue | `minecraft:mangrove_wood` |  |
+| Madeira de Mangue Descascada | `minecraft:stripped_mangrove_wood` |  |
+| Madeira de Álamo | `minecraft:poplar_wood` | novo, só na 26.3 |
+| Madeira de Álamo Descascada | `minecraft:stripped_poplar_wood` | novo, só na 26.3 |
+| Mosaico de Bambu | `minecraft:bamboo_mosaic` |  |
+| Muda de Carvalho Pálido | `minecraft:pale_oak_sapling` | novo, só na 26.3 |
+| Muda de Álamo | `minecraft:poplar_sapling` | novo, só na 26.3 |
+| Muro de Andesito | `minecraft:andesite_wall` |  |
+| Muro de Ardosiabissal Polida | `minecraft:polished_deepslate_wall` |  |
+| Muro de Arenito Vermelho | `minecraft:red_sandstone_wall` |  |
+| Muro de Cinábrio | `minecraft:cinnabar_wall` | novo, só na 26.3 |
+| Muro de Cinábrio Polido | `minecraft:polished_cinnabar_wall` | novo, só na 26.3 |
+| Muro de Enxofre | `minecraft:sulfur_wall` | novo, só na 26.3 |
+| Muro de Enxofre Polido | `minecraft:polished_sulfur_wall` | novo, só na 26.3 |
+| Muro de Ladrilhos de Ardosiabissal | `minecraft:deepslate_tile_wall` |  |
+| Muro de Pedregulho Musgoso | `minecraft:mossy_cobblestone_wall` |  |
+| Muro de Pedregulho de Ardosiabissal | `minecraft:cobbled_deepslate_wall` |  |
+| Muro de Tijolos | `minecraft:brick_wall` |  |
+| Muro de Tijolos de Ardosiabissal | `minecraft:deepslate_brick_wall` |  |
+| Muro de Tijolos de Barro | `minecraft:mud_brick_wall` |  |
+| Muro de Tijolos de Cinábrio | `minecraft:cinnabar_brick_wall` | novo, só na 26.3 |
+| Muro de Tijolos de Enxofre | `minecraft:sulfur_brick_wall` | novo, só na 26.3 |
+| Muro de Tijolos de Pedra Musgosos | `minecraft:mossy_stone_brick_wall` |  |
+| Muro de Tijolos de Tufo | `minecraft:tuff_brick_wall` |  |
+| Muro de Tufo | `minecraft:tuff_wall` |  |
+| Muro de Tufo Polido | `minecraft:polished_tuff_wall` |  |
+| Placa Suspensa da Selva | `minecraft:jungle_hanging_sign` |  |
+| Placa Suspensa de Bambu | `minecraft:bamboo_hanging_sign` |  |
+| Placa Suspensa de Bétula | `minecraft:birch_hanging_sign` |  |
+| Placa Suspensa de Carvalho Escuro | `minecraft:dark_oak_hanging_sign` |  |
+| Placa Suspensa de Carvalho Pálido | `minecraft:pale_oak_hanging_sign` | novo, só na 26.3 |
+| Placa Suspensa de Cerejeira | `minecraft:cherry_hanging_sign` |  |
+| Placa Suspensa de Mangue | `minecraft:mangrove_hanging_sign` |  |
+| Placa Suspensa de Álamo | `minecraft:poplar_hanging_sign` | novo, só na 26.3 |
+| Placa da Selva | `minecraft:jungle_sign` |  |
+| Placa de Acácia | `minecraft:acacia_sign` |  |
+| Placa de Bambu | `minecraft:bamboo_sign` |  |
+| Placa de Bétula | `minecraft:birch_sign` |  |
+| Placa de Carvalho | `minecraft:oak_sign` |  |
+| Placa de Carvalho Escuro | `minecraft:dark_oak_sign` |  |
+| Placa de Carvalho Pálido | `minecraft:pale_oak_sign` | novo, só na 26.3 |
+| Placa de Cerejeira | `minecraft:cherry_sign` |  |
+| Placa de Mangue | `minecraft:mangrove_sign` |  |
+| Placa de Pressão da Selva | `minecraft:jungle_pressure_plate` |  |
+| Placa de Pressão de Bambu | `minecraft:bamboo_pressure_plate` |  |
+| Placa de Pressão de Bétula | `minecraft:birch_pressure_plate` |  |
+| Placa de Pressão de Carvalho Escuro | `minecraft:dark_oak_pressure_plate` |  |
+| Placa de Pressão de Carvalho Pálido | `minecraft:pale_oak_pressure_plate` | novo, só na 26.3 |
+| Placa de Pressão de Cerejeira | `minecraft:cherry_pressure_plate` |  |
+| Placa de Pressão de Mangue | `minecraft:mangrove_pressure_plate` |  |
+| Placa de Pressão de Pedra | `minecraft:stone_pressure_plate` |  |
+| Placa de Pressão de Álamo | `minecraft:poplar_pressure_plate` | novo, só na 26.3 |
+| Placa de Álamo | `minecraft:poplar_sign` | novo, só na 26.3 |
+| Porta de Bambu | `minecraft:bamboo_door` |  |
+| Porta de Bétula | `minecraft:birch_door` |  |
+| Porta de Carvalho Escuro | `minecraft:dark_oak_door` |  |
+| Porta de Carvalho Pálido | `minecraft:pale_oak_door` | novo, só na 26.3 |
+| Porta de Cerejeira | `minecraft:cherry_door` |  |
+| Porta de Mangue | `minecraft:mangrove_door` |  |
+| Porta de Álamo | `minecraft:poplar_door` | novo, só na 26.3 |
+| Portão de Bambu | `minecraft:bamboo_fence_gate` |  |
+| Portão de Carvalho Pálido | `minecraft:pale_oak_fence_gate` | novo, só na 26.3 |
+| Portão de Cerejeira | `minecraft:cherry_fence_gate` |  |
+| Portão de Álamo | `minecraft:poplar_fence_gate` | novo, só na 26.3 |
+| Prateleira da Selva | `minecraft:jungle_shelf` | novo, só na 26.3 |
+| Prateleira de Abeto | `minecraft:spruce_shelf` | novo, só na 26.3 |
+| Prateleira de Acácia | `minecraft:acacia_shelf` | novo, só na 26.3 |
+| Prateleira de Bambu | `minecraft:bamboo_shelf` | novo, só na 26.3 |
+| Prateleira de Bétula | `minecraft:birch_shelf` | novo, só na 26.3 |
+| Prateleira de Carvalho | `minecraft:oak_shelf` | novo, só na 26.3 |
+| Prateleira de Carvalho Escuro | `minecraft:dark_oak_shelf` | novo, só na 26.3 |
+| Prateleira de Carvalho Pálido | `minecraft:pale_oak_shelf` | novo, só na 26.3 |
+| Prateleira de Cerejeira | `minecraft:cherry_shelf` | novo, só na 26.3 |
+| Prateleira de Mangue | `minecraft:mangrove_shelf` | novo, só na 26.3 |
+| Prateleira de Álamo | `minecraft:poplar_shelf` | novo, só na 26.3 |
+| Tapete Azul-Claro | `minecraft:light_blue_carpet` |  |
+| Tapete Ciano | `minecraft:cyan_carpet` |  |
+| Tapete Cinza | `minecraft:gray_carpet` |  |
+| Tapete Cinza-Claro | `minecraft:light_gray_carpet` |  |
+| Tapete Magenta | `minecraft:magenta_carpet` |  |
+| Tapete Marrom | `minecraft:brown_carpet` |  |
+| Tapete Preto | `minecraft:black_carpet` |  |
+| Tapete Rosa | `minecraft:pink_carpet` |  |
+| Terracota Azul | `minecraft:blue_terracotta` |  |
+| Terracota Ciano | `minecraft:cyan_terracotta` |  |
+| Terracota Cinza | `minecraft:gray_terracotta` |  |
+| Terracota Cinza-Clara | `minecraft:light_gray_terracotta` |  |
+| Terracota Magenta | `minecraft:magenta_terracotta` |  |
+| Terracota Marrom | `minecraft:brown_terracotta` |  |
+| Terracota Preta | `minecraft:black_terracotta` |  |
+| Terracota Rosa | `minecraft:pink_terracotta` |  |
+| Terracota Roxa | `minecraft:purple_terracotta` |  |
+| Terracota Verde | `minecraft:green_terracotta` |  |
+| Terracota Vidrada Azul | `minecraft:blue_glazed_terracotta` |  |
+| Terracota Vidrada Ciano | `minecraft:cyan_glazed_terracotta` |  |
+| Terracota Vidrada Cinza | `minecraft:gray_glazed_terracotta` |  |
+| Terracota Vidrada Cinza-Clara | `minecraft:light_gray_glazed_terracotta` |  |
+| Terracota Vidrada Magenta | `minecraft:magenta_glazed_terracotta` |  |
+| Terracota Vidrada Marrom | `minecraft:brown_glazed_terracotta` |  |
+| Terracota Vidrada Preta | `minecraft:black_glazed_terracotta` |  |
+| Terracota Vidrada Rosa | `minecraft:pink_glazed_terracotta` |  |
+| Terracota Vidrada Roxa | `minecraft:purple_glazed_terracotta` |  |
+| Terracota Vidrada Verde | `minecraft:green_glazed_terracotta` |  |
+| Terracota Vidrada Vermelha | `minecraft:red_glazed_terracotta` |  |
+| Tijolos de Ardosiabissal Rachados | `minecraft:cracked_deepslate_bricks` |  |
+| Tijolos de Barro | `minecraft:mud_bricks` |  |
+| Tijolos de Cinábrio | `minecraft:cinnabar_bricks` | novo, só na 26.3 |
+| Tijolos de Enxofre | `minecraft:sulfur_bricks` | novo, só na 26.3 |
+| Tijolos de Pedra Musgosos | `minecraft:mossy_stone_bricks` |  |
+| Tijolos de Pedra Rachados | `minecraft:cracked_stone_bricks` |  |
+| Tijolos de Pedra Talhados | `minecraft:chiseled_stone_bricks` |  |
+| Tijolos de Tufo Talhados | `minecraft:chiseled_tuff_bricks` |  |
+| Tronco de Carvalho Escuro Descascado | `minecraft:stripped_dark_oak_log` |  |
+| Trouxa | `minecraft:bundle` |  |
+| Trouxa Amarela | `minecraft:yellow_bundle` | novo, só na 26.3 |
+| Trouxa Azul | `minecraft:blue_bundle` | novo, só na 26.3 |
+| Trouxa Azul-Clara | `minecraft:light_blue_bundle` | novo, só na 26.3 |
+| Trouxa Branca | `minecraft:white_bundle` | novo, só na 26.3 |
+| Trouxa Ciano | `minecraft:cyan_bundle` | novo, só na 26.3 |
+| Trouxa Cinza | `minecraft:gray_bundle` | novo, só na 26.3 |
+| Trouxa Cinza-Clara | `minecraft:light_gray_bundle` | novo, só na 26.3 |
+| Trouxa Laranja | `minecraft:orange_bundle` | novo, só na 26.3 |
+| Trouxa Magenta | `minecraft:magenta_bundle` | novo, só na 26.3 |
+| Trouxa Marrom | `minecraft:brown_bundle` | novo, só na 26.3 |
+| Trouxa Preta | `minecraft:black_bundle` | novo, só na 26.3 |
+| Trouxa Rosa | `minecraft:pink_bundle` | novo, só na 26.3 |
+| Trouxa Roxa | `minecraft:purple_bundle` | novo, só na 26.3 |
+| Trouxa Verde | `minecraft:green_bundle` | novo, só na 26.3 |
+| Trouxa Verde-Limão | `minecraft:lime_bundle` | novo, só na 26.3 |
+| Trouxa Vermelha | `minecraft:red_bundle` | novo, só na 26.3 |
+| Tufo Talhado | `minecraft:chiseled_tuff` |  |
+| Vela | `minecraft:candle` |  |
+| Vela Amarela | `minecraft:yellow_candle` |  |
+| Vela Azul | `minecraft:blue_candle` |  |
+| Vela Azul-Clara | `minecraft:light_blue_candle` |  |
+| Vela Branca | `minecraft:white_candle` |  |
+| Vela Ciano | `minecraft:cyan_candle` |  |
+| Vela Cinza | `minecraft:gray_candle` |  |
+| Vela Cinza-Clara | `minecraft:light_gray_candle` |  |
+| Vela Laranja | `minecraft:orange_candle` |  |
+| Vela Magenta | `minecraft:magenta_candle` |  |
+| Vela Marrom | `minecraft:brown_candle` |  |
+| Vela Preta | `minecraft:black_candle` |  |
+| Vela Rosa | `minecraft:pink_candle` |  |
+| Vela Roxa | `minecraft:purple_candle` |  |
+| Vela Verde | `minecraft:green_candle` |  |
+| Vela Verde-Limão | `minecraft:lime_candle` |  |
+| Vela Vermelha | `minecraft:red_candle` |  |
+| Vidraça Azul | `minecraft:blue_stained_glass_pane` |  |
+| Vidraça Azul-Clara | `minecraft:light_blue_stained_glass_pane` |  |
+| Vidraça Ciano | `minecraft:cyan_stained_glass_pane` |  |
+| Vidraça Cinza | `minecraft:gray_stained_glass_pane` |  |
+| Vidraça Cinza-Clara | `minecraft:light_gray_stained_glass_pane` |  |
+| Vidraça Magenta | `minecraft:magenta_stained_glass_pane` |  |
+| Vidraça Marrom | `minecraft:brown_stained_glass_pane` |  |
+| Vidraça Preta | `minecraft:black_stained_glass_pane` |  |
+| Vidraça Rosa | `minecraft:pink_stained_glass_pane` |  |
+| Vidraça Roxa | `minecraft:purple_stained_glass_pane` |  |
+| Vidraça Verde | `minecraft:green_stained_glass_pane` |  |
+| Vidraça Verde-Limão | `minecraft:lime_stained_glass_pane` |  |
+| Vidraça Vermelha | `minecraft:red_stained_glass_pane` |  |
+| Vidro Azul | `minecraft:blue_stained_glass` |  |
+| Vidro Azul-Claro | `minecraft:light_blue_stained_glass` |  |
+| Vidro Ciano | `minecraft:cyan_stained_glass` |  |
+| Vidro Cinza | `minecraft:gray_stained_glass` |  |
+| Vidro Cinza-Claro | `minecraft:light_gray_stained_glass` |  |
+| Vidro Magenta | `minecraft:magenta_stained_glass` |  |
+| Vidro Marrom | `minecraft:brown_stained_glass` |  |
+| Vidro Preto | `minecraft:black_stained_glass` |  |
+| Vidro Rosa | `minecraft:pink_stained_glass` |  |
+| Vidro Roxo | `minecraft:purple_stained_glass` |  |
+| Vidro Verde | `minecraft:green_stained_glass` |  |
+| Vidro Verde-Limão | `minecraft:lime_stained_glass` |  |
+| Vidro Vermelho | `minecraft:red_stained_glass` |  |

@@ -26,7 +26,7 @@ BLOCK = re.compile(r"([a-z0-9_:./-]+)=([RCVSFN]),(\d+),(\d+),(\d+),(\d+),(\d+)")
 KEEP = re.compile(r"VC_KEEP version=1 day=(\d+) locks=\d+(.*)")
 LOCK = re.compile(r"([a-z_]+)=(\d+),(\d+),(\d+),(-?\d+)")
 
-CLASSES = {"R": "CRU", "C": "FABRICADO", "V": "VILA", "S": "ESPECIAL", "F": "POUCO", "N": "NUNCA"}
+CLASSES = {"R": "CRU", "C": "FABRICADO", "V": "VILA", "S": "ESPECIAL", "F": "POUCO", "O": "UM", "N": "NUNCA"}
 HOLDS_TOO_MUCH = 0.5
 
 

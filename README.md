@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.323%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.324%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.323 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.323](docs/releases/v0.4.323.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.324 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.324](docs/releases/v0.4.324.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.323 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+Comece a **0.4.324 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
 lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
@@ -498,7 +498,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 55 | Emenda (10-12, 0.3.38) | Grama, relva alta e flores da planta surgem sozinhas na obra, sem o construtor ir até elas (`GrowingPieces`) |
 | 56 | Emenda (10-12, 0.3.39) | Uma em cada 5 obras novas procura lote só na faixa de 16 blocos da borda da caixa (dentro ou fora); sem lote, a vez cai e não conta para anexar (`VillageExpansion.buildOpened/allowsLotAt`) |
 | 58 | Emenda (10-12, 0.3.39) | Sem baú público, a vila põe um numa casa da colônia, encostado na parede e a mais de 2 blocos de porta (`PublicChestPlacement`); baú público é só o de dentro da caixa |
-| 59 | Ajudam a obra só carpinteiro e pedreiro (fazendeiro e pastor não); o carpinteiro guarda um pouco de toda peça de madeira e, sem tarefa, calça a rua como o construtor | 10-12 | ✅ feita (0.3.39) | `BuildHelper.HELPS`, `ItemStock.isWoodPiece`, `BuilderPaving.PAVERS` |
+| 59 | Ajudam a obra só carpinteiro e pedreiro (fazendeiro e pastor não); o carpinteiro guarda um pouco de toda peça de madeira e, sem tarefa, calça a rua como o construtor | 10-12 | ✅ feita (0.3.39) | `BuildHelper.HELPS`, `ItemStock.read`, `BuilderPaving.PAVERS` |
 | 55 | Emenda (10-12, 0.3.42) | O lenhador ocioso planta uma muda fora da vila por vila a cada 5 minutos (`OutskirtsPlanting.EVERY`) |
 | 60 | O tipo de obra que passa uma volta inteira da varredura sem lote fica 30 min fora da vez; com todas as oficinas que faltam recusadas, a vila constrói casa no lugar | 10-12 | ✅ feita (0.3.42) | `LotTypeRefusals`, `HousePlans.plansForNext`, `RoadGrowthPlanning.extendTheRoad` |
 | 56 | Emenda (10-13) | Consolidada no texto principal da Regra 56 (caixa do modelo 2 é medida de novo, `VillageBoundsSave.CURRENT_MODEL` = 3; anexo no máximo a cada 30 min, `VillageExpansionSurvey.ANNEX_EVERY`) |
@@ -1159,6 +1159,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 712 | **O lugar da árvore do bosque vale de novo depois do corte** (opção C do autor 25-12, jogo da 0.4.318: das 17 árvores do bosque nasceram 5, e depois do corte sete tentativas plantaram 0; completa as Regras 409, 473 e 474). A terra enraizada que o plantio deixa na areia conta como chão de árvore, e um degrau de 1 na volta do tronco não tira o lugar. Candidata | `LumberjackHomeGameTest` |
 | 713 | **O fundidor busca areia quando a pedra não rende o que falta** (opção C do autor 25-12, jogo da 0.4.318: a vila ficou dois dias quase sem areia e sem arenito no deserto, e o fundidor não buscou nenhuma, porque havia 2 pedregulhos para moer; emenda as Regras 100, 311 e 512). O britador só dispensa a coleta de areia quando o cascalho, a terra de sobra e o pedregulho guardados rendem toda a areia que falta à obra. Se não rendem, o pedreiro mói e o fundidor busca. O arenito que a fornalha espera, sem quatro areias no baú, abre a coleta da areia que falta, entre 8 e 64. Candidata | `DesertSupplyGameTest` |
 | 714 | **A vila cria só o que está na lista dela** (pedido do autor 25-12: "a vila deve criar apenas itens utilizados na criação das próprias vilas, das próprias estruturas, e dos itens que são necessários para a receita"; ADR-099; emenda as Regras 41, 59, 132, 133, 240, 272, 480 e 707). A lista tem 317 itens, com os nomes do Minecraft 26.3: blocos das vilas do jogo, peças das estruturas do mod, ingredientes das receitas deles, e a comida, o adubo, a ferramenta do ofício e a muda do bosque. O que está fora dela a vila não estoca, não funde, não tinge e não faz surgir. Recolher do mundo e guardar continua livre. A lista está em `village_items.json` e, para ler, em `docs/technical/Itens-da-vila.md`; `scripts/village_items.py` gera as duas. Candidata | `VillageItemsGameTest`, `VillageItemsTest` |
+| 715 | **Toda variação de madeira, pedra e cor** (pedido do autor 26-12: "permitir a criação de todas variações de madeira e pedra capazes de ser criadas com os recursos que a vila recolhe, [...] todas as cores de camas e demais itens que dependem apenas de um corante diferente"; ADR-099; emenda as Regras 41, 59, 133, 240, 272, 340, 707 e 714). A lista da vila passa a 735 itens: a mesma peça em toda árvore, em toda pedra recolhida e nas 16 cores. As oficinas estocam a variação que os baús permitem fazer, até a reserva da classe. O pastor faz cama e estandarte além de lã e tapete. Cama, estandarte e barco quase não empilham: fica um de cada cor ou madeira. Descascar para o estoque nunca desce a tora de 32 nem gasta a que um pedido espera. O favo não surge: a vela sai do que o fazendeiro colhe. Ficam fora a caixa de shulker e o concreto, que não saem de receita com o que a vila recolhe. Candidata | `VillageItemsGameTest`, `VillageItemsTest`, `BlockReserveTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1370,6 +1371,11 @@ precisam **concordar**.
 | 133 | Emenda de 25-12 (Regra 714) | Sem tarefa, saem dos produtos o tijolo de pedra talhado, o arenito vermelho cortado, o granito polido, o lingote de cobre e a escada e a laje de árvore que as vilas não usam |
 | 240, 272 | Emenda de 25-12 (Regra 714) | O pastor tinge, tece e faz surgir só as cores das vilas: saem preto, cinza, magenta e rosa |
 | 480 | Emenda de 25-12 (Regra 714) | A troca de estoque só entrega item da lista da vila |
+| 41, 240, 272 | Emenda de 26-12 (Regra 715) | O pastor volta a usar as 16 cores, e os 16 corantes surgem; o favo continua sem surgir |
+| 59, 707 | Emenda de 26-12 (Regra 715) | As oficinas guardam as peças de toda árvore, de toda pedra recolhida e de toda cor, além das do estilo da vila |
+| 133 | Emenda de 26-12 (Regra 715) | Voltam aos produtos sem tarefa o tijolo de pedra talhado, o arenito vermelho cortado, o granito polido e a escada e a laje de toda árvore; o lingote de cobre continua fora |
+| 340 | Emenda de 26-12 (Regra 715) | Nova classe: cama, estandarte e barco guardam um de cada |
+| 714 | Emenda de 26-12 (Regra 715) | A lista passa de 317 a 735 itens, com o motivo `variation` e a família `wood`, `stone` ou `colour` |
 
 ---
 

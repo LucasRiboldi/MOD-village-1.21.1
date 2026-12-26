@@ -37,6 +37,15 @@ class BlockReserveTest {
         }
     }
 
+    /** Regra 715: cama, estandarte e barco quase não empilham, e fica um de cada. */
+    @Test
+    void whatBarelyStacksKeepsOne() {
+        for (String boat : new String[] {"minecraft:oak_boat", "minecraft:cherry_chest_boat", "minecraft:bamboo_raft",
+                "minecraft:blue_bed", "minecraft:pink_banner"}) {
+            assertEquals(1, BlockReserve.reserveOf(boat, true));
+        }
+    }
+
     @Test
     void whatTheVillagerTakesFromTheWorldIsRawUpTo256() {
         assertEquals(StockClass.RAW, BlockReserve.classOf("minecraft:oak_log", false));

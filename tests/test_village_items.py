@@ -1,4 +1,4 @@
-"""O gerador da lista dos itens da vila (Regra 714) e o arquivo que ele gravou."""
+"""O gerador da lista dos itens da vila (Regras 714 e 715) e o arquivo que ele gravou."""
 
 import json
 import sys
@@ -32,8 +32,18 @@ class VillageItemsTest(unittest.TestCase):
         self.assertEqual("1.21.1", data["runs_on"])
         self.assertIn("minecraft:iron_chain", data["items"])
         self.assertNotIn("minecraft:chain", data["items"])
-        for name in ("minecraft:prismarine", "minecraft:copper_ingot", "minecraft:cherry_door"):
+        for name in ("minecraft:prismarine", "minecraft:copper_ingot", "minecraft:magenta_shulker_box"):
             self.assertNotIn(name, data["items"])
+
+    def test_the_variations_carry_their_family(self):
+        saved = json.loads(items.OUT.read_text(encoding="utf-8"))["items"]
+
+        self.assertEqual("wood", saved["minecraft:cherry_door"]["family"])
+        self.assertEqual("stone", saved["minecraft:red_sandstone_slab"]["family"])
+        self.assertEqual("colour", saved["minecraft:magenta_bed"]["family"])
+        self.assertNotIn("family", saved["minecraft:sandstone"])
+        for name in ("minecraft:magenta_concrete", "minecraft:potent_sulfur", "minecraft:crimson_door"):
+            self.assertNotIn(name, saved)
 
     def test_the_document_has_every_item_of_the_list(self):
         data = json.loads(items.OUT.read_text(encoding="utf-8"))

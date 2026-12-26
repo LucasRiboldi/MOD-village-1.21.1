@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 600
+- **Cita a regra:** 601
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -250,7 +250,7 @@ classe prova menos ainda.
 | 237 | Composteira pela roça (autor 11-11, opção F2): o fazendeiro sem colheita, canteiro nem la… | cita | FarmerCompostGameTest |
 | 238 | Rebanho solto cresce com comida sobrando: fora do manejo por curral, o pastor pode alimen… | cita | FlockHarvestTest, FlockSurplusGameTest |
 | 239 | Todo animal que procria com comida (autor 11-11, opção P4): o pastor cria ovelha, vaca, p… | cita | FlockSurplusGameTest |
-| 240 | Lã guardada vira peça de lã (autor 11-11, opção P5): o pastor sem tarefa, com mais de 16… | cita | ShepherdWoolGoodsGameTest |
+| 240 | Lã guardada vira peça de lã (autor 11-11, opção P5): o pastor sem tarefa, com mais de 16… | cita | ShepherdWoolGoodsGameTest, VillageItemsGameTest |
 | 241 | Plantação grande do deserto (autor 11-11): a plantação do mod tem 16x16, borda de tora co… | cita | BuilderGameTest, LargeFarmGameTest |
 | 242 | Quem arruma o chão (autor 11-11; a sobra da vila gerada fica, Regra 316): nenhum bloco de… | cita | BuildingGapsGameTest, GraphOnlyPathsGameTest, GroundKeepersTest |
 | 243 | Baú de qualquer lugar (autor 11-11, opção T4 de docs/audit/2026-11-11-jogo-0453.md): todo… | cita | VillageChestReachGameTest |
@@ -724,3 +724,4 @@ classe prova menos ainda.
 | 712 | O lugar da árvore do bosque vale de novo depois do corte (opção C do autor 25-12, jogo da… | cita | LumberjackHomeGameTest |
 | 713 | O fundidor busca areia quando a pedra não rende o que falta (opção C do autor 25-12, jogo… | cita | DesertSupplyGameTest |
 | 714 | A vila cria só o que está na lista dela (pedido do autor 25-12: "a vila deve criar apenas… | cita | VillageItemsGameTest, VillageItemsTest, test_village_items |
+| 715 | Toda variação de madeira, pedra e cor (pedido do autor 26-12: "permitir a criação de toda… | cita | BlockReserveTest, VillageItemsGameTest, VillageItemsTest |

@@ -6,15 +6,19 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.CraftingRecipe;
 import net.minecraft.recipe.Ingredient;
+import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.SmeltingRecipe;
 import net.minecraft.recipe.StonecuttingRecipe;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.recipe.input.RecipeInput;
 import net.minecraft.server.world.ServerWorld;
+import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -42,7 +46,15 @@ public final class CraftingLookup {
     }
 
     /** "feito>ingrediente" → se o ingrediente é a forma guardada do feito. As receitas mudam com o servidor. */
-    private static final Map<String, Boolean> STORAGE_FORMS = new java.util.HashMap<>();
+    private static final Map<String, Boolean> STORAGE_FORMS = new HashMap<>();
+
+    /** As receitas de bancada e de cortador de cada produto, na ordem do jogo. */
+    private static final Map<Item, List<RecipeEntry<CraftingRecipe>>> CRAFTS = new HashMap<>();
+
+    private static final Map<Item, List<RecipeEntry<StonecuttingRecipe>>> CUTS = new HashMap<>();
+
+    /** O livro de receitas de que os dois índices saíram: o {@code /reload} traz outro, e eles são refeitos. */
+    private static @Nullable Object indexed;
 
     private CraftingLookup() {
     }
@@ -50,6 +62,34 @@ public final class CraftingLookup {
     /** Esquece o que aprendeu das receitas. Chamado ao parar o servidor. */
     public static void clearAll() {
         STORAGE_FORMS.clear();
+        CRAFTS.clear();
+        CUTS.clear();
+        indexed = null;
+    }
+
+    /** Refaz os índices quando o livro de receitas é outro. */
+    private static void index(ServerWorld world) {
+        Object book = world.getRecipeManager().values();
+
+        if (book == indexed) {
+            return;
+        }
+
+        clearAll();
+        fill(world, RecipeType.CRAFTING, CRAFTS);
+        fill(world, RecipeType.STONECUTTING, CUTS);
+        indexed = book;
+    }
+
+    private static <I extends RecipeInput, T extends Recipe<I>> void fill(
+            ServerWorld world, RecipeType<T> type, Map<Item, List<RecipeEntry<T>>> byResult) {
+        for (RecipeEntry<T> entry : world.getRecipeManager().listAllOfType(type)) {
+            ItemStack result = entry.value().getResult(world.getRegistryManager());
+
+            if (!result.isEmpty()) {
+                byResult.computeIfAbsent(result.getItem(), item -> new ArrayList<>()).add(entry);
+            }
+        }
     }
 
     /**
@@ -186,14 +226,10 @@ public final class CraftingLookup {
     public static Optional<Bill> billFor(
             ServerWorld world, Item target, Predicate<Item> available) {
 
-        for (RecipeEntry<CraftingRecipe> entry
-                : world.getRecipeManager().listAllOfType(RecipeType.CRAFTING)) {
+        index(world);
 
+        for (RecipeEntry<CraftingRecipe> entry : CRAFTS.getOrDefault(target, List.of())) {
             ItemStack result = entry.value().getResult(world.getRegistryManager());
-
-            if (!result.isOf(target) || result.isEmpty()) {
-                continue;
-            }
 
             // Retoque de cor fica de fora — decisão do autor, 2026-09-26. Ver
             // RecolorRecipes: o tapete verde ia por "corante + tapete preto".
@@ -233,14 +269,13 @@ public final class CraftingLookup {
             return false;
         }
 
+        index(world);
+
         return STORAGE_FORMS.computeIfAbsent(
                 Registries.ITEM.getId(made) + ">" + Registries.ITEM.getId(ingredient),
                 key -> {
-                    for (RecipeEntry<CraftingRecipe> entry
-                            : world.getRecipeManager().listAllOfType(RecipeType.CRAFTING)) {
-
-                        if (entry.value().getResult(world.getRegistryManager()).isOf(ingredient)
-                                && resolve(entry.value(), item -> item == made).isPresent()) {
+                    for (RecipeEntry<CraftingRecipe> entry : CRAFTS.getOrDefault(ingredient, List.of())) {
+                        if (resolve(entry.value(), item -> item == made).isPresent()) {
                             return true;
                         }
                     }
@@ -331,15 +366,10 @@ public final class CraftingLookup {
     private static Optional<Bill> cutFor(
             ServerWorld world, Item target, Predicate<Item> available) {
 
-        for (RecipeEntry<StonecuttingRecipe> entry
-                : world.getRecipeManager().listAllOfType(RecipeType.STONECUTTING)) {
+        index(world);
 
+        for (RecipeEntry<StonecuttingRecipe> entry : CUTS.getOrDefault(target, List.of())) {
             ItemStack result = entry.value().getResult(world.getRegistryManager());
-
-            if (!result.isOf(target) || result.isEmpty()) {
-                continue;
-            }
-
             List<Ingredient> slots = entry.value().getIngredients();
 
             if (slots.isEmpty()) {

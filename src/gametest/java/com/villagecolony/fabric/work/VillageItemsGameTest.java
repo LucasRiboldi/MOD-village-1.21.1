@@ -7,6 +7,7 @@ import com.villagecolony.core.construction.model.Blueprint;
 import com.villagecolony.core.construction.model.VillagePalette;
 import com.villagecolony.core.coordination.VillageItems;
 import com.villagecolony.core.storage.model.WorkerStorage;
+import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.worker.model.ProfessionType;
@@ -16,6 +17,7 @@ import com.villagecolony.fabric.integration.BenchPresence;
 import com.villagecolony.fabric.integration.BiomeBlueprints;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.integration.ColonySupply;
 import com.villagecolony.fabric.integration.CraftingLookup;
 import com.villagecolony.fabric.integration.DropIngredients;
 import com.villagecolony.fabric.integration.StructureBlueprintReader;
@@ -25,9 +27,6 @@ import com.villagecolony.gametest.ColonyFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -45,7 +44,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 
-/** Regra 714: a vila cria só o que está na lista dos itens dela ({@link VillageItems}). */
+/** Regras 714 e 715: a vila cria o que está na lista dos itens dela ({@link VillageItems}), e só isso. */
 public class VillageItemsGameTest implements FabricGameTest {
 
     private static final BlockPos CHEST = new BlockPos(1, 2, 1);
@@ -153,14 +152,14 @@ public class VillageItemsGameTest implements FabricGameTest {
         VillageColonyMod.WORKERS.register(smelter, colony.id()).assign(ProfessionType.SMELTER);
         ColonyFixture owned = ColonyFixture.create().owning(colony).owning(smelter);
         VillageColonyMod.STORAGES.register(WorkerStorage.of(smelter, chest));
-        ChestDepositor.deposit(world, chest, Items.STONE_BRICKS, 32);
+        ChestDepositor.deposit(world, chest, Items.BASALT, 32);
         ChestDepositor.deposit(world, chest, Items.RAW_COPPER, 32);
 
         try {
             SmelterAdvance.smeltForIdleSmelters(world, colony);
             SmelterAdvance.smeltForIdleSmelters(world, colony);
-            context.assertTrue(ColonyChests.countIn(world, List.of(chest), Items.CRACKED_STONE_BRICKS) == 0,
-                    "Regra 714: o fundidor rachou o tijolo de pedra");
+            context.assertTrue(ColonyChests.countIn(world, List.of(chest), Items.SMOOTH_BASALT) == 0,
+                    "Regra 714: o fundidor alisou o basalto");
             context.assertTrue(ColonyChests.countIn(world, List.of(chest), Items.COPPER_INGOT) == 0,
                     "Regra 714: o fundidor fez lingote de cobre");
         } finally {
@@ -171,54 +170,97 @@ public class VillageItemsGameTest implements FabricGameTest {
         context.complete();
     }
 
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_items", tickLimit = 20)
-    public void theShepherdDyesAndWeavesOnlyTheColoursOfTheVillage(TestContext context) {
-        ServerWorld world = context.getWorld();
-        ColonyPos chest = chest(context);
+    /** Regra 715: a peça de toda madeira, pedra e cor entra no estoque das oficinas, além das do estilo da vila. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_items", tickLimit = 40)
+    public void theWorkshopsStockEveryVariation(TestContext context) {
+        var catalog = ItemStock.read(context.getWorld(), colony(context));
+        Set<String> missing = new TreeSet<>();
 
-        ChestDepositor.deposit(world, chest, Items.WHITE_WOOL, 32);
-        ChestDepositor.deposit(world, chest, Items.BLACK_WOOL, 32);
-        ChestDepositor.deposit(world, chest, Items.MAGENTA_DYE, 8);
-        Random random = Random.create(7);
-        Set<String> strange = new TreeSet<>();
-
-        for (int lot = 0; lot < 64; lot++) {
-            ShepherdWoolGoods.step(world, List.of(chest), random).map(ShepherdWoolGoods.Made::product)
-                    .filter(item -> !VillageGoods.mayCreate(item)).map(ItemStock::pathOf).ifPresent(strange::add);
+        for (Item item : List.of(Items.CHERRY_STAIRS, Items.MANGROVE_DOOR, Items.BAMBOO_MOSAIC, Items.OAK_SIGN,
+                Items.JUNGLE_HANGING_SIGN, Items.CHERRY_BOAT, Items.OAK_CHEST_BOAT, Items.STRIPPED_BIRCH_LOG,
+                Items.DARK_OAK_WOOD, Items.BLACK_CANDLE)) {
+            if (!catalog.getOrDefault(TaskType.CRAFT_WOOD_MATERIAL, List.of()).contains(item)) {
+                missing.add(ItemStock.pathOf(item));
+            }
         }
 
-        context.assertTrue(strange.isEmpty(), "Regra 714: o pastor fez " + strange);
+        for (Item item : List.of(Items.RED_SANDSTONE_STAIRS, Items.MOSSY_STONE_BRICKS, Items.TUFF_WALL,
+                Items.POLISHED_GRANITE_SLAB, Items.CHISELED_DEEPSLATE, Items.MUD_BRICK_WALL, Items.PINK_CONCRETE_POWDER)) {
+            if (!catalog.getOrDefault(TaskType.CRAFT_STONE_MATERIAL, List.of()).contains(item)) {
+                missing.add(ItemStock.pathOf(item));
+            }
+        }
+
+        for (Item item : List.of(Items.MAGENTA_STAINED_GLASS, Items.GRAY_STAINED_GLASS_PANE)) {
+            if (!catalog.getOrDefault(TaskType.CRAFT_METAL_MATERIAL, List.of()).contains(item)) {
+                missing.add(ItemStock.pathOf(item));
+            }
+        }
+
+        List<Item> fromNothing = catalog.values().stream().flatMap(List::stream)
+                .filter(item -> ColonySupply.canCraft(context.getWorld(), List.of(chest(context)), item)).toList();
+
+        context.assertTrue(fromNothing.isEmpty(), "Regra 715: sai do baú vazio: " + fromNothing);
+        context.assertTrue(missing.isEmpty(), "Regra 715: variação fora do estoque das oficinas: " + missing);
         context.complete();
     }
 
-    /** Com todo corante da vila no baú, nenhuma outra cor surge. */
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_items_dyes", tickLimit = 20)
-    public void onlyTheDyesOfTheVillageAppear(TestContext context) {
+    /** Descascar para o estoque não gasta a tora que um pedido espera nem a reserva da vila. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_items", tickLimit = 20)
+    public void strippingForTheStockSparesTheLogsOthersNeed(TestContext context) {
         ServerWorld world = context.getWorld();
         ColonyPos chest = chest(context);
+        List<ColonyPos> chests = List.of(chest);
         Colony colony = colony(context);
-        VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 2, 3));
+
+        ChestDepositor.deposit(world, chest, Items.CHERRY_LOG, ValueGoods.KEEP_RAW);
+        context.assertTrue(ItemStock.takesWhatOthersNeed(world, colony, chests, Items.STRIPPED_CHERRY_LOG, Set.of()),
+                "Regra 715: descascou a reserva de toras da vila");
+
+        ChestDepositor.deposit(world, chest, Items.CHERRY_LOG, 8);
+        context.assertFalse(ItemStock.takesWhatOthersNeed(world, colony, chests, Items.STRIPPED_CHERRY_LOG, Set.of()),
+                "com tora de sobra, a descascada devia entrar no estoque");
+        context.assertTrue(ItemStock.takesWhatOthersNeed(world, colony, chests, Items.STRIPPED_CHERRY_LOG,
+                Set.of(Items.CHERRY_LOG)), "Regra 715: descascou a tora que um pedido espera");
+        context.complete();
+    }
+
+    /** Regra 715: o pastor faz uma cama e um estandarte de cada cor, e a lã nunca desce da reserva. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_items", tickLimit = 40)
+    public void theShepherdMakesOneBedAndOneBannerOfEachColour(TestContext context) {
+        ServerWorld world = context.getWorld();
+        ColonyPos chest = chest(context);
+        List<ColonyPos> chests = List.of(chest);
+        Random random = Random.create(7);
+
+        for (DyeColor color : List.of(DyeColor.WHITE, DyeColor.MAGENTA, DyeColor.BLACK)) {
+            ChestDepositor.deposit(world, chest, ShepherdWoolGoods.item(color, "wool"), 40);
+        }
+
+        ChestDepositor.deposit(world, chest, Items.OAK_PLANKS, 64);
+        ChestDepositor.deposit(world, chest, Items.STICK, 16);
+
+        for (int lot = 0; lot < 120; lot++) {
+            ShepherdWoolGoods.step(world, chests, random);
+        }
+
+        for (DyeColor color : List.of(DyeColor.WHITE, DyeColor.MAGENTA, DyeColor.BLACK)) {
+            for (String kind : List.of("bed", "banner")) {
+                int made = ColonyChests.countIn(world, chests, ShepherdWoolGoods.item(color, kind));
+
+                context.assertTrue(made == 1, "Regra 715: " + made + " de " + color + "_" + kind);
+            }
+        }
+
+        int wool = 0;
 
         for (DyeColor color : DyeColor.values()) {
-            if (VillageGoods.mayCreate(DyeItem.byColor(color))) {
-                ChestDepositor.deposit(world, chest, DyeItem.byColor(color), 1);
-            }
+            wool += ColonyChests.countIn(world, chests, ShepherdWoolGoods.item(color, "wool"));
         }
 
-        try {
-            ShepherdDyes.forget(colony.id());
-            ShepherdDyes.step(world, colony, shepherd, List.of(chest));
-
-            for (DyeColor color : DyeColor.values()) {
-                context.assertTrue(VillageGoods.mayCreate(DyeItem.byColor(color))
-                                || ColonyChests.countIn(world, List.of(chest), DyeItem.byColor(color)) == 0,
-                        "Regra 714: surgiu corante de cor que a vila não usa: " + color);
-            }
-        } finally {
-            ShepherdDyes.forget(colony.id());
-            shepherd.discard();
-        }
-
+        context.assertTrue(wool >= ShepherdWoolGoods.KEEP, "Regra 240: a lã desceu a " + wool);
+        context.assertTrue(ColonyChests.countIn(world, chests, Items.OAK_PLANKS) >= ShepherdWoolGoods.KEEP,
+                "Regra 715: a cama de estoque gastou a tábua da vila");
         context.complete();
     }
 
@@ -245,12 +287,13 @@ public class VillageItemsGameTest implements FabricGameTest {
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_items", tickLimit = 20)
     public void onlyTheDropsOfTheVillageRecipesAppear(TestContext context) {
-        for (Item drop : List.of(Items.STRING, Items.LEATHER, Items.BONE_MEAL, Items.BLAZE_ROD, Items.WHITE_DYE)) {
+        for (Item drop : List.of(Items.STRING, Items.LEATHER, Items.BONE_MEAL, Items.BLAZE_ROD, Items.WHITE_DYE,
+                Items.MAGENTA_DYE)) {
             context.assertTrue(DropIngredients.isAutomatic(drop), "a receita da vila pede e não surge: " + drop);
         }
 
         for (Item drop : List.of(Items.SHULKER_SHELL, Items.PRISMARINE_SHARD, Items.PRISMARINE_CRYSTALS,
-                Items.MAGMA_CREAM, Items.GUNPOWDER, Items.HONEYCOMB, Items.MAGENTA_DYE)) {
+                Items.MAGMA_CREAM, Items.GUNPOWDER, Items.HONEYCOMB)) {
             context.assertFalse(DropIngredients.isAutomatic(drop), "Regra 714: surge e nenhuma receita da vila pede: " + drop);
         }
 

@@ -162,6 +162,11 @@ public final class ColonySupply {
                 || CoalReserve.making(colonyId, item, () -> enoughFor(world, chests, item));
     }
 
+    /** A tora ou a madeira de que este item sai descascado (Regra 674); vazio no que não se descasca. */
+    public static Optional<Item> strippedFrom(Item item) {
+        return SupplyRoutes.unstripped(item);
+    }
+
     /** Se os baús pagam mais uma receita deste item, mesmo já havendo peça guardada (Regra 484). */
     public static boolean canCraft(ServerWorld world, List<ColonyPos> chests, Item item) {
         return enoughFor(world, chests, item);

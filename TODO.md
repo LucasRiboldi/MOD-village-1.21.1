@@ -17,6 +17,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] Playtest 0.4.321: nenhum degrau a até 8 blocos das casas em chão plano, depois de 2 a 4 dias; contar de novo as colunas mexidas à mão.
   - [x] 0.4.322: vala atrás do chão do jogador (709), tijolo do vaso (710), morador sem cama no vale (711), bosque replantado na areia (712), fundidor busca areia (713).
   - [x] 0.4.323: lista única dos itens que a vila cria, com os nomes da 26.3 (714, ADR-099).
+  - [x] 0.4.324: toda variação de madeira, pedra e cor que sai do que a vila recolhe (715, emenda da ADR-099).
+  - [ ] Playtest 0.4.324: baús com peças das árvores e pedras recolhidas e camas de várias cores; nenhum baú cheio só de variação; obra sem esperar material gasto em variação.
   - [ ] Playtest 0.4.323: nenhum item fora de `docs/technical/Itens-da-vila.md` feito pelas oficinas; nenhuma obra parada por peça.
   - [ ] Playtest 0.4.322: sem vala ao lado do chão nivelado à mão; ninguém no fundo do vale de manhã; vaso com planta posto; bosque replantado; pedreiro e fundidor com menos de 15% de ócio e bloqueio.
   - [ ] Fazendeiro parado em 52, 95, 275 (827 s) e mineiro parado em 158, 88, 319 (429 s) no jogo da 0.4.318: causa não encontrada.

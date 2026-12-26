@@ -41,7 +41,7 @@ public class ItemStockGameTest implements FabricGameTest {
         List<Item> all = catalog.values().stream().flatMap(List::stream).toList();
         List<Item> strange = List.of(Items.PRISMARINE, Items.DARK_PRISMARINE, Items.SEA_LANTERN, Items.MAGMA_BLOCK, Items.TNT,
                 Items.HONEYCOMB_BLOCK, Items.HONEY_BLOCK, Items.SHULKER_BOX, Items.PURPUR_BLOCK, Items.RED_NETHER_BRICKS,
-                Items.CRIMSON_DOOR, Items.WARPED_STAIRS, Items.POLISHED_TUFF, Items.CUT_COPPER_STAIRS);
+                Items.CRIMSON_DOOR, Items.WARPED_STAIRS, Items.CUT_COPPER_STAIRS);
 
         context.assertTrue(strange.stream().noneMatch(all::contains), "Regra 707: a vila não usa e a oficina guarda "
                 + strange.stream().filter(all::contains).map(ItemStock::pathOf).toList());

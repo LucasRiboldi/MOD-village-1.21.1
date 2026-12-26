@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.324, variações de madeira, pedra e cor
+
+Pedido do autor: a lista permite toda variação de madeira, pedra e cor que sai do que a vila recolhe (Regra 715, emenda da ADR-099).
+O gerador fecha as famílias pelas receitas das duas versões do jogo. Duas coisas apareceram na medição: com 329 tipos no rodízio a
+varredura custava perto de 46 ms, e as 17 velas saíam de baú vazio, porque linha, corante e favo surgiam. O índice de receitas e o favo
+colhido resolveram as duas.
+Sentinela `fast` `20261226T034250Z`: 2352 unitários, 7 testes de propriedades e 1797 GameTests, sem falha.
+
 ## 25-12-2026 — 0.4.323, lista única dos itens da vila
 
 Pedido do autor: rever o que o mod cria e deixar só o que as vilas, as estruturas e as receitas delas usam, com a lista de itens da 26.3 (Regra 714, ADR-099).
