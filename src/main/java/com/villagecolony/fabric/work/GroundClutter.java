@@ -46,12 +46,11 @@ final class GroundClutter {
 
     /** Uma passada na caixa da vila. Devolve quantos blocos saíram. */
     static int clear(ServerWorld world, Colony colony) {
-        VillageBounds box = colony.bounds().orElse(null);
+        return colony.bounds().map(box -> clear(world, colony, box)).orElse(0);
+    }
 
-        if (box == null) {
-            return 0;
-        }
-
+    /** A mesma passada, só nas colunas de {@code box} (Regra 739). */
+    static int clear(ServerWorld world, Colony colony, VillageBounds box) {
         List<BlockBox> structures = GradeAnchors.structuresOf(world, colony).stream().map(GradeAnchors.Structure::box).toList();
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
         int hay = 0;

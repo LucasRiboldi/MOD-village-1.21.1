@@ -82,6 +82,8 @@
       "com.villagecolony.fabric.work.LargeFarmBedsGameTest",
       "com.villagecolony.fabric.work.CutLimitGameTest",
       "com.villagecolony.fabric.work.GradeRampGameTest",
+      "com.villagecolony.fabric.work.GradeRefreshGameTest",
+      "com.villagecolony.fabric.work.NearestTargetGameTest",
       "com.villagecolony.fabric.work.GradeSidesGameTest",
       "com.villagecolony.fabric.work.GradeSideRestGameTest",
       "com.villagecolony.fabric.work.GradeYardGameTest",

@@ -324,7 +324,7 @@ final class SiteOpening {
 
         // O chão em volta vai direto à altura do plano da vila (Regra 616); sem plano, é suavizado a partir da altura da rua
         // até o terreno (Regras 131 e 297).
-        if (GradeWork.applyAround(world, colony, project, PLAN_MARGIN, Integer.MAX_VALUE).isEmpty()) {
+        if (!GradeWork.levelOpened(world, colony, project, PLAN_MARGIN)) {
             com.villagecolony.fabric.integration.SiteSurroundings.level(world, project);
         }
 

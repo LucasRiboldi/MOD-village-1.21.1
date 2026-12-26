@@ -5,10 +5,10 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.work.TerrainChronicleCapture.Column;
 import com.villagecolony.fabric.work.TerrainChronicleCapture.Layout;
+import com.villagecolony.fabric.world.TickCost;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.ServerCommandSource;
@@ -219,7 +219,7 @@ public final class TerrainChronicle {
                                 .then(argument("quadros", IntegerArgumentType.integer(1, MAX_SERIES)).executes(context ->
                                         command(context.getSource(), "medir", IntegerArgumentType.getInteger(context, "quadros"))))))));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> session = new Session());
-        ServerTickEvents.END_SERVER_TICK.register(TerrainChronicle::tick);
+        TickCost.onServerTick(TerrainChronicle.class, TerrainChronicle::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             if (session != null) {
                 session.journals.values().forEach(journal -> {

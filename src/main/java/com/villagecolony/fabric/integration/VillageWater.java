@@ -5,7 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.world.ColonyDay;
 import com.villagecolony.fabric.world.GeneratedVillages;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.block.AbstractSignBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -76,7 +76,7 @@ public final class VillageWater {
     }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(VillageWater.class, server -> {
             ServerWorld world = server.getOverworld();
 
             if (world.getTime() % EVERY != 0) {

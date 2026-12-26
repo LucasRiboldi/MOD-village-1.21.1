@@ -1,8 +1,8 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.world.TickCost;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
@@ -51,7 +51,7 @@ public final class GolemMoves {
                 WaterRescue.forget(golem.getUuid());
             }
         });
-        ServerTickEvents.END_WORLD_TICK.register(GolemMoves::tick);
+        TickCost.onWorldTick(GolemMoves.class, GolemMoves::tick);
     }
 
     private static void tick(ServerWorld world) {

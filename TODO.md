@@ -17,8 +17,12 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [x] 0.4.331: bunker em todo nível da mina com salões, Regra 738.
   - [x] 0.4.331: o pastor confere a volta antes de ir, e a boca de caverna perto das casas é fechada, Regras 736 e 737.
   - [ ] Playtest 0.4.331 (mundo novo): fazendeiros separados, pastores na superfície, bunker em cada altura da mina. Medir o tempo parado do fazendeiro.
-  - [ ] Escolha da próxima obra trava o servidor por 0,3 a 0,6 s (`plan_us`).
-  - [ ] Sem causa provada: fase `workers` mais pesada com a vila grande, alto-forno sem material (748 s), lenhador na água.
+  - [x] 0.4.332: leitura do plano de alturas, relatório e foto do terreno em pedaços de até 8 ms por tique, Regra 739. A travada vinha da releitura do plano, e não da busca de lote.
+  - [x] 0.4.332: custo de cada ofício e rotina no log (`VC_COST_TICK`), Regra 740.
+  - [x] 0.4.332: fazendeiro, lenhador e Zelador fazem primeiro o que está a até 16 blocos, Regra 741.
+  - [ ] Picos que a medida nova achou, na simulação da savana: `RoadGraphRefresh` até 104 ms, `StrandedEscape` até 90 ms e `ColonyCycle` até 89 ms num tique. Passar para pedaços (Regra 739).
+  - [ ] Playtest 0.4.332 (mundo novo): soluço ao abrir e terminar obra, tempo andando dos três ofícios (era 71%, 67% e 62%) e os maiores picos do `VC_COST_TICK`.
+  - [ ] Sem causa provada: fase `workers` mais pesada com a vila grande (medir no `VC_COST_TICK`), alto-forno sem material (748 s), lenhador na água.
   - [ ] Blocos surgidos sem fabricação: farinha de osso 3.904, lã branca 180, corantes 102, baú 5.
 - [ ] 🔴 **5 notas do jogo da 0.4.326 (26-12, savana); opção C escolhida, em três versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0345-04326-savana-auditoria.md).
   - [x] 0.4.327: água da vila com parede, poça pequena tapada, dia da colônia, corte que respeita a água e Zelador sem cota, Regras 722 a 726 e ADR-102.

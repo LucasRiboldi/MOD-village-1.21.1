@@ -62,21 +62,8 @@ public final class CropPatch {
     /** Quantas células de roça cada colônia lembra. */
     private static final int MAX_KNOWN = 4_096;
 
-    /**
-     * Quantas células conhecidas uma passagem olha: o registro inteiro — Regra 121. O custo é o
-     * número de canteiros, não o tamanho da vila, e o registro sempre responde na mesma passagem
-     * (jogo da 0.3.93: 622 "still sweeping" com roça conhecida esperando).
-     */
-    static final int KNOWN_PER_PASS = MAX_KNOWN;
-
     /** De quanto em quanto tempo a varredura do raio volta, para achar roça nova: 2 min. */
     static final long EXPANSION_EVERY = 2_400;
-
-    /** Onde a volta pela roça conhecida parou, por colônia. */
-    private static final Map<UUID, Integer> KNOWN_CURSOR = new HashMap<>();
-
-    /** O primeiro canteiro vazio visto na volta em curso pela roça conhecida. */
-    private static final Map<UUID, BlockPos> LAP_PLOT = new HashMap<>();
 
     /** Quando a varredura do raio fechou pela última vez, por colônia. */
     private static final Map<UUID, Long> LAST_EXPANSION = new HashMap<>();
@@ -139,30 +126,35 @@ public final class CropPatch {
     public static Field survey(
             ServerWorld world, UUID colonyId, BlockPos center, int radius) {
 
-        return survey(world, colonyId, center, radius, at -> true);
+        return survey(world, colonyId, center, radius, at -> true, center, false);
     }
 
-    /** A mesma busca, só entre os lugares abertos a este fazendeiro (Regras 734 e 735). */
-    public static Field survey(ServerWorld world, UUID colonyId, BlockPos center, int radius, Predicate<BlockPos> eligible) {
-        return survey(world, colonyId, center, radius, eligible, false);
-    }
-
-    /** Busca outra colheita, inclusive fora da lista de canteiros conhecidos. */
-    public static Field surveyAfterRefusal(ServerWorld world, UUID colonyId, BlockPos center, int radius,
-            Predicate<BlockPos> eligible) {
-        return survey(world, colonyId, center, radius, eligible, true);
-    }
-
-    private static Field survey(ServerWorld world, UUID colonyId, BlockPos center, int radius,
-            Predicate<BlockPos> eligible, boolean lookForAlternative) {
-        // A lavoura cujo item está no teto da vila fica no pé (Regra 432).
-        Predicate<BlockPos> wanted = at -> eligible.test(at) && !ItemCeiling.stopsCrop(colonyId, world.getBlockState(at));
-        Field crops = surveyCrops(world, colonyId, center, radius, wanted, lookForAlternative);
+    /**
+     * A mesma busca, só entre os lugares abertos a este fazendeiro (Regras 734 e 735): na roça conhecida, vale o que está mais
+     * perto de {@code from}, o lugar dele (Regra 741).
+     *
+     * @param lookForAlternative depois de uma recusa, procura outra colheita também fora dos canteiros conhecidos
+     */
+    public static Field survey(ServerWorld world, UUID colonyId, BlockPos center, int radius, Predicate<BlockPos> eligible,
+            BlockPos from, boolean lookForAlternative) {
+        Predicate<BlockPos> wanted = belowTheCeiling(world, colonyId, eligible);
+        Field crops = surveyCrops(world, colonyId, center, radius, wanted, from, lookForAlternative);
         return StemFruit.include(world, colonyId, center, crops, wanted);
     }
 
+    /** O maduro e o canteiro vazio da roça conhecida mais perto de {@code from}, sem varrer o raio (Regra 741). */
+    public static Field nearestKnown(ServerWorld world, UUID colonyId, BlockPos from, Predicate<BlockPos> eligible) {
+        return nearestOf(world, KNOWN.getOrDefault(colonyId, new java.util.LinkedHashSet<>()), from,
+                belowTheCeiling(world, colonyId, eligible));
+    }
+
+    /** A lavoura cujo item está no teto da vila fica no pé (Regra 432). */
+    private static Predicate<BlockPos> belowTheCeiling(ServerWorld world, UUID colonyId, Predicate<BlockPos> eligible) {
+        return at -> eligible.test(at) && !ItemCeiling.stopsCrop(colonyId, world.getBlockState(at));
+    }
+
     private static Field surveyCrops(ServerWorld world, UUID colonyId, BlockPos center, int radius,
-            Predicate<BlockPos> eligible, boolean lookForAlternative) {
+            Predicate<BlockPos> eligible, BlockPos from, boolean lookForAlternative) {
         // O canteiro vazio é achado de passagem: a busca só <b>para</b>
         // por lavoura madura, e guarda o primeiro canteiro que cruzar
         // para o caso de não haver nenhuma. Uma casa, e não duas
@@ -180,7 +172,7 @@ public final class CropPatch {
         // varredura do raio só anda quando a roça conhecida não tem trabalho, e retoma de onde parou.
         boolean expansionDue = world.getTime() - LAST_EXPANSION.getOrDefault(colonyId, Long.MIN_VALUE / 2)
                 >= EXPANSION_EVERY;
-        Optional<Field> known = fromKnownFarmland(world, colonyId, remembered, expansionDue, eligible);
+        Optional<Field> known = fromKnownFarmland(world, colonyId, remembered, expansionDue, eligible, from);
         boolean sweeping = RingSweep.pausedAt(colonyId, RingSweep.Scan.FARMING).isPresent();
 
         // Madura na roça conhecida responde na hora. Só canteiro vazio, com a volta do raio em curso:
@@ -239,16 +231,14 @@ public final class CropPatch {
     }
 
     /**
-     * O trabalho que a roça conhecida já tem — E3: cursor incremental, no máximo
-     * {@link #KNOWN_PER_PASS} células por passagem. Maduro encerra na hora; no fim
-     * da volta vale o primeiro canteiro vazio, ou "nada" (volta completa, sem
-     * varrer o raio) — a não ser que a expansão periódica tenha vencido, e então o
-     * raio é varrido para achar roça nova. Célula que deixou de ser terra arada sai.
+     * O trabalho que a roça conhecida já tem — E3 e Regra 741: o registro inteiro numa passagem, e vale o que está mais perto de
+     * {@code from}. Sem maduro nem canteiro, "nada", sem varrer o raio — a não ser que a expansão periódica tenha vencido, e
+     * então o raio é varrido para achar roça nova.
      *
      * @return vazio quando o raio precisa ser varrido
      */
-    private static Optional<Field> fromKnownFarmland(
-            ServerWorld world, UUID colonyId, BlockPos remembered, boolean expansionDue, Predicate<BlockPos> eligible) {
+    private static Optional<Field> fromKnownFarmland(ServerWorld world, UUID colonyId, BlockPos remembered, boolean expansionDue,
+            Predicate<BlockPos> eligible, BlockPos from) {
 
         java.util.LinkedHashSet<BlockPos> cells = KNOWN.get(colonyId);
 
@@ -256,23 +246,22 @@ public final class CropPatch {
             return Optional.empty();
         }
 
-        int start = KNOWN_CURSOR.getOrDefault(colonyId, 0);
-        int index = 0;
-        int looked = 0;
+        Field near = nearestOf(world, cells, from, eligible);
 
-        for (java.util.Iterator<BlockPos> it = cells.iterator(); it.hasNext(); index++) {
+        if (near.nearestRipe() != null || near.nearestPlot() != null) {
+            return Optional.of(near);
+        }
+
+        return remembered == null && expansionDue ? Optional.empty() : Optional.of(new Field(null, remembered, false));
+    }
+
+    /** O maduro e o canteiro vazio mais perto de {@code from} entre estas células; a que deixou de ser terra arada sai. */
+    private static Field nearestOf(ServerWorld world, java.util.Set<BlockPos> cells, BlockPos from, Predicate<BlockPos> eligible) {
+        BlockPos ripe = null;
+        BlockPos plot = null;
+
+        for (java.util.Iterator<BlockPos> it = cells.iterator(); it.hasNext(); ) {
             BlockPos cell = it.next();
-
-            if (index < start) {
-                continue;
-            }
-
-            if (looked++ >= KNOWN_PER_PASS) {
-                KNOWN_CURSOR.put(colonyId, index);
-
-                return Optional.of(new Field(null, null, true));
-            }
-
             WorldChunk chunk = loadedChunk(world, cell);
 
             if (chunk == null) {
@@ -281,39 +270,23 @@ public final class CropPatch {
 
             if (!isFarmland(chunk.getBlockState(cell)) || PenFloors.isPenFloor(cell.up())) {
                 it.remove();
-                index--;
                 continue;
             }
 
-            if (isRipe(chunk.getBlockState(cell.up())) && eligible.test(cell.up())) {
-                KNOWN_CURSOR.put(colonyId, index);
-                return Optional.of(new Field(cell.up().toImmutable(), eligiblePlot(colonyId, eligible), false));
+            BlockState crop = chunk.getBlockState(cell.up());
+
+            if (isRipe(crop) && isCloser(from, cell.up(), ripe) && eligible.test(cell.up())) {
+                ripe = cell.up().toImmutable();
+            } else if (crop.isAir() && isCloser(from, cell, plot) && eligible.test(cell)) {
+                plot = cell.toImmutable();
             }
-
-            if (eligible.test(cell) && eligiblePlot(colonyId, eligible) == null && chunk.getBlockState(cell.up()).isAir()) {
-                LAP_PLOT.put(colonyId, cell.toImmutable());
-            }
         }
 
-        // A volta fechou.
-        KNOWN_CURSOR.remove(colonyId);
-        BlockPos plot = eligiblePlot(colonyId, eligible);
-        LAP_PLOT.remove(colonyId);
-
-        if (plot == null) {
-            plot = remembered;
-        }
-
-        if (plot == null && expansionDue) {
-            return Optional.empty();
-        }
-
-        return Optional.of(new Field(null, plot, false));
+        return new Field(ripe, plot, false);
     }
 
-    private static BlockPos eligiblePlot(UUID colonyId, Predicate<BlockPos> eligible) {
-        BlockPos plot = LAP_PLOT.get(colonyId);
-        return plot != null && eligible.test(plot) ? plot : null;
+    private static boolean isCloser(BlockPos from, BlockPos at, @org.jspecify.annotations.Nullable BlockPos best) {
+        return best == null || from.getSquaredDistance(at) < from.getSquaredDistance(best);
     }
 
     /** As roças conhecidas desta colônia, só para leitura — {@link KnownFarmland} e a composteira (Regra 237). */
@@ -381,8 +354,6 @@ public final class CropPatch {
         RingSweep.forget(colonyId, RingSweep.Scan.STEM_FRUIT);
         EMPTY_PLOTS.remove(colonyId);
         KNOWN.remove(colonyId);
-        KNOWN_CURSOR.remove(colonyId);
-        LAP_PLOT.remove(colonyId);
         LAST_EXPANSION.remove(colonyId);
     }
 
@@ -390,8 +361,6 @@ public final class CropPatch {
     public static void clearAll() {
         EMPTY_PLOTS.clear();
         KNOWN.clear();
-        KNOWN_CURSOR.clear();
-        LAP_PLOT.clear();
         LAST_EXPANSION.clear();
     }
 

@@ -9,9 +9,9 @@ import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.BlockProtection;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
 import com.villagecolony.fabric.integration.VillageRoad;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.registry.Registries;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -88,7 +88,7 @@ public final class BuilderPaving {
     }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(BuilderPaving.class, server -> {
             ServerWorld world = server.getOverworld();
 
             if (world.getTime() % 10 == 0) {

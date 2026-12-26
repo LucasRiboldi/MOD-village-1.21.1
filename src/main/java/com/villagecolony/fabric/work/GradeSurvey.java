@@ -1,18 +1,13 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.colony.model.Colony;
-import com.villagecolony.core.colony.model.VillageBounds;
-import com.villagecolony.core.construction.model.CutLimit;
 import com.villagecolony.core.construction.model.DoorAccess;
 import com.villagecolony.core.construction.model.GradeCorridors;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.core.construction.model.GradeSides;
 import com.villagecolony.core.construction.model.GradeTerraces;
 import com.villagecolony.core.construction.model.LevelledSides;
-import com.villagecolony.core.construction.model.KeptGrade;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockBox;
-import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -325,145 +320,15 @@ public final class GradeSurvey {
     }
 
     /** Onde a leitura começa neste eixo: a borda da vila, ou meia leitura antes do centro quando ela não cabe inteira. */
-    private static int start(int min, int max, int center) {
+    static int start(int min, int max, int center) {
         return max - min < MAX_SIDE ? min : Math.clamp((long) center - MAX_SIDE / 2, min, max - MAX_SIDE + 1);
     }
 
-    /** As colunas de rua: a da linha do grafo e a de caminho fora dela. */
-    private static boolean[][] streets(boolean[][] line, boolean[][] path) {
-        boolean[][] street = new boolean[line.length][line[0].length];
-
-        for (int x = 0; x < line.length; x++) {
-            for (int z = 0; z < line[0].length; z++) {
-                street[x][z] = line[x][z] || path[x][z];
-            }
-        }
-
-        return street;
-    }
-
-    /** A leitura desta colônia; vazia sem caixa ou acima de {@value #MAX_SIDE} por lado, a parte em volta do centro (Regra 493). */
+    /**
+     * A leitura desta colônia, com todas as etapas de uma vez ({@link GradeReading}); vazia sem caixa, e acima de
+     * {@value #MAX_SIDE} por lado, a parte em volta do centro (Regra 493).
+     */
     public static Optional<Survey> read(ServerWorld world, Colony colony) {
-        Optional<VillageBounds> bounds = colony.bounds();
-
-        if (bounds.isEmpty()) {
-            return Optional.empty();
-        }
-
-        long began = System.nanoTime();
-        VillageBounds box = bounds.get();
-        int minX = start(box.minX(), box.maxX(), colony.center().x());
-        int minZ = start(box.minZ(), box.maxZ(), colony.center().z());
-        int width = Math.min(box.maxX() - box.minX() + 1, MAX_SIDE);
-        int depth = Math.min(box.maxZ() - box.minZ() + 1, MAX_SIDE);
-
-        GradePlan.Kind[][] kinds = new GradePlan.Kind[width][depth];
-        int[][] anchors = new int[width][depth];
-        int[][] natural = new int[width][depth];
-        List<GradeAnchors.Structure> structures = GradeAnchors.structuresOf(world, colony);
-        GradeMemory.Kept last = GradeMemory.of(colony.id());
-        GradeMemory.Levels levels = GradeMemory.Levels.after(last);
-
-        boolean[][] path = new boolean[width][depth];
-        boolean[][] guarded = new boolean[width][depth];
-
-        boolean[][] walked = new boolean[width][depth];
-        boolean[][] opened = GradeGround.read(world, colony, minX, minZ, kinds, anchors, natural, path, guarded, walked, structures);
-
-        List<DoorFronts.Entrance> doors = new ArrayList<>();
-        int blocked = 0;
-        boolean[][] fronts = new boolean[width][depth];
-        List<GradeSides.Base> bases = new ArrayList<>();
-        int[][] caps = CutLimit.noAccess(width, depth);
-        GradePlan.Kind[][] before = GradeFinish.copyOf(kinds);
-
-        for (GradeAnchors.Structure structure : structures) {
-            doors.addAll(GradeAnchors.of(world, structure, minX, minZ, kinds, anchors, natural, fronts, guarded, bases, levels));
-            GradeAnchors.capLandings(world, structure, minX, minZ, caps);
-            blocked += DoorFronts.blocked(world, new BlockPos(structure.box().getMinX(), structure.box().getMinY(),
-                    structure.box().getMinZ()), new BlockPos(structure.box().getMaxX(), structure.box().getMaxY(),
-                    structure.box().getMaxZ()));
-        }
-
-        List<GradeCorridors.Room> rooms = bases.stream().map(GradeSides.Base::room).toList();
-        GradeFinish finish = GradeFinish.of(before, kinds, anchors, fronts, guarded,
-                structures.stream().filter(GradeAnchors.Structure::pen).map(GradeAnchors.Structure::box).toList(), minX, minZ);
-        List<BlockBox> boxes = structures.stream().map(GradeAnchors.Structure::box).toList();
-
-        GradeHoles.fillPits(kinds, anchors, natural, minX, minZ, boxes);
-        GradeHoles.fill(kinds, anchors, natural, minX, minZ, boxes);
-
-        boolean[][] line = new boolean[width][depth];
-        GradeLine road = GradeLine.of(world, colony, minX, minZ);
-        boolean[][] stuck = finish.stuck();
-        int[][] lineTarget = road.smooth(kinds, natural, anchors, fronts, stuck);
-
-        for (int x = 0; x < width; x++) {
-            for (int z = 0; z < depth; z++) {
-                line[x][z] = lineTarget[x][z] != CutLimit.NONE;
-            }
-        }
-
-        GradePlan plan = new GradePlan(width, depth);
-
-        for (int x = 0; x < width; x++) {
-            for (int z = 0; z < depth; z++) {
-                plan.ground(x, z, natural[x][z]);
-
-                if (line[x][z]) {
-                    plan.anchor(x, z, lineTarget[x][z]);
-                    continue;
-                }
-
-                switch (kinds[x][z]) {
-                    case ANCHOR -> plan.anchor(x, z, anchors[x][z]);
-                    // A rua fora da linha do grafo acompanha o chão em volta (Regra 543); a da linha já foi para o perfil liso (Regra 443).
-                    case PATH -> plan.path(x, z);
-                    case OUT -> plan.out(x, z);
-                    default -> { }
-                }
-            }
-        }
-
-        // O vão entre estruturas da mesma altura fica reto (Regra 527).
-        GradeCorridors.mark(plan, width, depth, rooms);
-
-        GradePlan.Result result = plan.plan();
-
-        // Entre estruturas próximas, patamares na altura das entradas, com a rua lisa por cima deles (Regra 592).
-        int[][] terraces = GradeTerraces.levels(width, depth, rooms);
-        int[][] yard = GradeTerraces.yard(width, depth, rooms);
-        int[][] roles = new int[width][depth];
-
-        finish.flatten(yard, natural, kinds, line);
-
-        int[][] trunks = GradeFinish.trunks(world, kinds, natural, minX, minZ);
-        int[][] closed = finish.finish(result.target(), natural, kinds, line, plan, last == null ? null : last.grade(), roles,
-                trunks, minX, minZ,
-                settled -> GradeTerraces.follow(settled, kinds, road.smooth(kinds, settled, anchors, fronts, stuck)), terraces);
-        int[][] shaped = finish.shape(closed, natural, kinds, line, trunks, GradeFinish.near(boxes, width, depth, minX, minZ),
-                result.smallFeatures(), opened, terraces, minX, minZ);
-
-        // O que vale é decidido por lado de construção (Regras 685 a 688, ADR-095).
-        GradeSides.Settled sides = GradeSides.settle(shaped, natural, kinds, streets(line, path), finish.fixed(opened), walked,
-                caps, trunks, bases);
-        // O bloco colado nos postes, montes, canteiros de rua e na boca da mina também fica reto (Regra 729).
-        int[][] target = SmallPieceGround.flatten(world, colony, structures, minX, minZ, natural, sides.target(), kinds,
-                streets(line, path), finish.fixed(opened), fronts);
-
-        GradePlayerColumns.least(target, natural, kinds, opened);
-
-        DoorAccess.Reading access = DoorFeet.access(world, doors, minX, minZ, natural, target, walked, kinds, line, path, fronts);
-
-        for (int x = 0; x < width; x++) {
-            for (int z = 0; z < depth; z++) {
-                yard[x][z] = terraces[x][z] != GradeTerraces.NONE ? terraces[x][z] : yard[x][z];
-            }
-        }
-
-        return Optional.of(new Survey(minX, minZ, kinds, anchors, natural, fronts, line, path, result, target, doors.size(), blocked,
-                (System.nanoTime() - began) / 1_000_000,
-                new GradeMemory.Kept(new KeptGrade(minX, minZ, target, roles), levels, List.copyOf(doors)),
-                GradeOrder.of(rooms, yard, line, colony.center().x() - minX, colony.center().z() - minZ), walked, opened, access, sides));
+        return GradeReading.of(world, colony).flatMap(reading -> reading.step(Long.MAX_VALUE));
     }
 }

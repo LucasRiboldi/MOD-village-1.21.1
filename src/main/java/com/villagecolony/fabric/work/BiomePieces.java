@@ -4,6 +4,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.Blueprint;
 import com.villagecolony.core.construction.model.BlueprintBlock;
 import com.villagecolony.core.coordination.AdvanceStock;
+import com.villagecolony.core.coordination.TickSlices;
 import com.villagecolony.core.type.Production;
 import com.villagecolony.core.type.ResourceGroup;
 import com.villagecolony.core.type.ResourceId;
@@ -18,6 +19,7 @@ import net.minecraft.server.world.ServerWorld;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -26,7 +28,7 @@ import java.util.UUID;
  * As peças que as casas do bioma da vila usam — ADR-039 item 4: o adiantamento
  * de carpinteiro, pedreiro e fundidor segue as plantas da vila (pinheiro na
  * taiga, acácia na savana, arenito no deserto), das mais usadas para as menos.
- * Sem planta lida, cada fila fica com a lista fixa de antes.
+ * Sem planta lida, cada fila fica com a lista fixa de antes. As plantas são lidas uma por pedaço ({@link TickSlices}, Regra 739).
  */
 public final class BiomePieces {
 
@@ -60,26 +62,54 @@ public final class BiomePieces {
 
         if (last == null || now - last >= REFRESH_TICKS) {
             READ_AT.put(colony.id(), now);
-            readPlans(world, colony);
+            TickSlices.add("BiomePieces", plansOf(world, colony));
         }
 
+        // Até a primeira leitura acabar não há teto conhecido, e cada fila segue com a lista fixa.
+        if (LARGEST.containsKey(colony.id())) {
+            publish(colony);
+        }
+    }
+
+    private static void publish(Colony colony) {
         AdvanceStock.ceilings(colony.id(), ceilings(
                 LARGEST.getOrDefault(colony.id(), Map.of()), ConstructionDemand.materialsNeededBy(colony)));
     }
 
-    private static void readPlans(ServerWorld world, Colony colony) {
-        String style = HousePlans.paletteOf(world, colony.center()).style();
-        List<Blueprint> plans = new java.util.ArrayList<>();
+    /** A leitura das plantas do estilo, uma por pedaço; o último publica as filas e o teto. */
+    static TickSlices.Work plansOf(ServerWorld world, Colony colony) {
+        Iterator<ResourceId> left = structuresOf(HousePlans.paletteOf(world, colony.center()).style()).iterator();
+        Map<ResourceType, Integer> used = new EnumMap<>(ResourceType.class);
+        Map<ResourceType, Integer> largest = new EnumMap<>(ResourceType.class);
 
-        for (ResourceId id : structuresOf(style)) {
-            HousePlans.READ.computeIfAbsent(id, missing -> StructureBlueprintReader.read(world, missing))
-                    .map(plan -> com.villagecolony.fabric.integration.BiomeBlueprints.styledAt(world, colony.center(), plan))
-                    .map(plan -> com.villagecolony.fabric.integration.ConstructionPalette.forStock(world, colony, plan))
-                    .ifPresent(plans::add);
-        }
+        return () -> {
+            if (left.hasNext()) {
+                HousePlans.READ.computeIfAbsent(left.next(), missing -> StructureBlueprintReader.read(world, missing))
+                        .map(plan -> com.villagecolony.fabric.integration.BiomeBlueprints.styledAt(world, colony.center(), plan))
+                        .map(plan -> com.villagecolony.fabric.integration.ConstructionPalette.forStock(world, colony, plan))
+                        .map(BiomePieces::usedBy)
+                        .ifPresent(plan -> plan.forEach((type, amount) -> {
+                            used.merge(type, amount, Integer::sum);
+                            largest.merge(type, amount, Math::max);
+                        }));
 
-        lanesFrom(plans).forEach((lane, pieces) -> AdvanceStock.piecesOfTheVillage(colony.id(), lane, pieces));
-        LARGEST.put(colony.id(), largestUse(plans));
+                return false;
+            }
+
+            lanesOf(used).forEach((lane, pieces) -> AdvanceStock.piecesOfTheVillage(colony.id(), lane, pieces));
+            LARGEST.put(colony.id(), largest);
+            publish(colony);
+
+            return true;
+        };
+    }
+
+    private static Map<ResourceType, Integer> usedBy(Blueprint blueprint) {
+        Map<ResourceType, Integer> used = new EnumMap<>(ResourceType.class);
+
+        blueprint.blocks().forEach(block -> count(block, used));
+
+        return used;
     }
 
     /**
@@ -113,10 +143,7 @@ public final class BiomePieces {
         Map<ResourceType, Integer> largest = new EnumMap<>(ResourceType.class);
 
         for (Blueprint blueprint : plans) {
-            Map<ResourceType, Integer> used = new EnumMap<>(ResourceType.class);
-
-            blueprint.blocks().forEach(block -> count(block, used));
-            used.forEach((type, amount) -> largest.merge(type, amount, Math::max));
+            usedBy(blueprint).forEach((type, amount) -> largest.merge(type, amount, Math::max));
         }
 
         return largest;
@@ -148,6 +175,10 @@ public final class BiomePieces {
 
         plans.forEach(blueprint -> blueprint.blocks().forEach(block -> count(block, used)));
 
+        return lanesOf(used);
+    }
+
+    private static Map<String, List<ResourceType>> lanesOf(Map<ResourceType, Integer> used) {
         Map<String, List<ResourceType>> lanes = new java.util.LinkedHashMap<>();
 
         put(lanes, "carpenter", used, type -> type.production() == Production.CRAFTED_WOOD

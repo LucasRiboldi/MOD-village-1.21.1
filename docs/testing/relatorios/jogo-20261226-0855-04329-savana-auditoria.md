@@ -144,7 +144,7 @@ Dois mineiros foram levados à cama por falta de caminho à noite, nas alturas 1
 ## Achados sem nota
 
 1. 🔴 **Caverna aberta dentro da vila prende os pastores.** Ela desce de -314, 68, -1339 até abaixo de 59. Os dois pastores passaram ali 44 das suas 51 paradas, e foram levados à cama à noite nos dias 6 e 11. O caminho deixa descer e não deixa subir. `HerdCandidates` aceita ovelha no fundo de caverna. O nivelamento tapou a boca aos poucos, e no fim ela estava coberta. Efeito: 39% do tempo do pastor perdido e 15 tarefas de lã desistidas.
-2. 🟠 **A escolha da próxima obra trava o servidor.** `plan_us` leva de 265 a 566 ms de uma vez. A busca confere muito mais lotes: 120 mil recusas por estar perto demais de outra casa, contra 34 mil no jogo anterior.
+2. 🟠 **A escolha da próxima obra trava o servidor.** `plan_us` leva de 265 a 566 ms de uma vez. A busca confere muito mais lotes: 120 mil recusas por estar perto demais de outra casa, contra 34 mil no jogo anterior. **Correção de 26-12:** a medida por etapa, feita na 0.4.332, mostrou outra causa. O tempo ia para a releitura do plano de alturas da vila inteira, que a escolha da obra pedia (Regra 739).
 3. 🟠 **O trabalho dos aldeões pesa mais a cada dia.** A fase `workers` ficava perto de 35 ms no começo e foi de 42 a 271 ms no fim, com quatro vezes mais aldeões. O log não separa quanto é só do tamanho da vila.
 4. 🟠 **Fundidor à espera do alto-forno.** Foram 748 s bloqueados por falta de material para a bancada. No jogo anterior foram 616 s.
 5. 🟡 **Lenhador na água.** `cd7b1a19` precisou de resgate várias vezes. Os três lenhadores somaram 9 árvores a que não chegaram.

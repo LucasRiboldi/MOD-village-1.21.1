@@ -6,8 +6,8 @@ import com.villagecolony.data.save.TemporaryStepsSavedData;
 import com.villagecolony.fabric.integration.EditLedger;
 import com.villagecolony.fabric.integration.MineFlooding;
 import com.villagecolony.fabric.world.MineFill;
+import com.villagecolony.fabric.world.TickCost;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -54,7 +54,7 @@ public final class TemporarySteps {
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(TemporarySteps::open);
         ServerLifecycleEvents.SERVER_STOPPED.register(stopped -> server = null);
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(TemporarySteps.class, server -> {
             ServerWorld world = server.getOverworld();
 
             if (world.getTime() % EVERY == EVERY / 5 && !PLACED.isEmpty()) {

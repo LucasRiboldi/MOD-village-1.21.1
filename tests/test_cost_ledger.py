@@ -45,6 +45,20 @@ class CostLedgerTest(unittest.TestCase):
         self.assertAlmostEqual(4.2, summary["build_ms"][2])
         self.assertAlmostEqual(2.5, summary["build_ms"][0])
 
+    def test_reads_what_each_work_costs_in_the_tick(self):
+        line = ("[12:00:00] [Server thread/INFO] (villagecolony) VC_COST_TICK version=1 ticks=6000 workers=14"
+                " FarmerWork=600000:3000:200 GradeReading=120000:24000:40 rule=740")
+        windows = cost_ledger.parse_ticks([line, "linha qualquer", line.replace("FarmerWork=600000:3000:200", "FarmerWork=0:0:1")])
+        rows, workers = cost_ledger.summarize_ticks(windows)
+
+        self.assertEqual(2, len(windows))
+        self.assertEqual(14, workers)
+        self.assertEqual("FarmerWork", rows[0]["work"])
+        # 600 ms em 12.000 tiques: 0,05 ms por tique; 14 aldeões: 3,6 µs cada um por tique.
+        self.assertAlmostEqual(0.05, rows[0]["ms_per_tick"])
+        self.assertAlmostEqual(50 / 14, rows[0]["us_per_worker"])
+        self.assertAlmostEqual(24.0, rows[1]["peak_ms"])
+
 
 if __name__ == "__main__":
     unittest.main()

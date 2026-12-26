@@ -6,7 +6,7 @@ import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -59,7 +59,7 @@ public final class StructureLeaves {
     }
 
     public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(StructureLeaves::tick);
+        TickCost.onWorldTick(StructureLeaves.class, StructureLeaves::tick);
     }
 
     /** Um bloco mudou: se nasceu folha natural, ela entra na conferência deste tique. */

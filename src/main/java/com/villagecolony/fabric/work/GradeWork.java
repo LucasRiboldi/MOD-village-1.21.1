@@ -23,7 +23,8 @@ import java.util.UUID;
 
 /**
  * O Zelador executa o plano de alturas — Regra 357, ADR-063 §3. Lê o plano ({@link GradeSurvey}) uma vez por dia de jogo,
- * ou de novo quando as construções da colônia mudam (o alvo já planejado fica, Regra 588), e leva cada coluna ao alvo na ordem da fila
+ * ou de novo quando as construções da colônia mudam (o alvo já planejado fica, Regra 588), em pedaços que não travam o servidor
+ * ({@link GradeRefresh}, Regra 739), e leva cada coluna ao alvo na ordem da fila
  * ({@link GradeQueue}): anel por anel, do centro para fora ({@link GradeOrder}, Regras 593 e 597). Corta e aterra pela coluna
  * segura de sempre ({@link GroundSmoothing#column}, com as recusas das Regras 156 e 356), em camadas de um bloco
  * ({@link GradeColumns}, Regra 600); a coluna sem acesso fica de fora até o próximo dia (Regra 441). Não há cota do dia: quem está
@@ -36,20 +37,17 @@ final class GradeWork {
         private final GradeQueue queue;
         private final GradeSurvey.Survey survey;
         private final long readAt;
-        private final int buildings;
-        private final @org.jspecify.annotations.Nullable ColonyPos open;
+        private final GradeRefresh.Seen seen;
         private int ring;
         private long day = -1;
         private int doneToday;
         private boolean crowded;
 
-        State(List<int[]> queue, GradeSurvey.Survey survey, long readAt, int buildings,
-              @org.jspecify.annotations.Nullable ColonyPos open) {
+        State(List<int[]> queue, GradeSurvey.Survey survey, long readAt, GradeRefresh.Seen seen) {
             this.queue = new GradeQueue(queue);
             this.survey = survey;
             this.readAt = readAt;
-            this.buildings = buildings;
-            this.open = open;
+            this.seen = seen;
         }
     }
 
@@ -138,7 +136,7 @@ final class GradeWork {
         release(colony.id(), keeper.getUuid());
 
         if (GradeColumns.step(world, state.survey, planned(target))) {
-            finish(world, state, target);
+            GradeColumns.finish(world, state.queue, target);
             state.doneToday++;
             atHand(world, colony.id(), state, keeper);
             return 1;
@@ -168,13 +166,6 @@ final class GradeWork {
     /** O item da fila de um alvo do Zelador: {x, z, alvo, ordem, linha}. */
     private static int[] planned(int[] target) {
         return new int[] {target[0], target[1], target[2], 0, target[4]};
-    }
-
-    /** A coluna que chegou ao alvo sai da fila; a que espera as vizinhas continua nela (Regra 600). */
-    private static void finish(ServerWorld world, State state, int[] item) {
-        if (!GradeColumns.pending(world, item)) {
-            state.queue.finish(item[0], item[1]);
-        }
     }
 
     private static boolean matchesPlan(GradeSurvey.Survey survey, int[] target) {
@@ -325,9 +316,11 @@ final class GradeWork {
         return new int[] {item[0], item[1], item[2], 0, GradeColumns.onLine(item) ? 1 : 0, Integer.MAX_VALUE, 0};
     }
 
-    /** Leva até {@code columns} colunas ao alvo de uma vez: a volta da obra e a bateria. */
+    /** Leva até {@code columns} colunas ao alvo de uma vez, pelo plano lido agora se preciso: a bateria. */
     static int apply(ServerWorld world, Colony colony, int columns) {
-        return stateOf(world, colony).map(state -> work(world, state, columns)).orElse(0);
+        return Optional.ofNullable(STATES.get(colony.id())).filter(state -> isFresh(world, colony.id(), state))
+                .or(() -> readNow(world, colony))
+                .map(state -> GradeColumns.apply(world, state.survey, state.queue, columns, item -> true)).orElse(0);
     }
 
     /**
@@ -336,13 +329,31 @@ final class GradeWork {
      */
     static java.util.OptionalInt applyAround(ServerWorld world, Colony colony, com.villagecolony.core.construction.model.ConstructionProject project,
                                              int margin, int columns) {
-        ColonyPos from = project.origin();
-        ColonyPos size = project.blueprint().size();
+        java.util.function.Predicate<int[]> near = GradeRefresh.inside(GradeRefresh.around(project, margin));
 
-        return stateOf(world, colony).map(state -> java.util.OptionalInt.of(work(world, state, columns,
-                item -> item[0] >= from.x() - margin && item[0] < from.x() + size.x() + margin
-                        && item[1] >= from.z() - margin && item[1] < from.z() + size.z() + margin)))
+        return stateOf(world, colony)
+                .map(state -> java.util.OptionalInt.of(GradeColumns.apply(world, state.survey, state.queue, columns, near)))
                 .orElse(java.util.OptionalInt.empty());
+    }
+
+    /**
+     * O chão em volta da obra que abriu vai à altura do plano que a conhece: já, com o plano lido agora, ou assim que a releitura
+     * chegar (Regra 739).
+     *
+     * @return falso sem plano
+     */
+    static boolean levelOpened(ServerWorld world, Colony colony, com.villagecolony.core.construction.model.ConstructionProject project,
+                               int margin) {
+        Optional<State> state = stateOf(world, colony);
+
+        if (state.isPresent() && GradeRefresh.isReading(colony.id())) {
+            GradeRefresh.after(colony.id(), GradeRefresh.around(project, margin));
+        } else {
+            state.ifPresent(plan -> GradeColumns.apply(world, plan.survey, plan.queue, Integer.MAX_VALUE,
+                    GradeRefresh.inside(GradeRefresh.around(project, margin))));
+        }
+
+        return state.isPresent();
     }
 
     /** Quantas colunas o Zelador levou ao alvo hoje nesta colônia. */
@@ -356,6 +367,16 @@ final class GradeWork {
     static boolean hasPending(ServerWorld world, UUID colonyId) {
         return VillageColonyMod.COLONIES.find(colonyId).flatMap(colony -> stateOf(world, colony))
                 .filter(state -> state.queue.left() > 0).isPresent();
+    }
+
+    /** Se alguma coluna do anel aberto que ele pode nivelar agora fica a até {@code reach} blocos deste lugar (Regra 741). */
+    static boolean hasPendingBeside(ServerWorld world, UUID colonyId, BlockPos at, int reach) {
+        State state = STATES.get(colonyId);
+
+        return state != null && state.queue.items().stream().skip(state.queue.next())
+                .filter(item -> GradeOrder.ringOf(item[3]) <= state.ring
+                        && Math.max(Math.abs(item[0] - at.getX()), Math.abs(item[1] - at.getZ())) <= reach)
+                .anyMatch(item -> GradeColumns.pending(world, item) && GradeColumns.doable(world, state.survey, item));
     }
 
     /** O plano já lido tem colunas de terreno para o Zelador (DEC-103a). */
@@ -386,6 +407,7 @@ final class GradeWork {
     static void forget(UUID colonyId) {
         STATES.remove(colonyId);
         TARGETS.remove(colonyId);
+        GradeRefresh.forget(colonyId);
         GradeSideJobs.forget(colonyId);
         GradeNotes.forget(colonyId);
         GradeMemory.forget(colonyId);
@@ -396,69 +418,72 @@ final class GradeWork {
         TARGETS.clear();
     }
 
-    /** Voltas na fila até as {@code columns} colunas ou até nada mais andar: uma camada libera a seguinte (Regra 600). */
-    private static int work(ServerWorld world, State state, int columns) {
-        return work(world, state, columns, item -> true);
-    }
-
-    private static int work(ServerWorld world, State state, int columns, java.util.function.Predicate<int[]> wanted) {
-        int done = 0;
-        boolean moved = true;
-
-        while (moved && done < columns) {
-            moved = false;
-
-            for (int[] item : List.copyOf(state.queue.items().subList(state.queue.next(), state.queue.items().size()))) {
-                if (done >= columns) {
-                    break;
-                }
-                if (wanted.test(item) && GradeColumns.pending(world, item) && GradeColumns.step(world, state.survey, item)) {
-                    finish(world, state, item);
-                    done++;
-                    moved = true;
-                }
-            }
-        }
-
-        return done;
-    }
-
+    /**
+     * O plano desta colônia. O que envelheceu (obra nova ou terminada, ou o dia virou) vale até a releitura ficar pronta
+     * ({@link GradeRefresh}, Regra 739); só o primeiro da sessão é lido de uma vez.
+     */
     private static Optional<State> stateOf(ServerWorld world, Colony colony) {
         State known = STATES.get(colony.id());
-        int buildings = VillageColonyMod.BUILDINGS.ofColony(colony.id()).size();
-        // A obra que abre entra no plano já: a volta dela é do Zelador desde a abertura (Regra 364).
-        ColonyPos open = VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).map(project -> project.origin()).orElse(null);
 
-        long today = ColonyDay.of(world);
-
-        if (known != null && world.getTime() - known.readAt < WorkClock.DAY && known.buildings == buildings
-                && known.day == today
-                && java.util.Objects.equals(known.open, open)) {
-            return Optional.of(known);
+        if (known == null) {
+            return readNow(world, colony);
         }
 
-        GroundClutter.clear(world, colony); // Regra 655: o que está solto sai antes de o plano ler as alturas
-        SmallPonds.fill(world, colony); // Regra 723
-        CaveMouths.close(world, colony); // Regra 737
+        if (!isFresh(world, colony.id(), known)) {
+            GradeRefresh.Seen seen = GradeRefresh.Seen.of(colony.id());
+
+            GradeRefresh.start(world, colony, survey -> accept(world, colony, survey, seen));
+        }
+
+        return Optional.of(known);
+    }
+
+    private static boolean isFresh(ServerWorld world, UUID colonyId, State known) {
+        return world.getTime() - known.readAt < WorkClock.DAY && known.day == ColonyDay.of(world)
+                && known.seen.equals(GradeRefresh.Seen.of(colonyId));
+    }
+
+    private static Optional<State> readNow(ServerWorld world, Colony colony) {
+        GradeRefresh.Seen seen = GradeRefresh.Seen.of(colony.id());
+
+        GradeRefresh.forget(colony.id());
+        GradeRefresh.cleanAll(world, colony);
+
         Optional<GradeSurvey.Survey> survey = GradeSurvey.read(world, colony);
 
         if (survey.isEmpty()) {
             STATES.remove(colony.id());
-            return Optional.empty();
         }
 
-        List<int[]> work = GradeSideJobs.open(world, colony.id(), survey.get(), known == null ? null : known.survey,
-                known == null || java.util.Objects.equals(known.open, open) ? null : known.open);
-        State fresh = new State(work, survey.get(), world.getTime(), buildings, open);
+        return survey.map(read -> accept(world, colony, read, seen));
+    }
 
-        GradeMemory.keep(colony.id(), survey.get());
-        fresh.day = today;
-        if (known != null && known.day == today) {
+    /** O plano lido passa a valer, com a fila dele, e a volta das obras que o esperavam é nivelada em pedaços. */
+    private static State accept(ServerWorld world, Colony colony, GradeSurvey.Survey survey, GradeRefresh.Seen seen) {
+        State known = STATES.get(colony.id());
+        ColonyPos before = known == null || java.util.Objects.equals(known.seen.open(), seen.open()) ? null : known.seen.open();
+        List<int[]> work = GradeSideJobs.open(world, colony.id(), survey, known == null ? null : known.survey, before);
+        State fresh = new State(work, survey, world.getTime(), seen);
+
+        GradeMemory.keep(colony.id(), survey);
+        fresh.day = ColonyDay.of(world);
+
+        if (known != null && known.day == fresh.day) {
             fresh.doneToday = known.doneToday;
         }
 
         STATES.put(colony.id(), fresh);
 
-        return Optional.of(fresh);
+        // A obra que abriu durante a leitura não está neste plano: a volta dela espera a seguinte.
+        if (seen.equals(GradeRefresh.Seen.of(colony.id()))) {
+            GradeRefresh.takeWaiting(colony.id()).forEach(area -> com.villagecolony.core.coordination.TickSlices.add("GradeWork",
+                    () -> Optional.ofNullable(STATES.get(colony.id()))
+                            .map(state -> GradeColumns.apply(world, state.survey, state.queue, GradeRefresh.COLUMNS_PER_SLICE,
+                                    GradeRefresh.inside(area))).orElse(0) == 0));
+        } else {
+            stateOf(world, colony);
+        }
+
+        return fresh;
     }
 }

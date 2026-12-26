@@ -12,7 +12,7 @@ import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.content.ColonyTorchBlock;
 import com.villagecolony.fabric.content.ModContent;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -80,7 +80,7 @@ public final class WarmGround {
     }
 
     public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(world -> {
+        TickCost.onWorldTick(WarmGround.class, world -> {
             if (world.getRegistryKey().equals(World.OVERWORLD) && world.getTime() % STEP_EVERY == 0) {
                 step(world);
             }

@@ -2,6 +2,17 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.332, trabalho em pedaços, custo por ofício e alvo perto
+
+Terceira parte da opção C do jogo da 0.4.329 (Regras 739 a 741, ADR-103). Classes novas: `TickSlices`, `WorkCost`, `TickCost`, `TickWork`,
+`GradeReading`, `GradeRefresh` e `TerrainPhoto`. A auditoria culpou a busca de lote pela travada. O log mostrou outra causa: a escolha da obra
+pedia a releitura do plano de alturas inteiro. A medida por etapa achou dois custos: a fila de prioridade da onda de alturas, que saiu, e a
+busca das bocas de caverna, que percorria a mesma caverna uma vez por boca.
+A primeira bateria achou um defeito da mudança: com as plantas lidas em pedaços, o primeiro ciclo publicava teto zero, e os ofícios ficavam sem
+peça para adiantar. O teto agora só sai com as plantas lidas. O `BedChoiceGameTest` caía às vezes porque o aldeão pegava a cama sozinho antes
+do teste (2 em 100 com a IA ligada, 0 em 100 parado); os aldeões do teste ficaram parados.
+Sentinela `fast` `20261226T141822Z`: 2385 unitários, 7 testes de propriedades e 1850 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.331, roça dividida, volta a pé e bunker em todo nível
 
 Segunda parte da opção C do jogo da 0.4.329 (Regras 734 a 738, ADR-103). Classes novas: `FarmShares`, `WayBack` e `CaveMouths`. Saíram

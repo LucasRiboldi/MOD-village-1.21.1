@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 624
+- **Cita a regra:** 627
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -625,7 +625,7 @@ classe prova menos ainda.
 | 613 | O chão fica plano a até 3 blocos de cada estrutura (escolha do autor 24-12, jogo da 0.4.2… | classe | GradeYardGameTest |
 | 614 | Na linha do grafo, só bloco de caminho (escolha do autor 24-12, jogo da 0.4.298: 53 colun… | cita | BiomeSiteGameTest, SandPathGameTest, StreetSurfaceGameTest |
 | 615 | A árvore no chão que a obra corta sai inteira (escolha do autor 24-12, jogo da 0.4.298: "… | cita | LotTerraformGameTest |
-| 616 | A obra que abre deixa o chão na altura do plano da vila (escolha do autor 24-12, jogo da… | cita | OpenSitePlanGameTest |
+| 616 | A obra que abre deixa o chão na altura do plano da vila (escolha do autor 24-12, jogo da… | cita | GradeRefreshGameTest, OpenSitePlanGameTest |
 | 617 | A porta sem caminho a pé vem antes de tudo (escolha do autor 24-12, jogo da 0.4.298: casa… | cita | DoorAccessTest, GradeYardGameTest, test_game_report |
 | 618 | O histórico de terreno não perde quadro (escolha do autor 24-12, jogo da 0.4.298: 8 quadr… | cita | TerrainChronicleGameTest |
 | 619 | O construtor que se aproxima não larga a peça (escolha do autor 23-12, jogo da 0.4.297: "… | cita | BuildersGameTest |
@@ -748,3 +748,6 @@ classe prova menos ainda.
 | 736 | O pastor não vai aonde não há volta a pé (opção C do autor 26-12, jogo da 0.4.329; ADR-10… | cita | ShepherdGameTest, WayBackGameTest |
 | 737 | A boca de caverna perto das casas é fechada (opção C do autor 26-12, jogo da 0.4.329; ADR… | cita | CaveMouthsGameTest |
 | 738 | Todo nível da mina com salões tem bunker (opção C do autor 26-12, jogo da 0.4.329; ADR-10… | cita | MineStairFirstGameTest |
+| 739 | O trabalho grande do servidor sai em pedaços (opção C do autor 26-12, jogo da 0.4.329; AD… | cita | BiomePiecesGameTest, GradeRefreshGameTest, GradeSpreadTest |
+| 740 | Cada trabalho do mod diz quanto custa (opção C do autor 26-12, jogo da 0.4.329; ADR-103,… | cita | WorkCostTest |
+| 741 | O próximo alvo é o que está ao lado (opção C do autor 26-12, jogo da 0.4.329; ADR-103; te… | cita | KeeperShiftTest, NearestTargetGameTest, TreeNearestGameTest |

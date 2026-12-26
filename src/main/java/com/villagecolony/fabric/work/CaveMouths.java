@@ -76,17 +76,16 @@ final class CaveMouths {
 
     /** Uma passada na caixa da vila. Devolve quantos blocos de parede foram postos. */
     static int close(ServerWorld world, Colony colony) {
-        return close(world, colony, around -> world.getEntitiesByClass(LivingEntity.class, around, entity -> true));
+        return colony.bounds().map(box -> close(world, colony, box)).orElse(0);
+    }
+
+    /** A mesma passada, só nas colunas de {@code box}; a caverna que sai dela é olhada inteira (Regra 739). */
+    static int close(ServerWorld world, Colony colony, VillageBounds box) {
+        return close(world, colony, box, around -> world.getEntitiesByClass(LivingEntity.class, around, entity -> true));
     }
 
     /** {@code livingIn} diz quem está numa caixa: a busca do mundo não vê bicho fora dos pedaços que correm. */
-    static int close(ServerWorld world, Colony colony, Function<Box, List<LivingEntity>> livingIn) {
-        VillageBounds box = colony.bounds().orElse(null);
-
-        if (box == null) {
-            return 0;
-        }
-
+    static int close(ServerWorld world, Colony colony, VillageBounds box, Function<Box, List<LivingEntity>> livingIn) {
         List<BlockBox> structures = GradeAnchors.structuresOf(world, colony).stream().map(GradeAnchors.Structure::box).toList();
         List<BlockBox> kept = new ArrayList<>(structures);
 
@@ -94,6 +93,7 @@ final class CaveMouths {
 
         Collection<Mine> mines = VillageColonyMod.MINES.all();
         Set<BlockPos> seen = new HashSet<>();
+        Set<BlockPos> foreign = new HashSet<>();
         int placed = 0;
 
         for (int x = box.minX(); x <= box.maxX(); x++) {
@@ -105,11 +105,16 @@ final class CaveMouths {
                 BlockPos top = new BlockPos(x, topOf(world, x, z), z);
 
                 for (Direction side : Direction.Type.HORIZONTAL) {
+                    // Sem teto acima do vão, a vizinha é céu aberto: é o caso de quase todas.
+                    if (topOf(world, x + side.getOffsetX(), z + side.getOffsetZ()) <= top.getY() + 1) {
+                        continue;
+                    }
+
                     for (int dy = 0; dy <= 1; dy++) {
                         BlockPos inside = top.offset(side).up(dy);
 
                         if (!seen.contains(inside) && isCave(world, inside)) {
-                            placed += closeFrom(world, colony, inside, kept, mines, livingIn, seen);
+                            placed += closeFrom(world, colony, inside, kept, mines, livingIn, seen, foreign);
                         }
                     }
                 }
@@ -119,8 +124,9 @@ final class CaveMouths {
         return placed;
     }
 
+    /** {@code foreign} guarda o vão que já se soube ser da casa, da mina ou do jogador: a outra boca dele não o percorre de novo. */
     private static int closeFrom(ServerWorld world, Colony colony, BlockPos mouth, List<BlockBox> kept, Collection<Mine> mines,
-                                 Function<Box, List<LivingEntity>> livingIn, Set<BlockPos> seen) {
+                                 Function<Box, List<LivingEntity>> livingIn, Set<BlockPos> seen, Set<BlockPos> foreign) {
         Set<BlockPos> cave = new HashSet<>(Set.of(mouth));
         Deque<BlockPos> open = new ArrayDeque<>(cave);
         Set<BlockPos> wall = new HashSet<>();
@@ -129,8 +135,9 @@ final class CaveMouths {
         while (!open.isEmpty() && cave.size() < LIMIT) {
             BlockPos at = open.removeFirst();
 
-            if (touches(kept, at) || isMine(mines, at) || EditLedger.isPlayers(at)) {
+            if (foreign.contains(at) || touches(kept, at) || isMine(mines, at) || EditLedger.isPlayers(at)) {
                 seen.addAll(cave);
+                foreign.addAll(cave);
                 return 0;
             }
 
@@ -139,14 +146,14 @@ final class CaveMouths {
             for (Direction side : Direction.values()) {
                 BlockPos beside = at.offset(side);
 
-                if (!world.isChunkLoaded(beside.getX() >> 4, beside.getZ() >> 4) || !WayBack.isFree(world, beside)) {
+                if (cave.contains(beside) || !world.isChunkLoaded(beside.getX() >> 4, beside.getZ() >> 4)
+                        || !WayBack.isFree(world, beside)) {
                     continue;
                 }
 
-                if (isCave(world, beside)) {
-                    if (cave.add(beside)) {
-                        open.add(beside);
-                    }
+                if (isRoofed(world, beside)) {
+                    cave.add(beside);
+                    open.add(beside);
                 } else if (side.getAxis().isHorizontal()) {
                     wall.add(at);
                 }
@@ -219,7 +226,12 @@ final class CaveMouths {
 
     /** O vão debaixo de chão natural: por onde se passa, e com terra ou pedra no teto. */
     private static boolean isCave(ServerWorld world, BlockPos at) {
-        if (topOf(world, at.getX(), at.getZ()) <= at.getY() + 1 || !WayBack.isFree(world, at)) {
+        return topOf(world, at.getX(), at.getZ()) > at.getY() + 1 && WayBack.isFree(world, at) && isRoofed(world, at);
+    }
+
+    /** Se o primeiro bloco acima deste vão é terra ou pedra. */
+    private static boolean isRoofed(ServerWorld world, BlockPos at) {
+        if (topOf(world, at.getX(), at.getZ()) <= at.getY() + 1) {
             return false;
         }
 
@@ -266,7 +278,14 @@ final class CaveMouths {
 
     /** Se este lugar é de dentro da estrutura ou encosta nela: o porão, e não a caverna que passa por baixo. */
     private static boolean touches(List<BlockBox> boxes, BlockPos at) {
-        return boxes.stream().anyMatch(box -> box.expand(1).contains(at));
+        for (BlockBox box : boxes) {
+            if (at.getX() >= box.getMinX() - 1 && at.getX() <= box.getMaxX() + 1 && at.getY() >= box.getMinY() - 1
+                    && at.getY() <= box.getMaxY() + 1 && at.getZ() >= box.getMinZ() - 1 && at.getZ() <= box.getMaxZ() + 1) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static void log(Colony colony, BlockPos mouth, int cells, int blocks, String result) {

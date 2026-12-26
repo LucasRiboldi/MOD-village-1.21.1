@@ -56,23 +56,27 @@ final class FarmerChores {
 
     private static final int HARVEST_RETRY_TICKS = 20;
 
+    /** Até onde o serviço está ao lado dele, e vem antes do que pede caminhada (Regra 741). */
+    static final int BESIDE = 16;
+
     private FarmerChores() {
     }
 
     /**
-     * A lavoura madura mais perto do centro da vila.
-     *
-     * <p>Do centro para fora, e não do aldeão: a lavoura da vila é da
-     * vila, e dois fazendeiros que buscassem cada um a partir de si
-     * acabariam longe um do outro no mesmo campo.
+     * O próximo serviço dele: o que está ao lado, se ele está longe da roça dele; a roça dele (Regra 52); a roça da vila. Em cada
+     * uma, o mais perto de onde ele está, e o canteiro ao lado antes da lavoura longe (Regra 741). Quem separa dois
+     * fazendeiros no mesmo campo são as Regras 734 e 735.
      */
     static void findWork(
             ServerWorld world, UUID workerId, Job job, WorkerStorage storage) {
 
         UUID colonyId = job.task.colonyId();
 
-        // A roça dele primeiro — Regra 52. Sem trabalho nela, ajuda na vila.
-        if (fromOwnFarm(world, workerId, job, storage)) {
+        BlockPos from = world.getEntity(workerId) instanceof VillagerEntity farmer ? farmer.getBlockPos() : job.center;
+
+        // Longe da roça dele, termina o que está ao lado antes de voltar (Regra 741). Depois a roça dele — Regra 52 — e, sem
+        // trabalho nela, a da vila.
+        if (besideHim(world, workerId, job, storage, from) || fromOwnFarm(world, workerId, job, storage, from)) {
             return;
         }
 
@@ -94,13 +98,13 @@ final class FarmerChores {
             held[0] |= !isOpen;
             return isOpen && !FarmerSetAside.isSetAside(workerId, at, now);
         };
-        CropPatch.Field field = hasRefusal
-                ? CropPatch.surveyAfterRefusal(world, colonyId, job.center, searchRadius, eligible)
-                : CropPatch.survey(world, colonyId, job.center, searchRadius, eligible);
-
-        Optional<BlockPos> found = field.ripe();
-        Chore chore = Chore.HARVEST;
+        CropPatch.Field field = CropPatch.survey(world, colonyId, job.center, searchRadius, eligible, from, hasRefusal);
         boolean hasSeed = seedChest(world, colonyId, storage.chestPosition()).isPresent();
+        // O canteiro ao lado vem antes da lavoura madura longe (Regra 741).
+        boolean plotFirst = hasSeed && field.ripe().filter(at -> isBeside(from, at)).isEmpty()
+                && field.emptyPlot().filter(at -> isBeside(from, at)).isPresent();
+        Optional<BlockPos> found = plotFirst ? Optional.empty() : field.ripe();
+        Chore chore = Chore.HARVEST;
 
         if (found.isEmpty()) {
             // <b>Sem semente não há o que semear nem por que arar</b> —
@@ -148,15 +152,18 @@ final class FarmerChores {
             return;
         }
 
-        // Achou: o campo voltou a render, e o descanso não vale mais.
-        FieldRest.thereIsWorkAgain(colonyId);
+        take(world, workerId, job, found.get(), chore);
+    }
 
-        IdleLog.clear(colonyId, FarmerWork.SUBJECT);
+    /** O serviço fica com ele: o campo voltou a render, e o descanso não vale mais. */
+    private static void take(ServerWorld world, UUID workerId, Job job, BlockPos at, Chore chore) {
+        FieldRest.thereIsWorkAgain(job.task.colonyId());
+        IdleLog.clear(job.task.colonyId(), FarmerWork.SUBJECT);
 
-        job.target = found.get();
+        job.target = at;
         job.chore = chore;
         job.stalled = 0;
-        FarmShares.hold(workerId, job.target, now);
+        FarmShares.hold(workerId, job.target, world.getTime());
 
         // <b>E o guarda de imobilidade NÃO é zerado aqui</b> — E36,
         // 2026-09-04. A pergunta que ele faz é <i>o aldeão saiu do
@@ -175,9 +182,37 @@ final class FarmerChores {
         WorkTargets.set(workerId, job.target);
     }
 
+    private static boolean isBeside(BlockPos from, BlockPos at) {
+        return Math.max(Math.abs(from.getX() - at.getX()), Math.abs(from.getZ() - at.getZ())) <= BESIDE;
+    }
+
+    /** O que a roça conhecida tem ao lado dele, quando a dele está longe (Regra 741). */
+    private static boolean besideHim(ServerWorld world, UUID workerId, Job job, WorkerStorage storage, BlockPos from) {
+        if (FarmShares.shareOf(workerId).filter(share -> !share.expand(BESIDE).contains(from)).isEmpty()) {
+            return false;
+        }
+
+        UUID colonyId = job.task.colonyId();
+        long now = world.getTime();
+        Predicate<BlockPos> open = FarmShares.openTo(workerId, now);
+        CropPatch.Field field = CropPatch.nearestKnown(world, colonyId, from,
+                at -> isBeside(from, at) && open.test(at) && !FarmerSetAside.isSetAside(workerId, at, now));
+
+        if (field.ripe().isPresent()) {
+            take(world, workerId, job, field.ripe().get(), Chore.HARVEST);
+            return true;
+        }
+
+        if (field.emptyPlot().isPresent() && seedChest(world, colonyId, storage.chestPosition()).isPresent()) {
+            take(world, workerId, job, field.emptyPlot().get(), Chore.SOW);
+            return true;
+        }
+
+        return false;
+    }
+
     /** O trabalho na roça deste fazendeiro, se ele tem roça e ela tem trabalho. */
-    private static boolean fromOwnFarm(
-            ServerWorld world, UUID workerId, Job job, WorkerStorage storage) {
+    private static boolean fromOwnFarm(ServerWorld world, UUID workerId, Job job, WorkerStorage storage, BlockPos from) {
 
         if (world.getTime() < job.ownFarmQuietUntil) {
             return false;
@@ -195,7 +230,7 @@ final class FarmerChores {
             return OwnFarm.work(world, FarmShares.shareOf(workerId).orElse(farm), // Regra 734
                     plot -> !FarmerSetAside.isSetAside(workerId, plot, now)
                             && (ordinary || (stem && StemFruit.hasRoom(world, farm, plot))),
-                    at -> !FarmerSetAside.isSetAside(workerId, at, now) && StemFruit.canHarvest(world, colonyId, at));
+                    at -> !FarmerSetAside.isSetAside(workerId, at, now) && StemFruit.canHarvest(world, colonyId, at), from);
         });
 
         if (found.isEmpty()) {
@@ -204,15 +239,7 @@ final class FarmerChores {
             return false;
         }
 
-        FieldRest.thereIsWorkAgain(job.task.colonyId());
-        IdleLog.clear(job.task.colonyId(), FarmerWork.SUBJECT);
-
-        job.target = found.get().at();
-        job.chore = found.get().chore();
-        job.stalled = 0;
-        FarmShares.hold(workerId, job.target, world.getTime());
-
-        WorkTargets.set(workerId, job.target);
+        take(world, workerId, job, found.get().at(), found.get().chore());
 
         return true;
     }

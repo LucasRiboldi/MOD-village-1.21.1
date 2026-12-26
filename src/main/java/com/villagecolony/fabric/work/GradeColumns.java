@@ -8,6 +8,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 
 import java.util.Arrays;
+import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Uma coluna da fila do plano de alturas no mundo: se ainda está fora do alvo, se o terreno a recusa e até onde ela vai
@@ -90,5 +92,35 @@ final class GradeColumns {
 
         return GroundSmoothing.column(world, item[0], item[1], top, reach(world, survey, item), "plano_alturas", onLine(item),
                 survey.opensPassage(item[0], item[1]));
+    }
+
+    /** A coluna que chegou ao alvo sai da fila; a que espera as vizinhas continua nela (Regra 600). */
+    static void finish(ServerWorld world, GradeQueue queue, int[] item) {
+        if (!pending(world, item)) {
+            queue.finish(item[0], item[1]);
+        }
+    }
+
+    /** Voltas na fila até {@code columns} colunas mexidas ou até nada mais andar: uma camada libera a seguinte (Regra 600). */
+    static int apply(ServerWorld world, GradeSurvey.Survey survey, GradeQueue queue, int columns, Predicate<int[]> wanted) {
+        int done = 0;
+        boolean moved = true;
+
+        while (moved && done < columns) {
+            moved = false;
+
+            for (int[] item : List.copyOf(queue.items().subList(queue.next(), queue.items().size()))) {
+                if (done >= columns) {
+                    break;
+                }
+                if (wanted.test(item) && pending(world, item) && step(world, survey, item)) {
+                    finish(world, queue, item);
+                    done++;
+                    moved = true;
+                }
+            }
+        }
+
+        return done;
     }
 }

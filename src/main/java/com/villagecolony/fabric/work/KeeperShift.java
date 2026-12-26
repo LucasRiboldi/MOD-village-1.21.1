@@ -13,6 +13,9 @@ import java.util.UUID;
  * cada vez de calçar, se há chão pendente, ele troca até {@value #TRIMS_PER_SHIFT} caminhos sem o grafo por cima (Regra
  * 514) e nivela até {@value #COLUMNS_PER_SHIFT} colunas do plano de alturas antes de receber outra vez. A
  * janela acaba antes quando não há mais o que fazer no chão (fila vazia, orçamento do dia gasto ou coluna desistida).
+ *
+ * <p>Com mais do mesmo serviço a até {@value #BESIDE} blocos dele, e nada do outro, ele fica no que está fazendo, até
+ * {@value #LONGEST} vezes seguidas (Regra 741): a troca não o manda atravessar a vila.
  */
 final class KeeperShift {
 
@@ -22,11 +25,20 @@ final class KeeperShift {
     /** Quantos caminhos sem o grafo por cima ele troca na mesma janela, o dobro do que calça numa vez (Regra 514). */
     static final int TRIMS_PER_SHIFT = 16;
 
+    /** Até onde o serviço está ao lado dele (Regra 741). */
+    static final int BESIDE = 16;
+
+    /** Quantas vezes seguidas, no máximo, ele fica no mesmo serviço por estar ao lado (Regra 741). */
+    static final int LONGEST = 4;
+
     /** O que ainda cabe na janela aberta: caminhos a trocar e colunas a nivelar. */
     private record Window(int trims, int columns) {
     }
 
     private static final Map<UUID, Window> OWED = new HashMap<>();
+
+    /** Quantas vezes seguidas ele já ficou no mesmo serviço. */
+    private static final Map<UUID, Integer> STAYED = new HashMap<>();
 
     static {
         ServerMemory.register(KeeperShift.class, KeeperShift::clearAll);
@@ -35,13 +47,36 @@ final class KeeperShift {
     private KeeperShift() {
     }
 
-    /** A vez de calçar acabou: abre a janela do chão se há caminho a trocar ou coluna a nivelar. */
-    static void pavingTurnEnded(net.minecraft.server.world.ServerWorld world, UUID colonyId) {
+    /**
+     * A vez de calçar acabou: abre a janela do chão se há caminho a trocar ou coluna a nivelar.
+     *
+     * @param pathBeside se ainda há passo da rua ao lado dele
+     */
+    static void pavingTurnEnded(net.minecraft.server.world.ServerWorld world, UUID colonyId, net.minecraft.util.math.BlockPos at,
+                                boolean pathBeside) {
+        if (stays(colonyId, pathBeside, () -> GradeWork.hasPendingBeside(world, colonyId, at, BESIDE))) {
+            return;
+        }
+
         boolean trims = VillageColonyMod.COLONIES.find(colonyId).filter(colony -> PathTrim.hasPending(world, colony)).isPresent();
 
         if (trims || GradeWork.hasPending(world, colonyId)) {
             open(colonyId, trims);
         }
+    }
+
+    /** Se ele fica no que está fazendo por mais uma vez: há mais do mesmo ao lado dele, e nada do outro serviço (Regra 741). */
+    static boolean stays(UUID colonyId, boolean moreOfTheSame, java.util.function.BooleanSupplier theOther) {
+        int stayed = STAYED.getOrDefault(colonyId, 0);
+
+        if (!moreOfTheSame || stayed + 1 >= LONGEST || theOther.getAsBoolean()) {
+            STAYED.remove(colonyId);
+            return false;
+        }
+
+        STAYED.put(colonyId, stayed + 1);
+
+        return true;
     }
 
     static void open(UUID colonyId, boolean trims) {
@@ -70,8 +105,24 @@ final class KeeperShift {
 
     /** O Zelador fez uma coluna do chão; na última, a janela fecha. */
     static void worked(UUID colonyId) {
-        OWED.computeIfPresent(colonyId, (ignored, left) -> left.columns() > 1
-                ? new Window(left.trims(), left.columns() - 1) : null);
+        worked(colonyId, false, () -> true);
+    }
+
+    /** O mesmo, mas a janela continua com outra coluna ao lado dele e nenhum passo da rua (Regra 741). */
+    static void worked(UUID colonyId, boolean columnBeside, java.util.function.BooleanSupplier pathBeside) {
+        Window left = OWED.get(colonyId);
+
+        if (left == null) {
+            return;
+        }
+
+        if (left.columns() > 1) {
+            OWED.put(colonyId, new Window(left.trims(), left.columns() - 1));
+        } else if (stays(colonyId, columnBeside, pathBeside)) {
+            OWED.put(colonyId, new Window(left.trims(), COLUMNS_PER_SHIFT));
+        } else {
+            OWED.remove(colonyId);
+        }
     }
 
     /** Não há mais o que fazer no chão agora: a vez volta à calçada. */
@@ -81,5 +132,6 @@ final class KeeperShift {
 
     static void clearAll() {
         OWED.clear();
+        STAYED.clear();
     }
 }

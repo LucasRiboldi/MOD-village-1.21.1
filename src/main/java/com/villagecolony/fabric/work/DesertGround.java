@@ -8,7 +8,7 @@ import com.villagecolony.fabric.integration.BiomeSoil;
 import com.villagecolony.fabric.integration.FillRoom;
 import com.villagecolony.fabric.integration.MineFlooding;
 import com.villagecolony.fabric.integration.PlayerGround;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -72,7 +72,7 @@ public final class DesertGround {
     }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(DesertGround.class, server -> {
             ServerWorld world = server.getOverworld();
 
             if (world.getTime() % 20 == 0) {

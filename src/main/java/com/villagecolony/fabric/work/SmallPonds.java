@@ -47,12 +47,11 @@ final class SmallPonds {
 
     /** Uma passada na caixa da vila. Devolve quantos blocos de água viraram chão. */
     static int fill(ServerWorld world, Colony colony) {
-        VillageBounds box = colony.bounds().orElse(null);
+        return colony.bounds().map(box -> fill(world, colony, box)).orElse(0);
+    }
 
-        if (box == null) {
-            return 0;
-        }
-
+    /** A mesma passada, só nas colunas de {@code box}; a poça que sai dela é olhada inteira (Regra 739). */
+    static int fill(ServerWorld world, Colony colony, VillageBounds box) {
         List<BlockBox> structures = new ArrayList<>(GradeAnchors.structuresOf(world, colony).stream()
                 .map(GradeAnchors.Structure::box).toList());
         List<BlockBox> kept = new ArrayList<>(structures);

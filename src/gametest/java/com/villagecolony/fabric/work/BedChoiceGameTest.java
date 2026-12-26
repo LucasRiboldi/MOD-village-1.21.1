@@ -267,6 +267,8 @@ public class BedChoiceGameTest implements FabricGameTest {
 
     private static VillagerEntity worker(TestContext context, Colony colony, ProfessionType profession, BlockPos at) {
         VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, at);
+        // Parado: com a IA ligada ele procura cama sozinho e às vezes reserva a do cenário antes de o teste a entregar.
+        villager.setAiDisabled(true);
         VillageColonyMod.WORKERS.register(villager.getUuid(), colony.id()).assign(profession);
         VillageColonyMod.STORAGES.register(WorkerStorage.of(villager.getUuid(),
                 MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(at.south()))));

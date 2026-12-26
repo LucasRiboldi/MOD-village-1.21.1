@@ -7,6 +7,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.Building;
+import com.villagecolony.core.coordination.TickSlices;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.TerrainEdits;
@@ -114,6 +115,65 @@ public class TerrainSnapshotGameTest implements FabricGameTest {
             }
 
             context.complete();
+        });
+    }
+
+    /**
+     * Regra 739: a foto do dia e o relatório do terreno são lidos em pedaços, e a foto em pedaços guarda o mesmo que a feita de
+     * uma vez.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_snapshot_slices", tickLimit = 100)
+    public void thePhotoTakenInPiecesIsTheSame(TestContext context) throws IOException {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        BlockPos base = context.getAbsolutePos(BlockPos.ORIGIN).add(2_950_000, 20, 2_950_000);
+        Path dir = Files.createTempDirectory("vc-terrain");
+
+        force(world, base, true);
+
+        for (int x = 0; x < SIDE; x++) {
+            for (int z = 0; z < SIDE; z++) {
+                world.setBlockState(base.add(x, 1 + (x + z) % 3, z), Blocks.GRASS_BLOCK.getDefaultState());
+            }
+        }
+
+        Colony colony = Colony.create(colonyId, MinecraftTypeAdapter.toColonyPos(base.add(6, 2, 6)));
+
+        colony.restoreBounds(new VillageBounds(base.getX(), base.getY(), base.getZ(), base.getX() + SIDE - 1,
+                base.getY() + 4, base.getZ() + SIDE - 1));
+
+        context.waitAndRun(2, () -> {
+            Path whole = TerrainSnapshot.write(world, colony, "whole", dir, Optional.empty()).orElseThrow();
+            TickSlices.Work report = TerrainReport.of(world, colony, colony.bounds().orElseThrow(), 1);
+            int pieces = 1;
+
+            TerrainSnapshot.later(world, colony, "pieces", dir, Optional.empty());
+
+            while (!report.advance()) {
+                pieces++;
+            }
+
+            context.assertTrue(pieces > 3, "Regra 739: o relatório do dia saiu em " + pieces + " pedaços");
+            context.assertFalse(Files.exists(TerrainSnapshot.fileOf(dir, colony, "pieces")),
+                    "Regra 739: a foto do dia parou o servidor até ficar pronta");
+            context.waitAndRun(40, () -> {
+                try {
+                    JsonObject expected = read(whole);
+                    JsonObject photo = read(TerrainSnapshot.fileOf(dir, colony, "pieces"));
+
+                    for (String part : new String[] {"minX", "minZ", "width", "depth", "y", "kind", "block", "edit", "target",
+                            "palette", "structures", "doors", "mines"}) {
+                        context.assertTrue(expected.get(part).equals(photo.get(part)), "Regra 739: a parte " + part + " mudou");
+                    }
+                } catch (IOException failed) {
+                    throw new IllegalStateException("Regra 739: a foto em pedaços não foi gravada: " + failed, failed);
+                } finally {
+                    force(world, base, false);
+                    delete(dir);
+                }
+
+                context.complete();
+            });
         });
     }
 

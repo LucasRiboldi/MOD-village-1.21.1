@@ -14,18 +14,17 @@ import java.util.Optional;
  * {@link TreeChoice} procura primeiro só a espécie da tarefa, pelas fontes de sempre; sem ela no alcance, a árvore
  * mais perto, como antes. A obra que pede uma espécie aceita outra na parede (Regra 27, madeira intercambiável). Com a
  * obra aberta pedindo tora, vale a árvore da vila mais perto dele, e não a do centro (Regra 404).
- * A árvore ao lado dele também vence a da vez que fica {@value #DETOUR} blocos mais longe, ou
- * {@value #BUILD_DETOUR} com a obra pedindo tora (Regra 667).
+ * A árvore ao lado dele também vence a da vez que fica {@value #DETOUR} blocos mais longe (Regras 667 e 741).
  * Antes de tudo, a árvore natural de dentro da vila (Regra 457); depois o bosque em volta da casa do lenhador (Regra 410,
  * {@link LumberjackGrove}).
  */
 final class WantedTree {
 
-    /** Quanto mais longe que a árvore ao lado dele a da vez pode ficar, em blocos (Regra 667). */
-    static final int DETOUR = 40;
+    /** Quantos blocos a mais que a árvore ao lado dele a da vez pode custar (Regras 404, 667 e 741). */
+    static final int DETOUR = 16;
 
-    /** O mesmo, com a obra aberta pedindo tora (Regra 404). */
-    static final int BUILD_DETOUR = 16;
+    /** Até onde a árvore está ao lado dele, mesmo que a vila ainda não a conheça (Regra 741). */
+    static final int BESIDE = 16;
 
     private WantedTree() {
     }
@@ -52,12 +51,11 @@ final class WantedTree {
         Optional<BlockPos> ordered = byOrder(world, job, here, search, zoned, wanted, groveTree, buildAsks);
         Optional<BlockPos> beside = nearestToHim(world, job, here, zoned, wanted, groveTree);
 
-        int detour = buildAsks ? BUILD_DETOUR : DETOUR;
         boolean centre = !buildAsks && ordered.filter(tree -> TreeOrders.isCentral(job.task.colonyId(), tree)).isPresent();
 
-        // Regra 667: a árvore ao lado dele vence a da vez que custa uma volta longa; sem obra à espera, a do centro fica.
+        // Regras 667 e 741: a árvore ao lado dele vence a da vez que custa uma volta longa; sem obra à espera, a do centro fica.
         return beside.filter(tree -> ordered.isEmpty() || (!centre && Math.sqrt(here.getSquaredDistance(ordered.get()))
-                - Math.sqrt(here.getSquaredDistance(tree)) > detour)).or(() -> ordered);
+                - Math.sqrt(here.getSquaredDistance(tree)) > DETOUR)).or(() -> ordered);
     }
 
     /** A árvore da vez: dentro da vila, no bosque da casa dele e então a busca de sempre (Regras 457, 410 e 198). */
@@ -127,8 +125,8 @@ final class WantedTree {
     }
 
     /**
-     * A árvore conhecida ou do bosque mais perto dele, dentro do alcance da vila — Regra 404: com a obra esperando tora,
-     * cada caminhada até o miolo é tora que chega tarde.
+     * A árvore mais perto dele, dentro do alcance da vila — Regra 404: com a obra esperando tora, cada caminhada até o miolo é
+     * tora que chega tarde. Vale a conhecida, a do bosque e a que está ao lado dele agora (Regra 741).
      */
     private static Optional<BlockPos> nearestToHim(ServerWorld world, LumberjackWork.Job job, BlockPos here,
             Optional<com.villagecolony.core.colony.model.VillageBounds> zoned,
@@ -142,7 +140,9 @@ final class WantedTree {
         Optional<BlockPos> known = com.villagecolony.fabric.integration.VillageTrees.nearest(world, colonyId, here, inReach);
         Optional<BlockPos> grove = VillageGrove.matureTree(colonyId, here, groveTree, world);
 
-        return java.util.stream.Stream.of(known, grove)
+        Optional<BlockPos> seen = TreeScanner.beside(world, here, BESIDE, inReach);
+
+        return java.util.stream.Stream.of(known, grove, seen)
                 .flatMap(Optional::stream)
                 .min(java.util.Comparator.comparingDouble(log -> log.getSquaredDistance(here)));
     }

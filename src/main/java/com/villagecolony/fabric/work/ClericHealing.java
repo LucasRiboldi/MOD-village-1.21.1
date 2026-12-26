@@ -1,6 +1,6 @@
 package com.villagecolony.fabric.work;
 
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.AmbientEntity;
@@ -34,7 +34,7 @@ public final class ClericHealing {
     }
 
     public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(world -> {
+        TickCost.onWorldTick(ClericHealing.class, world -> {
             if (world.getTime() % EVERY == 0) {
                 pass(world);
             }

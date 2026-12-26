@@ -4,8 +4,8 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.world.ColonyDay;
+import com.villagecolony.fabric.world.TickCost;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
@@ -121,7 +121,7 @@ public final class LotJournal {
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(LotJournal::open);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> flush());
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(LotJournal.class, server -> {
             if (server.getOverworld().getTime() % FLUSH_EVERY == 0) {
                 flush();
             }

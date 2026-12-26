@@ -21,19 +21,29 @@ import java.util.UUID;
 /** A leitura do chão de cada coluna da caixa da vila para o plano de alturas ({@link GradeSurvey}, ADR-063). */
 final class GradeGround {
 
-    private GradeGround() {
+    private final ServerWorld world;
+    private final Colony colony;
+    private final int minX;
+    private final int minZ;
+    private final GradePlan.Kind[][] kinds;
+    private final GradePlan.Kind[][] marked;
+    private final boolean[][] covered;
+    private final Optional<BlockPos> mine;
+
+    GradeGround(ServerWorld world, Colony colony, int minX, int minZ, GradePlan.Kind[][] kinds, List<GradeAnchors.Structure> structures) {
+        this.world = world;
+        this.colony = colony;
+        this.minX = minX;
+        this.minZ = minZ;
+        this.kinds = kinds;
+        marked = new GradePlan.Kind[kinds.length][kinds[0].length];
+        covered = footprints(minX, minZ, kinds.length, kinds[0].length, structures);
+        mine = VillageColonyMod.MINES.of(colony.id()).map(found -> MinecraftTypeAdapter.toBlockPos(found.shaft().entry()));
     }
 
-    /** Lê cada coluna e devolve as do jogador que o plano mexe para dar passagem (Regra 603). */
-    static boolean[][] read(ServerWorld world, Colony colony, int minX, int minZ, GradePlan.Kind[][] kinds,
-                          int[][] anchors, int[][] natural, boolean[][] path, boolean[][] guarded,
-                          boolean[][] walked, List<GradeAnchors.Structure> structures) {
-        GradePlan.Kind[][] marked = new GradePlan.Kind[kinds.length][kinds[0].length];
-        boolean[][] covered = footprints(minX, minZ, kinds.length, kinds[0].length, structures);
-        Optional<BlockPos> mine = VillageColonyMod.MINES.of(colony.id())
-                .map(found -> MinecraftTypeAdapter.toBlockPos(found.shaft().entry()));
-
-        for (int dx = 0; dx < kinds.length; dx++) {
+    /** Lê as colunas das fileiras {@code from} até antes de {@code to}. */
+    void read(int from, int to, int[][] anchors, int[][] natural, boolean[][] path, boolean[][] guarded, boolean[][] walked) {
+        for (int dx = from; dx < to; dx++) {
             for (int dz = 0; dz < kinds[0].length; dz++) {
                 int x = minX + dx;
                 int z = minZ + dz;
@@ -66,7 +76,10 @@ final class GradeGround {
                 }
             }
         }
+    }
 
+    /** Depois de todas as fileiras, as colunas do jogador que o plano mexe para dar passagem (Regra 603). */
+    boolean[][] opened(int[][] natural, boolean[][] path, boolean[][] walked) {
         boolean[][] opened = GradePlayerColumns.open(marked, walked, natural, kinds);
 
         for (int dx = 0; dx < kinds.length; dx++) {

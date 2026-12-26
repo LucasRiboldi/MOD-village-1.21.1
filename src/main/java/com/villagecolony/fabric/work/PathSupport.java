@@ -6,7 +6,7 @@ import com.villagecolony.core.construction.model.ColonyRoads;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.integration.RoadIndex;
 import com.villagecolony.fabric.integration.VillageRoad;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -43,7 +43,7 @@ public final class PathSupport {
     }
 
     public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(world -> {
+        TickCost.onWorldTick(PathSupport.class, world -> {
             if (world.getRegistryKey().equals(World.OVERWORLD) && world.getTime() % EVERY == 0) {
                 for (Colony colony : VillageColonyMod.COLONIES.all()) {
                     RoadIndex.roadsOf(colony.id()).ifPresent(roads -> pass(world, colony.id(), roads));

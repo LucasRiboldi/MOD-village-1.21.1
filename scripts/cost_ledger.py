@@ -11,6 +11,11 @@ O grafo de ruas roda fora do ciclo e tem a linha própria, ``VC_COST_ROADS``
 (uma por montagem, Regra 517): tempo da montagem, ligações traçadas e a vez
 que a montagem tinha.
 
+O que o mod faz a cada tique, fora do ciclo, sai na ``VC_COST_TICK`` (Regra
+740, ``WorkCost``, uma a cada 6.000 tiques): por trabalho, o tempo total, a vez
+mais cara e quantas vezes rodou. Aqui vira milissegundos por tique,
+microssegundos por aldeão e o pico, que é a travadinha.
+
 Uso:
     python scripts/cost_ledger.py [log ...]
 
@@ -28,6 +33,9 @@ LINE = re.compile(r"VC_COST version=1 colonies=(\d+)((?: \w+_us=\d+)+)")
 FIELD = re.compile(r"(\w+)_us=(\d+)")
 PHASES = ("detect", "lifecycle", "population", "chests", "planner", "assign", "workers", "other", "total")
 ROADS = re.compile(r"VC_COST_ROADS version=1 colony=\S+ build_us=(\d+) routed=(\d+) budget=(\d+) queued=(\d+)")
+TICKS = re.compile(r"VC_COST_TICK version=1 ticks=(\d+) workers=(\d+)((?: \w+=\d+:\d+:\d+)*)")
+WORK = re.compile(r"(\w+)=(\d+):(\d+):(\d+)")
+MOST_WORKS = 15
 BANDS = ((1, 1, "1 colônia"), (2, 3, "2-3 colônias"), (4, 10**9, "4+ colônias"))
 
 
@@ -68,6 +76,43 @@ def summarize_roads(builds):
     }
 
 
+def parse_ticks(text_lines):
+    """Cada janela vira (tiques, aldeões, {trabalho: (total, maior, vezes)}), em microssegundos."""
+    windows = []
+    for text in text_lines:
+        match = TICKS.search(text)
+        if match:
+            works = {name: (int(total), int(most), int(times)) for name, total, most, times in WORK.findall(match.group(3))}
+            windows.append((int(match.group(1)), int(match.group(2)), works))
+    return windows
+
+
+def summarize_ticks(windows):
+    """(linhas por trabalho, do mais caro ao mais barato; aldeões na média das janelas)."""
+    ticks = sum(window[0] for window in windows)
+    workers = sum(window[1] for window in windows) / len(windows) if windows else 0
+    totals = defaultdict(lambda: [0, 0, 0])
+    for _, _, works in windows:
+        for name, (total, most, times) in works.items():
+            totals[name][0] += total
+            totals[name][1] = max(totals[name][1], most)
+            totals[name][2] += times
+    rows = [{"work": name, "ms_per_tick": total / ticks / 1000, "us_per_worker": total / ticks / workers if workers else 0,
+             "peak_ms": most / 1000, "times": times} for name, (total, most, times) in totals.items() if ticks]
+    return sorted(rows, key=lambda row: -row["ms_per_tick"]), workers
+
+
+def print_ticks(windows):
+    rows, workers = summarize_ticks(windows)
+    total = sum(row["ms_per_tick"] for row in rows)
+    print(f"\nTrabalho do mod a cada tique — {len(windows)} janelas, {workers:.0f} aldeões, {total:.2f} ms por tique (o tique tem 50)")
+    print(f"  {'trabalho':<26} {'ms/tique':>9} {'µs/aldeão':>10} {'pico ms':>9} {'vezes':>8}")
+    for row in rows[:MOST_WORKS]:
+        print(f"  {row['work']:<26} {row['ms_per_tick']:9.3f} {row['us_per_worker']:10.1f} {row['peak_ms']:9.1f} {row['times']:8d}")
+    peaks = sorted(rows, key=lambda row: -row["peak_ms"])[:5]
+    print("  maiores picos: " + ", ".join(f"{row['work']} {row['peak_ms']:.0f} ms" for row in peaks))
+
+
 def band_of(colonies):
     for low, high, label in BANDS:
         if low <= colonies <= high:
@@ -104,10 +149,15 @@ def summarize(samples):
 def main(paths):
     samples = []
     builds = []
+    windows = []
     for path in paths:
         text = list(lines(path))
         samples.extend(parse(text))
         builds.extend(parse_roads(text))
+        windows.extend(parse_ticks(text))
+
+    if windows:
+        print_ticks(windows)
 
     if builds:
         print(f"\nGrafo de ruas — {len(builds)} montagens (média / p95 / máximo)")

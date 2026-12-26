@@ -7,8 +7,8 @@ import com.villagecolony.core.task.model.TaskState;
 import com.villagecolony.core.task.model.TaskTransitions;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.Worker;
+import com.villagecolony.fabric.world.TickCost;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.BlockPos;
@@ -95,7 +95,7 @@ public final class ActionJournal {
         ServerLifecycleEvents.SERVER_STARTED.register(ActionJournal::open);
         ServerLifecycleEvents.BEFORE_SAVE.register((server, flush, force) -> flush());
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> flush());
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(ActionJournal.class, server -> {
             now = server.getOverworld().getTime();
 
             if (now % FLUSH_EVERY == 0) {

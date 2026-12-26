@@ -68,11 +68,11 @@ public class CaveMouthsGameTest implements FabricGameTest {
             SheepEntity sheep = EntityType.SHEEP.create(world);
             sheep.refreshPositionAndAngles(base.add(DEEP), 0, 0);
 
-            CaveMouths.close(world, colony, around -> List.of(sheep));
+            CaveMouths.close(world, colony, colony.bounds().orElseThrow(), around -> List.of(sheep));
             context.assertTrue(world.getBlockState(base.add(MOUTH)).isAir(), "Regra 737: a boca fechou com a ovelha dentro");
 
             sheep.refreshPositionAndAngles(base.add(12, GROUND + 1, 20), 0, 0); // em cima da caverna, no pasto
-            CaveMouths.close(world, colony, around -> List.of(sheep));
+            CaveMouths.close(world, colony, colony.bounds().orElseThrow(), around -> List.of(sheep));
             context.assertFalse(world.getBlockState(base.add(MOUTH)).isAir(), "Regra 737: sem ninguém dentro, a boca devia fechar");
         });
     }

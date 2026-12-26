@@ -14,7 +14,7 @@ import com.villagecolony.fabric.integration.LotGround;
 import com.villagecolony.fabric.integration.RoadIndex;
 import com.villagecolony.fabric.integration.RoadRegionEvents;
 import com.villagecolony.fabric.integration.WorldPathTerrain;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.registry.Registries;
@@ -90,7 +90,7 @@ public final class PathPaving {
     }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(PathPaving.class, server -> {
             ServerWorld world = server.getOverworld();
 
             if (world.getTime() % 10 == 0) {
@@ -184,7 +184,7 @@ public final class PathPaving {
             turn.walked = 0;
 
             if (plan.done()) {
-                KeeperShift.pavingTurnEnded(world, colonyId);
+                KeeperShift.pavingTurnEnded(world, colonyId, floor, false);
                 endTurn(colonyId);
             }
 
@@ -243,7 +243,7 @@ public final class PathPaving {
             }
 
             // Entre uma vez e outra de calçar, o chão (Regra 441).
-            KeeperShift.pavingTurnEnded(world, colonyId);
+            KeeperShift.pavingTurnEnded(world, colonyId, floor, plan.hasBeside(floor, KeeperShift.BESIDE));
             endTurn(colonyId);
         }
     }

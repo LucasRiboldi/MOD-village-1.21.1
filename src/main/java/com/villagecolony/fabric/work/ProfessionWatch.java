@@ -6,7 +6,7 @@ import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.ProfessionLock;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
 
@@ -36,7 +36,7 @@ public final class ProfessionWatch {
     }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(ProfessionWatch.class, server -> {
             ServerWorld world = server.getOverworld();
 
             if (world.getTime() % EVERY != EVERY / 6) {

@@ -6,7 +6,7 @@ import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.world.ColonyDay;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
@@ -56,7 +56,7 @@ public final class GroundKeeper {
     }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(GroundKeeper.class, server -> {
             ServerWorld world = server.getOverworld();
             long now = world.getTime();
 
@@ -210,7 +210,10 @@ public final class GroundKeeper {
         if (levelled > 0) {
             ActionJournal.action(keeper.getUuid(), "LEVELLED", "minecraft:dirt", levelled, keeper.getBlockPos(),
                     "the height plan");
-            count(world, colony.id(), 3, levelled);
+            tally(world, colony.id(), 3, levelled);
+            KeeperShift.worked(colony.id(), GradeWork.targetOf(colony.id(), keeper.getUuid()).isPresent(),
+                    () -> PathLinks.planOf(colony.id()).filter(plan -> plan.hasBeside(keeper.getBlockPos(), KeeperShift.BESIDE))
+                            .isPresent());
             return levelled;
         }
 

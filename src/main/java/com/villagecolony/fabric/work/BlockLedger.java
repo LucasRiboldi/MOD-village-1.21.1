@@ -12,7 +12,7 @@ import com.villagecolony.fabric.integration.ChestWithdrawer;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.VillageFocus;
 import com.villagecolony.fabric.world.ColonyDay;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.server.world.ServerWorld;
@@ -63,7 +63,7 @@ public final class BlockLedger {
     }
 
     public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(world -> {
+        TickCost.onWorldTick(BlockLedger.class, world -> {
             if (world.getRegistryKey().equals(World.OVERWORLD) && world.getTime() % 100 == 0
                     && Math.floorMod(world.getTimeOfDay(), WorkClock.DAY) >= AT) {
                 long day = ColonyDay.of(world);

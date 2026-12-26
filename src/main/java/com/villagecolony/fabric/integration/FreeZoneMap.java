@@ -10,8 +10,8 @@ import com.villagecolony.core.construction.model.FreeGround;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.world.GeneratedVillages;
+import com.villagecolony.fabric.world.TickCost;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
@@ -129,7 +129,7 @@ public final class FreeZoneMap {
     public static void register() {
         ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> chunkChanged(world, chunk.getPos()));
         ServerChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> chunkChanged(world, chunk.getPos()));
-        ServerTickEvents.END_WORLD_TICK.register(FreeZoneMap::tick);
+        TickCost.onWorldTick(FreeZoneMap.class, FreeZoneMap::tick);
     }
 
     private static void tick(ServerWorld world) {

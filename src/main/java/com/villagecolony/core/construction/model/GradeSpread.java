@@ -1,6 +1,6 @@
 package com.villagecolony.core.construction.model;
 
-import java.util.PriorityQueue;
+import java.util.Arrays;
 
 /**
  * O espalhamento de alturas por passos dentro do plano de alturas — ADR-063 §1: o envelope das âncoras e o relevo de
@@ -31,51 +31,84 @@ final class GradeSpread {
 
     /**
      * Espalha {@code seed} pelos passos dentro do plano: com {@code step = 1}, o menor de {@code seed + passos} (o maior
-     * relevo de degrau 1 abaixo da semente); com {@code step = -1}, o maior de {@code seed − passos}. Dijkstra de passo
-     * unitário, que contorna o que fica fora.
+     * relevo de degrau 1 abaixo da semente); com {@code step = -1}, o maior de {@code seed − passos}. A onda contorna o que
+     * fica fora. As fontes entram em ordem de altura, e a coluna alcançada entra no fim da fila: como o passo é sempre 1, a
+     * fila já sai em ordem, e cada coluna passa por ela uma vez só (Regra 739).
      */
     static int[][] spread(int[][] seed, GradePlan.Kind[][] kinds, int step) {
-        int width = kinds.length;
         int depth = kinds[0].length;
-        int[][] value = new int[width][depth];
-        PriorityQueue<int[]> open = new PriorityQueue<>((a, b) -> step > 0 ? Integer.compare(a[2], b[2])
-                : Integer.compare(b[2], a[2]));
+        int[][] value = new int[kinds.length][];
 
-        for (int x = 0; x < width; x++) {
-            for (int z = 0; z < depth; z++) {
-                value[x][z] = seed[x][z];
-
-                if (kinds[x][z] != GradePlan.Kind.OUT && Math.abs(seed[x][z]) < FAR) {
-                    open.add(new int[] {x, z, seed[x][z]});
-                }
-            }
+        for (int x = 0; x < kinds.length; x++) {
+            value[x] = seed[x].clone();
         }
 
-        while (!open.isEmpty()) {
-            int[] cell = open.poll();
+        long[] sources = sources(seed, kinds, step);
+        int[] reached = new int[kinds.length * depth];
+        int source = 0;
+        int first = 0;
+        int end = 0;
 
-            if (cell[2] != value[cell[0]][cell[1]]) {
+        while (source < sources.length || first < end) {
+            boolean seeded = first == end || (source < sources.length
+                    && sources[source] >> 32 <= (long) step * value[reached[first] / depth][reached[first] % depth]);
+            int cell = seeded ? (int) sources[source++] : reached[first++];
+            int atX = cell / depth;
+            int atZ = cell % depth;
+
+            // A fonte que outra já venceu não espalha mais a altura antiga.
+            if (seeded && value[atX][atZ] != seed[atX][atZ]) {
                 continue;
             }
 
+            int next = value[atX][atZ] + step;
+
             for (int[] side : SIDES) {
-                int x = cell[0] + side[0];
-                int z = cell[1] + side[1];
+                int x = atX + side[0];
+                int z = atZ + side[1];
 
-                if (x < 0 || z < 0 || x >= width || z >= depth || kinds[x][z] == GradePlan.Kind.OUT) {
-                    continue;
-                }
-
-                int next = cell[2] + step;
-
-                if (step > 0 ? next < value[x][z] : next > value[x][z]) {
+                if (wins(next, x, z, value, kinds, step)) {
                     value[x][z] = next;
-                    open.add(new int[] {x, z, next});
+                    reached[end++] = x * depth + z;
                 }
             }
         }
 
         return value;
+    }
+
+    /** As sementes que mudam alguma vizinha, em ordem de altura: a altura nos 32 bits de cima, a coluna nos de baixo. */
+    private static long[] sources(int[][] seed, GradePlan.Kind[][] kinds, int step) {
+        int depth = kinds[0].length;
+        long[] sources = new long[kinds.length * depth];
+        int count = 0;
+
+        for (int x = 0; x < kinds.length; x++) {
+            for (int z = 0; z < depth; z++) {
+                if (kinds[x][z] == GradePlan.Kind.OUT || Math.abs(seed[x][z]) >= FAR) {
+                    continue;
+                }
+
+                int next = seed[x][z] + step;
+
+                if (wins(next, x + 1, z, seed, kinds, step) || wins(next, x - 1, z, seed, kinds, step)
+                        || wins(next, x, z + 1, seed, kinds, step) || wins(next, x, z - 1, seed, kinds, step)) {
+                    sources[count++] = (((long) step * seed[x][z]) << 32) | (x * depth + z);
+                }
+            }
+        }
+
+        long[] ordered = Arrays.copyOf(sources, count);
+
+        Arrays.sort(ordered);
+
+        return ordered;
+    }
+
+    /** Se a altura {@code next} é melhor que a que a coluna já tem. */
+    private static boolean wins(int next, int x, int z, int[][] value, GradePlan.Kind[][] kinds, int step) {
+        return x >= 0 && z >= 0 && x < kinds.length && z < kinds[0].length && kinds[x][z] != GradePlan.Kind.OUT
+                && (step > 0 ? next < value[x][z] : next > value[x][z]);
     }
 
     /** Quantas colunas do plano ficam sem altura que caiba entre as âncoras: o envelope de cima abaixo do de baixo. */

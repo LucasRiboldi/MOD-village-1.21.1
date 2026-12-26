@@ -4,7 +4,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.fabric.integration.SiteMarker;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 
@@ -20,7 +20,7 @@ public final class OverlaySync {
     }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(OverlaySync::tick);
+        TickCost.onServerTick(OverlaySync.class, OverlaySync::tick);
     }
 
     private static void tick(MinecraftServer server) {

@@ -3,7 +3,7 @@ package com.villagecolony.fabric.work;
 import com.google.gson.JsonObject;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.WorldSavePath;
 
@@ -35,7 +35,7 @@ public final class AnalyticsLog {
     }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(AnalyticsLog.class, server -> {
             if (server.getTicks() % EVERY == EVERY / 2) {
                 recordAll(server.getOverworld());
             }

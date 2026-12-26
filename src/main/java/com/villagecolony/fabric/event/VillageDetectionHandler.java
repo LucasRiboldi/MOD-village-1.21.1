@@ -32,8 +32,6 @@ import com.villagecolony.fabric.integration.ChestInventoryReader;
 import com.villagecolony.fabric.integration.ChestMarker;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.SimulatedObserver;
-import com.villagecolony.fabric.integration.SiteMarker;
-import com.villagecolony.fabric.integration.VillageMarker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.VillageBiomes;
 import com.villagecolony.fabric.integration.VillageScanner;
@@ -44,22 +42,12 @@ import com.villagecolony.fabric.integration.VillagerScanner;
 import com.villagecolony.fabric.integration.WorkerEquipment;
 import com.villagecolony.fabric.integration.WorkerNameplate;
 import com.villagecolony.fabric.work.IdleLog;
-import com.villagecolony.fabric.work.MinerWork;
-import com.villagecolony.fabric.work.FarmerWork;
-import com.villagecolony.fabric.work.ShepherdWork;
-import com.villagecolony.fabric.work.SmelterWork;
-import com.villagecolony.fabric.work.SurfaceGatheringWork;
 import com.villagecolony.fabric.work.WaitingWork;
 import com.villagecolony.fabric.work.ChestRelief;
 import com.villagecolony.fabric.work.WorkMaterials;
 import com.villagecolony.fabric.work.HousePlans;
-import com.villagecolony.fabric.work.LumberjackWork;
-import com.villagecolony.fabric.work.BuilderWork;
-import com.villagecolony.fabric.work.StrandedEscape;
-import com.villagecolony.fabric.work.VillageMeals;
 import com.villagecolony.fabric.work.ConstructionDemand;
 import com.villagecolony.fabric.work.ConstructionPlanner;
-import com.villagecolony.fabric.work.CraftingWork;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Blocks;
@@ -355,33 +343,7 @@ public final class VillageDetectionHandler {
 
         drainOnePending(overworld);
 
-        // A Regra 2 mora aqui: o lenhador quebra um bloco de cada vez, no
-        // tempo que um jogador com machado de ferro levaria, e para isso
-        // precisa de um passo por tick — não de um passo a cada 600. O
-        // custo é um contador por lenhador; a parte cara, a busca por
-        // árvore, tem orçamento próprio dentro de LumberjackWork.
-        MinerWork.tick(overworld);
-        SmelterWork.tick(overworld);
-        SurfaceGatheringWork.tick(overworld);
-        ShepherdWork.tick(overworld);
-        FarmerWork.tick(overworld);
-        LumberjackWork.tick(overworld);
-        CraftingWork.tick(overworld);
-        BuilderWork.tick(overworld);
-
-        // Quem ficou preso cava a própria saída — E47, 2026-09-24. Uma
-        // passagem por segundo, só para os encalhados; ver StrandedEscape.
-        StrandedEscape.tick(overworld);
-        com.villagecolony.fabric.integration.VanillaProfessionGuard.tick(overworld); // a vaga do jogo sai (Regra 550)
-
-        // A comida do fim do expediente, para a vila crescer por
-        // procriação — N1, 2026-09-24; ver VillageMeals.
-        VillageMeals.tick(overworld);
-
-        // O contorno do lote escolhido — 2026-09-15, pedido do autor. Sai
-        // de graça em 19 de cada 20 tiques; ver SiteMarker.EVERY_TICKS.
-        SiteMarker.tick(overworld, colonyId -> VillageFocus.isWorking(overworld, colonyId));
-        VillageMarker.tick(overworld);
+        TickWork.run(overworld);
 
         tickCounter++;
 
@@ -443,6 +405,7 @@ public final class VillageDetectionHandler {
         ColonyCycleRunner.runColonyCycles(server.getOverworld(), true);
 
         reportIfSlow(startedAt);
+        com.villagecolony.core.coordination.WorkCost.add("ColonyCycle", System.nanoTime() - startedAt);
         CycleCost.sample(System.nanoTime() - startedAt, VillageColonyMod.COLONIES.count())
                 .ifPresent(VillageColonyMod.LOGGER::info);
     }

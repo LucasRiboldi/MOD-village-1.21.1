@@ -8,7 +8,7 @@ import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.VillageFocus;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
@@ -73,7 +73,7 @@ public final class LeafPassage {
     }
 
     public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(world -> {
+        TickCost.onWorldTick(LeafPassage.class, world -> {
             if (!world.getRegistryKey().equals(World.OVERWORLD)) {
                 return;
             }

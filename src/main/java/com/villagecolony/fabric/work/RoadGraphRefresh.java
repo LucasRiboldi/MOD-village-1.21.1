@@ -26,7 +26,7 @@ import com.villagecolony.fabric.integration.RoadRegionEvents;
 import com.villagecolony.fabric.integration.VillageRoad;
 import com.villagecolony.fabric.integration.WorldPathTerrain;
 import com.villagecolony.fabric.world.ColonyDay;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -98,7 +98,7 @@ public final class RoadGraphRefresh {
     }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> tick(server.getOverworld()));
+        TickCost.onServerTick(RoadGraphRefresh.class, server -> tick(server.getOverworld()));
     }
 
     /** Pede a releitura na próxima passada. */

@@ -2,6 +2,8 @@ package com.villagecolony.core.construction.model;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Random;
+
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -10,6 +12,8 @@ class GradeSpreadTest {
 
     private static final GradePlan.Kind F = GradePlan.Kind.FREE;
     private static final GradePlan.Kind O = GradePlan.Kind.OUT;
+
+    private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
     /** Um muro fora do plano com uma passagem: a altura sobe um por passo pelo caminho em volta, não por cima do muro. */
     @Test
@@ -68,6 +72,67 @@ class GradeSpreadTest {
         int[][] high = {{4}, {0}, {3}, {3}};
 
         assertEquals(1, GradeSpread.conflicts(kinds, low, high));
+    }
+
+    /** Regra 739: em terreno sorteado, com coluna fora do plano e sem altura, dá o mesmo que a conta simples. */
+    @Test
+    void matchesTheSlowCount() {
+        Random random = new Random(739);
+
+        for (int round = 0; round < 400; round++) {
+            int width = 1 + random.nextInt(14);
+            int depth = 1 + random.nextInt(14);
+            int step = random.nextBoolean() ? 1 : -1;
+            int empty = random.nextInt(4);
+            int[][] seed = new int[width][depth];
+            GradePlan.Kind[][] kinds = new GradePlan.Kind[width][depth];
+
+            for (int x = 0; x < width; x++) {
+                for (int z = 0; z < depth; z++) {
+                    // A coluna sem altura tem o valor que nunca vence: o maior ao espalhar o menor, e o contrário.
+                    seed[x][z] = random.nextInt(4) < empty ? step * CutLimit.NONE : random.nextInt(60) - 30;
+                    kinds[x][z] = random.nextInt(5) == 0 ? GradePlan.Kind.OUT : GradePlan.Kind.FREE;
+                }
+            }
+
+            assertArrayEquals(slowly(seed, kinds, step), GradeSpread.spread(seed, kinds, step), "rodada " + round + ", passo " + step);
+        }
+    }
+
+    /** A conta mais simples: repete a volta inteira até nada mudar. */
+    private static int[][] slowly(int[][] seed, GradePlan.Kind[][] kinds, int step) {
+        int[][] value = new int[seed.length][];
+
+        for (int x = 0; x < seed.length; x++) {
+            value[x] = seed[x].clone();
+        }
+
+        for (boolean changed = true; changed;) {
+            changed = false;
+
+            for (int x = 0; x < seed.length; x++) {
+                for (int z = 0; z < seed[0].length; z++) {
+                    for (int[] side : SIDES) {
+                        int fromX = x + side[0];
+                        int fromZ = z + side[1];
+
+                        if (kinds[x][z] == GradePlan.Kind.OUT || fromX < 0 || fromZ < 0 || fromX >= seed.length || fromZ >= seed[0].length
+                                || kinds[fromX][fromZ] == GradePlan.Kind.OUT || Math.abs(value[fromX][fromZ]) >= GradeSpread.FAR) {
+                            continue;
+                        }
+
+                        int next = value[fromX][fromZ] + step;
+
+                        if (step > 0 ? next < value[x][z] : next > value[x][z]) {
+                            value[x][z] = next;
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return value;
     }
 
     private static int[] column(int[][] grid) {

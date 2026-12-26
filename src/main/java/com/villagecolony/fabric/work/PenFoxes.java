@@ -3,8 +3,8 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.integration.PenFloors;
+import com.villagecolony.fabric.world.TickCost;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.passive.FoxEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
@@ -46,7 +46,7 @@ public final class PenFoxes {
                 OUTSIDE.remove(fox);
             }
         });
-        ServerTickEvents.END_WORLD_TICK.register(PenFoxes::tick);
+        TickCost.onWorldTick(PenFoxes.class, PenFoxes::tick);
     }
 
     static void tick(ServerWorld world) {

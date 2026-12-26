@@ -14,7 +14,7 @@ import com.villagecolony.fabric.integration.RoadIndex;
 import com.villagecolony.fabric.integration.SiteSurroundings;
 import com.villagecolony.fabric.integration.VillageRoad;
 import com.villagecolony.fabric.work.RoadGraphRefresh;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.MinecraftServer;
@@ -82,7 +82,7 @@ public final class RoadMapSync {
     }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(RoadMapSync.class, server -> {
             if (!WATCHERS.isEmpty() && server.getTicks() % EVERY_TICKS == 0) {
                 tick(server);
             }

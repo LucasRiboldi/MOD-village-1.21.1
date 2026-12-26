@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.331%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.332%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.331 alpha**, candidata de 26-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.331](docs/releases/v0.4.331.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.332 alpha**, candidata de 26-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.332](docs/releases/v0.4.332.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.331 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+Comece a **0.4.332 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
 lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
@@ -1183,6 +1183,9 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 736 | **O pastor não vai aonde não há volta a pé** (opção C do autor 26-12, jogo da 0.4.329; ADR-103, achado 1: 44 das 51 paradas dos pastores foram numa caverna). Antes de buscar um animal ou de ir tosquiar, o mod confere o caminho do animal até o centro da vila, descendo até 3 blocos por vez. Sozinho o pastor sobe 2 blocos; com o animal na corda, 1. Sem volta, o animal fica de lado na coleta (Regra 328), e a tosquia vai para a próxima ovelha. Só com ovelhas sem volta, a tosquia é encerrada como se não houvesse lã. O curral fica fora da conta. Candidata | `WayBackGameTest`, `ShepherdGameTest` |
 | 737 | **A boca de caverna perto das casas é fechada** (opção C do autor 26-12, jogo da 0.4.329; ADR-103, achado 1; completa as Regras 368 e 723). Antes de cada leitura do plano de alturas, a passagem do céu aberto para um vão debaixo da terra, com pelo menos 24 blocos e 5 de fundura, recebe uma parede de chão do piso ao teto. Vale a até 16 blocos de uma construção e para bocas de até 96 blocos. Ficam a mina, a obra do jogador, o porão e a ravina. Com aldeão, jogador, golem ou animal lá dentro, a parede espera a leitura seguinte. Candidata | `CaveMouthsGameTest` |
 | 738 | **Todo nível da mina com salões tem bunker** (opção C do autor 26-12, jogo da 0.4.329; ADR-103, notas 8 a 10: "regrageral para mina: nesta altura deve ter um bunker"; emenda as Regras 434, 507, 692 e 702). A escada abre o salão principal de cada nível, o bunker nasce nele, e só então ela segue. Os outros três salões e as redes continuam para depois. Candidata | `MineStairFirstGameTest`, `MineBunkerGameTest` |
+| 739 | **O trabalho grande do servidor sai em pedaços** (opção C do autor 26-12, jogo da 0.4.329; ADR-103, travada de 0,3 a 0,6 s ao escolher a obra). A leitura do plano de alturas, a das plantas do estilo, o relatório do terreno e a foto do dia são feitas em pedaços, com até 8 ms por tique para todos eles. O pedaço começado vai até o fim. Enquanto a leitura nova não fica pronta, vale o plano anterior; até as plantas serem lidas, cada ofício adianta as peças fixas. O chão em volta da obra que abriu ou acabou espera a leitura que já conta com ela, e vai à altura do plano 16 colunas por pedaço. A primeira leitura da sessão e o comando do jogador continuam de uma vez. Candidata | `TickSlicesTest`, `GradeSpreadTest`, `GradeRefreshGameTest`, `TerrainSnapshotGameTest`, `BiomePiecesGameTest` |
+| 740 | **Cada trabalho do mod diz quanto custa** (opção C do autor 26-12, jogo da 0.4.329; ADR-103, peso crescente sem causa provada). A cada 6.000 tiques, a linha `VC_COST_TICK` do log traz, para cada ofício e para as rotinas da vila, o tempo somado, o maior pico e o número de vezes, com os aldeões do momento. `cost_ledger.py` mostra a tabela, com o custo por aldeão. Candidata | `WorkCostTest`, `test_cost_ledger.py` |
+| 741 | **O próximo alvo é o que está ao lado** (opção C do autor 26-12, jogo da 0.4.329; ADR-103; tempo andando: fazendeiro 71%, lenhador 67% e Zelador 62%; emenda as Regras 52, 404, 441, 514 e 667). Ao lado é a até 16 blocos. O fazendeiro escolhe a lavoura e o canteiro mais perto de onde está; o canteiro ao lado vem antes da lavoura longe, e longe da roça dele ele termina o que há ao lado antes de voltar. O lenhador vê a árvore ao lado mesmo que a vila ainda não a conheça, e ela vence a da vez que fica mais de 16 blocos mais longe. O Zelador com mais do mesmo serviço ao lado, e nada do outro, continua nele até 4 vezes seguidas. Candidata | `NearestTargetGameTest`, `TreeNearestGameTest`, `KeeperShiftTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1418,6 +1421,11 @@ precisam **concordar**.
 | 289, 310 | Emenda de 26-12 (Regra 734) | Os dois donos não varrem mais a plantação toda de cantos opostos: cada um fica com a metade dele |
 | 434, 507 | Emenda de 26-12 (Regra 738) | O bunker é de todo nível com salões, e não mais do 1º, 4º e 7º |
 | 692, 702 | Emenda de 26-12 (Regra 738) | Nenhum nível com salões é só de passagem: a escada abre o salão principal de cada um |
+| 357, 616 | Emenda de 26-12 (Regra 739) | A releitura do plano sai em pedaços: o plano anterior vale até ela acabar, e o chão em volta da obra espera por ela |
+| 323, 361 | Emenda de 26-12 (Regra 739) | O relatório e a foto do dia saem em pedaços, alguns segundos depois do fim do expediente; o arquivo é gravado fora do tique |
+| 52 | Emenda de 26-12 (Regra 741) | Longe da roça dele, o fazendeiro termina o serviço ao lado antes de voltar para ela |
+| 404, 667 | Emenda de 26-12 (Regra 741) | A volta longa são 16 blocos, com obra à espera ou sem ela, e vale a árvore ao lado que a vila ainda não conhece |
+| 441, 514 | Emenda de 26-12 (Regra 741) | O Zelador troca de serviço quando há do outro ao lado, quando acaba o que está ao lado, ou depois de 4 vezes no mesmo |
 
 ---
 
