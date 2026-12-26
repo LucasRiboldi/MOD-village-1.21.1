@@ -208,17 +208,6 @@ public final class Mine {
         return arms.get(index);
     }
 
-    /** Um ramal que ainda aceita picareta, se houver (quem fica com ele é o {@code MineClaims}). */
-    public Optional<Integer> firstArmStillOpen() {
-        for (int index = 0; index < arms.size(); index++) {
-            if (!arms.get(index).isDone()) {
-                return Optional.of(index);
-            }
-        }
-
-        return Optional.empty();
-    }
-
     /**
      * Quantos ramais podem ser repartidos agora: a escada ({@link MineShaft#CARVED}) é de um só; aberta ela, os outros
      * três entram pulando a sala, que fica com o ramal zero ({@link #skipTheSharedHall}, autor 2026-10-11). No nível
@@ -359,11 +348,6 @@ public final class Mine {
     /** Compatibilidade para as chamadas que só precisam saber se a mina desceu. */
     public boolean deepenIfEveryArmIsDone() {
         return advanceIfEveryArmIsDone() == LevelAdvance.DEEPENED;
-    }
-
-    /** Compatibilidade para as chamadas que só precisam saber se a mina desceu. */
-    public boolean deepenIfEveryOpenArmIsDone() {
-        return advanceIfEveryOpenArmIsDone() == LevelAdvance.DEEPENED;
     }
 
     /** Resultado explícito do fim de um nível. */

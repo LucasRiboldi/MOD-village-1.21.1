@@ -385,4 +385,36 @@ class GradeSidesTest {
         assertEquals(null, settled.sideAt(41, 10), "a 17 blocos não é lado de ninguém");
         assertEquals(null, settled.sideAt(22, 10), "dentro da casa não é lado");
     }
+
+    /** Regra 690: os quatro lados de cada construção, no mundo, e o lado de cada coluna em volta. */
+    @Test
+    void eachColumnBelongsToTheSideItIsBeyond() {
+        GradeCorridors.Room room = new GradeCorridors.Room(20, 8, 26, 12, 83);
+        GradeSides.Settled settled = GradeSides.settle(target, natural, kinds, street, held, walked, caps, trunks,
+                List.of(new GradeSides.Base(room, 1, false, List.of())));
+
+        assertEquals(java.util.stream.Stream.of(GradeSides.Face.values())
+                        .map(face -> new LevelledSides.Side(1020, 508, 1026, 512, 83, face)).toList(), settled.sides(1000, 500));
+
+        assertEquals(new GradeSides.Side(0, GradeSides.Face.NORTH), settled.sideAt(23, 0));
+        assertEquals(new GradeSides.Side(0, GradeSides.Face.SOUTH), settled.sideAt(23, DEPTH - 1));
+        assertEquals(new GradeSides.Side(0, GradeSides.Face.WEST), settled.sideAt(19, 10));
+        assertEquals(new GradeSides.Side(0, GradeSides.Face.EAST), settled.sideAt(27, 10));
+        assertEquals(null, settled.sideAt(23, 10), "dentro da construção não há lado");
+        assertEquals(null, settled.sideAt(26, 12), "o canto da pegada é dentro");
+        assertEquals(null, settled.sideAt(WIDTH - 1, 10), "longe de toda construção");
+        assertEquals(null, settled.sideAt(-1, 10));
+        assertEquals(null, settled.sideAt(23, -1));
+        assertEquals(null, settled.sideAt(WIDTH, 10));
+        assertEquals(null, settled.sideAt(23, DEPTH));
+    }
+
+    @Test
+    void theSideStartsAtTheCornerOfTheGrid() {
+        GradeSides.Settled settled = GradeSides.settle(target, natural, kinds, street, held, walked, caps, trunks,
+                List.of(new GradeSides.Base(new GradeCorridors.Room(3, 3, 6, 6, 80), 1, false, List.of())));
+
+        assertEquals(new GradeSides.Side(0, GradeSides.Face.NORTH), settled.sideAt(4, 0));
+        assertEquals(new GradeSides.Side(0, GradeSides.Face.WEST), settled.sideAt(0, 4));
+    }
 }

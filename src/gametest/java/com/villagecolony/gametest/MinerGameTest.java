@@ -4492,7 +4492,7 @@ public class MinerGameTest implements FabricGameTest {
                     "o ramal inundado continua aceitando picareta");
 
             context.assertTrue(
-                    mine.firstArmStillOpen().isPresent(),
+                    !mine.everyArmIsDone(),
                     "a água fechou a mina inteira, e não só o ramal dela");
 
             context.complete();

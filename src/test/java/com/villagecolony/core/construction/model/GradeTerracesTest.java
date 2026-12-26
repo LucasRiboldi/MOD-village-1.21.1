@@ -136,4 +136,37 @@ class GradeTerracesTest {
         assertEquals(70, settle(natural, rooms)[10][4]);
         assertEquals(71, natural[10][4], "o alvo recebido foi mudado");
     }
+
+    /** Regra 613: até 3 blocos em volta de cada casa, na altura dela; à mesma distância de duas, a mais baixa. */
+    @Test
+    void theYardIsThreeBlocksAroundEachHouse() {
+        Room high = new Room(6, 3, 8, 4, 70);
+        Room low = new Room(14, 3, 16, 4, 66);
+
+        for (List<Room> rooms : List.of(List.of(high, low), List.of(low, high))) {
+            int[][] yard = GradeTerraces.yard(WIDTH, DEPTH, rooms);
+
+            for (int x = 0; x < WIDTH; x++) {
+                for (int z = 0; z < DEPTH; z++) {
+                    int toHigh = GradeTerraces.distance(high, x, z);
+                    int toLow = GradeTerraces.distance(low, x, z);
+                    int level = Math.min(toHigh, toLow) > GradeTerraces.MOST ? GradeTerraces.NONE : toHigh < toLow ? 70 : 66;
+
+                    assertEquals(level, yard[x][z], "coluna " + x + ", " + z);
+                }
+            }
+        }
+    }
+
+    @Test
+    void theGroundBesideTheStreetFollowsItInStepsOfOne() {
+        int[][] settled = ground((x, z) -> 70);
+        int[][] road = CutLimit.noAccess(WIDTH, DEPTH);
+        Arrays.fill(road[10], 74);
+
+        int[][] followed = GradeTerraces.follow(settled, kinds(List.of()), road);
+
+        assertArrayEquals(new int[] {70, 71, 72, 73, 74, 73, 72, 71, 70}, row(followed, 6, 14));
+        assertEquals(70, settled[10][4], "o alvo recebido foi mudado");
+    }
 }
