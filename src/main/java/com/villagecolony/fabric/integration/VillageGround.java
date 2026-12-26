@@ -32,7 +32,7 @@ import java.util.Map;
  * postas: as ruas do Minecraft seguem a altura de geração da coluna, que o corte leva junto (Regra 250), então nascem
  * sobre o chão novo.
  *
- * <p>A conta é do {@link VillageBlend}: na vila (cada peça + {@link #CORE_PAD}, Regra 347), degrau de 1 e buraco tampado; em
+ * <p>A conta é do {@link VillageBlend}: na vila (cada peça + {@link #CORE_PAD}, e a casa com o patamar dela, Regras 347 e 730), degrau de 1 e buraco tampado; em
  * volta, até {@link #REACH}, a mistura suave do topo de verdade com o nível da vila, numa faixa de 4 vezes o desnível. Calculada uma
  * vez por vila, com a planta inteira dela e a altura natural do gerador, e guardada: todos os chunks da vila veem a
  * mesma. Cada chunk só mexe nas próprias colunas — corta ou aterra com o bloco de cima e o de baixo da própria
@@ -96,7 +96,7 @@ public final class VillageGround {
             this.doorFronts = Map.copyOf(doorFronts);
         }
 
-        /** O piso da casa, se a coluna é do patamar em volta dela (Regra 305). */
+        /** A altura do patamar da casa, se a coluna é dele (Regras 305 e 730). */
         Integer apronFloor(int x, int z) {
             return aprons.get(com.villagecolony.core.construction.model.ColonyRoads.column(x, z));
         }
@@ -200,14 +200,16 @@ public final class VillageGround {
         int from = chunk.sampleHeightmap(Heightmap.Type.OCEAN_FLOOR_WG, x & 15, z & 15) + SCAN_ABOVE;
         int top = topOf(chunk, x, z, from);
         int target = plan.targetFor(x, z, top);
-        // As peças, entradas e patamares conservam o apoio (Regras 288, 303, 304 e 305).
+        boolean wet = VillageSoil.isWet(chunk, x, z, top);
+        // As peças, entradas e patamares conservam o apoio (Regras 288, 303, 304 e 305). O patamar para na água que a
+        // margem da vila não aterra (Regra 730).
         if (door != null) {
             DoorFronts.shape(world, chunk, x, z, top, door, soil);
-        } else if (apron != null) {
+        } else if (apron != null && (!wet || plan.drainsWater(x, z))) {
             column(world, chunk, x, z, top, apron, true, soil);
-        } else if (founds) {
+        } else if (founds && apron == null) {
             PieceGround.found(world, chunk, x, z, top, target, soil);
-        } else if (shapesShore && VillageSoil.isWet(chunk, x, z, top)) {
+        } else if (shapesShore && wet) {
             if (plan.shore.supportsPiece(localX, localZ)) {
                 column(world, chunk, x, z, top, target, true, soil);
             } else {
@@ -245,12 +247,9 @@ public final class VillageGround {
 
         int[][] natural = new int[width][depth];
         VillageSurface.Kind[][] kinds = new VillageSurface.Kind[width][depth];
-        VillageCore core = VillageCore.of(VillagePieces.footprints(start, minX, minZ, CORE_PAD), width, depth);
-        // O jogo procura a referência a até 8 chunks do início da vila: além disso a geração não alcança.
-        ChunkPos origin = start.getPos();
-        VillageBlend.Area reach = new VillageBlend.Area(
-                (origin.x - REFERENCE_CHUNKS) * 16 - minX, (origin.z - REFERENCE_CHUNKS) * 16 - minZ,
-                (origin.x + REFERENCE_CHUNKS) * 16 + 15 - minX, (origin.z + REFERENCE_CHUNKS) * 16 + 15 - minZ);
+        VillageCore core = VillagePieces.coreOf(start, minX, minZ, width, depth, world.toServerWorld().getStructureTemplateManager(),
+                world.getRegistryManager());
+        VillageBlend.Area reach = reachOf(start.getPos(), minX, minZ, width, depth);
         VillageShore shore = new VillageShore(VillagePieces.footprints(start, minX, minZ, 0),
                 width, depth, minX, minZ, reach);
         int samplesX = (width - 1) / SAMPLE + 2;
@@ -298,6 +297,17 @@ public final class VillageGround {
                 (System.nanoTime() - began) / 1_000_000, placed);
 
         return new Plan(minX, minZ, kinds, shore, shape, doorFronts, aprons);
+    }
+
+    /**
+     * O que a mistura alcança: até 8 chunks do início da vila, onde o jogo procura a referência, e só dentro da área
+     * calculada, para ela acabar rente ao terreno (Regra 730).
+     */
+    static VillageBlend.Area reachOf(ChunkPos origin, int minX, int minZ, int width, int depth) {
+        return new VillageBlend.Area(
+                Math.max(0, (origin.x - REFERENCE_CHUNKS) * 16 - minX), Math.max(0, (origin.z - REFERENCE_CHUNKS) * 16 - minZ),
+                Math.min(width - 1, (origin.x + REFERENCE_CHUNKS) * 16 + 15 - minX),
+                Math.min(depth - 1, (origin.z + REFERENCE_CHUNKS) * 16 + 15 - minZ));
     }
 
     /** A caixa de todas as peças da vila. */
@@ -397,7 +407,7 @@ public final class VillageGround {
     }
 
     /**
-     * Confere o corte e o aterro antes de escrever: blocos de estrutura e líquidos ficam intactos. O minério é chão:
+     * Confere o corte e o aterro antes de escrever: blocos de estrutura e líquidos ficam intactos; a flor não segura a coluna. O minério é chão:
      * a coluna com ele desce como as vizinhas, e não fica de torre (Regra 292).
      */
     static boolean safeColumn(Chunk chunk, int x, int z, int top, int target, boolean drainWater) {
@@ -406,7 +416,7 @@ public final class VillageGround {
             BlockState state = chunk.getBlockState(at.setY(y));
             boolean fluid = !state.getFluidState().isEmpty();
             if ((!drainWater && fluid)
-                    || (!fluid && !state.isAir() && !state.isReplaceable()
+                    || (!fluid && !state.isAir() && !state.isReplaceable() && !isFlora(state)
                     && !SiteSurroundings.isNaturalOrOre(state))) {
                 return false;
             }

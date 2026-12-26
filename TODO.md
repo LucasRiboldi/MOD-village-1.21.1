@@ -13,7 +13,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] Playtest 0.4.327: água dentro dos canteiros de rua; `VC_DAY_TURNED` depois de `/time set day`; Zelador nivelando até o fim do expediente.
   - [x] 0.4.328: faixa reta de 8 blocos na encosta e entre vizinhas, piso de tora em pé como chão e anel reto nas peças pequenas, Regras 727 a 729.
   - [ ] Playtest 0.4.328: casas de encosta com 8 blocos retos em volta; nenhum degrau colado em poste ou canteiro; ninguém parado dentro da `savanna_small_house_7`.
-  - [ ] 0.4.329: chão em volta das casas nivelado na criação do mundo.
+  - [x] 0.4.329: chão em volta das casas nasce reto, até 8 blocos, na criação do mundo, Regra 730.
+  - [ ] Playtest 0.4.329 (mundo novo): 8 blocos retos em volta das casas já na chegada; Zelador com menos chão para mexer; nenhum buraco com flor.
   - [ ] Blocos surgidos sem fabricação: farinha de osso 1.536, lã branca 213, tora de acácia 17, corantes 6.
 - [ ] 🔴 **4 notas do jogo da 0.4.323 (26-12, taiga); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0050-04323-taiga-auditoria.md).
   - [x] 0.4.325: folha longe das construções, madeira certa na receita, pouso no chão e busca de árvores numa passada, Regras 716 a 719 e ADR-100.

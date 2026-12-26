@@ -262,6 +262,106 @@ public class VillageGroundGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 730: com a folga maior das casas, a mistura ainda termina rente ao terreno na borda da área calculada. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_ground_height", tickLimit = 5)
+    public void theBlendEndsAtTheNaturalGroundOnTheEdgeOfTheArea(TestContext context) {
+        int far = VillageGround.REACH;
+        int size = 2 * far + 8;
+        int[][] natural = new int[size][size];
+        VillageSurface.Kind[][] kinds = new VillageSurface.Kind[size][size];
+
+        for (int x = 0; x < size; x++) {
+            java.util.Arrays.fill(natural[x], x < far + 8 ? 70 : 120);
+            java.util.Arrays.fill(kinds[x], VillageSurface.Kind.FREE);
+        }
+
+        VillageBlend.Area house = new VillageBlend.Area(far - VillagePieces.HOUSE_PAD, far - VillagePieces.HOUSE_PAD,
+                far + 7 + VillagePieces.HOUSE_PAD, far + 7 + VillagePieces.HOUSE_PAD);
+        int[][] offsets = VillageBlend.offsets(natural, kinds, house,
+                VillageGround.reachOf(new ChunkPos(0, 0), -size / 2, -size / 2, size, size));
+
+        for (int at = 0; at < size; at++) {
+            for (int edge : new int[] {offsets[at][0], offsets[at][size - 1], offsets[0][at], offsets[size - 1][at]}) {
+                context.assertTrue(Math.abs(edge) <= 1, "Regra 730: na borda da área o chão ficou " + edge + " do terreno, em " + at);
+            }
+        }
+
+        context.complete();
+    }
+
+    /** Regra 730: a flor sobre o chão não impede o aterro; sem ele a coluna vira um buraco no patamar da casa. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_ground_height", tickLimit = 5)
+    public void aFlowerDoesNotLeaveAHoleInTheYard(TestContext context) {
+        ServerWorld world = context.getWorld();
+        ProtoChunk chunk = new ProtoChunk(new ChunkPos(90_008, 90_008), UpgradeData.NO_UPGRADE_DATA, world,
+                world.getRegistryManager().get(RegistryKeys.BIOME), null);
+        int x = chunk.getPos().getStartX();
+        int z = chunk.getPos().getStartZ();
+
+        for (int y = 50; y < 65; y++) {
+            chunk.setBlockState(new BlockPos(x, y, z), Blocks.DIRT.getDefaultState(), false);
+        }
+
+        chunk.setBlockState(new BlockPos(x, 65, z), Blocks.GRASS_BLOCK.getDefaultState(), false);
+        chunk.setBlockState(new BlockPos(x, 66, z), Blocks.POPPY.getDefaultState(), false);
+        Heightmap.populateHeightmaps(chunk, EnumSet.of(Heightmap.Type.WORLD_SURFACE_WG, Heightmap.Type.OCEAN_FLOOR_WG));
+        chunk.setStatus(ChunkStatus.CARVERS);
+
+        VillageGround.column(world, chunk, x, z, VillageGround.topOf(chunk, x, z, 80), 68, true);
+
+        context.assertTrue(chunk.getBlockState(new BlockPos(x, 68, z)).isOf(Blocks.GRASS_BLOCK),
+                "Regra 730: a coluna com flor não subiu: " + chunk.getBlockState(new BlockPos(x, 68, z)));
+        context.assertTrue(chunk.getBlockState(new BlockPos(x, 66, z)).isOf(Blocks.DIRT),
+                "a flor ficou enterrada: " + chunk.getBlockState(new BlockPos(x, 66, z)));
+        context.complete();
+    }
+
+    /** Regra 730: a coluna do patamar que na verdade é lago, longe da casa, continua lago; a colada na casa vira chão. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_ground_height", tickLimit = 5)
+    public void theYardOfAHouseStopsAtTheLake(TestContext context) {
+        ServerWorld world = context.getWorld();
+        ProtoChunk chunk = new ProtoChunk(new ChunkPos(90_006, 90_006), UpgradeData.NO_UPGRADE_DATA, world,
+                world.getRegistryManager().get(RegistryKeys.BIOME), null);
+        int x = chunk.getPos().getStartX();
+        int z = chunk.getPos().getStartZ();
+        int width = 16;
+        VillageBlend.Area house = new VillageBlend.Area(0, 0, 1, 0);
+        VillageBlend.Area bounds = new VillageBlend.Area(0, 0, width - 1, 0);
+        VillageShore shore = new VillageShore(List.of(house), width, 1, x, z, bounds);
+        VillageSurface.Kind[][] kinds = new VillageSurface.Kind[width][1];
+        int[][] natural = new int[width][1];
+        Map<Long, Integer> aprons = new java.util.HashMap<>();
+
+        for (int dx = 0; dx < width; dx++) {
+            natural[dx][0] = 62;
+            kinds[dx][0] = dx <= 9 ? VillageSurface.Kind.FIXED : VillageSurface.Kind.FREE;
+
+            if (dx >= 2 && dx <= 9) {
+                aprons.put(com.villagecolony.core.construction.model.ColonyRoads.column(x + dx, z), 62);
+            }
+
+            chunk.setBlockState(new BlockPos(x + dx, 52, z), Blocks.STONE.getDefaultState(), false);
+
+            for (int y = 53; y <= 62; y++) {
+                chunk.setBlockState(new BlockPos(x + dx, y, z), Blocks.WATER.getDefaultState(), false);
+            }
+        }
+
+        Heightmap.populateHeightmaps(chunk, EnumSet.of(Heightmap.Type.WORLD_SURFACE_WG, Heightmap.Type.OCEAN_FLOOR_WG));
+        chunk.setStatus(ChunkStatus.CARVERS);
+        VillageGround.Plan plan = new VillageGround.Plan(x, z, kinds, shore,
+                VillageBlend.shape(natural, kinds, house, bounds), Map.of(), aprons);
+
+        for (int dx = 2; dx <= 9; dx++) {
+            VillageGround.shapeColumn(world, chunk, x + dx, z, plan, VillageSoil.GRASS);
+        }
+
+        context.assertTrue(chunk.getFluidState(new BlockPos(x + 2, 62, z)).isEmpty(), "a coluna colada na casa ficou água");
+        context.assertFalse(chunk.getFluidState(new BlockPos(x + 9, 62, z)).isEmpty(),
+                "Regra 730: o lago a oito blocos da casa virou chão");
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_ground_height", tickLimit = 5)
     public void theShoreStepsFromSolidRoadIntoShallowWater(TestContext context) {
         ServerWorld world = context.getWorld();

@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.329, o chão em volta das casas nasce reto
+
+Terceira parte da opção C do jogo da 0.4.326 (Regra 730, ADR-102). O patamar da criação do mundo passou de 2 para até 8 blocos. O efeito foi
+medido com `biome_sim.py --days 0 --snapshot` em savana, planície e taiga, antes e depois. A medição mostrou um buraco novo na savana: uma
+papoula impedia o aterro da coluna, defeito que já existia. A revisão achou outro: com a folga maior, a mistura acabava com degrau de 2 na
+borda da área calculada; o alcance agora é cortado por ela.
+Sentinela `fast` `20261226T075708Z`: 2369 unitários, 7 testes de propriedades e 1827 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.328, encosta reta, peças pequenas e piso de tora
 
 Segunda parte da opção C do jogo da 0.4.326 (Regras 727 a 729, ADR-102). A causa da casinha que prende saiu da planta: o piso dela é de tora em

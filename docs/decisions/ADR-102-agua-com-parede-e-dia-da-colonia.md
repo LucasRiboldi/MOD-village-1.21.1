@@ -2,7 +2,7 @@
 
 **Estado.** Opção C escolhida pelo autor em 2026-12-26, sobre a auditoria do jogo da 0.4.326
 (`docs/testing/relatorios/jogo-20261226-0345-04326-savana-auditoria.md`). São três versões. A 0.4.327 entrega as Regras 722 a 726 e a
-0.4.328, as Regras 727 a 729. A outra parte está em "Próximas partes". Emenda a ADR-063 (cota do dia).
+0.4.328, as Regras 727 a 729. A 0.4.329 entrega a Regra 730. Emenda a ADR-063 (cota do dia).
 
 ## Problema
 
@@ -29,10 +29,15 @@
   cada poste, contra a ADR-095. O anel tem um bloco e volta ao terreno em até 6.
 - **O piso de tora em pé é chão quando está na planta** (0.4.328, Regra 728). A planta da peça diz qual tora é da casa e qual é de árvore.
 
+- **O chão em volta da casa nasce na altura dela** (0.4.329, Regra 730). O patamar da criação do mundo passa de 2 para até 8 blocos, a mesma
+  medida do nivelamento. O Zelador fica com o que muda depois. Medido em três vilas recém-criadas, com a mesma semente, a parte do chão
+  entre 3 e 8 blocos que está na altura da casa foi de 40% para 89% na savana, de 70% para 87% na planície e de 64% para 94% na taiga.
+
 ## Limites
 
 - O lago e o rio ficam como estão. A regra só trata a água das peças da vila e a poça pequena.
 - O comando que põe a hora para a frente, dentro do mesmo dia, não vira o dia.
+- O chão que nasce nivelado só vale em mundos novos. Morro a mais de 6 blocos da casa e lago ficam como estão.
 - Mundos antigos ganham a contagem nova a partir do dia em que forem abertos.
 
 ## Alternativas recusadas
@@ -40,7 +45,3 @@
 - **Apagar toda a água dos canteiros:** a peça perderia o enfeite e a roça perderia a irrigação.
 - **Aumentar a cota:** qualquer número fixo volta a parar o serviço numa vila maior.
 - **Contar o dia pelo tempo total do mundo:** com o tempo acelerado ou pulado, o dia do mod e a manhã do jogo se desencontram.
-
-## Próximas partes
-
-- **0.4.329:** o chão em volta das casas nasce nivelado com o mundo.

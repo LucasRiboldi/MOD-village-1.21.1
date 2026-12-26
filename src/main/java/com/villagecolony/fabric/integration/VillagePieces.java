@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.integration;
 
+import com.villagecolony.core.construction.model.VillageAprons;
 import com.villagecolony.core.construction.model.VillageBlend;
 import com.villagecolony.core.construction.model.VillageCore;
 import com.villagecolony.core.construction.model.VillageSurface;
@@ -21,6 +22,9 @@ import java.util.List;
  * jogo grava no chunk: depois de reiniciar, a conta refeita sobre o mesmo ruído dá deslocamento zero.
  */
 final class VillagePieces {
+
+    /** A folga da casa no miolo: o patamar dela e mais dois blocos, onde o degrau de 1 começa (Regra 730). */
+    static final int HOUSE_PAD = VillageAprons.WIDTH + 2;
 
     private VillagePieces() {
     }
@@ -55,6 +59,35 @@ final class VillagePieces {
         return parts;
     }
 
+    /** O miolo da vila: cada peça com a folga dela (Regras 347 e 730). */
+    static VillageCore coreOf(StructureStart start, int minX, int minZ, int width, int depth,
+                              net.minecraft.structure.StructureTemplateManager templates,
+                              net.minecraft.registry.DynamicRegistryManager registries) {
+        List<VillageBlend.Area> parts = footprints(start, minX, minZ, VillageGround.CORE_PAD);
+        parts.addAll(houses(start, minX, minZ, HOUSE_PAD, templates, registries));
+
+        return VillageCore.of(parts, width, depth);
+    }
+
+    /** As caixas das casas (peça rígida com porta) nas coordenadas da grade, com a folga {@code pad}. */
+    static List<VillageBlend.Area> houses(StructureStart start, int minX, int minZ, int pad,
+                                          net.minecraft.structure.StructureTemplateManager templates,
+                                          net.minecraft.registry.DynamicRegistryManager registries) {
+        List<VillageBlend.Area> houses = new ArrayList<>();
+
+        for (StructurePiece piece : start.getChildren()) {
+            if (piece instanceof PoolStructurePiece pool
+                    && pool.getPoolElement().getProjection() == StructurePool.Projection.RIGID
+                    && !DoorFronts.of(pool, templates, registries).isEmpty()) {
+                BlockBox box = piece.getBoundingBox();
+                houses.add(new VillageBlend.Area(box.getMinX() - minX - pad, box.getMinZ() - minZ - pad,
+                        box.getMaxX() - minX + pad, box.getMaxZ() - minZ + pad));
+            }
+        }
+
+        return houses;
+    }
+
     /**
      * O mesmo, e a frente de cada porta das peças, fora delas, fica fixa no piso da porta e entra em {@code doorFronts}
      * (Regra 303); sem moldes ({@code templates} nulo), nenhuma porta é lida.
@@ -78,7 +111,7 @@ final class VillagePieces {
         int[] floors = VillageBlend.settle(natural, kinds, core, reach, rigid.stream().map(Rigid::footprint).toList(),
                 rigid.stream().mapToInt(Rigid::floor).toArray(), attached(rigid),
                 rigid.stream().mapToInt(one -> templates == null
-                        || DoorFronts.of(one.piece(), templates, registries).isEmpty() ? 0 : APRON).toArray());
+                        || DoorFronts.of(one.piece(), templates, registries).isEmpty() ? 0 : VillageAprons.LEAST).toArray());
         int moved = 0;
         int most = 0;
 
@@ -128,15 +161,23 @@ final class VillagePieces {
             entries.add(DoorFronts.of(rigid.get(i).piece(), templates, registries));
         }
 
-        // Regra 305: a casa (peça com porta) ganha um patamar de APRON colunas no piso; na disputa, o piso mais alto. Com
-        // degrau na porta, o patamar fica um abaixo, com a entrada (Regra 313).
+        // Regras 305 e 730: a casa (peça com porta) nasce com o chão em volta na altura dela. Com degrau na porta, o
+        // patamar fica um abaixo do piso, com a entrada (Regra 313).
+        List<VillageAprons.Piece> neighbours = new ArrayList<>();
+        boolean[] held = attached(rigid);
+
         for (int i = 0; i < entries.size(); i++) {
-            if (!entries.get(i).isEmpty()) {
-                int floor = floorOf(rigid.get(i).piece());
-                int level = Math.max(floor - 1, entries.get(i).values().stream().mapToInt(Integer::intValue).min().orElse(floor));
-                apron(rigid.get(i).footprint(), level, natural, kinds, marked, minX, minZ, aprons);
+            int floor = floorOf(rigid.get(i).piece());
+            boolean house = !entries.get(i).isEmpty();
+
+            // O aldeão e o bicho do molde estão no chão de outra peça.
+            if (house || !held[i]) {
+                neighbours.add(new VillageAprons.Piece(rigid.get(i).footprint(), !house ? floor
+                        : Math.max(floor - 1, entries.get(i).values().stream().mapToInt(Integer::intValue).min().orElse(floor)), house));
             }
         }
+
+        yards(VillageAprons.of(natural, kinds, neighbours), natural, kinds, marked, minX, minZ, aprons);
 
         // A entrada de cada porta fica no piso, mesmo dentro da caixa do molde, e vale sobre o patamar (Regra 305).
         for (java.util.Map<Long, Integer> fronts : entries) {
@@ -172,24 +213,14 @@ final class VillagePieces {
         return attached;
     }
 
-    /** Quantas colunas de patamar no piso a casa ganha em volta da caixa (Regra 305). */
-    static final int APRON = 2;
-
-    /** O patamar em volta da pegada, no piso: fixo na conta e moldado até o piso; coluna de peça não entra. */
-    private static void apron(VillageBlend.Area footprint, int floor, int[][] natural, VillageSurface.Kind[][] kinds,
-                              boolean[][] marked, int minX, int minZ, java.util.Map<Long, Integer> aprons) {
-        for (int x = footprint.minX() - APRON; x <= footprint.maxX() + APRON; x++) {
-            for (int z = footprint.minZ() - APRON; z <= footprint.maxZ() + APRON; z++) {
-                if (x < 0 || z < 0 || x >= natural.length || z >= natural[0].length || marked[x][z]) {
-                    continue;
-                }
-
-                long column = com.villagecolony.core.construction.model.ColonyRoads.column(x + minX, z + minZ);
-                Integer level = aprons.get(column);
-
-                if (level == null || floor > level) {
-                    aprons.put(column, floor);
-                    natural[x][z] = floor;
+    /** O patamar das casas: fixo na conta e moldado até a altura dele; coluna de peça não entra. */
+    private static void yards(int[][] levels, int[][] natural, VillageSurface.Kind[][] kinds, boolean[][] marked, int minX,
+                              int minZ, java.util.Map<Long, Integer> aprons) {
+        for (int x = 0; x < natural.length; x++) {
+            for (int z = 0; z < natural[0].length; z++) {
+                if (levels[x][z] != VillageAprons.NONE && !marked[x][z]) {
+                    aprons.put(com.villagecolony.core.construction.model.ColonyRoads.column(x + minX, z + minZ), levels[x][z]);
+                    natural[x][z] = levels[x][z];
                     kinds[x][z] = VillageSurface.Kind.FIXED;
                 }
             }

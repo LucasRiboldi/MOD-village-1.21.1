@@ -83,8 +83,8 @@ public class VillagePiecesGameTest implements FabricGameTest {
     }
 
     /**
-     * Regra 305: a casa ganha um patamar de 2 colunas no piso em volta, e a entrada de cada porta é a primeira coluna à
-     * frente dela sem bloco da estrutura, também no piso — mesmo dentro da caixa do molde.
+     * Regra 305: a casa ganha pelo menos 2 colunas de patamar no piso em volta (até 8, Regra 730), e a entrada de cada porta
+     * é a primeira coluna à frente dela sem bloco da estrutura, também no piso — mesmo dentro da caixa do molde.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_pieces_apron", tickLimit = 5)
     public void aHouseGetsAnApronAndAnEntryOnItsFloor(TestContext context) {
@@ -132,6 +132,47 @@ public class VillagePiecesGameTest implements FabricGameTest {
                                     && (aprons.get(column) != null || doors.get(column) != null),
                             "Regra 305: o patamar em " + x + "," + z + " não ficou em " + apron + ": " + natural[x][z]);
                 }
+            }
+        }
+
+        context.complete();
+    }
+
+    /** Regra 730: numa encosta suave, a casa nasce com oito blocos retos nos quatro lados, e dali o chão vai de 1 em 1. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_pieces_yard", tickLimit = 5)
+    public void aHouseIsBornOnEightFlatBlocks(TestContext context) {
+        StructureTemplateManager templates = context.getWorld().getStructureTemplateManager();
+        var registries = context.getWorld().getRegistryManager();
+        int size = 64;
+        PoolStructurePiece house = house(templates, new BlockPos(28, 100, 28));
+        StructureStart start = new StructureStart(registries.get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_PLAINS),
+                new ChunkPos(0, 0), 0, new StructurePiecesList(List.<StructurePiece>of(house)));
+        int[][] natural = new int[size][size];
+        VillageSurface.Kind[][] kinds = new VillageSurface.Kind[size][size];
+
+        for (int x = 0; x < size; x++) {
+            java.util.Arrays.fill(natural[x], 80 + x / 3);
+            java.util.Arrays.fill(kinds[x], VillageSurface.Kind.FREE);
+        }
+
+        VillageBlend.Area all = new VillageBlend.Area(0, 0, size - 1, size - 1);
+        java.util.Map<Long, Integer> doors = new java.util.HashMap<>();
+        java.util.Map<Long, Integer> aprons = new java.util.HashMap<>();
+        var core = VillagePieces.coreOf(start, 0, 0, size, size, templates, registries);
+
+        VillagePieces.settle(start, natural, kinds, core, all, 0, 0, templates, registries, doors, aprons);
+
+        VillageBlend.Shape shape = VillageBlend.shape(natural, kinds, core, all);
+        BlockBox box = house.getBoundingBox();
+        int middle = (box.getMinZ() + box.getMaxZ()) / 2;
+        int level = shape.target(box.getMinX() - 1, middle, 0);
+
+        for (int away = 1; away <= 10; away++) {
+            for (int x : new int[] {box.getMinX() - away, box.getMaxX() + away}) {
+                int height = shape.target(x, middle, natural[x][middle]);
+
+                context.assertTrue(away > 8 ? Math.abs(height - level) <= away - 8 : height == level,
+                        "Regra 730: a " + away + " blocos da casa, o chão nasce em " + height + " e não em " + level);
             }
         }
 
