@@ -8,11 +8,12 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **Jogo da 0.4.332 (26-12, taiga e neve), notas 50 e 59 contra 67; opção C escolhida, 0.4.333 pronta (Regras 742 a 744, ADR-104), seguem a 0.4.334 e a 0.4.335** — [Auditoria](docs/testing/relatorios/jogo-20261226-1257-04332-taiga-neve-auditoria.md).
-  - [ ] Busca de árvore sem resultado repete a cada tique: até 138 s de servidor em 236 s.
-  - [ ] Nivelamento em encosta cria duas colunas com desnível para cada uma que resolve.
-  - [ ] Frente da porta 1 bloco abaixo do piso prende o morador à noite.
-  - [ ] Alvo sem alcance volta sempre à lista do fazendeiro.
+- [ ] 🔴 **Jogo da 0.4.332 (26-12, taiga e neve), notas 57 e 59 contra 70 (régua 2); opção C escolhida, 0.4.333 e 0.4.334 prontas (Regras 742 a 746, ADR-104), segue a 0.4.335** — [Auditoria](docs/testing/relatorios/jogo-20261226-1257-04332-taiga-neve-auditoria.md).
+  - [x] 0.4.333: busca de árvore sem resultado repetia a cada tique: até 138 s de servidor em 236 s.
+  - [x] 0.4.334: o plano abria degrau novo na encosta (Regras 745 e 746).
+  - [x] 0.4.333: frente da porta 1 bloco abaixo do piso prendia o morador à noite.
+  - [x] 0.4.333: alvo sem alcance voltava sempre à lista do fazendeiro.
+  - [ ] Playtest 0.4.334 (mundo novo com morro): barranco novo perto das casas e se ainda há lote no `/vc lotes`.
 - [ ] 🔴 **10 notas do jogo da 0.4.329 (26-12, savana), nota 65 de 100; opção C escolhida, em três versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0855-04329-savana-auditoria.md).
   - [x] 0.4.330: a casa com escada própria usa o pé da escada, em todas as plantas, Regra 731 e ADR-103.
   - [x] 0.4.331: cada dono com a sua metade da plantação e roça solta com um fazendeiro por vez, Regras 734 e 735.

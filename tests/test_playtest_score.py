@@ -7,9 +7,9 @@ import unittest
 
 from scripts import playtest_score as score
 
-BEST = dict(a_pe=100, a_pe_perto=100, perto_maior2=0, perto_de2=0, perdido=10, andando=10, oficios_fora=0,
+BEST = dict(a_pe=100, a_pe_perto=100, anda_maior2=0, anda_de2=0, perdido=10, andando=10, oficios_fora=0,
             paradas=0, obras_dia=4, ligadas=100, camas=100, ciclo_medio=10, ciclo_p95=20, surgidos=0, defeitos=0, regressoes=0)
-WORST = dict(a_pe=50, a_pe_perto=50, perto_maior2=20, perto_de2=50, perdido=100, andando=100, oficios_fora=100,
+WORST = dict(a_pe=50, a_pe_perto=50, anda_maior2=20, anda_de2=50, perdido=100, andando=100, oficios_fora=100,
              paradas=50, obras_dia=0, ligadas=0, camas=0, ciclo_medio=900, ciclo_p95=900, surgidos=900, defeitos=9, regressoes=9)
 
 
@@ -20,8 +20,8 @@ def state(tick, villagers, beds, mod="0.4.329"):
 
 def terrain(over2=80, two=385):
     return dict(start=dict(dry=1000, reached=900, ways=dict(buildings=21, linked=21),
-                           near=dict(dry=500, reached=490, two=400, over2=100)), end=dict(dry=1000, reached=920, ways=dict(buildings=21, linked=21),
-                         near=dict(dry=500, reached=495, two=two, over2=over2)))
+                           near=dict(dry=500, reached=490, two=400, over2=100, walk_two=50, walk_over2=25)), end=dict(dry=1000, reached=920, ways=dict(buildings=21, linked=21),
+                         near=dict(dry=500, reached=495, two=two, over2=over2, walk_two=20, walk_over2=10)))
 
 
 LOG = [
@@ -68,11 +68,17 @@ class PlaytestScoreTest(unittest.TestCase):
         self.assertEqual(92, values["a_pe"])
         self.assertEqual(99, values["a_pe_perto"])
         self.assertEqual(16, values["perto_maior2"])
+        self.assertEqual((2, 4), (values["anda_maior2"], values["anda_de2"]))
+
+    def test_a_slope_that_is_only_steep_on_the_diagonal_costs_no_point(self):
+        walked = dict(BEST, perto_de2=50, perto_maior2=20)
+
+        self.assertEqual(100, score.grade(walked)["nota"])
 
     def test_the_ground_keeps_how_it_was_born(self):
         found = score.measure(LOG, terrain())
 
-        self.assertEqual(dict(a_pe=90, a_pe_perto=98, perto_maior2=20, perto_de2=80), found["nasceu"])
+        self.assertEqual(dict(a_pe=90, a_pe_perto=98, anda_maior2=5, anda_de2=10, perto_maior2=20, perto_de2=80), found["nasceu"])
         text = score.markdown(score.finish(found), None)
         self.assertIn("| Chão da vila a que se chega a pé | 90% | 92% |", text)
 

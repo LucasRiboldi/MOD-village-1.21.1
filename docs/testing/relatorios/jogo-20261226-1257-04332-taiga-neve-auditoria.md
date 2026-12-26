@@ -1,6 +1,18 @@
 # Auditoria do jogo da 0.4.332 (26-12, 12:10 a 12:57, taiga e planície nevada)
 
-## Nota: 50 na taiga e 59 na neve, contra 67 na 0.4.329
+## Nota corrigida: 57 na taiga e 59 na neve, contra 70 na 0.4.329
+
+**Correção de 26-12, feita ao preparar a 0.4.334.** A primeira entrega dizia 50 e 59 contra 67. A medida contava também o desnível de quina, em diagonal. Uma ladeira perfeita, de 1 em 1, aparecia como degrau de 2, e o aldeão não anda na diagonal entre quinas. Nas quatro direções em que se anda, até 16 blocos das construções:
+
+| Medida | Taiga, começo | Taiga, fim | Neve, começo | Neve, fim |
+|---|---:|---:|---:|---:|
+| Degrau de 2 | 4,5% | 2,0% | 6,9% | 6,1% |
+| Degrau maior que 2 | 2,2% | 2,4% | 5,2% | 6,8% |
+| Os dois juntos | 6,7% | 4,4% | 12,1% | 12,9% |
+
+**O chão da taiga melhorou, e o da neve piorou pouco.** A causa do que piorou também é mais precisa: a cada leitura o plano criava alguns degraus novos, e na leitura seguinte eles já contavam como relevo de sempre. Dos 600 degraus novos da neve, 490 eram pedidos pelo próprio plano. As notas dos quatro jogos foram refeitas com a régua 2 de `scripts/playtest_score.py`: 71 na 0.4.326, 67 na 0.4.329 (70 sem as notas do autor), 57 e 59 na 0.4.332. O texto abaixo é o da primeira entrega, com a régua 1.
+
+## Primeira entrega: 50 na taiga e 59 na neve, contra 67 na 0.4.329
 
 O autor não deixou notas neste jogo. Os 15 pontos de "Notas do autor" ficaram fora da conta nos três jogos. Por isso a 0.4.329, que valia 65 na régua inteira, aparece aqui com 67.
 
@@ -42,7 +54,7 @@ Paradas (4,1 e 3,7 por aldeão e hora, contra 4,3) e blocos surgidos (66 e 59, c
 
 ## Resumo para o jogador
 
-- **O nivelamento piorou o chão perto das casas nos dois mundos.** Em morro, ele faz um pátio plano em volta da casa e joga todo o desnível na beira. Fica um barranco.
+- **O nivelamento piorou o chão perto das casas nos dois mundos** (corrigido no topo: só na neve, e pouco). Em morro, ele faz um pátio plano em volta da casa e joga todo o desnível na beira. Fica um barranco.
 - **O lenhador pesou no jogo.** Sem árvore para cortar, ele procura de novo a cada instante, sem descanso. Na taiga isso tomou mais da metade do tempo do servidor nos últimos quatro minutos medidos.
 - **Um lenhador da neve não entrou em casa por sete noites.** O chão na frente da porta dele ficou 1 bloco abaixo da soleira. É a única das 77 portas dos dois mundos assim.
 - **Os fazendeiros da neve tentaram 21 vezes pegar a mesma planta numa cova.**
@@ -89,7 +101,7 @@ Paradas (4,1 e 3,7 por aldeão e hora, contra 4,3) e blocos surgidos (66 e 59, c
 
 ## Terreno
 
-Medido por `scripts/terrain_evolution.py`, até 16 blocos das construções. **Veredito nos dois mundos: piorou.**
+Medido por `scripts/terrain_evolution.py`, até 16 blocos das construções. **Veredito nos dois mundos: piorou** (com a diagonal; ver a correção no topo).
 
 | Medida | Taiga, começo | Taiga, fim | Neve, começo | Neve, fim |
 |---|---:|---:|---:|---:|

@@ -197,6 +197,45 @@ class GradeSidesTest {
         assertArrayEquals(new int[] {82, 81, 80, 80}, row(settle(wall(0, 4, 80)), 8, 11));
     }
 
+    /** Regra 745: no morro de muitos paredões, o plano não faz barranco novo longe da faixa colada. */
+    @Test
+    void onAHillThePlanMakesNoNewBankAwayFromTheHouse() {
+        java.util.Random random = new java.util.Random(745);
+        int banks = 0;
+
+        for (int round = 0; round < 60; round++) {
+            GradeSidesTest fresh = new GradeSidesTest();
+            int steep = 1 + random.nextInt(3);
+            int cliff = 14 + random.nextInt(12);
+
+            for (int x = 0; x < WIDTH; x++) {
+                for (int z = 0; z < DEPTH; z++) {
+                    fresh.natural[x][z] = 80 + x * steep / 3 + (x + z / 2 > cliff ? 9 : 0) - (z > 16 ? 6 : 0);
+                    fresh.target[x][z] = fresh.natural[x][z];
+                }
+            }
+
+            GradeSides.Base house = new GradeSides.Base(new GradeCorridors.Room(8, 8, 13, 13, 80 + 8 * steep / 3), 1, false, List.of());
+
+            for (int x = 8; x <= 13; x++) {
+                Arrays.fill(fresh.kinds[x], 8, 14, GradePlan.Kind.OUT);
+            }
+
+            int[][] settled = fresh.settle(house);
+
+            for (int x = 0; x + 1 < WIDTH; x++) {
+                for (int z = 0; z < DEPTH; z++) {
+                    boolean beside = x >= 6 && x <= 14 && z >= 7 && z <= 14;
+
+                    banks += !beside && Math.abs(fresh.natural[x][z] - fresh.natural[x + 1][z]) <= 1
+                            && Math.abs(settled[x][z] - settled[x + 1][z]) > 1 ? 1 : 0;
+                }
+            }
+        }
+
+        assertTrue(banks <= 30, "barrancos novos em 60 morros: " + banks);
+    }
+
     /** O chão em que se anda e que o plano não mexe, de {@code minX} a {@code maxX}. */
     private void keep(int minX, int maxX) {
         for (int x = minX; x <= maxX; x++) {

@@ -22,6 +22,8 @@ import java.util.List;
  *   <li><b>O chão mantido (Regra 709):</b> a coluna em que se anda e que o plano não mexe, a do jogador ou a folga da mina, segura o
  *   terreno ao lado dela: dali o corte e o aterro também seguem em degraus de 1.</li>
  *   <li><b>A frente da porta (Regra 688):</b> as colunas de {@code caps} não passam da altura dada.</li>
+ *   <li><b>Nenhum degrau novo (Regra 745):</b> fora da faixa colada, o degrau que o chão de hoje não tem sai do plano
+ *   ({@link GradeNewSteps}), e o chão plano encolhe ali.</li>
  * </ul>
  */
 public final class GradeSides {
@@ -153,7 +155,38 @@ public final class GradeSides {
             return new Settled(target, sides.owner, bases);
         }
 
-        return new Settled(sides.decide(street, held, walked, caps, trunks), sides.owner, bases);
+        int[][] decided = sides.decide(street, held, walked, caps, trunks);
+
+        return new Settled(GradeNewSteps.without(decided, natural, sides.ground(walked), sides.fixed(held, caps), street), sides.owner,
+                bases);
+    }
+
+    /** As colunas cujo degrau conta: a que o plano decide e a mantida em que se anda. */
+    private boolean[][] ground(boolean[][] walked) {
+        boolean[][] ground = new boolean[width][depth];
+
+        for (int x = 0; x < width; x++) {
+            for (int z = 0; z < depth; z++) {
+                ground[x][z] = kinds[x][z] != GradePlan.Kind.OUT || walked[x][z];
+            }
+        }
+
+        return ground;
+    }
+
+    /** As colunas que ficam na altura decidida: a que não é decidida aqui, a faixa colada, a frente de porta e a de teto baixo. */
+    private boolean[][] fixed(boolean[][] held, int[][] caps) {
+        int[][] rings = rings(held);
+        boolean[][] fixed = new boolean[width][depth];
+
+        for (int x = 0; x < width; x++) {
+            for (int z = 0; z < depth; z++) {
+                fixed[x][z] = kinds[x][z] == GradePlan.Kind.OUT || held[x][z] || away[x][z] == 0 || rings[x][z] != CutLimit.NONE
+                        || natural[x][z] > caps[x][z];
+            }
+        }
+
+        return fixed;
     }
 
     /** A construção mais perto de cada coluna; à mesma distância, a mais baixa. */

@@ -24,6 +24,9 @@ import net.minecraft.world.biome.Biome;
  */
 public final class Arena {
 
+    /** A largura do campo em volta do lote: até onde a escolha do lote olha. */
+    private static final int FIELD = 18;
+
     private Arena() {
     }
 
@@ -114,6 +117,19 @@ public final class Arena {
         for (int x = 0; x < size; x++) {
             for (int z = 0; z < size; z++) {
                 context.setBlockState(new BlockPos(x, y, z), block);
+            }
+        }
+    }
+
+    /**
+     * O campo em volta da plataforma do teste, só o anel de fora dos dois cantos relativos. A plataforma pequena no ar é, para a
+     * escolha do lote, um morro que nenhuma escada alcança (Regra 746).
+     */
+    public static void field(TestContext context, BlockPos lowCorner, BlockPos highCorner, BlockState block) {
+        for (BlockPos pos : BlockPos.iterate(lowCorner.add(-FIELD, 0, -FIELD), highCorner.add(FIELD, 0, FIELD))) {
+            if (pos.getX() < lowCorner.getX() || pos.getX() > highCorner.getX() || pos.getZ() < lowCorner.getZ()
+                    || pos.getZ() > highCorner.getZ()) {
+                context.getWorld().setBlockState(context.getAbsolutePos(pos), block, Block.NOTIFY_LISTENERS);
             }
         }
     }

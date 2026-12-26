@@ -14,8 +14,8 @@ import java.util.UUID;
 import java.util.function.IntBinaryOperator;
 
 /**
- * Regras 459 e 590: no morro, o lote corta até 8 e aterra até 4, e vale com 2 lados acessíveis ligados por fora. Fora da
- * arena, porque o teto de barreira dela fica a 8 do chão.
+ * Regras 459, 590 e 746: no morro, o lote corta até 8 e aterra até 4, vale com 2 lados acessíveis ligados por fora, e só onde a
+ * escada de um bloco por coluna chega ao morro. Fora da arena, porque o teto de barreira dela fica a 8 do chão.
  */
 public class HillLotGameTest implements FabricGameTest {
 
@@ -84,22 +84,46 @@ public class HillLotGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** Areia com o topo da coluna (dx, dz) em {@code rua + height(dx, dz)}, longe da arena. */
+    /** Regra 746: o paredão de 20 a oito blocos do lote pediria muro; o de 12 cabe na escada de até dezesseis blocos. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hill_lot")
+    public void aLotWhoseStairNeverReachesTheHillIsRefused(TestContext context) {
+        for (int rise : new int[] {12, 20}) {
+            BlockPos origin = terrain(context, 400 + 10 * rise, 17,
+                    (dx, dz) -> dx < -8 || dz < -8 || dx >= SIDE + 8 || dz >= SIDE + 8 ? rise : 0);
+
+            try {
+                Optional<Integer> floor = LotLevel.flatGroundAt(context.getWorld(), UUID.randomUUID(), origin.getX(),
+                        origin.getZ(), origin.getY(), origin.getY(), new ColonyPos(SIDE, 3, SIDE));
+
+                context.assertTrue(floor.isPresent() == (rise == 12), "Regra 746: com o morro " + rise + " acima, o lote deu " + floor);
+            } finally {
+                clear(context, origin, 17);
+            }
+        }
+
+        context.complete();
+    }
+
     private static BlockPos terrain(TestContext context, int offset, IntBinaryOperator height) {
+        return terrain(context, offset, AROUND, height);
+    }
+
+    /** Areia com o topo da coluna (dx, dz) em {@code rua + height(dx, dz)}, longe da arena, até {@code around} blocos do lote. */
+    private static BlockPos terrain(TestContext context, int offset, int around, IntBinaryOperator height) {
         ServerWorld world = context.getWorld();
         BlockPos origin = context.getAbsolutePos(new BlockPos(1, 4, 1)).add(1_000_000, 0, 3_100_000 + offset);
 
-        for (int dx = -AROUND; dx < SIDE + AROUND; dx += 4) {
-            for (int dz = -AROUND; dz < SIDE + AROUND; dz += 4) {
+        for (int dx = -around; dx < SIDE + around; dx += 4) {
+            for (int dz = -around; dz < SIDE + around; dz += 4) {
                 world.getChunk(origin.add(dx, 0, dz));
             }
         }
-        world.getChunk(origin.add(SIDE + AROUND, 0, SIDE + AROUND));
+        world.getChunk(origin.add(SIDE + around, 0, SIDE + around));
 
-        for (int dx = -AROUND; dx < SIDE + AROUND; dx++) {
-            for (int dz = -AROUND; dz < SIDE + AROUND; dz++) {
+        for (int dx = -around; dx < SIDE + around; dx++) {
+            for (int dz = -around; dz < SIDE + around; dz++) {
                 int top = height.applyAsInt(dx, dz);
-                for (int dy = -8; dy <= 12; dy++) {
+                for (int dy = -8; dy <= 22; dy++) {
                     Block block = dy > top ? Blocks.AIR : dy < top - 1 ? Blocks.STONE : Blocks.SAND;
                     world.setBlockState(origin.add(dx, dy, dz), block.getDefaultState());
                 }
@@ -110,8 +134,12 @@ public class HillLotGameTest implements FabricGameTest {
     }
 
     private static void clear(TestContext context, BlockPos origin) {
-        for (BlockPos pos : BlockPos.iterate(origin.add(-AROUND, -8, -AROUND),
-                origin.add(SIDE + AROUND - 1, 12, SIDE + AROUND - 1))) {
+        clear(context, origin, AROUND);
+    }
+
+    private static void clear(TestContext context, BlockPos origin, int around) {
+        for (BlockPos pos : BlockPos.iterate(origin.add(-around, -8, -around),
+                origin.add(SIDE + around - 1, 22, SIDE + around - 1))) {
             context.getWorld().setBlockState(pos, Blocks.AIR.getDefaultState());
         }
     }

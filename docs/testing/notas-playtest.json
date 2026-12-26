@@ -9,7 +9,9 @@
    "a_pe": 99.2,
    "a_pe_perto": 99.5,
    "perto_maior2": 3.4,
-   "perto_de2": 9.4
+   "perto_de2": 9.4,
+   "anda_de2": 2.6,
+   "anda_maior2": 2.3
   },
   "medidas": {
    "a_pe": 99.3,
@@ -27,13 +29,15 @@
    "ciclo_p95": 84.0,
    "surgidos": 105.2,
    "defeitos": 3,
-   "regressoes": 0
+   "regressoes": 0,
+   "anda_de2": 1.7,
+   "anda_maior2": 0.5
   },
-  "regua": 1,
-  "nota": 66,
+  "regua": 2,
+  "nota": 71,
   "grupos": {
    "Terreno": [
-    15.8,
+    21.0,
     25
    ],
    "Aldeões": [
@@ -68,7 +72,9 @@
    "a_pe": 92.0,
    "a_pe_perto": 99.6,
    "perto_maior2": 1.4,
-   "perto_de2": 3.1
+   "perto_de2": 3.1,
+   "anda_de2": 1.1,
+   "anda_maior2": 0.9
   },
   "medidas": {
    "a_pe": 92.2,
@@ -86,13 +92,15 @@
    "ciclo_p95": 353.7,
    "surgidos": 69.5,
    "defeitos": 3,
-   "regressoes": 1
+   "regressoes": 1,
+   "anda_de2": 0.3,
+   "anda_maior2": 0.3
   },
-  "regua": 1,
-  "nota": 65,
+  "regua": 2,
+  "nota": 67,
   "grupos": {
    "Terreno": [
-    19.3,
+    21.4,
     25
    ],
    "Aldeões": [
@@ -127,7 +135,9 @@
    "a_pe": 83.9,
    "a_pe_perto": 99.7,
    "perto_maior2": 4.3,
-   "perto_de2": 7.8
+   "perto_de2": 7.8,
+   "anda_de2": 4.5,
+   "anda_maior2": 2.2
   },
   "medidas": {
    "a_pe": 84.0,
@@ -145,14 +155,16 @@
    "ciclo_p95": 141.0,
    "surgidos": 66.0,
    "defeitos": null,
-   "regressoes": null
+   "regressoes": null,
+   "anda_de2": 2.0,
+   "anda_maior2": 2.4
   },
   "observacao": "Dois jogos gravaram no mesmo latest.log. O log guardou 63% desta vila: paradas e surgidos divididos por essa parte. O autor não deixou notas: as medidas de notas ficam sem dado.",
-  "regua": 1,
-  "nota": 50,
+  "regua": 2,
+  "nota": 57,
   "grupos": {
    "Terreno": [
-    6.0,
+    11.6,
     25
    ],
    "Aldeões": [
@@ -183,7 +195,9 @@
    "a_pe": 98.8,
    "a_pe_perto": 99.3,
    "perto_maior2": 8.9,
-   "perto_de2": 22.0
+   "perto_de2": 22.0,
+   "anda_de2": 6.9,
+   "anda_maior2": 5.2
   },
   "medidas": {
    "a_pe": 98.7,
@@ -201,10 +215,12 @@
    "ciclo_p95": 108.9,
    "surgidos": 59.3,
    "defeitos": null,
-   "regressoes": null
+   "regressoes": null,
+   "anda_de2": 6.1,
+   "anda_maior2": 6.8
   },
   "observacao": "Dois jogos gravaram no mesmo latest.log. O log guardou 57% desta vila: paradas e surgidos divididos por essa parte. O autor não deixou notas: as medidas de notas ficam sem dado.",
-  "regua": 1,
+  "regua": 2,
   "nota": 59,
   "grupos": {
    "Terreno": [

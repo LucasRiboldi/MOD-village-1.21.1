@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 630
+- **Cita a regra:** 632
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -696,7 +696,7 @@ classe prova menos ainda.
 | 684 | O lenhador para no teto de troncos (opção B do autor 25-12, jogo da 0.4.310: 922 troncos… | cita | TreeOrdersGameTest |
 | 685 | Só se nivela o lado das construções, até 16 blocos (opção B do autor 25-12, jogo da 0.4.3… | cita | GradeSidesGameTest, GradeSidesTest |
 | 686 | A base da construção fica inteira na altura da entrada (opção B do autor 25-12, jogo da 0… | cita | GradeRampGameTest, GradeSidesGameTest, GradeSidesTest |
-| 687 | Onde a escada não cabe, o degrau alto fica no meio do vão (opção B do autor 25-12, jogo d… | cita | GradeRampGameTest, GradeSidesGameTest, GradeSidesTest |
+| 687 | Onde a escada não cabe, o degrau alto fica no meio do vão (opção B do autor 25-12, jogo d… | cita | GradeNewStepsTest, GradeRampGameTest, GradeSidesGameTest |
 | 688 | O plano e a limpeza da porta pedem a mesma altura (opção B do autor 25-12, jogo da 0.4.31… | cita | GradeSidesGameTest, GradeSidesTest |
 | 689 | A zona de quem nivela é um lado de construção (opção B do autor 25-12, jogo da 0.4.312; A… | cita | GradeSideRestGameTest |
 | 690 | O lado pronto descansa três dias (opção B do autor 25-12, jogo da 0.4.312; ADR-095: "luga… | cita | GradeSideRestGameTest, LevelledSidesSavedDataTest, LevelledSidesTest |
@@ -754,3 +754,5 @@ classe prova menos ainda.
 | 742 | O lenhador que não acha árvore descansa (opção C do autor 26-12, jogo da 0.4.332; ADR-104… | cita | LumberjackTurnGameTest, TreeSearchRestTest |
 | 743 | O chão colado à porta é rente ao piso dela (opção C do autor 26-12, jogo da 0.4.332; ADR-… | cita | DoorFrontsGameTest, GradeSettledGameTest |
 | 744 | A planta a que ninguém chega sai da lista de todos (opção C do autor 26-12, jogo da 0.4.3… | cita | FarmRoundGameTest, FarmerSetAsideTest |
+| 745 | O nivelamento não cria degrau onde o chão não tem (opção C do autor 26-12, jogo da 0.4.33… | cita | GradeNewStepsTest, GradeSidesTest |
+| 746 | O lote que pediria muro é recusado (opção C do autor 26-12, jogo da 0.4.332; ADR-104: cas… | cita | Arena, HillLotGameTest |

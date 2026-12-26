@@ -90,6 +90,7 @@ public class StripLotGameTest implements FabricGameTest {
 
         // Vila em z 0..5 com a rua em z=5; faixa ao sul em z 6..21; duna em z=7, com volta em x 9..10.
         Arena.clear(context, new BlockPos(-3, Y - 3, -3), new BlockPos(13, Y + 10, 24));
+        Arena.field(context, new BlockPos(-3, Y, -3), new BlockPos(13, Y, 24), Blocks.DIRT.getDefaultState());
         floor(context, 0, 10, 0, 21);
 
         for (int x = 0; x <= 10; x++) {
@@ -128,6 +129,7 @@ public class StripLotGameTest implements FabricGameTest {
         }
 
         StripLot.clearAll();
+        Arena.field(context, new BlockPos(-3, Y, -3), new BlockPos(13, Y, 24), Blocks.AIR.getDefaultState());
         context.complete();
     }
 

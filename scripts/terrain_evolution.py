@@ -159,11 +159,11 @@ def cover(boxes, margin):
             for z in range(box[1] - margin, box[3] + margin + 1)}
 
 
-def drops_of(ground):
-    """O maior desnível de cada coluna para as oito em volta."""
+def drops_of(ground, sides=AROUND):
+    """O maior desnível de cada coluna para as oito em volta, ou só para as de `sides`."""
     found = {}
     for (x, z), y in ground.items():
-        around = [abs(ground[x + dx, z + dz] - y) for dx, dz in AROUND if (x + dx, z + dz) in ground]
+        around = [abs(ground[x + dx, z + dz] - y) for dx, dz in sides if (x + dx, z + dz) in ground]
         found[x, z] = max(around, default=0)
     return found
 
@@ -214,6 +214,7 @@ def measure(cells, area, near, center, boxes, doors=None):
     """Os números de um momento, só nas colunas da área."""
     ground = {key: cells[key].height for key in area if key in cells and cells[key].height is not None}
     drops = drops_of(ground)
+    walked = drops_of(ground, chronicle.CARDINAL)
     floors = {key: cell.floors for key, cell in cells.items()}
     steps = steps_from_center(floors, center, ground)
     reached = {(floor.x, floor.z) for floor in steps} & ground.keys()
@@ -223,7 +224,8 @@ def measure(cells, area, near, center, boxes, doors=None):
                 worst=max(drops.values(), default=0), reached=len(reached), doors=doors,
                 ways=ways(steps, ground, boxes),
                 near=dict(dry=len(beside), two=sum(drops[key] == 2 for key in beside),
-                          over2=sum(drops[key] > 2 for key in beside), reached=len(reached & beside))), drops
+                          over2=sum(drops[key] > 2 for key in beside), walk_two=sum(walked[key] == 2 for key in beside),
+                          walk_over2=sum(walked[key] > 2 for key in beside), reached=len(reached & beside))), drops
 
 
 def groups(keys):
@@ -367,6 +369,10 @@ def markdown(result):
               f"| Passos do centro até a construção, em média | {number(before['steps'])} | {number(after['steps'])} | | |"]
     lines.append(f"| Maior desnível entre vizinhas | {start['worst']} | {end['worst']} | {end['worst'] - start['worst']:+d} | |")
     lines += ["", f"Só até {NEAR} blocos das construções, onde a vila nivela:", "", *head, *table(start["near"], end["near"]),
+              *(compared(f"{name} numa das quatro direções em que se anda", start["near"][key], end["near"][key],
+                         start["near"]["dry"], end["near"]["dry"])
+                for name, key in (("Desnível de 2", "walk_two"), ("Desnível maior que 2", "walk_over2"))),
+              "", "A ladeira de 1 em 1 em diagonal conta desnível de 2 na primeira linha e nenhum nas duas últimas.",
               "", "## Linha do tempo", "", "| Registro | Minuto | Hora | Desnível 2 | Maior que 2 | A pé do centro | Portas sem caminho |",
               "|---|---:|---|---:|---:|---:|---:|"]
     lines += [f"| {row['revision']} | {number(row['minute'])} | {row['clock'] or '-'} | {number(row['two'])} | {number(row['over2'])} "

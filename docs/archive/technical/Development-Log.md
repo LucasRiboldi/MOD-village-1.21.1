@@ -2,6 +2,15 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.334, nenhum degrau novo no plano e lote sem muro
+
+Segunda parte da opção C do jogo da 0.4.332 (Regras 745 e 746, ADR-104). Classe nova: `GradeNewSteps`, último passo de `GradeSides`. A
+primeira versão voltava toda coluna ao chão de hoje e partia em dois o muro da Regra 687; agora cada trecho só muda se sobrar menos degrau.
+A Regra 746 recusou o lote de três GameTests montados em plataforma pequena no ar, onde a borda é um abismo de verdade: eles ganharam campo
+em volta (`Arena.field`), e a regra ficou como está. A medida do terreno contava a diagonal e fazia a ladeira parecer degrau; a régua da nota
+passou para a versão 2, e as quatro sessões guardadas foram medidas de novo pelas fotos.
+Sentinela `fast` `20261226T181004Z`: 2397 unitários, 7 testes de propriedades e 1854 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.333, busca com descanso, porta rente e planta fora de alcance
 
 Primeira parte da opção C do jogo da 0.4.332 (Regras 742 a 744, ADR-104). Classe nova: `TreeSearchRest`. O primeiro desenho dava 20 tiques

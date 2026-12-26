@@ -2,6 +2,7 @@ package com.villagecolony.fabric.integration;
 
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.content.ModContent;
+import com.villagecolony.gametest.Arena;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -30,12 +31,17 @@ public class LotLightDecorGameTest implements FabricGameTest {
         }
     }
 
+    private static void field(TestContext context, int y, BlockState block) {
+        Arena.field(context, new BlockPos(0, y, 0), new BlockPos(9, y, 9), block);
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lot_light_decor", tickLimit = 20)
     public void aCandleOrATorchDoesNotRefuseTheLot(TestContext context) {
         ServerWorld world = context.getWorld();
         BlockPos origin = context.getAbsolutePos(new BlockPos(2, 60, 2));
 
         ground(world, origin);
+        field(context, 60, Blocks.GRASS_BLOCK.getDefaultState());
 
         try {
             UUID colony = UUID.randomUUID();
@@ -58,6 +64,7 @@ public class LotLightDecorGameTest implements FabricGameTest {
                     "um bloco de verdade tem de continuar recusando o lote");
         } finally {
             clean(world, origin);
+            field(context, 60, Blocks.AIR.getDefaultState());
         }
 
         context.complete();
@@ -70,6 +77,7 @@ public class LotLightDecorGameTest implements FabricGameTest {
         BlockPos origin = context.getAbsolutePos(new BlockPos(2, 100, 2));
 
         ground(world, origin);
+        field(context, 100, Blocks.GRASS_BLOCK.getDefaultState());
 
         try {
             world.setBlockState(origin.add(2, 1, 2), Blocks.SOUL_TORCH.getDefaultState(), 18);
@@ -78,6 +86,7 @@ public class LotLightDecorGameTest implements FabricGameTest {
                     "Regra 108: a tocha das almas passou como vela");
         } finally {
             clean(world, origin);
+            field(context, 100, Blocks.AIR.getDefaultState());
         }
 
         context.complete();

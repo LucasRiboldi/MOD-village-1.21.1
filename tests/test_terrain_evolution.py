@@ -71,6 +71,23 @@ class TerrainEvolutionTest(unittest.TestCase):
         self.assertEqual((1, 1), (result["raised"]["columns"], result["lowered"]["columns"]))
         self.assertEqual((2, 0, 0), (result["solved"], result["created"], result["kept"]))
 
+    def test_a_diagonal_slope_is_a_drop_only_across_the_corner(self):
+        """A ladeira de 1 em 1 em diagonal: 2 blocos de quina, 1 em cada passo do aldeão."""
+        ground = {(x, z): 64 + x + z for x in range(4) for z in range(4)}
+
+        self.assertEqual(2, max(evolution.drops_of(ground).values()))
+        self.assertEqual(1, max(evolution.drops_of(ground, evolution.chronicle.CARDINAL).values()))
+
+    def test_the_drops_on_the_way_are_counted_near_the_buildings(self):
+        folder = write(self.root / COLONY, frame(1, 0, 0, [64, 64, 64, 67, 67, 69], structures=[box("small_house", 0)]),
+                       frame(2, 1, 0, [0] * 6, changes=[column(3, 65)], structures=[box("small_house", 0)]))
+        result = evolution.evaluate(evolution.read_chronicle(folder))
+        start, end = result["start"]["near"], result["end"]["near"]
+
+        self.assertEqual((2, 2), (start["walk_two"], start["walk_over2"]))
+        self.assertEqual((3, 0), (end["walk_two"], end["walk_over2"]))
+        self.assertIn("quatro direções em que se anda", evolution.markdown(result))
+
     def test_a_new_hole_is_worse_and_its_place_is_named(self):
         folder = write(self.root / COLONY, frame(1, 0, 0, [64] * 8, structures=[box("smelter", 7)]),
                        frame(2, 1, 0, [0] * 8, structures=[box("smelter", 7)], changes=[column(4, 61, by=2)]))
