@@ -40,10 +40,11 @@ final class SmallPieceGround {
      * @param street a rua, que segue o perfil dela (Regra 443)
      * @param held o que o nivelamento não mexe
      * @param fronts a frente de cada porta
+     * @param walked se dá para andar na coluna, também na que o plano não mexe
      */
     static int[][] flatten(ServerWorld world, Colony colony, List<GradeAnchors.Structure> structures, int minX, int minZ,
                            int[][] natural, int[][] target, GradePlan.Kind[][] kinds, boolean[][] street, boolean[][] held,
-                           boolean[][] fronts) {
+                           boolean[][] fronts, boolean[][] walked) {
         boolean[][] kept = new boolean[kinds.length][kinds[0].length];
 
         for (int x = 0; x < kinds.length; x++) {
@@ -63,16 +64,19 @@ final class SmallPieceGround {
             }
         }
 
-        return GradeSmallPieces.flatten(target, kinds, kept, piecesOf(world, colony, minX, minZ, natural));
+        return GradeSmallPieces.flatten(target, kinds, kept, piecesOf(world, colony, minX, minZ, natural, target, kinds, walked));
     }
 
-    private static List<GradeSmallPieces.Piece> piecesOf(ServerWorld world, Colony colony, int minX, int minZ, int[][] natural) {
+    private static List<GradeSmallPieces.Piece> piecesOf(ServerWorld world, Colony colony, int minX, int minZ, int[][] natural,
+                                                          int[][] target, GradePlan.Kind[][] kinds, boolean[][] walked) {
         List<GradeSmallPieces.Piece> pieces = new ArrayList<>();
         int hubX = colony.center().x();
         int hubZ = colony.center().z();
 
         for (GeneratedVillages.Ground ornament : GeneratedVillages.ornamentGroundsAt(world, hubX, hubZ)) {
-            add(pieces, columns(ornament.box(), 0, minX, minZ, natural, (x, z) -> ornament.floor()));
+            // A praça desce a encosta com o chão dela: onde se anda, a altura é a da coluna (Regra 753).
+            add(pieces, columns(ornament.box(), 0, minX, minZ, natural, (x, z) -> walked[x - minX][z - minZ]
+                    && kinds[x - minX][z - minZ] != GradePlan.Kind.FREE ? natural[x - minX][z - minZ] : ornament.floor()));
         }
 
         for (BlockBox pile : GeneratedVillages.pilesAt(world, hubX, hubZ)) {
@@ -97,9 +101,10 @@ final class SmallPieceGround {
                 continue;
             }
 
-            // A folga da boca não muda (Regra 356): o chão de fora encosta na beira dela, na altura que ela tem.
+            // A folga da boca só muda no corte junto da casa (Regras 356 e 754): o chão de fora encosta na beira dela, na altura
+            // que ela vai ter.
             add(pieces, columns(new BlockBox(mouth), GroundSmoothing.MINE_GUARD, minX, minZ, natural, (x, z) -> {
-                int ground = natural[x - minX][z - minZ];
+                int ground = kinds[x - minX][z - minZ] == GradePlan.Kind.OUT ? natural[x - minX][z - minZ] : target[x - minX][z - minZ];
                 boolean rim = Math.max(Math.abs(x - mouth.getX()), Math.abs(z - mouth.getZ())) == GroundSmoothing.MINE_GUARD;
 
                 return rim && Math.abs(ground - mouth.getY() + 1) <= RIM ? ground : NONE;

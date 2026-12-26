@@ -113,12 +113,16 @@ casa. Os três criados por versão nossa: o paredão, os buracos e a placa.
    - `taiga_medium_house_1` tem o piso abaixo da rua. O preparo do lote enche tudo até a base. A planta diz que ali é ar, mas o leitor
      da planta joga o ar fora, e ninguém cava. Sobraram relva e terra no quarto, e o autor tirou à mão.
    - A casa foi dada como pronta com 275 de 277 peças.
-   - Vale para toda casa com piso enterrado, e não só para esta.
+   - **Correção de 26-12:** a causa acima está incompleta. A porta desta casa fica abaixo do encaixe da rua, e a vila a assentava pela
+     porta, dois blocos alta demais. É a única planta do jogo assim. Corrigida na 0.4.338 (Regra 758).
 6. 🔵 **Pedido novo. A vila inteira plana entre as estruturas** (notas 1 a 3).
    - Hoje cada lado de cada construção é nivelado até 16 blocos, com limite de corte. O pedido é ir até a próxima estrutura, tirar o que
      estiver acima da base e ligar alturas diferentes por escadaria. É mudança de regra e pede ADR nova.
 7. 🟠 **P1. 812 segundos de jogo sem obra** (19:22:53 a 19:25:02).
    - A busca de lote parou por limite de tempo antes de responder, várias vezes seguidas, com faltando camas para os moradores.
+   - **Correção de 26-12:** a causa acima está errada. A busca responde em 100 a 400 tiques. A roça recusada por ficar longe do
+     fazendeiro voltou à frente da casa duas vezes seguidas, e o lote achado às 19:23:15 esperou o lenhador cortar cinco troncos até a
+     manhã seguinte. No jogo todo, oito lotes esperaram 23,7 mil tiques pelo lenhador, 12% do tempo. Vai para a 0.4.339.
 8. 🟠 **P1. Três ofícios sem o que fazer.** Fundidor sem pedido em 75% do expediente, pedreiro em 66% e carpinteiro em 42%. O
    lenhador ficou 50% parado: o estoque de tora já passava da reserva, e não há outra tarefa do ofício.
 9. 🟡 **P2. A vila pede bloco que não é do bioma.** Tábua de carvalho parou o construtor por 342 s, e muro de arenito travou o pedreiro

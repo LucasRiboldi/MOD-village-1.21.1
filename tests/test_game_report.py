@@ -74,6 +74,15 @@ class GameReportTest(unittest.TestCase):
         section = game_report.build(lines, [], "2026-12-24 20:00").split("## Plano de alturas", 1)[1]
         self.assertRegex(section, r"ab12cd34\s+4\s+900(\s+\d+){8}\s+0\s+1\s+2\s+3/12/0/0/285")
 
+    def test_the_walls_only_the_plan_makes_are_a_finding(self):
+        """Regra 759: o degrau de 3 ou mais que só o plano cria sai na linha; o do último dia é achado."""
+        lines = LOG + [
+            "VC_GRADE version=1 colony=ab12cd34 day=5 columns=900 anchors=120 doors=4 out=200 path=60 steps=70 "
+            "pending=300 conflicts=2 ms=15 blocked=0 walls=1 rings=3/12/0/0/285 closed=0 at=[] new_walls=7",
+        ]
+        found = [text for _rank, text in game_report.findings(lines, [])]
+        self.assertIn("colônia ab12cd34: o plano de alturas cria 7 paredão(ões) de 3 ou mais no dia 5", found)
+
     def test_the_blocked_doors_of_the_last_day_are_a_finding(self):
         """Regra 528: a linha nova traz as portas tapadas; a antiga, sem o campo, mostra um traço."""
         lines = LOG + [

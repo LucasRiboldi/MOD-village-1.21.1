@@ -17,6 +17,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 
 /**
@@ -110,6 +111,22 @@ public final class BuriedPieces {
         }
 
         return held;
+    }
+
+    /**
+     * A outra metade da peça da base — a de cima da porta, a cabeceira da cama —, também onde ainda há terreno: na casa rebaixada
+     * elas ficam abaixo da rua (Regra 758). O resto é de {@link BlockShaping#placeSecondHalf}.
+     */
+    static void placeSecondHalf(ServerWorld world, Blueprint blueprint, BlueprintBlock block, BlockPos where, BlockState placed) {
+        BlockPos other = placed.contains(Properties.DOUBLE_BLOCK_HALF) ? where.up()
+                : placed.contains(Properties.BED_PART) ? where.offset(placed.get(Properties.HORIZONTAL_FACING)) : null;
+
+        if (other != null && mayReplaceGround(world, blueprint, block, other)) {
+            // Sem avisar a primeira metade: ela se desfaz quando o lado da outra muda para outra coisa.
+            world.setBlockState(other, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        }
+
+        BlockShaping.placeSecondHalf(world, where, placed);
     }
 
     /**

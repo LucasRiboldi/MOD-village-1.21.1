@@ -12,7 +12,9 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.function.IntSupplier;
 
@@ -163,23 +165,47 @@ final class GradeAnchors {
     }
 
     /**
-     * O chão acima da base da casa colada na mina desce até a base (Regra 544); o resto da folga da boca fica fora do
-     * plano, e nada ali é aterrado (Regra 356).
+     * O chão acima da base da casa colada na mina desce até a base (Regra 544), e o da folga mais longe desce só o que falta
+     * para subir dela em degraus de 1 (Regra 754); o resto da folga da boca fica fora do plano, e nada ali é aterrado
+     * (Regra 356).
      */
     private static void cutBesideTheMine(BlockBox box, int minX, int minZ, int level, GradePlan.Kind[][] kinds,
                                          int[][] anchors, int[][] natural, boolean[][] guarded) {
+        Deque<int[]> cut = new ArrayDeque<>();
+
         for (int x = box.getMinX() - RING; x <= box.getMaxX() + RING; x++) {
             for (int z = box.getMinZ() - RING; z <= box.getMaxZ() + RING; z++) {
-                int dx = x - minX;
-                int dz = z - minZ;
-
-                if (dx >= 0 && dz >= 0 && dx < kinds.length && dz < kinds[0].length && guarded[dx][dz]
-                        && natural[dx][dz] > level) {
-                    kinds[dx][dz] = GradePlan.Kind.ANCHOR;
-                    anchors[dx][dz] = level;
+                if (isGuarded(x - minX, z - minZ, guarded) && natural[x - minX][z - minZ] > level) {
+                    cut.add(new int[] {x - minX, z - minZ, level});
                 }
             }
         }
+
+        cut.forEach(at -> kinds[at[0]][at[1]] = GradePlan.Kind.OUT);
+
+        while (!cut.isEmpty()) {
+            int[] at = cut.remove();
+
+            if (kinds[at[0]][at[1]] != GradePlan.Kind.OUT) {
+                continue;
+            }
+
+            kinds[at[0]][at[1]] = GradePlan.Kind.ANCHOR;
+            anchors[at[0]][at[1]] = at[2];
+
+            for (int[] side : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int dx = at[0] + side[0];
+                int dz = at[1] + side[1];
+
+                if (isGuarded(dx, dz, guarded) && natural[dx][dz] > at[2] + 1) {
+                    cut.add(new int[] {dx, dz, at[2] + 1});
+                }
+            }
+        }
+    }
+
+    private static boolean isGuarded(int dx, int dz, boolean[][] guarded) {
+        return dx >= 0 && dz >= 0 && dx < guarded.length && dz < guarded[0].length && guarded[dx][dz];
     }
 
     private static int median(List<int[]> band, int[][] natural) {

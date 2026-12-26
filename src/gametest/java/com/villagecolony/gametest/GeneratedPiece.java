@@ -6,6 +6,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructureLiquidSettings;
+import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructurePiecesList;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.pool.StructurePool;
@@ -17,6 +18,7 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.gen.structure.StructureKeys;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,15 +35,24 @@ public final class GeneratedPiece implements AutoCloseable {
      * @param box a caixa da peça; o canto de menor coordenada é onde o molde começa
      */
     public GeneratedPiece(ServerWorld world, String template, BlockBox box) {
-        BlockPos at = new BlockPos(box.getMinX(), box.getMinY(), box.getMinZ());
-        var village = world.getRegistryManager().get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_SAVANNA);
-        var element = StructurePoolElement.ofSingle("minecraft:" + template).apply(StructurePool.Projection.RIGID);
-        var piece = new PoolStructurePiece(world.getStructureTemplateManager(), element, at, 1, BlockRotation.NONE, box,
-                StructureLiquidSettings.APPLY_WATERLOGGING);
+        this(world, Map.of(template, box));
+    }
 
-        home = world.getChunk(at);
+    /** Várias peças da mesma vila, que podem se sobrepor: a caixa da rua passa por cima da casa. */
+    public GeneratedPiece(ServerWorld world, Map<String, BlockBox> pieces) {
+        var village = world.getRegistryManager().get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_SAVANNA);
+        List<StructurePiece> children = new ArrayList<>();
+
+        pieces.forEach((template, part) -> children.add(new PoolStructurePiece(world.getStructureTemplateManager(),
+                StructurePoolElement.ofSingle("minecraft:" + template).apply(StructurePool.Projection.RIGID),
+                new BlockPos(part.getMinX(), part.getMinY(), part.getMinZ()), 1, BlockRotation.NONE, part,
+                StructureLiquidSettings.APPLY_WATERLOGGING)));
+
+        BlockBox box = BlockBox.encompass(pieces.values()).orElseThrow();
+
+        home = world.getChunk(new BlockPos(box.getMinX(), box.getMinY(), box.getMinZ()));
         starts = new HashMap<>(home.getStructureStarts());
-        home.setStructureStart(village, new StructureStart(village, home.getPos(), 0, new StructurePiecesList(List.of(piece))));
+        home.setStructureStart(village, new StructureStart(village, home.getPos(), 0, new StructurePiecesList(children)));
 
         for (int x = (box.getMinX() >> 4) - 1; x <= (box.getMaxX() >> 4) + 1; x++) {
             for (int z = (box.getMinZ() >> 4) - 1; z <= (box.getMaxZ() >> 4) + 1; z++) {

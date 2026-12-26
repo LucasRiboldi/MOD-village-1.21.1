@@ -90,12 +90,14 @@ def findings(log_lines, records):
     for match in map(GRADE_LINE.search, log_lines):
         if match:
             last_grade[match.group(1)] = (match.group(2), int(match.group(12) or 0),
-                                          int(match.group(15) or 0), match.group(16))
-    for colony, (day, blocked, closed, where) in sorted(last_grade.items()):
+                                          int(match.group(15) or 0), match.group(16), int(match.group(17) or 0))
+    for colony, (day, blocked, closed, where, new_walls) in sorted(last_grade.items()):
         if blocked > 0:
             found.append((2, f"colônia {colony}: {blocked} porta(s) tapada(s) no dia {day}"))
         if closed > 0:
             found.append((2, f"colônia {colony}: {closed} porta(s) sem caminho a pé no dia {day}, em {where}"))
+        if new_walls > 0:
+            found.append((2, f"colônia {colony}: o plano de alturas cria {new_walls} paredão(ões) de 3 ou mais no dia {day}"))
     for worker, row in sorted(villager_days(log_lines).items()):
         if row["no_bed"] > 0:
             found.append((2, f"aldeão {worker} ({row['prof']}) ficou {row['no_bed']} s sem cama"))
@@ -187,7 +189,7 @@ def time_ledger_print(log_lines):
 
 GRADE_LINE = re.compile(r"VC_GRADE version=1 colony=(\w+) day=(\d+) columns=(\d+) anchors=(\d+) doors=(\d+) "
                         r"out=(\d+) path=(\d+) steps=(\d+) pending=(\d+) conflicts=(\d+) ms=(\d+)(?: blocked=(\d+))?(?: walls=(\d+))?(?: rings=([\d/]+))?"
-                        r"(?: closed=(\d+) at=\[([^\]]*)\])?")
+                        r"(?: closed=(\d+) at=\[([^\]]*)\])?(?: new_walls=(\d+))?")
 
 
 def grade_print(log_lines):
@@ -199,7 +201,7 @@ def grade_print(log_lines):
     print(f"{'colônia':<9} {'dia':>4} {'colunas':>8} {'âncoras':>8} {'portas':>6} {'fora':>6} {'caminho':>8} "
           f"{'degraus':>8} {'a mexer':>8} {'conflitos':>9} {'ms':>5} {'tapadas':>7} {'paredes':>7} {'s/caminho':>9}  a mexer por anel")
     for colony, *numbers in rows:
-        day, columns, anchors, doors, out, path, steps, pending, conflicts, millis, blocked, walls, rings, closed, _doors = numbers
+        day, columns, anchors, doors, out, path, steps, pending, conflicts, millis, blocked, walls, rings, closed, _doors, _new_walls = numbers
         print(f"{colony:<9} {day:>4} {columns:>8} {anchors:>8} {doors:>6} {out:>6} {path:>8} {steps:>8} {pending:>8} "
               f"{conflicts:>9} {millis:>5} {blocked or '-':>7} {walls or '-':>7} {closed or '-':>9}  {rings or '-'}")
 

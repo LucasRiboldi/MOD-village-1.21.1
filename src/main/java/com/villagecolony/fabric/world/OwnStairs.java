@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 
 /**
  * Onde a planta de uma casa encontra a rua — Regra 731, ADR-103. Toda casa de vila do jogo traz o encaixe
@@ -137,12 +138,34 @@ public final class OwnStairs {
         return feet;
     }
 
-    /** A obra da colônia não guarda o giro: vale o que põe uma porta da planta onde há porta no mundo. */
     private static Optional<BlockPos> footOf(ServerWorld world, Building building) {
+        return placed(world, building, Street::hasOwnStairs).flatMap(plan -> of(plan.template(), plan.placement(), plan.pos()))
+                .map(Street::foot);
+    }
+
+    /**
+     * O vão que a planta da casa rebaixada desenha da rua para baixo — o quarto, o pátio e a escada da entrada (Regra 758). O
+     * jogo não o cava ({@code legacy_single_pool_element} ignora o ar da planta). Vazio nas outras casas.
+     */
+    public static List<BlockPos> roomBelowTheStreet(ServerWorld world, Building building) {
+        return placed(world, building, Street::sunken).map(plan -> {
+            int street = of(plan.template(), plan.placement(), plan.pos()).orElseThrow().foot().getY();
+
+            return plan.template().getInfosForBlock(plan.pos(), plan.placement(), Blocks.AIR).stream()
+                    .map(StructureTemplate.StructureBlockInfo::pos).filter(at -> at.getY() <= street).toList();
+        }).orElse(List.of());
+    }
+
+    /** A planta de uma obra, com o giro e o ponto em que ela está. */
+    private record Placed(StructureTemplate template, StructurePlacementData placement, BlockPos pos) {
+    }
+
+    /** A obra da colônia não guarda o giro: vale o que põe uma porta da planta onde há porta no mundo. */
+    private static Optional<Placed> placed(ServerWorld world, Building building, Predicate<Street> wanted) {
         Identifier id = Identifier.of(building.blueprint().namespace(), building.blueprint().path());
         StructureTemplate template = world.getStructureTemplateManager().getTemplate(id).orElse(null);
 
-        if (template == null || of(template, new StructurePlacementData(), BlockPos.ORIGIN).filter(Street::raised).isEmpty()) {
+        if (template == null || of(template, new StructurePlacementData(), BlockPos.ORIGIN).filter(wanted).isEmpty()) {
             return Optional.empty();
         }
 
@@ -156,7 +179,7 @@ public final class OwnStairs {
                     && box.getBlockCountZ() == building.max().z() - building.min().z() + 1
                     && doorsOf(template, placement, pos).stream()
                     .anyMatch(door -> world.isChunkLoaded(door) && world.getBlockState(door).getBlock() instanceof DoorBlock)) {
-                return of(template, placement, pos).map(Street::foot);
+                return Optional.of(new Placed(template, placement, pos));
             }
         }
 

@@ -177,6 +177,15 @@ public final class GradeSurvey {
             return side == null ? null : sides.inTheWorld(side, minX, minZ);
         }
 
+        /**
+         * As colunas que a leitura anterior não deixava mexer e que agora estão no plano, fora da altura dele: a árvore saiu, e
+         * ficou o calombo ou o buraco (Regra 755).
+         */
+        List<int[]> freedSince(Survey before) {
+            return work().stream().filter(item -> before.inside(item[0], item[1])
+                    && before.kind(item[0], item[1]) == GradePlan.Kind.OUT).toList();
+        }
+
         /** Se a coluna vem antes de tudo: frente de porta, ligação da porta fechada ou degrau que corta a rua. */
         boolean isUrgent(int x, int z) {
             return inside(x, z) && rank(x - minX, z - minZ) == GradeOrder.FRONT;
@@ -292,7 +301,7 @@ public final class GradeSurvey {
 
         /**
          * A linha diária {@code VC_GRADE}; {@code blocked} são as portas térreas de frente tapada (Regra 528), {@code walls} os
-         * degraus do alvo, {@code rings} as colunas a mexer por anel e {@code closed} as portas sem caminho a pé, com as primeiras
+         * degraus do alvo, {@code new_walls} os de 3 ou mais que só o plano cria (Regra 759), {@code rings} as colunas a mexer por anel e {@code closed} as portas sem caminho a pé, com as primeiras
          * em {@code at} (Regra 617).
          */
         public String line(UUID colonyId, long day) {
@@ -306,12 +315,13 @@ public final class GradeSurvey {
 
             return String.format(java.util.Locale.ROOT,
                     "VC_GRADE version=1 colony=%s day=%d columns=%d anchors=%d doors=%d out=%d path=%d steps=%d "
-                            + "pending=%d conflicts=%d ms=%d blocked=%d walls=%d rings=%s closed=%d at=%s",
+                            + "pending=%d conflicts=%d ms=%d blocked=%d walls=%d rings=%s closed=%d at=%s new_walls=%d",
                     colonyId.toString().substring(0, 8), day, kinds.length * kinds[0].length,
                     count.getOrDefault(GradePlan.Kind.ANCHOR, 0), doors, count.getOrDefault(GradePlan.Kind.OUT, 0),
                     count.getOrDefault(GradePlan.Kind.PATH, 0), steps(), pending(), conflicts().size(), millis, blocked,
                     walls(), pendingByRing(), closedDoors(), access.closed().stream().limit(RINGS_SHOWN)
-                            .map(door -> (minX + door[0]) + "," + (minZ + door[1])).collect(java.util.stream.Collectors.joining(";", "[", "]")));
+                            .map(door -> (minX + door[0]) + "," + (minZ + door[1])).collect(java.util.stream.Collectors.joining(";", "[", "]")),
+                    sides.newWalls(target, natural));
         }
 
         private boolean inside(int x, int z) {

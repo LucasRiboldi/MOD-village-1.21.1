@@ -37,7 +37,8 @@ final class StreetLayer {
      * sempre foi.
      *
      * <p>A casa que traz a própria escada é a exceção: a porta fica dois ou mais acima do encaixe, e a rua é o pé da escada
-     * ({@link OwnStairs}, Regra 731).
+     * ({@link OwnStairs}, Regra 731). A de entrada rebaixada também: a porta fica abaixo do encaixe, e a rua é a do alto da
+     * escada (Regra 758).
      *
      * <p>Planta sem porta — roça, curral, forja aberta — usa o encaixe de rua
      * ({@code west_up}; os de decoração apontam para cima, {@code up_north}). Ele fica um acima do chão, no andar de
@@ -50,7 +51,7 @@ final class StreetLayer {
      */
     static OptionalInt of(StructureTemplate template, List<BlueprintBlock> blocks) {
         Optional<OwnStairs.Street> stairs = OwnStairs.of(template, new StructurePlacementData(), BlockPos.ORIGIN)
-                .filter(OwnStairs.Street::raised);
+                .filter(OwnStairs.Street::hasOwnStairs);
 
         if (stairs.isPresent()) {
             return OptionalInt.of(stairs.get().foot().getY());

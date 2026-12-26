@@ -18,6 +18,16 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.338] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.338.md), com evidências e o que olhar no próximo jogo.
+
+- O terreno ao lado da praça e da boca da mina vai em degraus de 1, sem paredão (Regras 753 e 754).
+- A árvore que sai devolve o lado da casa à fila do nivelamento (Regra 755).
+- A folha encostada na casa sai também debaixo da caixa da rua, e a placa fica rente à parede livre (Regras 756 e 757).
+- A casa rebaixada da taiga nasce na altura certa e sem terra dentro (Regra 758).
+- O plano de alturas recusa o degrau de 3 ou mais que ele mesmo criaria (Regra 759).
+
 ## [0.4.337] — candidata de 2026-12-26
 
 - [Registro da versão](docs/releases/v0.4.337.md), com evidências e o que olhar no próximo jogo.

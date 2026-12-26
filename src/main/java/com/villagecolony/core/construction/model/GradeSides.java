@@ -19,7 +19,7 @@ import java.util.List;
  *   No vão entre duas bases a escada divide o espaço.</li>
  *   <li><b>Quando a escada não cabe (Regra 687):</b> cada base faz a escada dela até o meio do vão, e a diferença que sobra é um
  *   muro ali. O paredão do terreno que a escada não vence fica como é.</li>
- *   <li><b>O chão mantido (Regra 709):</b> a coluna em que se anda e que o plano não mexe, a do jogador ou a folga da mina, segura o
+ *   <li><b>O chão mantido (Regra 709):</b> a coluna em que se anda e que o plano não mexe, a do jogador, a praça (Regra 753) ou a folga da mina, segura o
  *   terreno ao lado dela: dali o corte e o aterro também seguem em degraus de 1.</li>
  *   <li><b>A frente da porta (Regra 688):</b> as colunas de {@code caps} não passam da altura dada.</li>
  *   <li><b>Nenhum degrau novo (Regra 745):</b> fora da faixa colada, o degrau que o chão de hoje não tem sai do plano
@@ -62,11 +62,28 @@ public final class GradeSides {
         private final int[][] target;
         private final int[][] owner;
         private final List<Base> bases;
+        private final boolean[][] ground;
+        private final boolean[][] fixed;
 
-        Settled(int[][] target, int[][] owner, List<Base> bases) {
+        Settled(int[][] target, int[][] owner, List<Base> bases, boolean[][] ground, boolean[][] fixed) {
             this.target = target;
             this.owner = owner;
             this.bases = List.copyOf(bases);
+            this.ground = ground;
+            this.fixed = fixed;
+        }
+
+        /**
+         * A última conferência do plano — Regra 759: depois de todos os passos, o degrau de {@value GradeNewSteps#WALL} ou mais que
+         * o chão de hoje não tem é recusado, e as colunas dele voltam na direção do chão de hoje.
+         */
+        public int[][] refuseWalls(int[][] last, int[][] natural, boolean[][] street) {
+            return bases.isEmpty() ? last : GradeNewSteps.without(last, natural, ground, fixed, street, GradeNewSteps.WALL);
+        }
+
+        /** Quantos degraus de {@value GradeNewSteps#WALL} ou mais o plano ainda cria: o muro entre duas bases sem espaço (Regra 687). */
+        public int newWalls(int[][] last, int[][] natural) {
+            return GradeNewSteps.count(last, natural, ground, GradeNewSteps.WALL);
         }
 
         public int[][] target() {
@@ -152,13 +169,14 @@ public final class GradeSides {
 
         // Sem construção nenhuma não há lado: vale a altura proposta.
         if (bases.isEmpty()) {
-            return new Settled(target, sides.owner, bases);
+            return new Settled(target, sides.owner, bases, sides.ground(walked), sides.fixed(held, caps));
         }
 
         int[][] decided = sides.decide(street, held, walked, caps, trunks);
+        boolean[][] ground = sides.ground(walked);
+        boolean[][] fixed = sides.fixed(held, caps);
 
-        return new Settled(GradeNewSteps.without(decided, natural, sides.ground(walked), sides.fixed(held, caps), street), sides.owner,
-                bases);
+        return new Settled(GradeNewSteps.without(decided, natural, ground, fixed, street), sides.owner, bases, ground, fixed);
     }
 
     /** As colunas cujo degrau conta: a que o plano decide e a mantida em que se anda. */

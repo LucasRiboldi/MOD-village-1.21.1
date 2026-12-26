@@ -112,14 +112,16 @@ public class HomeDisplaysGameTest implements FabricGameTest {
     }
 
     /**
-     * Regra 732: a tocha em cima da porta não manda a placa para o telhado — ela fica no bloco logo acima da porta, à frente da
-     * tocha. A casa de porta alta, com a própria escada, também tem placa.
+     * Regras 732 e 757: a tocha em cima da porta não manda a placa para o telhado. Havendo parede livre logo acima da tocha, a
+     * placa fica nela, rente à parede; sem outra parede, à frente da tocha. A casa de porta alta também tem placa.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "home_displays_torch")
-    public void theSignStaysRightAboveTheDoorBehindATorch(TestContext context) {
+    public void theSignLeavesTheTorchForTheFreeWallAboveIt(TestContext context) {
         ServerWorld world = context.getWorld();
 
-        for (int floor : new int[] {1, 5}) {
+        for (int[] house : new int[][] {{1, 3}, {5, 3}, {1, 2}}) {
+            int floor = house[0];
+            int above = house[1];
             BlockPos min = context.getAbsolutePos(new BlockPos(1, 1, 2));
             BlockPos max = min.add(4, 9, 4);
             for (BlockPos pos : BlockPos.iterate(min.add(0, 0, -2), max)) {
@@ -132,6 +134,10 @@ public class HomeDisplaysGameTest implements FabricGameTest {
             world.setBlockState(door.up(), lower.with(DoorBlock.HALF, DoubleBlockHalf.UPPER), 18);
             world.setBlockState(door.up(2).north(), Blocks.WALL_TORCH.getDefaultState()
                     .with(Properties.HORIZONTAL_FACING, Direction.NORTH), 18);
+            // Sem parede acima da tocha não há outro lugar em cima da porta.
+            for (int up = above + (above == 2 ? 1 : 20); up <= 4; up++) {
+                world.setBlockState(door.up(up), Blocks.AIR.getDefaultState(), 18);
+            }
             BlockPos bed = min.add(1, floor, 3);
             var foot = Blocks.RED_BED.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.SOUTH);
             world.setBlockState(bed, foot.with(Properties.BED_PART, BedPart.HEAD), 18);
@@ -149,9 +155,10 @@ public class HomeDisplaysGameTest implements FabricGameTest {
                 context.assertTrue(signs.size() == 1, "Regra 732: a casa com a porta em " + floor + " ficou com " + signs.size()
                         + " placas");
                 var sign = signs.getFirst();
-                context.assertTrue(sign.getBlockPos().equals(door.up(2).north()), "Regra 732: a placa foi para "
-                        + sign.getBlockPos().toShortString() + ", e não logo acima da porta");
-                context.assertTrue(door.getZ() - sign.getZ() > 0.4, "Regra 732: a tocha tapa a placa, em " + sign.getPos());
+                context.assertTrue(sign.getBlockPos().equals(door.up(above).north()), "Regra 757: a placa foi para "
+                        + sign.getBlockPos().toShortString() + ", e não " + above + " acima da porta " + door.toShortString());
+                context.assertTrue(above == 2 ? door.getZ() - sign.getZ() > 0.4 : door.getZ() - sign.getZ() < 0.1,
+                        "Regra 757: a placa ficou longe da parede ou atrás da tocha, em " + sign.getPos());
                 signs.forEach(TextDisplayEntity::discard);
             } finally {
                 VillageColonyMod.BUILDINGS.removeOfColony(colony);

@@ -92,7 +92,7 @@ final class UnreachablePieces {
 
     /**
      * Assenta a peça no lugar, sem o construtor, e a risca da obra. Bloco que já está ali, ou que não é
-     * substituível (peça de vila, coisa do jogador), fica no lugar. O piso do curral grande pode
+     * substituível (peça de vila, coisa do jogador), fica no lugar; a peça da base toma o do terreno (Regra 758). O piso do curral grande pode
      * moldar o terreno quando a proteção permite (Regra 253).
      */
     static void surge(ServerWorld world, ConstructionProject project, ConstructionProject.DeferredPiece piece) {
@@ -115,10 +115,11 @@ final class UnreachablePieces {
         BlockState now = world.getBlockState(target);
         boolean placed = BuriedPieces.shapeLargePenFloor(world, project, block.get(), target);
 
-        if (!placed && !now.isOf(material.get()) && now.isReplaceable()) {
+        if (!placed && !now.isOf(material.get())
+                && (now.isReplaceable() || BuriedPieces.mayReplaceGround(world, project.blueprint(), block.get(), target))) {
             BlockState state = BuilderPlacement.shaped(world, project, block.get(), material.get(), target);
             world.setBlockState(target, state, Block.NOTIFY_ALL);
-            BlockShaping.placeSecondHalf(world, target, state);
+            BuriedPieces.placeSecondHalf(world, project.blueprint(), block.get(), target, state);
             placed = true;
             com.villagecolony.fabric.integration.Supplies.record(why, project.colonyId(),
                     piece.block().path(), 1);

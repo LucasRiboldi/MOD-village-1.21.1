@@ -2,6 +2,15 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.338, defeitos das notas e conferência do plano de alturas
+
+Primeira parte da opção C do [jogo da 0.4.336](../../testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md) (Regras 753 a 759). A praça era lida como parede de
+casa porque `GradeGround` só dava como chão de andar o que o plano podia mexer. A folga da mina parava o corte na primeira coluna. A
+nota 19 tinha duas causas: a casa média 1 da taiga tem a porta abaixo do encaixe e era assentada pela porta, dois blocos alta demais,
+e o vão da planta nunca era cavado. A primeira bateria pegou a conferência final trocando um muro de 4 por um de 6 no vão da Regra 687;
+agora ela não aceita paredão mais alto. Classe nova: `SunkenRooms`.
+Sentinela `fast` `20261226T231755Z`: 2430 unitários, 7 testes de propriedades e 1870 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.337, guarda única da mina e segunda fonte de pedra
 
 Segunda parte da opção C do [jogo da 0.4.335](../../testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md)

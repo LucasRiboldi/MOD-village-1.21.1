@@ -42,7 +42,8 @@ final class GradeSideJobs {
 
     /**
      * A fila da leitura nova sem os lados que descansam. O lado sem nada a fazer já entra no registro, e a construção que
-     * apareceu ou mudou desde a leitura anterior reabre os lados em volta dela (Regra 691).
+     * apareceu ou mudou desde a leitura anterior reabre os lados em volta dela (Regra 691). A coluna que uma árvore ou outro
+     * obstáculo deixou, fora da altura do plano, reabre o lado dela (Regra 755).
      *
      * @param before a leitura anterior; nula na primeira do mundo aberto
      * @param built a obra que terminou ou foi largada desde então; nula sem nenhuma
@@ -59,6 +60,8 @@ final class GradeSideJobs {
 
             standing.stream().filter(side -> !known.contains(side) || (built != null && side.covers(built.x(), built.z())))
                     .forEach(side -> levelled.reopenAround(colony, side));
+            survey.freedSince(before).stream().map(at -> survey.sideAt(at[0], at[1])).filter(java.util.Objects::nonNull)
+                    .distinct().forEach(side -> levelled.reopen(colony, side));
         }
 
         levelled.keepOnly(colony, standing);

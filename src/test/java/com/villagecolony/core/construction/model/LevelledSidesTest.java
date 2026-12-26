@@ -58,6 +58,20 @@ class LevelledSidesTest {
         assertTrue(sides.isResting(colony, far, 7));
     }
 
+    /** Regra 755: a árvore que saiu devolve só o lado dela à fila. */
+    @Test
+    void oneSideIsReopenedAlone() {
+        LevelledSides.Side east = side(10, 20, GradeSides.Face.EAST);
+
+        sides.reopen(colony, NORTH);
+        sides.finish(colony, NORTH, 7);
+        sides.finish(colony, east, 7);
+        sides.reopen(colony, NORTH);
+
+        assertFalse(sides.isResting(colony, NORTH, 7));
+        assertTrue(sides.isResting(colony, east, 7));
+    }
+
     @Test
     void theSidesOfARemovedBuildingAreForgotten() {
         LevelledSides.Side gone = side(60, 60, GradeSides.Face.WEST);

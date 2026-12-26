@@ -249,11 +249,11 @@ final class GradeReading {
         return () -> {
             // O bloco colado nos postes, montes, canteiros de rua e na boca da mina também fica reto (Regra 729).
             int[][] target = SmallPieceGround.flatten(world, colony, structures, minX, minZ, natural, sides.target(), kinds,
-                    streets(line, path), fixed, fronts);
+                    streets(line, path), fixed, fronts, walked);
 
             GradePlayerColumns.least(target, natural, kinds, opened);
 
-            return () -> last(planned.result(), sides, target);
+            return () -> last(planned.result(), sides, sides.refuseWalls(target, natural, streets(line, path)));
         };
     }
 

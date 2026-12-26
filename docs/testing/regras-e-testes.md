@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 639
+- **Cita a regra:** 646
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -762,3 +762,10 @@ classe prova menos ainda.
 | 750 | O chão da vila é medido em cada coluna (opção C do autor 26-12, jogo da 0.4.335; corrige… | cita | MineCaveStairGameTest |
 | 751 | Uma guarda só cuida da casca da mina inteira (opção C do autor 26-12, jogo da 0.4.335; AD… | cita | MineGuardGameTest |
 | 752 | A mina parada abre a segunda mina (opção C do autor 26-12, jogo da 0.4.335; ADR-105: outr… | cita | MineStoppedTest |
+| 753 | O nivelamento não abre paredão ao lado da praça (opção C do autor 26-12, jogo da 0.4.336,… | cita | GradeKeptGroundGameTest |
+| 754 | A folga da mina junto da casa sobe em degraus (opção C do autor 26-12, jogo da 0.4.336: 2… | cita | GradeKeptGroundGameTest |
+| 755 | A árvore que sai devolve o lado à fila (opção C do autor 26-12, jogo da 0.4.336, notas 7… | cita | GradeKeptGroundGameTest, LevelledSidesTest |
+| 756 | A folha encostada na casa sai também debaixo da caixa da rua (opção C do autor 26-12, jog… | cita | StructureLeavesGameTest |
+| 757 | A placa fica rente à parede livre (opção C do autor 26-12, jogo da 0.4.336, nota 18; emen… | cita | HomeDisplaysGameTest |
+| 758 | A casa rebaixada nasce com a porta no lugar e sem terra dentro (opção C do autor 26-12, j… | cita | SunkenHouseGameTest |
+| 759 | O plano de alturas recusa o paredão que ele mesmo criaria (opção C do autor 26-12, jogo d… | cita | GradeNewStepsTest, test_game_report |

@@ -75,8 +75,9 @@ final class BuildClosing {
                 BlockState now = world.getBlockState(target);
 
                 // Bloco que já está ali, ou que não é substituível (peça de vila, coisa do jogador), fica. Planta
-                // natural e, sob a cerca do curral, chão natural saem (Regra 416).
+                // natural e, sob a cerca do curral e a peça da base, chão natural saem (Regras 416 e 758).
                 boolean free = now.isReplaceable()
+                        || BuriedPieces.mayReplaceGround(world, project.blueprint(), block, target)
                         || WayClearing.mayTakeTheSpot(world, project.blueprint(), material.get(), target);
                 if (!free && !now.isOf(material.get()) && WayClearing.isPenWall(project.blueprint(), material.get())) {
                     VillageColonyMod.LOGGER.warn("VC_PEN_FENCE_GAP version=1 project={} at={} blocked={} rule=416",
@@ -86,7 +87,7 @@ final class BuildClosing {
                     BlockState state = BuilderPlacement.shaped(world, project, block, material.get(), target);
                     world.setBlockState(target, state, Block.NOTIFY_ALL);
                     com.villagecolony.fabric.integration.PlacedLogs.note(target, state, "build_closing:" + project.blueprint().id());
-                    BlockShaping.placeSecondHalf(world, target, state);
+                    BuriedPieces.placeSecondHalf(world, project.blueprint(), block, target, state);
                     surged.merge(material.get().asItem(), 1, Integer::sum);
                 }
             }
@@ -122,6 +123,7 @@ final class BuildClosing {
         project.moveTo(ConstructionState.COMPLETED);
         Building building = Building.of(project, true);
 
+        SunkenRooms.open(world, building); // Regra 758
         VillageColonyMod.BUILDINGS.registerOrMerge(building);
         LargeFarmSeeds.sowAtCompletion(world, project);
         com.villagecolony.fabric.integration.WarmGround.clearIndoors(world, building, project.blueprint()); // Regra 672

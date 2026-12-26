@@ -431,6 +431,7 @@ public final class BuilderWork {
         // registro — ver HousePlans.hasNoHouseYet e Building.finished.
         Building building = Building.of(project, true);
 
+        SunkenRooms.open(world, building); // Regra 758
         VillageColonyMod.BUILDINGS.registerOrMerge(building);
         LargeFarmSeeds.sowAtCompletion(world, project);
         com.villagecolony.fabric.integration.WarmGround.clearIndoors(world, building, project.blueprint()); // Regra 672

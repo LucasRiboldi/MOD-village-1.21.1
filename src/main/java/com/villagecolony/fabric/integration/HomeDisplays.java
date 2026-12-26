@@ -150,7 +150,8 @@ public final class HomeDisplays {
     /**
      * Onde vai a placa: acima da porta, sem nunca a tapar (Regra 552). O texto cresce para cima a partir do pé dela. Sem
      * lugar ali em cima, ela vai para a parede ao lado, longe o bastante para o texto não entrar na frente da porta. A tocha
-     * em cima da porta não a impede: a placa fica à frente dela (Regra 732). Vale a porta mais baixa que dá para fora.
+     * em cima da porta não a impede: a placa vai para a parede livre logo acima dela, rente (Regra 757), e só sem outra parede
+     * fica à frente da tocha (Regra 732). Vale a porta mais baixa que dá para fora.
      */
     private static Facade findFacade(ServerWorld world, BlockBox house) {
         for (BlockPos door : doorsOf(world, house)) {
@@ -161,9 +162,10 @@ public final class HomeDisplays {
                     continue;
                 }
             }
-            for (boolean solid : new boolean[] {true, false}) {
+            for (int rank = 0; rank < 3; rank++) {
                 for (int up = 2; up <= ABOVE_DOOR; up++) {
-                    if (holdsTheSign(world, door.up(up), front, solid)) {
+                    // Primeiro a parede livre, depois a da tocha, e por fim o ar sem parede atrás (Regra 757).
+                    if (holdsTheSign(world, door.up(up), front, rank < 2) && (rank > 0 || !isTorch(world, door.up(up).offset(front)))) {
                         return new Facade(door.up(up).offset(front), front);
                     }
                 }

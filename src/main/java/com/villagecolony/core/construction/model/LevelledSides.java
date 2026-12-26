@@ -82,6 +82,11 @@ public final class LevelledSides {
         finished.getOrDefault(colony, new HashMap<>()).keySet().removeIf(side -> side.isWithin(GradeSides.REACH, built));
     }
 
+    /** O lado volta à fila antes do prazo: o chão dele mudou por fora do nivelamento — Regra 755. */
+    public void reopen(UUID colony, Side side) {
+        finished.getOrDefault(colony, new HashMap<>()).remove(side);
+    }
+
     /** Esquece os lados de construções que não existem mais. */
     public void keepOnly(UUID colony, Set<Side> standing) {
         finished.getOrDefault(colony, new HashMap<>()).keySet().retainAll(standing);

@@ -6,6 +6,7 @@ import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.MineMouths;
 import com.villagecolony.fabric.integration.PlayerGround;
+import com.villagecolony.fabric.integration.SiteSurroundings;
 import com.villagecolony.fabric.integration.StreetSurface;
 import com.villagecolony.fabric.integration.VillageRoad;
 import net.minecraft.block.BlockState;
@@ -60,7 +61,8 @@ final class GradeGround {
                 natural[dx][dz] = top;
                 anchors[dx][dz] = top;
                 kinds[dx][dz] = covered[dx][dz] ? GradePlan.Kind.OUT : kindOf(world, at, state);
-                walked[dx][dz] = kinds[dx][dz] != GradePlan.Kind.OUT;
+                // O chão da praça, que a proteção não deixa mexer, segura o terreno ao lado dele (Regra 753).
+                walked[dx][dz] = kinds[dx][dz] != GradePlan.Kind.OUT || (!covered[dx][dz] && isSoil(state));
 
                 boolean player = PlayerGround.isMarked(x, z);
 
@@ -112,6 +114,12 @@ final class GradeGround {
         return mine.filter(entry -> Math.abs(entry.getX() - x) <= GroundSmoothing.MINE_GUARD
                 && Math.abs(entry.getZ() - z) <= GroundSmoothing.MINE_GUARD).isPresent()
                 || MineMouths.isNear(colonyId, x, z);
+    }
+
+    /** Se a superfície é de andar: chão natural, caminho ou calçamento, também o que é protegido. */
+    private static boolean isSoil(BlockState state) {
+        return state.getFluidState().isEmpty() && (SiteSurroundings.isNaturalGround(state) || VillageRoad.isPathBlock(state)
+                || StreetSurface.isStreetMaterial(state));
     }
 
     private static GradePlan.Kind kindOf(ServerWorld world, BlockPos at, BlockState state) {

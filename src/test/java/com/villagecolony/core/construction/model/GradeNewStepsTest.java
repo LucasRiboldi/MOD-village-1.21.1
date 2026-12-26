@@ -54,6 +54,55 @@ class GradeNewStepsTest {
         return steps;
     }
 
+    /** Regra 759: o paredão de 3 que só o plano faz volta ao chão de hoje; o degrau de 2 é da outra conferência. */
+    @Test
+    void theLastCheckRefusesOnlyTheWall() {
+        for (int x = 4; x < 8; x++) {
+            Arrays.fill(target[x], 4, 8, 83);
+        }
+        Arrays.fill(target[14], 14, 18, 82);
+
+        assertEquals(16, GradeNewSteps.count(target, natural, ground, GradeNewSteps.WALL));
+
+        int[][] settled = GradeNewSteps.without(target, natural, ground, fixed, street, GradeNewSteps.WALL);
+
+        assertEquals(0, GradeNewSteps.count(settled, natural, ground, GradeNewSteps.WALL), "sobrou paredão que só o plano faz");
+        assertEquals(82, settled[14][15], "o degrau de 2 não é paredão e fica");
+    }
+
+    /** Regra 759: o paredão que o chão já tem não é do plano, e fica como o plano o deixou. */
+    @Test
+    void theWallTheGroundAlreadyHasIsNotRefused() {
+        for (int x = 12; x < SIDE; x++) {
+            Arrays.fill(natural[x], 85);
+            Arrays.fill(target[x], 84);
+        }
+
+        assertEquals(0, GradeNewSteps.count(target, natural, ground, GradeNewSteps.WALL));
+        assertArrayEquals(target, GradeNewSteps.without(target, natural, ground, fixed, street, GradeNewSteps.WALL));
+    }
+
+    /** Regras 687 e 759: o muro de 4 no vão entre duas bases não vira um de 6 encostado na base de baixo. */
+    @Test
+    void theRefusedWallIsNotTradedForATallerOne() {
+        int[] today = {86, 86, 86, 85};
+        int[] gap = {86, 85, 81, 80};
+
+        for (int x = 0; x < SIDE; x++) {
+            Arrays.fill(ground[x], x >= 10 && x <= 13);
+            Arrays.fill(fixed[x], x == 10 || x == 11 || x == 13);
+
+            if (x >= 10 && x <= 13) {
+                Arrays.fill(natural[x], today[x - 10]);
+                Arrays.fill(target[x], 10, 14, gap[x - 10]);
+                Arrays.fill(target[x], 0, 10, today[x - 10]);
+                Arrays.fill(target[x], 14, SIDE, today[x - 10]);
+            }
+        }
+
+        assertArrayEquals(target, GradeNewSteps.without(target, natural, ground, fixed, street, GradeNewSteps.WALL));
+    }
+
     /** O aterro de 4 que acaba num barranco (neve do jogo da 0.4.332) vira subida de um bloco por coluna. */
     @Test
     void theFillThatEndsInABankBecomesASlope() {

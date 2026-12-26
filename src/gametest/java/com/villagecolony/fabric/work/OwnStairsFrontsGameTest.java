@@ -34,7 +34,7 @@ public class OwnStairsFrontsGameTest implements FabricGameTest {
             "savanna/houses/savanna_library_1", new int[] {5, -1, 0}, "savanna/houses/savanna_butchers_shop_2", new int[] {-1, 4, 0},
             "savanna/houses/savanna_fisher_cottage_1", new int[] {3, -1, 1},
             "desert/houses/desert_cartographer_house_1", new int[] {-1, 5, 0},
-            "snowy/houses/snowy_masons_house_1", new int[] {4, 9, 0});
+            "snowy/houses/snowy_masons_house_1", new int[] {4, 9, 0}, "taiga/houses/taiga_medium_house_1", new int[] {5, 7, 2});
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "own_stairs_fronts", tickLimit = 40)
     public void aBuiltHouseWithItsOwnStairsIsEnteredByTheirFoot(TestContext context) {

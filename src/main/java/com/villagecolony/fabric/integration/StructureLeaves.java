@@ -30,7 +30,7 @@ import java.util.UUID;
 
 /**
  * Folha natural não encosta em construção da vila — Regra 718 e ADR-100. Vale para obra e casa da colônia e para casa e
- * praça que nasceram com a vila; rua não conta. Encostar é estar a um bloco, também na diagonal.
+ * praça que nasceram com a vila, também debaixo da caixa de uma rua (Regra 756); só a rua não conta. Encostar é estar a um bloco, também na diagonal.
  *
  * <p>A árvore cresce como no jogo. A folha que nasceu é conferida no mesmo tique, e a que encosta sai, sem deixar item. A
  * que já estava lá sai numa varredura, uma construção por ciclo da colônia. Folha posta pelo jogador e folha que faz parte
@@ -159,7 +159,7 @@ public final class StructureLeaves {
             BlockState state = TreeShape.stateAt(world, near);
 
             if (state != null && isBuilt(state) && (BlockProtection.isColonyBuilt(near)
-                    || (BlockProtection.isVillageOriginal(world, near) && !BlockProtection.isVillageStreet(world, near)))) {
+                    || (BlockProtection.isVillageOriginal(world, near) && BlockProtection.isInVillageStructure(world, near)))) {
                 return true;
             }
         }

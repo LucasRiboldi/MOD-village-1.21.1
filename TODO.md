@@ -8,14 +8,14 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **20 notas do jogo da 0.4.336 (26-12, taiga), nota 67 contra 63 na taiga anterior; espera a escolha do autor** — [Auditoria](docs/testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md).
-  - [ ] 🔴 O nivelamento abre paredão de 3 em volta da praça: o plano a trata como parede de casa (notas 4 a 6). Conferir também a folga da mina.
-  - [ ] 🟠 Árvore tirada deixa buraco por cerca de dois dias: o lado pronto só reabre com construção nova (notas 7 a 10).
-  - [ ] 🟠 Folha encostada na casa fica: a caixa da rua passa por cima da casa (notas 11 a 17).
-  - [ ] 🟡 Placa a meio bloco da parede quando há tocha na entrada (nota 18).
-  - [ ] 🟠 Terra no quarto de casa com piso abaixo da rua: o ar da planta não é cavado (nota 19).
+- [ ] 🔴 **20 notas do jogo da 0.4.336 (26-12, taiga), nota 67 contra 63 na taiga anterior; opção C: 0.4.338 pronta (Regras 753 a 759), 0.4.339 e 0.4.340 a fazer** — [Auditoria](docs/testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md).
+  - [x] O nivelamento abre paredão de 3 em volta da praça: o plano a trata como parede de casa (notas 4 a 6). Conferir também a folga da mina.
+  - [x] Árvore tirada deixa buraco por cerca de dois dias: o lado pronto só reabre com construção nova (notas 7 a 10).
+  - [x] Folha encostada na casa fica: a caixa da rua passa por cima da casa (notas 11 a 17).
+  - [x] Placa a meio bloco da parede quando há tocha na entrada (nota 18).
+  - [x] Terra no quarto de casa com piso abaixo da rua: a casa era assentada pela porta, dois blocos alta demais, e o vão não era cavado (nota 19).
   - [ ] 🔵 Pedido novo: vila plana de uma estrutura até a próxima, com escadaria (notas 1 a 3), pede ADR-106.
-  - [ ] 🟠 812 s sem obra com a busca de lote parando por tempo; lenhador, pedreiro e fundidor sem pedido; tábua de carvalho e muro de arenito pedidos na taiga; pastor larga 12 de 20 tarefas; 16 de 33 sem ofício.
+  - [ ] 🟠 812 s sem obra: a roça recusada volta antes de a casa ser tentada, e o lote espera o lenhador cortar as árvores; lenhador, pedreiro e fundidor sem pedido; tábua de carvalho e muro de arenito pedidos na taiga; pastor larga 12 de 20 tarefas; 16 de 33 sem ofício.
   - [ ] Blocos surgidos sem fabricação (nota 20): farinha de osso 6.608, terra arada, lavoura e relva 894, aterro de lote 335, lã branca 122, corantes 87.
   - [x] Playtest 0.4.336: mina com casca em 19 cavernas, sem parada, e fazendas grandes 384 de 384 aradas.
 - [ ] 🔴 **Jogo da 0.4.335 (26-12, savana e taiga no morro), notas 76 e 68; opção C pronta: 0.4.336 jogada e confirmada, 0.4.337 (Regras 751 e 752, ADR-105) espera jogo** — [Auditoria](docs/testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md).

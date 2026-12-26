@@ -6,6 +6,7 @@ import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.gametest.GeneratedPiece;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -15,8 +16,11 @@ import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** Folha natural não encosta em construção da vila (Regra 718). */
@@ -74,6 +78,40 @@ public class StructureLeavesGameTest implements FabricGameTest {
                 context.assertTrue(context.getBlockState(far).isIn(BlockTags.LEAVES), "Regra 718: a folha a dois blocos saiu");
             } finally {
                 remove(context, colony);
+            }
+            context.complete();
+        });
+    }
+
+    /** Regra 756: a caixa da rua que passa por cima da casa gerada não segura a folha na parede dela. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "structure_leaves_street", tickLimit = 60)
+    public void theLeafOnTheHouseUnderTheStreetBoxGoes(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos base = context.getAbsolutePos(new BlockPos(1, 60, 1));
+        BlockPos wall = base.add(2, 2, 2);
+        BlockPos road = base.add(12, 2, 2);
+        BlockBox house = BlockBox.create(base, base.add(5, 5, 5));
+        BlockBox street = BlockBox.create(base, base.add(15, 5, 5));
+
+        world.setBlockState(wall, Blocks.SPRUCE_PLANKS.getDefaultState());
+        world.setBlockState(road, Blocks.SPRUCE_PLANKS.getDefaultState());
+
+        GeneratedPiece village = new GeneratedPiece(world, Map.of("village/taiga/houses/taiga_small_house_1", house,
+                "village/taiga/streets/straight_01", street));
+
+        world.setBlockState(wall.up(), LEAF);
+        world.setBlockState(road.up(), LEAF);
+
+        context.waitAndRun(5, () -> {
+            try {
+                context.assertTrue(BlockProtection.isVillageStreet(world, wall), "controle: a caixa da rua não cobre a casa");
+                context.assertTrue(world.getBlockState(wall.up()).isAir(), "Regra 756: a folha ficou na parede debaixo da caixa da rua");
+                context.assertTrue(world.getBlockState(road.up()).isIn(BlockTags.LEAVES), "Regra 718: a folha encostada só na rua saiu");
+            } finally {
+                village.close();
+                for (BlockPos at : List.of(wall, wall.up(), road, road.up())) {
+                    world.setBlockState(at, Blocks.AIR.getDefaultState());
+                }
             }
             context.complete();
         });
