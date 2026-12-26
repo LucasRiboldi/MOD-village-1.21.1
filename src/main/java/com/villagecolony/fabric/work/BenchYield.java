@@ -24,8 +24,7 @@ import java.util.UUID;
  * ofício na vila:
  * <ul>
  *   <li><b>mineiro:</b> minério de ferro, cobre, carvão, ouro, lápis e redstone rende o dobro; diamante,
- *       esmeralda, ametista e quartzo rendem um a mais; 1 em {@link #TOOL_ODDS} o minério de ferro, ouro e
- *       diamante solta também uma ferramenta do material;</li>
+ *       esmeralda, ametista e quartzo rendem um a mais;</li>
  *   <li><b>pedreiro:</b> a cada {@link #STONE_EVERY} pedregulhos minerados, um a mais;</li>
  *   <li><b>pastor:</b> o abate rende o dobro de carne e couro.</li>
  * </ul>
@@ -35,9 +34,6 @@ public final class BenchYield {
     static {
         ServerMemory.register(BenchYield.class, BenchYield::clearAll);
     }
-
-    /** Uma ferramenta em cada tantos minérios de ferro, ouro e diamante. */
-    static final int TOOL_ODDS = 100;
 
     /** Um pedregulho a mais a cada tantos. */
     static final int STONE_EVERY = 4;
@@ -66,12 +62,6 @@ public final class BenchYield {
             } else if (isGem(state)) {
                 drops.getFirst().increment(1);
             }
-
-            List<Item> tools = toolsOf(state);
-
-            if (!tools.isEmpty() && world.getRandom().nextInt(TOOL_ODDS) == 0) {
-                drops.add(new ItemStack(tools.get(world.getRandom().nextInt(tools.size()))));
-            }
         }
 
         if (state.isOf(Blocks.COBBLESTONE) || state.isOf(Blocks.STONE)) {
@@ -97,25 +87,6 @@ public final class BenchYield {
     static boolean isGem(BlockState state) {
         return state.isIn(BlockTags.DIAMOND_ORES) || state.isIn(BlockTags.EMERALD_ORES)
                 || state.isOf(Blocks.NETHER_QUARTZ_ORE) || state.isOf(Blocks.AMETHYST_CLUSTER);
-    }
-
-    /** As ferramentas do material deste minério, ou nenhuma. */
-    static List<Item> toolsOf(BlockState state) {
-        if (state.isIn(BlockTags.IRON_ORES)) {
-            return List.of(Items.IRON_PICKAXE, Items.IRON_AXE, Items.IRON_SHOVEL, Items.IRON_HOE, Items.IRON_SWORD);
-        }
-
-        if (state.isIn(BlockTags.GOLD_ORES)) {
-            return List.of(Items.GOLDEN_PICKAXE, Items.GOLDEN_AXE, Items.GOLDEN_SHOVEL, Items.GOLDEN_HOE,
-                    Items.GOLDEN_SWORD);
-        }
-
-        if (state.isIn(BlockTags.DIAMOND_ORES)) {
-            return List.of(Items.DIAMOND_PICKAXE, Items.DIAMOND_AXE, Items.DIAMOND_SHOVEL, Items.DIAMOND_HOE,
-                    Items.DIAMOND_SWORD);
-        }
-
-        return List.of();
     }
 
     static void clearAll() {

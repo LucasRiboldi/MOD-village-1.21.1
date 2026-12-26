@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.integration.VillageGoods;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
@@ -17,7 +18,7 @@ import java.util.List;
  * {@value #KEEP} lãs nos baús, faz tapete (2 lãs dão 3) e tinge lã branca com o corante que a vila tiver. A cor de cada
  * lote é sorteada entre as que dá para fazer agora; cada peça para na reserva da classe dela ({@link StockReserve},
  * Regra 340), e a lã nunca desce de
- * {@value #KEEP}. Sem corante nos baús, só a cor da lã que o rebanho deu.
+ * {@value #KEEP}. Só entram as cores das vilas ({@link VillageGoods}, Regra 714). Sem corante nos baús, só a cor da lã que o rebanho deu.
  */
 final class ShepherdWoolGoods {
 
@@ -49,6 +50,7 @@ final class ShepherdWoolGoods {
             Item dye = item(color, "dye");
 
             if (!KeepLedger.below("wool", wool - 2, KEEP) && ColonyChests.countIn(world, chests, fleece) >= 2
+                    && VillageGoods.mayCreate(carpet)
                     && ColonyChests.countIn(world, chests, carpet) < StockReserve.of(carpet)) {
                 results.add(new Made(carpet, 3));
                 lots.add(() -> {
@@ -58,7 +60,7 @@ final class ShepherdWoolGoods {
             }
 
             if (color != DyeColor.WHITE && !KeepLedger.atMost("wool", wool, KEEP) && ColonyChests.countIn(world, chests, dye) > 0
-                    && ColonyChests.countIn(world, chests, white) > 0
+                    && ColonyChests.countIn(world, chests, white) > 0 && VillageGoods.mayCreate(fleece)
                     && ColonyChests.countIn(world, chests, fleece) < StockReserve.of(fleece)) {
                 results.add(new Made(fleece, 1));
                 lots.add(() -> {

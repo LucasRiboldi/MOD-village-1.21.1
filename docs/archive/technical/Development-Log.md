@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 25-12-2026 — 0.4.323, lista única dos itens da vila
+
+Pedido do autor: rever o que o mod cria e deixar só o que as vilas, as estruturas e as receitas delas usam, com a lista de itens da 26.3 (Regra 714, ADR-099).
+`scripts/village_items.py` lê os arquivos do jogo nas duas versões e as estruturas do mod. O teste das plantas achou um item que o gerador tinha perdido, o estandarte branco: a obra troca as peças de cor por brancas (Regra 126).
+Dos 303 tipos guardados no jogo da 0.4.318, 179 ficaram fora da lista.
+Sentinela `fast` `20261226T030613Z`: 2350 unitários, 7 testes de propriedades e 1796 GameTests, sem falha.
+
 ## 25-12-2026 — 0.4.322, vala, vale do rio e aldeões parados
 
 Última parte da opção C do autor sobre o [jogo da 0.4.318](../../testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md) (Regras 709 a 713, segunda emenda da ADR-095).

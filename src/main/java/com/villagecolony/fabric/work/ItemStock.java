@@ -20,6 +20,7 @@ import com.villagecolony.fabric.integration.ColonySupply;
 import com.villagecolony.fabric.integration.ConstructionPalette;
 import com.villagecolony.fabric.integration.CraftingLookup;
 import com.villagecolony.fabric.integration.StructureBlueprintReader;
+import com.villagecolony.fabric.integration.VillageGoods;
 import com.villagecolony.fabric.integration.VillageStructures;
 import net.minecraft.block.Block;
 import net.minecraft.item.BlockItem;
@@ -45,9 +46,9 @@ import java.util.UUID;
  * O estoque das oficinas — Regra 707.
  *
  * <p>Os itens são os que as construções do estilo da vila usam e os ingredientes deles,
- * descendo a receita até {@link #DEPTH} degraus, e as peças de madeira das árvores do jogo
- * ({@link #isWoodPiece}, Regra 59), divididos entre os ofícios pelo {@link CraftFamily}. O que só serve a
- * construção de mar, Nether ou End não entra. Cada um vai até a reserva da classe dele ({@link StockReserve}, ADR-062, Regra 340: 16, 48 ou 2;
+ * descendo a receita até {@link #DEPTH} degraus, e as peças de madeira das vilas e das estruturas
+ * ({@link #isWoodPiece}, Regra 59), divididos entre os ofícios pelo {@link CraftFamily}. O que está fora da
+ * lista dos itens da vila ({@link VillageGoods}, Regra 714) não entra. Cada um vai até a reserva da classe dele ({@link StockReserve}, ADR-062, Regra 340: 16, 48 ou 2;
  * a bancada do mod nunca), em rodízio. A obra vem antes: a ordem de estoque é uma
  * tarefa de fabricação, e o artesão atende primeiro a peça que a obra espera
  * ({@code CraftingSteps.produceForWork}); com a obra aberta parada esperando material, nenhuma ordem de estoque abre e a
@@ -334,10 +335,11 @@ public final class ItemStock {
             layer = below;
         }
 
-        // As peças de madeira de toda árvore, além das do estilo (Regra 59).
+        // As peças de madeira que as vilas e as estruturas usam, além das do estilo (Regras 59 e 714).
         Registries.ITEM.stream().filter(ItemStock::isWoodPiece).forEach(seen::add);
 
         seen.remove(Items.TRAPPED_CHEST); // Regra 660: só a obra que o pede o faz
+        seen.removeIf(item -> !VillageGoods.mayCreate(item)); // Regra 714
 
         // Sem argila, a reserva das oficinas acompanha a troca da obra (Regra 352).
         if (!ConstructionPalette.hasClay(world, colony)) {
@@ -363,14 +365,9 @@ public final class ItemStock {
             ItemTags.WOODEN_DOORS, ItemTags.WOODEN_TRAPDOORS, ItemTags.WOODEN_PRESSURE_PLATES,
             ItemTags.WOODEN_BUTTONS, ItemTags.SIGNS);
 
-    /** Se este item é peça de madeira de árvore: das famílias acima, ou escada de mão. A do Nether não conta (Regra 707). */
+    /** Se este item é peça de madeira: das famílias acima, ou escada de mão. */
     static boolean isWoodPiece(Item item) {
         ItemStack stack = new ItemStack(item);
-        String path = pathOf(item);
-
-        if (path.startsWith("crimson_") || path.startsWith("warped_")) {
-            return false;
-        }
 
         return item == Items.LADDER || WOOD_PIECES.stream().anyMatch(stack::isIn);
     }

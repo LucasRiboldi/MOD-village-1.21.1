@@ -18,6 +18,13 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.323] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.323.md), com evidências e o que olhar no próximo jogo.
+
+- A vila cria só os itens das vilas do jogo, das estruturas do mod e das receitas deles, por uma [lista única](docs/technical/Itens-da-vila.md) com os nomes do Minecraft 26.3 (Regra 714, ADR-099).
+- O minério não solta mais ferramenta, e o pastor usa só as cores das vilas.
+
 ## [0.4.322] — candidata de 2026-12-25
 
 - [Registro da versão](docs/releases/v0.4.322.md), com evidências e o que olhar no próximo jogo.

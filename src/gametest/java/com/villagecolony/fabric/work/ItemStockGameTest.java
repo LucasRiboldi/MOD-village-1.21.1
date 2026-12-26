@@ -51,7 +51,7 @@ public class ItemStockGameTest implements FabricGameTest {
                     "Regra 707: a oficina ficou sem nada das plantas da vila: " + family);
         }
 
-        context.assertTrue(all.containsAll(List.of(Items.SPRUCE_DOOR, Items.BIRCH_STAIRS, Items.LADDER)),
+        context.assertTrue(all.containsAll(List.of(Items.SPRUCE_DOOR, Items.BIRCH_FENCE, Items.LADDER)),
                 "a peça de madeira das outras madeiras saiu do estoque");
         context.assertTrue(StockReserve.of(Items.OAK_STAIRS) == 48 && StockReserve.of(Items.CRAFTING_TABLE) == 2
                         && StockReserve.of(Items.POLISHED_TUFF) == 16,
@@ -132,7 +132,7 @@ public class ItemStockGameTest implements FabricGameTest {
                 "item de outra oficina na lista do carpinteiro: " + wood);
         // Um pouco de todas as peças de madeira, não só as do estilo (autor, 2026-10-12).
         context.assertTrue(wood.containsAll(List.of(net.minecraft.item.Items.SPRUCE_DOOR,
-                        net.minecraft.item.Items.BIRCH_TRAPDOOR, net.minecraft.item.Items.DARK_OAK_FENCE_GATE)),
+                        net.minecraft.item.Items.BIRCH_FENCE_GATE, net.minecraft.item.Items.DARK_OAK_FENCE_GATE)),
                 "faltam peças de madeira de outras madeiras na lista do carpinteiro: " + wood);
         context.assertTrue(order.isPresent(), "a ordem de estoque não foi aberta para o carpinteiro");
 
