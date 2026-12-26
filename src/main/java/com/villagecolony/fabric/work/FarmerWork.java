@@ -297,6 +297,7 @@ public final class FarmerWork {
             return;
         }
 
+        FarmShares.hold(workerId, job.target, world.getTime()); // Regra 735
         if (!stillWorth(world, workerId, job, storage.get())) {
             // Alguém colheu entre planejar e chegar, ou o bloco mudou: ele fica de lado um tempo (Regra 315).
             FarmerSetAside.refuse(workerId, job.target, world.getTime());

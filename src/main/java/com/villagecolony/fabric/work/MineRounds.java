@@ -69,7 +69,7 @@ final class MineRounds {
                 continue;
             }
             ColonyPos center = MineStairZone.hallCenter(shaft, hall[0], hall[1]);
-            if (armZero && hall[0] == shaft.carved() && !MineBunkers.atMainHall(world, mine, shaft, center)) {
+            if (armZero && hall[0] == shaft.carved() && !MineBunkers.atMainHall(world, mine, center)) {
                 continue; // A rede espera a parede do bunker carregar (Regra 434).
             }
             if (mine.isDescending()) {

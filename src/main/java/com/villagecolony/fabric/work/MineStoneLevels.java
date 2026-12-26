@@ -88,7 +88,7 @@ final class MineStoneLevels {
                 Optional<BlockPos> stone = inHall(world, mine, arm);
                 ColonyPos center = new ColonyPos(hall.x(), hall.y() + 1, hall.z());
                 if (stone.isEmpty() && MineRounds.isHallOpen(world, center)
-                        && (side > 0 || MineBunkers.atMainHall(world, mine, stage, center))) {
+                        && (side > 0 || MineBunkers.atMainHall(world, mine, center))) {
                     stone = MineRounds.hallNetwork(world, mine, center);
                 }
                 if (stone.isPresent()) {

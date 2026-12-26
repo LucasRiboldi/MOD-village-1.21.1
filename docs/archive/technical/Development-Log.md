@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.331, roça dividida, volta a pé e bunker em todo nível
+
+Segunda parte da opção C do jogo da 0.4.329 (Regras 734 a 738, ADR-103). Classes novas: `FarmShares`, `WayBack` e `CaveMouths`. Saíram
+`FarmOwners.isSecondOwner`, `MineBunker.atLevel` e `MineStairFirst.passesTheHalls`. A primeira conta da volta subia só um bloco. O teste
+antigo da ovelha inacessível mostrou que o aldeão da colônia sobe dois, e a conta passou a separar o pastor sozinho do animal na corda.
+Sentinela `fast` `20261226T131216Z`: 2375 unitários, 7 testes de propriedades e 1843 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.330, a altura da casa é a da rua
 
 Primeira parte da opção C do jogo da 0.4.329 (Regras 731 a 733, ADR-103). `OwnStairs` lê o encaixe `building_entrance` da planta. O teste que

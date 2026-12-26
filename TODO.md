@@ -10,12 +10,13 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 
 - [ ] 🔴 **10 notas do jogo da 0.4.329 (26-12, savana), nota 65 de 100; opção C escolhida, em três versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0855-04329-savana-auditoria.md).
   - [x] 0.4.330: a casa com escada própria usa o pé da escada, em todas as plantas, Regra 731 e ADR-103.
-  - [ ] Dois donos da mesma plantação grande andam colados; roça solta chama vários fazendeiros de uma vez.
+  - [x] 0.4.331: cada dono com a sua metade da plantação e roça solta com um fazendeiro por vez, Regras 734 e 735.
   - [x] 0.4.330: placa logo acima da porta, mesmo com tocha, Regra 732.
   - [x] 0.4.330: chão na altura da terra arada até 3 blocos da fonte do canteiro, Regra 733.
   - [ ] Playtest 0.4.330 (mundo novo): casas com escada sem muro em volta, placa acima da porta, chão reto em volta dos canteiros com água.
-  - [ ] Pedido: bunker em todo nível da mina.
-  - [ ] Caverna aberta dentro da vila prende o pastor, que desce atrás da ovelha.
+  - [x] 0.4.331: bunker em todo nível da mina com salões, Regra 738.
+  - [x] 0.4.331: o pastor confere a volta antes de ir, e a boca de caverna perto das casas é fechada, Regras 736 e 737.
+  - [ ] Playtest 0.4.331 (mundo novo): fazendeiros separados, pastores na superfície, bunker em cada altura da mina. Medir o tempo parado do fazendeiro.
   - [ ] Escolha da próxima obra trava o servidor por 0,3 a 0,6 s (`plan_us`).
   - [ ] Sem causa provada: fase `workers` mais pesada com a vila grande, alto-forno sem material (748 s), lenhador na água.
   - [ ] Blocos surgidos sem fabricação: farinha de osso 3.904, lã branca 180, corantes 102, baú 5.

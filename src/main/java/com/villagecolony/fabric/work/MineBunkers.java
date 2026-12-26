@@ -4,7 +4,6 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineBunker;
 import com.villagecolony.core.construction.model.MineRound;
-import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.type.Side;
@@ -36,7 +35,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * O bunker da mina — Regras 434 e 435, ADR-077. No salão principal do primeiro nível e de cada terceiro depois dele (Regra 507), uma parede ganha a sala
+ * O bunker da mina — Regras 434 e 435, ADR-077. No salão principal de todo nível com salões (Regra 738), uma parede ganha a sala
  * escondida em vez da espinha da rede; a sala é aberta e mobiliada de uma vez, com itens que aparecem (como o arco da
  * boca). Cada bunker fica com as camas dele (Regra 608). O mineiro dentro da mina se vincula à cama livre do mais perto,
  * fora das regras das camas da vila; no dia de folga, sobe ({@link MinerDayOff}).
@@ -52,7 +51,7 @@ public final class MineBunkers {
     /** Quanto mais perto, na altura, outro bunker precisa estar para o mineiro trocar de cama. */
     static final int CLOSER = 12;
 
-    /** Salões já decididos nesta sessão: com bunker, sem bunker no nível ou sem parede livre. */
+    /** Salões já decididos nesta sessão: com bunker ou sem parede livre. */
     private static final Set<ColonyPos> DECIDED = new HashSet<>();
 
     private static final Set<BlockPos> RESERVED = new HashSet<>();
@@ -67,16 +66,12 @@ public final class MineBunkers {
     }
 
     /** Tenta abrir o bunker do salão. Retorna falso quando falta carregar uma parede candidata (Regra 434). */
-    static boolean atMainHall(ServerWorld world, Mine mine, MineShaft stage, ColonyPos center) {
+    static boolean atMainHall(ServerWorld world, Mine mine, ColonyPos center) {
         if (DECIDED.contains(center)) {
             return true;
         }
         if (mine.graph().bunkers().stream().anyMatch(bunker -> bunker.wall().equals(MineRounds.atWall(center,
                 bunker.side())))) {
-            DECIDED.add(center);
-            return true;
-        }
-        if (!MineBunker.atLevel(MineStairFirst.depthOf(world, mine, stage))) {
             DECIDED.add(center);
             return true;
         }

@@ -439,6 +439,7 @@ final class GradeWork {
 
         GroundClutter.clear(world, colony); // Regra 655: o que está solto sai antes de o plano ler as alturas
         SmallPonds.fill(world, colony); // Regra 723
+        CaveMouths.close(world, colony); // Regra 737
         Optional<GradeSurvey.Survey> survey = GradeSurvey.read(world, colony);
 
         if (survey.isEmpty()) {

@@ -1,7 +1,8 @@
 # ADR-077 — O bunker da mina e as camas fora da vila
 
 **Estado:** aceita pelo autor em 2026-12-09 (M4, opção C) e 2026-12-10 (quarto escondido, cama vinculada fora das
-regras da vila). Regras 434 e 435. Feita em duas etapas; cada uma é candidata até o jogo.
+regras da vila). Regras 434 e 435. Feita em duas etapas; cada uma é candidata até o jogo. Emendada
+pela ADR-103 (Regra 738): o bunker é de todo nível com salões, e não de um em cada três.
 
 ## Contexto
 

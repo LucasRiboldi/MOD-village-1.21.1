@@ -85,7 +85,7 @@ public class SavanaTaigaGameTest implements FabricGameTest {
     public void twoFarmersPickDifferentCropsBeforeEitherArrives(TestContext context) throws ReflectiveOperationException {
         var world = context.getWorld();
         var shared = context.getAbsolutePos(new BlockPos(3, 55, 3));
-        var other = shared.east(4);
+        var other = shared.east(FarmShares.ZONE + 1); // outra roça solta: a mesma é de um fazendeiro por vez (Regra 735)
         var fixture = ColonyFixture.colonyAtWorld(shared);
         UUID colony = fixture.colony().id();
         var first = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, shared.south());

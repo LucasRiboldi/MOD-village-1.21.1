@@ -32,26 +32,19 @@ final class OwnFarm {
 
     /** O trabalho na roça deste fazendeiro, se ela tem algum, varrida do canto de menor x e z. */
     static Optional<Found> work(ServerWorld world, BlockBox farm, boolean hasSeed) {
-        return work(world, farm, hasSeed, false);
+        return work(world, farm, at -> hasSeed, at -> CropPatch.isRipe(world.getBlockState(at)));
     }
 
     /**
-     * O trabalho na roça: o maduro primeiro, depois o canteiro vazio ou a terra comum entre canteiros (Regra 289).
-     * Com {@code fromFar}, vale o último achado da varredura, e não o primeiro: os dois donos da plantação grande
-     * começam por cantos opostos e não disputam o mesmo canteiro.
+     * O trabalho nesta roça, ou na parte de um dono (Regra 734): o maduro primeiro, depois o canteiro vazio ou a terra comum
+     * entre canteiros (Regra 289).
      */
-    static Optional<Found> work(ServerWorld world, BlockBox farm, boolean hasSeed, boolean fromFar) {
-        return work(world, farm, at -> hasSeed, at -> CropPatch.isRipe(world.getBlockState(at)), fromFar);
-    }
-
-    static Optional<Found> work(ServerWorld world, BlockBox farm, Predicate<BlockPos> hasSeed,
-                                Predicate<BlockPos> harvestable, boolean fromFar) {
+    static Optional<Found> work(ServerWorld world, BlockBox farm, Predicate<BlockPos> hasSeed, Predicate<BlockPos> harvestable) {
         if (!world.isChunkLoaded(farm.getMinX() >> 4, farm.getMinZ() >> 4)
                 || !world.isChunkLoaded(farm.getMaxX() >> 4, farm.getMaxZ() >> 4)) {
             return Optional.empty();
         }
 
-        BlockPos ripe = null;
         BlockPos empty = null;
 
         // A roça da vila segue o relevo coluna a coluna, e a caixa da peça
@@ -60,21 +53,13 @@ final class OwnFarm {
                 farm.getMaxX(), farm.getMaxY() + SLOPE, farm.getMaxZ())) {
 
             if (harvestable.test(at) && ActiveArea.covers(world, at)) {
-                if (!fromFar) {
-                    return Optional.of(new Found(at.toImmutable(), FarmerWork.Chore.HARVEST));
-                }
-
-                ripe = at.toImmutable();
+                return Optional.of(new Found(at.toImmutable(), FarmerWork.Chore.HARVEST));
             }
 
-            if ((fromFar || empty == null) && (CropPatch.isEmptyPlot(world, at) || isTillable(world, at))
+            if (empty == null && (CropPatch.isEmptyPlot(world, at) || isTillable(world, at))
                     && hasSeed.test(at) && ActiveArea.covers(world, at)) {
                 empty = at.toImmutable();
             }
-        }
-
-        if (ripe != null) {
-            return Optional.of(new Found(ripe, FarmerWork.Chore.HARVEST));
         }
 
         return Optional.ofNullable(empty).map(plot -> new Found(plot, FarmerWork.Chore.SOW));

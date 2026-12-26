@@ -219,7 +219,7 @@ final class ShepherdHerding {
         for (AnimalEntity animal : candidates) {
             Optional<ShepherdPens.Pen> pen = ShepherdPens.forLooseAnimal(world, colony, animal, shepherd);
 
-            if (pen.isPresent()) {
+            if (pen.isPresent() && WayBack.orSetAside(world, colony, shepherd, animal)) {
                 Herd herd = new Herd(animal.getUuid(), pen.get().gate(), world.getTime());
                 herd.pen = pen.get();
 
@@ -232,7 +232,7 @@ final class ShepherdHerding {
                 continue;
             }
 
-            if (animal.isLeashed() || ShepherdFlock.isKept(world, animal)) {
+            if (animal.isLeashed() || ShepherdFlock.isKept(world, animal) || !WayBack.orSetAside(world, colony, shepherd, animal)) {
                 continue;
             }
 

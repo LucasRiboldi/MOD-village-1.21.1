@@ -5,13 +5,14 @@ import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Escolha e espera das ovelhas na tarefa de tosquia (Regra 150). */
+/** Escolha e espera das ovelhas na tarefa de tosquia (Regras 150 e 736). */
 final class ShepherdShearingTargets {
 
     /** Tiques antes de considerar a mesma ovelha de novo. */
@@ -23,6 +24,8 @@ final class ShepherdShearingTargets {
 
     private long searchAfter;
 
+    private boolean allLost;
+
     void pause(long now, SheepEntity sheep) {
         pausedUntil.put(sheep.getUuid(), now + WAIT);
     }
@@ -31,7 +34,32 @@ final class ShepherdShearingTargets {
         return now >= searchAfter;
     }
 
+    /** Se nenhuma ovelha com lã da última procura tinha volta à vila: para a tosquia, é como não haver nenhuma. */
+    boolean areAllLost() {
+        return allLost;
+    }
+
+    /** A ovelha mais perto de onde se volta a pé (Regra 736); vazio quando não há, ou quando as outras esperam. */
     SheepEntity nearest(ServerWorld world, VillagerEntity villager, List<SheepEntity> flock) {
+        List<SheepEntity> left = new ArrayList<>(flock);
+        allLost = false;
+
+        while (!left.isEmpty()) {
+            SheepEntity sheep = choose(world, villager, left);
+
+            // Do curral se sai pelo portão ou pelo salto (Regra 452), com cerca em volta ou não.
+            if (sheep == null || ShepherdFlock.isPenned(world, sheep) || WayBack.exists(world, villager, PenFeet.of(sheep))) {
+                return sheep;
+            }
+
+            left.remove(sheep);
+        }
+
+        allLost = true;
+        return null;
+    }
+
+    private SheepEntity choose(ServerWorld world, VillagerEntity villager, List<SheepEntity> flock) {
         long now = world.getTime();
         pausedUntil.values().removeIf(until -> until <= now);
         Comparator<SheepEntity> byDistance = Comparator.comparingDouble(

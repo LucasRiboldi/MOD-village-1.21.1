@@ -104,7 +104,7 @@ final class BoneMealRound {
 
         List<BlockPos> available = cropsOf(world, colonyId, farmer).stream()
                 .filter(at -> !FarmerSetAside.isSetAside(farmer, at, world.getTime()))
-                .filter(at -> !FarmOwners.isFullFor(farmer, at))
+                .filter(FarmShares.openTo(farmer, world.getTime())) // Regras 289, 734 e 735
                 .toList();
         Optional<BlockPos> crop = next(world, colonyId, available, villager.getBlockPos(), dayOf(world));
 
@@ -117,6 +117,7 @@ final class BoneMealRound {
         IdleLog.clear(colonyId, FarmerWork.SUBJECT);
         job.target = crop.get().toImmutable();
         ROUNDS.get(colonyId).reserved.put(job.target, farmer);
+        FarmShares.hold(farmer, job.target, world.getTime());
         job.chore = FarmerWork.Chore.FERTILIZE;
         job.stalled = 0;
         WorkTargets.set(farmer, job.target);
@@ -166,10 +167,10 @@ final class BoneMealRound {
         return true;
     }
 
-    /** Os pés da plantação deste fazendeiro: a roça dele e a roça conhecida da vila, em chunk carregado. */
+    /** Os pés da plantação deste fazendeiro: a parte dele na roça (Regra 734) e a roça conhecida da vila, em chunk carregado. */
     static Collection<BlockPos> cropsOf(ServerWorld world, UUID colonyId, UUID farmer) {
         Set<BlockPos> crops = new LinkedHashSet<>();
-        Optional<BlockBox> farm = FarmOwners.farmOf(farmer);
+        Optional<BlockBox> farm = FarmShares.shareOf(farmer);
 
         if (farm.isPresent() && world.isChunkLoaded(farm.get().getMinX() >> 4, farm.get().getMinZ() >> 4)
                 && world.isChunkLoaded(farm.get().getMaxX() >> 4, farm.get().getMaxZ() >> 4)) {

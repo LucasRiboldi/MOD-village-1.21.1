@@ -2,7 +2,7 @@
 
 **Estado.** Opção C escolhida pelo autor em 2026-12-25, sobre a auditoria do jogo da 0.4.318
 (`docs/testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md`), nota 8. Entregue na 0.4.319. Emenda a ADR-096 (mina ao fundo
-primeiro), a ADR-079 (mina circular) e a ADR-077 (bunker).
+primeiro), a ADR-079 (mina circular) e a ADR-077 (bunker). Emendada pela ADR-103: o salão principal de todo nível abre no caminho.
 
 ## Problema
 

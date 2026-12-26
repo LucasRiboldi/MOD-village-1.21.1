@@ -171,15 +171,12 @@ public final class FarmOwners {
         return owners >= LargeFarmSeeds.FARMERS;
     }
 
-    /** Se outro dono da mesma roça vem antes deste na ordem: ele varre a roça do canto oposto (Regra 289). */
-    static boolean isSecondOwner(UUID farmer) {
-        BlockBox mine = OWNED.get(farmer);
-
-        return mine != null && OWNED.entrySet().stream()
-                .anyMatch(owned -> owned.getValue().equals(mine) && owned.getKey().compareTo(farmer) < 0);
+    /** Os donos desta roça, sempre na mesma ordem: ela diz a parte de cada um (Regra 734). */
+    static List<UUID> ownersOf(BlockBox farm) {
+        return OWNED.entrySet().stream().filter(owned -> owned.getValue().equals(farm)).map(owned -> owned.getKey()).sorted().toList();
     }
 
-    private static boolean covers(BlockBox box, BlockPos at) {
+    static boolean covers(BlockBox box, BlockPos at) {
         return at.getX() >= box.getMinX() && at.getX() <= box.getMaxX()
                 && at.getZ() >= box.getMinZ() && at.getZ() <= box.getMaxZ();
     }
@@ -194,6 +191,7 @@ public final class FarmOwners {
     /** O fazendeiro saiu da colônia ou morreu. */
     public static void forget(UUID farmer) {
         OWNED.remove(farmer);
+        FarmShares.forget(farmer);
     }
 
     public static void clearAll() {

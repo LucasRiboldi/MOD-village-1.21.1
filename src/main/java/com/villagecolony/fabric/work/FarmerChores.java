@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * As tarefas do fazendeiro no canteiro: achar o que fazer, colher, semear e
@@ -63,7 +64,7 @@ final class FarmerChores {
      *
      * <p>Do centro para fora, e não do aldeão: a lavoura da vila é da
      * vila, e dois fazendeiros que buscassem cada um a partir de si
-     * acabariam em cantos opostos do mesmo campo.
+     * acabariam longe um do outro no mesmo campo.
      */
     static void findWork(
             ServerWorld world, UUID workerId, Job job, WorkerStorage storage) {
@@ -86,10 +87,16 @@ final class FarmerChores {
         int searchRadius = FarmerWork.searchRadius(world);
         long now = world.getTime();
         boolean hasRefusal = FarmerSetAside.hasRefusal(workerId, now);
+        Predicate<BlockPos> open = FarmShares.openTo(workerId, now); // Regras 289, 734 e 735
+        boolean[] held = {false};
+        Predicate<BlockPos> eligible = at -> {
+            boolean isOpen = open.test(at);
+            held[0] |= !isOpen;
+            return isOpen && !FarmerSetAside.isSetAside(workerId, at, now);
+        };
         CropPatch.Field field = hasRefusal
-                ? CropPatch.surveyAfterRefusal(world, colonyId, job.center, searchRadius,
-                        at -> !FarmerSetAside.isSetAside(workerId, at, now))
-                : CropPatch.survey(world, colonyId, job.center, searchRadius);
+                ? CropPatch.surveyAfterRefusal(world, colonyId, job.center, searchRadius, eligible)
+                : CropPatch.survey(world, colonyId, job.center, searchRadius, eligible);
 
         Optional<BlockPos> found = field.ripe();
         Chore chore = Chore.HARVEST;
@@ -130,21 +137,13 @@ final class FarmerChores {
                             + " chest to sow",
                     world.getTime());
 
-            if (!field.incomplete() && !hasRefusal) {
+            // A roça que está com outro fazendeiro não é "nada a fazer": o descanso pararia os dois.
+            if (!field.incomplete() && !hasRefusal && !held[0]) {
                 // O viveiro de árvores era plantado aqui até 2026-09-30;
                 // o autor o passou ao lenhador, que é quem cuida da
                 // floresta. Ver LumberjackNursery.
                 FieldRest.sweptAndFoundNothing(colonyId, world.getTime());
             }
-
-            return;
-        }
-
-        // Regra 289: a plantação grande já tem os dois fazendeiros dela; o terceiro não entra. Sem o descanso da
-        // roça (FieldRest), que pararia os donos junto.
-        if (FarmOwners.isFullFor(workerId, found.get())) {
-            IdleLog.recordAt(colonyId, FarmerWork.SUBJECT, IdleReason.NO_TARGET,
-                    "the large farm already has its " + LargeFarmSeeds.FARMERS + " farmers", world.getTime());
 
             return;
         }
@@ -157,6 +156,7 @@ final class FarmerChores {
         job.target = found.get();
         job.chore = chore;
         job.stalled = 0;
+        FarmShares.hold(workerId, job.target, now);
 
         // <b>E o guarda de imobilidade NÃO é zerado aqui</b> — E36,
         // 2026-09-04. A pergunta que ele faz é <i>o aldeão saiu do
@@ -192,11 +192,10 @@ final class FarmerChores {
             boolean ordinary = seedChest(world, colonyId, own).isPresent();
             boolean stem = !ordinary && seedChest(world, colonyId, own, true).isPresent();
             long now = world.getTime();
-            return OwnFarm.work(world, farm,
+            return OwnFarm.work(world, FarmShares.shareOf(workerId).orElse(farm), // Regra 734
                     plot -> !FarmerSetAside.isSetAside(workerId, plot, now)
                             && (ordinary || (stem && StemFruit.hasRoom(world, farm, plot))),
-                    at -> !FarmerSetAside.isSetAside(workerId, at, now) && StemFruit.canHarvest(world, colonyId, at),
-                    FarmOwners.isSecondOwner(workerId));
+                    at -> !FarmerSetAside.isSetAside(workerId, at, now) && StemFruit.canHarvest(world, colonyId, at));
         });
 
         if (found.isEmpty()) {
@@ -211,6 +210,7 @@ final class FarmerChores {
         job.target = found.get().at();
         job.chore = found.get().chore();
         job.stalled = 0;
+        FarmShares.hold(workerId, job.target, world.getTime());
 
         WorkTargets.set(workerId, job.target);
 

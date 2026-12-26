@@ -108,30 +108,27 @@ public class MineStairFirstGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** Regra 692: no patamar de um nível sem bunker a mina desce na hora; no primeiro, abre antes o salão do bunker. */
+    /** Regra 738: em todo nível a escada abre o salão principal, onde nasce o bunker, antes de seguir. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stair_first", tickLimit = 40)
-    public void theLandingIsPassedWithoutOpeningTheHalls(TestContext context) {
+    public void everyLevelOpensTheHallOfItsBunkerBeforeTheStairGoesOn(TestContext context) {
         ServerWorld world = context.getWorld();
         UUID colony = UUID.randomUUID();
         UUID miner = UUID.randomUUID();
-        MineShaft top = top(2_310_000);
-        Mine mine = mineAt(colony, top, 1);
+        Mine mine = mineAt(colony, top(2_310_000), 1);
         MineShaft level = mine.shaft();
         List<BlockPos> box = rock(world, level);
 
         try {
             order(colony, miner, ResourceType.RAW_IRON);
             mine.arm(0).rewindTo(level.shared());
-            context.assertTrue(MineStairFirst.depthOf(world, mine, level) == 1, "o exemplo é o segundo nível");
-            context.assertTrue(MineCuts.nextCut(world, miner, mine, mine.arm(0), true).isEmpty() && mine.arm(0).isDone(),
-                    "Regra 692: o mineiro abriu o salão de um nível de passagem");
-            context.assertTrue(mine.advanceIfEveryOpenArmIsDone() == Mine.LevelAdvance.DEEPENED,
-                    "Regra 692: a mina devia descer do patamar");
+            Optional<BlockPos> cut = MineCuts.nextCut(world, miner, mine, mine.arm(0), true);
+            context.assertTrue(cut.isPresent() && !mine.arm(0).isDone(),
+                    "Regra 738: a escada passou pelo segundo nível sem abrir o salão do bunker");
 
-            Mine first = Mine.restore(UUID.randomUUID(), top, 0);
-            first.arm(0).rewindTo(top.shared());
-            context.assertFalse(MineStairFirst.passesTheHalls(world, first, first.arm(0)),
-                    "Regra 434: o salão do nível do bunker é aberto antes de descer");
+            mine.arm(0).rewindTo(level.armEnd());
+            mine.arm(0).finish();
+            context.assertTrue(mine.advanceIfEveryOpenArmIsDone() == Mine.LevelAdvance.DEEPENED,
+                    "Regra 692: aberto o salão principal, a mina devia descer sem abrir os outros três");
         } finally {
             clear(world, box);
             cleanUp(colony, miner);
@@ -139,24 +136,27 @@ public class MineStairFirstGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** Regra 702: o patamar sem salões não gasta a vez do bunker; ela é do primeiro nível que tem salões. */
+    /** Regra 702: o primeiro nível com salões, debaixo do patamar sem salões, abre os quatro antes de a escada seguir. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stair_first", tickLimit = 40)
-    public void theBareLandingDoesNotCountForTheBunker(TestContext context) {
+    public void theFirstLevelWithHallsUnderTheBareLandingOpensThem(TestContext context) {
         ServerWorld world = context.getWorld();
         UUID colony = UUID.randomUUID();
+        UUID miner = UUID.randomUUID();
         MineShaft bare = top(2_350_000).bare();
         Mine mine = Mine.restore(colony, bare.deepened(), 0);
         mine.graph().recordStage(bare);
         VillageColonyMod.MINES.restore(mine);
+        List<BlockPos> box = rock(world, mine.shaft());
 
         try {
+            order(colony, miner, ResourceType.RAW_IRON);
             mine.arm(0).rewindTo(mine.shaft().shared());
-            context.assertTrue(MineStairFirst.depthOf(world, mine, mine.shaft()) == 0,
-                    "Regra 702: o patamar sem salões contou como nível: " + MineStairFirst.depthOf(world, mine, mine.shaft()));
-            context.assertFalse(MineStairFirst.passesTheHalls(world, mine, mine.arm(0)),
+            context.assertTrue(mine.isFirstWithHalls(), "Regra 702: o patamar sem salões contou como nível");
+            context.assertTrue(MineCuts.nextCut(world, miner, mine, mine.arm(0), true).isPresent(),
                     "Regra 702: a escada passou pelo primeiro nível com salões sem abri-los");
         } finally {
-            cleanUp(colony);
+            clear(world, box);
+            cleanUp(colony, miner);
         }
         context.complete();
     }

@@ -372,17 +372,18 @@ public class ShepherdGameTest implements FabricGameTest {
     public void theShepherdWaitsOnAnInaccessibleSheepAndShearsAnother(TestContext context) {
         Arena.holdWorkTime(context, 1_000);
         BlockPos minimum = new BlockPos(0, 112, 0);
-        BlockPos maximum = minimum.add(13, 4, 8);
+        BlockPos maximum = minimum.add(13, 7, 8);
         BlockPos stand = minimum.add(7, 1, 4);
-        BlockPos blockedAt = minimum.add(11, 1, 4);
-        BlockPos accessibleAt = minimum.add(2, 1, 4);
+        // Em cima de um degrau de três blocos: dela se desce à vila, e até ela o pastor não sobe (Regras 150 e 736).
+        BlockPos blockedAt = minimum.add(11, 4, 4);
+        BlockPos accessibleAt = minimum.add(1, 1, 4); // A seis blocos: a do degrau, a cinco, é a mais próxima.
         BlockPos chestAt = minimum.add(6, 1, 6);
         Arena.forceChunks(context, minimum, maximum, true);
         Arena.clear(context, minimum, maximum);
         for (BlockPos pos : BlockPos.iterate(minimum, maximum)) {
             int x = pos.getX();
             if (pos.getY() == minimum.getY() || pos.getY() == maximum.getY()
-                    || x == minimum.getX() || x == maximum.getX() || x == 9
+                    || x == minimum.getX() || x == maximum.getX() || (x >= 9 && pos.getY() <= minimum.getY() + 3)
                     || pos.getZ() == minimum.getZ() || pos.getZ() == maximum.getZ()) {
                 context.setBlockState(pos, Blocks.BEDROCK.getDefaultState());
             }
@@ -416,7 +417,7 @@ public class ShepherdGameTest implements FabricGameTest {
                 Path blockedPath = villager.getNavigation().findPathTo(blocked.getBlockPos(), 0);
                 Path accessiblePath = villager.getNavigation().findPathTo(accessible.getBlockPos(), 0);
                 context.assertTrue(blockedPath == null || !blockedPath.reachesTarget(),
-                        "a parede deixou caminho para a ovelha branca");
+                        "o degrau deixou caminho para a ovelha branca");
                 context.assertTrue(accessiblePath != null && accessiblePath.reachesTarget(),
                         "a ovelha preta ficou sem caminho: pastor=" + villager.getBlockPos()
                                 + " alvo=" + accessible.getBlockPos() + " no chão=" + villager.isOnGround());

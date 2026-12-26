@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 619
+- **Cita a regra:** 624
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -299,7 +299,7 @@ classe prova menos ainda.
 | 286 | O mineiro novo dorme junto da mina (autor 14-11, jogo da 0.4.84: a cama ao lado da mina n… | cita | BedChoiceGameTest |
 | 287 | O fazendeiro entra na plantação de borda de tora (autor 15-11, jogo da 0.4.85: o fazendei… | cita | ColonyPathingGameTest, IdleFixesGameTest, LogFloorGameTest |
 | 288 | Nenhuma estrutura da vila nasce sobre água (autor 15-11, jogo da 0.4.86: casas e lampião… | cita | VillageGroundGameTest |
-| 289 | A plantação grande trabalha (autor 15-11, jogo da 0.4.86: 167 canteiros arados e 5 planta… | cita | FarmerTillLoopGameTest, LargeFarmSeedsGameTest |
+| 289 | A plantação grande trabalha (autor 15-11, jogo da 0.4.86: 167 canteiros arados e 5 planta… | cita | FarmSharesTest, FarmerTillLoopGameTest, LargeFarmSeedsGameTest |
 | 290 | Tronco inteiro e folha no caminho (autor 15-11, G7 da ADR-056; jogo da 0.4.85: "sobrou um… | cita | TreeAndLeafGameTest, WaterTerrainControlGameTest |
 | 291 | O grafo pisa na tábua de rua e na frente de toda porta (autor 15-11, G1 e G5 da ADR-056;… | cita | GraphFloorGameTest |
 | 292 | Sem torre de minério e sem ar protegido no alisamento (autor 15-11, G3 da ADR-056, escolh… | cita | OreTowerGameTest, VillageGroundGameTest |
@@ -344,7 +344,7 @@ classe prova menos ainda.
 | 331 | O caminho atravessa o feno (autor 19-11, ADR-059): no cálculo do grafo, o fardo de feno s… | cita | GroundKeeperGameTest |
 | 332 | O pasto do curral não é roça (autor 19-11, jogo da 0.4.93 em planície, ADR-060; emenda a… | cita | FarmRoundGameTest |
 | 333 | A ronda da roça (autor 19-11, ADR-060, pacote B; emenda a Regra 267): sem tarefa de comid… | cita | FarmRoundGameTest |
-| 334 | O chão que o jogador mexeu fica como ele deixou (autor 20-11, jogo da 0.4.93 em planície,… | cita | GradeLayersGameTest, MineStairPlayerGroundGameTest, PlayerGroundGameTest |
+| 334 | O chão que o jogador mexeu fica como ele deixou (autor 20-11, jogo da 0.4.93 em planície,… | cita | CaveMouthsGameTest, GradeLayersGameTest, MineStairPlayerGroundGameTest |
 | 335 | O grafo nunca busca porta do andar de cima (autor 20-11, jogo da 0.4.93 em planície: a en… | cita | BigHouseEntranceGameTest, DoorFrontsGameTest |
 | 336 | A descida cavada (autor 20-11, jogo da 0.4.93 em planície, escolha A3 da pesquisa docs/re… | cita | MineStepDownGameTest |
 | 337 | Nada solto em cima da peça da vila (autor 20-11, jogo da 0.4.93 em montanha: pedra, terra… | cita | ClearAbovePieceGameTest |
@@ -743,3 +743,8 @@ classe prova menos ainda.
 | 731 | A altura da construção é a da rua na planta dela (opção C do autor 26-12, jogo da 0.4.329… | cita | OwnStairsFrontsGameTest, OwnStairsGameTest |
 | 732 | A tocha não tira a placa de cima da porta (opção C do autor 26-12, jogo da 0.4.329; ADR-1… | cita | HomeDisplaysGameTest |
 | 733 | O chão em volta do canteiro com água fica na altura da terra arada (opção C do autor 26-1… | cita | GradeSmallPiecesTest, SmallPieceGroundGameTest |
+| 734 | Cada dono fica com a sua parte da plantação (opção C do autor 26-12, jogo da 0.4.329; ADR… | cita | FarmSharesGameTest, FarmSharesTest |
+| 735 | A roça solta é de um fazendeiro por vez (opção C do autor 26-12, jogo da 0.4.329; ADR-103… | cita | FarmSharesGameTest, FarmSharesTest, SavanaTaigaGameTest |
+| 736 | O pastor não vai aonde não há volta a pé (opção C do autor 26-12, jogo da 0.4.329; ADR-10… | cita | ShepherdGameTest, WayBackGameTest |
+| 737 | A boca de caverna perto das casas é fechada (opção C do autor 26-12, jogo da 0.4.329; ADR… | cita | CaveMouthsGameTest |
+| 738 | Todo nível da mina com salões tem bunker (opção C do autor 26-12, jogo da 0.4.329; ADR-10… | cita | MineStairFirstGameTest |

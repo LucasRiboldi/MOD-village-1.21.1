@@ -139,7 +139,12 @@ public final class CropPatch {
     public static Field survey(
             ServerWorld world, UUID colonyId, BlockPos center, int radius) {
 
-        return survey(world, colonyId, center, radius, at -> true, false);
+        return survey(world, colonyId, center, radius, at -> true);
+    }
+
+    /** A mesma busca, só entre os lugares abertos a este fazendeiro (Regras 734 e 735). */
+    public static Field survey(ServerWorld world, UUID colonyId, BlockPos center, int radius, Predicate<BlockPos> eligible) {
+        return survey(world, colonyId, center, radius, eligible, false);
     }
 
     /** Busca outra colheita, inclusive fora da lista de canteiros conhecidos. */

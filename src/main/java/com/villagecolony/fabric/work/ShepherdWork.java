@@ -303,15 +303,15 @@ public final class ShepherdWork {
                 SheepEntity.class, job.area,
                 sheep -> isWoolly(sheep) && ActiveArea.covers(world, sheep.getBlockPos())); // Regra 567
 
-        if (flock.isEmpty()) {
+        SheepEntity nearest = job.targets.nearest(world, villager, flock);
+
+        if (job.targets.areAllLost()) { // Também quando não há nenhuma.
             noWoollySheep(world, workerId, job);
 
             return;
         }
 
         job.emptySince = -1;
-
-        SheepEntity nearest = job.targets.nearest(world, villager, flock);
         if (nearest == null) {
             return;
         }
