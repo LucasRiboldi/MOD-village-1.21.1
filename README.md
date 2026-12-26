@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.327%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.328%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.327 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.327](docs/releases/v0.4.327.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.328 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.328](docs/releases/v0.4.328.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.327 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+Comece a **0.4.328 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
 lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
@@ -1152,7 +1152,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 705 | **Todos os baús são contados em um minuto** (opção C do autor 25-12, jogo da 0.4.318: a contagem levava 6.000 tiques em média, e uma vez 22.320). Cada baú é lido no máximo uma vez por minuto, e a fatia de cada ciclo cresce com o número de baús. O que se viu em cada baú vale até a leitura seguinte dele. O baú novo é lido no próprio ciclo; ele, ou um dono novo, não recomeça a contagem. Candidata | `ColonyChestSurveyGameTest`, `StorageGameTest` |
 | 706 | **A oficina confere o baú antes de repetir um pedido** (opção C do autor 25-12, jogo da 0.4.318: 2.058 lajes de carvalho em 343 pedidos seguidos, com o baú cheio). A peça para na meta da vila. Com a meta já no baú, o pedido fecha sem gastar material, não se repete e não conta como falha. Candidata | `WorkshopFlowGameTest` |
 | 707 | **O estoque guarda só o que a vila usa** (opção C do autor 25-12, jogo da 0.4.318, notas 1 a 7: prismarinho, magma, TNT, favo, caixa de shulker e lanterna marinha; substitui o pedido de 31-10 dos blocos fabricáveis de pedra e metal; emenda a Regra 340). As oficinas guardam as peças das construções do estilo da vila, os ingredientes delas e as peças de madeira das árvores (Regra 59). Itens de mar, Nether e End saem, com a madeira do Nether. A obra que pede uma peça dessas continua recebendo. Candidata | `ItemStockGameTest` |
-| 708 | **O chão fica reto a até 8 blocos da construção** (opção C do autor 25-12, jogo da 0.4.318: 2.035 colunas mexidas à mão, 87% com um bloco só; emenda as Regras 527, 592, 613 e 686). A faixa inteira fica na altura da entrada, nos quatro lados, e só depois dela o chão sobe ou desce um bloco por coluna. Na encosta a faixa encolhe um bloco por bloco de desnível acima de 3, até o mínimo de 3. Entre duas construções de alturas diferentes, as faixas se encontram no meio do vão. Onde o chão segura uma árvore mais alta, vale a Regra 589. Candidata | `GradeSidesTest`, `GradeYardGameTest`, `GradeSettledGameTest` |
+| 708 | **O chão fica reto a até 8 blocos da construção** (opção C do autor 25-12, jogo da 0.4.318: 2.035 colunas mexidas à mão, 87% com um bloco só; emenda as Regras 527, 592, 613 e 686). A faixa inteira fica na altura da entrada, nos quatro lados, e só depois dela o chão sobe ou desce um bloco por coluna. Na encosta ela só encolhe o que a escada precisa, até o mínimo de 3 (Regra 727). Entre duas construções de alturas diferentes, as faixas se encontram no meio do vão. Onde o chão segura uma árvore mais alta, vale a Regra 589. Candidata | `GradeSidesTest`, `GradeYardGameTest`, `GradeSettledGameTest` |
 | 709 | **O chão mantido segura o terreno ao lado dele** (opção C do autor 25-12, jogo da 0.4.318: 317 das 742 colunas pendentes eram uma vala de até 15 blocos atrás do chão nivelado à mão; completa as Regras 600, 685 e 708). Onde se anda e o plano não mexe, no chão do jogador e na folga da mina, o corte e o aterro seguem em degraus de 1 a partir dali, como já fazem a partir da construção e do chão de fora. O bloco solto, a que não se chega a pé, não segura nada. Candidata | `GradeSidesTest` |
 | 710 | **O vaso com planta pede os tijolos do vaso** (opção C do autor 25-12, jogo da 0.4.318: o pedido do vaso ficou na fila o jogo todo, 5.614 s contados como bloqueio do pedreiro, sem nenhum pedido de tijolo; completa a Regra 578). A conta de materiais da obra soma os três tijolos de cada vaso, e deles a argila, e o fundidor recebe o pedido. Candidata | `WorkMaterialsGameTest` |
 | 711 | **Sem cama e sem caminho até o centro, ele volta à noite** (opção C do autor 25-12, jogo da 0.4.318: um morador passou os cinco dias no fundo do vale do rio, dentro da vila, com 90 resgates da água; emenda a Regra 572). Dentro da vila, o morador sem cama que passa duas conferências da noite sem caminho até o centro e sem chegar 3 blocos mais perto dele é levado para lá, mesmo que ande pelo fundo do vale. Com caminho, ninguém é levado. Candidata | `NightHomeRangeGameTest` |
@@ -1171,6 +1171,9 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 724 | **O dia da colônia vira quando a hora volta** (opção C do autor 26-12, jogo da 0.4.326; ADR-102: com a hora posta de volta à manhã por comando, o jogo inteiro contou como um dia só, e tudo que é uma vez por dia parou). A colônia lê a hora a cada tique. Quando ela anda para trás, o dia seguinte começa. Os dias somados ficam no mundo salvo. Toda conta de dia do mod usa `ColonyDay`; a hora do dia não muda. O log traz `VC_DAY_TURNED`. Candidata | `DayCountTest`, `ColonyDaySavedDataTest`, `ColonyDayGameTest` |
 | 725 | **O corte do chão não abre a água ao lado** (opção C do autor 26-12, jogo da 0.4.326; ADR-102). A coluna vizinha de água não desce abaixo da superfície dela. O Zelador a deixa com o motivo `water_beside`. Candidata | `SmallPondsGameTest` |
 | 726 | **O Zelador nivela enquanto há serviço** (opção C do autor 26-12, jogo da 0.4.326; ADR-102: a cota de 356 colunas acabou cedo e o resto do expediente ficou sem nivelamento; emenda a Regra 357). Sai a cota do dia de `256 + pendentes/4`. O que limita o Zelador é o expediente e o ritmo de uma coluna por vez. Candidata | `GradeWorkGameTest` |
+| 727 | **Na encosta o chão também fica reto a até 8 blocos da construção** (opção C do autor 26-12, jogo da 0.4.326; ADR-102: de 4 a 8 blocos das casas, 1.123 de 4.999 colunas estavam fora da altura delas; emenda a Regra 708). A faixa só encolhe quando a escada de um bloco por coluna não cabe no que sobra até os 16 blocos, e nunca passa de 3 para menos. Com até 9 blocos de desnível ela fica inteira. Entre duas casas vizinhas, o vão de até 16 blocos fica na altura delas, com a escada no meio. Candidata | `GradeSidesTest` |
+| 728 | **O piso de tora em pé da casa é chão** (opção C do autor 26-12, jogo da 0.4.326; ADR-102: a `savanna_small_house_7` prendeu moradores em 23 de 147 paradas; emenda a Regra 287). A busca de caminho recusava toda tora em pé como chão, para ninguém andar no topo de tronco. O piso inteiro dessa casa é de tora em pé, e quem subia no baú não achava a porta. São 39 plantas da savana, da neve, da taiga e da planície com esse piso em algum ponto. Agora a tora que está na planta da peça da vila, ou numa construção da colônia, é chão. O tronco de árvore continua fora. Candidata | `LogFloorGameTest` |
+| 729 | **O bloco colado nas peças pequenas fica reto** (opção C do autor 26-12, jogo da 0.4.326; ADR-102: "nivelar tudo em volta"; completa a Regra 685). Vale para o poste, o poço, o chafariz, o monte de feno, melão ou abóbora e o canteiro das ruas. O chão colado neles fica na altura do chão deles, e dali volta ao terreno em degraus de 1, em até 6 blocos. Em volta da folga da boca da mina, o chão de fora encosta na beira dela, e a folga não muda (Regra 356). A rua, a faixa das casas e a frente das portas não cedem. A peça que só ficaria reta abrindo um degrau alto em outro lugar fica como está. Candidata | `GradeSmallPiecesTest`, `SmallPieceGroundGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1392,6 +1395,9 @@ precisam **concordar**.
 | 358 | Emenda de 26-12 (Regra 726) | Não há mais orçamento do dia a dividir com a calçada |
 | 368, 545 | Emenda de 26-12 (Regra 723) | A cova com água, pequena e rasa, também é enchida |
 | 156 | Emenda de 26-12 (Regra 725) | Nova recusa do corte: `water_beside`, quando a água ao lado escorreria |
+| 708 | Emenda de 26-12 (Regra 727) | Na encosta a faixa não encolhe mais um bloco por bloco acima de 3; ela só cede o que a escada precisa |
+| 287 | Emenda de 26-12 (Regra 728) | A tora em pé do piso de uma casa é chão do caminho |
+| 685 | Emenda de 26-12 (Regra 729) | Longe das construções, o chão colado nas peças pequenas também é nivelado, em até 6 blocos |
 
 ---
 

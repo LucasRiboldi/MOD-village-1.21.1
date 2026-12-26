@@ -58,6 +58,8 @@ O autor escolheu a opção C da auditoria do jogo da 0.4.318
 (`docs/testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md`). Pelo terceiro jogo seguido ele tirou à mão os degraus perto das casas: 2.035 colunas, 87% delas com um
 bloco só. O plano fazia o degrau começar na quarta coluna.
 
+> Emenda de 2026-12-26 (ADR-102, Regra 727): na encosta a faixa também é de 8 blocos e só encolhe o que a escada precisa para caber.
+
 A faixa plana de cada lado passa de 3 para 8 blocos, na altura da entrada. Na encosta ela encolhe um bloco para cada bloco de desnível
 acima de 3, até o mínimo de 3, para não abrir um barranco. A escada de um bloco por coluna começa onde a faixa acaba.
 

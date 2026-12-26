@@ -11,7 +11,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🔴 **5 notas do jogo da 0.4.326 (26-12, savana); opção C escolhida, em três versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0345-04326-savana-auditoria.md).
   - [x] 0.4.327: água da vila com parede, poça pequena tapada, dia da colônia, corte que respeita a água e Zelador sem cota, Regras 722 a 726 e ADR-102.
   - [ ] Playtest 0.4.327: água dentro dos canteiros de rua; `VC_DAY_TURNED` depois de `/time set day`; Zelador nivelando até o fim do expediente.
-  - [ ] 0.4.328: faixa reta de 8 blocos na encosta, patamar único entre vizinhas, anel reto nas peças pequenas e casas com piso de tora em pé, que prendem moradores (23 de 147 paradas na `savanna_small_house_7`).
+  - [x] 0.4.328: faixa reta de 8 blocos na encosta e entre vizinhas, piso de tora em pé como chão e anel reto nas peças pequenas, Regras 727 a 729.
+  - [ ] Playtest 0.4.328: casas de encosta com 8 blocos retos em volta; nenhum degrau colado em poste ou canteiro; ninguém parado dentro da `savanna_small_house_7`.
   - [ ] 0.4.329: chão em volta das casas nivelado na criação do mundo.
   - [ ] Blocos surgidos sem fabricação: farinha de osso 1.536, lã branca 213, tora de acácia 17, corantes 6.
 - [ ] 🔴 **4 notas do jogo da 0.4.323 (26-12, taiga); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0050-04323-taiga-auditoria.md).

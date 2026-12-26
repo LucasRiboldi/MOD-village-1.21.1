@@ -1,8 +1,8 @@
 # ADR-102 — Água com parede, dia da colônia e chão nivelado em volta de tudo
 
 **Estado.** Opção C escolhida pelo autor em 2026-12-26, sobre a auditoria do jogo da 0.4.326
-(`docs/testing/relatorios/jogo-20261226-0345-04326-savana-auditoria.md`). São três versões. A 0.4.327 entrega as Regras 722 a 726. As
-outras duas partes estão em "Próximas partes". Emenda a ADR-063 (cota do dia).
+(`docs/testing/relatorios/jogo-20261226-0345-04326-savana-auditoria.md`). São três versões. A 0.4.327 entrega as Regras 722 a 726 e a
+0.4.328, as Regras 727 a 729. A outra parte está em "Próximas partes". Emenda a ADR-063 (cota do dia).
 
 ## Problema
 
@@ -23,6 +23,12 @@ outras duas partes estão em "Próximas partes". Emenda a ADR-063 (cota do dia).
 - **O corte respeita a água vizinha.** Quem abre a margem cria o defeito do item 1.
 - **A cota sai.** O Zelador já trabalha uma coluna por vez, andando até ela. O expediente é o limite.
 
+- **A faixa reta vale também na encosta** (0.4.328, Regra 727). O limite deixa de ser o desnível e passa a ser a escada: a faixa fica com
+  8 blocos enquanto os degraus de 1 couberem até os 16.
+- **As peças pequenas ganham um anel, e não um lado** (0.4.328, Regra 729). Tratá-las como construção levaria o nivelamento a 16 blocos de
+  cada poste, contra a ADR-095. O anel tem um bloco e volta ao terreno em até 6.
+- **O piso de tora em pé é chão quando está na planta** (0.4.328, Regra 728). A planta da peça diz qual tora é da casa e qual é de árvore.
+
 ## Limites
 
 - O lago e o rio ficam como estão. A regra só trata a água das peças da vila e a poça pequena.
@@ -37,6 +43,4 @@ outras duas partes estão em "Próximas partes". Emenda a ADR-063 (cota do dia).
 
 ## Próximas partes
 
-- **0.4.328:** faixa reta também na encosta, patamar único entre casas vizinhas, anel reto nas peças pequenas e as casas que prendem
-  moradores.
 - **0.4.329:** o chão em volta das casas nasce nivelado com o mundo.

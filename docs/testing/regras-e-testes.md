@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 612
+- **Cita a regra:** 615
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -297,7 +297,7 @@ classe prova menos ainda.
 | 284 | O animal atravessa o portão amarrado (autor 14-11, VF-010, opção "prender ao portão"): en… | cita | PenTetherGameTest |
 | 285 | Aldeão preso na água sai (autor 14-11, jogo da 0.4.84: vários ofícios presos na água): o… | cita | WaterRescueGameTest |
 | 286 | O mineiro novo dorme junto da mina (autor 14-11, jogo da 0.4.84: a cama ao lado da mina n… | cita | BedChoiceGameTest |
-| 287 | O fazendeiro entra na plantação de borda de tora (autor 15-11, jogo da 0.4.85: o fazendei… | cita | ColonyPathingGameTest, IdleFixesGameTest |
+| 287 | O fazendeiro entra na plantação de borda de tora (autor 15-11, jogo da 0.4.85: o fazendei… | cita | ColonyPathingGameTest, IdleFixesGameTest, LogFloorGameTest |
 | 288 | Nenhuma estrutura da vila nasce sobre água (autor 15-11, jogo da 0.4.86: casas e lampião… | cita | VillageGroundGameTest |
 | 289 | A plantação grande trabalha (autor 15-11, jogo da 0.4.86: 167 canteiros arados e 5 planta… | cita | FarmerTillLoopGameTest, LargeFarmSeedsGameTest |
 | 290 | Tronco inteiro e folha no caminho (autor 15-11, G7 da ADR-056; jogo da 0.4.85: "sobrou um… | cita | TreeAndLeafGameTest, WaterTerrainControlGameTest |
@@ -736,3 +736,6 @@ classe prova menos ainda.
 | 724 | O dia da colônia vira quando a hora volta (opção C do autor 26-12, jogo da 0.4.326; ADR-1… | cita | ColonyDayGameTest, ColonyDaySavedDataTest, DayCountTest |
 | 725 | O corte do chão não abre a água ao lado (opção C do autor 26-12, jogo da 0.4.326; ADR-102… | cita | SmallPondsGameTest |
 | 726 | O Zelador nivela enquanto há serviço (opção C do autor 26-12, jogo da 0.4.326; ADR-102: a… | cita | GradeWorkGameTest |
+| 727 | Na encosta o chão também fica reto a até 8 blocos da construção (opção C do autor 26-12,… | cita | GradeSidesTest |
+| 728 | O piso de tora em pé da casa é chão (opção C do autor 26-12, jogo da 0.4.326; ADR-102: a… | cita | LogFloorGameTest |
+| 729 | O bloco colado nas peças pequenas fica reto (opção C do autor 26-12, jogo da 0.4.326; ADR… | cita | GradeSmallPiecesTest, SmallPieceGroundGameTest |

@@ -10,6 +10,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
+import net.minecraft.structure.pool.FeaturePoolElement;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.ChunkPos;
@@ -225,6 +226,32 @@ public final class GeneratedVillages {
         }
 
         return ornaments;
+    }
+
+    /** Uma peça da vila gerada: a caixa e a altura do bloco de chão dela. */
+    public record Ground(BlockBox box, int floor) {
+    }
+
+    /** Os enfeites da vila gerada que alcança esta coluna, com a altura do chão de cada um (Regra 729); chunk carregado. */
+    public static List<Ground> ornamentGroundsAt(ServerWorld world, int x, int z) {
+        return poolPiecesAt(world, x, z).stream().filter(piece -> isOrnament(piece.getPoolElement().toString()))
+                .map(piece -> new Ground(piece.getBoundingBox(),
+                        piece.getBoundingBox().getMinY() + piece.getGroundLevelDelta() - 1)).toList();
+    }
+
+    /** De onde saem os montes que o jogo espalha na vila gerada (feno, melão, abóbora) e as árvores dela; chunk carregado. */
+    public static List<BlockBox> pilesAt(ServerWorld world, int x, int z) {
+        return poolPiecesAt(world, x, z).stream().filter(piece -> piece.getPoolElement() instanceof FeaturePoolElement)
+                .map(StructurePiece::getBoundingBox).toList();
+    }
+
+    private static List<PoolStructurePiece> poolPiecesAt(ServerWorld world, int x, int z) {
+        if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+            return List.of();
+        }
+
+        return villagesReaching(world, x >> 4, z >> 4).stream().flatMap(start -> start.getChildren().stream())
+                .filter(PoolStructurePiece.class::isInstance).map(PoolStructurePiece.class::cast).toList();
     }
 
     /**

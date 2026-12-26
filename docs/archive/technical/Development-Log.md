@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.328, encosta reta, peças pequenas e piso de tora
+
+Segunda parte da opção C do jogo da 0.4.326 (Regras 727 a 729, ADR-102). A causa da casinha que prende saiu da planta: o piso dela é de tora em
+pé, e a Regra 287 recusa tora em pé como chão. O primeiro teste passou sem a correção porque a colônia dele não tinha limites, e a regra só
+vale dentro da vila. A boca da mina entrou pela beira da folga, na altura que ela já tem.
+Sentinela `fast` `20261226T073355Z`: 2363 unitários, 7 testes de propriedades e 1823 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.327, água com parede, dia da colônia e nivelamento sem cota
 
 Primeira parte da opção C do jogo da 0.4.326 (Regras 722 a 726, ADR-102). Os testes da água, da poça e do corte falharam antes. O teste da

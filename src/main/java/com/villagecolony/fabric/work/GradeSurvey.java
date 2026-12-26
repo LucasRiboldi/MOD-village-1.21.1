@@ -447,7 +447,9 @@ public final class GradeSurvey {
         // O que vale é decidido por lado de construção (Regras 685 a 688, ADR-095).
         GradeSides.Settled sides = GradeSides.settle(shaped, natural, kinds, streets(line, path), finish.fixed(opened), walked,
                 caps, trunks, bases);
-        int[][] target = sides.target();
+        // O bloco colado nos postes, montes, canteiros de rua e na boca da mina também fica reto (Regra 729).
+        int[][] target = SmallPieceGround.flatten(world, colony, structures, minX, minZ, natural, sides.target(), kinds,
+                streets(line, path), finish.fixed(opened), fronts);
 
         GradePlayerColumns.least(target, natural, kinds, opened);
 

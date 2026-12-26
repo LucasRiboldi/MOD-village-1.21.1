@@ -131,11 +131,34 @@ class GradeSidesTest {
         }
     }
 
-    /** Regra 708: na encosta a faixa plana encolhe, para o corte não crescer com ela. */
+    /** Regra 727: na encosta a faixa também tem oito blocos, enquanto a escada cabe no resto dos dezesseis. */
     @Test
-    void onASlopeTheFlatGroundShrinksDownToThreeBlocks() {
+    void onASlopeTheFlatGroundIsStillEightBlocks() {
+        for (int slope : new int[] {-1, 1}) {
+            GradeSidesTest fresh = new GradeSidesTest();
+
+            for (int x = 0; x < WIDTH; x++) {
+                int height = 80 + slope * (Math.max(0, x - 4) / 2);
+
+                Arrays.fill(fresh.natural[x], height);
+                Arrays.fill(fresh.target[x], height);
+            }
+
+            int[] side = row(fresh.settle(fresh.wall(0, 4, 80)), 5, 21);
+
+            assertArrayEquals(new int[] {80, 80, 80, 80, 80, 80, 80, 80}, Arrays.copyOf(side, 8), Arrays.toString(side));
+
+            for (int i = 1; i < side.length; i++) {
+                assertTrue(Math.abs(side[i] - side[i - 1]) <= 1, "degrau grande em " + Arrays.toString(side));
+            }
+        }
+    }
+
+    /** Regra 727: na encosta íngreme a faixa encolhe só o que a escada precisa, até três blocos. */
+    @Test
+    void onASteepSlopeTheFlatGroundShrinksDownToThreeBlocks() {
         for (int x = 0; x < WIDTH; x++) {
-            int height = 80 + Math.max(0, x - 4) / 2;
+            int height = 80 + Math.min(14, Math.max(0, x - 4));
 
             Arrays.fill(natural[x], height);
             Arrays.fill(target[x], height);

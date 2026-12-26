@@ -15,7 +15,8 @@ import java.util.List;
  *   <li><b>A base inteira (Regra 686):</b> a faixa colada fica na altura da entrada, nos quatro lados, e dali o chão sobe ou desce
  *   no máximo um bloco por coluna. A rua na faixa fica a no máximo um bloco da base.</li>
  *   <li><b>O chão plano (Regra 708):</b> até {@value #FLAT} blocos dela o chão fica na mesma altura, e só depois faz degraus. Na
- *   encosta são {@value #LEAST_FLAT}, para o corte não crescer. No vão entre duas bases a escada divide o espaço.</li>
+ *   encosta ela só encolhe o que a escada precisa para caber até {@value #REACH}, e nunca abaixo de {@value #LEAST_FLAT} (Regra 727).
+ *   No vão entre duas bases a escada divide o espaço.</li>
  *   <li><b>Quando a escada não cabe (Regra 687):</b> cada base faz a escada dela até o meio do vão, e a diferença que sobra é um
  *   muro ali. O paredão do terreno que a escada não vence fica como é.</li>
  *   <li><b>O chão mantido (Regra 709):</b> a coluna em que se anda e que o plano não mexe, a do jogador ou a folga da mina, segura o
@@ -275,8 +276,8 @@ public final class GradeSides {
 
     /**
      * O chão plano em volta de cada construção, na altura da base dela, e {@link CutLimit#NONE} no resto — Regra 708. São
-     * {@value #FLAT} blocos; na encosta a faixa encolhe um bloco por bloco de desnível acima de {@value #LEAST_FLAT}, até
-     * {@value #LEAST_FLAT}. O chão que segura uma árvore mais alta fica fora dela (Regra 589).
+     * {@value #FLAT} blocos, também na encosta: ela só encolhe quando a escada de degraus de 1 não cabe no que sobra até {@value #REACH},
+     * e nunca abaixo de {@value #LEAST_FLAT} (Regra 727). O chão que segura uma árvore mais alta fica fora dela (Regra 589).
      */
     private int[][] yard(boolean[][] held, boolean[][] cliff, int[][] trunks, int[][] lowOutside, int[][] highOutside) {
         int[][] yard = CutLimit.noAccess(width, depth);
@@ -298,7 +299,7 @@ public final class GradeSides {
                 int level = bases.get(owner[x][z]).room().level();
                 int toTheEdge = REACH + 1 - away[x][z];
                 int drop = Math.max(lowOutside[x][z] - level, level - highOutside[x][z]) + toTheEdge;
-                int flat = Math.clamp(FLAT + LEAST_FLAT - (long) drop, LEAST_FLAT, FLAT);
+                int flat = Math.clamp(REACH + 1 - (long) drop, LEAST_FLAT, FLAT);
 
                 if (away[x][z] <= flat && roots[x][z] <= level) {
                     yard[x][z] = level;

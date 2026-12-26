@@ -120,9 +120,11 @@ public final class ColonyPathing {
             return type;
         }
 
-        BlockState floor = world.getBlockState(new BlockPos(x, y - 1, z));
+        BlockPos under = new BlockPos(x, y - 1, z);
+        BlockState floor = world.getBlockState(under);
 
-        if (floor.isIn(BlockTags.LEAVES) || isUprightLog(floor)) {
+        if (floor.isIn(BlockTags.LEAVES)
+                || (isUprightLog(floor) && !(mob.getWorld() instanceof ServerWorld server && isHouseFloor(server, under)))) {
             return PathNodeType.BLOCKED;
         }
 
@@ -132,12 +134,17 @@ public final class ColonyPathing {
     }
 
     /**
-     * Regra 287: só a tora em pé (tronco de árvore) fica fora do caminho como chão. A tora deitada é borda de
+     * Regra 287: só a tora em pé (tronco de árvore) fica fora do caminho como chão, menos a do piso de casa (Regra 728). A tora deitada é borda de
      * plantação, viga ou piso de obra, e fechava o miolo da plantação grande ao fazendeiro.
      */
     static boolean isUprightLog(BlockState floor) {
         return floor.isIn(BlockTags.LOGS)
                 && floor.getOrEmpty(PillarBlock.AXIS).map(axis -> axis == Direction.Axis.Y).orElse(true);
+    }
+
+    /** Regra 728: se a tora em pé é piso de uma casa da vila gerada ou da colônia, e não o topo de um tronco. */
+    static boolean isHouseFloor(ServerWorld world, BlockPos floor) {
+        return BlockProtection.isColonyBuilt(floor) || BlockProtection.isVillageOriginal(world, floor);
     }
 
     /**
