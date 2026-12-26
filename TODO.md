@@ -8,6 +8,15 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **4 notas do jogo da 0.4.323 (26-12, taiga); esperando a escolha do autor** — [Auditoria](docs/testing/relatorios/jogo-20261226-0050-04323-taiga-auditoria.md).
+  - [ ] Folhas nunca encostadas em construção, ao crescer a árvore e nas que já existem (notas 1 e 2).
+  - [ ] Do segundo mineiro em diante, revisar e alargar os níveis de cima para baixo; emenda a Regra 693 (nota 3).
+  - [ ] Mina nova com dono próprio, que mora na casa do arco e abre a mina (nota 4).
+  - [ ] Busca de lugar para árvores novas trava o jogo por até 2,4 s.
+  - [ ] Morador sem cama posto no telhado do poço.
+  - [ ] Receita escolhe a madeira que quase não existe; atinge as variações da 0.4.324.
+  - [ ] Sem causa provada: carpinteiro à espera do defumador (1.640 s), casa do armeiro com 77 de 86 peças, morte por sufocamento na casa do cartógrafo.
+  - [ ] Blocos surgidos sem fabricação: farinha de osso 12.256, lã branca 151, corantes 127, cama branca 7, baú 3.
 - [ ] 🔴 **9 notas do jogo da 0.4.318 (25-12, deserto); opção C escolhida, em quatro versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md).
   - [x] 0.4.319: bunker no primeiro nível com salões, areia solta sobre a escada da mina e casa nova a 3 blocos das originais, Regras 702 a 704 e ADR-098.
   - [ ] Playtest 0.4.319: quatro salões e bunker no primeiro nível; escada que não para embaixo da areia; nenhuma casa nova encostada nas originais.
