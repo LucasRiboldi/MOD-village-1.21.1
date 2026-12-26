@@ -8,14 +8,19 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **Jogo da 0.4.335 (26-12, savana e taiga no morro), notas 76 e 68; espera a escolha do autor entre A, B e C** — [Auditoria](docs/testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md).
+  - [ ] 🔴 A escada da mina que cruza uma caverna fica sem piso e sem parede, e a retomada confere zero degraus: 152 tentativas iguais, 185 pedras no jogo inteiro (nota do autor, taiga).
+  - [ ] 🟠 Mato sobre canteiro já arado da plantação grande não sai: 74 canteiros da savana sem planta (nota do autor).
+  - [ ] 🟠 A mina parada para fundidor, carpinteiro, pedreiro e construtor: não há segunda fonte de pedra.
+  - [ ] 🟡 14 adultos sem ofício na savana; o plano de alturas desfaz o que o jogador preenche; dois moradores a dois blocos da cama sem entrar.
 - [ ] 🔴 **Jogo da 0.4.332 (26-12, taiga e neve), notas 57 e 59 contra 70 (régua 2); opção C pronta nas 0.4.333 a 0.4.335 (Regras 742 a 747, ADR-104), espera jogo** — [Auditoria](docs/testing/relatorios/jogo-20261226-1257-04332-taiga-neve-auditoria.md).
   - [x] 0.4.333: busca de árvore sem resultado repetia a cada tique: até 138 s de servidor em 236 s.
   - [x] 0.4.334: o plano abria degrau novo na encosta (Regras 745 e 746).
   - [x] 0.4.333: frente da porta 1 bloco abaixo do piso prendia o morador à noite.
   - [x] 0.4.333: alvo sem alcance voltava sempre à lista do fazendeiro.
   - [x] 0.4.335: a vila em morro nasce em patamares (Regra 747).
-  - [ ] Playtest 0.4.335 (mundo novo, vila em morro): casas vizinhas na mesma altura e subida a pé entre as faixas. `levels` no `VC_GROUND`.
-  - [ ] Playtest 0.4.334 (mundo novo com morro): barranco novo perto das casas e se ainda há lote no `/vc lotes`.
+  - [x] Playtest 0.4.335: patamares agiram nos dois mundos (4 e 7 faixas) e todas as construções estão ligadas a pé.
+  - [x] Playtest 0.4.334: degrau perto das casas caiu nos dois mundos, e houve lote nos dois.
 - [ ] 🔴 **10 notas do jogo da 0.4.329 (26-12, savana), nota 65 de 100; opção C escolhida, em três versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0855-04329-savana-auditoria.md).
   - [x] 0.4.330: a casa com escada própria usa o pé da escada, em todas as plantas, Regra 731 e ADR-103.
   - [x] 0.4.331: cada dono com a sua metade da plantação e roça solta com um fazendeiro por vez, Regras 734 e 735.

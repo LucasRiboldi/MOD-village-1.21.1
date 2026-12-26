@@ -244,5 +244,131 @@
     5
    ]
   }
+ },
+ {
+  "versao": "0.4.335",
+  "vila": "8a24fb39",
+  "bioma": "taiga",
+  "minutos": 154,
+  "aldeoes": 17,
+  "nasceu": {
+   "a_pe": 99.6,
+   "a_pe_perto": 99.8,
+   "anda_maior2": 1.6,
+   "anda_de2": 3.3,
+   "perto_maior2": 2.8,
+   "perto_de2": 18.8
+  },
+  "medidas": {
+   "a_pe": 99.6,
+   "a_pe_perto": 99.9,
+   "anda_maior2": 0.8,
+   "anda_de2": 1.6,
+   "perto_maior2": 1.3,
+   "perto_de2": 23.1,
+   "perdido": 40.8,
+   "andando": 29.8,
+   "oficios_fora": 77.8,
+   "paradas": 4.18,
+   "obras_dia": 1.3,
+   "ligadas": 100.0,
+   "camas": 100.0,
+   "ciclo_medio": 41.0,
+   "ciclo_p95": 103.0,
+   "surgidos": 153.9,
+   "defeitos": 1,
+   "regressoes": 0
+  },
+  "regua": 2,
+  "nota": 68,
+  "grupos": {
+   "Terreno": [
+    20.7,
+    25
+   ],
+   "Aldeões": [
+    13.8,
+    30
+   ],
+   "Vila": [
+    11.0,
+    15
+   ],
+   "Peso no jogo": [
+    8.8,
+    10
+   ],
+   "Blocos com origem": [
+    0.0,
+    5
+   ],
+   "Notas do autor": [
+    13.5,
+    15
+   ]
+  }
+ },
+ {
+  "versao": "0.4.335",
+  "vila": "f364761d",
+  "bioma": "savanna",
+  "minutos": 194,
+  "aldeoes": 27,
+  "nasceu": {
+   "a_pe": 91.1,
+   "a_pe_perto": 99.0,
+   "anda_maior2": 1.6,
+   "anda_de2": 3.2,
+   "perto_maior2": 2.8,
+   "perto_de2": 6.5
+  },
+  "medidas": {
+   "a_pe": 91.5,
+   "a_pe_perto": 100.0,
+   "anda_maior2": 0.3,
+   "anda_de2": 0.4,
+   "perto_maior2": 0.5,
+   "perto_de2": 3.8,
+   "perdido": 18.0,
+   "andando": 45.0,
+   "oficios_fora": 66.7,
+   "paradas": 5.64,
+   "obras_dia": 2.26,
+   "ligadas": 100.0,
+   "camas": 95.2,
+   "ciclo_medio": 48.9,
+   "ciclo_p95": 121.3,
+   "surgidos": 69.0,
+   "defeitos": 1,
+   "regressoes": 0
+  },
+  "regua": 2,
+  "nota": 76,
+  "grupos": {
+   "Terreno": [
+    21.2,
+    25
+   ],
+   "Aldeões": [
+    18.0,
+    30
+   ],
+   "Vila": [
+    12.9,
+    15
+   ],
+   "Peso no jogo": [
+    8.3,
+    10
+   ],
+   "Blocos com origem": [
+    2.7,
+    5
+   ],
+   "Notas do autor": [
+    13.5,
+    15
+   ]
+  }
  }
 ]
