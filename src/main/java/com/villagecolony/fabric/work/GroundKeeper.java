@@ -5,7 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
-import com.villagecolony.core.coordination.WorkClock;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -81,7 +81,7 @@ public final class GroundKeeper {
 
     /**
      * Se o Zelador pode fazer o dia dele agora. Calçar não tira a vez: a porta tapada, a escada da mina e o plano de
-     * alturas andam junto com a calçada, no mesmo orçamento do dia (Regra 358).
+     * alturas andam junto com a calçada, no mesmo dia (Regra 358).
      */
     static boolean mayWork(ServerWorld world, VillagerEntity keeper) {
         return IdleWorkers.isFree(world, keeper, IdleWorkers.Help.PATH);
@@ -281,7 +281,7 @@ public final class GroundKeeper {
             (world, colony) -> DoorClearing.pass(world, colony) + MineStairClearing.pass(world, colony);
 
     private static void tally(ServerWorld world, UUID colonyId, int slot, int amount) {
-        long today = Math.floorDiv(world.getTimeOfDay(), WorkClock.DAY);
+        long today = ColonyDay.of(world);
         long[] day = DAY.computeIfAbsent(colonyId, ignored -> new long[4]);
 
         if (day[0] != today) {
@@ -293,7 +293,7 @@ public final class GroundKeeper {
     }
 
     private static void count(ServerWorld world, UUID colonyId, int slot, int amount) {
-        long today = Math.floorDiv(world.getTimeOfDay(), WorkClock.DAY);
+        long today = ColonyDay.of(world);
         long[] day = DAY.computeIfAbsent(colonyId, ignored -> new long[4]);
 
         if (day[0] != today) {

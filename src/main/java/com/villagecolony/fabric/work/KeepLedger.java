@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.integration.VillageFocus;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.world.World;
 
@@ -51,7 +52,7 @@ public final class KeepLedger {
                 return;
             }
 
-            long day = world.getTimeOfDay() / WorkClock.DAY;
+            long day = ColonyDay.of(world);
             boolean working = false;
 
             for (Colony colony : VillageColonyMod.COLONIES.all()) {

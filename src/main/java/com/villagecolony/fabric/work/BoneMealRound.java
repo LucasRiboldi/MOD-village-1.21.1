@@ -8,6 +8,7 @@ import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.CropPatch;
 import com.villagecolony.fabric.integration.Supplies;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ComposterBlock;
 import net.minecraft.block.CropBlock;
@@ -260,7 +261,7 @@ final class BoneMealRound {
 
     /** O dia do mundo, que recomeça a volta. */
     static long dayOf(ServerWorld world) {
-        return world.getTimeOfDay() / 24_000L;
+        return ColonyDay.of(world);
     }
 
     private static Source take(ServerWorld world, UUID colonyId, Optional<BlockPos> composter, List<ColonyPos> chests) {

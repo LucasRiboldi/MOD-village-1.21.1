@@ -10,21 +10,12 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Quanto o Zelador nivela e quantos Zeladores a vila tem — ADR-063 §3 (autor, 2026-11-25, decisão 1 🅲): o orçamento do
- * dia cresce com as colunas que o plano de alturas ainda tem a mexer, e a vila abre uma segunda vaga de Zelador quando
- * esse atraso não cai em {@value #STALL_DAYS} dias. Emenda o item 2 da ADR-059 (uma vaga por vila). A vila com mais de
+ * Quantos Zeladores a vila tem — ADR-063 §3: a vila abre uma segunda vaga de Zelador quando as colunas que o plano de alturas
+ * ainda tem a mexer não caem em {@value #STALL_DAYS} dias. Emenda o item 2 da ADR-059 (uma vaga por vila). O nivelamento não
+ * tem cota do dia (Regra 726). A vila com mais de
  * {@value #LARGE_VILLAGE} construções prontas tem as duas vagas sempre (Regra 451).
  */
 public final class GradeCrew {
-
-    /** O orçamento de um Zelador sem atraso: o mesmo da fila de quadrados que o plano substituiu. */
-    public static final int BASE = 256;
-
-    /** O teto do orçamento por dia. */
-    public static final int CAP = 1_024;
-
-    /** Uma coluna a mais no dia para cada tantas pendentes. */
-    public static final int PER_PENDING = 4;
 
     /** Quantos dias sem o atraso cair abrem a segunda vaga. */
     public static final int STALL_DAYS = 3;
@@ -44,11 +35,6 @@ public final class GradeCrew {
     }
 
     private GradeCrew() {
-    }
-
-    /** Quantas colunas o Zelador nivela hoje, com {@code pending} colunas fora do alvo. */
-    public static int perDay(int pending) {
-        return Math.min(CAP, BASE + Math.max(0, pending) / PER_PENDING);
     }
 
     /** Se o atraso não caiu nos últimos {@value #STALL_DAYS} dias: o de hoje não é menor que o de três dias atrás. */

@@ -7,10 +7,10 @@ import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.integration.VillageFocus;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 
 import java.util.ArrayList;
@@ -62,7 +62,7 @@ public final class VillagerDay {
                 return;
             }
 
-            long day = world.getTimeOfDay() / WorkClock.DAY;
+            long day = ColonyDay.of(world);
 
             for (Colony colony : VillageColonyMod.COLONIES.all()) {
                 if (VillageFocus.isWorking(world, colony.id())

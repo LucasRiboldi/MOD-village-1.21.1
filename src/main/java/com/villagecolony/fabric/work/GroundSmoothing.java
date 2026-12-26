@@ -478,7 +478,7 @@ final class GroundSmoothing {
             }
         }
 
-        return null;
+        return SmallPonds.isHeldBack(world, x, z, top, target) ? "water_beside" : null;
     }
 
     /**

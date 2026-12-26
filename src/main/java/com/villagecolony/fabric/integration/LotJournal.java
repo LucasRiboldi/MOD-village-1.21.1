@@ -3,6 +3,7 @@ package com.villagecolony.fabric.integration;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.registry.Registries;
@@ -164,7 +165,7 @@ public final class LotJournal {
                 size, outcome, at.getX(), at.getY(), at.getZ(), block, detail);
 
         remember(attempt);
-        write(world.getTimeOfDay() / 24_000L, attempt);
+        write(ColonyDay.of(world), attempt);
     }
 
     static void remember(Attempt attempt) {

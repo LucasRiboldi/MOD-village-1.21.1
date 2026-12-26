@@ -188,6 +188,67 @@ public class GradeWorkGameTest implements FabricGameTest {
     }
 
     /**
+     * Regra 726: o nivelamento não tem cota do dia. Um Zelador ao lado das colunas leva mais de 356 ao alvo no mesmo dia,
+     * que era a cota de um dia inteiro com 400 colunas na fila.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_work_no_quota", tickLimit = 100)
+    public void theKeeperKeepsLevellingWhileThereIsWork(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        int side = 40;
+        BlockPos base = context.getAbsolutePos(BlockPos.ORIGIN).add(2_951_600, 20, 2_951_600);
+
+        for (int x = -1; x <= 3; x++) {
+            for (int z = -1; z <= 3; z++) {
+                world.setChunkForced((base.getX() >> 4) + x, (base.getZ() >> 4) + z, true);
+            }
+        }
+        for (int x = 0; x < side; x++) {
+            for (int z = 0; z < side; z++) {
+                boolean high = x % 2 == 0 && z % 2 == 0;
+                for (int y = 0; y <= (high ? 3 : 1); y++) {
+                    world.setBlockState(base.add(x, y, z), Blocks.DIRT.getDefaultState());
+                }
+            }
+        }
+
+        Colony colony = Colony.create(colonyId, MinecraftTypeAdapter.toColonyPos(base.add(20, 2, 20)));
+        colony.restoreBounds(new VillageBounds(base.getX(), base.getY(), base.getZ(), base.getX() + side - 1,
+                base.getY() + 4, base.getZ() + side - 1));
+        net.minecraft.entity.passive.VillagerEntity keeper = idler(world, base.add(20, 4, 20), false);
+
+        context.waitAndRun(2, () -> {
+            try {
+                long day = com.villagecolony.fabric.world.ColonyDay.of(world);
+                int done = 0;
+
+                for (int pass = 0; pass < 2_000 && done <= 370; pass++) {
+                    int result = GradeWork.walk(world, colony, keeper);
+                    done += Math.max(0, result);
+                    GradeWork.targetOf(colonyId, keeper.getUuid()).ifPresent(target -> keeper.refreshPositionAndAngles(
+                            target[0] + 0.5, GradeColumns.topOf(world, target[0], target[1]) + 1, target[1] + 0.5, 0, 0));
+                    if (result == 0 && GradeWork.targetOf(colonyId, keeper.getUuid()).isEmpty()) {
+                        break;
+                    }
+                }
+
+                context.assertTrue(done > 370, "Regra 726: o Zelador parou em " + done + " colunas, "
+                        + GradeWork.idleReason(world, colony));
+                context.assertTrue(GradeWork.doneToday(colonyId, day) == done, "a conta do dia não bate");
+            } finally {
+                keeper.discard();
+                GradeWork.forget(colonyId);
+                for (int x = -1; x <= 3; x++) {
+                    for (int z = -1; z <= 3; z++) {
+                        world.setChunkForced((base.getX() >> 4) + x, (base.getZ() >> 4) + z, false);
+                    }
+                }
+            }
+            context.complete();
+        });
+    }
+
+    /**
      * Regra 458 (G3 B do jogo da 0.4.209: 2 Zeladores, 67% do tempo andando): cada Zelador tem a coluna dele e não anda
      * atrás da coluna do outro; o que chegou ao lado da dele trabalha sem esperar a passada.
      */

@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.327, água com parede, dia da colônia e nivelamento sem cota
+
+Primeira parte da opção C do jogo da 0.4.326 (Regras 722 a 726, ADR-102). Os testes da água, da poça e do corte falharam antes. O teste da
+cota passou antes da correção, porque 300 colunas cabiam na cota de 356; o limite subiu para 370, e a cota já tinha saído quando ele rodou.
+A primeira bateria caiu em 7 testes: a suíte põe a hora para trás centenas de vezes, e os dias somados davam folga ao mineiro no meio dos
+cenários. O servidor de teste passou a seguir só o relógio (`ColonyDay.followOnlyTheClock`), menos no teste do próprio dia.
+Sentinela `fast` `20261226T071711Z`: 2357 unitários, 7 testes de propriedades e 1818 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.326, dono da mina e níveis de cima para baixo
 
 Segunda parte da opção B do jogo da 0.4.323 (Regras 720 e 721, ADR-101). O teste da casa ocupada mostrou que soltar a cama e o baú de quem

@@ -10,19 +10,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** ADR-063 §3: o orçamento do Zelador cresce com o atraso, e o atraso parado abre a segunda vaga. */
+/** ADR-063 §3: o atraso parado abre a segunda vaga de Zelador. */
 class GradeCrewTest {
 
     @AfterEach
     void forget() {
         GradeCrew.clearAll();
-    }
-
-    @Test
-    void theBudgetGrowsWithThePendingColumnsUpToTheCap() {
-        assertEquals(256, GradeCrew.perDay(0));
-        assertEquals(256 + 250, GradeCrew.perDay(1_000));
-        assertEquals(1_024, GradeCrew.perDay(10_000));
     }
 
     @Test

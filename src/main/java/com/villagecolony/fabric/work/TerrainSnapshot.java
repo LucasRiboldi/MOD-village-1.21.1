@@ -9,6 +9,7 @@ import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.MineMouths;
 import com.villagecolony.fabric.integration.TerrainEdits;
 import com.villagecolony.fabric.integration.VillageRoad;
+import com.villagecolony.fabric.world.ColonyDay;
 import com.villagecolony.fabric.world.GeneratedVillages;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -181,7 +182,7 @@ public final class TerrainSnapshot {
                 .append(",\"mod\":\"").append(modVersion()).append('"')
                 .append(",\"colony\":\"").append(colony.id()).append('"')
                 .append(",\"label\":\"").append(label).append('"')
-                .append(",\"day\":").append(Math.floorDiv(world.getTimeOfDay(), com.villagecolony.core.coordination.WorkClock.DAY))
+                .append(",\"day\":").append(ColonyDay.of(world))
                 .append(",\"tick\":").append(world.getTime())
                 .append(",\"center\":[").append(center.getX()).append(',').append(center.getY()).append(',')
                 .append(center.getZ()).append(']')

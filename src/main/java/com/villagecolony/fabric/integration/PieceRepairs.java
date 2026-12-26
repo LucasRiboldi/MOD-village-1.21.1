@@ -68,6 +68,8 @@ public final class PieceRepairs {
                 BY_VILLAGE.computeIfAbsent(world.getSeed() + "/" + start.getPos(), key -> of(start,
                         world.toServerWorld().getStructureTemplateManager(), world.getRegistryManager())).apply(chunk);
             }
+
+            VillageWater.sealAtBirth(world, chunk, start); // Regra 722
         }
     }
 

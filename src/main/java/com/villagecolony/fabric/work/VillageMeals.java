@@ -12,6 +12,7 @@ import com.villagecolony.fabric.integration.VillageFocus;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.ToolWear;
 
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
@@ -92,7 +93,7 @@ public final class VillageMeals {
             return;
         }
 
-        long time = world.getTimeOfDay();
+        long time = ColonyDay.time(world);
         int hour = (int) Math.floorMod(time, (long) WorkClock.DAY);
 
         if (hour < WorkClock.DUSK || hour >= REST) {

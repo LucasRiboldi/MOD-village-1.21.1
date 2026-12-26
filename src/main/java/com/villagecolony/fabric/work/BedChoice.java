@@ -15,6 +15,7 @@ import com.villagecolony.fabric.integration.ChestMarker;
 import com.villagecolony.fabric.integration.ChestScanner;
 import com.villagecolony.fabric.integration.TradeHomes;
 import com.villagecolony.fabric.integration.VillageFoundation;
+import com.villagecolony.fabric.world.ColonyDay;
 import com.villagecolony.fabric.world.GeneratedVillages;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -142,7 +143,7 @@ final class BedChoice {
 
     /** Uma passagem: ao amanhecer, uma vez por dia, cada colônia reavalia as camas. */
     static void pass(ServerWorld world) {
-        long time = world.getTimeOfDay();
+        long time = ColonyDay.time(world);
 
         if (Math.floorMod(time, 24_000L) >= DAWN_END) {
             return;

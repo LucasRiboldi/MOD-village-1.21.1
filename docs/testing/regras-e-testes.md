@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 607
+- **Cita a regra:** 612
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -731,3 +731,8 @@ classe prova menos ainda.
 | 719 | A busca de lugar para árvore é uma passada só (opção B do autor 26-12, jogo da 0.4.323: 1… | cita | VillageForestGameTest |
 | 720 | A mina nova tem dono próprio (pedido do autor 26-12: "novas minas criadas devem recebem u… | cita | MineOwnerGameTest |
 | 721 | Do segundo mineiro em diante, os níveis são abertos por inteiro de cima para baixo (pedid… | cita | MineStairFirstGameTest |
+| 722 | Toda fonte de água da vila tem parede (opção C do autor 26-12, jogo da 0.4.326; ADR-102:… | cita | VillageWaterGameTest |
+| 723 | A poça pequena perto das casas vira chão (opção C do autor 26-12, jogo da 0.4.326; ADR-10… | cita | SmallPondsGameTest |
+| 724 | O dia da colônia vira quando a hora volta (opção C do autor 26-12, jogo da 0.4.326; ADR-1… | cita | ColonyDayGameTest, ColonyDaySavedDataTest, DayCountTest |
+| 725 | O corte do chão não abre a água ao lado (opção C do autor 26-12, jogo da 0.4.326; ADR-102… | cita | SmallPondsGameTest |
+| 726 | O Zelador nivela enquanto há serviço (opção C do autor 26-12, jogo da 0.4.326; ADR-102: a… | cita | GradeWorkGameTest |

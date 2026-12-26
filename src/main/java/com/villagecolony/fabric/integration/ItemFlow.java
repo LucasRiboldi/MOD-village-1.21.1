@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -58,7 +59,7 @@ public final class ItemFlow {
                 return;
             }
 
-            long day = world.getTimeOfDay() / WorkClock.DAY;
+            long day = ColonyDay.of(world);
 
             if (day != reportedDay && VillageColonyMod.COLONIES.all().stream()
                     .anyMatch(colony -> VillageFocus.isWorking(world, colony.id()))) {

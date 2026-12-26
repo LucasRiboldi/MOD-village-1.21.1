@@ -7,6 +7,7 @@ import com.villagecolony.core.construction.model.TerrainDefects;
 import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.integration.VillageFocus;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
@@ -46,7 +47,7 @@ public final class TerrainReport {
     }
 
     private static void pass(ServerWorld world) {
-        long day = world.getTimeOfDay() / WorkClock.DAY;
+        long day = ColonyDay.of(world);
 
         for (Colony colony : VillageColonyMod.COLONIES.all()) {
             if (VillageFocus.isWorking(world, colony.id())

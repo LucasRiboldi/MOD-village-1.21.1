@@ -1,0 +1,42 @@
+# ADR-102 — Água com parede, dia da colônia e chão nivelado em volta de tudo
+
+**Estado.** Opção C escolhida pelo autor em 2026-12-26, sobre a auditoria do jogo da 0.4.326
+(`docs/testing/relatorios/jogo-20261226-0345-04326-savana-auditoria.md`). São três versões. A 0.4.327 entrega as Regras 722 a 726. As
+outras duas partes estão em "Próximas partes". Emenda a ADR-063 (cota do dia).
+
+## Problema
+
+1. **Os canteiros de rua da savana nascem com a água solta.** O jogo monta a peça sobre a encosta sem olhar o chão ao lado. Sete fontes
+   soltaram 170 blocos de água, e o nivelamento pulava as colunas molhadas.
+2. **A poça pequena não era de ninguém.** As Regras 368 e 545 enchem covas secas, e a água dava recusa.
+3. **O dia não virava.** O mod dividia a hora do mundo por 24.000. Com a hora posta de volta à manhã por comando, o número do dia não
+   mudava, e a cota, as rondas e as revisões diárias rodaram uma vez no jogo inteiro.
+4. **A cota do dia parava o Zelador com serviço à vista.**
+
+## Decisão
+
+- **A água da vila é contida, e não apagada.** O lado aberto ganha chão. A fonte só vira terra quando a parede cairia na rua, em frente de
+  uma porta ou sobre um piso. A primeira conferência é na criação do pedaço de mundo, e a segunda, uma vez por dia da colônia.
+- **O dia da colônia é uma conta própria.** Ele soma um dia sempre que a hora anda para trás e fica salvo com o mundo. Quem sabe a hora do
+  dia continua lendo o jogo.
+- **A poça pequena é chão a nivelar.** O limite de 40 colunas e 4 de fundura separa a poça do lago.
+- **O corte respeita a água vizinha.** Quem abre a margem cria o defeito do item 1.
+- **A cota sai.** O Zelador já trabalha uma coluna por vez, andando até ela. O expediente é o limite.
+
+## Limites
+
+- O lago e o rio ficam como estão. A regra só trata a água das peças da vila e a poça pequena.
+- O comando que põe a hora para a frente, dentro do mesmo dia, não vira o dia.
+- Mundos antigos ganham a contagem nova a partir do dia em que forem abertos.
+
+## Alternativas recusadas
+
+- **Apagar toda a água dos canteiros:** a peça perderia o enfeite e a roça perderia a irrigação.
+- **Aumentar a cota:** qualquer número fixo volta a parar o serviço numa vila maior.
+- **Contar o dia pelo tempo total do mundo:** com o tempo acelerado ou pulado, o dia do mod e a manhã do jogo se desencontram.
+
+## Próximas partes
+
+- **0.4.328:** faixa reta também na encosta, patamar único entre casas vizinhas, anel reto nas peças pequenas e as casas que prendem
+  moradores.
+- **0.4.329:** o chão em volta das casas nasce nivelado com o mundo.

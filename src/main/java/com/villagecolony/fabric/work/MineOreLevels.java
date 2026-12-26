@@ -11,6 +11,7 @@ import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -42,8 +43,6 @@ final class MineOreLevels {
 
     /** Ouro (cru mais lingote) ou diamante no baú abaixo do qual a vila manda buscar mais. */
     static final int TREASURE_WANTED = 16;
-
-    private static final long DAY = 24_000L;
 
     /** Por quanto tempo a leitura dos baús vale. */
     private static final long KEEP_TICKS = 200;
@@ -122,7 +121,7 @@ final class MineOreLevels {
         long before = VillageColonyMod.WORKERS.ofColony(mine.colonyId()).stream()
                 .filter(worker -> worker.profession().filter(ProfessionType.MINER::equals).isPresent())
                 .map(Worker::villagerId).filter(other -> other.compareTo(workerId) < 0).count();
-        return Math.floorMod(world.getTimeOfDay() / DAY + before, 2L) == 1L;
+        return Math.floorMod(ColonyDay.of(world) + before, 2L) == 1L;
     }
 
     /** A altura do que falta mais entre ouro e diamante; no empate, o diamante. */

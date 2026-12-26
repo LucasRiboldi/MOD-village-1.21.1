@@ -2,11 +2,11 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
-import com.villagecolony.core.worker.service.GradeCrew;
 import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.coordination.WorkSectors;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.fabric.brain.WorkTargets;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.util.math.BlockPos;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
@@ -26,13 +26,10 @@ import java.util.UUID;
  * ou de novo quando as construções da colônia mudam (o alvo já planejado fica, Regra 588), e leva cada coluna ao alvo na ordem da fila
  * ({@link GradeQueue}): anel por anel, do centro para fora ({@link GradeOrder}, Regras 593 e 597). Corta e aterra pela coluna
  * segura de sempre ({@link GroundSmoothing#column}, com as recusas das Regras 156 e 356), em camadas de um bloco
- * ({@link GradeColumns}, Regra 600); a coluna sem acesso fica de fora até o próximo dia (Regra 441). O orçamento do dia cresce
- * com o atraso ({@link GradeCrew#perDay}).
+ * ({@link GradeColumns}, Regra 600); a coluna sem acesso fica de fora até o próximo dia (Regra 441). Não há cota do dia: quem está
+ * livre nivela enquanto a fila tiver coluna (Regra 726).
  */
 final class GradeWork {
-
-    /** Quantas colunas o Zelador leva ao alvo por passada. */
-    static final int PER_PASS = 16;
 
     /** O que a colônia está executando: a fila lida, onde parou, e o que fez hoje. */
     private static final class State {
@@ -41,20 +38,18 @@ final class GradeWork {
         private final long readAt;
         private final int buildings;
         private final @org.jspecify.annotations.Nullable ColonyPos open;
-        private final int budget;
         private int ring;
         private long day = -1;
         private int doneToday;
         private boolean crowded;
 
         State(List<int[]> queue, GradeSurvey.Survey survey, long readAt, int buildings,
-              @org.jspecify.annotations.Nullable ColonyPos open, int budget) {
+              @org.jspecify.annotations.Nullable ColonyPos open) {
             this.queue = new GradeQueue(queue);
             this.survey = survey;
             this.readAt = readAt;
             this.buildings = buildings;
             this.open = open;
-            this.budget = budget;
         }
     }
 
@@ -76,38 +71,10 @@ final class GradeWork {
     private GradeWork() {
     }
 
-    /** Uma passada do Zelador: até {@value #PER_PASS} colunas, dentro do orçamento do dia. */
-    static int pass(ServerWorld world, Colony colony) {
-        Optional<State> state = stateOf(world, colony);
-
-        if (state.isEmpty()) {
-            return 0;
-        }
-
-        long today = Math.floorDiv(world.getTimeOfDay(), WorkClock.DAY);
-
-        if (state.get().day != today) {
-            state.get().day = today;
-            state.get().doneToday = 0;
-        }
-
-        int allowed = Math.min(PER_PASS, state.get().budget - state.get().doneToday);
-
-        if (allowed <= 0) {
-            return 0;
-        }
-
-        int done = work(world, state.get(), allowed);
-
-        state.get().doneToday += done;
-
-        return done;
-    }
-
     /**
      * Uma passada do Zelador ao lado do bloco — Regra 391 (L3 do jogo da 0.4.150, com o pedido do K3: "o Zelador fica ao lado
      * do bloco e põe ou tira um por um"): entre as colunas da fila da mesma prioridade da primeira, a mais perto dele; ele
-     * anda até ela e leva uma coluna ao alvo por passada, dentro do orçamento do dia, só quando não está calçando. Feita a
+     * anda até ela e leva uma coluna ao alvo por passada, só quando não está calçando. Feita a
      * coluna, ele já fica com a próxima ao alcance da mão, e larga a que não fica mais perto em 20 s (Regra 525). Devolve 1
      * com a coluna feita, -1 enquanto anda e 0 sem nada a fazer.
      */
@@ -122,16 +89,11 @@ final class GradeWork {
         }
 
         State state = found.get();
-        long today = Math.floorDiv(world.getTimeOfDay(), WorkClock.DAY);
+        long today = ColonyDay.of(world);
 
         if (state.day != today) {
             state.day = today;
             state.doneToday = 0;
-        }
-
-        if (state.doneToday >= state.budget) {
-            release(colony.id(), keeper.getUuid());
-            return 0;
         }
 
         // Cada Zelador tem a coluna dele: dois não andam atrás da mesma (Regra 458).
@@ -243,7 +205,7 @@ final class GradeWork {
     /** Por que o nivelamento não deu coluna agora (Regras 458, 570 e 611). */
     static String idleReason(ServerWorld world, Colony colony) {
         return stateOf(world, colony)
-                .map(state -> state.doneToday >= state.budget ? "grade_budget_spent" : state.crowded ? "grade_sector_taken"
+                .map(state -> state.crowded ? "grade_sector_taken"
                         : KeeperLog.gradeReason(state.queue.items().stream()
                         .filter(item -> GradeColumns.pending(world, item)).toList(), item -> com.villagecolony.fabric.integration.ActiveArea.covers(world, item[0], item[1]),
                         GradeNotes.refusalsOn(colony.id(), state.day), item -> GradeNotes.column(item[0], item[1])))
@@ -269,7 +231,7 @@ final class GradeWork {
      * um anel de fora é calçada já, e sobe ou desce depois com o caminho em cima (Regra 597).
      */
     static boolean awaitsGrade(ServerWorld world, UUID colonyId, int x, int z) {
-        long today = Math.floorDiv(world.getTimeOfDay(), WorkClock.DAY);
+        long today = ColonyDay.of(world);
         if (GradeNotes.refusalsOn(colonyId, today).contains(GradeNotes.column(x, z))) {
             return false;
         }
@@ -301,7 +263,7 @@ final class GradeWork {
      * Zelador trabalha de novo em até 1 s (Regra 458), sem andar nem esperar a passada de 10 s.
      */
     private static void atHand(ServerWorld world, UUID colonyId, State state, VillagerEntity keeper) {
-        if (state.doneToday >= state.budget || PathPaving.isPaving(keeper.getUuid())) {
+        if (PathPaving.isPaving(keeper.getUuid())) {
             return;
         }
 
@@ -363,7 +325,7 @@ final class GradeWork {
         return new int[] {item[0], item[1], item[2], 0, GradeColumns.onLine(item) ? 1 : 0, Integer.MAX_VALUE, 0};
     }
 
-    /** Leva até {@code columns} colunas ao alvo, sem orçamento: a passada do Zelador e a bateria. */
+    /** Leva até {@code columns} colunas ao alvo de uma vez: a volta da obra e a bateria. */
     static int apply(ServerWorld world, Colony colony, int columns) {
         return stateOf(world, colony).map(state -> work(world, state, columns)).orElse(0);
     }
@@ -467,7 +429,7 @@ final class GradeWork {
         // A obra que abre entra no plano já: a volta dela é do Zelador desde a abertura (Regra 364).
         ColonyPos open = VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).map(project -> project.origin()).orElse(null);
 
-        long today = Math.floorDiv(world.getTimeOfDay(), WorkClock.DAY);
+        long today = ColonyDay.of(world);
 
         if (known != null && world.getTime() - known.readAt < WorkClock.DAY && known.buildings == buildings
                 && known.day == today
@@ -476,6 +438,7 @@ final class GradeWork {
         }
 
         GroundClutter.clear(world, colony); // Regra 655: o que está solto sai antes de o plano ler as alturas
+        SmallPonds.fill(world, colony); // Regra 723
         Optional<GradeSurvey.Survey> survey = GradeSurvey.read(world, colony);
 
         if (survey.isEmpty()) {
@@ -485,7 +448,7 @@ final class GradeWork {
 
         List<int[]> work = GradeSideJobs.open(world, colony.id(), survey.get(), known == null ? null : known.survey,
                 known == null || java.util.Objects.equals(known.open, open) ? null : known.open);
-        State fresh = new State(work, survey.get(), world.getTime(), buildings, open, GradeCrew.perDay(work.size()));
+        State fresh = new State(work, survey.get(), world.getTime(), buildings, open);
 
         GradeMemory.keep(colony.id(), survey.get());
         fresh.day = today;

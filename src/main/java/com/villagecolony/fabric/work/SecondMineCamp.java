@@ -6,7 +6,6 @@ import com.villagecolony.core.construction.model.Blueprint;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.construction.model.Mine;
-import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.ServerMemory;
@@ -18,6 +17,7 @@ import com.villagecolony.fabric.integration.MineGate;
 import com.villagecolony.fabric.integration.MineMouths;
 import com.villagecolony.fabric.integration.StructureBlueprintReader;
 import com.villagecolony.fabric.integration.VillageArea;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -59,7 +59,7 @@ final class SecondMineCamp {
 
     /** Sem canteiro desta vez (Regra 605): o motivo vai para o log quando muda, no máximo uma vez por dia. */
     private static Optional<ConstructionProject> refuse(ServerWorld world, UUID colonyId, String reason) {
-        String today = reason + "@" + world.getTimeOfDay() / WorkClock.DAY;
+        String today = reason + "@" + ColonyDay.of(world);
         if (!today.equals(REFUSED.put(colonyId, today))) {
             VillageColonyMod.LOGGER.info("VC_SECOND_MINE_WAIT colony={} reason={} buildings={} rule=605", colonyId, reason,
                     VillageColonyMod.BUILDINGS.ofColony(colonyId).stream().filter(Building::finished).count());

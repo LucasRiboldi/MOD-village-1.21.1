@@ -12,6 +12,7 @@ import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.Supplies;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
@@ -62,7 +63,7 @@ public final class TaskProgressWatch {
         }
 
         int attempts = RETRIES.recordFailure(new DemandKey(task.colonyId(), task.type(), task.targetResource()),
-                world.getTimeOfDay() / 24_000L);
+                ColonyDay.of(world));
         int supplied = attempts < 2 ? 0 : supplyMissing(world, workerId, task);
         FarmerWork.setAsideStalledTarget(workerId, task, world.getTime());
         int released = WorkerJobs.dropAll(workerId, "worker made no useful progress");

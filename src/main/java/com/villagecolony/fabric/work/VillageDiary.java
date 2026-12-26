@@ -8,6 +8,7 @@ import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -148,7 +149,7 @@ public final class VillageDiary {
 
     /** Ao virar o dia de jogo: o resumo do dia que passou e a auditoria, por vila atendida. */
     static void turnTheDay(ServerWorld world) {
-        long today = world.getTimeOfDay() / 24_000;
+        long today = ColonyDay.of(world);
         long now = world.getTime();
 
         for (Colony colony : List.copyOf(VillageColonyMod.COLONIES.all())) {
@@ -250,7 +251,7 @@ public final class VillageDiary {
         record.addProperty("schema", ColonyState.SCHEMA);
         record.addProperty("mod", ColonyState.version());
         record.addProperty("tick", world.getTime());
-        record.addProperty("day", world.getTimeOfDay() / 24_000);
+        record.addProperty("day", ColonyDay.of(world));
         record.addProperty("daytime", world.getTimeOfDay() % 24_000);
         record.addProperty("colony", colonyId.toString().substring(0, 8));
 

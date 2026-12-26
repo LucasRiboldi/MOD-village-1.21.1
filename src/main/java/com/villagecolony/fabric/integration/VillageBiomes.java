@@ -184,7 +184,7 @@ public final class VillageBiomes {
     }
 
     /** Solo de acabamento para recompor uma depressão de uma camada no lote. */
-    public static Block foundationGroundAt(ServerWorld world, BlockPos where) {
+    public static Block foundationGroundAt(net.minecraft.world.WorldView world, BlockPos where) {
         return world.getBiome(where).getKey().map(VillageBiomes::foundationGroundFor).orElse(Blocks.GRASS_BLOCK);
     }
 

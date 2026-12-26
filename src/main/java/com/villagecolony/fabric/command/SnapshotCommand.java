@@ -4,7 +4,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
-import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.integration.ColonyChests;
@@ -18,6 +17,7 @@ import com.villagecolony.fabric.work.MineMarks;
 import com.villagecolony.fabric.work.VillagerDay;
 import com.villagecolony.fabric.work.VillagerTimeline;
 import com.villagecolony.fabric.work.WorkTime;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.item.Items;
@@ -126,7 +126,7 @@ public final class SnapshotCommand {
         }
 
         ServerWorld world = player.getServerWorld();
-        long day = world.getTimeOfDay() / WorkClock.DAY;
+        long day = ColonyDay.of(world);
         StringBuilder text = new StringBuilder();
 
         text.append("Village Colony — análise salva ").append(LocalDateTime.now(java.time.ZoneId.systemDefault())).append('\n')

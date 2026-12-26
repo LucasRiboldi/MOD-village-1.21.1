@@ -213,6 +213,8 @@ public class VillageColonyMod implements ModInitializer {
         com.villagecolony.fabric.work.VillageDiary.register();
         com.villagecolony.fabric.work.PenLog.register();
         com.villagecolony.fabric.work.VillageHelpers.register();
+        com.villagecolony.fabric.world.ColonyDay.register(); // Regra 724
+        com.villagecolony.fabric.integration.VillageWater.register(); // Regra 722
         com.villagecolony.fabric.work.GroundKeeper.register();
         com.villagecolony.fabric.work.HomeLeash.register();
         com.villagecolony.fabric.work.BuilderHome.register();

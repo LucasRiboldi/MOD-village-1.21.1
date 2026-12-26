@@ -25,9 +25,9 @@ import com.villagecolony.fabric.integration.RoadPaving;
 import com.villagecolony.fabric.integration.RoadRegionEvents;
 import com.villagecolony.fabric.integration.VillageRoad;
 import com.villagecolony.fabric.integration.WorldPathTerrain;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
@@ -258,7 +258,7 @@ public final class RoadGraphRefresh {
 
     /** O dia de jogo, pelo relógio do mundo: dormir conta, como para os aldeões. */
     public static long dayOf(ServerWorld world) {
-        return world.getTimeOfDay() / 24_000L;
+        return ColonyDay.of(world);
     }
 
     /** Publica o grafo; verdadeiro quando ainda há ligação ou calçada por fazer. */

@@ -3,12 +3,12 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.core.construction.model.LevelledSides;
-import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.coordination.WorkSectors;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.data.save.LevelledSidesSavedData;
 import com.villagecolony.fabric.integration.ActiveArea;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.server.world.ServerWorld;
 import org.jspecify.annotations.Nullable;
 
@@ -156,7 +156,7 @@ final class GradeSideJobs {
     }
 
     private static long today(ServerWorld world) {
-        return Math.floorDiv(world.getTimeOfDay(), WorkClock.DAY);
+        return ColonyDay.of(world);
     }
 
     /** Os lados que ainda têm dono; o de quem parou de render sai aqui. */
