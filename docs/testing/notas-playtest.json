@@ -1,0 +1,120 @@
+[
+ {
+  "versao": "0.4.326",
+  "vila": "ea383dd2",
+  "bioma": "savanna",
+  "minutos": 106,
+  "aldeoes": 17,
+  "nasceu": {
+   "a_pe": 99.2,
+   "a_pe_perto": 99.5,
+   "perto_maior2": 3.4,
+   "perto_de2": 9.4
+  },
+  "medidas": {
+   "a_pe": 99.3,
+   "a_pe_perto": 99.8,
+   "perto_maior2": 1.0,
+   "perto_de2": 9.2,
+   "perdido": 28.5,
+   "andando": 34.8,
+   "oficios_fora": 66.7,
+   "paradas": 4.79,
+   "obras_dia": 1.89,
+   "ligadas": 100.0,
+   "camas": 91.3,
+   "ciclo_medio": 35.5,
+   "ciclo_p95": 84.0,
+   "surgidos": 105.2,
+   "defeitos": 3,
+   "regressoes": 0
+  },
+  "regua": 1,
+  "nota": 66,
+  "grupos": {
+   "Terreno": [
+    15.8,
+    25
+   ],
+   "Aldeões": [
+    16.8,
+    30
+   ],
+   "Vila": [
+    11.7,
+    15
+   ],
+   "Peso no jogo": [
+    9.2,
+    10
+   ],
+   "Blocos com origem": [
+    1.5,
+    5
+   ],
+   "Notas do autor": [
+    10.5,
+    15
+   ]
+  }
+ },
+ {
+  "versao": "0.4.329",
+  "vila": "9cfab189",
+  "bioma": "savanna",
+  "minutos": 151,
+  "aldeoes": 32,
+  "nasceu": {
+   "a_pe": 92.0,
+   "a_pe_perto": 99.6,
+   "perto_maior2": 1.4,
+   "perto_de2": 3.1
+  },
+  "medidas": {
+   "a_pe": 92.2,
+   "a_pe_perto": 99.9,
+   "perto_maior2": 0.6,
+   "perto_de2": 2.7,
+   "perdido": 19.0,
+   "andando": 46.9,
+   "oficios_fora": 66.7,
+   "paradas": 4.3,
+   "obras_dia": 2.38,
+   "ligadas": 100.0,
+   "camas": 94.1,
+   "ciclo_medio": 95.1,
+   "ciclo_p95": 353.7,
+   "surgidos": 69.5,
+   "defeitos": 3,
+   "regressoes": 1
+  },
+  "regua": 1,
+  "nota": 65,
+  "grupos": {
+   "Terreno": [
+    19.3,
+    25
+   ],
+   "Aldeões": [
+    18.5,
+    30
+   ],
+   "Vila": [
+    13.1,
+    15
+   ],
+   "Peso no jogo": [
+    3.8,
+    10
+   ],
+   "Blocos com origem": [
+    2.7,
+    5
+   ],
+   "Notas do autor": [
+    7.5,
+    15
+   ]
+  }
+ }
+]

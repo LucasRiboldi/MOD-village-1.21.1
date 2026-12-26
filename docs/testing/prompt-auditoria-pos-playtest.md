@@ -142,18 +142,32 @@ Informe dados indisponíveis como **sem dados**. Use zero apenas quando uma font
 
 Exemplo de aplicação. Na [auditoria da 0.4.183](relatorios/jogo-20261206-122225-auditoria.md), a água parou a escada em `(-28,42,51)`. Na candidata, repita o trecho e observe descida, preservação do piso, retorno e entrega com carga. Compare também retiradas e devoluções em condições equivalentes. Se o mineiro contornar a água, mas a volta com carga ficar sem observação, registre os dois resultados separadamente.
 
+### Nota de 0 a 100, em toda auditoria
+
+Pedido do autor de 26-12: medir sempre, comparar com a avaliação imediatamente anterior, dar uma nota de 0 a 100 e dizer o que piorou. Depois de julgar as notas do autor, rode:
+
+```powershell
+python scripts/playtest_score.py --log "<log-da-sessao>" --defeitos <n> --regressoes <n> --gravar --saida "<pasta-temporaria>/nota.md"
+```
+
+- `--defeitos` conta os defeitos distintos das notas que a auditoria confirmou. Pedido novo não conta. `--regressoes` conta quantos deles uma versão nossa criou.
+- A régua é fixa e está em `RULER`, no script. A sessão fica guardada em `docs/testing/notas-playtest.json`, e a comparação sai da linha anterior. Para recuperar uma sessão antiga, use `--fotos` e `--colonia`.
+- Abra o relatório com a nota, a anterior e a tabela **O que piorou**, com a causa de cada linha. Mostre o que piorou mesmo quando a nota sobe.
+- Diferença de até 2 pontos é empate. Diga quando a mudança vem do lugar, como um mundo que já nasceu com mais barranco: o script mostra como o chão nasceu e como ficou.
+
 ## 6. Entrega
 
 Salve a auditoria em arquivo Markdown novo em `docs/testing/relatorios/`, seguindo a convenção existente de nome por sessão. Use uma saída distinta para o relatório automático e a análise final. Cite as fontes e recortes no relatório. Se houver suprimento excepcional sem fluxo de fabricação identificado, registre item, quantidade e regra no relatório e siga a orientação de registro em `TODO.md` do `CLAUDE.md` §0.2.2. Preserve os demais registros de estado e pendências.
 
 Organize a entrega nestas seções:
 
-1. **Resumo para o jogador.** Versão confirmada, mundo, janela, balanço em relação à versão de referência, os três achados de maior impacto e o que ainda precisa aparecer no jogo.
-2. **Fontes e cobertura.** Arquivos realmente analisados, período de cada um, contagem quando verificável, fontes ausentes, matriz de resultados e limitações. Relacione cada nota e anexo do autor ao achado correspondente.
-3. **Aldeões e profissões.** Tabela por aldeão e tabela completa antes/depois por profissão, indicadores e três maiores perdas de tempo. Inclua devoluções e encalhes com causa e impacto quando conhecidos.
-4. **Achados por prioridade.** Para cada item, informe ID, P0 crítico / P1 alto / P2 médio / P3 baixo, classificação da evidência, fato observado, esperado, trecho decisivo ou imagem, horário, colônia, coordenadas, regra e `arquivo:linha` quando útil. Distinga **CONFIRMADO**, **PROVÁVEL**, **SUSPEITA** e **EVIDÊNCIA_INSUFICIENTE** para a causa. Indique se é novo, recorrente, regressão ou confirmação positiva, com base comparável. Para hipótese aberta, diga qual observação a distinguiria.
-5. **Comparação e efeito das correções.** Tabela de todos os cenários anteriores, resultados e lacunas por correção e balanço da versão. Cite as duas sessões e mantenha os indicadores comparáveis para a auditoria seguinte.
-6. **Próxima decisão.** Para o primeiro alvo que merece ação, ofereça três opções: **A** direta, **B** que aproveita A e melhora a causa ou a medição, **C** mais abrangente ou de investigação quando a evidência for insuficiente. Em cada opção, mostre evidência, alcance, risco e como verificar. Recomende uma. Peça a escolha antes de implementar. Se nenhum defeito justificar correção, use as opções para escolher o próximo cenário de teste.
-7. **Próximo playtest.** Liste o que repetir da matriz anterior para confirmar o efeito das correções. Dê o local, a condição inicial, o resultado esperado e o sinal de falha. Use comandos verificados na versão, como `/vc bioma nota <texto>`, `/vc salvar` perto do sino, `/vc lotes ligar` para observar o mapa e `/vc mina grafo ligar` perto do arco para conferir o caminho. Explique o que observar entre os comandos e quais arquivos ou imagens guardar. Proponha GameTests para futuras correções quando couber. Registre êxito em jogo só quando a sessão demonstrar o resultado.
+1. **Nota e o que piorou.** A nota de 0 a 100, a anterior, os pontos por parte e a tabela do que piorou com a causa.
+2. **Resumo para o jogador.** Versão confirmada, mundo, janela, balanço em relação à versão de referência, os três achados de maior impacto e o que ainda precisa aparecer no jogo.
+3. **Fontes e cobertura.** Arquivos realmente analisados, período de cada um, contagem quando verificável, fontes ausentes, matriz de resultados e limitações. Relacione cada nota e anexo do autor ao achado correspondente.
+4. **Aldeões e profissões.** Tabela por aldeão e tabela completa antes/depois por profissão, indicadores e três maiores perdas de tempo. Inclua devoluções e encalhes com causa e impacto quando conhecidos.
+5. **Achados por prioridade.** Para cada item, informe ID, P0 crítico / P1 alto / P2 médio / P3 baixo, classificação da evidência, fato observado, esperado, trecho decisivo ou imagem, horário, colônia, coordenadas, regra e `arquivo:linha` quando útil. Distinga **CONFIRMADO**, **PROVÁVEL**, **SUSPEITA** e **EVIDÊNCIA_INSUFICIENTE** para a causa. Indique se é novo, recorrente, regressão ou confirmação positiva, com base comparável. Para hipótese aberta, diga qual observação a distinguiria.
+6. **Comparação e efeito das correções.** Tabela de todos os cenários anteriores, resultados e lacunas por correção e balanço da versão. Cite as duas sessões e mantenha os indicadores comparáveis para a auditoria seguinte.
+7. **Próxima decisão.** Para o primeiro alvo que merece ação, ofereça três opções: **A** direta, **B** que aproveita A e melhora a causa ou a medição, **C** mais abrangente ou de investigação quando a evidência for insuficiente. Em cada opção, mostre evidência, alcance, risco e como verificar. Recomende uma. Peça a escolha antes de implementar. Se nenhum defeito justificar correção, use as opções para escolher o próximo cenário de teste.
+8. **Próximo playtest.** Liste o que repetir da matriz anterior para confirmar o efeito das correções. Dê o local, a condição inicial, o resultado esperado e o sinal de falha. Use comandos verificados na versão, como `/vc bioma nota <texto>`, `/vc salvar` perto do sino, `/vc lotes ligar` para observar o mapa e `/vc mina grafo ligar` perto do arco para conferir o caminho. Explique o que observar entre os comandos e quais arquivos ou imagens guardar. Proponha GameTests para futuras correções quando couber. Registre êxito em jogo só quando a sessão demonstrar o resultado.
 
 Responda em português simples com o link do relatório, o que foi verificado, as lacunas e a próxima decisão do jogador. Termine a análise nesse ponto.

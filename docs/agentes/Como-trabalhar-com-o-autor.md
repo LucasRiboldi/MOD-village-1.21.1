@@ -77,7 +77,9 @@ Autorizações que ele já deu:
    ganho a uma correção. Rode `game_report.py`, `time_ledger.py`, `action_report.py`, `cost_ledger.py`,
    `stock_report.py` e `terrain_evolution.py` (`CLAUDE.md` §0.4) e mostre ao autor também a saída do `action_report.py`. A cada leitura de log,
    traga opções para os aldeões ficarem mais ativos (Regra 51: parado ≤ 15% por profissão). Liste todo bloco que surgiu
-   sozinho no `TODO.md`, para buscar o fluxo de fabricação.
+   sozinho no `TODO.md`, para buscar o fluxo de fabricação. **Toda avaliação de jogo sai com nota de 0 a 100**
+   (`python scripts/playtest_score.py`), medida e comparada com a imediatamente anterior, e diz sempre o que piorou,
+   com a causa, mesmo quando a nota sobe (pedido de 26-12).
 3. **Antes de mexer em comportamento Vanilla:** skill `minecraft-code-research`; mostre como o Vanilla 1.21.1 faz, com
    arquivo e método (fontes em `.gradle/loom-cache/minecraftMaven/.../*-sources.jar`).
 4. **Bug:** hipóteses com arquivo e linha (`superpowers:systematic-debugging`). Depois, um GameTest que falha **pela

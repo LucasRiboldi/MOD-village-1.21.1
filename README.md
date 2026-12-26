@@ -1652,6 +1652,7 @@ Os outros relatórios:
 | `biome_report.py` | O boletim por bioma (`VC_BIOME`) |
 | `stock_report.py` | Reservas de bloco e travas de cru (`VC_BLOCKS`, `VC_KEEP`): o que subir, descer ou tirar |
 | `terrain_evolution.py` | A evolução do chão da vila: começo, linha do tempo, fim, o que mudou e os piores lugares |
+| `playtest_score.py` | A nota do jogo, de 0 a 100, comparada com a do jogo anterior, com o que piorou |
 | `game_report.py` | **O relatório único do jogo:** roda todos os outros e põe no topo os achados mais graves, a começar pelo que o jogador insistiu (Regras 344 e 345) |
 | `task_report.py` | Cada tarefa pelo número: tempo até começar, até a 1ª peça e até o fim; por que foi solta |
 | `villager_timeline.py` | O dia de cada aldeão: parte de cada estado e os trechos parados mais longos, com lugar e motivo |

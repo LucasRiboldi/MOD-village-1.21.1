@@ -8,13 +8,23 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **10 notas do jogo da 0.4.329 (26-12, savana), nota 65 de 100; à espera da escolha A/B/C do autor** — [Auditoria](docs/testing/relatorios/jogo-20261226-0855-04329-savana-auditoria.md).
+  - [ ] Casa com escada própria usa a altura da porta e nasce cercada (Regra 730): vale o pé da escada, em todas as plantas.
+  - [ ] Dois donos da mesma plantação grande andam colados; roça solta chama vários fazendeiros de uma vez.
+  - [ ] Placa da casa no telhado quando há tocha em cima da porta.
+  - [ ] Pedido: chão na altura da terra arada até 3 blocos de cada fonte sozinha dos canteiros da savana.
+  - [ ] Pedido: bunker em todo nível da mina.
+  - [ ] Caverna aberta dentro da vila prende o pastor, que desce atrás da ovelha.
+  - [ ] Escolha da próxima obra trava o servidor por 0,3 a 0,6 s (`plan_us`).
+  - [ ] Sem causa provada: fase `workers` mais pesada com a vila grande, alto-forno sem material (748 s), lenhador na água.
+  - [ ] Blocos surgidos sem fabricação: farinha de osso 3.904, lã branca 180, corantes 102, baú 5.
 - [ ] 🔴 **5 notas do jogo da 0.4.326 (26-12, savana); opção C escolhida, em três versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0345-04326-savana-auditoria.md).
   - [x] 0.4.327: água da vila com parede, poça pequena tapada, dia da colônia, corte que respeita a água e Zelador sem cota, Regras 722 a 726 e ADR-102.
-  - [ ] Playtest 0.4.327: água dentro dos canteiros de rua; `VC_DAY_TURNED` depois de `/time set day`; Zelador nivelando até o fim do expediente.
+  - [x] Playtest 0.4.327: confirmadas em jogo as Regras 722, 723, 724 e 726. A 725 não teve caso.
   - [x] 0.4.328: faixa reta de 8 blocos na encosta e entre vizinhas, piso de tora em pé como chão e anel reto nas peças pequenas, Regras 727 a 729.
-  - [ ] Playtest 0.4.328: casas de encosta com 8 blocos retos em volta; nenhum degrau colado em poste ou canteiro; ninguém parado dentro da `savanna_small_house_7`.
+  - [ ] Playtest 0.4.328: Regra 727 confirmada. Falta o entorno dos canteiros (729) e zerar as paradas dentro da `savanna_small_house_7` (728: de 23 para 11).
   - [x] 0.4.329: chão em volta das casas nasce reto, até 8 blocos, na criação do mundo, Regra 730.
-  - [ ] Playtest 0.4.329 (mundo novo): 8 blocos retos em volta das casas já na chegada; Zelador com menos chão para mexer; nenhum buraco com flor.
+  - [x] Playtest 0.4.329 (mundo novo): o chão nasce reto, mas na altura errada nas casas com escada própria.
   - [ ] Blocos surgidos sem fabricação: farinha de osso 1.536, lã branca 213, tora de acácia 17, corantes 6.
 - [ ] 🔴 **4 notas do jogo da 0.4.323 (26-12, taiga); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0050-04323-taiga-auditoria.md).
   - [x] 0.4.325: folha longe das construções, madeira certa na receita, pouso no chão e busca de árvores numa passada, Regras 716 a 719 e ADR-100.
