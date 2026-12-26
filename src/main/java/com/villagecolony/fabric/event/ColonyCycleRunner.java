@@ -190,6 +190,7 @@ final class ColonyCycleRunner {
 
         // A rua do jogador também faz a vila crescer — 2026-10-03, RoadSpill.
         RoadPaving.growByRoads(overworld, colony.id());
+        com.villagecolony.fabric.integration.StructureLeaves.sweepNext(overworld, colony); // Regra 718
         // O corredor de 1 bloco até a obra (WorkPath, Regra 70) deu lugar à rede de caminhos de 3
         // (Regra 123): a construção pronta se liga pela porta, e quem assenta é o PathPaving.
 

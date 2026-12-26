@@ -200,7 +200,7 @@ public final class ItemStock {
             return true; // descascar gasta a tora (Regra 674)
         }
 
-        return CraftingLookup.billFor(world, item, ingredient -> ColonyChests.countIn(world, chests, ingredient) > 0)
+        return CraftingLookup.billByStock(world, item, ingredient -> ColonyChests.countIn(world, chests, ingredient))
                 .or(() -> CraftingLookup.billFor(world, item, any -> true))
                 .filter(bill -> bill.ingredients().entrySet().stream().anyMatch(part -> awaited.contains(part.getKey())
                         || (depth > 0 && ColonyChests.countIn(world, chests, part.getKey()) < part.getValue()

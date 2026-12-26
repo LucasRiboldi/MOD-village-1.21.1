@@ -51,8 +51,8 @@ final class BuildReserve {
             return Optional.empty();
         }
 
-        Optional<CraftingLookup.Bill> bill = CraftingLookup.billFor(
-                world, piece, item -> ColonyChests.countIn(world, chests, item) > 0);
+        Optional<CraftingLookup.Bill> bill = CraftingLookup.billByStock(
+                world, piece, item -> ColonyChests.countIn(world, chests, item));
 
         if (bill.isPresent()) {
             for (Map.Entry<Item, Integer> ingredient : bill.get().ingredients().entrySet()) {
@@ -78,8 +78,8 @@ final class BuildReserve {
 
     /** Quantos troncos fazer {@code count} desta peça gasta, contando a tábua e o graveto que faltam nos baús. */
     private static int logsSpentOn(ServerWorld world, List<ColonyPos> chests, Item piece, int count, int depth) {
-        Optional<CraftingLookup.Bill> bill = CraftingLookup.billFor(
-                        world, piece, item -> ColonyChests.countIn(world, chests, item) > 0)
+        Optional<CraftingLookup.Bill> bill = CraftingLookup.billByStock(
+                        world, piece, item -> ColonyChests.countIn(world, chests, item))
                 .or(() -> CraftingLookup.billFor(world, piece, any -> true));
 
         if (bill.isEmpty()) {

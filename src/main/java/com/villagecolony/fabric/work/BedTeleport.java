@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.minecraft.block.BedBlock;
@@ -153,16 +154,19 @@ final class BedTeleport {
 
     /** O chão livre mais perto do centro da colônia dele. */
     static boolean toVillage(ServerWorld world, VillagerEntity villager, UUID workerId, String why) {
-        Optional<BlockPos> center = VillageColonyMod.WORKERS.find(workerId)
-                .flatMap(worker -> VillageColonyMod.COLONIES.find(worker.colonyId()))
+        Optional<Colony> home = VillageColonyMod.WORKERS.find(workerId)
+                .flatMap(worker -> VillageColonyMod.COLONIES.find(worker.colonyId()));
+        Optional<BlockPos> center = home
                 .map(colony -> MinecraftTypeAdapter.toBlockPos(colony.center()))
                 .filter(world::isChunkLoaded);
 
-        // O centro da colônia já é a altura do chão; a coluna de cima só quando ali não cabe.
+        // O chão a pé do centro (Regras 515 e 717): em volta do sino, o lugar livre mais perto pode ser o telhado do poço.
         Optional<Vec3d> spot = center
-                .flatMap(at -> SafeLanding.near(world, villager, at.down())
+                .flatMap(at -> home.flatMap(colony -> WalkCenter.feet(world, colony)))
+                .flatMap(feet -> SafeLanding.near(world, villager, feet.down()))
+                .or(() -> center.flatMap(at -> SafeLanding.near(world, villager, at.down())
                         .or(() -> SafeLanding.near(world, villager,
-                                world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, at).down())));
+                                world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, at).down()))));
 
         if (spot.isEmpty()) {
             return false;

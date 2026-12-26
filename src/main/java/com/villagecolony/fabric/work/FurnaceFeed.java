@@ -178,8 +178,8 @@ public final class FurnaceFeed {
 
     /** A receita existe, os baús têm cada ingrediente inteiro, e nenhum sai da obra aberta. */
     private static boolean canMake(ServerWorld world, Colony colony, List<ColonyPos> chests, Item raw) {
-        Optional<CraftingLookup.Bill> bill = CraftingLookup.billFor(
-                world, raw, ingredient -> ColonyChests.countIn(world, chests, ingredient) > 0);
+        Optional<CraftingLookup.Bill> bill = CraftingLookup.billByStock(
+                world, raw, ingredient -> ColonyChests.countIn(world, chests, ingredient));
 
         if (bill.isEmpty()) {
             return false;

@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.325, folhas longe das construções e três defeitos
+
+Primeira parte da opção B do jogo da 0.4.323 (Regras 716 a 719, ADR-100). A folha é conferida no mesmo tique em que nasce, pelo aviso de
+bloco mudado que já existia. A planta do `storage_majest` cita folha na paleta, mas não usa nenhuma; a única planta com folha é a praça
+`plains_meeting_point_3`. A busca de árvores olhava a borda inteira uma vez por árvore; agora olha uma vez só.
+Sentinela `fast` `20261226T055111Z`: 2352 unitários, 7 testes de propriedades e 1806 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.324, variações de madeira, pedra e cor
 
 Pedido do autor: a lista permite toda variação de madeira, pedra e cor que sai do que a vila recolhe (Regra 715, emenda da ADR-099).

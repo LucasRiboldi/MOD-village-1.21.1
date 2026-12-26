@@ -13,6 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.block.BlockState;
@@ -21,6 +22,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.SaplingGenerator;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.chunk.WorldChunk;
@@ -47,10 +49,13 @@ public final class VillageForest {
     /** Quando cada colônia pode buscar lugar para a árvore que a obra pede de novo. */
     private static final Map<UUID, Long> NEXT_REQUEST_TRY = new HashMap<>();
 
+    private static int lastLooked;
+
     /** Esquece as esperas. Chamado ao parar o servidor. */
     public static void clearAll() {
         NEXT_TRY.clear();
         NEXT_REQUEST_TRY.clear();
+        lastLooked = 0;
     }
 
     private static final int INNER_RADIUS = 48;
@@ -95,12 +100,7 @@ public final class VillageForest {
     /** Variante explícita para a fundação e os GameTests: as duas espécies alternadas. */
     public static int seedInitial(
             ServerWorld world, Colony colony, TreeSpecies first, TreeSpecies second, int count) {
-        List<BlockPos> planted = new ArrayList<>(count);
-        for (int index = 0; index < count; index++) {
-            TreeSpecies species = index % 2 == 0 ? first : second;
-            plantOne(world, colony, species, planted).ifPresent(planted::add);
-        }
-        return planted.size();
+        return plantAll(world, colony, first == second ? List.of(first) : List.of(first, second), count).size();
     }
 
     /**
@@ -175,11 +175,7 @@ public final class VillageForest {
      * @return quantas nasceram
      */
     public static int plantRequestedTrees(ServerWorld world, Colony colony, TreeSpecies species, int count) {
-        List<BlockPos> planted = new ArrayList<>(count);
-
-        for (int index = 0; index < count; index++) {
-            plantOne(world, colony, species, planted).ifPresent(planted::add);
-        }
+        List<BlockPos> planted = plantAll(world, colony, List.of(species), count);
 
         if (!planted.isEmpty()) {
             VillageColonyMod.LOGGER.info(
@@ -190,21 +186,50 @@ public final class VillageForest {
         return planted.size();
     }
 
-    private static Optional<BlockPos> plantOne(
-            ServerWorld world, Colony colony, TreeSpecies species, List<BlockPos> avoid) {
-        Optional<SaplingGenerator> generator = generatorFor(species);
-        if (generator.isEmpty()) {
-            return Optional.empty();
-        }
+    /**
+     * As árvores que faltam, numa passada só pelas bordas (Regra 719): o lugar recusado para uma árvore continua recusado
+     * para a seguinte, e a busca sem lugar custa uma volta, e não uma por árvore. As espécies se alternam; o lugar que uma não
+     * aceita é oferecido às outras.
+     */
+    private static List<BlockPos> plantAll(ServerWorld world, Colony colony, List<TreeSpecies> species, int count) {
+        List<BlockPos> planted = new ArrayList<>(count);
+        long start = System.nanoTime();
+        int looked = 0;
 
-        for (BlockPos candidate : candidates(colony, colony.id().hashCode() + species.name().hashCode() + avoid.size())) {
-            Optional<BlockPos> tree = plantAt(world, colony, generator.get(), candidate, avoid, MIN_TREE_DISTANCE,
-                    CANOPY_RADIUS, false);
-            if (tree.isPresent()) {
-                return tree;
+        for (BlockPos candidate : candidates(colony, colony.id().hashCode() + species.getFirst().name().hashCode())) {
+            if (planted.size() >= count) {
+                break;
+            }
+
+            looked++;
+
+            if (tooCloseTo(candidate, planted, MIN_TREE_DISTANCE)) {
+                continue;
+            }
+
+            for (int turn = 0; turn < species.size(); turn++) {
+                Optional<BlockPos> tree = generatorFor(species.get((planted.size() + turn) % species.size()))
+                        .flatMap(generator -> plantAt(world, colony, generator, candidate, planted, MIN_TREE_DISTANCE,
+                                CANOPY_RADIUS, false));
+
+                if (tree.isPresent()) {
+                    planted.add(tree.get());
+                    break;
+                }
             }
         }
-        return Optional.empty();
+
+        lastLooked = looked;
+        VillageColonyMod.LOGGER.info("VC_FOREST_SEARCH colony={} planted={} of={} places={} ms={} rule=719",
+                colony.id().toString().substring(0, 8), planted.size(), count, looked,
+                (System.nanoTime() - start) / 1_000_000);
+
+        return planted;
+    }
+
+    /** Quantos lugares a última busca olhou (Regra 719). */
+    public static int lastLooked() {
+        return lastLooked;
     }
 
     /**
@@ -275,7 +300,7 @@ public final class VillageForest {
                 seed,
                 world.getRandom())) {
             VillageTrees.rememberTree(colony.id(), ground.get().up());
-            PlacedLogs.scan(world, net.minecraft.util.math.BlockBox.create(ground.get().add(-3, 1, -3),
+            PlacedLogs.scan(world, BlockBox.create(ground.get().add(-3, 1, -3),
                     ground.get().add(3, 16, 3)), grove ? "lumberjack_grove" : "village_tree");
             return Optional.of(ground.get().up());
         }
@@ -338,22 +363,29 @@ public final class VillageForest {
      * Livre para a copa: só ar, folha ou planta natural acima do chão, e nenhuma
      * estrutura da vila ou da colônia no quadrado, nem rente ao chão. O chão natural um
      * bloco acima, fora do tronco, não atrapalha: a árvore do jogo só abre a partir do
-     * segundo bloco (Regra 712).
+     * segundo bloco (Regra 712). As caixas das construções são conferidas inteiras, e da coluna
+     * só se lê o que fica abaixo do topo dela (Regra 719).
      */
     private static boolean hasClearableNaturalCanopy(ServerWorld world, BlockPos ground, int canopy) {
+        if (StructureBoxes.overlaps(world, BlockBox.create(ground.add(-canopy, 0, -canopy),
+                ground.add(canopy, CANOPY_HEIGHT, canopy)))) {
+            return false;
+        }
+
         for (int x = -canopy; x <= canopy; x++) {
             for (int z = -canopy; z <= canopy; z++) {
-                for (int y = 0; y <= CANOPY_HEIGHT; y++) {
-                    BlockPos position = ground.add(x, y, z);
-                    WorldChunk chunk = loadedChunk(world, position);
-                    if (chunk == null
-                            || BlockProtection.isColonyBuilt(position)
-                            || BlockProtection.isVillageOriginal(world, position)) {
-                        return false;
-                    }
-                    if (y == 0) {
-                        continue;
-                    }
+                BlockPos foot = ground.add(x, 0, z);
+                WorldChunk chunk = loadedChunk(world, foot);
+
+                if (chunk == null) {
+                    return false;
+                }
+
+                int top = Math.min(CANOPY_HEIGHT,
+                        chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, foot.getX(), foot.getZ()) - ground.getY());
+
+                for (int y = 1; y <= top; y++) {
+                    BlockPos position = foot.up(y);
                     BlockState state = chunk.getBlockState(position);
                     boolean step = y == 1 && (x != 0 || z != 0) && isTreeGround(state);
                     if (!step && !isEmpty(chunk, position) && !isClearableNatural(world, position, chunk, state)) {
@@ -444,7 +476,7 @@ public final class VillageForest {
         }
 
         List<BlockPos> ordered = new ArrayList<>(unique);
-        Collections.rotate(ordered, Math.floorMod(seed, Math.max(1, ordered.size())));
+        Collections.shuffle(ordered, new Random(seed));
         return ordered;
     }
 }

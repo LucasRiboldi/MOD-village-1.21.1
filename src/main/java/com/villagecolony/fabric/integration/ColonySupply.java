@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Uma peça de material, tirada ou feita — a Regra 10.
@@ -253,8 +254,29 @@ public final class ColonySupply {
     private static Optional<CraftingLookup.Bill> billFor(
             ServerWorld world, List<ColonyPos> chests, Item item) {
 
-        return CraftingLookup.billFor(
-                world, item, ingredient -> CoalReserve.spare(world, chests, ingredient) > 0);
+        return CraftingLookup.billByStock(world, item, ingredient -> CoalReserve.spare(world, chests, ingredient));
+    }
+
+    /**
+     * A receita do que ainda falta: entre os ingredientes possíveis, o que os baús têm ou fazem num passo só (Regra 716);
+     * sem nenhum, o primeiro que o livro dá.
+     */
+    private static Optional<CraftingLookup.Bill> billWithinReach(
+            ServerWorld world, List<ColonyPos> chests, Item item, Predicate<Item> allowed) {
+        return CraftingLookup.billByStock(world, item, ingredient -> allowed.test(ingredient)
+                        ? withinReach(world, chests, ingredient) : 0)
+                .or(() -> CraftingLookup.billFor(world, item, allowed));
+    }
+
+    /** Quantos deste item há, contando os que saem de uma receita feita só com o que está nos baús. */
+    private static int withinReach(ServerWorld world, List<ColonyPos> chests, Item item) {
+        int rounds = billFor(world, chests, item)
+                .filter(bill -> !CraftingLookup.isStorageForm(world, item, bill.ingredients().keySet().iterator().next()))
+                .map(bill -> bill.resultCount() * bill.ingredients().entrySet().stream()
+                        .mapToInt(part -> CoalReserve.spare(world, chests, part.getKey()) / part.getValue()).min().orElse(0))
+                .orElse(0);
+
+        return CoalReserve.spare(world, chests, item) + rounds;
     }
 
     /**
@@ -278,7 +300,7 @@ public final class ColonySupply {
         // Fazer o que falta não passa pela forma guardada — E6: fazer o bloco de
         // ferro para desfazê-lo em lingote pedia os mesmos nove lingotes.
         Optional<CraftingLookup.Bill> recipe =
-                CraftingLookup.billFor(world, item, CraftingLookup.producing(world, item));
+                billWithinReach(world, chests, item, CraftingLookup.producing(world, item));
 
         if (recipe.isEmpty()) {
             return false;
@@ -377,7 +399,7 @@ public final class ColonySupply {
         }
 
         Optional<CraftingLookup.Bill> recipe =
-                CraftingLookup.billFor(world, item, anything -> true);
+                billWithinReach(world, chests, item, anything -> true);
 
         if (recipe.isEmpty()) {
             return false;

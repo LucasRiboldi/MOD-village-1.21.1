@@ -75,6 +75,11 @@ public final class OuterTreeBelt {
         return planted.size();
     }
 
+    /** Quantos pontos há em volta da vila medida, com estes vãos. */
+    public static int placesAround(Colony colony, int[] gaps, int step) {
+        return colony.bounds().map(box -> around(box, colony.center().y(), gaps, step).size()).orElse(0);
+    }
+
     /** Os pontos dos retângulos a {@code gaps} blocos da caixa da vila, de {@code step} em {@code step}. */
     static Set<BlockPos> around(VillageBounds box, int y, int[] gaps, int step) {
         Set<BlockPos> points = new LinkedHashSet<>();

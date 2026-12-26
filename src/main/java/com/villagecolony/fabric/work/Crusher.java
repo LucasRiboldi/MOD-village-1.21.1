@@ -130,7 +130,7 @@ public final class Crusher {
      * estoque gastou 824 pedregulhos no jogo da 0.4.304, com a obra parada por arenito.
      */
     static boolean needsTheCobbleOf(ServerWorld world, Colony colony, List<ColonyPos> chests, Item piece) {
-        return CraftingLookup.billFor(world, piece, item -> ColonyChests.countIn(world, chests, item) > 0)
+        return CraftingLookup.billByStock(world, piece, item -> ColonyChests.countIn(world, chests, item))
                 .filter(bill -> bill.ingredients().keySet().stream().anyMatch(COBBLES::contains))
                 .isPresent() && BuildReserve.buildNeedOf(colony, piece) == 0 && sandShortAhead(world, colony) > 0;
     }

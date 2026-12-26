@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 601
+- **Cita a regra:** 605
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -725,3 +725,7 @@ classe prova menos ainda.
 | 713 | O fundidor busca areia quando a pedra não rende o que falta (opção C do autor 25-12, jogo… | cita | DesertSupplyGameTest |
 | 714 | A vila cria só o que está na lista dela (pedido do autor 25-12: "a vila deve criar apenas… | cita | VillageItemsGameTest, VillageItemsTest, test_village_items |
 | 715 | Toda variação de madeira, pedra e cor (pedido do autor 26-12: "permitir a criação de toda… | cita | BlockReserveTest, VillageItemsGameTest, VillageItemsTest |
+| 716 | A receita usa a madeira que dá para a conta (opção B do autor 26-12, jogo da 0.4.323: a c… | cita | PlentifulWoodGameTest |
+| 717 | Quem é levado ao centro pousa no chão a pé (opção B do autor 26-12, jogo da 0.4.323: 70 p… | cita | WellRoofLandingGameTest |
+| 718 | Folha natural não encosta em construção da vila (pedido do autor 26-12: "folhas de arvore… | cita | LeafSweepGameTest, StructureLeavesGameTest |
+| 719 | A busca de lugar para árvore é uma passada só (opção B do autor 26-12, jogo da 0.4.323: 1… | cita | VillageForestGameTest |

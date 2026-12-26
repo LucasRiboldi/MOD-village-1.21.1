@@ -140,6 +140,26 @@ public class VillageForestGameTest {
         context.complete();
     }
 
+    /** Sem lugar, cada ponto da borda é olhado uma vez só, e não uma vez por árvore da dezena (Regra 719). */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_forest")
+    public void aSearchWithoutRoomLooksAtEachPlaceOnce(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos center = context.getAbsolutePos(new BlockPos(6_000, 1, 3_000));
+        Colony colony = Colony.create(
+                UUID.randomUUID(), new ColonyPos(center.getX(), center.getY(), center.getZ()));
+        colony.measure(new com.villagecolony.core.colony.model.VillageBounds(
+                center.getX() - 40, center.getY() - 4, center.getZ() - 40,
+                center.getX() + 40, center.getY() + 4, center.getZ() + 40));
+        int places = OuterTreeBelt.placesAround(colony, new int[] {4, 7, 10}, 3);
+
+        int planted = VillageForest.seedInitial(world, colony, TreeSpecies.OAK, TreeSpecies.BIRCH, 5);
+
+        context.assertTrue(planted == 0, "controle: nasceram " + planted + " árvores sem chão nenhum");
+        context.assertTrue(VillageForest.lastLooked() == places,
+                "Regra 719: a busca olhou " + VillageForest.lastLooked() + " lugares, e a borda tem " + places);
+        context.complete();
+    }
+
     /** A obra que espera madeira ganha árvores naturais maduras da espécie dela (ADR-037 F2). */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_forest")
     public void aBuildWaitingForWoodGetsNaturalTrees(TestContext context) {
