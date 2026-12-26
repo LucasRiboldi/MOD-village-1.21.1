@@ -8,7 +8,17 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **Jogo da 0.4.335 (26-12, savana e taiga no morro), notas 76 e 68; opção C pronta nas 0.4.336 e 0.4.337 (Regras 748 a 752, ADR-105), espera jogo** — [Auditoria](docs/testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md).
+- [ ] 🔴 **20 notas do jogo da 0.4.336 (26-12, taiga), nota 67 contra 63 na taiga anterior; espera a escolha do autor** — [Auditoria](docs/testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md).
+  - [ ] 🔴 O nivelamento abre paredão de 3 em volta da praça: o plano a trata como parede de casa (notas 4 a 6). Conferir também a folga da mina.
+  - [ ] 🟠 Árvore tirada deixa buraco por cerca de dois dias: o lado pronto só reabre com construção nova (notas 7 a 10).
+  - [ ] 🟠 Folha encostada na casa fica: a caixa da rua passa por cima da casa (notas 11 a 17).
+  - [ ] 🟡 Placa a meio bloco da parede quando há tocha na entrada (nota 18).
+  - [ ] 🟠 Terra no quarto de casa com piso abaixo da rua: o ar da planta não é cavado (nota 19).
+  - [ ] 🔵 Pedido novo: vila plana de uma estrutura até a próxima, com escadaria (notas 1 a 3), pede ADR-106.
+  - [ ] 🟠 812 s sem obra com a busca de lote parando por tempo; lenhador, pedreiro e fundidor sem pedido; tábua de carvalho e muro de arenito pedidos na taiga; pastor larga 12 de 20 tarefas; 16 de 33 sem ofício.
+  - [ ] Blocos surgidos sem fabricação (nota 20): farinha de osso 6.608, terra arada, lavoura e relva 894, aterro de lote 335, lã branca 122, corantes 87.
+  - [x] Playtest 0.4.336: mina com casca em 19 cavernas, sem parada, e fazendas grandes 384 de 384 aradas.
+- [ ] 🔴 **Jogo da 0.4.335 (26-12, savana e taiga no morro), notas 76 e 68; opção C pronta: 0.4.336 jogada e confirmada, 0.4.337 (Regras 751 e 752, ADR-105) espera jogo** — [Auditoria](docs/testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md).
   - [x] A escada da mina que cruza uma caverna fica sem piso e sem parede, e a retomada confere zero degraus: 152 tentativas iguais, 185 pedras no jogo inteiro (nota do autor, taiga).
   - [x] Mato sobre canteiro já arado da plantação grande não sai: 74 canteiros da savana sem planta (nota do autor).
   - [x] A mina parada para fundidor, carpinteiro, pedreiro e construtor: não há segunda fonte de pedra.
