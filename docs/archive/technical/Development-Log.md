@@ -2,6 +2,15 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.339, obra sem parada e tarefa para quem não tem pedido
+
+Segunda parte da opção C do [jogo da 0.4.336](../../testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md) (Regras 760 a 764). Duas causas da auditoria estavam
+erradas. A busca de lote não parava por tempo: a roça recusada voltava antes da casa, e oito lotes esperaram o corte das árvores. A
+"tábua de carvalho" era só o nome da tarefa de obra no relatório. A primeira versão da Regra 762 dava todo empate ao cortador, e a
+oficina caiu de quatro para dois tipos de peça por ciclo; agora o cortador só entra quando a pedra não paga a bancada. Classe nova:
+`LotAhead`.
+Sentinela `fast` `20261226T234431Z`: 2430 unitários, 7 testes de propriedades e 1876 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.338, defeitos das notas e conferência do plano de alturas
 
 Primeira parte da opção C do [jogo da 0.4.336](../../testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md) (Regras 753 a 759). A praça era lida como parede de

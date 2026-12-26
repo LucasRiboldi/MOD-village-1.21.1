@@ -188,6 +188,8 @@ public final class ItemStock {
             ServerWorld world, Colony colony, List<ColonyPos> chests, Item item, Set<Item> awaited) {
         return BuildReserve.takenFromTheBuild(world, colony, chests, item).isPresent()
                 || Crusher.needsTheCobbleOf(world, colony, chests, item) // Regra 644
+                || (ColonyChests.countIn(world, chests, Items.SAND) <= ValueGoods.KEEP_RAW
+                        && spendsAwaited(world, chests, item, Set.of(Items.SAND), DEPTH)) // Regra 762: a areia do vidro
                 || ColonySupply.strippedFrom(item).filter(log -> pathOf(log).endsWith("_log")
                         && ColonyChests.countIn(world, chests, log) <= ValueGoods.KEEP_RAW).isPresent()
                 || (!awaited.isEmpty() && spendsAwaited(world, chests, item, awaited, DEPTH));

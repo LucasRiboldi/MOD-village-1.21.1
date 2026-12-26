@@ -127,6 +127,9 @@ casa. Os três criados por versão nossa: o paredão, os buracos e a placa.
    lenhador ficou 50% parado: o estoque de tora já passava da reserva, e não há outra tarefa do ofício.
 9. 🟡 **P2. A vila pede bloco que não é do bioma.** Tábua de carvalho parou o construtor por 342 s, e muro de arenito travou o pedreiro
    em três ciclos. Nenhum dos dois é da taiga.
+   - **Correção de 26-12:** a parte da tábua está errada. `BUILD:OAK_PLANKS` é o nome fixo da tarefa de obra no relatório, e os 342 s são a
+     espera por qualquer peça da planta. O muro de arenito travava porque a bancada pedia seis arenitos e a oficina fazia um por vez.
+     Corrigido na 0.4.339 (Regra 762).
 10. 🟡 **P2. Pastor.** 7 de 20 tarefas fechadas. Oito foram largadas sem progresso e quatro sem ovelha com lã. Ele passou 921 s
     buscando e guiando o rebanho.
 11. 🟡 **P2. Zelador anda 78% do expediente.** 29 trechos de caminho sem acesso.

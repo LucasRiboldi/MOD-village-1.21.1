@@ -115,14 +115,15 @@ final class TreeOrders {
             ORDERS.add(order.id());
             VillageColonyMod.LOGGER.info("VC_TREE_ORDER colony={} worker={} tree={} reason={} rule=510",
                     colony.id().toString().substring(0, 8), lumberjack.getUuid().toString().substring(0, 8),
-                    tree.get().toShortString(), LotFelling.isWaiting(world, colony.id()) ? "lot" : "village");
+                    tree.get().toShortString(), LotFelling.isWaiting(world, colony.id()) ? "lot"
+                            : LotAhead.isOnTheLot(colony.id(), tree.get()) ? "next_lot" : "village");
 
             return;
         }
     }
 
     /**
-     * A árvore da ordem: a do lote guardado primeiro, depois a do centro (Regra 524) e então a de dentro da vila mais
+     * A árvore da ordem: a do lote guardado primeiro, a do lote seguinte (Regra 761), depois a do centro (Regra 524) e então a de dentro da vila mais
      * perto do lenhador.
      */
     static Optional<BlockPos> treeFor(ServerWorld world, Colony colony, BlockPos here) {

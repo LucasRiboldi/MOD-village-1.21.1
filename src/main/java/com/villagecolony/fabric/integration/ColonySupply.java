@@ -332,7 +332,10 @@ public final class ColonySupply {
                 continue;
             }
 
-            if (craft(world, chests, part.getKey(), depth - 1)) {
+            // Todas as vezes que a peça pede, e não uma: feita uma só, o material virava um item que não fechava a
+            // receita, e a ordem de estoque desistia por uma hora (Regra 762).
+            while (CoalReserve.spare(world, chests, part.getKey()) < part.getValue()
+                    && craft(world, chests, part.getKey(), depth - 1)) {
                 VillageColonyMod.LOGGER.info(
                         "The colony made {} because {} needs it", part.getKey(), item);
 

@@ -233,10 +233,19 @@ public final class CraftingLookup {
 
     /**
      * O mesmo, com a quantidade de cada item: entre os que uma casa aceita, o primeiro que dá para todas as casas iguais; sem
-     * nenhum que dê, o que mais chega perto (Regra 716).
+     * nenhum que dê, o que mais chega perto (Regra 716). Quando a quantidade não paga a bancada e paga o cortador de pedra, vai
+     * o cortador: o muro sai de um arenito, e não espera seis (Regra 762).
      */
     public static Optional<Bill> billByStock(ServerWorld world, Item target, ToIntFunction<Item> stored) {
-        return billOf(world, target, (slot, places) -> mostStored(slot, places, stored));
+        Choice choice = (slot, places) -> mostStored(slot, places, stored);
+        Optional<Bill> bill = billOf(world, target, choice);
+
+        return bill.filter(found -> isPaid(found, stored)).isPresent() ? bill
+                : cutFor(world, target, choice).filter(cut -> isPaid(cut, stored)).or(() -> bill);
+    }
+
+    private static boolean isPaid(Bill bill, ToIntFunction<Item> stored) {
+        return bill.ingredients().entrySet().stream().allMatch(part -> stored.applyAsInt(part.getKey()) >= part.getValue());
     }
 
     /** Quem escolhe o item de uma casa da receita; {@code places} é quantas casas aceitam os mesmos itens. */
@@ -334,8 +343,8 @@ public final class CraftingLookup {
      * peça, e uma que pede um e devolve um custa 1,0. Comparar só o
      * total escolheria a errada toda vez que a bancada rendesse mais.
      *
-     * <p>Empate fica com a bancada, que é o caminho que o mod já andava
-     * — mudar o que já funciona precisa de motivo, e empate não é.
+     * <p>Empate fica com a bancada, que faz várias peças por vez; com pedra para menos de uma receita dela, o cortador
+     * faz a peça com uma só ({@link #billByStock}, Regra 762).
      */
     private static Bill cheaperOf(Bill bench, Optional<Bill> cut) {
         if (cut.isEmpty()) {

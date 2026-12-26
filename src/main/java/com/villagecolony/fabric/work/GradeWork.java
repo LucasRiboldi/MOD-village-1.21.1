@@ -77,6 +77,11 @@ final class GradeWork {
      * com a coluna feita, -1 enquanto anda e 0 sem nada a fazer.
      */
     static int walk(ServerWorld world, Colony colony, VillagerEntity keeper) {
+        return walk(world, colony, keeper, GroundKeeper.EVERY);
+    }
+
+    /** O mesmo, com os tiques desde a passada anterior dele: é o que conta para largar a coluna longe. */
+    static int walk(ServerWorld world, Colony colony, VillagerEntity keeper, int elapsed) {
         Optional<State> found = PathPaving.isPaving(keeper.getUuid()) ? Optional.empty() : stateOf(world, colony);
 
         if (found.isEmpty()) {
@@ -119,10 +124,10 @@ final class GradeWork {
                 target[1]);
 
         if (!beside(keeper.getBlockPos(), at)) {
-            target[3] += GroundKeeper.EVERY;
+            target[3] += elapsed;
 
             if (target[3] > GIVE_UP_AFTER
-                    || GradePick.stalled(target, keeper.getBlockX(), keeper.getBlockZ(), GroundKeeper.EVERY, STALL_AFTER)) {
+                    || GradePick.stalled(target, keeper.getBlockX(), keeper.getBlockZ(), elapsed, STALL_AFTER)) {
                 GradeNotes.giveUp(colony.id(), today, at.getX(), at.getZ());
                 release(colony.id(), keeper.getUuid());
                 KeeperLog.gaveUp(keeper.getUuid(), "grade_out_of_reach");
@@ -191,6 +196,12 @@ final class GradeWork {
                 .map(target -> beside(keeper.getBlockPos(), new BlockPos(target[0],
                         GradeColumns.topOf(world, target[0], target[1]), target[1])))
                 .orElse(false);
+    }
+
+    /** Se ele chegou ao fim de um trecho da caminhada longa ({@link WalkLegs}) e a coluna ainda está à frente (Regra 764). */
+    static boolean endedTheLeg(UUID colonyId, VillagerEntity keeper) {
+        return targetOf(colonyId, keeper.getUuid()).isPresent() && WorkTargets.of(keeper.getUuid())
+                .filter(leg -> leg.isWithinDistance(keeper.getPos(), 3)).isPresent();
     }
 
     /** Por que o nivelamento não deu coluna agora (Regras 458, 570 e 611). */

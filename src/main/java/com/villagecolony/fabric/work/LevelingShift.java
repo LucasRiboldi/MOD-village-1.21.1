@@ -16,12 +16,14 @@ import java.util.UUID;
 
 /**
  * Regras 481 e 625: quem ficou trinta segundos sem pedido assume o nivelamento por até doze minutos; o pedido do ofício dele
- * encerra o turno. O adulto sem ofício entra também (Regra 697). O caminho sem o grafo por cima
+ * vem antes, e o turno continua quando ele termina (Regra 763). O adulto sem ofício entra também (Regra 697). O caminho sem o grafo por cima
  * não entra no turno: só o Zelador o troca (Regra 514).
  */
 public final class LevelingShift {
     static final int IDLE_BEFORE_SHIFT = 30 * 20;
     static final int MINIMUM_SHIFT = 12 * 60 * 20;
+    /** O pedido que acaba neste tempo não zera a espera de {@value #IDLE_BEFORE_SHIFT} tiques (Regra 763). */
+    static final int SHORT_ORDER = 200;
     private static final String SHIFT_TAG = "vc_leveling_until_";
     private static final Map<UUID, Idle> IDLE = new HashMap<>();
 
@@ -29,7 +31,8 @@ public final class LevelingShift {
         ServerMemory.register(LevelingShift.class, IDLE::clear);
     }
 
-    private record Idle(long since, long last) {
+    /** Quanto tempo ele já ficou parado, e quando foi visto parado pela última vez. */
+    private record Idle(long waited, long last) {
     }
 
     private LevelingShift() {
@@ -41,7 +44,7 @@ public final class LevelingShift {
 
     static boolean isActive(VillagerEntity worker, long now) {
         String tag = shiftTag(worker);
-        return tag != null && now < deadline(tag);
+        return tag != null && now < deadline(tag) && VillageColonyMod.TASKS.assignedTo(worker.getUuid()).isEmpty();
     }
 
     static void observe(ServerWorld world, Worker worker, VillagerEntity villager, WorkTime.State state) {
@@ -49,11 +52,23 @@ public final class LevelingShift {
         if ((state != WorkTime.State.IDLE && state != WorkTime.State.WAIT) || villager.isBaby()
                 || GroundKeeper.isKeeper(worker) || !IdleWorkers.isFree(world, villager, null)
                 || WorkTargets.of(id).isPresent()) {
-            IDLE.remove(id);
-            return;
+            return; // o que dura mais que o pedido rápido recomeça a espera em idleAt
         }
-        long now = world.getTime();
-        IDLE.compute(id, (ignored, old) -> new Idle(old != null && now - old.last() <= 20 ? old.since() : now, now));
+        idleAt(id, world.getTime());
+    }
+
+    /** Mais uma amostra dele parado: a ocupação de até {@value #SHORT_ORDER} tiques no meio não conta, nem zera (Regra 763). */
+    static void idleAt(UUID id, long now) {
+        IDLE.compute(id, (ignored, old) -> {
+            long gap = old == null ? Long.MAX_VALUE : now - old.last();
+
+            return new Idle(gap > SHORT_ORDER + 20L ? 0 : old.waited() + (gap <= 20 ? gap : 0), now);
+        });
+    }
+
+    static long idleFor(UUID id) {
+        Idle idle = IDLE.get(id);
+        return idle == null ? 0 : idle.waited();
     }
 
     static void pass(ServerWorld world, Colony colony, VillagerEntity villager, boolean full) {
@@ -61,11 +76,14 @@ public final class LevelingShift {
         long now = world.getTime();
         String tag = shiftTag(villager);
         boolean ordered = !VillageColonyMod.TASKS.assignedTo(id).isEmpty();
-        if (tag != null && (ordered || now >= deadline(tag))) {
+        if (tag != null && now >= deadline(tag)) {
             villager.removeCommandTag(tag);
             GradeWork.release(colony.id(), id);
-            VillageColonyMod.LOGGER.info("VC_LEVEL_SHIFT colony={} worker={} event=END reason={} rule=481",
-                    colony.id(), id, ordered ? "order" : "time");
+            VillageColonyMod.LOGGER.info("VC_LEVEL_SHIFT colony={} worker={} event=END reason=time rule=481", colony.id(), id);
+            return;
+        }
+        if (tag != null && ordered) {
+            GradeWork.release(colony.id(), id); // o pedido vem antes; o turno continua depois dele (Regra 763)
             return;
         }
         if (!IdleWorkers.isFree(world, villager, IdleWorkers.Help.LEVELING)) {
@@ -79,13 +97,13 @@ public final class LevelingShift {
                 return;
             }
             Idle idle = IDLE.get(id);
-            if (!full || idle == null || now - idle.last() > 20 || now - idle.since() < IDLE_BEFORE_SHIFT
+            if (!full || idle == null || now - idle.last() > 20 || idle.waited() < IDLE_BEFORE_SHIFT
                     || WorkTargets.of(id).isPresent() || !GradeWork.hasPending(world, colony.id())) return;
-        } else if (!full && !GradeWork.arrived(world, colony.id(), villager)) {
+        } else if (!full && !GradeWork.arrived(world, colony.id(), villager) && !GradeWork.endedTheLeg(colony.id(), villager)) {
             return;
         }
 
-        int result = GradeWork.walk(world, colony, villager);
+        int result = GradeWork.walk(world, colony, villager, full ? GroundKeeper.EVERY : GroundKeeper.ARRIVAL);
         if (result == 0) return;
         if (tag == null) {
             long until = begin(villager, now);

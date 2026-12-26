@@ -420,6 +420,13 @@ public class GradeWorkGameTest implements FabricGameTest {
                 context.assertTrue(LevelingShift.isActive(adult, world.getTime()),
                         "Regra 697: o adulto sem ofício ficou parado com chão por nivelar");
                 context.assertFalse(LevelingShift.isActive(child, world.getTime()), "a criança não trabalha");
+
+                // Regra 764: no fim de um trecho da caminhada o seguinte sai no segundo, sem esperar a passada de 10 s.
+                BlockPos here = adult.getBlockPos();
+                com.villagecolony.fabric.brain.WorkTargets.set(adult.getUuid(), here, 2);
+                atWork(world, () -> LevelingShift.pass(world, colony, adult, false));
+                context.assertFalse(com.villagecolony.fabric.brain.WorkTargets.of(adult.getUuid()).filter(here::equals).isPresent(),
+                        "Regra 764: ele parou no fim do trecho à espera da passada inteira");
             } finally {
                 com.villagecolony.VillageColonyMod.COLONIES.remove(colonyId);
                 com.villagecolony.fabric.brain.WorkTargets.clear(adult.getUuid());

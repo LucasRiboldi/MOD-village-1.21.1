@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 646
+- **Cita a regra:** 651
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -769,3 +769,8 @@ classe prova menos ainda.
 | 757 | A placa fica rente à parede livre (opção C do autor 26-12, jogo da 0.4.336, nota 18; emen… | cita | HomeDisplaysGameTest |
 | 758 | A casa rebaixada nasce com a porta no lugar e sem terra dentro (opção C do autor 26-12, j… | cita | SunkenHouseGameTest |
 | 759 | O plano de alturas recusa o paredão que ele mesmo criaria (opção C do autor 26-12, jogo d… | cita | GradeNewStepsTest, test_game_report |
+| 760 | A roça recusada cede a vez na mesma passagem (opção C do autor 26-12, jogo da 0.4.336: el… | cita | LotAheadGameTest |
+| 761 | O lenhador limpa o lote seguinte durante a obra (opção C do autor 26-12, jogo da 0.4.336:… | cita | LotAheadGameTest |
+| 762 | A peça sai inteira, ou o material fica guardado (opção C do autor 26-12, jogo da 0.4.336:… | cita | ItemStockGameTest |
+| 763 | O pedido rápido não acaba com o turno de nivelamento (opção C do autor 26-12, jogo da 0.4… | cita | IdleSupportGameTest |
+| 764 | A caminhada longa do turno não para entre os trechos (opção C do autor 26-12, jogo da 0.4… | cita | GradeWorkGameTest |

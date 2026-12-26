@@ -57,7 +57,7 @@ public class IdleSupportGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** Regra 625: a ajuda começa com trinta segundos sem pedido e acaba quando o trabalhador recebe um. */
+    /** Regra 625: a ajuda começa com trinta segundos sem pedido e para enquanto o trabalhador tem um. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "leveling_shift_ends", tickLimit = 20)
     public void theLevelingShiftEndsWithAnOrder(TestContext context) {
         var world = context.getWorld();
@@ -73,11 +73,56 @@ public class IdleSupportGameTest implements FabricGameTest {
             LevelingShift.begin(villager, world.getTime());
             order.reserveFor(villager.getUuid());
             LevelingShift.pass(world, colony, villager, false);
-            context.assertFalse(LevelingShift.isActive(villager, world.getTime()), "com pedido na mão o turno acaba");
+            context.assertFalse(LevelingShift.isActive(villager, world.getTime()), "com pedido na mão o turno para");
         } finally {
             com.villagecolony.VillageColonyMod.TASKS.remove(order.id());
             villager.discard();
         }
+        context.complete();
+    }
+
+    /** Regra 763: o pedido rápido só interrompe o turno; terminado ele, o profissional volta ao chão sem esperar trinta segundos. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "leveling_shift_ends", tickLimit = 20)
+    public void theLevelingShiftComesBackAfterAShortOrder(TestContext context) {
+        var world = context.getWorld();
+        var villager = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 2, 2));
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(villager.getBlockPos()));
+        var order = com.villagecolony.VillageColonyMod.TASKS.create(colony.id(),
+                com.villagecolony.core.task.model.TaskType.CRAFT_STONE_MATERIAL,
+                com.villagecolony.core.task.model.TaskPriority.PRODUCTION,
+                com.villagecolony.core.type.ResourceType.DIRT, 1);
+
+        try {
+            LevelingShift.begin(villager, world.getTime());
+            order.reserveFor(villager.getUuid());
+            LevelingShift.pass(world, colony, villager, false);
+            context.assertFalse(LevelingShift.isActive(villager, world.getTime()), "com pedido na mão ele é do ofício");
+            com.villagecolony.VillageColonyMod.TASKS.remove(order.id());
+            context.assertTrue(LevelingShift.isActive(villager, world.getTime()),
+                    "Regra 763: o pedido de uma peça acabou com o turno de doze minutos");
+        } finally {
+            com.villagecolony.VillageColonyMod.TASKS.remove(order.id());
+            villager.discard();
+        }
+        context.complete();
+    }
+
+    /** Regra 763: o pedido de poucos segundos não zera a espera de trinta segundos antes do turno; o demorado zera. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "leveling_shift_ends", tickLimit = 20)
+    public void aShortOrderDoesNotRestartTheIdleWait(TestContext context) {
+        UUID mason = UUID.randomUUID();
+
+        for (long now = 1_000; now <= 1_300; now += 20) {
+            LevelingShift.idleAt(mason, now);
+        }
+        for (long now = 1_300 + LevelingShift.SHORT_ORDER; now <= 1_640 + LevelingShift.SHORT_ORDER; now += 20) {
+            LevelingShift.idleAt(mason, now);
+        }
+        context.assertTrue(LevelingShift.idleFor(mason) >= LevelingShift.IDLE_BEFORE_SHIFT,
+                "Regra 763: o pedido rápido zerou a espera, contada em " + LevelingShift.idleFor(mason));
+
+        LevelingShift.idleAt(mason, 9_000);
+        context.assertTrue(LevelingShift.idleFor(mason) == 0, "o trabalho demorado devia recomeçar a espera");
         context.complete();
     }
 

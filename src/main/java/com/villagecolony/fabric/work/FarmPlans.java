@@ -99,6 +99,8 @@ public final class FarmPlans {
      * "assigned 0 tasks (0 open)"</b>. A queixa dele foi exatamente essa
      * — <i>"não vi os trabalhadores trabalhando"</i>.
      *
+     * <p>A casa ou a oficina procura lote na mesma passagem (Regra 760).
+     *
      * <p>A cota continua de pé: a roça não foi cancelada, só cedeu a vez.
      * Passado o prazo ela volta a ser tentada, e a vila que cresceu no
      * meio-tempo pode ter aberto o lote que faltava.

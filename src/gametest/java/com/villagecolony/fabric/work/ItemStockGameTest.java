@@ -72,6 +72,48 @@ public class ItemStockGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 762: o muro sai do cortador, um arenito por vez, e o que falta para a receita é feito todo na mesma vez. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "craft_stock_catalog", tickLimit = 20)
+    public void thePieceIsMadeWholeInsteadOfHalfItsMaterial(TestContext context) {
+        BlockPos chestAt = new BlockPos(2, 2, 2);
+        context.setBlockState(chestAt, Blocks.CHEST.getDefaultState());
+        ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(chestAt));
+        ServerWorld world = context.getWorld();
+        List<ColonyPos> chests = List.of(chest);
+        UUID colony = UUID.randomUUID();
+        ChestDepositor.deposit(world, chest, Items.SANDSTONE, 1);
+        ChestDepositor.deposit(world, chest, Items.SPRUCE_LOG, 2);
+
+        var wall = com.villagecolony.fabric.integration.ColonySupply.stockResult(world, colony, chest, Items.SANDSTONE_WALL, 48,
+                Optional.of(chest));
+        context.assertTrue(wall.successful() && ColonyChests.countIn(world, chests, Items.SANDSTONE_WALL) == 1,
+                "Regra 762: com um arenito o cortador faz um muro, e veio " + wall);
+
+        var box = com.villagecolony.fabric.integration.ColonySupply.stockResult(world, colony, chest, Items.CHEST, 2,
+                Optional.of(chest));
+        context.assertTrue(box.successful(), "Regra 762: duas toras dão as oito tábuas do baú, e veio " + box);
+        context.complete();
+    }
+
+    /** Regra 762: o estoque deixa 32 areias para o vidro; acima disso a peça de arenito sai. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "craft_stock_catalog", tickLimit = 20)
+    public void theStockLeavesTheSandOfTheGlass(TestContext context) {
+        BlockPos chestAt = new BlockPos(2, 2, 2);
+        context.setBlockState(chestAt, Blocks.CHEST.getDefaultState());
+        ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(chestAt));
+        ServerWorld world = context.getWorld();
+        Colony colony = Colony.create(UUID.randomUUID(), chest);
+        List<ColonyPos> chests = List.of(chest);
+        ChestDepositor.deposit(world, chest, Items.SAND, 27);
+
+        context.assertTrue(ItemStock.takesWhatOthersNeed(world, colony, chests, Items.SANDSTONE_WALL, java.util.Set.of()),
+                "Regra 762: com 27 areias, o muro de arenito gastou a areia do vidro");
+        ChestDepositor.deposit(world, chest, Items.SAND, 37);
+        context.assertFalse(ItemStock.takesWhatOthersNeed(world, colony, chests, Items.SANDSTONE_WALL, java.util.Set.of()),
+                "com areia de sobra, a peça de arenito devia sair");
+        context.complete();
+    }
+
     /** O trabalho livre repõe só até a reserva da classe (Regra 340): o tijolo de pedra das vilas é especial, 2. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "craft_stock_catalog", tickLimit = 20)
     public void valueGoodsRefillsOnlyUpToTheReserveOfTheClass(TestContext context) {
