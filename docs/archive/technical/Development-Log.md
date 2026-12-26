@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.330, a altura da casa é a da rua
+
+Primeira parte da opção C do jogo da 0.4.329 (Regras 731 a 733, ADR-103). `OwnStairs` lê o encaixe `building_entrance` da planta. O teste que
+ergue todas as casas de vila achou mais quatro casas nascendo um bloco altas por causa do beiral, além das sete com escada ou porão.
+A leitura do molde de uma peça saiu de `DoorFronts` para `PieceTemplates`.
+Sentinela `fast` `20261226T123400Z`: 2370 unitários, 7 testes de propriedades e 1835 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.329, o chão em volta das casas nasce reto
 
 Terceira parte da opção C do jogo da 0.4.326 (Regra 730, ADR-102). O patamar da criação do mundo passou de 2 para até 8 blocos. O efeito foi

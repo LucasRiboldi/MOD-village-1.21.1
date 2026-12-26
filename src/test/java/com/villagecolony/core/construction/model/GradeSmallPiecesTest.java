@@ -83,4 +83,17 @@ class GradeSmallPiecesTest {
 
         assertEquals(List.of(1, 3), GradeSmallPieces.split(cells).stream().map(piece -> piece.cells().size()).sorted().toList());
     }
+
+    /** Regra 733: a fonte sozinha com terra arada puxa o chão até três blocos; a fonte sem terra arada, ou o tanque, não. */
+    @Test
+    void theLoneSourceOfABedLevelsTheGroundAroundIt() {
+        List<int[]> farmland = List.of(new int[] {11, 12, 71}, new int[] {13, 12, 72});
+        List<int[]> around = GradeSmallPieces.watered(farmland, List.of(new int[] {12, 12, 71}));
+
+        assertEquals(22, around.size(), "as 25 colunas a até dois blocos, sem o canteiro; a terceira é o anel da peça");
+        assertEquals(71, around.stream().filter(cell -> cell[0] == 10 && cell[1] == 12).findFirst().orElseThrow()[2]);
+        assertEquals(72, around.stream().filter(cell -> cell[0] == 14 && cell[1] == 12).findFirst().orElseThrow()[2]);
+        assertEquals(List.of(), GradeSmallPieces.watered(List.of(), List.of(new int[] {12, 12, 71})));
+        assertEquals(List.of(), GradeSmallPieces.watered(farmland, List.of(new int[] {12, 12, 71}, new int[] {12, 13, 71})));
+    }
 }

@@ -6,6 +6,7 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.world.PieceTemplates;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -84,7 +85,7 @@ public final class PieceRepairs {
 
         for (StructurePiece piece : start.getChildren()) {
             if (piece instanceof PoolStructurePiece pool) {
-                DoorFronts.locationOf(pool.getPoolElement(), registries).ifPresent(id -> templates.getTemplate(id)
+                PieceTemplates.locationOf(pool.getPoolElement(), registries).ifPresent(id -> templates.getTemplate(id)
                         .ifPresent(template -> add(pool, MinecraftTypeAdapter.toResourceId(id), template, byChunk)));
             }
         }

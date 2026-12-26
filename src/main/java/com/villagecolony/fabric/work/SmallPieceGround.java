@@ -5,6 +5,7 @@ import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.core.construction.model.GradeSmallPieces;
 import com.villagecolony.fabric.integration.MineMouths;
 import com.villagecolony.fabric.world.GeneratedVillages;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
@@ -16,7 +17,8 @@ import java.util.List;
 
 /**
  * As peças pequenas da vila no plano de alturas — Regra 729, ADR-102: o enfeite da vila gerada (poste, chafariz, poço), o monte
- * de feno, melão ou abóbora, o canteiro das ruas e a boca da mina. A conta é do {@link GradeSmallPieces}.
+ * de feno, melão ou abóbora, o canteiro das ruas (com fonte de água, até três blocos dela, Regra 733) e a boca da mina. A conta é
+ * do {@link GradeSmallPieces}.
  */
 final class SmallPieceGround {
 
@@ -78,7 +80,15 @@ final class SmallPieceGround {
         }
 
         for (BlockBox street : GeneratedVillages.piecesAt(world, hubX, hubZ, "/streets/")) {
-            add(pieces, columns(street, 0, minX, minZ, natural, (x, z) -> bed(world, new BlockPos(x, natural[x - minX][z - minZ], z))));
+            List<int[]> farmland = columns(street, 0, minX, minZ, natural,
+                    (x, z) -> bed(world, new BlockPos(x, natural[x - minX][z - minZ], z), Blocks.FARMLAND));
+            List<int[]> water = columns(street, 0, minX, minZ, natural,
+                    (x, z) -> bed(world, new BlockPos(x, natural[x - minX][z - minZ], z), Blocks.WATER));
+            List<int[]> bed = new ArrayList<>(farmland);
+
+            bed.addAll(water);
+            bed.addAll(GradeSmallPieces.watered(farmland, water));
+            add(pieces, bed);
         }
 
         for (BlockPos mouth : MineMouths.of(colony.id()).keySet()) {
@@ -124,14 +134,8 @@ final class SmallPieceGround {
         return cells;
     }
 
-    private static int bed(ServerWorld world, BlockPos top) {
-        if (!world.isChunkLoaded(top.getX() >> 4, top.getZ() >> 4)) {
-            return NONE;
-        }
-
-        BlockState state = world.getBlockState(top);
-
-        return state.isOf(Blocks.FARMLAND) || state.isOf(Blocks.WATER) ? top.getY() : NONE;
+    private static int bed(ServerWorld world, BlockPos top, Block block) {
+        return world.isChunkLoaded(top.getX() >> 4, top.getZ() >> 4) && world.getBlockState(top).isOf(block) ? top.getY() : NONE;
     }
 
     private static int underThePile(ServerWorld world, BlockPos top) {

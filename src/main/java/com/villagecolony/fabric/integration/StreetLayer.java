@@ -2,11 +2,16 @@ package com.villagecolony.fabric.integration;
 
 import com.villagecolony.core.construction.model.BlueprintBlock;
 import com.villagecolony.core.type.ResourceId;
+import com.villagecolony.fabric.world.OwnStairs;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.structure.StructureTemplate;
+import net.minecraft.util.math.BlockPos;
+
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
@@ -31,6 +36,9 @@ final class StreetLayer {
      * — o piso do templo fica abaixo da planta, e o templo continua como
      * sempre foi.
      *
+     * <p>A casa que traz a própria escada é a exceção: a porta fica dois ou mais acima do encaixe, e a rua é o pé da escada
+     * ({@link OwnStairs}, Regra 731).
+     *
      * <p>Planta sem porta — roça, curral, forja aberta — usa o encaixe de rua
      * ({@code west_up}; os de decoração apontam para cima, {@code up_north}). Ele fica um acima do chão, no andar de
      * quem entra, como a porta: a rua é a camada de baixo dele (Regra 539). Com o encaixe na camada 0, ela mesma.
@@ -41,6 +49,13 @@ final class StreetLayer {
      *     porta na camada 0
      */
     static OptionalInt of(StructureTemplate template, List<BlueprintBlock> blocks) {
+        Optional<OwnStairs.Street> stairs = OwnStairs.of(template, new StructurePlacementData(), BlockPos.ORIGIN)
+                .filter(OwnStairs.Street::raised);
+
+        if (stairs.isPresent()) {
+            return OptionalInt.of(stairs.get().foot().getY());
+        }
+
         OptionalInt door = blocks.stream()
                 .filter(block -> block.block().path().endsWith("_door"))
                 .mapToInt(block -> block.offset().y())

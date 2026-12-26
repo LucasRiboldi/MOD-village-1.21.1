@@ -6,7 +6,8 @@ import java.util.List;
 /**
  * O anel reto em volta das peças pequenas da vila — Regra 729, ADR-102: poste, chafariz, monte de feno ou de melão, canteiro de
  * rua e boca da mina. Elas não são construção com entrada e não puxam os lados do {@link GradeSides}; só o bloco colado nelas
- * fica na altura do chão delas, e dali o terreno volta ao dele em degraus de 1. Puro, sem Minecraft.
+ * fica na altura do chão delas, e dali o terreno volta ao dele em degraus de 1. O canteiro com fonte de água leva o anel até
+ * {@value #WATERED} blocos dela (Regra 733). Puro, sem Minecraft.
  *
  * <p>A peça que só ficaria reta abrindo um degrau alto em outro lugar fica como está.
  */
@@ -14,6 +15,9 @@ public final class GradeSmallPieces {
 
     /** Até quantos blocos da peça o chão muda para chegar ao anel em degraus de 1. */
     static final int REACH = 6;
+
+    /** Até quantos blocos da fonte sozinha o chão fica na altura da terra arada (Regra 733). */
+    static final int WATERED = 3;
 
     /** Uma peça: {x, z, altura do chão} de cada coluna dela. */
     public record Piece(List<int[]> cells) {
@@ -44,6 +48,45 @@ public final class GradeSmallPieces {
         }
 
         return pieces;
+    }
+
+    /**
+     * O chão em volta de cada fonte sozinha com terra arada ao lado, na altura da terra arada mais perto — Regra 733: até
+     * {@value #WATERED} blocos da água o chão é um só com o canteiro. A última faixa é o anel que toda peça tem.
+     *
+     * @param farmland {x, z, altura} de cada coluna de terra arada
+     * @param water {x, z, altura} de cada fonte
+     * @return as colunas em volta, sem as do canteiro
+     */
+    public static List<int[]> watered(List<int[]> farmland, List<int[]> water) {
+        List<int[]> around = new ArrayList<>();
+
+        for (int[] source : water) {
+            List<int[]> beds = farmland.stream().filter(bed -> away(bed, source) <= WATERED).toList();
+            boolean alone = water.stream().filter(other -> away(other, source) <= 1).count() == 1;
+
+            if (!alone || beds.stream().noneMatch(bed -> away(bed, source) <= 1)) {
+                continue;
+            }
+
+            for (int x = source[0] - WATERED + 1; x <= source[0] + WATERED - 1; x++) {
+                for (int z = source[1] - WATERED + 1; z <= source[1] + WATERED - 1; z++) {
+                    int[] at = {x, z, 0};
+
+                    if (farmland.stream().noneMatch(bed -> away(bed, at) == 0) && water.stream().noneMatch(other -> away(other, at) == 0)) {
+                        at[2] = beds.stream().min(java.util.Comparator.comparingInt((int[] bed) -> away(bed, at))
+                                .thenComparingInt(bed -> bed[2])).orElseThrow()[2];
+                        around.add(at);
+                    }
+                }
+            }
+        }
+
+        return around;
+    }
+
+    private static int away(int[] one, int[] other) {
+        return Math.max(Math.abs(one[0] - other[0]), Math.abs(one[1] - other[1]));
     }
 
     /**

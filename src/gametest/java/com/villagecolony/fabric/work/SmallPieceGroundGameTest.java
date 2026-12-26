@@ -24,7 +24,7 @@ public class SmallPieceGroundGameTest implements FabricGameTest {
     /** O poste num montinho de 2: em volta dele o chão sobe à altura dele, em degraus. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "small_piece_lamp", tickLimit = 60)
     public void theGroundAroundTheLampIsFlat(TestContext context) {
-        around(context, 2_610_000, "village/savanna/savanna_lamp_post_01", (world, base) -> {
+        around(context, 2_610_000, 1, "village/savanna/savanna_lamp_post_01", (world, base) -> {
             world.setBlockState(base.add(14, 11, 14), Blocks.DIRT.getDefaultState());
             world.setBlockState(base.add(14, 12, 14), Blocks.DIRT.getDefaultState());
             world.setBlockState(base.add(14, 13, 14), Blocks.ACACIA_FENCE.getDefaultState());
@@ -36,9 +36,24 @@ public class SmallPieceGroundGameTest implements FabricGameTest {
     /** O canteiro de rua um bloco acima do chão, com a água dele. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "small_piece_bed", tickLimit = 60)
     public void theGroundAroundTheStreetBedIsFlat(TestContext context) {
-        around(context, 2_620_000, "village/savanna/streets/straight_11", (world, base) -> {
+        around(context, 2_620_000, 1, "village/savanna/streets/straight_11", (world, base) -> {
             world.setBlockState(base.add(14, 11, 14), Blocks.DIRT.getDefaultState());
             world.setBlockState(base.add(14, 12, 14), Blocks.FARMLAND.getDefaultState());
+
+            return BlockBox.create(base.add(10, 9, 10), base.add(18, 14, 18));
+        });
+    }
+
+    /** Regra 733: em volta da fonte sozinha com terra arada, o chão fica na altura da terra arada até três blocos da água. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "small_piece_watered_bed", tickLimit = 60)
+    public void theGroundAroundTheWateredBedIsFlatForThreeBlocks(TestContext context) {
+        around(context, 2_640_000, 3, "village/savanna/streets/straight_11", (world, base) -> {
+            for (BlockPos at : BlockPos.iterate(base.add(13, 11, 13), base.add(15, 11, 15))) {
+                world.setBlockState(at.toImmutable(), Blocks.DIRT.getDefaultState());
+                world.setBlockState(at.up(), Blocks.FARMLAND.getDefaultState());
+            }
+
+            world.setBlockState(base.add(14, 12, 14), Blocks.WATER.getDefaultState());
 
             return BlockBox.create(base.add(10, 9, 10), base.add(18, 14, 18));
         });
@@ -83,7 +98,7 @@ public class SmallPieceGroundGameTest implements FabricGameTest {
         BlockBox build(ServerWorld world, BlockPos base);
     }
 
-    private static void around(TestContext context, int away, String template, Piece build) {
+    private static void around(TestContext context, int away, int reach, String template, Piece build) {
         ServerWorld world = context.getWorld();
         UUID colonyId = UUID.randomUUID();
         BlockPos base = GradeRampGameTest.arena(context, away, (x, z) -> 10);
@@ -96,12 +111,12 @@ public class SmallPieceGroundGameTest implements FabricGameTest {
 
                 GradeRampGameTest.apply(world, colony);
 
-                for (int x = 13; x <= 15; x++) {
-                    for (int z = 13; z <= 15; z++) {
+                for (int x = 14 - reach; x <= 14 + reach; x++) {
+                    for (int z = 14 - reach; z <= 14 + reach; z++) {
                         int height = GradeRampGameTest.top(world, base.getX() + x, base.getZ() + z) - base.getY();
 
                         context.assertTrue((x == 14 && z == 14) || height == 12,
-                                "Regra 729: colado na peça, em " + x + ", " + z + ", o chão ficou em " + height + " e não em 12");
+                                "Regras 729 e 733: a até " + reach + " da peça, em " + x + ", " + z + ", o chão ficou em " + height + " e não em 12");
                     }
                 }
 

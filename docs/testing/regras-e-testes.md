@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 616
+- **Cita a regra:** 619
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -61,7 +61,7 @@ classe prova menos ainda.
 | 48 | Todo aldeão da colônia recolhe qualquer item caído a até 5 blocos ao passar e o guarda em… | cita | GroundPickupGameTest, MinerOverflowGameTest |
 | 49 | A ordem das obras (consolida 55 e 60, 1A de 13-10): faltando cama, casa; senão a oficina… | cita | ConstructionOrderTest, ConstructionPriorityTest, TradeHouseModelsTest |
 | 50 | Toda verificação mede o tempo dos aldeões — trabalhando, andando, bloqueado, ocioso, enca… | cita | WorkTimeTest |
-| 51 | Peça que falta aparece na 4ª tentativa sem sucesso, no baú da profissão que tentou (colet… | cita | BuilderMaterialsGameTest, WorkshopFlowGameTest, test_state_report |
+| 51 | Peça que falta aparece na 4ª tentativa sem sucesso, no baú da profissão que tentou (colet… | cita | BuilderMaterialsGameTest, WorkshopFlowGameTest, test_playtest_score |
 | 52 | ~~Uma roça por fazendeiro~~ | fora de vigor |  |
 | 53 | A boca da mina só nasce na faixa da borda da caixa da vila (até 8 blocos da linha, dentro… | classe | MineEdgeGameTest, MineExtensionsGameTest, MineFarCostTest |
 | 54 | Mina em rede (ADR-042): passada a escadaria e o salão, cada nível é uma grade de nós a ca… | classe | MineAccessGameTest, MineReturnGameTest, MineReturnTest |
@@ -162,7 +162,7 @@ classe prova menos ainda.
 | 149 | Rua sem falha: falha de até 2 blocos de chão natural numa linha reta entre duas colunas d… | cita | HouseSurroundingsGameTest, VillageHelpersGameTest |
 | 150 | O pastor só tosquia junto da ovelha (autor 21-11, N05 do jogo da 0.4.115; substitui o alc… | cita | ShepherdGameTest |
 | 151 | O aldeão da colônia prefere a rua e evita a água (autor 10-28, jogo da 0.3.104: 4 de 7 te… | cita | ColonyMergeTriggerGameTest, StreetRouteGameTest |
-| 152 | O solo da vila nasce suave na geração (autor 10-29: crateras e montanhas no meio das vila… | classe | ClearAbovePieceGameTest, VillageApronsTest, VillageBlendTest |
+| 152 | O solo da vila nasce suave na geração (autor 10-29: crateras e montanhas no meio das vila… | classe | ClearAbovePieceGameTest, OwnStairsGameTest, VillageApronsTest |
 | 153 | Mais ajudas de quem está sem tarefa (autor 10-28, O1/O3/O4/O8; pedido de novo em 10-29),… | classe | BuildFirstGoodsGameTest, GroundSmoothingGameTest, IdleFixesGameTest |
 | 154 | Lenhador, fundidor e fazendeiro: os ajustes do O5–O7 (autor 10-28; pedido de novo em 10-2… | cita | VillageGroveGameTest |
 | 155 | A boca da mina ganha o portão do autor (10-29, estrutura mine_entrance.nbt, 9×7×5): no lu… | classe | BiomeBlueprintsGameTest, EntrancesAtTheDoorGameTest, MineGateTestAccess |
@@ -323,7 +323,7 @@ classe prova menos ainda.
 | 310 | O fazendeiro põe pó de osso em cada pé, uma volta por vez (autor 17-11, jogo da 0.4.90, o… | cita | BoneMealRoundGameTest, FarmerGameTest |
 | 311 | O pedreiro mói a areia antes de a obra pedir (autor 17-11, jogo da 0.4.90, opção B: 525 p… | cita | CrusherGameTest |
 | 312 | O mineiro preso sobe rumo à borda da vila (autor 17-11, jogo da 0.4.90: o mineiro ficou p… | cita | ClimbOutwardGameTest |
-| 313 | Depois do degrau da porta, a entrada fica no chão (autor 17-11, jogo da 0.4.91, opção 1A:… | cita | DoorFrontsGameTest, VillagePiecesGameTest |
+| 313 | Depois do degrau da porta, a entrada fica no chão (autor 17-11, jogo da 0.4.91, opção 1A:… | cita | DoorFrontsGameTest, OwnStairsGameTest, VillagePiecesGameTest |
 | 314 | A casa do mod nasce com caminho na porta (autor 17-11, jogo da 0.4.91, opção 2A: a porta… | cita | DoorPathsGameTest |
 | 315 | O fazendeiro semeia a terra comum até o fim, e o alvo recusado fica de lado (autor 18-11,… | cita | FarmerSetAsideTest, FarmerTillLoopGameTest |
 | 316 | A rua da vila gerada não é sobra (autor 18-11, estudo do grafo §3.4, corte do laço: a pas… | nenhum |  |
@@ -740,3 +740,6 @@ classe prova menos ainda.
 | 728 | O piso de tora em pé da casa é chão (opção C do autor 26-12, jogo da 0.4.326; ADR-102: a… | cita | LogFloorGameTest |
 | 729 | O bloco colado nas peças pequenas fica reto (opção C do autor 26-12, jogo da 0.4.326; ADR… | cita | GradeSmallPiecesTest, SmallPieceGroundGameTest |
 | 730 | O chão em volta da casa já nasce reto (opção C do autor 26-12, jogo da 0.4.326; ADR-102:… | cita | VillageApronsTest, VillageGroundGameTest, VillagePiecesGameTest |
+| 731 | A altura da construção é a da rua na planta dela (opção C do autor 26-12, jogo da 0.4.329… | cita | OwnStairsFrontsGameTest, OwnStairsGameTest |
+| 732 | A tocha não tira a placa de cima da porta (opção C do autor 26-12, jogo da 0.4.329; ADR-1… | cita | HomeDisplaysGameTest |
+| 733 | O chão em volta do canteiro com água fica na altura da terra arada (opção C do autor 26-1… | cita | GradeSmallPiecesTest, SmallPieceGroundGameTest |

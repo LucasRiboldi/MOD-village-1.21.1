@@ -29,8 +29,15 @@ final class VillagePieces {
     private VillagePieces() {
     }
 
-    /** Uma peça rígida da vila: a peça do jogo, a pegada na grade e o piso. */
-    private record Rigid(PoolStructurePiece piece, VillageBlend.Area footprint, int floor) {
+    /**
+     * Uma peça rígida da vila: a peça do jogo, a pegada na grade, o piso e quanto a rua dela fica acima do piso (Regra 731).
+     */
+    private record Rigid(PoolStructurePiece piece, VillageBlend.Area footprint, int floor, int rise, boolean house) {
+
+        /** A altura do chão que a peça pede em volta. */
+        int street() {
+            return floor + rise;
+        }
     }
 
     /**
@@ -103,20 +110,25 @@ final class VillagePieces {
             if (piece instanceof PoolStructurePiece pool
                     && pool.getPoolElement().getProjection() == StructurePool.Projection.RIGID) {
                 BlockBox box = piece.getBoundingBox();
+                int floor = floorOf(pool);
+                java.util.Map<Long, Integer> doors = templates == null ? java.util.Map.of()
+                        : DoorFronts.of(pool, templates, registries);
+                // Com degrau na porta, a rua fica um abaixo do piso, com a entrada (Regra 313); mais do que isso é porão.
+                int street = Math.max(floor - 1, doors.values().stream().mapToInt(Integer::intValue).min().orElse(floor));
                 rigid.add(new Rigid(pool, new VillageBlend.Area(box.getMinX() - minX, box.getMinZ() - minZ,
-                        box.getMaxX() - minX, box.getMaxZ() - minZ), floorOf(pool)));
+                        box.getMaxX() - minX, box.getMaxZ() - minZ), floor, street - floor, !doors.isEmpty()));
             }
         }
 
-        int[] floors = VillageBlend.settle(natural, kinds, core, reach, rigid.stream().map(Rigid::footprint).toList(),
-                rigid.stream().mapToInt(Rigid::floor).toArray(), attached(rigid),
-                rigid.stream().mapToInt(one -> templates == null
-                        || DoorFronts.of(one.piece(), templates, registries).isEmpty() ? 0 : VillageAprons.LEAST).toArray());
+        // A casa assenta pela altura da rua dela, e não pela base (Regra 731).
+        int[] streets = VillageBlend.settle(natural, kinds, core, reach, rigid.stream().map(Rigid::footprint).toList(),
+                rigid.stream().mapToInt(Rigid::street).toArray(), attached(rigid),
+                rigid.stream().mapToInt(one -> one.house() ? VillageAprons.LEAST : 0).toArray());
         int moved = 0;
         int most = 0;
 
         for (int i = 0; i < rigid.size(); i++) {
-            int shift = floors[i] - rigid.get(i).floor();
+            int shift = streets[i] - rigid.get(i).street();
 
             if (shift != 0) {
                 rigid.get(i).piece().translate(0, shift, 0);
@@ -143,7 +155,7 @@ final class VillagePieces {
                 for (int z = area.minZ(); z <= area.maxZ(); z++) {
                     if (!marked[x][z]) {
                         marked[x][z] = true;
-                        natural[x][z] = floors[i];
+                        natural[x][z] = streets[i] - rigid.get(i).rise();
                         kinds[x][z] = VillageSurface.Kind.FIXED;
                     }
                 }
@@ -161,19 +173,14 @@ final class VillagePieces {
             entries.add(DoorFronts.of(rigid.get(i).piece(), templates, registries));
         }
 
-        // Regras 305 e 730: a casa (peça com porta) nasce com o chão em volta na altura dela. Com degrau na porta, o
-        // patamar fica um abaixo do piso, com a entrada (Regra 313).
+        // Regras 305, 730 e 731: a casa (peça com porta) nasce com o chão em volta na altura da rua dela.
         List<VillageAprons.Piece> neighbours = new ArrayList<>();
         boolean[] held = attached(rigid);
 
         for (int i = 0; i < entries.size(); i++) {
-            int floor = floorOf(rigid.get(i).piece());
-            boolean house = !entries.get(i).isEmpty();
-
             // O aldeão e o bicho do molde estão no chão de outra peça.
-            if (house || !held[i]) {
-                neighbours.add(new VillageAprons.Piece(rigid.get(i).footprint(), !house ? floor
-                        : Math.max(floor - 1, entries.get(i).values().stream().mapToInt(Integer::intValue).min().orElse(floor)), house));
+            if (rigid.get(i).house() || !held[i]) {
+                neighbours.add(new VillageAprons.Piece(rigid.get(i).footprint(), streets[i], rigid.get(i).house()));
             }
         }
 

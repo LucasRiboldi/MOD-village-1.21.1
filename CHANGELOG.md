@@ -18,6 +18,14 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.330] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.330.md), com evidências e o que olhar no próximo jogo.
+
+- A altura da casa é a da rua na planta dela; a casa com escada própria não nasce mais cercada (Regra 731, ADR-103).
+- A tocha acima da porta não manda mais a placa para o telhado (Regra 732).
+- O chão em volta do canteiro com água fica na altura da terra arada, até 3 blocos da fonte (Regra 733).
+
 ## [0.4.329] — candidata de 2026-12-26
 
 - [Registro da versão](docs/releases/v0.4.329.md), com evidências e o que olhar no próximo jogo.

@@ -110,4 +110,54 @@ public class HomeDisplaysGameTest implements FabricGameTest {
         }
         context.complete();
     }
+
+    /**
+     * Regra 732: a tocha em cima da porta não manda a placa para o telhado — ela fica no bloco logo acima da porta, à frente da
+     * tocha. A casa de porta alta, com a própria escada, também tem placa.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "home_displays_torch")
+    public void theSignStaysRightAboveTheDoorBehindATorch(TestContext context) {
+        ServerWorld world = context.getWorld();
+
+        for (int floor : new int[] {1, 5}) {
+            BlockPos min = context.getAbsolutePos(new BlockPos(1, 1, 2));
+            BlockPos max = min.add(4, 9, 4);
+            for (BlockPos pos : BlockPos.iterate(min.add(0, 0, -2), max)) {
+                world.setBlockState(pos.toImmutable(), pos.getY() == min.getY() + floor - 1 && pos.getZ() >= min.getZ()
+                        || pos.getZ() == min.getZ() ? Blocks.STONE.getDefaultState() : Blocks.AIR.getDefaultState(), 18);
+            }
+            BlockPos door = min.add(2, floor, 0);
+            var lower = Blocks.OAK_DOOR.getDefaultState().with(DoorBlock.FACING, Direction.SOUTH);
+            world.setBlockState(door, lower, 18);
+            world.setBlockState(door.up(), lower.with(DoorBlock.HALF, DoubleBlockHalf.UPPER), 18);
+            world.setBlockState(door.up(2).north(), Blocks.WALL_TORCH.getDefaultState()
+                    .with(Properties.HORIZONTAL_FACING, Direction.NORTH), 18);
+            BlockPos bed = min.add(1, floor, 3);
+            var foot = Blocks.RED_BED.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.SOUTH);
+            world.setBlockState(bed, foot.with(Properties.BED_PART, BedPart.HEAD), 18);
+            world.setBlockState(bed.north(), foot.with(Properties.BED_PART, BedPart.FOOT), 18);
+            UUID colony = UUID.randomUUID();
+            VillageColonyMod.BUILDINGS.register(new Building(UUID.randomUUID(), colony, ResourceId.vanilla("test_home"),
+                    MinecraftTypeAdapter.toColonyPos(min), MinecraftTypeAdapter.toColonyPos(max)));
+            var resident = context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, floor + 1, 4));
+            resident.getBrain().remember(MemoryModuleType.HOME, GlobalPos.create(world.getRegistryKey(), bed));
+
+            try {
+                HomeDisplays.reconcile(world, colony, door, List.of(Worker.register(resident.getUuid(), colony)));
+                var signs = world.getEntitiesByClass(TextDisplayEntity.class, new Box(door.north()).expand(6), sign -> true);
+
+                context.assertTrue(signs.size() == 1, "Regra 732: a casa com a porta em " + floor + " ficou com " + signs.size()
+                        + " placas");
+                var sign = signs.getFirst();
+                context.assertTrue(sign.getBlockPos().equals(door.up(2).north()), "Regra 732: a placa foi para "
+                        + sign.getBlockPos().toShortString() + ", e não logo acima da porta");
+                context.assertTrue(door.getZ() - sign.getZ() > 0.4, "Regra 732: a tocha tapa a placa, em " + sign.getPos());
+                signs.forEach(TextDisplayEntity::discard);
+            } finally {
+                VillageColonyMod.BUILDINGS.removeOfColony(colony);
+                resident.discard();
+            }
+        }
+        context.complete();
+    }
 }

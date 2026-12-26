@@ -8,11 +8,12 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **10 notas do jogo da 0.4.329 (26-12, savana), nota 65 de 100; à espera da escolha A/B/C do autor** — [Auditoria](docs/testing/relatorios/jogo-20261226-0855-04329-savana-auditoria.md).
-  - [ ] Casa com escada própria usa a altura da porta e nasce cercada (Regra 730): vale o pé da escada, em todas as plantas.
+- [ ] 🔴 **10 notas do jogo da 0.4.329 (26-12, savana), nota 65 de 100; opção C escolhida, em três versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0855-04329-savana-auditoria.md).
+  - [x] 0.4.330: a casa com escada própria usa o pé da escada, em todas as plantas, Regra 731 e ADR-103.
   - [ ] Dois donos da mesma plantação grande andam colados; roça solta chama vários fazendeiros de uma vez.
-  - [ ] Placa da casa no telhado quando há tocha em cima da porta.
-  - [ ] Pedido: chão na altura da terra arada até 3 blocos de cada fonte sozinha dos canteiros da savana.
+  - [x] 0.4.330: placa logo acima da porta, mesmo com tocha, Regra 732.
+  - [x] 0.4.330: chão na altura da terra arada até 3 blocos da fonte do canteiro, Regra 733.
+  - [ ] Playtest 0.4.330 (mundo novo): casas com escada sem muro em volta, placa acima da porta, chão reto em volta dos canteiros com água.
   - [ ] Pedido: bunker em todo nível da mina.
   - [ ] Caverna aberta dentro da vila prende o pastor, que desce atrás da ovelha.
   - [ ] Escolha da próxima obra trava o servidor por 0,3 a 0,6 s (`plan_us`).

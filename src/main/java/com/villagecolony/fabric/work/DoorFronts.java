@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.fabric.world.OwnStairs;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.SlabBlock;
@@ -25,7 +26,8 @@ import java.util.Optional;
  * só conta se nenhuma outra da casa sair, e então a entrada é o chão logo na frente dela, no quintal ou tapado pelo chão
  * natural, que o Zelador acerta (Regra 360). O quintal murado com vão tem a entrada no vão mais perto da porta, e o caminho
  * do vão até a porta é calçado (Regra 460). Assoalho não é quintal — Regra 209. Os dois lados da porta andam, e ganha o
- * que sai da caixa com menos passos: a porta da vila gerada pode olhar para fora (Regra 366).
+ * que sai da caixa com menos passos: a porta da vila gerada pode olhar para fora (Regra 366). A casa que traz a própria
+ * escada entra pelo pé dela, e a porta não conta (Regra 731).
  */
 final class DoorFronts {
 
@@ -126,7 +128,24 @@ final class DoorFronts {
         return count;
     }
 
+    /** As entradas desta caixa: o pé da escada da casa que traz a própria (Regra 731), ou a frente de cada porta térrea. */
     static List<Entrance> entrances(ServerWorld world, BlockPos min, BlockPos max) {
+        Optional<BlockPos> foot = OwnStairs.footAt(world, min, max);
+
+        return foot.isPresent() ? atTheFoot(world, foot.get()) : byTheDoors(world, min, max);
+    }
+
+    private static List<Entrance> atTheFoot(ServerWorld world, BlockPos foot) {
+        if (!world.isChunkLoaded(foot)) {
+            return List.of();
+        }
+
+        BlockPos front = floorAt(world, foot.up(HEADROOM)).orElse(foot);
+
+        return List.of(new Entrance(front, front, List.of(), foot.getY()));
+    }
+
+    private static List<Entrance> byTheDoors(ServerWorld world, BlockPos min, BlockPos max) {
         List<Entrance> fronts = new ArrayList<>();
         List<Entrance> blocked = new ArrayList<>();
         List<BlockPos> ground = new ArrayList<>();

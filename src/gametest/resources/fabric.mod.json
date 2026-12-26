@@ -443,6 +443,8 @@
       "com.villagecolony.fabric.work.ClayOnRequestGameTest",
       "com.villagecolony.fabric.work.MineNodeGameTest",
       "com.villagecolony.fabric.integration.DoorFrontsGameTest",
+      "com.villagecolony.fabric.integration.OwnStairsGameTest",
+      "com.villagecolony.fabric.work.OwnStairsFrontsGameTest",
       "com.villagecolony.fabric.world.ColonyDayGameTest",
       "com.villagecolony.fabric.integration.LogFloorGameTest",
       "com.villagecolony.fabric.work.SmallPieceGroundGameTest",

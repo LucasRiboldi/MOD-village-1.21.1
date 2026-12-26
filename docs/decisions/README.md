@@ -84,3 +84,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [100](ADR-100-folha-longe-das-construcoes.md) | Folha natural não encosta em construção da vila: sai no tique em que nasce, e a antiga sai por varredura | Aceita, candidata | |
 | [101](ADR-101-dono-da-mina-e-niveis-de-cima.md) | A mina nova tem dono contratado quando a obra começa, e os ajudantes abrem os níveis de cima para baixo | Aceita, candidata | |
 | [102](ADR-102-agua-com-parede-e-dia-da-colonia.md) | A água da vila tem parede, o dia da colônia vira com a hora posta por comando e o Zelador não tem cota | Aceita, candidata | |
+| [103](ADR-103-altura-da-rua-e-trabalho-perto.md) | A casa nasce e é nivelada na altura da rua da planta; roça dividida e trabalho perto | Aceita, candidata | |

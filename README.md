@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.329%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.330%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.329 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.329](docs/releases/v0.4.329.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.330 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.330](docs/releases/v0.4.330.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.329 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+Comece a **0.4.330 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
 lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
@@ -1175,6 +1175,9 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 728 | **O piso de tora em pé da casa é chão** (opção C do autor 26-12, jogo da 0.4.326; ADR-102: a `savanna_small_house_7` prendeu moradores em 23 de 147 paradas; emenda a Regra 287). A busca de caminho recusava toda tora em pé como chão, para ninguém andar no topo de tronco. O piso inteiro dessa casa é de tora em pé, e quem subia no baú não achava a porta. São 39 plantas da savana, da neve, da taiga e da planície com esse piso em algum ponto. Agora a tora que está na planta da peça da vila, ou numa construção da colônia, é chão. O tronco de árvore continua fora. Candidata | `LogFloorGameTest` |
 | 729 | **O bloco colado nas peças pequenas fica reto** (opção C do autor 26-12, jogo da 0.4.326; ADR-102: nota 4: "todas estruturas devem ter o sistema de nivelamento e leitura de terrenos em volta de todas estruturas"; completa a Regra 685). Vale para o poste, o poço, o chafariz, o monte de feno, melão ou abóbora e o canteiro das ruas. O chão colado neles fica na altura do chão deles, e dali volta ao terreno em degraus de 1, em até 6 blocos. Em volta da folga da boca da mina, o chão de fora encosta na beira dela, e a folga não muda (Regra 356). A rua, a faixa das casas e a frente das portas não cedem. A peça que só ficaria reta abrindo um degrau alto em outro lugar fica como está. Candidata | `GradeSmallPiecesTest`, `SmallPieceGroundGameTest` |
 | 730 | **O chão em volta da casa já nasce reto** (opção C do autor 26-12, jogo da 0.4.326; ADR-102: nota 4: "todas estruturas devem ter o sistema de nivelamento e leitura de terrenos em volta de todas estruturas"; emenda as Regras 305 e 347). Na criação do mundo, o patamar da casa vai até 8 blocos, na altura da entrada, a mesma medida que o Zelador usa (Regra 708). As 2 colunas coladas são sempre dela. Dali até 8, a coluna fica de fora quando não sobra chão para a escada de um bloco por coluna até a peça vizinha, quando o terreno está a mais de 6 blocos da casa (Regra 556) ou quando é água que a margem da vila não aterra. O miolo de degraus de 1 vai 2 blocos além do patamar. A flor não impede mais o aterro da coluna. Só em chunks gerados depois (mundo novo). Candidata | `VillageApronsTest`, `VillagePiecesGameTest`, `VillageGroundGameTest` |
+| 731 | **A altura da construção é a da rua na planta dela** (opção C do autor 26-12, jogo da 0.4.329; ADR-103, notas 1 a 3: "tem sua entrada oficial na alura do pé de sua escada na rua, isso precisa ser registrada para que o nascimento dela e construção e nivelamento seja corrigido"; emenda as Regras 303, 305, 313, 335 e 730). Toda planta do jogo tem o encaixe em que a rua chega, um bloco acima do chão dela. A casa com escada própria é a que tem a porta 2 ou mais blocos acima desse encaixe: a entrada dela é o pé da escada, na criação do mundo, na obra, no nivelamento e no grafo, e nada é aterrado até a porta. A casa com porão se assenta pela rua, e não pela porta de baixo. O beiral não levanta a entrada, e a casa com um degrau na porta não nasce numa cova. A altura de nascença só vale em chunks gerados depois; o nivelamento e o grafo mudam também na vila atual. Candidata | `OwnStairsGameTest`, `OwnStairsFrontsGameTest`, `VillagePiecesGameTest` |
+| 732 | **A tocha não tira a placa de cima da porta** (opção C do autor 26-12, jogo da 0.4.329; ADR-103, nota 6: "placa com o nome esta aparecendo no telhado e deveria em em cuima da porta, no bloco imediatamente"; emenda a Regra 552). A placa fica no bloco logo acima da porta mais baixa da casa. Havendo tocha de parede ali, a placa fica um pouco à frente dela. Candidata | `HomeDisplaysGameTest` |
+| 733 | **O chão em volta do canteiro com água fica na altura da terra arada** (opção C do autor 26-12, jogo da 0.4.329; ADR-103, nota 7: "aqui o nivelamento usa o bloco de terra arada"; emenda a Regra 729). Vale para cada fonte de água sozinha com terra arada encostada, nas peças de rua. Até 3 blocos da água o chão é o da terra arada mais perto; dali volta ao terreno em degraus de 1. Rua, faixa das casas e frente das portas não cedem. Candidata | `GradeSmallPiecesTest`, `SmallPieceGroundGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1401,6 +1404,12 @@ precisam **concordar**.
 | 685 | Emenda de 26-12 (Regra 729) | Longe das construções, o chão colado nas peças pequenas também é nivelado, em até 6 blocos |
 | 305 | Emenda de 26-12 (Regra 730) | O patamar da casa na criação do mundo vai até 8 blocos; as 2 colunas são o mínimo |
 | 347 | Emenda de 26-12 (Regra 730) | A folga da casa no miolo passa de 4 para 10 blocos; a das outras peças continua 4 |
+| 303 | Emenda de 26-12 (Regra 731) | Na casa com escada própria, a frente fixada é o pé da escada, e não a da porta |
+| 305 | Emenda de 26-12 (Regra 731) | O patamar fica na altura da rua na planta; o beiral e a porta alta não o levantam |
+| 335 | Emenda de 26-12 (Regra 731) | A casa com escada própria entra no grafo pelo pé da escada, com a porta em qualquer altura |
+| 552 | Emenda de 26-12 (Regra 732) | A tocha de parede acima da porta não impede mais a placa |
+| 729 | Emenda de 26-12 (Regra 733) | Em volta da fonte com terra arada, o chão reto vai até 3 blocos da água |
+| 730 | Emenda de 26-12 (Regra 731) | A altura do patamar é a da rua na planta |
 
 ---
 

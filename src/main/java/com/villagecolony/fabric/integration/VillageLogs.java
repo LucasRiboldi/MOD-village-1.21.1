@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.integration;
 
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.world.PieceTemplates;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.Registries;
@@ -66,7 +67,7 @@ final class VillageLogs {
             return logs;
         }
 
-        Optional<StructureTemplate> template = DoorFronts.templateOf(piece.getPoolElement(),
+        Optional<StructureTemplate> template = PieceTemplates.templateOf(piece.getPoolElement(),
                 world.getServer().getStructureTemplateManager(), world.getRegistryManager());
 
         if (template.isEmpty()) {
