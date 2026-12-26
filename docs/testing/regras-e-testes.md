@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 627
+- **Cita a regra:** 630
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -750,4 +750,7 @@ classe prova menos ainda.
 | 738 | Todo nível da mina com salões tem bunker (opção C do autor 26-12, jogo da 0.4.329; ADR-10… | cita | MineStairFirstGameTest |
 | 739 | O trabalho grande do servidor sai em pedaços (opção C do autor 26-12, jogo da 0.4.329; AD… | cita | BiomePiecesGameTest, GradeRefreshGameTest, GradeSpreadTest |
 | 740 | Cada trabalho do mod diz quanto custa (opção C do autor 26-12, jogo da 0.4.329; ADR-103,… | cita | WorkCostTest |
-| 741 | O próximo alvo é o que está ao lado (opção C do autor 26-12, jogo da 0.4.329; ADR-103; te… | cita | KeeperShiftTest, NearestTargetGameTest, TreeNearestGameTest |
+| 741 | O próximo alvo é o que está ao lado (opção C do autor 26-12, jogo da 0.4.329; ADR-103; te… | cita | KeeperShiftTest, LumberjackGameTest, NearestTargetGameTest |
+| 742 | O lenhador que não acha árvore descansa (opção C do autor 26-12, jogo da 0.4.332; ADR-104… | cita | LumberjackTurnGameTest, TreeSearchRestTest |
+| 743 | O chão colado à porta é rente ao piso dela (opção C do autor 26-12, jogo da 0.4.332; ADR-… | cita | DoorFrontsGameTest, GradeSettledGameTest |
+| 744 | A planta a que ninguém chega sai da lista de todos (opção C do autor 26-12, jogo da 0.4.3… | cita | FarmRoundGameTest, FarmerSetAsideTest |

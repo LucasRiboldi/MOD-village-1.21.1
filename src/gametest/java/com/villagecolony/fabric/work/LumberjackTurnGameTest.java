@@ -56,6 +56,9 @@ public class LumberjackTurnGameTest implements FabricGameTest {
                 context.assertTrue(searching != null && searching.plan == null, "o cenário perdeu o lenhador sem árvore");
                 context.assertTrue(felling == null || felling.plan != null || felling.collected > 0,
                         "Regra 596: o lenhador ao lado da árvore nunca teve a vez de procurar");
+                context.assertTrue(searching.rest.emptyInARow() > 0
+                                && searching.rest.emptyInARow() <= 12,
+                        "Regra 742: " + searching.rest.emptyInARow() + " buscas sem resultado em 60 tiques");
             } finally {
                 barren.cleanUp();
                 wooded.cleanUp();

@@ -54,8 +54,8 @@ final class DoorFronts {
      * @param front o bloco em frente à porta (Regra 360)
      * @param outside o primeiro chão fora da caixa, em linha reta da porta
      * @param way as colunas entre {@code front} e {@code outside}, as duas inclusive; vazio quando já está fora
-     * @param level a altura em que o chão da frente dá passagem: a de hoje, ou a do piso da porta quando ele está mais de 1
-     *              bloco abaixo (Regra 652)
+     * @param level a altura em que o chão da frente dá passagem: a de hoje, ou a do piso da porta quando ele está abaixo dela
+     *              (Regra 743), ou mais de 1 abaixo do piso da varanda (Regra 652)
      */
     record Entrance(BlockPos front, BlockPos outside, List<BlockPos> way, int level) {
 
@@ -65,9 +65,12 @@ final class DoorFronts {
         }
     }
 
-    /** A altura da frente {@code front} depois do piso {@code before}: rente a ele, ou 1 abaixo quando ele é degrau. */
-    private static int levelAfter(ServerWorld world, BlockPos before, BlockPos front) {
-        return front.getY() >= before.getY() - 1 ? front.getY()
+    /**
+     * A altura da frente {@code front} depois do piso {@code before}: 1 abaixo quando ele é degrau. Colada à porta
+     * ({@code atTheDoor}) ela é rente ao piso (Regra 743): quem pula o degrau ali bate a cabeça na verga.
+     */
+    private static int levelAfter(ServerWorld world, BlockPos before, BlockPos front, boolean atTheDoor) {
+        return front.getY() >= before.getY() - (atTheDoor ? 0 : 1) ? front.getY()
                 : isStep(world.getBlockState(before)) ? before.getY() - 1 : before.getY();
     }
 
@@ -185,7 +188,7 @@ final class DoorFronts {
                 List<BlockPos> way = chosen.way().subList(first, chosen.way().size());
 
                 addOnce(fronts, new Entrance(way.getFirst(), chosen.out().get(), List.copyOf(way),
-                        levelAfter(world, first == 0 ? at.down() : chosen.way().get(first - 1), way.getFirst())));
+                        levelAfter(world, first == 0 ? at.down() : chosen.way().get(first - 1), way.getFirst(), first == 0)));
             } else if (out.yard().isPresent() || isBuried(world, at, inward.getOpposite())) {
                 // Sem saída reta: a entrada fica na frente da porta (Regra 360), ou no vão do quintal murado (Regra 460).
                 BlockPos front = frontOf(world, at, inward.getOpposite());
@@ -198,7 +201,7 @@ final class DoorFronts {
                 }
 
                 addOnce(blocked, gap.map(way -> new Entrance(way.getLast(), way.getLast(), way, way.getLast().getY()))
-                        .orElseGet(() -> new Entrance(front, front, List.of(), levelAfter(world, at.down(), front))));
+                        .orElseGet(() -> new Entrance(front, front, List.of(), levelAfter(world, at.down(), front, true))));
             }
         }
 

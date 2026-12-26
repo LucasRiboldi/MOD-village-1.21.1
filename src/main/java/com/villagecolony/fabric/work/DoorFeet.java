@@ -37,7 +37,7 @@ final class DoorFeet {
     /**
      * As portas sem caminho a pé até a rua e o chão que as liga (Regra 617).
      *
-     * @param doors as entradas que o plano achou; a frente mais de 1 bloco abaixo da porta conta como sem caminho (Regra 652)
+     * @param doors as entradas que o plano achou; a frente de que não se sobe à porta conta como sem caminho (Regras 652 e 743)
      */
     static DoorAccess.Reading access(ServerWorld world, List<DoorFronts.Entrance> doors, int minX, int minZ, int[][] natural,
                                      int[][] target, boolean[][] walked, GradePlan.Kind[][] kinds, boolean[][] line,

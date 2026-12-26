@@ -8,7 +8,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **Jogo da 0.4.332 (26-12, taiga e neve), notas 50 e 59 contra 67; espera a escolha A, B ou C** — [Auditoria](docs/testing/relatorios/jogo-20261226-1257-04332-taiga-neve-auditoria.md).
+- [ ] 🔴 **Jogo da 0.4.332 (26-12, taiga e neve), notas 50 e 59 contra 67; opção C escolhida, 0.4.333 pronta (Regras 742 a 744, ADR-104), seguem a 0.4.334 e a 0.4.335** — [Auditoria](docs/testing/relatorios/jogo-20261226-1257-04332-taiga-neve-auditoria.md).
   - [ ] Busca de árvore sem resultado repete a cada tique: até 138 s de servidor em 236 s.
   - [ ] Nivelamento em encosta cria duas colunas com desnível para cada uma que resolve.
   - [ ] Frente da porta 1 bloco abaixo do piso prende o morador à noite.

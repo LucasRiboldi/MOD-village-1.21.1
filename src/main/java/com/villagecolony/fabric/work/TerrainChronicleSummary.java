@@ -88,7 +88,7 @@ final class TerrainChronicleSummary {
                 }
 
                 fronts[x][z] = true;
-                sunk[x][z] = door.level() - today[x][z] > 1;
+                sunk[x][z] = door.level() > today[x][z];
             }
         }
 

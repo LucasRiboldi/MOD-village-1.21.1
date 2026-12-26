@@ -92,8 +92,27 @@ public class GradeSettledGameTest implements FabricGameTest {
             scene.apply();
             int top = GradeRampGameTest.top(scene.world, front.getX(), front.getZ()) - scene.base.getY();
 
-            context.assertTrue(top >= 11 && top <= 12, "Regra 652: a frente da porta ficou na altura " + top + ", e a soleira é 12");
+            context.assertTrue(top == 12, "Regra 743: a frente da porta ficou na altura " + top + ", e a soleira é 12");
             context.assertTrue(scene.read().closedDoors() == 0, "Regra 652: a porta continua sem acesso depois do nivelamento");
+        }, house);
+    }
+
+    /** Regra 743: a porta com o chão 1 abaixo da soleira também ganha chão rente: o aldeão bate a cabeça na verga ao pular. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_settled_sill", tickLimit = 60)
+    public void theGroundRisesToASillOneBlockUp(TestContext context) {
+        Scene scene = new Scene(context, 3_990_000, 10);
+        UUID house = scene.house(12, 12, 11);
+        scene.street(24);
+
+        scene.run(() -> {
+            BlockPos front = scene.base.add(14, 10, 17);
+
+            context.assertTrue(scene.read().closedDoors() == 1, "Regra 743: a porta 1 bloco acima do chão contou como aberta");
+            scene.apply();
+            int top = GradeRampGameTest.top(scene.world, front.getX(), front.getZ()) - scene.base.getY();
+
+            context.assertTrue(top == 11, "Regra 743: a frente da porta ficou na altura " + top + ", e a soleira é 11");
+            context.assertTrue(scene.read().closedDoors() == 0, "Regra 743: a porta continua sem acesso depois do nivelamento");
         }, house);
     }
 

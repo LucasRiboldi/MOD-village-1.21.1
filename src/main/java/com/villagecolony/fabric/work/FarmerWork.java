@@ -327,6 +327,7 @@ public final class FarmerWork {
         // Chegou e vai colher — E36, 2026-09-04. Trabalhar é a prova de
         // que ele não está congelado; pegar alvo novo não é. Ver findWork.
         job.stall.reset();
+        FarmerSetAside.reached(job.target); // Regra 744
 
         switch (job.chore) {
             case HARVEST -> FarmerChores.harvest(world, villager, job, storage.get());
@@ -399,13 +400,13 @@ public final class FarmerWork {
      * Devolve a tarefa quando o fazendeiro não chega à lavoura; quem responde se ela pode ser devolvida é a própria
      * tarefa ({@link Task#isHeld()}). A ronda da roça não pune o fazendeiro (Regra 333).
      */
-    private static void giveUp(UUID workerId, Job job, VillagerEntity villager) {
+    static void giveUp(UUID workerId, Job job, VillagerEntity villager) {
         if (job.chore == Chore.WILD) {
             WildHarvest.leave(workerId, job);
             return;
         }
 
-        FarmerSetAside.refuse(workerId, job.target, villager.getWorld().getTime());
+        FarmerSetAside.outOfReach(workerId, job.target, villager.getWorld().getTime());
         String reason = job.stall.ticks() >= WorkStall.LIMIT ? "stationary" : "approach timeout";
         ActionJournal.action(workerId, "GAVE_UP", "crop", 0, job.target,
                 reason + "; farmer at " + villager.getBlockPos().toShortString());
@@ -430,7 +431,7 @@ public final class FarmerWork {
     static void setAsideStalledTarget(UUID workerId, Task task, long now) {
         Job job = JOBS.get(workerId);
         if (job != null && job.task.id().equals(task.id()) && job.target != null) {
-            FarmerSetAside.refuse(workerId, job.target, now);
+            FarmerSetAside.outOfReach(workerId, job.target, now);
         }
     }
 

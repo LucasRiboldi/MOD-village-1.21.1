@@ -87,6 +87,32 @@ public class FarmRoundGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 744: a desistência de três fazendeiros tira a planta da lista de todos. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "farmer_out_of_reach", tickLimit = 20)
+    public void threeFarmersGivingUpTakeTheCropOffEveryList(TestContext context) {
+        var world = context.getWorld();
+        BlockPos crop = context.getAbsolutePos(new BlockPos(2, 2, 2));
+        var farmer = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, crop.east(3));
+
+        try {
+            for (int walk = 0; walk < FarmerSetAside.WALKS; walk++) {
+                var task = Task.create(UUID.randomUUID(), TaskType.COLLECT_FOOD, TaskPriority.PRODUCTION, ResourceType.WHEAT, 1);
+                var job = new FarmerWork.Job(task, crop);
+
+                job.target = crop;
+                FarmerWork.giveUp(UUID.randomUUID(), job, farmer);
+            }
+
+            context.assertTrue(FarmerSetAside.isSetAside(UUID.randomUUID(), crop, world.getTime() + FarmerSetAside.TICKS),
+                    "Regra 744: a planta que três fazendeiros não alcançaram voltou à lista");
+        } finally {
+            FarmerSetAside.reached(crop);
+            farmer.discard();
+        }
+
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "farmer_harvest_storage", tickLimit = 20)
     public void harvestWaitsForStorageAndResumesWithAPublicChest(TestContext context) throws Exception {
         var world = context.getWorld();

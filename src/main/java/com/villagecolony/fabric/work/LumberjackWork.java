@@ -172,6 +172,7 @@ public final class LumberjackWork {
          * alvo</b> e nunca pergunta se o aldeão andou. Ver {@link WorkStall}.
          */
         final WorkStall stall = new WorkStall();
+        final TreeSearchRest rest = new TreeSearchRest(); // Regra 742
 
         /** O desvio em curso, e quantos esta árvore já teve — P7b. Ver {@link LumberjackDetours}. */
         DetourWalker detour;

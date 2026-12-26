@@ -64,7 +64,7 @@ final class GradeAnchors {
 
     /**
      * A faixa em volta da estrutura, na altura da entrada dela, e a frente de cada porta. A entrada é o piso mais baixo
-     * das portas, no máximo 1 abaixo da soleira, e fica o mesmo depois de decidido (Regras 650 e 652); sem porta, a base da construção da colônia pronta, ou a mediana do chão da faixa na peça da vila gerada
+     * das portas, rente à soleira, e fica o mesmo depois de decidido (Regras 650 e 743); sem porta, a base da construção da colônia pronta, ou a mediana do chão da faixa na peça da vila gerada
      * e na obra aberta, cuja base fica abaixo do chão com a fundação (Regra 368).
      *
      * @param bases recebe a estrutura com a faixa e as portas dela (ADR-095)
@@ -120,7 +120,7 @@ final class GradeAnchors {
                 // Debaixo do beiral a altura lida é a do telhado: ali vale o chão que está na frente da porta (Regra 653).
                 natural[dx][dz] = eave ? entrance.front().getY() : natural[dx][dz];
                 kinds[dx][dz] = GradePlan.Kind.ANCHOR;
-                anchors[dx][dz] = eave ? entrance.front().getY() : entrance.level();
+                anchors[dx][dz] = eave ? Math.max(entrance.front().getY(), entrance.level()) : entrance.level();
                 fronts[dx][dz] = true;
                 doorsOf.add(new int[] {dx, dz, anchors[dx][dz]});
             }

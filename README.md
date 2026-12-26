@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.332%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.333%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.332 alpha**, candidata de 26-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.332](docs/releases/v0.4.332.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.333 alpha**, candidata de 26-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.333](docs/releases/v0.4.333.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.332 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+Comece a **0.4.333 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
 lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
@@ -1186,6 +1186,9 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 739 | **O trabalho grande do servidor sai em pedaços** (opção C do autor 26-12, jogo da 0.4.329; ADR-103, travada de 0,3 a 0,6 s ao escolher a obra). A leitura do plano de alturas, a das plantas do estilo, o relatório do terreno e a foto do dia são feitas em pedaços, com até 8 ms por tique para todos eles. O pedaço começado vai até o fim. Enquanto a leitura nova não fica pronta, vale o plano anterior; até as plantas serem lidas, cada ofício adianta as peças fixas. O chão em volta da obra que abriu ou acabou espera a leitura que já conta com ela, e vai à altura do plano 16 colunas por pedaço. A primeira leitura da sessão e o comando do jogador continuam de uma vez. Candidata | `TickSlicesTest`, `GradeSpreadTest`, `GradeRefreshGameTest`, `TerrainSnapshotGameTest`, `BiomePiecesGameTest` |
 | 740 | **Cada trabalho do mod diz quanto custa** (opção C do autor 26-12, jogo da 0.4.329; ADR-103, peso crescente sem causa provada). A cada 6.000 tiques, a linha `VC_COST_TICK` do log traz, para cada ofício e para as rotinas da vila, o tempo somado, o maior pico e o número de vezes, com os aldeões do momento. `cost_ledger.py` mostra a tabela, com o custo por aldeão. Candidata | `WorkCostTest`, `test_cost_ledger.py` |
 | 741 | **O próximo alvo é o que está ao lado** (opção C do autor 26-12, jogo da 0.4.329; ADR-103; tempo andando: fazendeiro 71%, lenhador 67% e Zelador 62%; emenda as Regras 52, 404, 441, 514 e 667). Ao lado é a até 16 blocos. O fazendeiro escolhe a lavoura e o canteiro mais perto de onde está; o canteiro ao lado vem antes da lavoura longe, e longe da roça dele ele termina o que há ao lado antes de voltar. O lenhador vê a árvore ao lado mesmo que a vila ainda não a conheça, e ela vence a da vez que fica mais de 16 blocos mais longe. O Zelador com mais do mesmo serviço ao lado, e nada do outro, continua nele até 4 vezes seguidas. Candidata | `NearestTargetGameTest`, `TreeNearestGameTest`, `KeeperShiftTest` |
+| 742 | **O lenhador que não acha árvore descansa** (opção C do autor 26-12, jogo da 0.4.332; ADR-104: 138 segundos de servidor em 236 procurando árvore sem achar). A cada busca vazia seguida o descanso cresce 1 tique, até 1 segundo. Depois de 40 seguidas, que são a área toda, ele espera 30 segundos. Achar uma árvore zera a conta. Candidata | `TreeSearchRestTest`, `LumberjackTurnGameTest` |
+| 743 | **O chão colado à porta é rente ao piso dela** (opção C do autor 26-12, jogo da 0.4.332; ADR-104: um morador levado à cama sete noites; com o chão 1 bloco abaixo ele bate a cabeça na verga ao pular). Vale para a porta térrea, no plano de alturas, na limpeza da porta e no resumo do terreno. A segunda coluna de fora pode ficar 1 bloco abaixo, e a limpeza não a enche. Emenda as Regras 356, 652 e 688. Candidata | `GradeSettledGameTest`, `DoorFrontsGameTest` |
+| 744 | **A planta a que ninguém chega sai da lista de todos** (opção C do autor 26-12, jogo da 0.4.332; ADR-104: 21 desistências da mesma planta em 12 dias). Na terceira vez que um fazendeiro desiste de andar até o alvo, qualquer que seja ele, todos o deixam por um dia, e cada nova desistência soma um dia. Quem chega lá limpa a conta. O log diz `VC_FARM_OUT_OF_REACH`. Completa a Regra 315. Candidata | `FarmerSetAsideTest`, `FarmRoundGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1426,6 +1429,9 @@ precisam **concordar**.
 | 52 | Emenda de 26-12 (Regra 741) | Longe da roça dele, o fazendeiro termina o serviço ao lado antes de voltar para ela |
 | 404, 667 | Emenda de 26-12 (Regra 741) | A volta longa são 16 blocos, com obra à espera ou sem ela, e vale a árvore ao lado que a vila ainda não conhece |
 | 441, 514 | Emenda de 26-12 (Regra 741) | O Zelador troca de serviço quando há do outro ao lado, quando acaba o que está ao lado, ou depois de 4 vezes no mesmo |
+| 652 | Emenda de 26-12 (Regra 743) | O chão colado à porta fica na altura do piso; um bloco abaixo não serve mais |
+| 356, 688 | Emenda de 26-12 (Regra 743) | A limpeza da porta só enche a coluna colada; a segunda é do plano de alturas |
+| 596, 741 | Emenda de 26-12 (Regra 742) | O lenhador que está descansando não gasta a busca do tique |
 
 ---
 

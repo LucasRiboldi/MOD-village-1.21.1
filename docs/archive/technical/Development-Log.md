@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.333, busca com descanso, porta rente e planta fora de alcance
+
+Primeira parte da opção C do jogo da 0.4.332 (Regras 742 a 744, ADR-104). Classe nova: `TreeSearchRest`. O primeiro desenho dava 20 tiques
+de descanso desde a primeira busca vazia e derrubou dois GameTests do lenhador; o descanso passou a crescer um tique por vez. O teste
+`theHarvestTakesTimeAndEndsInTheChest` contava as toras exatas, e o lenhador colhe também a árvore ao lado (Regra 741): agora ele pede pelo
+menos as da árvore dele.
+Sentinela `fast` `20261226T174612Z`: 2391 unitários, 7 testes de propriedades e 1853 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.332, trabalho em pedaços, custo por ofício e alvo perto
 
 Terceira parte da opção C do jogo da 0.4.329 (Regras 739 a 741, ADR-103). Classes novas: `TickSlices`, `WorkCost`, `TickCost`, `TickWork`,

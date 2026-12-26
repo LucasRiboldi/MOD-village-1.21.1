@@ -110,11 +110,22 @@ public final class TreeChoice {
      * registro.
      */
     static LumberjackWork.Outcome startNextTree(
-            ServerWorld world,
-            VillagerEntity villager,
-            LumberjackWork.Job job,
-            WorkerStorage storage,
-            boolean maySearch) {
+            ServerWorld world, VillagerEntity villager, LumberjackWork.Job job, WorkerStorage storage, boolean maySearch) {
+
+        LumberjackWork.Outcome outcome = search(world, villager, job, storage, maySearch && !job.rest.isResting(world.getTime()));
+
+        // A busca que acabou sem árvore na mão descansa antes da seguinte (Regra 742).
+        if (job.plan != null) {
+            job.rest.foundOne();
+        } else if (outcome == LumberjackWork.Outcome.SEARCHED) {
+            job.rest.foundNothing(world.getTime());
+        }
+
+        return outcome;
+    }
+
+    private static LumberjackWork.Outcome search(
+            ServerWorld world, VillagerEntity villager, LumberjackWork.Job job, WorkerStorage storage, boolean maySearch) {
 
         if (job.plan != null) {
             // A árvore anterior acabou de descer. Fechar antes de

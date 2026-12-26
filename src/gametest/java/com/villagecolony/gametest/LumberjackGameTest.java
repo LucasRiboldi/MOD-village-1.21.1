@@ -1266,7 +1266,8 @@ public class LumberjackGameTest implements FabricGameTest {
                                     .isOf(Blocks.OAK_LOG),
                             "tora abandonada na altura " + y);
                 }
-                context.assertTrue(stored == logCount,
+                // Depois da dele, ele pode colher a da arena vizinha, a até 16 blocos (Regra 741).
+                context.assertTrue(stored >= logCount,
                         "todas as toras devem chegar ao baú, recebidas: " + stored);
                 context.assertTrue(departuresDuringHarvest[0] == 0,
                         "o lenhador saiu do alcance antes de terminar: " + departuresDuringHarvest[0]);
