@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.321%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.322%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.321 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.321](docs/releases/v0.4.321.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.322 alpha**, candidata de 25-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.322](docs/releases/v0.4.322.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.321 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+Comece a **0.4.322 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
 lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
@@ -1153,6 +1153,11 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 706 | **A oficina confere o baú antes de repetir um pedido** (opção C do autor 25-12, jogo da 0.4.318: 2.058 lajes de carvalho em 343 pedidos seguidos, com o baú cheio). A peça para na meta da vila. Com a meta já no baú, o pedido fecha sem gastar material, não se repete e não conta como falha. Candidata | `WorkshopFlowGameTest` |
 | 707 | **O estoque guarda só o que a vila usa** (opção C do autor 25-12, jogo da 0.4.318, notas 1 a 7: prismarinho, magma, TNT, favo, caixa de shulker e lanterna marinha; substitui o pedido de 31-10 dos blocos fabricáveis de pedra e metal; emenda a Regra 340). As oficinas guardam as peças das construções do estilo da vila, os ingredientes delas e as peças de madeira das árvores (Regra 59). Itens de mar, Nether e End saem, com a madeira do Nether. A obra que pede uma peça dessas continua recebendo. Candidata | `ItemStockGameTest` |
 | 708 | **O chão fica reto a até 8 blocos da construção** (opção C do autor 25-12, jogo da 0.4.318: 2.035 colunas mexidas à mão, 87% com um bloco só; emenda as Regras 527, 592, 613 e 686). A faixa inteira fica na altura da entrada, nos quatro lados, e só depois dela o chão sobe ou desce um bloco por coluna. Na encosta a faixa encolhe um bloco por bloco de desnível acima de 3, até o mínimo de 3. Entre duas construções de alturas diferentes, as faixas se encontram no meio do vão. Onde o chão segura uma árvore mais alta, vale a Regra 589. Candidata | `GradeSidesTest`, `GradeYardGameTest`, `GradeSettledGameTest` |
+| 709 | **O chão mantido segura o terreno ao lado dele** (opção C do autor 25-12, jogo da 0.4.318: 317 das 742 colunas pendentes eram uma vala de até 15 blocos atrás do chão nivelado à mão; completa as Regras 600, 685 e 708). Onde se anda e o plano não mexe, no chão do jogador e na folga da mina, o corte e o aterro seguem em degraus de 1 a partir dali, como já fazem a partir da construção e do chão de fora. O bloco solto, a que não se chega a pé, não segura nada. Candidata | `GradeSidesTest` |
+| 710 | **O vaso com planta pede os tijolos do vaso** (opção C do autor 25-12, jogo da 0.4.318: o pedido do vaso ficou na fila o jogo todo, 5.614 s contados como bloqueio do pedreiro, sem nenhum pedido de tijolo; completa a Regra 578). A conta de materiais da obra soma os três tijolos de cada vaso, e deles a argila, e o fundidor recebe o pedido. Candidata | `WorkMaterialsGameTest` |
+| 711 | **Sem cama e sem caminho até o centro, ele volta à noite** (opção C do autor 25-12, jogo da 0.4.318: um morador passou os cinco dias no fundo do vale do rio, dentro da vila, com 90 resgates da água; emenda a Regra 572). Dentro da vila, o morador sem cama que passa duas conferências da noite sem caminho até o centro e sem chegar 3 blocos mais perto dele é levado para lá, mesmo que ande pelo fundo do vale. Com caminho, ninguém é levado. Candidata | `NightHomeRangeGameTest` |
+| 712 | **O lugar da árvore do bosque vale de novo depois do corte** (opção C do autor 25-12, jogo da 0.4.318: das 17 árvores do bosque nasceram 5, e depois do corte sete tentativas plantaram 0; completa as Regras 409, 473 e 474). A terra enraizada que o plantio deixa na areia conta como chão de árvore, e um degrau de 1 na volta do tronco não tira o lugar. Candidata | `LumberjackHomeGameTest` |
+| 713 | **O fundidor busca areia quando a pedra não rende o que falta** (opção C do autor 25-12, jogo da 0.4.318: a vila ficou dois dias quase sem areia e sem arenito no deserto, e o fundidor não buscou nenhuma, porque havia 2 pedregulhos para moer; emenda as Regras 100, 311 e 512). O britador só dispensa a coleta de areia quando o cascalho, a terra de sobra e o pedregulho guardados rendem toda a areia que falta à obra. Se não rendem, o pedreiro mói e o fundidor busca. O arenito que a fornalha espera, sem quatro areias no baú, abre a coleta da areia que falta, entre 8 e 64. Candidata | `DesertSupplyGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1356,6 +1361,8 @@ precisam **concordar**.
 | 124, 415 | Emenda de 25-12 (Regra 704) | A folga de 3 blocos vale também para as casas originais da vila |
 | 59, 340 | Emenda de 25-12 (Regra 707) | O estoque guarda só peças das construções da vila, os ingredientes delas e a madeira das árvores |
 | 527, 592, 613, 686 | Emenda de 25-12 (Regra 708) | A faixa plana em volta da construção vai a 8 blocos, e a 3 na encosta |
+| 572 | Emenda de 25-12 (Regra 711) | Dentro da vila, o morador sem cama e sem caminho até o centro também volta à noite, mesmo andando |
+| 100, 311, 512 | Emenda de 25-12 (Regra 713) | A areia da natureza só espera o britador quando a pedra guardada rende toda a que falta à obra |
 
 ---
 

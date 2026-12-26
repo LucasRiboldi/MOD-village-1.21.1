@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * O plano de alturas por lado de construção — Regras 685 a 688 e 708, ADR-095. Último passo do plano: recebe a altura que ele propõe
+ * O plano de alturas por lado de construção — Regras 685 a 688, 708 e 709, ADR-095. Último passo do plano: recebe a altura que ele propõe
  * para cada coluna e decide o que vale. Puro, sem Minecraft.
  *
  * <ul>
@@ -18,6 +18,8 @@ import java.util.List;
  *   encosta são {@value #LEAST_FLAT}, para o corte não crescer. No vão entre duas bases a escada divide o espaço.</li>
  *   <li><b>Quando a escada não cabe (Regra 687):</b> cada base faz a escada dela até o meio do vão, e a diferença que sobra é um
  *   muro ali. O paredão do terreno que a escada não vence fica como é.</li>
+ *   <li><b>O chão mantido (Regra 709):</b> a coluna em que se anda e que o plano não mexe, a do jogador ou a folga da mina, segura o
+ *   terreno ao lado dela: dali o corte e o aterro também seguem em degraus de 1.</li>
  *   <li><b>A frente da porta (Regra 688):</b> as colunas de {@code caps} não passam da altura dada.</li>
  * </ul>
  */
@@ -134,11 +136,13 @@ public final class GradeSides {
      * @param natural o chão de hoje
      * @param street se a coluna é de rua
      * @param held se a coluna não é decidida aqui: ela fica com a altura proposta
+     * @param walked se dá para andar na coluna, também na que o plano não mexe
      * @param caps a maior altura da coluna, ou {@link CutLimit#NONE}
      * @param trunks a altura do chão debaixo de cada tronco, ou {@link CutLimit#NONE}
      */
     public static Settled settle(int[][] target, int[][] natural, GradePlan.Kind[][] kinds, boolean[][] street,
-                                 boolean[][] held, int[][] caps, int[][] trunks, List<Base> bases) {
+                                 boolean[][] held, boolean[][] walked, int[][] caps, int[][] trunks,
+                                 List<Base> bases) {
         GradeSides sides = new GradeSides(target, natural, kinds, bases);
 
         sides.share();
@@ -148,7 +152,7 @@ public final class GradeSides {
             return new Settled(target, sides.owner, bases);
         }
 
-        return new Settled(sides.decide(street, held, caps, trunks), sides.owner, bases);
+        return new Settled(sides.decide(street, held, walked, caps, trunks), sides.owner, bases);
     }
 
     /** A construção mais perto de cada coluna; à mesma distância, a mais baixa. */
@@ -174,7 +178,7 @@ public final class GradeSides {
         }
     }
 
-    private int[][] decide(boolean[][] street, boolean[][] held, int[][] caps, int[][] trunks) {
+    private int[][] decide(boolean[][] street, boolean[][] held, boolean[][] walked, int[][] caps, int[][] trunks) {
         int[][] rings = rings(held);
         int[][] ceilings = new int[width][depth];
         int[][] outside = CutLimit.noAccess(width, depth);
@@ -190,11 +194,14 @@ public final class GradeSides {
         int[][] high = GradeSpread.spread(ceilings, kinds, 1);
         int[][] lowOutside = GradeSpread.spread(negated(outside), kinds, -1);
         int[][] highOutside = GradeSpread.spread(outside, kinds, 1);
+        int[][] lowKept = GradeSpread.spread(besideKept(walked, -1), kinds, -1);
+        int[][] highKept = GradeSpread.spread(besideKept(walked, 1), kinds, 1);
         boolean[][] cliff = new boolean[width][depth];
 
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < depth; z++) {
-                cliff[x][z] = low[x][z] <= high[x][z] && (low[x][z] > highOutside[x][z] || high[x][z] < lowOutside[x][z]);
+                cliff[x][z] = low[x][z] <= high[x][z] && (Math.max(low[x][z], lowKept[x][z]) > highOutside[x][z]
+                        || Math.min(high[x][z], highKept[x][z]) < lowOutside[x][z]);
             }
         }
 
@@ -214,9 +221,10 @@ public final class GradeSides {
                     continue;
                 }
 
-                // Nem o aterro nem o corte passam do que chega ao chão de fora em degraus de 1.
-                int wanted = stairs[x][z] > ground ? Math.min(stairs[x][z], Math.max(ground, highOutside[x][z]))
-                        : Math.max(stairs[x][z], Math.min(ground, lowOutside[x][z]));
+                // Nem o aterro nem o corte passam do que chega em degraus de 1 ao chão de fora e ao mantido.
+                int wanted = stairs[x][z] > ground
+                        ? Math.min(stairs[x][z], Math.max(ground, Math.min(highOutside[x][z], highKept[x][z])))
+                        : Math.max(stairs[x][z], Math.min(ground, Math.max(lowOutside[x][z], lowKept[x][z])));
 
                 if (rings[x][z] != CutLimit.NONE) {
                     int loose = street[x][z] && !bases.get(owner[x][z]).strict() ? 1 : 0;
@@ -233,6 +241,36 @@ public final class GradeSides {
         }
 
         return settled;
+    }
+
+    /**
+     * Até onde a coluna ao lado do chão mantido pode ir, um bloco abaixo ({@code step} -1) ou acima (1) dele — Regra 709. Só
+     * vale onde se passa de uma para a outra hoje: o bloco solto que o jogador deixou não segura o terreno em volta.
+     */
+    private int[][] besideKept(boolean[][] walked, int step) {
+        int[][] beside = new int[width][depth];
+
+        for (int x = 0; x < width; x++) {
+            java.util.Arrays.fill(beside[x], step * CutLimit.NONE);
+
+            for (int z = 0; z < depth; z++) {
+                for (int[] side : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    int keptX = x + side[0];
+                    int keptZ = z + side[1];
+
+                    if (keptX < 0 || keptZ < 0 || keptX >= width || keptZ >= depth || !walked[keptX][keptZ]
+                            || kinds[keptX][keptZ] != GradePlan.Kind.OUT || Math.abs(natural[keptX][keptZ] - natural[x][z]) > 1) {
+                        continue;
+                    }
+
+                    int reach = natural[keptX][keptZ] + step;
+
+                    beside[x][z] = step < 0 ? Math.max(beside[x][z], reach) : Math.min(beside[x][z], reach);
+                }
+            }
+        }
+
+        return beside;
     }
 
     /**

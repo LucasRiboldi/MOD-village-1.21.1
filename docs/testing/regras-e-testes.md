@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 594
+- **Cita a regra:** 599
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -609,7 +609,7 @@ classe prova menos ainda.
 | 597 | O nivelamento vai do centro para fora (escolha do autor 23-12, jogo da 0.4.297; emenda as… | cita | GradeLayersGameTest, GradeOrderTest, GradePickTest |
 | 598 | O vale longe das casas não é aterrado (escolha do autor 23-12, jogo da 0.4.297; emenda as… | cita | GradeLayersGameTest, GradeRampGameTest, GradeValleysTest |
 | 599 | Bordas retas de 4 em 4 (escolha do autor 23-12, jogo da 0.4.297; completa a Regra 592). O… | cita | GradeLayersGameTest, GradeRampGameTest, GradeSquaresTest |
-| 600 | Nivelar nunca cria degrau de 2, nem por um momento (escolha do autor 23-12, jogo da 0.4.2… | cita | GradeLayersGameTest, GradeStepsTest |
+| 600 | Nivelar nunca cria degrau de 2, nem por um momento (escolha do autor 23-12, jogo da 0.4.2… | cita | GradeLayersGameTest, GradeSidesTest, GradeStepsTest |
 | 601 | A planta volta na altura nova (escolha do autor 23-12, jogo da 0.4.297; emenda a Regra 15… | cita | GradeLayersGameTest |
 | 602 | A mina limpa o céu só na folga da boca (escolha do autor 23-12, jogo da 0.4.297: 1.216 tr… | cita | GradeLayersGameTest |
 | 603 | O chão do jogador muda só onde impede a passagem (escolha do autor 23-12, jogo da 0.4.297… | cita | GradeLayersGameTest, GradeStepsTest |
@@ -718,3 +718,8 @@ classe prova menos ainda.
 | 706 | A oficina confere o baú antes de repetir um pedido (opção C do autor 25-12, jogo da 0.4.3… | cita | WorkshopFlowGameTest |
 | 707 | O estoque guarda só o que a vila usa (opção C do autor 25-12, jogo da 0.4.318, notas 1 a… | cita | ItemStockGameTest |
 | 708 | O chão fica reto a até 8 blocos da construção (opção C do autor 25-12, jogo da 0.4.318: 2… | cita | GradeSettledGameTest, GradeSidesTest, GradeYardGameTest |
+| 709 | O chão mantido segura o terreno ao lado dele (opção C do autor 25-12, jogo da 0.4.318: 31… | cita | GradeSidesTest |
+| 710 | O vaso com planta pede os tijolos do vaso (opção C do autor 25-12, jogo da 0.4.318: o ped… | cita | WorkMaterialsGameTest |
+| 711 | Sem cama e sem caminho até o centro, ele volta à noite (opção C do autor 25-12, jogo da 0… | cita | NightHomeRangeGameTest |
+| 712 | O lugar da árvore do bosque vale de novo depois do corte (opção C do autor 25-12, jogo da… | cita | LumberjackHomeGameTest |
+| 713 | O fundidor busca areia quando a pedra não rende o que falta (opção C do autor 25-12, jogo… | cita | DesertSupplyGameTest |

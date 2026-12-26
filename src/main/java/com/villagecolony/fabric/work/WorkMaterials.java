@@ -216,12 +216,17 @@ public final class WorkMaterials {
             // <b>E o vaso que o bloco sem item esconde</b> — 2026-09-19.
             // Mesma razão da planta, do outro lado da cadeia: o vaso é
             // fabricado de três tijolos, e o tijolo é argila assada.
-            // Sem esta linha ninguém faria vaso nenhum. Ver PottedPlant.
+            // Sem esta linha ninguém faria vaso nenhum, e os tijolos dele
+            // também entram na conta (Regra 710). Ver PottedPlant.
             MinecraftTypeAdapter.toBlock(entry.getKey())
                     .filter(PottedPlant::isPotted)
                     .flatMap(potted -> MinecraftTypeAdapter.toResourceType(PottedPlant.pot()))
                     .filter(WorkMaterials::nobodyElseAsksFor)
-                    .ifPresent(type -> wanted.merge(type, entry.getValue(), Integer::sum));
+                    .ifPresent(type -> {
+                        wanted.merge(type, entry.getValue(), Integer::sum);
+                        WorkMaterialRecipeNeeds.addSmeltedIngredients(
+                                world, entry.getKey(), Optional.of(type), entry.getValue(), wanted);
+                    });
         }
 
         if (world != null) {

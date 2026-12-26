@@ -155,6 +155,14 @@ Farinha de osso 8.272; fragmento de prismarinho 997; terra arada 780; plantaçã
 
 A nota 8 emenda a Regra 692 e a ADR-096 em qualquer opção.
 
+## Causas confirmadas durante a correção (0.4.322)
+
+- **Vale do rio:** quem nivela descia por causa de pedidos de corte numa vala atrás do chão que o autor nivelou à mão, 317 das 742 colunas pendentes (Regra 709). O morador sem cama não era resgatado porque o vale fica dentro da caixa da vila (Regra 711).
+- **Vaso de flor:** a obra pedia o vaso e não pedia os três tijolos dele. Não era falta de argila no deserto (Regra 710).
+- **Obra sem arenito liso:** as devoluções do fundidor vieram entre os tiques 117.600 e 232.800, quando quase não se fazia peça de estoque. O peso da laje, posto como hipótese, não se confirma. Ninguém buscava areia enquanto houvesse 2 pedregulhos para o britador (Regra 713).
+- **Bosque do lenhador:** nasceram 5 das 17 árvores, e o lugar das cortadas não aceitava outra (Regra 712).
+- **Sem causa encontrada:** o fazendeiro em 52, 95, 275, o mineiro em 158, 88, 319 e os 1.517 s do fundidor à espera do alto-forno.
+
 ## Próximo playtest
 
 Mundo novo com a versão da opção escolhida. Conferir o bunker no primeiro nível com salões, a descida livre no deserto e se a contagem dos baús acompanha as oficinas.

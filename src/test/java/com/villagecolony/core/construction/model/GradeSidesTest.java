@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Regras 685 a 688 (ADR-095): o plano de alturas por lado de construção. */
+/** Regras 685 a 688, 708 e 709 (ADR-095): o plano de alturas por lado de construção. */
 class GradeSidesTest {
 
     private static final int WIDTH = 60;
@@ -20,6 +20,7 @@ class GradeSidesTest {
     private final GradePlan.Kind[][] kinds = new GradePlan.Kind[WIDTH][DEPTH];
     private final boolean[][] street = new boolean[WIDTH][DEPTH];
     private final boolean[][] held = new boolean[WIDTH][DEPTH];
+    private final boolean[][] walked = new boolean[WIDTH][DEPTH];
     private final int[][] caps = CutLimit.noAccess(WIDTH, DEPTH);
     private final int[][] trunks = CutLimit.noAccess(WIDTH, DEPTH);
 
@@ -53,7 +54,7 @@ class GradeSidesTest {
     }
 
     private int[][] settle(GradeSides.Base... bases) {
-        return GradeSides.settle(target, natural, kinds, street, held, caps, trunks, List.of(bases)).target();
+        return GradeSides.settle(target, natural, kinds, street, held, walked, caps, trunks, List.of(bases)).target();
     }
 
     @Test
@@ -141,6 +142,44 @@ class GradeSidesTest {
         }
 
         assertArrayEquals(new int[] {80, 80, 80, 81, 82}, row(settle(wall(0, 4, 80)), 5, 9));
+    }
+
+    /** Regra 709: o chão mantido entre a casa e a encosta não deixa o vale puxar o que fica atrás dele. */
+    @Test
+    void theGroundBehindTheOneThePlayerKeepsIsNotDugDownToTheValley() {
+        for (int x = 0; x < WIDTH; x++) {
+            int height = x <= 14 ? 97 : 72;
+
+            Arrays.fill(natural[x], height);
+            Arrays.fill(target[x], height);
+        }
+
+        keep(6, 7);
+
+        int[] behind = row(settle(wall(0, 4, 97)), 8, 14);
+
+        assertArrayEquals(new int[] {97, 97, 97, 97, 97, 97, 97}, behind);
+    }
+
+    /** Regra 709: ao lado do chão mantido o plano faz degraus de 1, e não uma parede que a Regra 600 nunca deixaria nascer. */
+    @Test
+    void theFlatGroundReachesTheOneThePlayerKeepsInSteps() {
+        for (int x = 5; x < WIDTH; x++) {
+            Arrays.fill(natural[x], 83);
+            Arrays.fill(target[x], 83);
+        }
+
+        keep(7, 7);
+
+        assertArrayEquals(new int[] {82, 81, 80, 80}, row(settle(wall(0, 4, 80)), 8, 11));
+    }
+
+    /** O chão em que se anda e que o plano não mexe, de {@code minX} a {@code maxX}. */
+    private void keep(int minX, int maxX) {
+        for (int x = minX; x <= maxX; x++) {
+            Arrays.fill(kinds[x], GradePlan.Kind.OUT);
+            Arrays.fill(walked[x], true);
+        }
     }
 
     /** Regra 589: a árvore em chão mais alto não fica em cima de uma coluna de terra. */
@@ -245,7 +284,7 @@ class GradeSidesTest {
         GradeSides.Base house = wall(0, 4, 80);
         int[][] once = settle(house);
 
-        assertArrayEquals(once, GradeSides.settle(once, once, kinds, street, held, caps, trunks, List.of(house)).target());
+        assertArrayEquals(once, GradeSides.settle(once, once, kinds, street, held, walked, caps, trunks, List.of(house)).target());
     }
 
     /** O plano feito de novo sobre o chão já pronto não muda nada. */
@@ -259,7 +298,7 @@ class GradeSidesTest {
         GradeSides.Base low = wall(0, 4, 74);
         GradeSides.Base high = wall(14, 19, 80);
         int[][] once = settle(low, high);
-        int[][] twice = GradeSides.settle(once, once, kinds, street, held, caps, trunks, List.of(low, high)).target();
+        int[][] twice = GradeSides.settle(once, once, kinds, street, held, walked, caps, trunks, List.of(low, high)).target();
 
         for (int x = 0; x < WIDTH; x++) {
             assertArrayEquals(once[x], twice[x], "coluna " + x);
@@ -275,7 +314,7 @@ class GradeSidesTest {
         }
 
         GradeSides.Base house = new GradeSides.Base(new GradeCorridors.Room(20, 8, 24, 12, 80), 1, false, List.of());
-        GradeSides.Settled settled = GradeSides.settle(target, natural, kinds, street, held, caps, trunks, List.of(house));
+        GradeSides.Settled settled = GradeSides.settle(target, natural, kinds, street, held, walked, caps, trunks, List.of(house));
 
         assertEquals(new GradeSides.Side(0, GradeSides.Face.NORTH), settled.sideAt(22, 3));
         assertEquals(new GradeSides.Side(0, GradeSides.Face.SOUTH), settled.sideAt(22, 20));

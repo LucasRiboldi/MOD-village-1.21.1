@@ -18,6 +18,15 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.322] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.322.md), com evidências e o que olhar no próximo jogo.
+
+- O terreno ao lado do chão nivelado à mão desce em degraus de um bloco, sem vala (Regra 709).
+- O morador sem cama e sem caminho até o centro volta à noite, também de dentro da vila (Regra 711).
+- A obra pede os tijolos do vaso de flor (Regra 710), e o fundidor busca areia quando a pedra guardada não rende a que falta (Regra 713).
+- O bosque do lenhador replanta o lugar da árvore cortada na areia (Regra 712).
+
 ## [0.4.321] — candidata de 2026-12-25
 
 - [Registro da versão](docs/releases/v0.4.321.md), com evidências e o que olhar no próximo jogo.

@@ -15,7 +15,9 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] Playtest 0.4.320: laje de carvalho parando perto de 48; nenhum item de mar, Nether ou End no baú sem obra que o peça; ócio do pedreiro e do fundidor.
   - [x] 0.4.321: chão reto na altura da porta a até 8 blocos de cada construção, Regra 708.
   - [ ] Playtest 0.4.321: nenhum degrau a até 8 blocos das casas em chão plano, depois de 2 a 4 dias; contar de novo as colunas mexidas à mão.
-  - [ ] Moradores presos no vale do rio, pedreiro no vaso de flor sem argila, lenhador sem caminho até a árvore.
+  - [x] 0.4.322: vala atrás do chão do jogador (709), tijolo do vaso (710), morador sem cama no vale (711), bosque replantado na areia (712), fundidor busca areia (713).
+  - [ ] Playtest 0.4.322: sem vala ao lado do chão nivelado à mão; ninguém no fundo do vale de manhã; vaso com planta posto; bosque replantado; pedreiro e fundidor com menos de 15% de ócio e bloqueio.
+  - [ ] Fazendeiro parado em 52, 95, 275 (827 s) e mineiro parado em 158, 88, 319 (429 s) no jogo da 0.4.318: causa não encontrada.
   - [x] `terrain_evolution.py`: aceitar o caminho do save em `--mundo` e medir o chão a pé a partir de uma rua.
   - [ ] Blocos surgidos sem fabricação: farinha de osso 8.272, itens de criaturas e do mar cerca de 1.590, lã branca 155, cana 90, corantes 66, arenito liso 18.
 - [ ] 🔴 **Playtests do ciclo da opção C do autor (19-12)** — [plano](docs/technical/Plano-0.4.280-opcao-C.md), [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md), [causas](docs/testing/relatorios/jogo-20261219-1320-causas.md). Uma versão por item:

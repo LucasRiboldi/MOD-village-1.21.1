@@ -49,7 +49,7 @@ public final class Crusher {
     static final int MAX_ORDER = 64;
 
     /** Quantas areias fazem um arenito. */
-    private static final int SAND_PER_SANDSTONE = 4;
+    static final int SAND_PER_SANDSTONE = 4;
 
     /** O pedregulho que o britador aceita, na ordem: o de ardósia serve a menos coisas (Regra 641). */
     private static final List<Item> COBBLES = List.of(Items.COBBLED_DEEPSLATE, Items.COBBLESTONE);
@@ -71,8 +71,9 @@ public final class Crusher {
      *
      * <p><b>O britador vem primeiro</b> — regra do autor, 2026-10-11: no
      * playtest da 0.3.26 o fundidor andava cem blocos por seis areias enquanto o
-     * pedreiro moía oito sem sair do lugar. A coleta de areia na natureza só
-     * fica para quando não há pedra a moer ({@link #covers}).
+     * pedreiro moía oito sem sair do lugar. A coleta de areia na natureza
+     * fica para quando a pedra guardada não rende o que falta ({@link #covers}),
+     * e aí os dois trabalham (Regra 713).
      */
     public static void askTheMason(ServerWorld world, Colony colony) {
         UUID colonyId = colony.id();
@@ -80,7 +81,7 @@ public final class Crusher {
         int ahead = sandShortAhead(world, colony);
 
         if (!(ahead > 0 || LastShortage.stillMissing(colonyId, ResourceType.SAND) || buildWaitsForGlass(world, colony))
-                || !covers(world, colony)) {
+                || !hasMasonAndStone(world, colony)) {
             return;
         }
 
@@ -151,12 +152,28 @@ public final class Crusher {
     }
 
     /**
-     * Se o britador dá conta da areia: há pedreiro na colônia e pedra acima da
-     * reserva da obra para moer. Enquanto der, ninguém sai atrás de areia na
-     * natureza (trava EMPTY_SWEEP do ciclo) e o fundidor sem areia vai ajudar
-     * outro ofício ({@link SmelterGathers}).
+     * Se o britador dá conta da areia: há pedreiro na colônia, e a pedra acima da
+     * reserva da obra rende toda a areia que ainda falta a ela (Regra 713). Enquanto
+     * der, ninguém sai atrás de areia na natureza (trava EMPTY_SWEEP do ciclo) e o
+     * fundidor sem areia vai ajudar outro ofício ({@link SmelterGathers}).
      */
     public static boolean covers(ServerWorld world, Colony colony) {
+        return hasMasonAndStone(world, colony) && sandFromStone(world, colony) >= sandShortAhead(world, colony);
+    }
+
+    /** A areia que o cascalho, a terra de sobra e o pedregulho guardados ainda rendem no britador. */
+    private static int sandFromStone(ServerWorld world, Colony colony) {
+        List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
+        int gravel = ColonyChests.countIn(world, chests, Items.GRAVEL);
+
+        for (Item cobble : COBBLES) {
+            gravel += spareCobble(world, colony, chests, cobble) / RATIO;
+        }
+
+        return gravel / RATIO + Math.max(0, spareDirt(world, colony, chests)) / RATIO;
+    }
+
+    private static boolean hasMasonAndStone(ServerWorld world, Colony colony) {
         return WorkAssignment.countCapableOf(
                         colony.id(), TaskType.CRAFT_STONE_MATERIAL.required(), VillageColonyMod.WORKERS) > 0
                 && canCrush(world, colony);
@@ -222,8 +239,12 @@ public final class Crusher {
     /** O pedregulho com sobra acima do que a obra aberta ainda vai pôr (Regra 641). */
     private static Optional<Item> spareCobble(ServerWorld world, Colony colony, List<ColonyPos> chests) {
         return COBBLES.stream()
-                .filter(cobble -> ColonyChests.countIn(world, chests, cobble) - BuildReserve.buildNeedOf(colony, cobble) >= RATIO)
+                .filter(cobble -> spareCobble(world, colony, chests, cobble) >= RATIO)
                 .findFirst();
+    }
+
+    private static int spareCobble(ServerWorld world, Colony colony, List<ColonyPos> chests, Item cobble) {
+        return Math.max(0, ColonyChests.countIn(world, chests, cobble) - BuildReserve.buildNeedOf(colony, cobble));
     }
 
     private static Optional<Item> turn(

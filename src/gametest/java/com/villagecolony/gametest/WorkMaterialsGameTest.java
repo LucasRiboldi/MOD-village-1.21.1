@@ -680,6 +680,36 @@ public class WorkMaterialsGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 710: o vaso com planta pede também os três tijolos do vaso; sem eles ninguém chamava o fundidor. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "work_materials", tickLimit = 100)
+    public void thePottedPlantAsksForTheBricksOfThePot(TestContext context) {
+        ColonyPos origin = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(1, 1, 1)));
+        Colony colony = Colony.create(UUID.randomUUID(), origin);
+        ColonyFixture owned = ColonyFixture.create().owning(colony);
+        VillageColonyMod.COLONIES.register(colony);
+        ConstructionProject project = ConstructionProject.plan(colony.id(), Blueprint.of(
+                ResourceId.vanilla("village/desert/houses/test_pots"),
+                List.of(new BlueprintBlock(new ColonyPos(0, 0, 0), MinecraftTypeAdapter.toResourceId(Blocks.POTTED_CACTUS)),
+                        new BlueprintBlock(new ColonyPos(1, 0, 0),
+                                MinecraftTypeAdapter.toResourceId(Blocks.POTTED_DEAD_BUSH)))), origin);
+        VillageColonyMod.CONSTRUCTIONS.register(project);
+        project.moveTo(ConstructionState.PREPARING);
+        project.moveTo(ConstructionState.BUILDING);
+
+        try {
+            var wanted = WorkMaterials.smeltedNeeds(context.getWorld(), colony);
+            var gathered = WorkMaterials.surfaceGatheredNeeds(context.getWorld(), colony);
+            context.assertTrue(wanted.getOrDefault(ResourceType.FLOWER_POT, 0) == 2
+                            && wanted.getOrDefault(ResourceType.BRICK, 0) == 6,
+                    "Regra 710: dois vasos com planta deviam pedir 2 vasos e 6 tijolos: " + wanted);
+            context.assertTrue(gathered.getOrDefault(ResourceType.CLAY_BALL, 0) == 6,
+                    "Regra 710: os 6 tijolos deviam pedir 6 bolas de argila: " + gathered);
+        } finally {
+            owned.cleanUp();
+        }
+        context.complete();
+    }
+
     /**
      * Bloco sem item não segura a obra — 2026-09-19.
      *

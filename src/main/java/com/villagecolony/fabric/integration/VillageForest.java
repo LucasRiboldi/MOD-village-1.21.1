@@ -303,6 +303,11 @@ public final class VillageForest {
         };
     }
 
+    /** O chão natural e a terra enraizada que o plantio deixa na areia: cortada a árvore, o lugar vale de novo (Regra 712). */
+    private static boolean isTreeGround(BlockState state) {
+        return LotGround.isNaturalGround(state) || state.isOf(Blocks.ROOTED_DIRT);
+    }
+
     /** O chão da coluna pelo mapa de altura sem folhas: o topo do terreno, não o primeiro sólido. */
     private static Optional<BlockPos> naturalGroundAt(ServerWorld world, BlockPos candidate) {
         WorldChunk chunk = loadedChunk(world, candidate.withY(world.getBottomY()));
@@ -319,7 +324,7 @@ public final class VillageForest {
 
         BlockState state = chunk.getBlockState(ground);
 
-        if (!LotGround.isNaturalGround(state)
+        if (!isTreeGround(state)
                 || !BlockProtection.mayBreak(world, ground, state)
                 || BlockProtection.isColonyBuilt(ground)
                 || BlockProtection.isVillageOriginal(world, ground)) {
@@ -331,7 +336,9 @@ public final class VillageForest {
 
     /**
      * Livre para a copa: só ar, folha ou planta natural acima do chão, e nenhuma
-     * estrutura da vila ou da colônia no quadrado, nem rente ao chão.
+     * estrutura da vila ou da colônia no quadrado, nem rente ao chão. O chão natural um
+     * bloco acima, fora do tronco, não atrapalha: a árvore do jogo só abre a partir do
+     * segundo bloco (Regra 712).
      */
     private static boolean hasClearableNaturalCanopy(ServerWorld world, BlockPos ground, int canopy) {
         for (int x = -canopy; x <= canopy; x++) {
@@ -348,7 +355,8 @@ public final class VillageForest {
                         continue;
                     }
                     BlockState state = chunk.getBlockState(position);
-                    if (!isEmpty(chunk, position) && !isClearableNatural(world, position, chunk, state)) {
+                    boolean step = y == 1 && (x != 0 || z != 0) && isTreeGround(state);
+                    if (!step && !isEmpty(chunk, position) && !isClearableNatural(world, position, chunk, state)) {
                         return false;
                     }
                 }

@@ -66,3 +66,22 @@ trabalho do plano sobe de cerca de 1.160 para 4.900 blocos. A vila moveu de 1.50
 A leitura seguinte do plano mexe em 5 colunas, e antes mexia em 17: a faixa não anda sozinha.
 
 **Alternativa recusada:** plano só onde já é quase plano. Na encosta o autor tira os mesmos degraus.
+
+## Emenda de 2026-12-25 — o chão mantido segura o terreno ao lado (Regra 709)
+
+No jogo da 0.4.318 (`docs/testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md`), 317 das 742 colunas pendentes formavam uma vala única, de até 15 blocos, atrás do
+chão que o autor nivelou à mão ao lado de uma casa. O plano não mexe no chão do jogador, e por isso a faixa da casa parava nele. O
+terreno de trás ficava solto da casa e era cortado em degraus a partir do vale do rio. Quem nivela descia ao vale por causa desses pedidos.
+
+A coluna em que se anda e que o plano não mexe passa a ser ponto de partida dos degraus de 1, como já eram a construção e o chão de fora.
+
+**Medida refeita.** Os números da emenda da Regra 708 foram contados sem tirar do plano o chão do jogador. Com ele fora, como no jogo,
+no terreno do começo e do fim da sessão:
+
+| | 0.4.318 | 0.4.321 | 0.4.322 |
+|---|---|---|---|
+| Blocos a mover | 3.609 / 3.656 | 7.555 / 8.029 | 4.305 / 4.351 |
+| Paredes novas ao lado do chão mantido | 147 / 190 | 321 / 419 | 25 / 26 |
+| Colunas com degrau a 4 a 8 blocos das casas | 2.710 / 2.850 | 1.329 / 1.250 | 1.580 / 1.624 |
+
+A 0.4.321 sozinha aumentava a vala. As duas regras valem juntas.

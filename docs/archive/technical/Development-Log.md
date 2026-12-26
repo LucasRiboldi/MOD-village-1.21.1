@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 25-12-2026 — 0.4.322, vala, vale do rio e aldeões parados
+
+Última parte da opção C do autor sobre o [jogo da 0.4.318](../../testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md) (Regras 709 a 713, segunda emenda da ADR-095).
+A vala do cartógrafo foi reproduzida fora do jogo com os quadros do terreno: o chão do jogador isolava o terreno de trás da faixa da casa. `GradeSides.besideKept` passa a contar dele.
+Três causas eram outras que não as supostas na auditoria. O vaso não saía porque a conta da obra não pedia o tijolo, e não por falta de argila. O bosque não replantava porque a terra enraizada, posta pelo próprio plantio, não contava como chão. O fundidor não esperava peça de estoque: ninguém buscava areia enquanto houvesse 2 pedregulhos para o britador.
+Sentinela `fast` `20261226T000558Z`: 2346 unitários, 7 testes de propriedades e 1788 GameTests, sem falha.
+
 ## 25-12-2026 — 0.4.321, chão reto em volta das casas
 
 Terceira parte da opção C do autor sobre o [jogo da 0.4.318](../../testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md) (Regra 708, emenda da ADR-095).

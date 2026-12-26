@@ -445,8 +445,8 @@ public final class GradeSurvey {
                 result.smallFeatures(), opened, terraces, minX, minZ);
 
         // O que vale é decidido por lado de construção (Regras 685 a 688, ADR-095).
-        GradeSides.Settled sides = GradeSides.settle(shaped, natural, kinds, streets(line, path), finish.fixed(opened), caps, trunks,
-                bases);
+        GradeSides.Settled sides = GradeSides.settle(shaped, natural, kinds, streets(line, path), finish.fixed(opened), walked,
+                caps, trunks, bases);
         int[][] target = sides.target();
 
         GradePlayerColumns.least(target, natural, kinds, opened);

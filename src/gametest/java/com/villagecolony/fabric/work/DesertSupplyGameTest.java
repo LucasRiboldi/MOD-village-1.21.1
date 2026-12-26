@@ -8,6 +8,8 @@ import com.villagecolony.core.construction.model.BlueprintBlock;
 import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.construction.model.ConstructionState;
 import com.villagecolony.core.storage.model.WorkerStorage;
+import com.villagecolony.core.task.model.TaskPriority;
+import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.ResourceType;
@@ -77,6 +79,56 @@ public class DesertSupplyGameTest implements FabricGameTest {
             int ahead = Crusher.sandShortAhead(village.world, village.colony);
 
             context.assertTrue(ahead == 12, "Regra 641: faltam 3 arenitos, ou 12 areias, e a conta deu " + ahead);
+        } finally {
+            village.cleanUp();
+        }
+
+        context.complete();
+    }
+
+    /** Regra 713: a pedra guardada que não rende a areia que falta não impede o fundidor de buscar areia. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "desert_supply_cover", tickLimit = 20)
+    public void aLittleStoneDoesNotCoverTheSandOfTheBuild(TestContext context) {
+        Village village = new Village(context, ProfessionType.MASON);
+
+        try {
+            village.build("smooth_sandstone", 10);
+            village.put(Items.COBBLESTONE, 8);
+            var gather = VillageColonyMod.TASKS.create(village.colony.id(), TaskType.COLLECT_SURFACE_RESOURCE,
+                    TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.SAND, 16);
+
+            context.assertTrue(OrderGate.open(village.world, village.colony.id(), gather),
+                    "Regra 713: faltam 40 areias, a pedra rende 2, e a coleta ficou parada");
+            Crusher.askTheMason(village.world, village.colony);
+            context.assertTrue(village.open(TaskType.CRAFT_STONE_MATERIAL, ResourceType.SAND).size() == 1,
+                    "Regra 713: o pedreiro devia moer a pedra que há");
+
+            village.put(Items.COBBLESTONE, 152);
+            context.assertFalse(OrderGate.open(village.world, village.colony.id(), gather),
+                    "Regra 713: a pedra rende as 40 areias, e a coleta devia esperar o britador");
+        } finally {
+            village.cleanUp();
+        }
+
+        context.complete();
+    }
+
+    /** Regra 713: sem arenito e sem areia para fazê-lo, a fundição parada abre a coleta de areia. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "desert_supply_smelt", tickLimit = 20)
+    public void theSandstoneTheFurnaceWaitsForOpensSandCollection(TestContext context) {
+        Village village = new Village(context, ProfessionType.SMELTER);
+
+        try {
+            village.build("smooth_sandstone", 10);
+            village.put(Items.SAND, 3);
+            VillageColonyMod.TASKS.create(village.colony.id(), TaskType.SMELT_MATERIAL,
+                    TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.SMOOTH_SANDSTONE, 10);
+            FurnaceFeed.orderForWaitingSmelts(village.world, village.colony);
+            FurnaceFeed.orderForWaitingSmelts(village.world, village.colony);
+
+            context.assertTrue(village.open(TaskType.COLLECT_SURFACE_RESOURCE, ResourceType.SAND).equals(List.of(37)),
+                    "Regra 713: faltam 37 areias para o arenito liso, e as coletas abertas são "
+                            + village.open(TaskType.COLLECT_SURFACE_RESOURCE, ResourceType.SAND));
         } finally {
             village.cleanUp();
         }
@@ -244,6 +296,13 @@ public class DesertSupplyGameTest implements FabricGameTest {
 
         int count(Item item) {
             return ColonyChests.countIn(world, chests(), item);
+        }
+
+        /** As quantidades dos pedidos abertos deste recurso, uma por pedido. */
+        List<Integer> open(TaskType type, ResourceType target) {
+            return VillageColonyMod.TASKS.ofColony(colony.id()).stream()
+                    .filter(task -> task.isOpen() && task.type() == type && task.targetResource() == target)
+                    .map(com.villagecolony.core.task.model.Task::amount).toList();
         }
 
         void build(String block, int amount, String... others) {
