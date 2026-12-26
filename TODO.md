@@ -11,8 +11,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🔴 **4 notas do jogo da 0.4.323 (26-12, taiga); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0050-04323-taiga-auditoria.md).
   - [x] 0.4.325: folha longe das construções, madeira certa na receita, pouso no chão e busca de árvores numa passada, Regras 716 a 719 e ADR-100.
   - [ ] Playtest 0.4.325: um bloco de ar entre folha e construção; obra sem esperar carvalho com outra madeira no baú; `VC_FOREST_SEARCH` em poucos ms.
-  - [ ] Do segundo mineiro em diante, revisar e alargar os níveis de cima para baixo; emenda a Regra 693 (nota 3).
-  - [ ] Mina nova com dono próprio, que mora na casa do arco e abre a mina (nota 4).
+  - [x] 0.4.326: mina nova com dono próprio e níveis abertos de cima para baixo pelos ajudantes, Regras 720 e 721 e ADR-101.
+  - [ ] Playtest 0.4.326: `reason=mine_owner` no começo da obra do segundo arco; dono dormindo na casa do arco; salões de cima completos com dois mineiros.
   - [ ] Sem causa provada: carpinteiro à espera do defumador (1.640 s), casa do armeiro com 77 de 86 peças, morte por sufocamento na casa do cartógrafo.
   - [ ] Blocos surgidos sem fabricação: farinha de osso 12.256, lã branca 151, corantes 127, cama branca 7, baú 3.
 - [ ] 🔴 **9 notas do jogo da 0.4.318 (25-12, deserto); opção C escolhida, em quatro versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md).

@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 605
+- **Cita a regra:** 607
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -485,7 +485,7 @@ classe prova menos ainda.
 | 473 | O bosque do lenhador vem depois da casa (autor 11-12: "todo o bosque o lenhador só tenta… | cita | LumberjackHomeGameTest |
 | 474 | O lenhador planta uma muda a cada sete dias em volta da casa (autor 11-12: "a cada 7 dias… | cita | LumberjackHomeGameTest |
 | 475 | Segurança no subsolo (ADR-080). Crianças não entram pela navegação e podem sair. Adultos… | classe | MineShiftGameTest |
-| 476 | Frentes independentes (ADR-080). A descida continua com um titular. Outro mineiro já na m… | classe | MineShiftGameTest, SecondMineCampGameTest |
+| 476 | Frentes independentes (ADR-080). A descida continua com um titular. Outro mineiro já na m… | classe | MineOwnerGameTest, MineShiftGameTest, SecondMineCampGameTest |
 | 477 | Entrega por pedido de mineração (ADR-080). Só o item pedido que entrou no baú conta para… | classe | MineShiftGameTest |
 | 478 | Colheita e plantio de melancia e abóbora (item 6 da savana, opção C). O fazendeiro recolh… | cita | WildHarvestGameTest |
 | 479 | Guia curta no curral. Ao se aproximar da porteira, o pastor encurta a guia para dois bloc… | cita | PenJumpGameTest, PenTetherGameTest, ShepherdHerdingGameTest |
@@ -729,3 +729,5 @@ classe prova menos ainda.
 | 717 | Quem é levado ao centro pousa no chão a pé (opção B do autor 26-12, jogo da 0.4.323: 70 p… | cita | WellRoofLandingGameTest |
 | 718 | Folha natural não encosta em construção da vila (pedido do autor 26-12: "folhas de arvore… | cita | LeafSweepGameTest, StructureLeavesGameTest |
 | 719 | A busca de lugar para árvore é uma passada só (opção B do autor 26-12, jogo da 0.4.323: 1… | cita | VillageForestGameTest |
+| 720 | A mina nova tem dono próprio (pedido do autor 26-12: "novas minas criadas devem recebem u… | cita | MineOwnerGameTest |
+| 721 | Do segundo mineiro em diante, os níveis são abertos por inteiro de cima para baixo (pedid… | cita | MineStairFirstGameTest |

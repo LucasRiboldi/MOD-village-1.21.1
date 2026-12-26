@@ -115,6 +115,7 @@ final class SecondMineCamp {
                     world, colony, site, project, builders, "the second mine camp");
             if (opened.isPresent()) {
                 MineCamp.prepareHouseApproach(world, choice.mouth(), descent);
+                MineOwners.workBegan(world, colony, choice.mouth()); // Regra 720
             }
             return opened;
         });

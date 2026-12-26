@@ -42,14 +42,7 @@ public final class SecondMineCampGameTest implements FabricGameTest {
                 center.getX() + 28, center.getY() + 8, center.getZ() + 30);
         colony.restoreBounds(bounds);
         plateau(world, center);
-        // Regra 605: o centro fica debaixo do telhado do poço, com o sino pendurado na viga.
-        for (int y = -7; y <= 0; y++) {
-            world.setBlockState(center.up(y), Blocks.STONE_BRICKS.getDefaultState());
-        }
-        world.setBlockState(center.up(), Blocks.OAK_PLANKS.getDefaultState());
-        for (BlockPos roof : BlockPos.iterate(center.add(-2, 2, -2), center.add(2, 2, 2))) {
-            world.setBlockState(roof, Blocks.OAK_PLANKS.getDefaultState());
-        }
+        well(world, center);
         Mine primary = VillageColonyMod.MINES.open(id,
                 MineShaft.from(MinecraftTypeAdapter.toColonyPos(center.add(-27, 0, 0)), Side.EAST));
         VillagerEntity miner = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, center.east(4));
@@ -155,14 +148,25 @@ public final class SecondMineCampGameTest implements FabricGameTest {
         world.setBlockState(lid, Blocks.AIR.getDefaultState());
     }
 
-    private static void registerBuilding(Colony colony, int offset, boolean finished) {
+    static void registerBuilding(Colony colony, int offset, boolean finished) {
         ColonyPos center = colony.center();
         ColonyPos at = new ColonyPos(center.x() + offset % 7 - 3, center.y(), center.z() + offset / 7 - 2);
         VillageColonyMod.BUILDINGS.register(new Building(UUID.randomUUID(), colony.id(),
                 new ResourceId("villagecolony", "test_house"), at, at, finished));
     }
 
-    private static void plateau(ServerWorld world, BlockPos center) {
+    /** Regra 605: o centro fica debaixo do telhado do poço, com o sino pendurado na viga. */
+    static void well(ServerWorld world, BlockPos center) {
+        for (int y = -7; y <= 0; y++) {
+            world.setBlockState(center.up(y), Blocks.STONE_BRICKS.getDefaultState());
+        }
+        world.setBlockState(center.up(), Blocks.OAK_PLANKS.getDefaultState());
+        for (BlockPos roof : BlockPos.iterate(center.add(-2, 2, -2), center.add(2, 2, 2))) {
+            world.setBlockState(roof, Blocks.OAK_PLANKS.getDefaultState());
+        }
+    }
+
+    static void plateau(ServerWorld world, BlockPos center) {
         for (int x = -42; x <= 42; x++) {
             for (int z = -42; z <= 42; z++) {
                 world.setBlockState(center.add(x, -3, z), Blocks.STONE.getDefaultState());

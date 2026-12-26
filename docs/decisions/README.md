@@ -82,3 +82,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [098](ADR-098-primeiro-nivel-da-mina-inteiro.md) | O primeiro nível com salões da mina abre inteiro, com o bunker, antes de a escada seguir | Aceita, candidata | |
 | [099](ADR-099-a-vila-cria-so-o-que-usa.md) | A vila cria só os itens das vilas do jogo, das estruturas do mod e das receitas deles, e as variações de madeira, pedra e cor, por uma lista única com os nomes da 26.3 | Aceita, candidata | |
 | [100](ADR-100-folha-longe-das-construcoes.md) | Folha natural não encosta em construção da vila: sai no tique em que nasce, e a antiga sai por varredura | Aceita, candidata | |
+| [101](ADR-101-dono-da-mina-e-niveis-de-cima.md) | A mina nova tem dono contratado quando a obra começa, e os ajudantes abrem os níveis de cima para baixo | Aceita, candidata | |

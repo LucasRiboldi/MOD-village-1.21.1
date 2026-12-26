@@ -393,6 +393,7 @@
       "com.villagecolony.fabric.integration.LeafSweepGameTest",
       "com.villagecolony.fabric.integration.PlentifulWoodGameTest",
       "com.villagecolony.fabric.integration.StructureLeavesGameTest",
+      "com.villagecolony.fabric.work.MineOwnerGameTest",
       "com.villagecolony.fabric.work.WellRoofLandingGameTest",
       "com.villagecolony.fabric.integration.StorageFormRecipeGameTest",
       "com.villagecolony.fabric.work.WallPieceGameTest",

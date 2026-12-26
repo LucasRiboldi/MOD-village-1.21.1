@@ -2,6 +2,12 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.326, dono da mina e níveis de cima para baixo
+
+Segunda parte da opção B do jogo da 0.4.323 (Regras 720 e 721, ADR-101). O teste da casa ocupada mostrou que soltar a cama e o baú de quem
+estava lá não bastava: o quadro do baú é do ofício antigo e recusava o mineiro. O dono recebe a cama e o baú diretamente.
+Sentinela `fast` `20261226T061504Z`: 2352 unitários, 7 testes de propriedades e 1810 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.325, folhas longe das construções e três defeitos
 
 Primeira parte da opção B do jogo da 0.4.323 (Regras 716 a 719, ADR-100). A folha é conferida no mesmo tique em que nasce, pelo aviso de

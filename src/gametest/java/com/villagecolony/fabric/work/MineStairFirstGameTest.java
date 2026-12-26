@@ -11,6 +11,7 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.type.Side;
 import com.villagecolony.gametest.ColonyFixture;
+import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
@@ -211,6 +212,53 @@ public class MineStairFirstGameTest implements FabricGameTest {
         List<Integer> levels = MineOreLevels.nearerThanNow(mine, feet).stream()
                 .map(level -> level.hallFloor().y() + 1).toList();
         context.assertTrue(levels.equals(List.of(expected)), "Regra 693: para y " + feet + " a ordem veio " + levels);
+    }
+
+    /** Regra 721: do segundo mineiro em diante, os níveis prontos são abertos por inteiro de cima para baixo. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_second_miner", tickLimit = 40)
+    public void theSecondMinerOpensTheLevelsFromTheTop(TestContext context) {
+        ServerWorld world = context.getWorld();
+        MineShaft top = top(2_360_000);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(MinecraftTypeAdapter.toBlockPos(top.entry()));
+        UUID colony = fixture.colony().id();
+        long half = UUID.randomUUID().getMostSignificantBits();
+        UUID first = new UUID(half, 1);
+        UUID second = new UUID(half, 2);
+        Mine mine = mineAt(colony, top, 4);
+        List<BlockPos> box = rock(world, top);
+        List<BlockPos> iron = rock(world, top.deepened());
+        long time = world.getTimeOfDay();
+
+        try {
+            for (UUID miner : List.of(first, second)) {
+                VillageColonyMod.WORKERS.register(miner, colony).assign(ProfessionType.MINER);
+                order(colony, miner, ResourceType.RAW_IRON);
+            }
+            for (long day : new long[] {10, 11}) {
+                world.setTimeOfDay(24_000L * day);
+                Optional<BlockPos> stone = MineOreLevels.next(world, mine, second);
+                context.assertTrue(stone.filter(at -> at.getY() >= 32 && at.getY() < 38).isPresent(),
+                        "Regra 721: o segundo mineiro devia abrir o nível mais alto, em y 32; veio " + stone);
+            }
+            world.setTimeOfDay(24_000L * 10);
+            Optional<BlockPos> stone = MineOreLevels.next(world, mine, first);
+            context.assertTrue(stone.filter(at -> at.getY() >= 8 && at.getY() < 12).isPresent(),
+                    "Regra 693: o primeiro mineiro segue no nível do ferro; veio " + stone);
+
+            clear(world, box);
+            stone = MineOreLevels.next(world, mine, second);
+            context.assertTrue(stone.isEmpty() || stone.get().getY() < 32,
+                    "Regra 721: com o nível de cima aberto, o segundo mineiro devia descer; veio " + stone);
+        } finally {
+            world.setTimeOfDay(time);
+            clear(world, box);
+            clear(world, iron);
+            cleanUp(colony, first, second);
+            VillageColonyMod.WORKERS.remove(first);
+            VillageColonyMod.WORKERS.remove(second);
+            fixture.cleanUp();
+        }
+        context.complete();
     }
 
     /** Regra 693: o ferro sai do nível dele; no dia do tesouro, com o baú sem diamante, o mineiro fica no fundo. */

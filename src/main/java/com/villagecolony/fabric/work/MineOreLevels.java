@@ -28,6 +28,9 @@ import java.util.UUID;
  * y {@value #IRON_FEET}, o carvão do nível mais alto e o pedregulho dos níveis de rocha comum (Regra 564). Com a mina no
  * fundo e menos de {@value #TREASURE_WANTED} de ouro ou de diamante no baú, cada mineiro passa um dia sim, outro não, no
  * nível do que falta mais: o ouro perto de y {@value #GOLD_FEET}, o diamante no fundo.
+ *
+ * <p>Isso é do primeiro mineiro da mina. Do segundo em diante, qualquer que seja o pedido, os níveis prontos são revistos e
+ * abertos por inteiro de cima para baixo (Regra 721, ADR-101); acabados eles, o ajudante segue a ordem do primeiro.
  */
 final class MineOreLevels {
 
@@ -63,6 +66,13 @@ final class MineOreLevels {
             return MineStoneLevels.next(world, mine, workerId);
         }
 
+        if (isHelper(mine, workerId)) {
+            Optional<BlockPos> stone = MineStoneLevels.rooms(world, mine, workerId, fromTheTop(mine));
+            if (stone.isPresent()) {
+                return stone;
+            }
+        }
+
         OptionalInt treasure = mine.isDescending() || !isTreasureDay(world, mine, workerId)
                 ? OptionalInt.empty() : treasureFeet(world, mine);
         if (treasure.isPresent()) {
@@ -75,6 +85,24 @@ final class MineOreLevels {
                     nearerThanNow(mine, wanted == ResourceType.COAL ? COAL_FEET : IRON_FEET));
         }
         return MineStoneLevels.next(world, mine, workerId);
+    }
+
+    /** Os níveis prontos com salões, do mais alto ao mais fundo (Regra 721). */
+    static List<MineShaft> fromTheTop(Mine mine) {
+        return mine.graph().previousStages().stream().filter(MineGraph::hasHalls)
+                .sorted(Comparator.comparingInt((MineShaft stage) -> stage.hallFloor().y()).reversed()).toList();
+    }
+
+    /** Se outro mineiro é o primeiro desta mina: quem cava a escada, enquanto ela desce; depois, sempre o mesmo. */
+    static boolean isHelper(Mine mine, UUID workerId) {
+        if (mine.isDescending() && MineClaims.diggersIn(mine.id()) > 0) {
+            return MineClaims.armAlreadyHeld(mine.id(), workerId).isEmpty();
+        }
+        return VillageColonyMod.WORKERS.ofColony(mine.colonyId()).stream()
+                .filter(worker -> worker.profession().filter(ProfessionType.MINER::equals).isPresent())
+                .map(Worker::villagerId)
+                .anyMatch(other -> other.compareTo(workerId) < 0
+                        && MineWorkSites.idOf(mine.colonyId(), other).equals(mine.id()));
     }
 
     /** Os níveis prontos com salões, do mais perto de {@code feet} ao mais longe, até o de agora ser o mais perto. */
