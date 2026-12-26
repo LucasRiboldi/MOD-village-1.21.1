@@ -116,5 +116,117 @@
     15
    ]
   }
+ },
+ {
+  "versao": "0.4.332",
+  "vila": "6bb9bf9d",
+  "bioma": "taiga",
+  "minutos": 205,
+  "aldeoes": 26,
+  "nasceu": {
+   "a_pe": 83.9,
+   "a_pe_perto": 99.7,
+   "perto_maior2": 4.3,
+   "perto_de2": 7.8
+  },
+  "medidas": {
+   "a_pe": 84.0,
+   "a_pe_perto": 99.8,
+   "perto_maior2": 3.7,
+   "perto_de2": 12.8,
+   "perdido": 26.1,
+   "andando": 40.0,
+   "oficios_fora": 88.9,
+   "paradas": 4.1,
+   "obras_dia": 1.66,
+   "ligadas": 100.0,
+   "camas": 94.3,
+   "ciclo_medio": 85.7,
+   "ciclo_p95": 141.0,
+   "surgidos": 66.0,
+   "defeitos": null,
+   "regressoes": null
+  },
+  "observacao": "Dois jogos gravaram no mesmo latest.log. O log guardou 63% desta vila: paradas e surgidos divididos por essa parte. O autor não deixou notas: as medidas de notas ficam sem dado.",
+  "regua": 1,
+  "nota": 50,
+  "grupos": {
+   "Terreno": [
+    6.0,
+    25
+   ],
+   "Aldeões": [
+    16.1,
+    30
+   ],
+   "Vila": [
+    11.4,
+    15
+   ],
+   "Peso no jogo": [
+    6.6,
+    10
+   ],
+   "Blocos com origem": [
+    2.8,
+    5
+   ]
+  }
+ },
+ {
+  "versao": "0.4.332",
+  "vila": "99711f44",
+  "bioma": "snowy_plains",
+  "minutos": 234,
+  "aldeoes": 21,
+  "nasceu": {
+   "a_pe": 98.8,
+   "a_pe_perto": 99.3,
+   "perto_maior2": 8.9,
+   "perto_de2": 22.0
+  },
+  "medidas": {
+   "a_pe": 98.7,
+   "a_pe_perto": 98.8,
+   "perto_maior2": 10.4,
+   "perto_de2": 28.2,
+   "perdido": 20.8,
+   "andando": 46.6,
+   "oficios_fora": 88.9,
+   "paradas": 3.73,
+   "obras_dia": 1.88,
+   "ligadas": 100.0,
+   "camas": 97.0,
+   "ciclo_medio": 45.1,
+   "ciclo_p95": 108.9,
+   "surgidos": 59.3,
+   "defeitos": null,
+   "regressoes": null
+  },
+  "observacao": "Dois jogos gravaram no mesmo latest.log. O log guardou 57% desta vila: paradas e surgidos divididos por essa parte. O autor não deixou notas: as medidas de notas ficam sem dado.",
+  "regua": 1,
+  "nota": 59,
+  "grupos": {
+   "Terreno": [
+    9.4,
+    25
+   ],
+   "Aldeões": [
+    17.2,
+    30
+   ],
+   "Vila": [
+    12.1,
+    15
+   ],
+   "Peso no jogo": [
+    8.5,
+    10
+   ],
+   "Blocos com origem": [
+    3.0,
+    5
+   ]
+  }
  }
 ]

@@ -8,6 +8,11 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **Jogo da 0.4.332 (26-12, taiga e neve), notas 50 e 59 contra 67; espera a escolha A, B ou C** — [Auditoria](docs/testing/relatorios/jogo-20261226-1257-04332-taiga-neve-auditoria.md).
+  - [ ] Busca de árvore sem resultado repete a cada tique: até 138 s de servidor em 236 s.
+  - [ ] Nivelamento em encosta cria duas colunas com desnível para cada uma que resolve.
+  - [ ] Frente da porta 1 bloco abaixo do piso prende o morador à noite.
+  - [ ] Alvo sem alcance volta sempre à lista do fazendeiro.
 - [ ] 🔴 **10 notas do jogo da 0.4.329 (26-12, savana), nota 65 de 100; opção C escolhida, em três versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0855-04329-savana-auditoria.md).
   - [x] 0.4.330: a casa com escada própria usa o pé da escada, em todas as plantas, Regra 731 e ADR-103.
   - [x] 0.4.331: cada dono com a sua metade da plantação e roça solta com um fazendeiro por vez, Regras 734 e 735.
