@@ -10,9 +10,12 @@ import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.BlockProtection;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
 
 import java.util.Comparator;
@@ -48,8 +51,8 @@ import java.util.UUID;
  *       barato, então ele segue o corredor; cava ou põe bloco só para
  *       reencontrá-lo.
  *   <li><b>A casca da vila.</b> Dentro da caixa da vila, os {@link #SHELL_DEPTH}
- *       blocos de cima do terreno não se cavam nem recebem bloco — nem no
- *       retorno, nem na subida de reserva do {@link ClimbOut}.
+ *       blocos de cima do terreno, medidos em cada coluna (Regra 750), não se
+ *       cavam nem recebem bloco — nem no retorno, nem na subida de reserva do {@link ClimbOut}.
  * </ol>
  *
  * <p>A volta nunca leva para baixo: subindo por outro lado, ele procura o rastro só da altura dele para cima, e o rastro
@@ -322,10 +325,8 @@ public final class MineReturn {
     }
 
     /**
-     * Se esta posição é da casca da vila: dentro da caixa medida de uma colônia, a até
-     * {@link #SHELL_DEPTH} abaixo do chão, ou acima dele. O chão é o mais baixo entre o
-     * topo da coluna e o fundo da caixa: debaixo de uma casa o topo é o telhado, e medir
-     * por ele deixava o chão sob a casa desprotegido.
+     * Se esta posição é da casca da vila: na área medida de uma colônia, a até {@link #SHELL_DEPTH} blocos abaixo do chão
+     * da própria coluna, ou acima dele (Regra 750). Vale para a fuga, o retorno, o bunker e a casca da mina.
      */
     static boolean isVillageShell(ServerWorld world, BlockPos pos) {
         for (Colony colony : VillageColonyMod.COLONIES.all()) {
@@ -336,14 +337,34 @@ public final class MineReturn {
             }
 
             int top = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
-            int ground = Math.min(top, bounds.get().minY());
+            int lowest = Math.min(top, bounds.get().minY());
 
-            if (pos.getY() >= ground - SHELL_DEPTH) {
+            if (pos.getY() >= top - SHELL_DEPTH
+                    || (pos.getY() >= lowest - SHELL_DEPTH
+                            && pos.getY() >= groundOf(world, pos, top, lowest) - SHELL_DEPTH)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * O primeiro vão acima do chão natural desta coluna. Debaixo de uma casa o topo é o telhado: o que ela tem até o terreno
+     * não conta. Sem terreno até {@code lowest}, o fundo da caixa da vila, vale {@code lowest}.
+     */
+    private static int groundOf(ServerWorld world, BlockPos pos, int top, int lowest) {
+        BlockPos.Mutable at = new BlockPos.Mutable(pos.getX(), top - 1, pos.getZ());
+
+        for (; at.getY() >= lowest; at.move(Direction.DOWN)) {
+            BlockState state = world.getBlockState(at);
+
+            if (WorldTerrain.isNaturalGround(state) && BlockProtection.mayDigOut(world, at, state)) {
+                return at.getY() + 1;
+            }
+        }
+
+        return lowest;
     }
 
     private static boolean insideColumn(VillageBounds box, BlockPos pos) {

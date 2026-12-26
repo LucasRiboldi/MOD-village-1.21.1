@@ -16,8 +16,10 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
@@ -26,7 +28,8 @@ import java.util.WeakHashMap;
  *
  * <p>A parede do salão fecha quando o vão dela dá numa caverna (Regra 659, {@link MineHallWalls}); a que foi cavada de
  * propósito por quem o alarga fica aberta (Regra 193). Com um aldeão da mina
- * perdido a até {@value #NEAR} blocos e com volta a pé, o vão espera ele voltar ({@link MineWalk#wayBack}).
+ * perdido a até {@value #NEAR} blocos e com volta a pé, a parede e o teto esperam ele voltar ({@link MineWalk#wayBack}); o piso
+ * não espera (Regra 748).
  */
 final class MineCeilings {
 
@@ -61,9 +64,10 @@ final class MineCeilings {
         int start = CURSOR.getOrDefault(mine, 0) % total;
         int looks = Math.min(CELLS, total);
         List<BlockPos> holes = new ArrayList<>();
+        Set<BlockPos> floors = new HashSet<>();
         MineHallWalls walls = new MineHallWalls(world, mine);
         for (int look = 0; look < looks; look++) {
-            collect(world, cellAt(spans, (start + look) % total), walls, holes);
+            collect(world, cellAt(spans, (start + look) % total), walls, holes, floors);
         }
         CURSOR.put(mine, (start + looks) % total);
         if (holes.isEmpty() || (MineAnnexes.touch(world, mine, holes) > 0)) {
@@ -74,7 +78,7 @@ final class MineCeilings {
         int closed = 0;
         for (BlockPos at : holes) {
             var wall = MineShell.wallFor(world, at, world.getBlockState(at));
-            if (wall.isEmpty() || isNear(lost, at)
+            if (wall.isEmpty() || (!floors.contains(at) && isNear(lost, at))
                     || !world.canPlace(wall.get().getDefaultState(), at, ShapeContext.absent())) {
                 continue;
             }
@@ -103,7 +107,8 @@ final class MineCeilings {
     }
 
     /** O vão em cima e embaixo de uma célula aberta da mina, quando ele é ar ou líquido, e o da parede do salão na caverna. */
-    private static void collect(ServerWorld world, Cell cell, MineHallWalls walls, List<BlockPos> holes) {
+    private static void collect(ServerWorld world, Cell cell, MineHallWalls walls, List<BlockPos> holes,
+            Set<BlockPos> floors) {
         BlockPos at = MinecraftTypeAdapter.toBlockPos(cell.shaft().positionAt(cell.index()));
         if (!world.isChunkLoaded(at) || !MineRock.isOpenSpace(world, at, world.getBlockState(at))) {
             return;
@@ -113,6 +118,9 @@ final class MineCeilings {
             if ((state.isAir() || !state.getFluidState().isEmpty())
                     && MineShell.wallFor(world, near, state).isPresent()) {
                 holes.add(near);
+                if (near.getY() < at.getY()) {
+                    floors.add(near);
+                }
             }
         }
         if (cell.index() >= cell.shaft().shared()) {
@@ -150,7 +158,7 @@ final class MineCeilings {
             for (var arm : mine.arms()) {
                 MineShaft shaft = arm.shaft();
                 int from = arm == mine.arm(0) ? belowTheRun(shaft) : shaft.shared();
-                int to = Math.min(arm.cut(), shaft.armEnd());
+                int to = Math.min(arm.opened(), shaft.armEnd()); // Regra 748
                 if (to > from) {
                     spans.add(new Span(shaft, from, to));
                 }

@@ -96,7 +96,7 @@ final class OwnFarm {
         return false;
     }
 
-    /** Ara a terra comum da roça antes de semear, tirando o mato de cima; diz se arou. */
+    /** Ara a terra comum da roça antes de semear, tirando o mato de cima; a já arada só perde o mato. Diz se preparou. */
     static boolean tillIfDirt(ServerWorld world, BlockPos at) {
         if (!isTillable(world, at)) {
             return false;
@@ -106,7 +106,9 @@ final class OwnFarm {
             world.breakBlock(at.up(), false);
         }
 
-        world.setBlockState(at, Blocks.FARMLAND.getDefaultState());
+        if (!CropPatch.isFarmland(world.getBlockState(at))) {
+            world.setBlockState(at, Blocks.FARMLAND.getDefaultState());
+        }
 
         return true;
     }

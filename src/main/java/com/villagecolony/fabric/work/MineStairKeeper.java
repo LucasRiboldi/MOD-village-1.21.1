@@ -26,8 +26,8 @@ import java.util.UUID;
  * A escada da mina fica inteira, contínua e com 3 de largura (Regra 423): o patamar de cada dobra abre logo depois
  * do seu lance, e a escada já cavada é conferida de tempos em tempos — o degrau sem piso recebe o enchimento da mina,
  * o bloco que surgiu no caminho vira o próximo corte do mineiro, e a parede ou o teto de rocha natural ganha a casca da
- * mina (Regra 700). A mesma conferência cobre as fileiras abertas da
- * rede gravada (Regra 428, {@link MineNetworkKeeper}).
+ * mina (Regra 700). O piso e a casca vão até onde a escada já foi aberta, mesmo que o cursor tenha recomeçado (Regra 748);
+ * o bloco no caminho, até o cursor. A conferência cobre também as fileiras abertas da rede gravada (Regra 428, {@link MineNetworkKeeper}).
  */
 final class MineStairKeeper {
 
@@ -137,10 +137,15 @@ final class MineStairKeeper {
             stairFloors.addAll(MineGraph.stageFloors(stage));
         }
         MineShaft shaft = arm.shaft();
-        for (int index = 0; index < arm.cut() && !shaft.beyondTheArm(index); index += MineShaft.STAIR_HEADROOM) {
+        Set<ColonyPos> ahead = new HashSet<>(); // Do cursor em diante a rocha é do corte, e não um bloco que surgiu.
+        for (int index = 0; index < arm.opened() && !shaft.beyondTheArm(index); index += MineShaft.STAIR_HEADROOM) {
             if (MineStairZone.isStairIndex(shaft, index)) {
                 ColonyPos feet = shaft.positionAt(index);
-                stairFloors.add(new ColonyPos(feet.x(), feet.y() - 1, feet.z()));
+                ColonyPos floor = new ColonyPos(feet.x(), feet.y() - 1, feet.z());
+                stairFloors.add(floor);
+                if (index >= arm.cut()) {
+                    ahead.add(floor);
+                }
             }
         }
         Set<ColonyPos> network = MineNetworkKeeper.openedFloors(world, mine);
@@ -172,7 +177,7 @@ final class MineStairKeeper {
                         walls += repair.closed();
                         cased += repair.cased(); // Regra 700
                     }
-                } else if (MineRock.isDiggableRock(world, mine, cell)) {
+                } else if (!ahead.contains(floor) && MineRock.isDiggableRock(world, mine, cell)) {
                     blocked.add(cell);
                 }
             }

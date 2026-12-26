@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 633
+- **Cita a regra:** 636
 - **Só usa a classe indicada:** 92
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -64,7 +64,7 @@ classe prova menos ainda.
 | 51 | Peça que falta aparece na 4ª tentativa sem sucesso, no baú da profissão que tentou (colet… | cita | BuilderMaterialsGameTest, WorkshopFlowGameTest, test_playtest_score |
 | 52 | ~~Uma roça por fazendeiro~~ | fora de vigor |  |
 | 53 | A boca da mina só nasce na faixa da borda da caixa da vila (até 8 blocos da linha, dentro… | classe | MineEdgeGameTest, MineExtensionsGameTest, MineFarCostTest |
-| 54 | Mina em rede (ADR-042): passada a escadaria e o salão, cada nível é uma grade de nós a ca… | classe | MineAccessGameTest, MineReturnGameTest, MineReturnTest |
+| 54 | Mina em rede (ADR-042): passada a escadaria e o salão, cada nível é uma grade de nós a ca… | classe | MineAccessGameTest, MineCaveStairGameTest, MineReturnGameTest |
 | 55 | Roça grande primeiro; fundidor ocioso adianta o cru; lenhador ocioso planta mudas até 10… | cita | GrowingPiecesGameTest |
 | 56 | Expansão do terreno: a caixa cresce só com rua e obra, nunca com faixa vazia anexada (0.3… | cita | PublicChestPlacementGameTest, VillageExpansionGameTest, VillageExpansionTest |
 | 57 | O pastor põe no máximo um poste por casa e um por cercado (nenhum poste novo a até 6 bloc… | classe | EntrancesAtTheDoorGameTest, FarmRoundGameTest, FlockHarvestGameTest |
@@ -91,7 +91,7 @@ classe prova menos ainda.
 | 78 | Caminhada longa por etapas: um trajeto de 50 a 130 blocos vira etapas na superfície | classe | DryLegsGameTest, WalkLegsGameTest |
 | 79 | A pedra é emprestada: o alvo do mineiro vale por um prazo curto, e só o progresso renova | classe | MineDescentLeaseGameTest, MineLeaseGameTest, MineLeaseTest |
 | 80 | Só vira alvo o bloco com posição de trabalho válida e alcançável | classe | MineReachGameTest, MineSalvageGameTest, MinerPicksTest |
-| 81 | Ramal com dono: cada ramal da mina é reservado a um mineiro, com o estado dito pelo nome | classe | MineBranchTest, MineDescentTest, MineRegistryTest |
+| 81 | Ramal com dono: cada ramal da mina é reservado a um mineiro, com o estado dito pelo nome | classe | MineBranchTest, MineCaveStairGameTest, MineDescentTest |
 | 82 | O mineiro memoriza a entrada da mina e chega por ela, por etapas, até o nível de agora | classe | IdleFixesGameTest, MineAccessGameTest, MineApproachProgressTest |
 | 83 | Espera a areia assentar antes de voltar a cavar | classe | MineGravityGameTest, MineLooseGameTest, MineSettlingGameTest |
 | 84 | Tapa e escora com o bloco do bioma (arenito no deserto) | classe | BiomeCoverageGameTest, MineGravityGameTest |
@@ -757,3 +757,6 @@ classe prova menos ainda.
 | 745 | O nivelamento não cria degrau onde o chão não tem (opção C do autor 26-12, jogo da 0.4.33… | cita | GradeNewStepsTest, GradeSidesTest |
 | 746 | O lote que pediria muro é recusado (opção C do autor 26-12, jogo da 0.4.332; ADR-104: cas… | cita | Arena, HillLotGameTest |
 | 747 | A vila em morro nasce em patamares (opção C do autor 26-12, jogo da 0.4.332; ADR-104: cas… | cita | VillagePiecesGameTest, VillageTerracesTest |
+| 748 | A escadaria ganha casca na caverna antes de o mineiro seguir (opção C do autor 26-12, jog… | cita | MineCaveStairGameTest, MineOneDescentTest |
+| 749 | O canteiro já arado com mato também é limpo e semeado (opção C do autor 26-12, jogo da 0.… | cita | LargeFarmBedsGameTest |
+| 750 | O chão da vila é medido em cada coluna (opção C do autor 26-12, jogo da 0.4.335; corrige… | cita | MineCaveStairGameTest |

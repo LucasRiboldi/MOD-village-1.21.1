@@ -8,7 +8,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **Jogo da 0.4.335 (26-12, savana e taiga no morro), notas 76 e 68; espera a escolha do autor entre A, B e C** — [Auditoria](docs/testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md).
+- [ ] 🔴 **Jogo da 0.4.335 (26-12, savana e taiga no morro), notas 76 e 68; opção C escolhida, 0.4.336 pronta (Regras 748 a 750), segue a 0.4.337** — [Auditoria](docs/testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md).
   - [ ] 🔴 A escada da mina que cruza uma caverna fica sem piso e sem parede, e a retomada confere zero degraus: 152 tentativas iguais, 185 pedras no jogo inteiro (nota do autor, taiga).
   - [ ] 🟠 Mato sobre canteiro já arado da plantação grande não sai: 74 canteiros da savana sem planta (nota do autor).
   - [ ] 🟠 A mina parada para fundidor, carpinteiro, pedreiro e construtor: não há segunda fonte de pedra.

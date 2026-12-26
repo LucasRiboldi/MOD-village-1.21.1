@@ -18,6 +18,14 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.336] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.336.md), com evidências e o que olhar no próximo jogo.
+
+- A escada e o salão da mina ganham casca na caverna antes de o mineiro seguir, e a conferência vale para a escada recomeçada (Regra 748).
+- O canteiro já arado com mato em cima é limpo e semeado (Regra 749).
+- O chão da vila é medido em cada coluna: a mina debaixo do morro volta a ter casca (Regra 750).
+
 ## [0.4.335] — candidata de 2026-12-26
 
 - [Registro da versão](docs/releases/v0.4.335.md), com evidências e o que olhar no próximo jogo.

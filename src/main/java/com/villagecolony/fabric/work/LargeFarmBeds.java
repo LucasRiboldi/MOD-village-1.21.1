@@ -21,7 +21,7 @@ import java.util.Set;
 /**
  * Os canteiros da plantação grande — Regra 325: são as colunas de terra arada do molde {@code colony/large_farm}, e não
  * só a terra arada que está no mundo. Canteiro do molde que virou terra ou grama, mesmo com mato em cima, volta a ser
- * arado. Os canteiros são simétricos em quarto de volta (borda de tora, água nas quatro casas de (4, 4)), então o canto
+ * arado; o que está arado com mato em cima fica limpo (Regra 749). Os canteiros são simétricos em quarto de volta (borda de tora, água nas quatro casas de (4, 4)), então o canto
  * mínimo da caixa da obra basta para pôr as colunas no mundo.
  */
 final class LargeFarmBeds {
@@ -64,12 +64,13 @@ final class LargeFarmBeds {
         return Optional.empty();
     }
 
-    /** Terra ou grama de canteiro do molde, com nada ou só mato em cima. */
+    /** Canteiro do molde por preparar: terra ou grama com nada ou só mato em cima, ou terra arada com mato (Regra 749). */
     static boolean isFallowBed(ServerWorld world, BlockPos at) {
         BlockState ground = world.getBlockState(at);
+        BlockState above = world.getBlockState(at.up());
 
-        return (ground.isOf(Blocks.DIRT) || ground.isOf(Blocks.GRASS_BLOCK)) && isBed(at)
-                && isClearOrWeed(world.getBlockState(at.up()));
+        return (ground.isOf(Blocks.DIRT) || ground.isOf(Blocks.GRASS_BLOCK)
+                || (ground.isOf(Blocks.FARMLAND) && !above.isAir())) && isBed(at) && isClearOrWeed(above);
     }
 
     /** Nada em cima, ou só mato que sai com a enxada: grama, samambaia, flor pequena. */
@@ -79,9 +80,9 @@ final class LargeFarmBeds {
     }
 
     /**
-     * Ara todo canteiro do molde que está como terra ou grama nesta caixa.
+     * Ara todo canteiro do molde que está como terra ou grama nesta caixa e limpa o arado com mato em cima.
      *
-     * @return quantos arou
+     * @return quantos arou ou limpou
      */
     static int tillAll(ServerWorld world, BlockBox box) {
         int tilled = 0;

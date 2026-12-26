@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.335%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.336%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.335 alpha**, candidata de 26-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.335](docs/releases/v0.4.335.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.336 alpha**, candidata de 26-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.336](docs/releases/v0.4.336.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.335 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+Comece a **0.4.336 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
 lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
@@ -1192,6 +1192,9 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 745 | **O nivelamento não cria degrau onde o chão não tem** (opção C do autor 26-12, jogo da 0.4.332; ADR-104: 490 dos 600 degraus novos da neve eram pedidos pelo próprio plano). Quando o plano abre um degrau de 2 ou mais entre duas colunas que hoje têm no máximo 1, uma delas volta na direção do chão de hoje, bloco a bloco, e a rua é a última a ceder. O trecho só muda se sobrar menos degrau do que no plano. As 3 colunas coladas na construção e a frente de porta não mudam, e o muro da Regra 687 continua. Candidata | `GradeNewStepsTest`, `GradeSidesTest` |
 | 746 | **O lote que pediria muro é recusado** (opção C do autor 26-12, jogo da 0.4.332; ADR-104: casas em morro ficavam com barranco a poucos blocos). O lote é recusado (`STEEP`) quando, em mais de um quarto do chão que fica de 13 a 16 blocos dele, uma escada de um bloco por coluna não chega à altura do terreno. Só conta o chão do bioma em pedaço carregado. Completa a Regra 590. Candidata | `HillLotGameTest` |
 | 747 | **A vila em morro nasce em patamares** (opção C do autor 26-12, jogo da 0.4.332; ADR-104: casas vizinhas nasciam 1, 2 ou 3 blocos fora de altura). Na criação do mundo, o chão da vila é arredondado em faixas de 4 em 4 blocos de altura, e cada casa assenta na faixa dela. Se as vizinhas não deixam, vale a outra faixa a até 4 blocos do pedido ou, sem ela, a altura mais perto. Entre duas faixas o próprio chão desce de 1 em 1, sem bloco de escada. Nenhuma coluna anda mais de 4 blocos por isso, a margem da água fica natural, a casa em chão seco não vai para uma faixa abaixo do mar, e a vila com menos de 4 blocos de desnível não muda. O `VC_GROUND` diz em `levels` quantas alturas de casa a vila tem. Candidata | `VillageTerracesTest`, `VillagePiecesGameTest` |
+| 748 | **A escadaria ganha casca na caverna antes de o mineiro seguir** (opção C do autor 26-12, jogo da 0.4.335: "ela deve existir em volta de todo grafo da mina, permitindo sempre o mineiro percorrer ela"; completa as Regras 427, 566 e 700). A casca só ia em volta da pedra que o mineiro quebrava, e a célula que já era vão ficava sem piso, teto nem parede. Agora, ao passar por uma célula já aberta da escada ou do salão circular, a vila fecha em volta dela antes da próxima pedra. O piso vai mesmo com alguém perdido por perto; a parede e o teto esperam quem ainda volta a pé (Regra 565). O teto da descida reta da boca e o vão alargado de propósito (Regra 193) ficam como estão. A conferência vai até onde a escada já foi aberta, e não até onde a busca recomeçou. O `VC_MINE_CAVE` conta com `stair=true`. Candidata | `MineCaveStairGameTest`, `MineOneDescentTest` |
+| 749 | **O canteiro já arado com mato também é limpo e semeado** (opção C do autor 26-12, jogo da 0.4.335, nota "deve limpar a grama existente no terreno"; completa a Regra 325). A plantação grande só tirava o mato de cima da terra ainda por arar. Agora o canteiro arado do molde com grama ou flor em cima também é serviço do fazendeiro: ele tira o mato, sem arar de novo, e semeia. Candidata | `LargeFarmBedsGameTest` |
+| 750 | **O chão da vila é medido em cada coluna** (opção C do autor 26-12, jogo da 0.4.335; corrige a medida das Regras 312 e 427). Os 5 blocos de cima do terreno da vila não se cavam nem recebem bloco de quem trabalha embaixo. A altura do chão era a do ponto mais baixo da vila inteira: em morro, dezenas de blocos de rocha contavam como chão da vila, e a mina debaixo dela ficava sem casca nenhuma, sem bunker e sem saída cavada. Agora vale o primeiro bloco de terreno natural da própria coluna; o telhado e o piso da casa não contam. Candidata | `MineCaveStairGameTest`, `MineReturnGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1439,6 +1442,9 @@ precisam **concordar**.
 | 600, 687 | Emenda de 26-12 (Regra 745) | O plano só pede degrau novo onde a volta ao chão de hoje deixaria mais degraus |
 | 590 | Emenda de 26-12 (Regra 746) | O lote também é recusado pelo morro que fica de 13 a 16 blocos dele |
 | 296, 591 | Emenda de 26-12 (Regra 747) | No morro, o piso da peça é o do patamar mais perto, dentro do que as peças vizinhas deixam |
+| 427, 566, 700 | Emenda de 26-12 (Regra 748) | A casca também entra em volta da célula que já era vão, antes de o mineiro seguir, e o piso não espera o perdido |
+| 325 | Emenda de 26-12 (Regra 749) | O canteiro já arado com mato em cima também é limpo |
+| 312, 427, 434 | Emenda de 26-12 (Regra 750) | O chão da vila é o da própria coluna, e não o ponto mais baixo da vila |
 
 ---
 

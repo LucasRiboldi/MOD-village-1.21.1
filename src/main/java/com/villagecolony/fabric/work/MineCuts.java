@@ -51,6 +51,16 @@ public final class MineCuts {
         net.minecraft.entity.Entity body = world.getEntity(workerId);
         BlockPos miner = body != null ? body.getBlockPos() : null;
 
+        MineStairCrossing crossing = new MineStairCrossing(world, mine);
+        try {
+            return nextCut(world, workerId, mine, arm, oneStair, miner, crossing);
+        } finally {
+            crossing.log();
+        }
+    }
+
+    private static Optional<BlockPos> nextCut(ServerWorld world, UUID workerId, Mine mine, MineArm arm, boolean oneStair,
+            @org.jspecify.annotations.Nullable BlockPos miner, MineStairCrossing crossing) {
         boolean verifiedExit = mine.graph().rampSource().isPresent();
         for (int look = 0; look < MineDigging.CUTS_PER_SEARCH; look++) {
             // Regra 423: a escada vem antes de tudo — o conserto e o patamar da dobra que o lance já passou.
@@ -118,6 +128,9 @@ public final class MineCuts {
                 // A lista mora no isOpenSpace, que é a mesma que o
                 // isStillClosed usa: recuo do cursor e escolha do alvo
                 // não podem discordar.
+                //
+                // O vão que já era caverna ganha a casca antes de o mineiro seguir (Regra 748).
+                crossing.close(arm.shaft(), cursor, at);
                 continue;
             }
 

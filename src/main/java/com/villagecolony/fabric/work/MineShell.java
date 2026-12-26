@@ -36,7 +36,7 @@ import java.util.Set;
  * <p>Não se toca: a superfície e o que está acima dela (a boca), o que a colônia, a vila ou o jogador puseram
  * ({@link BlockProtection#mayBreak}), bloco com conteúdo (baú, gerador), leito de rocha, a casca da vila, o lugar
  * onde há alguém de pé e o bloco que não é cheio nem vão (tocha, escada de mão, trilho). Só as seis faces: líquido
- * só entra por face.
+ * só entra por face. A célula que já era vão não é cortada: quem a cerca é a {@link MineStairCrossing} (Regra 748).
  *
  * <p>A escada que abriu sem casca a recebe na conferência ({@link MineStairKeeper}, Regra 700): a rampa que cruza um vão,
  * o trecho de um save antigo e o que um aldeão abriu para sair dali.

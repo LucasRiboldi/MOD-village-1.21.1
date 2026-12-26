@@ -75,4 +75,25 @@ class MineOneDescentTest {
         assertEquals(0, mine.helicesTried(), "Regra 348: tentar de novo não conta hélice");
         assertEquals(0, mine.arm(0).cut(), "o ramal recomeça no primeiro degrau");
     }
+
+    @Test
+    void theRetriedStairRemembersHowDeepItWasOpened() {
+        Mine mine = topLevel();
+
+        for (int index = 0; index < 40; index++) {
+            mine.arm(0).nextPosition();
+        }
+        mine.arm(0).rewindTo(12);
+        assertEquals(40, mine.arm(0).opened(), "Regra 748: o cursor recuou, a escada aberta não");
+
+        mine.retryTheStair();
+        assertEquals(0, mine.arm(0).cut());
+        assertEquals(40, mine.arm(0).opened(), "Regra 748: a escada recomeçada continua aberta até o corte 40");
+
+        mine.arm(0).reopenFrom(5);
+        assertEquals(40, mine.arm(0).opened());
+
+        mine.reroute();
+        assertEquals(0, mine.arm(0).opened(), "outra forma: nada dela foi aberto");
+    }
 }

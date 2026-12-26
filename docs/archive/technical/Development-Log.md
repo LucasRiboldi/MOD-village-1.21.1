@@ -2,6 +2,15 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.336, casca da mina na caverna e debaixo do morro
+
+Primeira parte da opção C do [jogo da 0.4.335](../../testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md) (Regras 748 a 750).
+Classe nova: `MineStairCrossing`, chamada por `MineCuts.nextCut`. `MineArm.opened()` guarda até onde o ramal já foi aberto. A primeira
+correção passou nos GameTests e não agiu na taiga refeita na bancada: `MineReturn.isVillageShell` media o chão pelo ponto mais baixo da
+vila (y 64 a 133), e toda rocha acima de y 59 recusava a casca. A auditoria não tinha visto essa causa. A medida passou a ser por coluna,
+e vale também para a fuga, o retorno e o bunker. A taiga daquele jogo foi refeita no servidor de teste, com a mesma semente e a mesma boca, por dois dias. A escada atravessou a caverna com 247 blocos de casca, chegou ao salão e abriu o bunker, sem nenhuma retomada. No jogo foram 152 retomadas e nenhum bloco de casca. O mineiro entregou 267 pedras; no jogo inteiro ele tinha tirado 185.
+Sentinela `fast` `20261226T212659Z`: 2406 unitários, 7 testes de propriedades e 1862 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.335, vila em patamares
 
 Última parte da opção C do jogo da 0.4.332 (Regra 747, ADR-104). Classe nova: `VillageTerraces`, usada em `VillageGround` antes de as peças

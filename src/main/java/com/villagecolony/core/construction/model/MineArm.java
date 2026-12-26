@@ -56,6 +56,12 @@ public final class MineArm {
     private int cut;
 
     /**
+     * Até onde a ordem de cavar já foi olhada nesta forma — Regra 748. O cursor recua e recomeça do primeiro degrau; o que
+     * já foi aberto continua aberto, e a conferência da casca vai até aqui. Fora do save: lá fica o cursor.
+     */
+    private int opened;
+
+    /**
      * Quantas posições seguidas vieram impossíveis de cavar.
      *
      * <p><b>Não vai para o disco</b>: é a contagem de uma passagem, não
@@ -99,6 +105,7 @@ public final class MineArm {
         this.graph = graph;
         this.shaft = Objects.requireNonNull(shaft, "shaft");
         this.cut = cut;
+        this.opened = cut;
     }
 
     /** A forma deste braço. */
@@ -108,6 +115,11 @@ public final class MineArm {
 
     public int cut() {
         return cut;
+    }
+
+    /** O fim do trecho já olhado desta forma, mesmo que o cursor tenha recuado (Regra 748). */
+    public int opened() {
+        return Math.max(opened, cut);
     }
 
     /** Se este braço já não aceita picareta. */
@@ -211,11 +223,13 @@ public final class MineArm {
 
     /** Põe o cursor nesta posição da ordem de cavar. */
     public void rewindTo(int index) {
+        opened = opened();
         cut = Math.max(0, index);
     }
 
     /** Reabre este braço no primeiro trecho afetado por uma mudança do mundo. */
     public void reopenFrom(int index) {
+        opened = opened();
         cut = Math.max(0, index);
         blocked = 0;
         vein = null;
@@ -255,10 +269,12 @@ public final class MineArm {
     }
 
     /**
-     * O braço recomeça num nível novo: forma nova, cursor no primeiro
-     * degrau, e ele volta a aceitar picareta.
+     * O braço recomeça: cursor no primeiro degrau, e ele volta a aceitar
+     * picareta. Na mesma forma, o que já foi aberto continua na conta da
+     * casca (Regra 748); numa forma nova, a conta recomeça.
      */
     void restartAt(MineShaft deeper) {
+        opened = deeper.equals(shaft) ? opened() : 0;
         shaft = Objects.requireNonNull(deeper, "deeper");
         cut = 0;
         blocked = 0;
