@@ -8,9 +8,15 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **5 notas do jogo da 0.4.326 (26-12, savana); espera a escolha A, B ou C** — [Auditoria](docs/testing/relatorios/jogo-20261226-0345-04326-savana-auditoria.md).
+  - [ ] Água: sete fontes dos canteiros de rua nascem sem parede e soltam 170 blocos (notas 1 e 5).
+  - [ ] Buraco: a poça de 7 por 2 em 52, 62, 245 fica de fora das Regras 368 e 545 por ter água (nota 3).
+  - [ ] Nivelamento: a cota do dia não volta quando a hora é posta por comando, a faixa encolhe para 3 blocos na encosta e as peças pequenas ficam fora do plano (notas 2 e 4).
+  - [ ] Sem causa provada: `savanna_small_house_7` prende moradores nas duas cópias (23 de 147 paradas).
+  - [ ] Blocos surgidos sem fabricação: farinha de osso 1.536, lã branca 213, tora de acácia 17, corantes 6.
 - [ ] 🔴 **4 notas do jogo da 0.4.323 (26-12, taiga); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0050-04323-taiga-auditoria.md).
   - [x] 0.4.325: folha longe das construções, madeira certa na receita, pouso no chão e busca de árvores numa passada, Regras 716 a 719 e ADR-100.
-  - [ ] Playtest 0.4.325: um bloco de ar entre folha e construção; obra sem esperar carvalho com outra madeira no baú; `VC_FOREST_SEARCH` em poucos ms.
+  - [ ] Playtest 0.4.325: obra sem esperar carvalho com outra madeira no baú. As folhas (718) e a busca de árvores (719) foram confirmadas no jogo da 0.4.326.
   - [x] 0.4.326: mina nova com dono próprio e níveis abertos de cima para baixo pelos ajudantes, Regras 720 e 721 e ADR-101.
   - [ ] Playtest 0.4.326: `reason=mine_owner` no começo da obra do segundo arco; dono dormindo na casa do arco; salões de cima completos com dois mineiros.
   - [ ] Sem causa provada: carpinteiro à espera do defumador (1.640 s), casa do armeiro com 77 de 86 peças, morte por sufocamento na casa do cartógrafo.
