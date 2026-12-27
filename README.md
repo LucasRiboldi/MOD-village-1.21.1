@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.342%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.343%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.342 alpha**, candidata de 26-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.342](docs/releases/v0.4.342.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.343 alpha**, candidata de 27-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.343](docs/releases/v0.4.343.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.342 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+Comece a **0.4.343 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
 lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro

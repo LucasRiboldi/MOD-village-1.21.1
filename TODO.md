@@ -8,7 +8,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **Pontos abertos depois da 0.4.336, opção C do autor (26-12): 0.4.341 e 0.4.342 prontas, esperam jogo.** Base: a 0.4.340 em quatro vilas simuladas de 4 dias ([comparação](docs/testing/relatorios/simulacao-20261227-04342-contra-04340.md)).
+- [ ] 🔴 **Pontos abertos depois da 0.4.336, opção C do autor (26-12): 0.4.341 a 0.4.343 prontas, esperam jogo.** Base: a 0.4.340 em quatro vilas simuladas de 4 dias ([comparação](docs/testing/relatorios/simulacao-20261227-04342-contra-04340.md)).
   - [x] Aldeões sem ofício: 16 de 33. A rua por arrumar abre vaga de Zelador (Regra 768, ADR-107).
   - [x] Fazendeiro sem cama: a troca de cama deixava uma livre para outro morador (Regra 767).
   - [x] Pastor fecha 7 de 20 tarefas, e a lã branca surgia no baú (Regra 769).
@@ -17,7 +17,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [x] Travadinhas de até 104 ms ao recalcular as ruas: ruas em pedaços e lote recusado fora por um minuto (Regra 772).
   - [x] Fundidor do deserto insistia na areia do mesmo barranco, 40 vezes na bancada (Regra 774).
   - [ ] 🟡 Plantação grande longe da pequena: na taiga simulada caiu a 25 blocos, e o fazendeiro anda entre as duas (trabalho 33% contra 62% com elas juntas). Falta o autor escolher se o lote da plantação deve puxar para perto da outra.
-  - [ ] 🔴 Construtor preso longe da obra por dois dias (taiga simulada): `UnreachablePieces.setAside` zera as duas guardas de caminhada a cada 200 tiques, e a tarefa nunca é solta. Defeito antigo; falta o autor escolher a correção.
+  - [x] Construtor preso longe da obra por dois dias (taiga simulada): a troca de peça zerava os prazos de caminhada (Regra 775).
+  - [ ] 🟠 Pastor e Lenhador também ficam parados num canto, por até 3 minutos, e o Pastor da taiga perde 38% a 42% do dia (simulação). Falta achar a causa.
   - [ ] 🟠 Lenhador perde mais tempo na savana (26% para 32%) e no deserto (8% para 16%): desiste da árvore sem caminho e fica cerca de 75 s parado. Falta tora de acácia por mais tempo. Conferir no próximo jogo.
   - [ ] 🟡 Picos que ficaram fora deste ciclo: `BenchUpkeep` (717 ms na planície), `GroundKeeper` na primeira janela do mundo (até 514 ms), `IdleHelps` (180 a 300 ms, procura de tronco solto), `ColonyCycle_lumberjack` (173 ms) e `BedChoice` ao amanhecer (115 ms).
   - [ ] 🟡 `scripts/biome_report.py` quebra ao ler o `VC_TIME` versão 2 (`IndexError: no such group`): a leitura e a régua ainda usam os estados antigos.

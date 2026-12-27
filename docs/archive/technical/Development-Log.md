@@ -2,6 +2,12 @@
 
 # Development-Log.md
 
+## 27-12-2026 — 0.4.343, o construtor não fica preso longe da obra
+
+Escolha B do autor para o Construtor preso (Regra 775). `UnreachablePieces.setAside` zerava os prazos de caminhada a cada 200 tiques. O resgate
+comum o levaria para a cama, a 5 blocos da armadilha; por isso o destino é o centro da vila.
+Sentinela `fast` `20261227T045246Z`: 2461 unitários, 7 testes de propriedades e 1901 GameTests, sem falha.
+
 ## 27-12-2026 — 0.4.342, lã da ovelha, Zelador perto, bloco do jogador e ruas sem travada
 
 Fecha a opção C sobre os pontos abertos depois do jogo da 0.4.336 (Regras 769 a 774). As três versões previstas (0.4.342 a 0.4.344) saíram
