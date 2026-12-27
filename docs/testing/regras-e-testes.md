@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 655
+- **Cita a regra:** 661
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -160,7 +160,7 @@ classe prova menos ainda.
 | 147 | O diário da vila bate com o jogo (autor 10-28): cada fato vira VC_EVENT (obra aberta e fe… | cita | VillageDiaryGameTest |
 | 148 | A obra nunca fica largada meio pronta (autor 10-28, taiga simulada: casa em "0 blocks lef… | cita | BuildClosingGameTest |
 | 149 | Rua sem falha: falha de até 2 blocos de chão natural numa linha reta entre duas colunas d… | cita | HouseSurroundingsGameTest, VillageHelpersGameTest |
-| 150 | O pastor só tosquia junto da ovelha (autor 21-11, N05 do jogo da 0.4.115; substitui o alc… | cita | ShepherdGameTest |
+| 150 | O pastor só tosquia junto da ovelha (autor 21-11, N05 do jogo da 0.4.115; substitui o alc… | cita | ShepherdGameTest, WoolSupplyGameTest |
 | 151 | O aldeão da colônia prefere a rua e evita a água (autor 10-28, jogo da 0.3.104: 4 de 7 te… | cita | ColonyMergeTriggerGameTest, StreetRouteGameTest |
 | 152 | O solo da vila nasce suave na geração (autor 10-29: crateras e montanhas no meio das vila… | classe | ClearAbovePieceGameTest, OwnStairsGameTest, VillageApronsTest |
 | 153 | Mais ajudas de quem está sem tarefa (autor 10-28, O1/O3/O4/O8; pedido de novo em 10-29),… | classe | BuildFirstGoodsGameTest, GroundSmoothingGameTest, IdleFixesGameTest |
@@ -190,7 +190,7 @@ classe prova menos ainda.
 | 177 | Grafo como mapa de trilhos (autor 11-05): uma linha contínua por corredor, no bloco centr… | cita | CityStreetsTest, EntrancesAtTheDoorGameTest |
 | 178 | Acesso livre (autor 11-05): o primeiro bloco fora de toda porta e portão é caminho; portã… | cita | BuildingGapsGameTest, EntrancesAtTheDoorGameTest, TreeClearingGameTest |
 | 179 | Zona da obra limpa até o céu (autor 11-05): tudo que é natural e desprotegido na pegada,… | classe | FoundationPreparationGameTest, NeighborTreeLeavesGameTest, TreeAndLeafGameTest |
-| 180 | Caminho coberto não é caminho (autor 11-05; emendada pela Regra 231): bloco de caminho se… | cita | RoadRulesGameTest |
+| 180 | Caminho coberto não é caminho (autor 11-05; emendada pela Regra 231): bloco de caminho se… | cita | KeeperReachGameTest, RoadRulesGameTest |
 | 181 | Pulo confere o teto (jogo 11-05): o caminho do aldeão da colônia só sobe onde o corpo cab… | cita | VillagerRulesGameTest |
 | 182 | A mina cresce por dentro (autor 11-05): fim de escada abre ramal a partir dos salões que… | cita | WaterMineAccessGameTest |
 | 183 | Anel de caminho (autor 11-05): o chão em volta do chafariz é caminho, sem quina fixa no g… | cita | RoadRulesGameTest |
@@ -344,7 +344,7 @@ classe prova menos ainda.
 | 331 | O caminho atravessa o feno (autor 19-11, ADR-059): no cálculo do grafo, o fardo de feno s… | cita | GroundKeeperGameTest |
 | 332 | O pasto do curral não é roça (autor 19-11, jogo da 0.4.93 em planície, ADR-060; emenda a… | cita | FarmRoundGameTest |
 | 333 | A ronda da roça (autor 19-11, ADR-060, pacote B; emenda a Regra 267): sem tarefa de comid… | cita | FarmRoundGameTest |
-| 334 | O chão que o jogador mexeu fica como ele deixou (autor 20-11, jogo da 0.4.93 em planície,… | cita | CaveMouthsGameTest, GradeLayersGameTest, MineStairPlayerGroundGameTest |
+| 334 | O chão que o jogador mexeu fica como ele deixou (autor 20-11, jogo da 0.4.93 em planície,… | cita | CaveMouthsGameTest, GradeLayersGameTest, LotTerraformGameTest |
 | 335 | O grafo nunca busca porta do andar de cima (autor 20-11, jogo da 0.4.93 em planície: a en… | cita | BigHouseEntranceGameTest, DoorFrontsGameTest |
 | 336 | A descida cavada (autor 20-11, jogo da 0.4.93 em planície, escolha A3 da pesquisa docs/re… | cita | MineStepDownGameTest |
 | 337 | Nada solto em cima da peça da vila (autor 20-11, jogo da 0.4.93 em montanha: pedra, terra… | cita | ClearAbovePieceGameTest |
@@ -367,7 +367,7 @@ classe prova menos ainda.
 | 354 | Cinco mudas por lenhador no bosque perto da vila (autor 21-11, análise A3a): o lenhador u… | cita | VillageGroveGameTest |
 | 355 | O pastor que tosquia dentro do cercado está trabalhando (autor 25-11, escolha C do N05):… | cita | ShepherdPenGraceGameTest |
 | 356 | O chão que o Zelador mexe não estraga a vila (autor 25-11, jogo da 0.4.136 no deserto, es… | cita | BlockedDoorsGameTest, FallingSandGuardGameTest, MineCircleGameTest |
-| 357 | O plano de alturas da vila (autor 25-11, ADR-063, G5 do jogo da 0.4.136, decisões 🅲: "a v… | cita | GradeCorridorGameTest, GradeWorkGameTest, ProfessionAssignerTest |
+| 357 | O plano de alturas da vila (autor 25-11, ADR-063, G5 do jogo da 0.4.136, decisões 🅲: "a v… | cita | GradeCorridorGameTest, GradeWorkGameTest, KeeperReachGameTest |
 | 358 | Calçar não tira a vez do resto do chão (autor 25-11, jogo da 0.4.139, escolha E1 🅰️: o Ze… | cita | GroundKeeperPavingGameTest |
 | 359 | A boca da mina nasce no chão aberto e alcançado a pé (autor 25-11, jogo da 0.4.139 no des… | cita | GradeLayersGameTest, MineMouthInsideGameTest, MineMouthSurfaceGameTest |
 | 360 | O nó de entrada fica na frente da porta, e o da plantação no meio do lado (autor 25-11, n… | cita | DoorFrontsGameTest, EntrancesAtTheDoorGameTest, FallingSandGuardGameTest |
@@ -778,3 +778,9 @@ classe prova menos ainda.
 | 766 | O vão entre as casas já nasce plano (opção C do autor 26-12, jogo da 0.4.336, notas 1 a 3… | cita | VillageApronsTest, VillageBlendTest, VillagePiecesGameTest |
 | 767 | A cama trocada continua com dono (opção C do autor 26-12, ponto 4: "fazendeiro 2.192 s se… | cita | BedChoiceGameTest, HomeMoveGameTest |
 | 768 | A rua por arrumar abre vaga de Zelador (opção C do autor 26-12, pontos 1 e 3: "16 de 33 a… | cita | GradeCrewTest, GroundKeepersTest, ProfessionAssignerTest |
+| 769 | A lã só vem da ovelha (opção C do autor 26-12, pontos abertos depois da 0.4.336: "do item… | cita | LocateFallbackGameTest, WoolSupplyGameTest |
+| 770 | O Zelador faz o serviço que está mais perto (opção C do autor 26-12, pontos abertos depoi… | cita | KeeperReachGameTest |
+| 771 | O preparo do lote não mexe no que o jogador fez (opção C do autor 26-12, pontos abertos d… | cita | LotTerraformGameTest |
+| 772 | As contas das ruas e dos lotes não param o jogo (opção C do autor 26-12, pontos abertos d… | cita | FreeGroundSearchTest, FreeZoneRefusalsGameTest, ItemStockGameTest |
+| 773 | A peça sem corpo não espera ninguém sair (achado na bancada em 26-12: a ferraria ficou um… | cita | BuilderShoveGameTest |
+| 774 | O barranco sai inteiro das buscas, e não bloco por bloco (achado na bancada do deserto em… | cita | SurfaceHitsTest |

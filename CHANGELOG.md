@@ -18,6 +18,17 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.342] — candidata de 2026-12-27
+
+- [Registro da versão](docs/releases/v0.4.342.md), com evidências e o que olhar no próximo jogo.
+
+- A lã branca só vem da ovelha (Regra 769).
+- O Zelador escolhe o trabalho mais perto e larga o canto fora de alcance até o dia seguinte (Regra 770).
+- O preparo do terreno respeita o bloco do jogador (Regra 771).
+- Ruas, lotes, baús e volta para casa são calculados em pedaços (Regra 772).
+- A peça sem corpo não espera quem está no lugar (Regra 773).
+- Fracassos vizinhos aumentam a área que o coletor deixa de fora (Regra 774).
+
 ## [0.4.341] — candidata de 2026-12-26
 
 - [Registro da versão](docs/releases/v0.4.341.md), com evidências e o que olhar no próximo jogo.
