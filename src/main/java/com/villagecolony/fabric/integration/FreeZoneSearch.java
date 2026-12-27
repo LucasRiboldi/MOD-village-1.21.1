@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -27,7 +28,8 @@ import java.util.UUID;
  * virada para uma rua a até {@value #MAX_SETBACK} blocos por chão livre, e confere no mundo os
  * melhores, do centro para fora ({@link LotLevel#flatGroundAt}). Também vale o lote livre cuja porta chega a uma rua
  * andando até {@value #FAR_STEPS} passos pelo chão, e o grafo abre o ramal até ela (Regra 420, ADR-072); a distância do
- * sino decide antes da rua (Regra 456). Sem mapa pronto ou sem lote nele, a busca pela rua continua (Regra 17).
+ * sino decide antes da rua (Regra 456). Sem mapa pronto ou sem lote nele, a busca pela rua continua (Regra 17). O lote
+ * que o mundo recusou fica de fora por um minuto, e a rodada para no prazo da passagem ({@link RefusedLots}, Regra 772).
  */
 final class FreeZoneSearch {
 
@@ -81,11 +83,19 @@ final class FreeZoneSearch {
         }
 
         UUID colonyId = colony.id();
+
+        if (RefusedLots.checkedInRound(colonyId) >= 2 * TRIES) {
+            RefusedLots.endRound(colonyId); // rodada completa sem lote: esta passagem é da busca pela rua
+            return Optional.empty();
+        }
+
         long began = System.nanoTime();
-        List<Choice> choices = new ArrayList<>(choices(colony, map, from, shapes, false));
-        choices.addAll(choices(colony, map, from, shapes, true));
+        Set<RefusedLots.Lot> refused = RefusedLots.of(colonyId, world.getTime());
+        List<Choice> choices = new ArrayList<>(choices(colony, map, from, shapes, refused, false));
+        choices.addAll(choices(colony, map, from, shapes, refused, true));
 
         if (choices.isEmpty()) {
+            RefusedLots.endRound(colonyId);
             FreeZoneMap.reportSearch(world, colonyId, "no_candidates", shapes.size(), 0, 0);
             return Optional.empty();
         }
@@ -95,12 +105,20 @@ final class FreeZoneSearch {
 
         int checked = 0;
         for (Choice choice : ordered.subList(0, Math.min(2 * TRIES, ordered.size()))) {
+            if (checked > 0 && SweepDeadline.isOver()) {
+                RefusedLots.pause(colonyId, checked);
+                FreeZoneMap.reportSearch(world, colonyId, "paused map_us=" + (mapped - began) / 1_000 + " check_us="
+                        + (System.nanoTime() - mapped) / 1_000, shapes.size(), ordered.size(), checked);
+                return Optional.empty();
+            }
+
             checked++;
             LotJournal.searching(colonyId, choice.far() ? LotJournal.Search.FREE_MAP_FAR : LotJournal.Search.FREE_MAP,
                     from.getX(), from.getZ());
             Optional<Site> site = choice.far() ? farSiteOf(world, colonyId, choice) : siteOf(world, colonyId, from, choice);
 
             if (site.isPresent()) {
+                RefusedLots.endRound(colonyId);
                 VillageColonyMod.LOGGER.info("VC_FREE_MAP colony={} lot={},{} size={}x{} door={} setback={} reach={}"
                                 + " steps={} shapes={} candidates={} checked={} map_us={} check_us={} rule=415,420,456",
                         colonyId.toString().substring(0, 8), choice.candidate().originX(), choice.candidate().originZ(),
@@ -110,8 +128,11 @@ final class FreeZoneSearch {
                         (System.nanoTime() - mapped) / 1_000);
                 return site;
             }
+
+            RefusedLots.refuse(colonyId, lotOf(choice.candidate(), choice.plans(), choice.far()), world.getTime());
         }
 
+        RefusedLots.endRound(colonyId);
         FreeZoneMap.reportSearch(world, colonyId, "live_rejected map_us=" + (mapped - began) / 1_000 + " check_us="
                 + (System.nanoTime() - mapped) / 1_000, shapes.size(), ordered.size(), checked);
         return Optional.empty();
@@ -136,9 +157,12 @@ final class FreeZoneSearch {
         return (int) (Math.hypot(middleX - centerX, middleZ - centerZ) / DISTANCE_BAND);
     }
 
-    /** Os candidatos de uma passada pelo mapa: {@code far} diz se a porta pode ficar a até {@value #FAR_STEPS} passos da rua. */
+    /**
+     * Os candidatos de uma passada pelo mapa, sem os {@code refused}: {@code far} diz se a porta pode ficar a até
+     * {@value #FAR_STEPS} passos da rua.
+     */
     private static List<Choice> choices(Colony colony, FreeGround map, BlockPos from, Map<Shape, List<Footprint>> shapes,
-                                        boolean far) {
+                                        Set<RefusedLots.Lot> refused, boolean far) {
         UUID colonyId = colony.id();
         List<Choice> choices = new ArrayList<>();
         Optional<VillageBounds> bounds = colony.bounds();
@@ -146,20 +170,25 @@ final class FreeZoneSearch {
         shapes.forEach((shape, plans) -> {
             java.util.function.Predicate<FreeGround.Candidate> allowed = candidate ->
                     allowedThisTurn(colonyId, bounds, candidate)
-                            && plans.stream().anyMatch(plan -> fitsLocation(plan, candidate, from.getY()));
+                            && plans.stream().anyMatch(plan -> fitsLocation(plan, candidate, from.getY()))
+                            && (refused.isEmpty() || !refused.contains(
+                                    lotOf(candidate, compatible(plans, candidate, from.getY()), far)));
             List<FreeGround.Candidate> candidates = far
                     ? map.farCandidates(shape.width(), shape.depth(), shape.door(), FAR_STEPS, MAX_SPREAD, from.getX(),
                             from.getZ(), TRIES, allowed)
                     : map.candidates(shape.width(), shape.depth(), shape.door(), MAX_SETBACK, MAX_SPREAD, from.getX(),
                             from.getZ(), TRIES, allowed);
             for (FreeGround.Candidate candidate : candidates) {
-                List<Footprint> compatible = plans.stream()
-                        .filter(plan -> fitsLocation(plan, candidate, from.getY())).toList();
-                choices.add(new Choice(compatible, candidate, far));
+                choices.add(new Choice(compatible(plans, candidate, from.getY()), candidate, far));
             }
         });
 
         return choices;
+    }
+
+    private static RefusedLots.Lot lotOf(FreeGround.Candidate candidate, List<Footprint> plans, boolean far) {
+        return new RefusedLots.Lot(candidate.originX(), candidate.originZ(), candidate.door(),
+                plans.stream().map(Footprint::size).distinct().toList(), far);
     }
 
     /**
@@ -191,6 +220,10 @@ final class FreeZoneSearch {
     }
 
     record Choice(List<Footprint> plans, FreeGround.Candidate candidate, boolean far) {
+    }
+
+    private static List<Footprint> compatible(List<Footprint> plans, FreeGround.Candidate candidate, int y) {
+        return plans.stream().filter(plan -> fitsLocation(plan, candidate, y)).toList();
     }
 
     private static boolean fitsLocation(Footprint plan, FreeGround.Candidate candidate, int y) {

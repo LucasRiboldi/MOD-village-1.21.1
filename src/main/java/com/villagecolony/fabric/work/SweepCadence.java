@@ -63,7 +63,8 @@ final class SweepCadence {
         var open = VillageColonyMod.CONSTRUCTIONS.openOf(colony.id());
 
         if (open.isPresent()) {
-            return LotAhead.look(world, colony, open.get()); // só o lenhador usa o lote seguinte (Regra 761)
+            // Só o lenhador usa o lote seguinte (Regra 761), e a escolha dele cabe no mesmo prazo (Regra 772).
+            return SweepDeadline.within(PlanningBudget.DEADLINE_MS, () -> LotAhead.look(world, colony, open.get()));
         }
 
         if (VillageColonyMod.CONSTRUCTIONS.pendingOf(colony.id()).isPresent()

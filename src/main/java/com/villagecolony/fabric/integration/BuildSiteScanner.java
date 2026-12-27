@@ -224,6 +224,10 @@ public final class BuildSiteScanner {
             return free;
         }
 
+        if (RefusedLots.isPaused(colonyId)) {
+            return Optional.empty(); // a rodada pelo mapa continua antes de a busca pela rua começar (Regra 772)
+        }
+
         ColonyRoads roads = SweepState.ROADS.get(colonyId);
 
         if (roads != null && SweepState.drifted(roads.from(), center)) {
@@ -471,6 +475,7 @@ public final class BuildSiteScanner {
         SweepState.EXHAUSTED.remove(colonyId);
         SweepState.REPORTS.remove(colonyId);
         FreeZoneMap.forget(colonyId);
+        RefusedLots.forget(colonyId);
     }
 
 }

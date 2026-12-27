@@ -14,7 +14,9 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [x] Pastor fecha 7 de 20 tarefas, e a lã branca surgia no baú (Regra 769).
   - [x] Zelador passa 78% do dia andando (Regra 770). Na simulação: planície 72% para 38%.
   - [x] O preparo do terreno desfaz o bloco que o jogador colocou (Regra 771).
-  - [ ] Travadinhas de até 104 ms ao recalcular as ruas. Ruas em pedaços prontas (Regra 772). **Falta a busca de lote (`FreeZoneSearch.find`):** ela confere de novo, a cada segundo, os mesmos 32 lotes recusados, de 80 a 190 ms por vez. Correção planejada: lembrar a recusa por 1.200 tiques e parar no prazo de 15 ms do `SweepDeadline`, também em `LotAhead`.
+  - [x] Travadinhas de até 104 ms ao recalcular as ruas: ruas em pedaços e lote recusado fora por um minuto (Regra 772).
+  - [x] Fundidor do deserto insistia na areia do mesmo barranco, 40 vezes na bancada (Regra 774).
+  - [ ] 🟡 Plantação grande longe da pequena: na taiga simulada caiu a 25 blocos, e o fazendeiro anda entre as duas (trabalho 33% contra 62% com elas juntas). Falta o autor escolher se o lote da plantação deve puxar para perto da outra.
   - [ ] Falta fechar as versões 0.4.342 a 0.4.344: registro de cada versão, comparação final com a base, mutação do núcleo, JAR e instalação.
   - [ ] 🟡 Três cactos de `desert_small_house_7` não acham apoio e seguram a obra por até um dia (bancada). Prioridade baixa.
   - Decisões do autor em 26-12: `big_house_mod.nbt` fica no JAR; o lugar dos cavalos espera; dos itens que surgem, só a lã branca passa a ser produzida.

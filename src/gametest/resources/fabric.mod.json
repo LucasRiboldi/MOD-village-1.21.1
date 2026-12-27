@@ -351,6 +351,7 @@
       "com.villagecolony.fabric.integration.BigHouseLevelGameTest",
       "com.villagecolony.fabric.integration.FreeZoneMapGameTest",
       "com.villagecolony.fabric.integration.FreeZoneFarLotGameTest",
+      "com.villagecolony.fabric.integration.FreeZoneRefusalsGameTest",
       "com.villagecolony.fabric.integration.FoundationPreparationGameTest",
       "com.villagecolony.fabric.work.FoundationRepairGameTest",
       "com.villagecolony.fabric.work.MiningTargetGameTest",
