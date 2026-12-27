@@ -169,6 +169,28 @@ class ProfessionAssignerTest {
         }
     }
 
+    /** Regra 768: com muita rua por arrumar, quem está sem ofício vira Zelador, até três; um adulto fica livre. */
+    @Test
+    void aLongStreetQueueHiresTheIdleAsGroundskeepers() {
+        try {
+            GradeCrew.measureStreet(COLONY, 1_000);
+            addWorkers(COLONY, 11);
+            ProfessionAssigner.assignMissing(workers, COLONY, everyone(), 11);
+            assertEquals(2, groundskeepers(), "Regra 768: com onze adultos cabem dois Zeladores, e um adulto fica livre");
+
+            addWorkers(COLONY, 3);
+            ProfessionAssigner.assignMissing(workers, COLONY, everyone(), 14);
+            assertEquals(3, groundskeepers(), "Regra 768: a fila de rua não abriu a terceira vaga, ou passou dela");
+        } finally {
+            GradeCrew.clearAll();
+        }
+    }
+
+    private long groundskeepers() {
+        return workers.ofColony(COLONY).stream()
+                .filter(worker -> worker.profession().filter(ProfessionType.GROUNDSKEEPER::equals).isPresent()).count();
+    }
+
     /** Uma vila grande emprega oito, e só. */
     @Test
     void atFifteenAdultsThereIsOneOfEachProducer() {

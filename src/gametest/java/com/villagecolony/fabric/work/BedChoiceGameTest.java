@@ -80,6 +80,46 @@ public class BedChoiceGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * Regra 767: depois da troca, as duas camas continuam reservadas. No jogo da 0.4.336 a troca do amanhecer soltou a
+     * cama nova do fazendeiro, a vila a deu a um recém-nascido, e ele ficou 2.192 s sem cama.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bed_choice_reserved", tickLimit = 40)
+    public void theSwappedBedsStayReserved(TestContext context) {
+        floorAndBeds(context, WEST, EAST);
+
+        Colony colony = colonyOver(context);
+        VillagerEntity miner = worker(context, colony, ProfessionType.MINER, new BlockPos(4, Y + 1, 4));
+        VillagerEntity builder = worker(context, colony, ProfessionType.BUILDER, new BlockPos(6, Y + 1, 4));
+        BlockPos west = context.getAbsolutePos(WEST);
+        BlockPos east = context.getAbsolutePos(EAST);
+
+        context.waitAndRun(5, () -> {
+            int moved;
+            int free;
+            java.util.List<ColonyPos> offered;
+            try {
+                VillageFoundation.giveHome(context.getWorld(), miner, east);
+                VillageFoundation.giveHome(context.getWorld(), builder, west);
+                worksAt(miner, west.east());
+                worksAt(builder, east.west());
+
+                moved = BedChoice.reassign(context.getWorld(), colony, colony.bounds().orElseThrow());
+                var pois = context.getWorld().getPointOfInterestStorage();
+                free = pois.getFreeTickets(west) + pois.getFreeTickets(east);
+                offered = BedChoice.freeBeds(context.getWorld(), colony.bounds().orElseThrow());
+            } finally {
+                cleanUp(colony, miner, builder);
+                clearScenario(context);
+            }
+
+            context.assertTrue(moved == 2, "deviam mudar os dois, mudaram " + moved);
+            context.assertTrue(free == 0 && offered.isEmpty(),
+                    "Regra 767: a troca deixou cama de morador livre para outro: " + offered);
+            context.complete();
+        });
+    }
+
     /** Regra 506: o lenhador volta à casa do ofício, quem dormia nela fica com a cama dele, e o trabalho longe não o tira. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bed_choice_trade_home", tickLimit = 40)
     public void theTradeHomeBelongsToItsTrade(TestContext context) {

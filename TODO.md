@@ -8,6 +8,15 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **Pontos abertos depois da 0.4.336, opção C do autor (26-12): 0.4.341 a 0.4.344, esperam jogo.** Base: a 0.4.340 em quatro vilas simuladas de 4 dias.
+  - [x] Aldeões sem ofício: 16 de 33. A rua por arrumar abre vaga de Zelador (Regra 768, ADR-107).
+  - [x] Fazendeiro sem cama: a troca de cama deixava uma livre para outro morador (Regra 767).
+  - [ ] Pastor fecha 7 de 20 tarefas, e a lã branca surgia no baú.
+  - [ ] Zelador passa 78% do dia andando.
+  - [ ] O preparo do terreno desfaz o bloco que o jogador colocou.
+  - [ ] Travadinhas de até 104 ms ao recalcular as ruas.
+  - Decisões do autor em 26-12: `big_house_mod.nbt` fica no JAR; o lugar dos cavalos espera; dos itens que surgem, só a lã branca passa a ser produzida.
+  - [ ] 🟡 Criança parada embaixo da escada interna da casa grande (2 casos em 10 dias simulados), a dois blocos da cama. O resgate da noite funciona. Prioridade baixa.
 - [ ] 🔴 **20 notas do jogo da 0.4.336 (26-12, taiga), nota 67 contra 63 na taiga anterior; opção C: 0.4.338, 0.4.339 e 0.4.340 prontas (Regras 753 a 766, ADR-106), esperam jogo** — [Auditoria](docs/testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md).
   - [x] O nivelamento abre paredão de 3 em volta da praça: o plano a trata como parede de casa (notas 4 a 6). Conferir também a folga da mina.
   - [x] Árvore tirada deixa buraco por cerca de dois dias: o lado pronto só reabre com construção nova (notas 7 a 10).

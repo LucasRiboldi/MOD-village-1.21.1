@@ -139,6 +139,9 @@ public class HomeMoveGameTest implements FabricGameTest {
                         "a troca de casa não aconteceu: trabalhador em "
                                 + worker.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME)
                                 + ", vizinho em " + idle.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME));
+                var pois = context.getWorld().getPointOfInterestStorage();
+                context.assertTrue(pois.getFreeTickets(up) == 0 && pois.getFreeTickets(down) == 0,
+                        "Regra 767: a troca deixou cama de morador livre para outro");
 
                 // Controle: com ofício, o vizinho de cima não troca.
                 VillageColonyMod.WORKERS.register(idle.getUuid(), colony.id())

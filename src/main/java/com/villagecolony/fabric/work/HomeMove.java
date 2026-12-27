@@ -147,9 +147,8 @@ final class HomeMove {
             }
 
             BlockPos theirs = homeOf(partner.get()).orElseThrow();
-            PointOfInterestStorage pois = world.getPointOfInterestStorage();
-            pois.releaseTicket(old);
-            pois.releaseTicket(theirs);
+            VillageFoundation.leaveHome(world, villager);
+            VillageFoundation.leaveHome(world, partner.get());
             VillageFoundation.giveHome(world, partner.get(), old);
             VillageColonyMod.STORAGES.remove(partner.get().getUuid());
             bed = Optional.of(theirs);

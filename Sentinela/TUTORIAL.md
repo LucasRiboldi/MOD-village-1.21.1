@@ -104,6 +104,7 @@ O GameTest prova o mecanismo; o perfil `longo` mede o efeito, sem playtest manua
 - **`sim`:** `scripts/biome_sim.py plains desert taiga --days 3` sobe o servidor sem jogador
   (`gradlew runBiomeSim`), força os chunks da vila e acelera o tempo. Os relatórios ficam em
   `run/biome-sim/reports/<alvo>/`.
+  Para duas simulações ao mesmo tempo, rode cada uma numa cópia do projeto (`git worktree`) com `VC_SIM_PORT=1` e `VC_SIM_PORT=2`.
 - **`sim-gate`:** `scripts/sim_gate.py plains desert taiga` tira os números de cada alvo e grava `metrics.json`.
   Depois compara com `docs/testing/sim-baseline.json`, na mesma semente e no mesmo número de dias.
   Para comparar o expediente, a rodada e a base precisam usar a mesma versão de `VC_TIME`.

@@ -73,4 +73,18 @@ class GroundKeepersTest {
         assertEquals(java.util.EnumSet.of(ProfessionType.GROUNDSKEEPER), BuilderPaving.PAVERS,
                 "Regra 330: o construtor ainda calça a rua");
     }
+
+    @Test
+    @DisplayName("a rua por arrumar soma o que falta calçar e o que volta ao solo")
+    void theStreetToDoCountsBoth() {
+        java.util.UUID colony = java.util.UUID.randomUUID();
+
+        try {
+            assertEquals(0, GroundKeeper.streetToDo(colony), "sem leitura do grafo não há fila");
+            GroundKeeper.graphRead(colony, 90, 700);
+            assertEquals(790, GroundKeeper.streetToDo(colony), "Regra 768: a vaga de Zelador não viu a fila inteira");
+        } finally {
+            GroundKeeper.clearAll();
+        }
+    }
 }

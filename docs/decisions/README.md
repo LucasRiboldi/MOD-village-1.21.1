@@ -88,3 +88,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [104](ADR-104-vila-em-patamares.md) | No morro, menos chão plano à força, e a vila nasce em patamares | Aceita | |
 | [105](ADR-105-guarda-da-mina-e-segunda-fonte.md) | Uma guarda só para a casca da mina, e a segunda mina quando a primeira para | Aceita, candidata até o próximo jogo (0.4.337, Regras 751 e 752) | |
 | [106](ADR-106-vila-plana-entre-construcoes.md) | O chão é plano de uma construção até a próxima, com escadaria no meio do vão | Aceita, candidata até o próximo jogo (0.4.340, Regras 765 e 766) | |
+| [107](ADR-107-rua-por-arrumar-abre-vaga-de-zelador.md) | A rua por arrumar abre vaga de Zelador, até três por vila | Aceita, candidata até o próximo jogo (0.4.341, Regra 768) | |

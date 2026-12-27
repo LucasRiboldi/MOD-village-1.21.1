@@ -168,6 +168,9 @@ final class VillagerRegistration {
         com.villagecolony.core.worker.service.GradeCrew.measure(colony.id(), (int) VillageColonyMod.BUILDINGS
                 .ofColony(colony.id()).stream().filter(com.villagecolony.core.construction.model.Building::finished)
                 .count());
+        // E a rua por arrumar abre vaga de Zelador para quem está sem ofício (Regra 768).
+        com.villagecolony.core.worker.service.GradeCrew.measureStreet(colony.id(),
+                com.villagecolony.fabric.work.GroundKeeper.streetToDo(colony.id()));
         // A vaga a mais de quem vive de pedido só abre com fila (Regra 626).
         com.villagecolony.fabric.work.HiringQueue.measure(world, colony);
         int assigned = ProfessionAssigner.assignMissing(

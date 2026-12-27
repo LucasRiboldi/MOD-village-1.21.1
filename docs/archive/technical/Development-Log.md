@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.341, ofício e cama para os aldeões
+
+Primeira parte da opção C sobre os 18 pontos abertos depois do jogo da 0.4.336 (Regras 767 e 768, ADR-107). Antes do código, a 0.4.340 foi
+medida em quatro vilas simuladas de 4 dias (planície, savana, deserto e taiga), que servem de base para as quatro versões. O `biome_sim.py`
+aceita `VC_SIM_PORT`, para rodar duas simulações ao mesmo tempo em cópias separadas do projeto.
+Sentinela `fast` `20261227T014607Z`: 2453 unitários, 7 testes de propriedades e 1879 GameTests, sem falha.
+
 ## 26-12-2026 — 0.4.340, vila plana entre construções
 
 Terceira parte da opção C do [jogo da 0.4.336](../../testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md) (Regras 765 e 766, ADR-106). O plano foi medido antes do

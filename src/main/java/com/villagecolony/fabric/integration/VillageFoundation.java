@@ -307,6 +307,21 @@ public final class VillageFoundation {
         return true;
     }
 
+    /**
+     * O aldeão deixa a cama: solta a reserva e esquece a memória. Numa troca, cada um deixa a sua antes de receber a do
+     * outro (Regra 767): com a memória da cama velha, {@link #giveHome} soltaria de novo a reserva dela, que já é do outro.
+     * A reserva da cama do bunker é da mina, e fica (ADR-080).
+     */
+    public static void leaveHome(ServerWorld world, VillagerEntity villager) {
+        villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME)
+                .filter(home -> home.dimension().equals(world.getRegistryKey()))
+                .map(GlobalPos::pos)
+                .filter(bed -> !com.villagecolony.fabric.brain.MineArea.isBunkerBed(bed))
+                .filter(bed -> world.getPointOfInterestStorage().getType(bed).isPresent())
+                .ifPresent(world.getPointOfInterestStorage()::releaseTicket);
+        villager.getBrain().forget(MemoryModuleType.HOME);
+    }
+
     /** A metade da cabeça de uma cama, a partir do pé. */
     private static BlockPos headOf(ServerWorld world, BlockPos foot) {
         BlockState state = world.getBlockState(foot);

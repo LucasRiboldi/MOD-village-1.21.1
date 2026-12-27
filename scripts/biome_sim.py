@@ -39,7 +39,9 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUN = os.path.join(ROOT, "run", "biome-sim")
 REPORTS = os.path.join(RUN, "reports")
-RCON_PORT = 25576
+# Duas bancadas ao mesmo tempo, em cópias de trabalho diferentes: a segunda roda com VC_SIM_PORT=2.
+PORT_SHIFT = int(os.environ.get("VC_SIM_PORT", "0"))
+RCON_PORT = 25576 + PORT_SHIFT
 DEFAULT_SEED = "20261020"
 
 # nome: (modo, bioma fixo ou None, estrutura a localizar, estrutura a colocar ou None)
@@ -159,6 +161,7 @@ def write_server_files(level, seed, password):
         "level-name": level,
         "level-seed": seed,
         "online-mode": "false",
+        "server-port": str(25565 + 20 * PORT_SHIFT),
         "enable-rcon": "true",
         "rcon.port": str(RCON_PORT),
         "rcon.password": password,

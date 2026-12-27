@@ -299,12 +299,12 @@ public final class ProfessionAssigner {
         }
 
         // A vaga de Zelador é da primeira leva: abre quando as funções dela estão ocupadas, menos o pastor, que fica com o
-        // adulto seguinte (Regra 439); depois da falta de comida (Regra 330). A segunda abre quando o chão da vila não
-        // anda (ADR-063, Regra 357).
+        // adulto seguinte (Regra 439); depois da falta de comida (Regra 330). As outras abrem com o chão
+        // parado, na vila grande ou com muita rua por arrumar (ADR-063, Regras 357, 451 e 768).
         if (firstBatchHasRoomForTheKeeper(counts, policies)
-                && counts.values().stream().mapToInt(Integer::intValue).sum() < adultPopulation && policies.policyOf(ProfessionType.GROUNDSKEEPER).enabled()
-                && counts.getOrDefault(ProfessionType.GROUNDSKEEPER, 0)
-                        < GradeCrew.keepers(colonyId)
+                && policies.policyOf(ProfessionType.GROUNDSKEEPER).enabled()
+                && GradeCrew.hasVacancy(colonyId, counts.getOrDefault(ProfessionType.GROUNDSKEEPER, 0),
+                        adultPopulation - counts.values().stream().mapToInt(Integer::intValue).sum())
                 && (candidate == null || !candidate.isShunning(ProfessionType.GROUNDSKEEPER))) {
             if (colonyId != null) {
                 HiringLog.record(colonyId, ProfessionType.GROUNDSKEEPER, HiringLog.Outcome.FILLED);

@@ -315,13 +315,9 @@ final class BedChoice {
 
         List<BedPlan.Move> done = moves.stream().filter(move -> !failed.contains(move.id())).toList();
 
-        // Numa troca as duas camas se soltam antes de alguma ser dada: dar primeiro acharia a outra ocupada.
+        // Numa troca os dois deixam a cama antes de receber a do outro: dar primeiro acharia a outra ocupada (Regra 767).
         for (BedPlan.Move move : done) {
-            BlockPos from = MinecraftTypeAdapter.toBlockPos(move.from());
-
-            if (pois.getType(from).isPresent()) {
-                pois.releaseTicket(from);
-            }
+            VillageFoundation.leaveHome(world, Objects.requireNonNull(villagers.get(move.id())));
         }
 
         for (BedPlan.Move move : done) {

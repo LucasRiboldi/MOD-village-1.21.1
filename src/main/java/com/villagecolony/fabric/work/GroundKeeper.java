@@ -273,6 +273,12 @@ public final class GroundKeeper {
         GRAPH.put(colonyId, new long[] {toPave, offLine});
     }
 
+    /** Quantas colunas de rua faltam na última leitura do grafo: a calçar e a devolver ao solo (Regra 768). */
+    public static int streetToDo(UUID colonyId) {
+        long[] graph = GRAPH.getOrDefault(colonyId, new long[2]);
+        return (int) (graph[0] + graph[1]);
+    }
+
     /** A última leitura do grafo já encontrou serviço para o Zelador. */
     static boolean hasRoadDemand(UUID colonyId) {
         long[] graph = GRAPH.get(colonyId);

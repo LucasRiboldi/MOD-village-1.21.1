@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.340%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.341%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.340 alpha**, candidata de 26-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.340](docs/releases/v0.4.340.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.341 alpha**, candidata de 26-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.341](docs/releases/v0.4.341.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.340 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+Comece a **0.4.341 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
 lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
@@ -1211,6 +1211,8 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 764 | **A caminhada longa do turno não para entre os trechos** (opção C do autor 26-12, jogo da 0.4.336: lenhador 50% parado; completa as Regras 458 e 698). Quem nivela e chegou ao fim de um trecho recebe o seguinte em até 1 segundo, e não na passada de 10. Candidata | `GradeWorkGameTest` |
 | 765 | **O chão é plano de uma construção até a próxima** (opção C do autor 26-12, jogo da 0.4.336, notas 1 a 3: "todos blocos acima da base de uma estrutura ate a proxima estrutura devem ser retirado para um acesso livre de toda area" e "tentar que toda vila fique mais plana e acessivel por escadaria"; ADR-106; emenda as Regras 556, 685, 691, 708 e 727). No vão de até 48 blocos entre duas construções, cada coluna vai à altura da mais perto: o que está acima sai, e a baixada é aterrada. Duas alturas se encontram numa escadaria do próprio chão, no meio do vão. O paredão do vão também sai. Fora da vila continuam os 16 blocos em volta de cada construção. A árvore, o chão do jogador e a frente das portas ficam como antes. Candidata | `GradeOwnersTest`, `GradeSidesTest`, `LevelledSidesTest`, `GradeSidesGameTest` |
 | 766 | **O vão entre as casas já nasce plano** (opção C do autor 26-12, jogo da 0.4.336, notas 1 a 3; ADR-106; completa as Regras 730 e 747). Na criação do mundo vale a mesma medida da Regra 765, entre as casas. Ficam de fora a água, o que está a mais de 6 blocos da altura da casa e o lugar da escadaria entre duas alturas. Em volta do miolo, entre duas partes da vila em alturas diferentes, o chão passa de uma à outra em degraus de 1. Candidata | `VillageApronsTest`, `VillageBlendTest`, `VillagePiecesGameTest` |
+| 767 | **A cama trocada continua com dono** (opção C do autor 26-12, ponto 4: "fazendeiro 2.192 s sem cama"; completa as Regras 580, 624 e 625). Quando dois moradores trocam de cama, os dois largam a reserva antiga antes de pegar a nova. Antes o segundo soltava, ao mudar, a cama que o primeiro tinha acabado de receber, e ela ficava livre para outro morador. A cama do bunker do mineiro não é solta (ADR-080). Candidata | `BedChoiceGameTest`, `HomeMoveGameTest` |
+| 768 | **A rua por arrumar abre vaga de Zelador** (opção C do autor 26-12, pontos 1 e 3: "16 de 33 aldeões sem ofício"; ADR-107; emenda as Regras 330, 357 e 451). O que falta calçar mais o caminho fora da linha, na última leitura do grafo, pede um Zelador a cada 150 blocos, até três por vila. Só entra quem está sem ofício, e um adulto livre sempre sobra para o próximo ofício. As vagas das Regras 357 e 451 continuam iguais. Candidata | `GradeCrewTest`, `ProfessionAssignerTest`, `GroundKeepersTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1474,6 +1476,7 @@ precisam **concordar**.
 | 556 | Emenda de 26-12 (Regra 765) | No vão entre duas construções o corte vai até a altura da mais perto, e nunca abaixo dela |
 | 651, 691 | Emenda de 26-12 (Regra 765) | A construção nova reabre os lados das que estão a até 48 blocos, e o vão novo muda o chão pronto que não está na altura dele |
 | 730 | Emenda de 26-12 (Regra 766) | Entre duas casas o patamar é o vão inteiro |
+| 330, 357, 451 | Emenda de 26-12 (Regra 768) | A vila pode ter até três Zeladores quando a rua por arrumar passa de 150 blocos por Zelador |
 
 ---
 
