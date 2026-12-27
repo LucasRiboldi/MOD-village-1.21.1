@@ -468,5 +468,141 @@
     14
    ]
   }
+ },
+ {
+  "versao": "0.4.343",
+  "vila": "82c4c0b3",
+  "bioma": "taiga",
+  "minutos": 802,
+  "aldeoes": 44,
+  "nasceu": {
+   "a_pe": 96.9,
+   "a_pe_perto": 97.9,
+   "anda_maior2": 4.5,
+   "anda_de2": 7.3,
+   "perto_maior2": 8.0,
+   "perto_de2": 17.4
+  },
+  "medidas": {
+   "a_pe": 97.4,
+   "a_pe_perto": 98.9,
+   "anda_maior2": 3.3,
+   "anda_de2": 3.8,
+   "perto_maior2": 5.2,
+   "perto_de2": 26.4,
+   "perdido": 37.1,
+   "andando": 35.8,
+   "oficios_fora": 66.7,
+   "paradas": 4.07,
+   "obras_dia": 1.45,
+   "ligadas": 100.0,
+   "camas": 105.2,
+   "ciclo_medio": 106.3,
+   "ciclo_p95": 211.4,
+   "surgidos": 58.3,
+   "mina_parada": 0.0,
+   "defeitos": 1,
+   "regressoes": 0
+  },
+  "regua": 3,
+  "nota": 61,
+  "grupos": {
+   "Terreno": [
+    9.7,
+    23
+   ],
+   "Aldeões": [
+    13.3,
+    27
+   ],
+   "Vila": [
+    10.4,
+    14
+   ],
+   "Peso no jogo": [
+    5.0,
+    10
+   ],
+   "Blocos com origem": [
+    2.4,
+    4
+   ],
+   "Mina": [
+    8.0,
+    8
+   ],
+   "Notas do autor": [
+    12.7,
+    14
+   ]
+  }
+ },
+ {
+  "versao": "0.4.343",
+  "vila": "549cb84c",
+  "bioma": "desert",
+  "minutos": 846,
+  "aldeoes": 49,
+  "nasceu": {
+   "a_pe": 98.7,
+   "a_pe_perto": 99.4,
+   "anda_maior2": 2.6,
+   "anda_de2": 4.3,
+   "perto_maior2": 4.4,
+   "perto_de2": 9.0
+  },
+  "medidas": {
+   "a_pe": 98.7,
+   "a_pe_perto": 99.5,
+   "anda_maior2": 1.3,
+   "anda_de2": 0.9,
+   "perto_maior2": 1.9,
+   "perto_de2": 7.2,
+   "perdido": 42.5,
+   "andando": 30.6,
+   "oficios_fora": 88.9,
+   "paradas": 7.58,
+   "obras_dia": 1.47,
+   "ligadas": 100.0,
+   "camas": 93.6,
+   "ciclo_medio": 124.3,
+   "ciclo_p95": 277.3,
+   "surgidos": 67.3,
+   "mina_parada": 13.9,
+   "defeitos": 1,
+   "regressoes": 0
+  },
+  "regua": 3,
+  "nota": 59,
+  "grupos": {
+   "Terreno": [
+    18.1,
+    23
+   ],
+   "Aldeões": [
+    8.6,
+    27
+   ],
+   "Vila": [
+    10.0,
+    14
+   ],
+   "Peso no jogo": [
+    3.5,
+    10
+   ],
+   "Blocos com origem": [
+    2.2,
+    4
+   ],
+   "Mina": [
+    3.6,
+    8
+   ],
+   "Notas do autor": [
+    12.7,
+    14
+   ]
+  }
  }
 ]

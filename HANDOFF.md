@@ -2,13 +2,12 @@
 
 ## ⭐ Retomada — comece aqui (2026-12-27)
 
-**Onde parou.** A 0.4.343 está pronta e instalada no TLauncher do autor. As versões 0.4.295 a 0.4.343 vão para a `main`
-no PR da branch `feat/0.4.295-terreno-em-degraus`. A última publicada no GitHub é a 0.4.294. O último jogo do autor foi
-o da 0.4.336 (taiga, nota 67). As versões 0.4.337 a 0.4.343 não foram jogadas.
+**Onde parou.** A 0.4.343 está na `main` (PR 172) e foi jogada em 27-12 em dois mundos longos: taiga 61 e deserto 59
+([auditoria](docs/testing/relatorios/jogo-20261227-0238-04343-taiga-deserto-auditoria.md)). Foi só leitura: nenhum código mudou. A última versão publicada no GitHub é a 0.4.294.
 
-**Próximo passo.** Esperar o autor jogar a 0.4.343 em mundo novo. Quando ele disser que jogou, use a skill
-`vc-log-driven-fix`: nota de 0 a 100, comparação com o jogo anterior, o que piorou e três opções. Não publique release
-sem pedido.
+**Próximo passo.** O autor escolhe entre três opções no fim da auditoria. Depois da escolha, comece pelo teste que falha.
+A lentidão vem de `MineStoneLevels`, `MineRock` e `MineRoute.protects` (Mineiro) e de `GradeWork.nearest` (nivelamento).
+Não publique release sem pedido.
 
 **Leia nesta ordem.**
 1. [Como trabalhar com o autor](docs/agentes/Como-trabalhar-com-o-autor.md), se você é novo aqui.
@@ -20,9 +19,9 @@ sem pedido.
 ADR-108, commit P0.92, versão 0.4.344.
 
 **Abertos que mais pesam.**
-1. Pastor e Lenhador ficam parados num canto por até 3 minutos, e o Pastor da taiga perde 38% a 42% do dia. Sem causa.
-2. Lenhador da savana e do deserto para cerca de 75 segundos a cada árvore sem caminho.
-3. Plantação grande longe da pequena: falta o autor escolher se o lote deve puxar para perto.
+1. Lentidão do Mineiro e do nivelamento em vila velha.
+2. Cama enterrada: 16 mortes na taiga.
+3. Mineiros presos no deserto: falta provar qual passo da escada falha.
 
 ### Registro por versão
 
