@@ -237,6 +237,67 @@ public class SingleRoadGraphGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 772: acabada a varredura, o grafo é montado e publicado em pedaços, vários tiques adiante; até o último vale o
+     * de antes, e o pedido de releitura que chega no meio não se perde.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "single_graph_slices", tickLimit = 20)
+    public void theGraphIsPublishedInSlices(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 96, 1)).add(2_880_000, 0, 2_880_000);
+        Scenario scenario = Scenario.open(world, origin);
+        java.util.UUID id = scenario.colony.id();
+        long now = world.getTime();
+
+        try {
+            scenario.colony.restoreBounds(new VillageBounds(origin.getX(), origin.getY(), origin.getZ(),
+                    origin.getX() + SIZE, origin.getY() + 5, origin.getZ() + SIZE));
+            for (long at = now - com.villagecolony.core.colony.model.Colony.SETTLE_TICKS; at <= now; at += 20) {
+                scenario.colony.attend(at);
+            }
+            RoadGraphRefresh.requestNow(id);
+
+            for (int tick = 0; tick < 40 && !RoadGraphRefresh.isPublishing(id); tick++) {
+                RoadGraphRefresh.step(world, scenario.colony, now);
+            }
+
+            context.assertTrue(RoadGraphRefresh.isPublishing(id), "a varredura não abriu a publicação em pedaços");
+
+            int slices = 0;
+
+            while (RoadGraphRefresh.isPublishing(id) && slices < 400) {
+                context.assertTrue(slices > 3 || scenario.store.plannedGraph(id).isEmpty(),
+                        "Regra 772: o grafo saiu no pedaço " + slices + ", antes de a montagem acabar");
+                com.villagecolony.core.coordination.TickSlices.tick(System::nanoTime, 0);
+                slices++;
+
+                if (slices == 2) {
+                    RoadGraphRefresh.requestNow(id);
+                }
+            }
+
+            RoadGraph sliced = scenario.store.plannedGraph(id).orElseThrow();
+
+            context.assertTrue(slices >= 6, "Regra 772: a publicação inteira coube em " + slices + " pedaços");
+
+            // O pedido do meio da publicação: a releitura seguinte começa já, sem esperar 30 segundos.
+            for (int tick = 0; tick < 40 && !RoadGraphRefresh.isPublishing(id); tick++) {
+                RoadGraphRefresh.step(world, scenario.colony, now);
+            }
+
+            context.assertTrue(RoadGraphRefresh.isPublishing(id), "Regra 772: o pedido feito durante a publicação se perdeu");
+
+            RoadGraphRefresh.scanNow(world, scenario.colony);
+            context.assertTrue(scenario.store.plannedGraph(id).orElseThrow().equals(sliced),
+                    "Regra 772: o grafo em pedaços mudou na releitura do mesmo chão");
+        } finally {
+            com.villagecolony.core.coordination.TickSlices.clearAll();
+            scenario.close(world, origin);
+        }
+
+        context.complete();
+    }
+
     /** Uma plataforma de grama com a colônia no meio e uma boca de mina ao sul, a entrada que a malha liga. */
     private record Scenario(ColonyFixture fixture, Colony colony, RoadGraphStore store, Set<ColonyPos> paths) {
 

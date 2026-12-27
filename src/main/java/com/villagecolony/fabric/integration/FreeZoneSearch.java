@@ -81,6 +81,7 @@ final class FreeZoneSearch {
         }
 
         UUID colonyId = colony.id();
+        long began = System.nanoTime();
         List<Choice> choices = new ArrayList<>(choices(colony, map, from, shapes, false));
         choices.addAll(choices(colony, map, from, shapes, true));
 
@@ -90,6 +91,7 @@ final class FreeZoneSearch {
         }
 
         List<Choice> ordered = nearestFirst(choices, from.getX(), from.getZ());
+        long mapped = System.nanoTime(); // o custo de cada metade vai na linha do log (Regra 772)
 
         int checked = 0;
         for (Choice choice : ordered.subList(0, Math.min(2 * TRIES, ordered.size()))) {
@@ -100,16 +102,18 @@ final class FreeZoneSearch {
 
             if (site.isPresent()) {
                 VillageColonyMod.LOGGER.info("VC_FREE_MAP colony={} lot={},{} size={}x{} door={} setback={} reach={}"
-                                + " steps={} shapes={} candidates={} checked={} rule=415,420,456",
+                                + " steps={} shapes={} candidates={} checked={} map_us={} check_us={} rule=415,420,456",
                         colonyId.toString().substring(0, 8), choice.candidate().originX(), choice.candidate().originZ(),
                         choice.candidate().sizeX(), choice.candidate().sizeZ(), choice.candidate().door(),
                         choice.candidate().setback(), choice.far() ? "far" : "road", choice.candidate().setback(),
-                        shapes.size(), ordered.size(), checked);
+                        shapes.size(), ordered.size(), checked, (mapped - began) / 1_000,
+                        (System.nanoTime() - mapped) / 1_000);
                 return site;
             }
         }
 
-        FreeZoneMap.reportSearch(world, colonyId, "live_rejected", shapes.size(), ordered.size(), checked);
+        FreeZoneMap.reportSearch(world, colonyId, "live_rejected map_us=" + (mapped - began) / 1_000 + " check_us="
+                + (System.nanoTime() - mapped) / 1_000, shapes.size(), ordered.size(), checked);
         return Optional.empty();
     }
 

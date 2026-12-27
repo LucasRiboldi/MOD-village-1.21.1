@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.core.coordination.WorkCost;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
@@ -73,49 +74,35 @@ public final class StrandedEscape {
 
     /** Uma passagem por segundo, para todos os encalhados. */
     public static void tick(ServerWorld world) {
-        // Quem está num curral sai pelo portão ou pula a cerca, sem esperar
-        // ser marcado encalhado — E52, 2026-10-01. Ver PenEscape.
-        PenEscape.tick(world);
-        WaterRescue.tick(world); // preso na água a céu aberto: margem, depois gelo sob o pulo (Regra 285)
+        // Quem está num curral sai pelo portão ou pula a cerca, sem esperar ser marcado encalhado (E52).
+        part("pen", () -> PenEscape.tick(world));
+        part("water", () -> WaterRescue.tick(world)); // preso na água a céu aberto: margem, depois gelo sob o pulo (Regra 285)
 
         // Quem foi marcado larga o trabalho, fora do laço do ofício que o
         // marcou; e quem sobe pula e pisa a cada tique — ver ClimbOut.
         StrandedWorkers.dropMarkedJobs();
-        ClimbOut.tick(world);
+        part("climb", () -> ClimbOut.tick(world));
 
         if (world.getTime() % PASS_EVERY != 0) {
             return;
         }
 
-        // O rastro de quem anda solto: o caminho de volta, se ele encalhar.
-        MineReturn.record(world);
+        part("trail", () -> MineReturn.record(world)); // o caminho de volta de quem anda solto, se ele encalhar
+        part("time", () -> WorkTime.sample(world)); // Regra 50
+        part("pickup", () -> GroundPickup.pass(world)); // quem está à toa recolhe do chão o que a obra espera (Regra 48)
+        part("leaves", () -> LeafPaths.pass(world));
+        part("lots", () -> SweepCadence.pass(world)); // a busca de lote não espera o ciclo com jogador na vila
+        part("home", () -> HomeMove.pass(world)); // quem desistiu abaixo do trabalho muda de casa
+        part("beds", () -> BedChoice.pass(world)); // ao amanhecer, cada um vai para a cama mais perto do trabalho (Regra 74)
+        part("out", () -> StrandedWorkers.all().forEach(workerId -> pass(world, workerId)));
+        part("night", () -> NightHome.pass(world)); // quem não acha caminho até a cama vai para ela (ADR-036 15)
+        part("backfill", () -> EscapeBackfill.tick(world)); // quem já saiu tampa a escada, um bloco por passagem (N10)
+        part("gates", () -> FencedIn.tick(world)); // o portão aberto para sair do cercado fecha de novo (E52)
+    }
 
-        // E o tempo de cada um — Regra 50. Ver WorkTime.
-        WorkTime.sample(world);
-
-        // Quem está à toa recolhe do chão o que a obra espera — B-1, Regra 48.
-        GroundPickup.pass(world);
-        LeafPaths.pass(world);
-
-        // A vila com jogador dentro não espera o ciclo para continuar a busca
-        // de lote — estudo de 01-10, §7-A. Ver SweepCadence.
-        SweepCadence.pass(world);
-
-        HomeMove.pass(world); // quem desistiu abaixo do trabalho muda de casa (2026-10-21)
-        BedChoice.pass(world); // ao amanhecer, cada um vai para a cama mais perto do trabalho (Regra 74)
-
-        for (UUID workerId : StrandedWorkers.all()) {
-            pass(world, workerId);
-        }
-
-        // À noite, quem não acha caminho até a cama vai para ela — ADR-036 15.
-        NightHome.pass(world);
-
-        // Quem já saiu tampa a escada, um bloco por passagem — N10.
-        EscapeBackfill.tick(world);
-
-        // E o portão aberto para sair do cercado fecha de novo — E52.
-        FencedIn.tick(world);
+    /** Cada parte da passagem tem o custo dela na {@code VC_COST_TICK}, já contado no total da classe (Regras 740 e 772). */
+    private static void part(String name, Runnable body) {
+        WorkCost.run("StrandedEscape_" + name, body);
     }
 
     static void pass(ServerWorld world, UUID workerId) {

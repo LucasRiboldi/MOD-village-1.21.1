@@ -74,10 +74,22 @@ public final class BuilderApproach {
                 new net.minecraft.util.math.Box(target), entity -> entity.isAlive()).isEmpty();
     }
 
+    /** Se pôr esta peça ali soterraria alguém. A peça sem corpo (tocha, trilho, muda) nunca soterra (Regra 773). */
+    static boolean wouldBury(ServerWorld world, BlockPos target, net.minecraft.block.BlockState piece) {
+        return !piece.getCollisionShape(world, target).isEmpty() && someoneStandsIn(world, target);
+    }
+
+    /** O mesmo, pela peça da planta. */
+    static boolean wouldBury(ServerWorld world, BlockPos target, com.villagecolony.core.construction.model.BlueprintBlock piece) {
+        return com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toBlock(piece.block())
+                .map(block -> wouldBury(world, target, block.getDefaultState())).orElse(false);
+    }
+
     /**
      * Tira do lugar quem está parado onde o bloco vai, empurrando-o para um espaço livre ao
      * lado — a obra não pode ficar refém de um aldeão (ou do gado) que não sai (bug 0.3.53:
-     * 84 peças adiadas por "someone kept standing", o construtor preso em 97% bloqueado).
+     * 84 peças adiadas por "someone kept standing", o construtor preso em 97% bloqueado). O vizinho livre é o da
+     * altura dos pés dele: com a cabeça no lugar da peça, o chão está um bloco abaixo dela (Regra 773).
      *
      * @return se havia alguém e ele foi movido
      */
@@ -91,7 +103,7 @@ public final class BuilderApproach {
 
         for (var entity : occupants) {
             for (net.minecraft.util.math.Direction side : net.minecraft.util.math.Direction.Type.HORIZONTAL) {
-                BlockPos to = target.offset(side);
+                BlockPos to = target.offset(side).withY(entity.getBlockY());
 
                 if (world.getBlockState(to).getCollisionShape(world, to).isEmpty()
                         && world.getBlockState(to.up()).getCollisionShape(world, to.up()).isEmpty()

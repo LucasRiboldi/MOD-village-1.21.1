@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 653
+- **Cita a regra:** 655
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -138,7 +138,7 @@ classe prova menos ainda.
 | 125 | Quem assenta o caminho (autor 10-27, D6): o pedreiro, o carpinteiro e o fundidor sem tare… | classe | DesertGraphGroundGameTest, GraphOnlyPathsGameTest, GroundKeeperGameTest |
 | 126 | Peça colorida sai branca (autor 10-27, item 5; jogo da 0.3.93: 64 "cama sem lã" e lã pret… | classe | BigHouseEntranceGameTest, BigHouseFoundationGameTest, BigHouseModBlueprintGameTest |
 | 127 | Ajudas de quem está sem tarefa do ofício, cada uma com um ofício fixo (autor 10-27, item… | cita | ColonyTorchesGameTest, MineLightRingGameTest |
-| 128 | Nenhuma profissão espera mais de 5 minutos por nada (autor 10-27, emenda 11-02): 300 s se… | cita | IdleWatchGameTest |
+| 128 | Nenhuma profissão espera mais de 5 minutos por nada (autor 10-27, emenda 11-02): 300 s se… | cita | IdleWatchGameTest, WoolSupplyGameTest |
 | 129 | O nome sobre a cabeça tem a cor do estado (autor 10-27): laranja no ofício, azul em ajuda… | classe | ActionJournalGameTest, GradeWorkGameTest, IdleRoutineGameTest |
 | 130 | Cinco animais no mesmo poste pedem curral, com prioridade (autor 10-27): o curral do esti… | cita | CrowdedPostGameTest |
 | 131 | O chão em volta da obra nova fica na altura da rua (autor 10-27; o anel e a rampa viraram… | cita | DuneCutGameTest |
@@ -449,7 +449,7 @@ classe prova menos ainda.
 | 436 | Um grafo só (autor 09-12, L4 9🅰️ e opção B da etapa 4, ADR-065): o grafo de ruas é sempre… | cita | CityStreetsTest, StreetHubTest, TestHouse |
 | 437 | Andar não é calçar (autor 09-12, opção C do deserto sem grafo, ADR-065): o terreno do tra… | cita | CityStreetsTest, DesertGraphGroundGameTest, RoadLinesGraphTest |
 | 438 | A rua do deserto nasce em caminho de areia (autor 09-12, opção B da pesquisa docs/researc… | cita | DesertStreetPathGameTest, VillageSquareGroundGameTest |
-| 439 | O Zelador é da primeira leva (autor 09-12, opção C do Zelador no deserto: a bancada do de… | cita | HiringGapsTest, ProfessionAssignerTest, ProfessionFloorTest |
+| 439 | O Zelador é da primeira leva (autor 09-12, opção C do Zelador no deserto: a bancada do de… | cita | GradeCrewTest, HiringGapsTest, ProfessionAssignerTest |
 | 440 | No deserto a linha inteira vira caminho de areia (autor 09-12, opção C com "ele troca os… | cita | DesertGraphGroundGameTest, PathTrimKeeperGameTest |
 | 441 | O Zelador nivela entre as vezes de calçar, e no deserto a linha é nivelada antes da calça… | cita | KeeperShiftGameTest, KeeperShiftTest, RoadRulesGameTest |
 | 442 | Ruas paralelas em quarteirões e a ponta de cada lado andando 1 bloco por dia (autor 09-12… | cita | CityStreetsTest, GraphStabilityGameTest, PlannedGraphEdgesTest |
@@ -776,3 +776,5 @@ classe prova menos ainda.
 | 764 | A caminhada longa do turno não para entre os trechos (opção C do autor 26-12, jogo da 0.4… | cita | GradeWorkGameTest |
 | 765 | O chão é plano de uma construção até a próxima (opção C do autor 26-12, jogo da 0.4.336,… | cita | GradeOwnersTest, GradeSettledGameTest, GradeSidesGameTest |
 | 766 | O vão entre as casas já nasce plano (opção C do autor 26-12, jogo da 0.4.336, notas 1 a 3… | cita | VillageApronsTest, VillageBlendTest, VillagePiecesGameTest |
+| 767 | A cama trocada continua com dono (opção C do autor 26-12, ponto 4: "fazendeiro 2.192 s se… | cita | BedChoiceGameTest, HomeMoveGameTest |
+| 768 | A rua por arrumar abre vaga de Zelador (opção C do autor 26-12, pontos 1 e 3: "16 de 33 a… | cita | GradeCrewTest, GroundKeepersTest, ProfessionAssignerTest |

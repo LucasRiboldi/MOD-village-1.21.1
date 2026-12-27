@@ -123,12 +123,13 @@ final class GradeWork {
         BlockPos at = new BlockPos(target[0], GradeColumns.topOf(world, target[0], target[1]),
                 target[1]);
 
-        if (!beside(keeper.getBlockPos(), at)) {
+        if (!GroundReach.canTouch(keeper.getBlockPos(), at)) {
             target[3] += elapsed;
 
             if (target[3] > GIVE_UP_AFTER
                     || GradePick.stalled(target, keeper.getBlockX(), keeper.getBlockZ(), elapsed, STALL_AFTER)) {
                 GradeNotes.giveUp(colony.id(), today, at.getX(), at.getZ());
+                GroundReach.leave(today, keeper.getUuid(), at.getX(), at.getZ());
                 release(colony.id(), keeper.getUuid());
                 KeeperLog.gaveUp(keeper.getUuid(), "grade_out_of_reach");
                 return 0;
@@ -193,7 +194,7 @@ final class GradeWork {
     /** Se este Zelador já está ao lado da coluna dele: a passada não espera os 10 s (Regra 458). */
     static boolean arrived(ServerWorld world, UUID colonyId, VillagerEntity keeper) {
         return targetOf(colonyId, keeper.getUuid())
-                .map(target -> beside(keeper.getBlockPos(), new BlockPos(target[0],
+                .map(target -> GroundReach.canTouch(keeper.getBlockPos(), new BlockPos(target[0],
                         GradeColumns.topOf(world, target[0], target[1]), target[1])))
                 .orElse(false);
     }
@@ -212,18 +213,6 @@ final class GradeWork {
                         .filter(item -> GradeColumns.pending(world, item)).toList(), item -> com.villagecolony.fabric.integration.ActiveArea.covers(world, item[0], item[1]),
                         GradeNotes.refusalsOn(colony.id(), state.day), item -> GradeNotes.column(item[0], item[1])))
                 .orElse("grade_no_plan");
-    }
-
-    /**
-     * Se o Zelador está ao lado da coluna: a até {@code REACH + 1} na horizontal, e a até o mesmo tanto acima ou abaixo, porque
-     * o chão em volta da coluna a nivelar é de outra altura.
-     */
-    static boolean beside(BlockPos keeper, BlockPos column) {
-        int reach = PathPaving.REACH + 1;
-        long dx = (long) keeper.getX() - column.getX();
-        long dz = (long) keeper.getZ() - column.getZ();
-
-        return dx * dx + dz * dz <= (long) reach * reach && Math.abs(keeper.getY() - column.getY()) <= reach;
     }
 
     /**
@@ -273,11 +262,11 @@ final class GradeWork {
         BlockPos from = keeper.getBlockPos();
         int best = GradePick.atHand(state.queue.items(), state.queue.next(), from.getX(), from.getZ(), PathPaving.REACH + 1,
                 item -> GradeSectors.allows(colonyId, keeper.getUuid(), state.survey, item, world.getTime())
-                        && canTake(world, state, item, skipped) && beside(from, new BlockPos(item[0],
+                        && canTake(world, state, item, skipped) && GroundReach.canTouch(from, new BlockPos(item[0],
                         GradeColumns.topOf(world, item[0], item[1]), item[1])));
 
         if (best >= 0) {
-            assign(world, colonyId, state, keeper, take(state.queue.items().get(best)));
+            assign(world, colonyId, state, keeper, GradePick.take(state.queue.items().get(best)));
         }
     }
 
@@ -307,12 +296,19 @@ final class GradeWork {
 
         state.ring = Math.max(state.ring, GradeOrder.ringOf(items.get(first)[3]));
 
-        int picked = GradeSectors.choose(colonyId, keeper.getUuid(), state.survey, state.queue, first, keeper.getBlockPos(), world.getTime(),
-                item -> GradeNotes.awaitsPaving(colonyId, item[0], item[1]), item -> canTake(world, state, item, skipped));
+        BlockPos from = keeper.getBlockPos();
+        boolean street = GroundReach.staysByTheStreet(world, colonyId, keeper);
+        int picked = GradeSectors.choose(colonyId, keeper.getUuid(), state.survey, state.queue, first, from, world.getTime(),
+                item -> GradeNotes.awaitsPaving(colonyId, item[0], item[1]), item -> (!street || GroundReach.isBeside(from, item[0], item[1]))
+                        && !GroundReach.isLeft(state.day, keeper.getUuid(), item[0], item[1]) && canTake(world, state, item, skipped));
 
         state.crowded = picked < 0;
 
-        return picked < 0 ? null : take(items.get(picked));
+        if (state.crowded && street) {
+            KeeperLog.gaveUp(keeper.getUuid(), "grade_far_from_street");
+        }
+
+        return picked < 0 ? null : GradePick.take(items.get(picked));
     }
 
     /** As colunas que ninguém deve pegar agora: as largadas hoje e as dos outros Zeladores. */
@@ -320,11 +316,6 @@ final class GradeWork {
         Set<Long> skipped = new HashSet<>(GradeNotes.refusalsOn(colonyId, state.day));
         TARGETS.getOrDefault(colonyId, Map.of()).values().forEach(item -> skipped.add(GradeNotes.column(item[0], item[1])));
         return skipped;
-    }
-
-    /** O alvo do Zelador para a coluna escolhida: {x, z, alvo, tiques, linha, menor distância, parado}. */
-    private static int[] take(int[] item) {
-        return new int[] {item[0], item[1], item[2], 0, GradeColumns.onLine(item) ? 1 : 0, Integer.MAX_VALUE, 0};
     }
 
     /** Leva até {@code columns} colunas ao alvo de uma vez, pelo plano lido agora se preciso: a bateria. */
@@ -382,10 +373,14 @@ final class GradeWork {
 
     /** Se alguma coluna do anel aberto que ele pode nivelar agora fica a até {@code reach} blocos deste lugar (Regra 741). */
     static boolean hasPendingBeside(ServerWorld world, UUID colonyId, BlockPos at, int reach) {
-        State state = STATES.get(colonyId);
+        if (!hasPending(world, colonyId)) {
+            return false;
+        }
 
-        return state != null && state.queue.items().stream().skip(state.queue.next())
-                .filter(item -> GradeOrder.ringOf(item[3]) <= state.ring
+        State state = STATES.get(colonyId);
+        int open = Math.max(state.ring, GradeOrder.ringOf(state.queue.items().get(state.queue.next())[3]));
+
+        return state.queue.items().stream().skip(state.queue.next()).filter(item -> GradeOrder.ringOf(item[3]) <= open
                         && Math.max(Math.abs(item[0] - at.getX()), Math.abs(item[1] - at.getZ())) <= reach)
                 .anyMatch(item -> GradeColumns.pending(world, item) && GradeColumns.doable(world, state.survey, item));
     }

@@ -224,14 +224,17 @@ public final class ShepherdWork {
                 continue;
             }
 
-            // Com um animal na corda, na ronda do dia (Regra 329) ou na visita de abate (Regra 677), a tosquia espera.
-            if (ShepherdHerding.isHerding(entry.getKey()) || ShepherdRound.isWalking(entry.getKey())
-                    || ShepherdCull.isWalking(entry.getKey())) {
+            if (isBusyWithTheFlock(entry.getKey())) {
                 continue;
             }
 
             step(world, entry.getKey(), job);
         }
+    }
+
+    /** Com um animal na corda, na ronda do dia (Regra 329) ou na visita de abate (Regra 677), a tosquia espera. */
+    static boolean isBusyWithTheFlock(UUID shepherd) {
+        return ShepherdHerding.isHerding(shepherd) || ShepherdRound.isWalking(shepherd) || ShepherdCull.isWalking(shepherd);
     }
 
     private static void step(ServerWorld world, UUID workerId, Job job) {
@@ -354,6 +357,7 @@ public final class ShepherdWork {
         Item wool = ShepherdWool.of(sheep);
 
         sheep.setSheared(true);
+        ShepherdShearingTargets.sheared(sheep);
 
         // A grama ao pé do poste volta, para a lã voltar (PostGrass, autor 2026-10-20).
         PostGrass.forSheep(world, sheep);
@@ -372,6 +376,7 @@ public final class ShepherdWork {
                 job.collected);
         ActionJournal.action(villager.getUuid(), "SHEARED", ActionJournal.idOf(wool), dropped - leftOver, null, "");
         WorkerStrikes.worked(villager.getUuid(), job.task);
+        EmptySweeps.found(job.task.colonyId(), job.task.targetResource()); // a espera entre buscas volta a um minuto
 
         release(villager.getUuid(), job);
     }
@@ -409,13 +414,13 @@ public final class ShepherdWork {
 
     private static void setAside(ServerWorld world, VillagerEntity villager, Job job, SheepEntity sheep, String reason) {
         UUID workerId = villager.getUuid();
-        job.targets.pause(world.getTime(), sheep);
+        long ticks = job.targets.pause(world.getTime(), sheep);
         BlockPos at = sheep.getBlockPos();
         ActionJournal.action(workerId, "SET_ASIDE", "sheep", 0, at,
                 reason + "; shepherd at " + villager.getBlockPos().toShortString()
-                        + "; sheep=" + sheep.getUuid() + "; ticks=" + ShepherdShearingTargets.WAIT);
+                        + "; sheep=" + sheep.getUuid() + "; ticks=" + ticks);
         VillageColonyMod.LOGGER.info("VC_SHEEP_WAIT shepherd={} sheep={} at={} reason={} ticks={}",
-                workerId, sheep.getUuid(), at.toShortString(), reason, ShepherdShearingTargets.WAIT);
+                workerId, sheep.getUuid(), at.toShortString(), reason, ticks);
         release(workerId, job);
     }
 

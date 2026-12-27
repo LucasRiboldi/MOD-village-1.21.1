@@ -51,4 +51,59 @@ public class BuilderShoveGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /** A tocha não soterra ninguém: quem encosta no lugar dela não segura a obra (Regra 773). O bloco cheio, sim. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "builder_shove", tickLimit = 10)
+    public void aTorchDoesNotWaitForWhoTouchesItsSpot(TestContext context) {
+        BlockPos rel = new BlockPos(3, 2, 3);
+        BlockPos target = context.getAbsolutePos(rel);
+        VillagerEntity occupant = context.spawnEntity(EntityType.VILLAGER, rel);
+
+        occupant.setAiDisabled(true);
+
+        try {
+            context.assertTrue(BuilderApproach.wouldBury(context.getWorld(), target, Blocks.OAK_PLANKS.getDefaultState()),
+                    "o bloco cheio seria posto por cima do aldeão");
+            context.assertFalse(BuilderApproach.wouldBury(context.getWorld(), target, Blocks.WALL_TORCH.getDefaultState()),
+                    "Regra 773: a tocha esperou o aldeão que encosta no lugar dela, e a obra parou na última peça");
+        } finally {
+            occupant.discard();
+        }
+
+        context.complete();
+    }
+
+    /** Quem está de pé no chão e com a cabeça no lugar da peça também sai: o vizinho livre é o dos pés dele (Regra 773). */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "builder_shove", tickLimit = 10)
+    public void whoHasTheHeadInTheSpotIsShovedToo(TestContext context) {
+        BlockPos rel = new BlockPos(3, 2, 3);
+        BlockPos feet = context.getAbsolutePos(rel);
+
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                context.getWorld().setBlockState(feet.add(dx, -1, dz), Blocks.STONE.getDefaultState());
+            }
+        }
+
+        VillagerEntity occupant = context.spawnEntity(EntityType.VILLAGER, rel);
+
+        occupant.setAiDisabled(true);
+
+        try {
+            BuilderApproach.shoveOutOf(context.getWorld(), feet.up());
+
+            context.assertFalse(BuilderApproach.someoneStandsIn(context.getWorld(), feet.up()),
+                    "Regra 773: o aldeão ficou com a cabeça no lugar da peça");
+        } finally {
+            occupant.discard();
+
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    context.getWorld().setBlockState(feet.add(dx, -1, dz), Blocks.AIR.getDefaultState());
+                }
+            }
+        }
+
+        context.complete();
+    }
 }

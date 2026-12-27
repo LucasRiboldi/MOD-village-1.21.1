@@ -85,6 +85,7 @@ Na 0.4.332 não houve notas do autor. Sem essa parte, para comparar igual com ig
 3. 🟠 **P1. Uma mina parada para a vila inteira.** Fundidor bloqueado 59% do expediente, carpinteiro 33%, pedreiro 26%, construtor 506 vezes `no material`, sempre pedregulho. Não há segunda fonte de pedra: `MineWaiting` só oferece níveis prontos, e não havia nenhum.
 4. 🟡 **P2. Adultos sem ofício.** Na savana, 32 adultos e 18 com ofício no fim. São 14 adultos parados.
 5. 🟡 **P2. O plano de alturas desfaz o que o jogador preenche.** O autor fez 2.088 mudanças na savana. O plano tirou 236 blocos de grama e 41 de caminho que ele tinha posto. A linha é `VC_PLAYER_UNDO`, que só registra.
+   **Correção de 26-12:** a leitura acima está invertida. `VC_PLAYER_UNDO` diz que o jogador mexeu no que o mod tinha feito; quem marca o mod desfazendo o jogador é `VC_MOD_OVERRIDE`. O caso real, visto no diário de blocos do jogo da 0.4.335, é o preparo do lote: ele cortou cinco blocos de grama do jogador e depois recusou a obra (Regra 771).
 6. 🟡 **P2. Areia do fundidor da taiga.** 23 buscas sem achar areia, 697 s bloqueado.
 7. 🟡 **P3. Pastor da savana `08512586`** soltou 14 de 22 tarefas de lã. Pastores andam 66% do expediente nos dois mundos.
 8. 🟡 **P3. Resgates.** 16 na savana e 2 na taiga. Na savana, 7 foram de noite sem caminho para casa; 6 desses 7 são dos dois mineiros, que têm cama no bunker da mina. Dois moradores foram levados à cama do mesmo ponto, 57, 77, 178 e 179, a dois blocos dela, com caminho que não seguiram: é o que falta olhar da Regra 743.

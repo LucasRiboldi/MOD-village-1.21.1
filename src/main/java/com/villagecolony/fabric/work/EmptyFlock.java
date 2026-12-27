@@ -13,8 +13,8 @@ import java.util.UUID;
  * espera — sem tosquiar e sem uma linha no log: {@code ShepherdWork.findSheep}
  * voltava calado e a tarefa nunca era solta. Agora um ciclo inteiro sem
  * ovelha é uma busca vazia: a tarefa volta à fila com o castigo do
- * {@link EmptySweeps}, e na terceira a lã aparece no baú
- * ({@link LocateFallback}, pedido do autor).
+ * {@link EmptySweeps}, e o rebanho em falta cresce. A lã não aparece no baú: ela
+ * só vem da ovelha (Regra 769).
  */
 final class EmptyFlock {
 
@@ -24,21 +24,15 @@ final class EmptyFlock {
     private EmptyFlock() {
     }
 
-    /** Fecha a busca vazia: conta, talvez estoca, e solta ou cancela a tarefa. */
+    /** Fecha a busca vazia: conta e solta a tarefa. */
     static void endSearch(ServerWorld world, Task task, UUID workerId, int radius) {
         // Antes de esperar, o rebanho em déficit cresce — E7.
         ShepherdFlock.breedForWool(world, task.colonyId());
 
-        int empty = EmptySweeps.foundNothing(task.colonyId(), task.targetResource(), world.getTime());
-        boolean stocked = LocateFallback.afterEmptySearch(world, task, empty);
+        EmptySweeps.foundNothing(task.colonyId(), task.targetResource(), world.getTime());
 
-        VillageColonyMod.LOGGER.info("Shepherd {} found no sheep with wool within {} blocks for {} ticks — {}",
-                workerId, radius, SEARCH, stocked ? "the wool was stocked instead" : "task back to the queue");
-
-        if (stocked) {
-            task.cancel();
-        } else {
-            task.release("no sheep with wool within the radius");
-        }
+        VillageColonyMod.LOGGER.info("Shepherd {} found no sheep with wool within {} blocks for {} ticks — task back to the queue",
+                workerId, radius, SEARCH);
+        task.release("no sheep with wool within the radius");
     }
 }

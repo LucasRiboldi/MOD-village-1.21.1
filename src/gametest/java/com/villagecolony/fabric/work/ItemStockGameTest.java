@@ -199,6 +199,53 @@ public class ItemStockGameTest implements FabricGameTest {
         });
     }
 
+    /** Regra 772: a procura do que estocar pergunta por centenas de itens, e lê cada baú uma vez só. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "craft_stock_reads", tickLimit = 20)
+    public void theSearchForStockReadsEachChestOnce(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos chestAt = new BlockPos(2, 2, 2);
+        BlockPos at = context.getAbsolutePos(chestAt);
+        context.setBlockState(chestAt, Blocks.CHEST.getDefaultState());
+        int[] reads = {0};
+        world.addBlockEntity(new net.minecraft.block.entity.ChestBlockEntity(at, world.getBlockState(at)) {
+            @Override
+            public net.minecraft.item.ItemStack getStack(int slot) {
+                reads[0]++;
+                return super.getStack(slot);
+            }
+        });
+
+        ColonyPos chest = MinecraftTypeAdapter.toColonyPos(at);
+        ChestDepositor.deposit(world, chest, Items.OAK_PLANKS, 64);
+        Colony colony = Colony.create(UUID.randomUUID(), chest);
+        UUID carpenter = UUID.randomUUID();
+        VillageColonyMod.COLONIES.register(colony);
+        VillageColonyMod.WORKERS.register(carpenter, colony.id()).assign(ProfessionType.CARPENTER);
+        VillageColonyMod.STORAGES.register(WorkerStorage.of(carpenter, chest));
+        ColonyFixture fixture = ColonyFixture.create().owning(colony).owning(carpenter);
+
+        try {
+            reads[0] = 0;
+            ItemStock.openOrders(world, colony);
+
+            Optional<Task> order = VillageColonyMod.TASKS.ofColony(colony.id()).stream()
+                    .filter(ItemStock::isStockOrder).findFirst();
+
+            context.assertTrue(order.isPresent(), "com tábua no baú, o carpinteiro devia ter ordem de estoque");
+            context.assertTrue(reads[0] > 0, "o teste não viu nenhuma leitura do baú");
+            context.assertTrue(reads[0] <= 2 * 27, "Regra 772: a procura leu " + reads[0] + " casas de um baú de 27");
+            context.assertTrue(ColonyChests.countIn(world, List.of(chest), Items.OAK_PLANKS) == 64, "a contagem mudou");
+            ChestDepositor.deposit(world, chest, Items.OAK_PLANKS, 6);
+            context.assertTrue(ColonyChests.countIn(world, List.of(chest), Items.OAK_PLANKS) == 70,
+                    "Regra 772: a contagem guardada passou do fim da procura");
+        } finally {
+            VillageColonyMod.TASKS.ofColony(colony.id()).forEach(task -> VillageColonyMod.TASKS.remove(task.id()));
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
+
     /** Regra 660: o baú armadilhado não entra no estoque de nenhuma oficina; o baú comum entra. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "craft_stock_catalog", tickLimit = 20)
     public void noWorkshopStocksTrappedChests(TestContext context) {

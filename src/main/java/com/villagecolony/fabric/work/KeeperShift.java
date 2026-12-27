@@ -60,7 +60,9 @@ final class KeeperShift {
 
         boolean trims = VillageColonyMod.COLONIES.find(colonyId).filter(colony -> PathTrim.hasPending(world, colony)).isPresent();
 
-        if (trims || GradeWork.hasPending(world, colonyId)) {
+        // Com rua ainda a calçar, a janela só abre para a coluna ao lado dele: a longe é dos ajudantes (Regra 770).
+        if (trims || (PathLinks.planOf(colonyId).isPresent() ? GradeWork.hasPendingBeside(world, colonyId, at, BESIDE)
+                : GradeWork.hasPending(world, colonyId))) {
             open(colonyId, trims);
         }
     }

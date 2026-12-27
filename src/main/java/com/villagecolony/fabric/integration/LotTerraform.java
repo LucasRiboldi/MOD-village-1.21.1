@@ -50,7 +50,7 @@ public final class LotTerraform {
 
     /**
      * Se a coluna com chão em {@code groundY} pode ser levada a {@code baseY}: o que se corta é chão
-     * do bioma, o que se aterra é vazio.
+     * do bioma que o jogador não pôs e tem base embaixo (Regra 771), o que se aterra é vazio.
      */
     static boolean columnLevels(ServerWorld world, int x, int z, int groundY, int baseY) {
         if (groundY - baseY > MAX_CUT || baseY - groundY > MAX_FILL) {
@@ -62,9 +62,13 @@ public final class LotTerraform {
             BlockState state = world.getBlockState(pos);
 
             if (!LotGround.isBiomeGround(world, pos) || !state.getFluidState().isEmpty()
-                    || BlockProtection.isColonyBuilt(pos) || besideFluid(world, pos)) {
+                    || BlockProtection.isColonyBuilt(pos) || EditLedger.isPlayers(pos) || besideFluid(world, pos)) {
                 return false;
             }
+        }
+
+        if (groundY > baseY && !hasBase(world, new BlockPos(x, baseY, z))) {
+            return false;
         }
 
         for (int y = groundY + 1; y <= baseY; y++) {
@@ -76,6 +80,12 @@ public final class LotTerraform {
         }
 
         return true;
+    }
+
+    /** Se, tirado o chão de cima, sobra a base ou um vão que a {@link FoundationPreparation} aterra. */
+    private static boolean hasBase(ServerWorld world, BlockPos base) {
+        return !world.getBlockState(base).getCollisionShape(world, base).isEmpty()
+                || FoundationPreparation.fillableDepth(world, base).isPresent();
     }
 
     /**
@@ -248,7 +258,7 @@ public final class LotTerraform {
                 Optional<BlockPos> ground = LotGround.groundInColumn(world, x, z, baseY, MAX_CUT);
                 BlockPos support = new BlockPos(x, target - 1, z);
 
-                if (ground.isEmpty() || ground.get().getY() <= target
+                if (ground.isEmpty() || ground.get().getY() <= target || PlayerGround.isMarked(x, z) // Regra 334
                         || VillageRoad.isPaving(world, ground.get())
                         || !world.getBlockState(support).isSideSolidFullSquare(world, support,
                                 net.minecraft.util.math.Direction.UP)
@@ -262,7 +272,7 @@ public final class LotTerraform {
                 BlockState surface = world.getBlockState(ground.get());
                 BlockState displaced = world.getBlockState(new BlockPos(x, target, z));
                 moved += levelColumn(world, x, z, ground.get().getY(), target, taken, filled);
-                world.setBlockState(new BlockPos(x, target, z), surface, Block.NOTIFY_ALL);
+                put(world, new BlockPos(x, target, z), surface);
                 Item surfaceItem = surface.getBlock().asItem();
                 if (surfaceItem != Items.AIR) {
                     taken.computeIfPresent(surfaceItem, (item, count) -> count == 1 ? null : count - 1);
@@ -334,6 +344,12 @@ public final class LotTerraform {
         }
     }
 
+    /** Troca o bloco e o assina no diário como {@code lote}: sem isso ele saía como mod sem autor (Regra 771). */
+    private static void put(ServerWorld world, BlockPos pos, BlockState state) {
+        world.setBlockState(pos, state, Block.NOTIFY_ALL);
+        EditLedger.mod(world, pos, state, "lote");
+    }
+
     private static int levelColumn(ServerWorld world, int x, int z, int groundY, int baseY,
             java.util.Map<Item, Integer> taken, int[] filled) {
         int moved = 0;
@@ -342,7 +358,7 @@ public final class LotTerraform {
         BlockPos plant = new BlockPos(x, groundY + 1, z);
 
         if (groundY > baseY && LotGround.isNothing(world.getBlockState(plant)) && !world.getBlockState(plant).isAir()) {
-            world.setBlockState(plant, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+            put(world, plant, Blocks.AIR.getDefaultState());
         }
 
         for (int y = groundY; y > baseY; y--) {
@@ -354,13 +370,13 @@ public final class LotTerraform {
                 taken.merge(item, 1, Integer::sum);
             }
 
-            world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+            put(world, pos, Blocks.AIR.getDefaultState());
             moved++;
         }
 
         for (int y = groundY + 1; y <= baseY; y++) {
             BlockPos pos = new BlockPos(x, y, z);
-            world.setBlockState(pos, VillageBiomes.foundationGroundAt(world, pos).getDefaultState(), Block.NOTIFY_ALL);
+            put(world, pos, VillageBiomes.foundationGroundAt(world, pos).getDefaultState());
             moved++;
             filled[0]++;
         }

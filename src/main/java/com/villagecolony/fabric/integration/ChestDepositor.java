@@ -74,6 +74,7 @@ public final class ChestDepositor {
         int remaining = fill(inventory, item, amount, handle.named() || handle.foodOnly() || uncapped);
 
         inventory.markDirty();
+        ChestCounts.forget();
         // O balanço do dia (Regra 344): o que entrou e o que não coube.
         ItemFlow.in(item, amount - remaining);
         ItemFlow.refused(item, remaining);
@@ -122,6 +123,7 @@ public final class ChestDepositor {
                 }
             }
             inventory.markDirty();
+            ChestCounts.forget();
         });
         for (ItemStack drop : drops) {
             if (kept.contains(drop)) {
@@ -188,6 +190,7 @@ public final class ChestDepositor {
             if (inventory.getStack(slot).isEmpty()) {
                 inventory.setStack(slot, stack.copy());
                 inventory.markDirty();
+                ChestCounts.forget();
                 ItemFlow.in(stack.getItem(), stack.getCount()); // o balanço do dia (Regra 344)
 
                 return true;

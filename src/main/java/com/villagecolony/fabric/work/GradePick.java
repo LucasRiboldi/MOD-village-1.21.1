@@ -119,6 +119,11 @@ final class GradePick {
         return target[6] >= after;
     }
 
+    /** O alvo do Zelador para a coluna escolhida: {x, z, alvo, tiques, linha, menor distância, parado}. */
+    static int[] take(int[] item) {
+        return new int[] {item[0], item[1], item[2], 0, GradeColumns.onLine(item) ? 1 : 0, Integer.MAX_VALUE, 0};
+    }
+
     private static long squared(int[] item, int x, int z) {
         long dx = (long) item[0] - x;
         long dz = (long) item[1] - z;

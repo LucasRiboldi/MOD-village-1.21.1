@@ -42,6 +42,9 @@ final class NightHome {
     /** De quanto em quanto tempo cada aldeão tem o caminho de casa conferido. */
     static final int CHECK_EVERY = 600;
 
+    /** Quantos moradores de uma vila procuram caminho por passagem, que é de um segundo (Regra 772). */
+    static final int PER_PASS = 2;
+
     /** Já está em casa: a esta distância da cama não se procura caminho. */
     private static final int AT_HOME = 2;
 
@@ -96,25 +99,45 @@ final class NightHome {
                 continue;
             }
 
-            for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
-                UUID id = worker.villagerId();
-
-                // Quem deitou fecha a porta da casa — ADR-037 V2.
-                if (world.getEntity(id) instanceof VillagerEntity sleeper && sleeper.isSleeping()) {
-                    sleeper.getSleepingPosition()
-                            .ifPresent(bed -> HouseDoors.closeOnce(world, sleeper, bed));
-                }
-
-                if (now < NEXT_CHECK.getOrDefault(id, Long.MIN_VALUE)
-                        || !(world.getEntity(id) instanceof VillagerEntity villager)
-                        || !villager.isAlive() || villager.isSleeping()) {
-                    continue;
-                }
-
-                NEXT_CHECK.put(id, now + CHECK_EVERY);
-                check(world, villager, id);
-            }
+            passOver(world, colony, now);
         }
+    }
+
+    /** Uma passagem pelos trabalhadores desta colônia; devolve quantos tiveram o caminho procurado. */
+    static int passOver(ServerWorld world, Colony colony, long now) {
+        int searched = 0;
+
+        for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
+            UUID id = worker.villagerId();
+
+            // Quem deitou fecha a porta da casa — ADR-037 V2.
+            if (world.getEntity(id) instanceof VillagerEntity sleeper && sleeper.isSleeping()) {
+                sleeper.getSleepingPosition()
+                        .ifPresent(bed -> HouseDoors.closeOnce(world, sleeper, bed));
+            }
+
+            if (now < NEXT_CHECK.getOrDefault(id, Long.MIN_VALUE)
+                    || !(world.getEntity(id) instanceof VillagerEntity villager)
+                    || !villager.isAlive() || villager.isSleeping()) {
+                continue;
+            }
+
+            if (isHome(villager, BedTeleport.bedOf(world, villager))) {
+                NEXT_CHECK.put(id, now + CHECK_EVERY);
+                STILL.remove(id);
+                continue;
+            }
+
+            if (searched == PER_PASS) {
+                continue; // a vez dele vem numa das próximas passagens
+            }
+
+            NEXT_CHECK.put(id, now + CHECK_EVERY);
+            check(world, villager, id);
+            searched++;
+        }
+
+        return searched;
     }
 
     /** Confere um aldeão: vai à cama ou, sem cama, ao centro (Regras 142, 572 e 711). */
@@ -126,7 +149,7 @@ final class NightHome {
         Optional<BlockPos> center = inside ? WalkCenter.feet(world, colony.get()) : Optional.empty();
 
         if (WorkTargets.isLeadingAnimal(workerId)
-                || (bed.isPresent() ? here.isWithinDistance(bed.get(), AT_HOME) : colony.isEmpty())
+                || (bed.isPresent() ? isHome(villager, bed) : colony.isEmpty())
                 || (inside && (center.isEmpty() || pathTo(villager, center.get(), false)))) {
             STILL.remove(workerId);
 
@@ -155,6 +178,11 @@ final class NightHome {
         }
         return BedTeleport.toBed(world, villager, workerId, path ? "still at night with a path home it does not follow"
                 : "stuck with no path home at night");
+    }
+
+    /** Se ele já está junto da cama dele. */
+    private static boolean isHome(VillagerEntity villager, Optional<BlockPos> bed) {
+        return bed.isPresent() && villager.getBlockPos().isWithinDistance(bed.get(), AT_HOME);
     }
 
     /** A colônia do aldeão sem cama; vazio quando a cama lembrada pode existir ou ele não é de colônia. */

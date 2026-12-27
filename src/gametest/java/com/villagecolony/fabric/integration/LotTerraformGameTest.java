@@ -196,6 +196,68 @@ public class LotTerraformGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** O bloco que o jogador pôs não é cortado: o lote ali não serve, e a encosta em volta fica como ele deixou (Regra 771). */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lot_terraform_player")
+    public void theBlockThePlayerPlacedIsNeverCut(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = footprint(context, new int[][] {{0, 0, 0}, {0, 2, 0}, {0, 0, 0}}, Blocks.GRASS_BLOCK);
+        BlockPos his = origin.add(1, 2, 1);
+        BlockPos slope = origin.add(-1, 0, 1);
+        java.util.List<Long> marked = PlayerGround.snapshot();
+
+        try {
+            for (int dy = -3; dy <= 3; dy++) {
+                world.setBlockState(slope.up(dy), Blocks.DIRT.getDefaultState());
+            }
+            context.assertTrue(LotTerraform.columnLevels(world, his.getX(), his.getZ(), his.getY(), origin.getY()),
+                    "controle: o calombo que ninguém pôs devia poder ser cortado");
+
+            for (BlockPos placed : java.util.List.of(his, slope.up(3))) {
+                EditLedger.player(world, placed, Blocks.AIR.getDefaultState(), world.getBlockState(placed));
+                PlayerGround.placed(placed, Blocks.AIR.getDefaultState(), world.getBlockState(placed));
+            }
+
+            context.assertFalse(LotTerraform.columnLevels(world, his.getX(), his.getZ(), his.getY(), origin.getY()),
+                    "Regra 771: o lote aceitou cortar o bloco que o jogador pôs");
+            LotTerraform.levelFootprint(world, origin.getX(), origin.getZ(), SIDE, SIDE, origin.getY());
+            context.assertTrue(world.getBlockState(his).isOf(Blocks.GRASS_BLOCK), "Regra 771: o bloco do jogador sumiu do lote");
+            LotTerraform.cutRing(world, origin.getX(), origin.getZ(), SIDE, SIDE, origin.getY());
+            context.assertTrue(world.getBlockState(slope.up(3)).isOf(Blocks.DIRT),
+                    "Regra 334: a volta do lote cortou o chão que o jogador pôs");
+        } finally {
+            PlayerGround.restore(marked);
+            EditLedger.mod(world, his, Blocks.AIR.getDefaultState(), "teste");
+            EditLedger.mod(world, slope.up(3), Blocks.AIR.getDefaultState(), "teste");
+            for (int dy = -3; dy <= 3; dy++) {
+                world.setBlockState(slope.up(dy), Blocks.AIR.getDefaultState());
+            }
+            clear(context, origin);
+        }
+
+        context.complete();
+    }
+
+    /** O chão que é só uma casca sobre o vazio não vira lote: cortado, a base ficaria no ar e a obra seria recusada (Regra 771). */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lot_terraform_player")
+    public void aCrustOverAHoleIsNotCut(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = footprint(context, new int[][] {{0, 0, 0}, {0, 2, 0}, {0, 0, 0}}, Blocks.GRASS_BLOCK);
+        BlockPos crust = origin.add(1, 2, 1);
+
+        try {
+            world.setBlockState(crust.down(2), Blocks.AIR.getDefaultState());
+            context.assertTrue(LotTerraform.columnLevels(world, crust.getX(), crust.getZ(), crust.getY(), origin.getY()),
+                    "controle: um vão de 1 bloco é aterrado pela base");
+            world.setBlockState(crust.down(3), Blocks.AIR.getDefaultState());
+            context.assertFalse(LotTerraform.columnLevels(world, crust.getX(), crust.getZ(), crust.getY(), origin.getY()),
+                    "Regra 771: o lote cortou o chão e só depois viu que não havia base embaixo");
+        } finally {
+            clear(context, origin);
+        }
+
+        context.complete();
+    }
+
     /** Cortar terra encostada na água abriria o lote para ela: a coluna da beira não se corta. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lot_terraform")
     public void groundBesideWaterIsNeverCut(TestContext context) {

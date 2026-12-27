@@ -52,9 +52,9 @@ public final class MineGate {
     }
 
     /** O arco erguido hoje; o portão antigo, só reconhecido. As peças do arco ficam no sistema do portão (z + 2). */
-    private static final Template ARCH = new Template("mine_arch.nbt", CENTER_Z);
+    static final Template ARCH = new Template("mine_arch.nbt", CENTER_Z);
 
-    private static final Template OLD = new Template("mine_entrance.nbt", 0);
+    static final Template OLD = new Template("mine_entrance.nbt", 0);
 
     /** Um portão de pé no mundo. */
     public record Standing(BlockPos mouth, Direction descent) {
@@ -159,26 +159,25 @@ public final class MineGate {
 
     /** Se a posição é bloco do arco de hoje — o que o pátio preserva ao limpar o que fica em cima (Regra 293). */
     static boolean isArchPiece(BlockPos mouth, Direction descent, BlockPos at) {
-        for (Piece piece : ARCH.pieces) {
-            if (at(mouth, descent, piece.x(), piece.y(), piece.z()).equals(at)) {
-                return true;
-            }
-        }
-
-        return false;
+        return has(ARCH, mouth, descent, at);
     }
 
     /** Se a posição é bloco do arco ou do portão antigo: a mina nunca a escava. */
     public static boolean isPart(BlockPos mouth, Direction descent, BlockPos at) {
-        for (Template template : List.of(ARCH, OLD)) {
-            for (Piece piece : template.pieces) {
-                if (at(mouth, descent, piece.x(), piece.y(), piece.z()).equals(at)) {
-                    return true;
-                }
-            }
-        }
+        return has(ARCH, mouth, descent, at) || has(OLD, mouth, descent, at);
+    }
 
-        return false;
+    /** A conta inversa de {@link #at}: a posição do mundo em coordenadas da estrutura, sem percorrer as peças (Regra 772). */
+    private static boolean has(Template template, BlockPos mouth, Direction descent, BlockPos at) {
+        Direction left = descent.rotateYCounterclockwise();
+        BlockRotation rotation = rotationFor(descent);
+        Direction across = rotation.rotate(Direction.EAST);
+        Direction along = rotation.rotate(Direction.SOUTH);
+        int dx = at.getX() - mouth.getX() - left.getOffsetX();
+        int dz = at.getZ() - mouth.getZ() - left.getOffsetZ();
+
+        return template.has(dx * across.getOffsetX() + dz * across.getOffsetZ() + CENTER_X, at.getY() - mouth.getY(),
+                dx * along.getOffsetX() + dz * along.getOffsetZ() + CENTER_Z);
     }
 
     /**
@@ -246,12 +245,21 @@ public final class MineGate {
     }
 
     /** Uma estrutura lida uma vez do arquivo do mod, com o deslocamento em z que a põe no sistema do portão. */
-    private static final class Template {
+    static final class Template {
 
         final List<Piece> pieces;
 
+        /** As posições das peças, numa chave só cada uma. */
+        private final java.util.Set<Long> cells = new java.util.HashSet<>();
+
         Template(String file, int shiftZ) {
             this.pieces = load(file, shiftZ);
+            pieces.forEach(piece -> cells.add(BlockPos.asLong(piece.x(), piece.y(), piece.z())));
+        }
+
+        /** Se a estrutura tem peça nesta posição dela. */
+        boolean has(int x, int y, int z) {
+            return cells.contains(BlockPos.asLong(x, y, z));
         }
 
         private static List<Piece> load(String file, int shiftZ) {

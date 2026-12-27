@@ -73,6 +73,43 @@ public class NightHomeRangeGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 772: ao cair a noite a vila inteira tem o caminho conferido aos poucos, e não no mesmo tique. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "night_home_queue", tickLimit = 40)
+    public void theVillageIsCheckedAFewVillagersAtATime(TestContext context) {
+        BlockPos center = new BlockPos(1, 1, 1);
+        ColonyFixture fixture = ColonyFixture.colonyAt(context, center);
+        fixture.colony().restoreBounds(VillageBounds.block(
+                MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(center))));
+        java.util.List<VillagerEntity> villagers = new java.util.ArrayList<>();
+        ServerWorld world = context.getWorld();
+        long now = world.getTime();
+
+        try {
+            for (int i = 0; i < 5; i++) {
+                VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, center.add(2 + i, 0, 2));
+                villager.setAiDisabled(true);
+                villagers.add(villager);
+                fixture.owning(villager.getUuid());
+                VillageColonyMod.WORKERS.register(villager.getUuid(), fixture.colony().id());
+            }
+
+            int first = NightHome.passOver(world, fixture.colony(), now);
+            int rest = 0;
+
+            for (int pass = 1; pass < 5; pass++) {
+                rest += NightHome.passOver(world, fixture.colony(), now + pass * 20L);
+            }
+
+            context.assertTrue(first == NightHome.PER_PASS,
+                    "Regra 772: " + first + " moradores procuraram caminho no mesmo tique");
+            context.assertTrue(first + rest == 5, "Regra 772: " + (first + rest) + " de 5 moradores foram conferidos");
+        } finally {
+            villagers.forEach(VillagerEntity::discard);
+            fixture.cleanUp();
+        }
+        context.complete();
+    }
+
     /** Regra 711: dentro da vila, sem cama e sem caminho até o centro, ele volta mesmo andando pelo fundo do vale. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "night_home_valley", tickLimit = 40)
     public void aVillagerWithoutABedLeavesTheValleyInsideTheVillage(TestContext context) {

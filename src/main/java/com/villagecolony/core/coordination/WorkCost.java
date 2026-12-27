@@ -48,6 +48,15 @@ public final class WorkCost {
         }
     }
 
+    /** O mesmo, para o trabalho que diz quanto fez. */
+    public static int count(String work, java.util.function.IntSupplier body) {
+        int[] done = new int[1];
+
+        run(work, () -> done[0] = body.getAsInt());
+
+        return done[0];
+    }
+
     /** Soma ao trabalho o tempo dado, em nanossegundos. */
     public static void add(String work, long nanos) {
         USES.merge(work, new Use(nanos, nanos, 1), (known, ignored) -> known.and(nanos));

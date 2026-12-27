@@ -230,4 +230,36 @@ class FreeGroundSearchTest {
         FreeGround.Candidate last = all.getLast();
         assertEquals(List.of(last), ground.farCandidates(3, 3, Side.SOUTH, 7, 2, 0, 36, 1, last::equals));
     }
+
+    /** Regra 772: com lote de sobra, só os da frente são medidos, e são os mesmos da procura sem limite. */
+    @ParameterizedTest
+    @EnumSource(Side.class)
+    void theSearchMeasuresOnlyTheLotsItReturns(Side door) {
+        int compared = 0;
+
+        for (long seed = 1; seed <= 12; seed++) {
+            FreeGround ground = roughGround(seed);
+
+            for (boolean away : new boolean[] {false, true}) {
+                int[] asked = {0};
+                java.util.function.Predicate<FreeGround.Candidate> allowed = at -> {
+                    asked[0]++;
+                    return at.originX() % 5 != 0;
+                };
+                List<FreeGround.Candidate> all = away
+                        ? ground.farCandidates(3, 3, door, 6, 2, 0, 36, 10_000, at -> at.originX() % 5 != 0)
+                        : ground.candidates(3, 3, door, 3, 2, 0, 36, 10_000, at -> at.originX() % 5 != 0);
+                List<FreeGround.Candidate> best = away ? ground.farCandidates(3, 3, door, 6, 2, 0, 36, 4, allowed)
+                        : ground.candidates(3, 3, door, 3, 2, 0, 36, 4, allowed);
+
+                assertEquals(all.subList(0, Math.min(4, all.size())), best, "terreno " + seed + ", porta " + door);
+
+                if (all.size() > 12) {
+                    compared++;
+                    assertTrue(asked[0] <= 12, "mediu " + asked[0] + " lotes de " + all.size() + " para devolver 4");
+                }
+            }
+        }
+        assertTrue(compared > 5, "o terreno precisa ter lote de sobra: " + compared);
+    }
 }

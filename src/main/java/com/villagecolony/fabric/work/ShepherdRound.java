@@ -65,7 +65,7 @@ final class ShepherdRound {
         }
     }
 
-    private static final Map<UUID, Round> ROUNDS = new HashMap<>();
+    static final Map<UUID, Round> ROUNDS = new HashMap<>();
 
     /** Pastor → o dia da última ronda. */
     private static final Map<UUID, Long> DONE = new HashMap<>();

@@ -217,7 +217,7 @@ public class MineHighEntranceGameTest implements FabricGameTest {
         List<Integer> limits = List.of(origin.getX() - 4, origin.getZ() - WIDTH,
                 origin.getX() + LENGTH, origin.getZ() + WIDTH);
         var result = RoadGraphBuilds.build(new RoadGraphBuilds.Input(id, Set.of(), reading.planned(),
-                colony.center(), reading.fronts(), Set.of(), terrain, 16, 1, Set.of(), Set.of(), store.graph(id),
+                colony.center(), reading.fronts(), Set.of(), terrain, 1, Set.of(), Set.of(), store.graph(id),
                 limits, 0, reading.far(), store, List.of(), reading.mineHome()));
         result.graph().ifPresent(graph -> store.update(id, graph));
         // A bancada executa as mesmas colunas e as mesmas validações do calçamento, sem esperar a escala do Zelador.

@@ -15,6 +15,7 @@ import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.ChestCounts;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.ColonySupply;
 import com.villagecolony.fabric.integration.ConstructionPalette;
@@ -120,6 +121,10 @@ public final class ItemStock {
 
     /** Uma vez por ciclo: abre as ordens de estoque das oficinas com artesão sem pedido (Regra 485). */
     public static void openOrders(ServerWorld world, Colony colony) {
+        ChestCounts.during(() -> search(world, colony)); // a procura só lê, e cada baú uma vez (Regra 772)
+    }
+
+    private static void search(ServerWorld world, Colony colony) {
         long now = world.getTime();
 
         ORDERS.keySet().removeIf(id -> VillageColonyMod.TASKS.find(id).filter(Task::isOpen).isEmpty());
@@ -138,7 +143,8 @@ public final class ItemStock {
     /** O artesão acabou de fechar {@code done}: a ordem seguinte nasce agora, e não no próximo ciclo (Regra 485). */
     static void refill(ServerWorld world, Task done) {
         if (FAMILIES.contains(done.type())) {
-            VillageColonyMod.COLONIES.find(done.colonyId()).ifPresent(colony -> refill(world, colony, done.type()));
+            VillageColonyMod.COLONIES.find(done.colonyId())
+                    .ifPresent(colony -> ChestCounts.during(() -> refill(world, colony, done.type())));
         }
     }
 

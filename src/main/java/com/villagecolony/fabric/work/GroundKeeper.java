@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.coordination.WorkCost;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.ProfessionType;
@@ -103,6 +104,7 @@ public final class GroundKeeper {
                 continue;
             }
             if ((!full && !GradeWork.arrived(world, colony.id(), keeper) && !PathTrim.arrived(colony.id(), keeper))) {
+                nextLeg(world, colony, keeper);
                 continue;
             }
 
@@ -129,6 +131,29 @@ public final class GroundKeeper {
         }
     }
 
+    /** No fim de um trecho da caminhada longa ele já recebe o seguinte, sem esperar a passada inteira (Regra 770). */
+    private static void nextLeg(ServerWorld world, Colony colony, VillagerEntity keeper) {
+        if (PathTrim.endedTheLeg(colony.id(), keeper) && mayWork(world, keeper)) {
+            PathTrim.work(world, colony, keeper, ARRIVAL);
+        } else if (GradeWork.endedTheLeg(colony.id(), keeper) && mayWork(world, keeper)) {
+            GradeWork.walk(world, colony, keeper, ARRIVAL);
+        }
+    }
+
+    /**
+     * Se nivelar vem antes de trocar caminho: ele já tem a coluna dele, ou há uma ao lado e nenhum caminho a trocar ao lado
+     * (Regra 770).
+     */
+    private static boolean levelsFirst(ServerWorld world, Colony colony, VillagerEntity keeper) {
+        if (PathTrim.isWalking(colony.id(), keeper.getUuid())) {
+            return false;
+        }
+
+        return GradeWork.targetOf(colony.id(), keeper.getUuid()).isPresent()
+                || (GradeWork.hasPendingBeside(world, colony.id(), keeper.getBlockPos(), KeeperShift.BESIDE)
+                        && !PathTrim.hasPendingBeside(world, colony, keeper, KeeperShift.BESIDE));
+    }
+
     /** Por que ele parou agora (Regra 570): calça a rua, largou uma coluna nesta passada, ou o que falta no nivelamento. */
     static String idleReason(ServerWorld world, Colony colony, VillagerEntity keeper) {
         return PathPaving.isPaving(keeper.getUuid()) ? "paving"
@@ -143,7 +168,7 @@ public final class GroundKeeper {
     static int day(ServerWorld world, Colony colony, VillagerEntity keeper) {
         // A porta tapada e a escada da mina tapada vêm antes de tudo: sem elas ninguém entra (Regra 356). A limpeza é feita
         // de onde ele está e não gasta a janela do chão: na mesma passada ele segue para a troca do caminho (Regra 521).
-        int doors = clearings.applyAsInt(world, colony);
+        int doors = WorkCost.count("GroundKeeper_doors", () -> clearings.applyAsInt(world, colony));
 
         if (doors > 0) {
             ActionJournal.action(keeper.getUuid(), "LEVELLED", "minecraft:air", doors, keeper.getBlockPos(),
@@ -163,7 +188,7 @@ public final class GroundKeeper {
         }
 
         // A terra no chão de areia volta ao bloco do bioma (Regra 363).
-        int soil = SoilRestore.pass(world, colony);
+        int soil = WorkCost.count("GroundKeeper_soil", () -> SoilRestore.pass(world, colony));
 
         if (soil > 0) {
             ActionJournal.action(keeper.getUuid(), "LEVELLED", "minecraft:sand", soil, keeper.getBlockPos(),
@@ -178,7 +203,8 @@ public final class GroundKeeper {
             PathTrim.release(colony.id(), keeper.getUuid());
         }
 
-        int trimmed = KeeperShift.mayTrim(colony.id()) ? PathTrim.work(world, colony, keeper) : 0;
+        int trimmed = KeeperShift.mayTrim(colony.id()) && !levelsFirst(world, colony, keeper)
+                ? WorkCost.count("GroundKeeper_trim", () -> PathTrim.work(world, colony, keeper)) : 0;
 
         if (trimmed < 0) {
             return 0;
@@ -192,7 +218,7 @@ public final class GroundKeeper {
             return trimmed;
         }
 
-        int between = betweenBuildings(world, colony, keeper);
+        int between = WorkCost.count("GroundKeeper_between", () -> betweenBuildings(world, colony, keeper));
 
         if (between > 0) {
             count(world, colony.id(), 3, between);
@@ -201,7 +227,7 @@ public final class GroundKeeper {
 
         // O plano de alturas da vila inteira (Regra 357, ADR-063): substitui a fila de quadrados da Regra 323.
         // O Zelador anda até a coluna e a leva ao alvo, uma por passada (Regra 391); enquanto anda, nada mais.
-        int levelled = GradeWork.walk(world, colony, keeper);
+        int levelled = WorkCost.count("GroundKeeper_level", () -> GradeWork.walk(world, colony, keeper));
 
         if (levelled < 0) {
             return 0;
@@ -221,7 +247,7 @@ public final class GroundKeeper {
             return 0;
         }
 
-        int cleared = StrayBlocks.workGround(world, colony, keeper);
+        int cleared = WorkCost.count("GroundKeeper_stray", () -> StrayBlocks.workGround(world, colony, keeper));
         if (cleared > 0) {
             count(world, colony.id(), 3, cleared);
         }

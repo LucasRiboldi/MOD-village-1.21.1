@@ -372,7 +372,7 @@ public final class BuilderWork {
         }
 
         // Ninguém de pé onde o bloco vai: quem estiver ali seria soterrado.
-        if (BuilderApproach.someoneStandsIn(world, target)) {
+        if (BuilderApproach.wouldBury(world, target, next.get())) {
             WorkTargets.set(workerId,
                     BuilderApproach.footOf(world, project, target, villager.getBlockPos()), BuilderApproach.ARRIVAL);
 

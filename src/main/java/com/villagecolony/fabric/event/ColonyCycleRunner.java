@@ -356,7 +356,7 @@ final class ColonyCycleRunner {
 
         // Depois da distribuição: quem recebeu tarefa neste ciclo já
         // começa a andar nele, em vez de esperar o próximo.
-        com.villagecolony.fabric.brain.BrainHeartbeat.inspect(overworld, colony);
+        part("brain", () -> com.villagecolony.fabric.brain.BrainHeartbeat.inspect(overworld, colony));
         runOngoingWork(overworld, colony);
 
         // <b>A peça que a obra espera e ninguém faz</b> — P1.1,
@@ -369,10 +369,10 @@ final class ColonyCycleRunner {
         // 2026-09-15 —, e uma obra parada esperando escada não pode
         // depender de sorteio para ser destravada. Ver
         // CraftsmanRequest.askTheCraftsmanFor.
-        CraftsmanRequest.askForWhatTheWorkIsWaitingOn(overworld, colony);
+        part("craftsman", () -> CraftsmanRequest.askForWhatTheWorkIsWaitingOn(overworld, colony));
 
-        com.villagecolony.fabric.work.ItemStock.openOrders(overworld, colony); // Regra 707
-        CraftingWork.run(overworld, colony);
+        part("orders", () -> com.villagecolony.fabric.work.ItemStock.openOrders(overworld, colony)); // Regra 707
+        part("crafting", () -> CraftingWork.run(overworld, colony));
 
         CycleCost.since(CycleCost.Phase.WORKERS, mark);
     }
@@ -392,19 +392,24 @@ final class ColonyCycleRunner {
         }
 
         // Todo trabalhador do mod sem ofício Vanilla, em qualquer lugar do mundo, a cada ciclo (Regra 341).
-        com.villagecolony.fabric.integration.VanillaProfessionGuard.sweep(world, colony.id());
+        part("guard", () -> com.villagecolony.fabric.integration.VanillaProfessionGuard.sweep(world, colony.id()));
 
-        LumberjackWork.run(world, colony);
-        MinerWork.run(world, colony);
-        SmelterWork.run(world, colony);
-        com.villagecolony.fabric.work.SmelterAdvance.smeltForIdleSmelters(world, colony);
-        com.villagecolony.fabric.work.PublicChestPlacement.ensure(world, colony);
-        com.villagecolony.fabric.integration.ProfessionChestOverflow.spread(world, colony);
-        SurfaceGatheringWork.run(world, colony);
-        ShepherdWork.run(world, colony);
-        FarmerWork.run(world, colony);
-        BuilderWork.run(world, colony);
+        part("lumberjack", () -> LumberjackWork.run(world, colony));
+        part("miner", () -> MinerWork.run(world, colony));
+        part("smelter", () -> SmelterWork.run(world, colony));
+        part("advance", () -> com.villagecolony.fabric.work.SmelterAdvance.smeltForIdleSmelters(world, colony));
+        part("public", () -> com.villagecolony.fabric.work.PublicChestPlacement.ensure(world, colony));
+        part("overflow", () -> com.villagecolony.fabric.integration.ProfessionChestOverflow.spread(world, colony));
+        part("surface", () -> SurfaceGatheringWork.run(world, colony));
+        part("shepherd", () -> ShepherdWork.run(world, colony));
+        part("farmer", () -> FarmerWork.run(world, colony));
+        part("builder", () -> BuilderWork.run(world, colony));
         CraftingWork.open(colony); // a oficina também começa na hora (Regra 483)
+    }
+
+    /** Cada parte da fase {@code workers} tem o custo dela na {@code VC_COST_TICK}, já contado no ciclo (Regras 740 e 772). */
+    private static void part(String name, Runnable body) {
+        com.villagecolony.core.coordination.WorkCost.run("ColonyCycle_" + name, body);
     }
 
     /**

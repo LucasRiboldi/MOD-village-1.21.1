@@ -11,10 +11,12 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🔴 **Pontos abertos depois da 0.4.336, opção C do autor (26-12): 0.4.341 a 0.4.344, esperam jogo.** Base: a 0.4.340 em quatro vilas simuladas de 4 dias.
   - [x] Aldeões sem ofício: 16 de 33. A rua por arrumar abre vaga de Zelador (Regra 768, ADR-107).
   - [x] Fazendeiro sem cama: a troca de cama deixava uma livre para outro morador (Regra 767).
-  - [ ] Pastor fecha 7 de 20 tarefas, e a lã branca surgia no baú.
-  - [ ] Zelador passa 78% do dia andando.
-  - [ ] O preparo do terreno desfaz o bloco que o jogador colocou.
-  - [ ] Travadinhas de até 104 ms ao recalcular as ruas.
+  - [x] Pastor fecha 7 de 20 tarefas, e a lã branca surgia no baú (Regra 769).
+  - [x] Zelador passa 78% do dia andando (Regra 770). Na simulação: planície 72% para 38%.
+  - [x] O preparo do terreno desfaz o bloco que o jogador colocou (Regra 771).
+  - [ ] Travadinhas de até 104 ms ao recalcular as ruas. Ruas em pedaços prontas (Regra 772). **Falta a busca de lote (`FreeZoneSearch.find`):** ela confere de novo, a cada segundo, os mesmos 32 lotes recusados, de 80 a 190 ms por vez. Correção planejada: lembrar a recusa por 1.200 tiques e parar no prazo de 15 ms do `SweepDeadline`, também em `LotAhead`.
+  - [ ] Falta fechar as versões 0.4.342 a 0.4.344: registro de cada versão, comparação final com a base, mutação do núcleo, JAR e instalação.
+  - [ ] 🟡 Três cactos de `desert_small_house_7` não acham apoio e seguram a obra por até um dia (bancada). Prioridade baixa.
   - Decisões do autor em 26-12: `big_house_mod.nbt` fica no JAR; o lugar dos cavalos espera; dos itens que surgem, só a lã branca passa a ser produzida.
   - [ ] 🟡 Criança parada embaixo da escada interna da casa grande (2 casos em 10 dias simulados), a dois blocos da cama. O resgate da noite funciona. Prioridade baixa.
 - [ ] 🔴 **20 notas do jogo da 0.4.336 (26-12, taiga), nota 67 contra 63 na taiga anterior; opção C: 0.4.338, 0.4.339 e 0.4.340 prontas (Regras 753 a 766, ADR-106), esperam jogo** — [Auditoria](docs/testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md).
@@ -35,7 +37,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [x] A escada da mina que cruza uma caverna fica sem piso e sem parede, e a retomada confere zero degraus: 152 tentativas iguais, 185 pedras no jogo inteiro (nota do autor, taiga).
   - [x] Mato sobre canteiro já arado da plantação grande não sai: 74 canteiros da savana sem planta (nota do autor).
   - [x] A mina parada para fundidor, carpinteiro, pedreiro e construtor: não há segunda fonte de pedra.
-  - [ ] 🟡 14 adultos sem ofício na savana; o plano de alturas desfaz o que o jogador preenche; dois moradores a dois blocos da cama sem entrar.
+  - [ ] 🟡 14 adultos sem ofício na savana; dois moradores a dois blocos da cama sem entrar. (O item "o plano desfaz o que o jogador preenche" era leitura invertida de `VC_PLAYER_UNDO`; o caso real é o preparo do lote, Regra 771.)
 - [ ] 🔴 **Jogo da 0.4.332 (26-12, taiga e neve), notas 57 e 59 contra 70 (régua 2); opção C pronta nas 0.4.333 a 0.4.335 (Regras 742 a 747, ADR-104), espera jogo** — [Auditoria](docs/testing/relatorios/jogo-20261226-1257-04332-taiga-neve-auditoria.md).
   - [x] 0.4.333: busca de árvore sem resultado repetia a cada tique: até 138 s de servidor em 236 s.
   - [x] 0.4.334: o plano abria degrau novo na encosta (Regras 745 e 746).
@@ -115,7 +117,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🟠 **Defumador feito sem parar (jogo da 0.4.294)** — 108 linhas `The colony made 1 minecraft:smoker`, cada uma gastando 4 troncos e 1 fornalha, entre 21:42 e 23:00. Achar quem pede de novo e para onde vão as peças.
 - [ ] 🟡 **Área cercada fora do plano de alturas** — na simulação, 22 de 27 portas ficaram ligadas a pé, com ou sem a rampa. As outras 5 parecem cercadas por áreas fora do plano; conferir em jogo.
 - [ ] 🟠 **Playtest da fornalha e do carvão na 0.4.294** — criar ou abrir o mundo com comandos liberados. Pôr ferro cru na fornalha de uma casa da vila, sem combustível, e ver se ela acende e termina. Conferir se o estoque de carvão para em 16 e se ainda saem tochas para as obras. Se faltar tocha por causa da reserva (`above the reserve of 16` no log), baixar o número da Regra 584.
-- [ ] 🟡 **Procedência da arte (DEC-111)** — declarar o uso de IA no README, inventariar texturas, ícone e estruturas, e decidir o destino de `big_house_mod.nbt`, cópia editada de uma casa do jogo.
+- [ ] 🟡 **Procedência da arte (DEC-111)** — declarar o uso de IA no README e inventariar texturas, ícone e estruturas. O autor decidiu em 26-12: `big_house_mod.nbt`, cópia editada de uma casa do jogo, fica no JAR, e o inventário diz de onde ela veio.
 - [ ] 🔴 **2 notas do segundo jogo da 0.4.312 (25-12, savana, 35 dias); opção C escolhida, em quatro versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md). A mina só desce depois de cavar o nível inteiro; a margem nasce com faixa de areia de 1 a 4 blocos.
   - [x] 0.4.315: escada da mina até o fundo, minério na altura dele e margem natural, Regras 692 a 694 e ADR-096.
   - [ ] Playtest 0.4.315: a escada chega ao fundo antes dos salões; ferro, ouro e diamante nos baús; margem do lago sem faixa de areia posta pela vila.
@@ -204,7 +206,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🟡 **Suprimento excepcional da 0.4.286 (Regra 51)** — rastrear o fluxo físico dos pedidos. Taiga: 6 bambus, 7 abóboras, 1 cana e 1 mesa de cartografia. Deserto: 47 troncos de carvalho, 1 pepino-do-mar, 37 lãs brancas, 314 arenitos lisos e 60 cortados. [Evidência](docs/testing/relatorios/jogo-20261220-1608-04286-auditoria.md#suprimento-excepcional-a-esclarecer)
 - [ ] 🟡 **Blocos que surgiram nos jogos da 0.4.279** — buscar fluxo: farinha de osso 10.768, terra arada 396, plantação 334, relva 226, trigo 204, ferro bruto 128, carvão 64, lã branca 37, areia 32, bambu 29, caminho 23, botão de selva 16, água 9, granito 7, corantes 59.
 - [ ] 🟡 **Falta ver das 0.4.277 a 0.4.279** — os dois jogos de 19-12 confirmaram a maior parte. Sem caso ainda: cavalo solto (559), caminho tirado pelo jogador (563) e volta da fenda (565); teto da caverna parcial (566).
-- [ ] 🟡 **Lugar próprio para os cavalos** — o autor vai definir depois (nota 1 do jogo da 0.4.276).
+- [ ] ⚪ **Lugar próprio para os cavalos** — fora do escopo por ora, decisão do autor em 26-12 (nota 1 do jogo da 0.4.276).
 - [ ] 🟡 **Blocos que surgiram no jogo da 0.4.276** — buscar fluxo: farinha de osso 6.304, terra arada 192, plantação 171, tijolo de pedra 76, areia 64, bambu 28, tronco descascado 16, corantes 45.
 - [ ] 🟠 **Pastor preso em cercado** — 22 vezes no jogo da 0.4.274 e 31 no da 0.4.276; 20 das 31 no próprio curral, tratadas pela Regra 568. Conferir no próximo jogo as que sobram.
 - [ ] 🟡 **Blocos que surgiram no jogo da 0.4.274** — buscar fluxo: farinha de osso 3.440, bola de argila 80, argila 48, lã branca 43, areia 32, tronco descascado 16, corantes 41.

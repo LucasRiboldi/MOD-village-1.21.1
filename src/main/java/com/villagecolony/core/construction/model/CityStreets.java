@@ -77,9 +77,6 @@ final class CityStreets {
 
     private final Set<Long> mineFronts = new HashSet<>();
 
-    /** As entradas em que um braço desta montagem acabou de falhar: o ramal delas traça de novo com a busca larga. */
-    private final Set<Long> armFailures = new HashSet<>();
-
     private CityStreets(NeighborhoodRoutes routes, Map<Long, Integer> physical, PathTerrain terrain, Set<Long> dirty,
                         ColonyPos hub) {
         this.heights = new StreetHeights(hub, terrain);
@@ -93,20 +90,21 @@ final class CityStreets {
     record Grid(Map<Long, Integer> columns, Set<Long> queued, Set<Long> tips) {
     }
 
-    static Grid build(ColonyPos hub, Collection<ColonyPos> fronts, Map<Long, Integer> physical, PathTerrain terrain,
+    /** Um pedaço da malha, com até {@code links} ligações traçadas; nulo quando falta ligação para o pedaço seguinte (Regra 772). */
+    static @org.jspecify.annotations.Nullable Grid build(ColonyPos hub, Collection<ColonyPos> fronts, Map<Long, Integer> physical, PathTerrain terrain,
                       NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow,
                       int @org.jspecify.annotations.Nullable [] edge, Optional<MineHomeWay.Ends> mineHome,
-                      Set<ColonyPos> mineFronts) {
+                      Set<ColonyPos> mineFronts, int links) {
         CityStreets city = new CityStreets(routes, physical, terrain, dirty, hub);
 
         fronts.forEach(front -> city.frontColumns.add(ColonyRoads.column(front.x(), front.z())));
         mineFronts.forEach(front -> city.mineFronts.add(ColonyRoads.column(front.x(), front.z())));
 
-        routes.startAttempt(today);
+        routes.resume(links);
         city.network.put(ColonyRoads.column(hub.x(), hub.z()), hub.y());
 
         int[] need = new int[SIDES.length];
-        Map<List<Integer>, int[]> parallels = parallelsFor(hub, fronts, need);
+        Map<List<Integer>, int[]> parallels = StreetParallels.of(hub, fronts, need);
 
         for (int side = 0; side < SIDES.length; side++) {
             // A ponta de cada lado fica no extremo da vila, não no fim curto perto do centro (Regra 444).
@@ -119,6 +117,10 @@ final class CityStreets {
 
         nearestFirst(hub, fronts).forEach(city::spur);
         mineHome.ifPresent(city::mineHome);
+
+        if (routes.paused()) {
+            return null;
+        }
 
         routes.retainConsidered(city.considered);
         // A coluna que é só passagem conta como calçada (Regra 437).
@@ -158,74 +160,6 @@ final class CityStreets {
         return dz > 0 ? 2 : 3;
     }
 
-    /**
-     * As ruas paralelas que nascem e o comprimento que cada braço precisa ter. Cada entrada, da mais perto do centro para a
-     * mais longe, fica com a linha mais perto: um braço, ou uma paralela já nascida. A mais de {@value #SPUR_REACH} blocos
-     * de todas, nasce a paralela na linha múltipla de {@value #BLOCK} mais perto dela, e o braço que a cruza vai até ela.
-     *
-     * @return por linha ({eixo, deslocamento}: eixo 0 corre ao longo da x, eixo 1 ao longo da z), o trecho {de, até}
-     *         ao longo dela, contado do braço que a cruza
-     */
-    static Map<List<Integer>, int[]> parallelsFor(ColonyPos hub, Collection<ColonyPos> fronts, int[] need) {
-        Map<List<Integer>, int[]> parallels = new java.util.TreeMap<>(Comparator.comparing((List<Integer> line) -> line.get(0))
-                .thenComparing(line -> line.get(1)));
-
-        for (ColonyPos front : nearestFirst(hub, fronts)) {
-            int dx = front.x() - hub.x();
-            int dz = front.z() - hub.z();
-
-            if (dx == 0 && dz == 0) {
-                continue;
-            }
-
-            List<Integer> best = null;
-            int gap = Math.min(Math.abs(dx), Math.abs(dz));
-
-            for (List<Integer> line : parallels.keySet()) {
-                int off = Math.abs((line.get(0) == 0 ? dz : dx) - line.get(1));
-
-                if (off < gap) {
-                    gap = off;
-                    best = line;
-                }
-            }
-
-            if (best == null && gap > SPUR_REACH) {
-                best = nearestGridLine(dx, dz);
-            }
-
-            if (best == null) {
-                int side = sideOf(dx, dz);
-
-                need[side] = Math.max(need[side], along(side, dx, dz));
-                continue;
-            }
-
-            int offset = best.get(1);
-            int[] span = parallels.computeIfAbsent(best, ignored -> new int[2]);
-            int at = best.get(0) == 0 ? dx : dz;
-
-            span[0] = Math.min(span[0], at);
-            span[1] = Math.max(span[1], at);
-
-            int cross = best.get(0) == 0 ? (offset > 0 ? 2 : 3) : (offset > 0 ? 0 : 1);
-
-            need[cross] = Math.max(need[cross], Math.abs(offset));
-        }
-
-        return parallels;
-    }
-
-    /** A linha múltipla de {@value #BLOCK} mais perto, fora dos braços; no empate, a que corre ao longo da x. */
-    private static List<Integer> nearestGridLine(int dx, int dz) {
-        int alongX = Math.round((float) dz / BLOCK) * BLOCK;
-        int alongZ = Math.round((float) dx / BLOCK) * BLOCK;
-        int offX = alongX == 0 ? Integer.MAX_VALUE : Math.abs(dz - alongX);
-        int offZ = alongZ == 0 ? Integer.MAX_VALUE : Math.abs(dx - alongZ);
-
-        return offX <= offZ ? List.of(0, alongX) : List.of(1, alongZ);
-    }
-
     /** A rua paralela, do braço que a cruza até cada ponta do trecho; não nasce se o braço não chegou até ela. */
     private void parallel(int axis, int offset, int[] span) {
         ColonyPos cross = heights.at(axis == 0 ? 0 : offset, axis == 0 ? offset : 0);
@@ -254,7 +188,7 @@ final class CityStreets {
         }
     }
 
-    private static int along(int side, int dx, int dz) {
+    static int along(int side, int dx, int dz) {
         return Math.abs(SIDES[side][0] != 0 ? dx : dz);
     }
 
@@ -410,11 +344,21 @@ final class CityStreets {
 
         considered.add(pair);
 
+        RoadLink settled = routes.settledFor(pair, front);
+
+        if (settled != null) {
+            return lay(settled);
+        }
+
         RoadLink stored = routes.byPair.get(pair);
         boolean stale = stored == null || (stored.state() == RoadEdgeState.FAILED
-                ? routes.retryFailure(pair, dirty, terrain) || armFailures.contains(front)
+                ? routes.retryFailure(pair, dirty, terrain) || routes.armFailures.contains(front)
                 : stored.columns().stream().anyMatch(at -> dirty.contains(RoadRegions.regionOf(at.x(), at.z()))));
         RoadLink link;
+
+        if (routes.paused() || (stale && routes.mustPause())) {
+            return false;
+        }
 
         if (stale && routes.takeRoute()) {
             StreetDeadEnd stop = new StreetDeadEnd();
@@ -436,7 +380,7 @@ final class CityStreets {
 
             // O braço só busca no corredor: a falha dele até uma entrada deixa o ramal dela tentar com a busca larga.
             if (traced.isEmpty() && front == -1) {
-                java.util.stream.LongStream.of(a, b).filter(frontColumns::contains).forEach(armFailures::add);
+                java.util.stream.LongStream.of(a, b).filter(frontColumns::contains).forEach(routes.armFailures::add);
             }
         } else if (stored == null) {
             routes.queued++;
@@ -458,7 +402,13 @@ final class CityStreets {
         }
 
         routes.byPair.put(pair, link);
+        routes.settle(pair, front, link);
 
+        return lay(link);
+    }
+
+    /** Põe a ligação na rede; falso na que não passou. */
+    private boolean lay(RoadLink link) {
         if (link.state() == RoadEdgeState.FAILED) {
             return false;
         }
