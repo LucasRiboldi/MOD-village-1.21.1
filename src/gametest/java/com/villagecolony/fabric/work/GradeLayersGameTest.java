@@ -74,7 +74,7 @@ public class GradeLayersGameTest implements FabricGameTest {
         UUID colonyId = UUID.randomUUID();
         // Um paredão de 4: uma coluna levada de uma vez ao meio dele vira pilar ao lado das que ainda não andaram.
         BlockPos base = GradeRampGameTest.arena(context, 3_706_000, (x, z) -> x >= 12 ? 14 : 10);
-        
+
         try {
             GradeSurvey.Survey plan = GradeSurvey.read(world, GradeRampGameTest.colony(colonyId, base)).orElseThrow();
 
