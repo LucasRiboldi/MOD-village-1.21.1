@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.339%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.340%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.339 alpha**, candidata de 26-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.339](docs/releases/v0.4.339.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.340 alpha**, candidata de 26-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.340](docs/releases/v0.4.340.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.339 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
+Comece a **0.4.340 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
 lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
 fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
 parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
@@ -1209,6 +1209,8 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 762 | **A peça sai inteira, ou o material fica guardado** (opção C do autor 26-12, jogo da 0.4.336: o muro de arenito travou o pedreiro em três ciclos na taiga; emenda as Regras 484 e 715). O que falta para a receita é feito todas as vezes que ela pede, e não uma só. Quando a pedra não paga a receita da bancada, a peça sai do cortador, uma por vez. O estoque deixa 32 areias para o vidro antes de fazer arenito. Candidata | `ItemStockGameTest` |
 | 763 | **O pedido rápido não acaba com o turno de nivelamento** (opção C do autor 26-12, jogo da 0.4.336: pedreiro 66% e fundidor 75% do tempo sem pedido, com 240 colunas a nivelar; emenda as Regras 481 e 625). O pedido do ofício continua vindo antes. Quando ele termina, o profissional volta ao chão na hora, até completar os doze minutos. O pedido de até 10 segundos também não zera a espera de 30 segundos antes do turno. Candidata | `IdleSupportGameTest` |
 | 764 | **A caminhada longa do turno não para entre os trechos** (opção C do autor 26-12, jogo da 0.4.336: lenhador 50% parado; completa as Regras 458 e 698). Quem nivela e chegou ao fim de um trecho recebe o seguinte em até 1 segundo, e não na passada de 10. Candidata | `GradeWorkGameTest` |
+| 765 | **O chão é plano de uma construção até a próxima** (opção C do autor 26-12, jogo da 0.4.336, notas 1 a 3: "todos blocos acima da base de uma estrutura ate a proxima estrutura devem ser retirado para um acesso livre de toda area" e "tentar que toda vila fique mais plana e acessivel por escadaria"; ADR-106; emenda as Regras 556, 685, 691, 708 e 727). No vão de até 48 blocos entre duas construções, cada coluna vai à altura da mais perto: o que está acima sai, e a baixada é aterrada. Duas alturas se encontram numa escadaria do próprio chão, no meio do vão. O paredão do vão também sai. Fora da vila continuam os 16 blocos em volta de cada construção. A árvore, o chão do jogador e a frente das portas ficam como antes. Candidata | `GradeOwnersTest`, `GradeSidesTest`, `LevelledSidesTest`, `GradeSidesGameTest` |
+| 766 | **O vão entre as casas já nasce plano** (opção C do autor 26-12, jogo da 0.4.336, notas 1 a 3; ADR-106; completa as Regras 730 e 747). Na criação do mundo vale a mesma medida da Regra 765, entre as casas. Ficam de fora a água, o que está a mais de 6 blocos da altura da casa e o lugar da escadaria entre duas alturas. Em volta do miolo, entre duas partes da vila em alturas diferentes, o chão passa de uma à outra em degraus de 1. Candidata | `VillageApronsTest`, `VillageBlendTest`, `VillagePiecesGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1468,6 +1470,10 @@ precisam **concordar**.
 | 373 | Emenda de 26-12 (Regra 760) | A recusa da roça não gasta a passagem: a casa ou a oficina procura lote na hora |
 | 484, 715 | Emenda de 26-12 (Regra 762) | O intermediário é feito na quantidade toda da receita, e o estoque deixa 32 areias para o vidro |
 | 481, 625 | Emenda de 26-12 (Regra 763) | O pedido do ofício interrompe o turno, que continua depois dele até o prazo |
+| 685, 708, 727 | Emenda de 26-12 (Regra 765) | Entre duas construções vale o vão inteiro, de até 48 blocos, e não os 16 e os 8 |
+| 556 | Emenda de 26-12 (Regra 765) | No vão entre duas construções o corte vai até a altura da mais perto, e nunca abaixo dela |
+| 651, 691 | Emenda de 26-12 (Regra 765) | A construção nova reabre os lados das que estão a até 48 blocos, e o vão novo muda o chão pronto que não está na altura dele |
+| 730 | Emenda de 26-12 (Regra 766) | Entre duas casas o patamar é o vão inteiro |
 
 ---
 

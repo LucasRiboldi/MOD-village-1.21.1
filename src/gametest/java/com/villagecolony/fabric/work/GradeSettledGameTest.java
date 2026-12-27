@@ -68,7 +68,8 @@ public class GradeSettledGameTest implements FabricGameTest {
                         continue;
                     }
                     moved += done[x][z] != start[x][z] ? 1 : 0;
-                    back += Integer.signum(done[x][z] - start[x][z]) * Integer.signum(end[x][z] - done[x][z]) < 0 ? 1 : 0;
+                    // A que foi à altura das duas casas é do vão novo entre elas (Regra 765).
+                    back += end[x][z] == scene.base.getY() + 12 ? 0 : Integer.signum(done[x][z] - start[x][z]) * Integer.signum(end[x][z] - done[x][z]) < 0 ? 1 : 0;
                 }
             }
 

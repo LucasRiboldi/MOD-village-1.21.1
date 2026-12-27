@@ -46,13 +46,13 @@ class LevelledSidesTest {
     }
 
     @Test
-    void aNewBuildingReopensTheSidesWithinSixteenBlocks() {
-        LevelledSides.Side near = side(31, 20, GradeSides.Face.EAST);
-        LevelledSides.Side far = side(32, 20, GradeSides.Face.EAST);
+    void aNewBuildingReopensTheSidesUpToTheLargestGap() {
+        LevelledSides.Side near = side(63, 20, GradeSides.Face.EAST);
+        LevelledSides.Side far = side(64, 20, GradeSides.Face.EAST);
 
         sides.finish(colony, near, 7);
         sides.finish(colony, far, 7);
-        sides.reopenAround(colony, side(10, 20, GradeSides.Face.NORTH)); // vai até x = 15: a primeira fica a 16, a segunda a 17
+        sides.reopenAround(colony, side(10, 20, GradeSides.Face.NORTH)); // vai até x = 15: a primeira fica a 48, a segunda a 49 (Regra 765)
 
         assertFalse(sides.isResting(colony, near, 7));
         assertTrue(sides.isResting(colony, far, 7));
@@ -99,5 +99,45 @@ class LevelledSidesTest {
     /** O lado de uma casa de 6 por 4. */
     private static LevelledSides.Side side(int x, int z, GradeSides.Face face) {
         return new LevelledSides.Side(x, z, x + 5, z + 3, 64, face);
+    }
+
+    /** Regras 691 e 765: os 48 blocos valem nas quatro direções. */
+    @Test
+    void theLargestGapIsTheSameInEveryDirection() {
+        int[][] near = {{63, 20}, {-43, 20}, {10, 71}, {10, -31}};
+        int[][] far = {{64, 20}, {-44, 20}, {10, 72}, {10, -32}};
+
+        for (int i = 0; i < near.length; i++) {
+            LevelledSides.Side in = side(near[i][0], near[i][1], GradeSides.Face.EAST);
+            LevelledSides.Side out = side(far[i][0], far[i][1], GradeSides.Face.EAST);
+
+            sides.finish(colony, in, 7);
+            sides.finish(colony, out, 7);
+            sides.reopenAround(colony, NORTH);
+
+            assertFalse(sides.isResting(colony, in, 7), "a 48 blocos: " + in);
+            assertTrue(sides.isResting(colony, out, 7), "a 49 blocos: " + out);
+        }
+    }
+
+    @Test
+    void aSideCoversTheWholeBuildingAndNothingElse() {
+        assertTrue(NORTH.covers(10, 20));
+        assertTrue(NORTH.covers(15, 23));
+        assertFalse(NORTH.covers(9, 21));
+        assertFalse(NORTH.covers(16, 21));
+        assertFalse(NORTH.covers(12, 19));
+        assertFalse(NORTH.covers(12, 24));
+    }
+
+    /** A cópia para salvar traz tudo, e não muda com o que vem depois. */
+    @Test
+    void theCopyHoldsEveryFinishedSide() {
+        sides.finish(colony, NORTH, 7);
+
+        var copy = sides.all();
+
+        sides.finish(colony, side(60, 60, GradeSides.Face.WEST), 8);
+        assertEquals(java.util.Map.of(colony, java.util.Map.of(NORTH, 7L)), copy);
     }
 }

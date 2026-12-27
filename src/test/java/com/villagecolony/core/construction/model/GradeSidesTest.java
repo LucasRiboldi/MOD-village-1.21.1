@@ -73,6 +73,83 @@ class GradeSidesTest {
         assertEquals(79, settled[20][10], "o corte termina rente ao chão de fora, sem paredão");
     }
 
+    /** Regra 765: o morro entre as duas casas sai inteiro, também a parte que nenhuma escada venceria. */
+    @Test
+    void everythingAboveTheBaseIsTakenAwayUpToTheNextHouse() {
+        for (int x = 5; x < 45; x++) {
+            Arrays.fill(natural[x], 80 + (x < 12 || x > 37 ? 0 : 14));
+            Arrays.fill(target[x], natural[x][0]);
+        }
+
+        int[] gap = row(settle(wall(0, 4, 80), wall(45, 49, 80)), 5, 44);
+
+        assertTrue(Arrays.stream(gap).allMatch(y -> y == 80), "sobrou morro no vão: " + Arrays.toString(gap));
+    }
+
+    /** Regra 765: a baixada entre as duas casas também fica reta. */
+    @Test
+    void theHollowBetweenTwoHousesIsFilledUpToTheirBase() {
+        for (int x = 5; x < 45; x++) {
+            Arrays.fill(natural[x], 80 - Math.min(3, Math.min(x - 5, 44 - x)));
+            Arrays.fill(target[x], natural[x][0]);
+        }
+
+        int[] gap = row(settle(wall(0, 4, 80), wall(45, 49, 80)), 5, 44);
+
+        assertTrue(Arrays.stream(gap).allMatch(y -> y == 80), "sobrou baixada no vão: " + Arrays.toString(gap));
+    }
+
+    /** Regra 765: duas alturas se encontram numa escadaria no meio do vão, com o resto reto. */
+    @Test
+    void twoHeightsMeetOnAStairwayInTheMiddleOfTheGap() {
+        for (int x = 5; x < 45; x++) {
+            Arrays.fill(natural[x], 87);
+            Arrays.fill(target[x], 87);
+        }
+
+        int[] gap = row(settle(wall(0, 4, 84), wall(45, 49, 80)), 5, 44);
+
+        for (int i = 0; i < gap.length; i++) {
+            if (i < 15) {
+                assertEquals(84, gap[i], "coluna " + i + " de " + Arrays.toString(gap));
+            } else if (i >= 25) {
+                assertEquals(80, gap[i], "coluna " + i + " de " + Arrays.toString(gap));
+            } else {
+                assertTrue(gap[i - 1] - gap[i] == 0 || gap[i - 1] - gap[i] == 1, "degrau em " + Arrays.toString(gap));
+            }
+        }
+    }
+
+    /** Regra 765: o vão de 48 blocos é da vila, e o de 49 não. */
+    @Test
+    void theFlatGapHasAtMostFortyEightBlocks() {
+        for (int x = 5; x < 54; x++) {
+            Arrays.fill(natural[x], x < 24 || x > 34 ? 80 : 82);
+            Arrays.fill(target[x], natural[x][0]);
+        }
+
+        GradeSides.Base first = wall(0, 4, 80);
+
+        assertEquals(80, settle(first, wall(53, 57, 80))[29][10], "no vão de 48 o calombo sai");
+        Arrays.fill(kinds[53], GradePlan.Kind.FREE);
+        assertEquals(82, settle(first, wall(54, 58, 80))[29][10], "no vão de 49 o meio fica como está");
+    }
+
+    /** Regra 765: o vão pronto não é mexido de novo. */
+    @Test
+    void theFinishedGapIsNotPlannedAgain() {
+        for (int x = 5; x < 45; x++) {
+            Arrays.fill(natural[x], 80 + x % 7);
+            Arrays.fill(target[x], natural[x][0]);
+        }
+
+        GradeSides.Base high = wall(0, 4, 85);
+        GradeSides.Base low = wall(45, 49, 80);
+        int[][] once = settle(high, low);
+
+        assertArrayEquals(once, GradeSides.settle(once, once, kinds, street, held, walked, caps, trunks, List.of(high, low)).target());
+    }
+
     @Test
     void aStairFitsBetweenTwoBasesAndBothStayWhole() {
         for (int x = 0; x < WIDTH; x++) {

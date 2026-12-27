@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 651
+- **Cita a regra:** 653
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -298,7 +298,7 @@ classe prova menos ainda.
 | 285 | Aldeão preso na água sai (autor 14-11, jogo da 0.4.84: vários ofícios presos na água): o… | cita | WaterRescueGameTest |
 | 286 | O mineiro novo dorme junto da mina (autor 14-11, jogo da 0.4.84: a cama ao lado da mina n… | cita | BedChoiceGameTest |
 | 287 | O fazendeiro entra na plantação de borda de tora (autor 15-11, jogo da 0.4.85: o fazendei… | cita | ColonyPathingGameTest, IdleFixesGameTest, LogFloorGameTest |
-| 288 | Nenhuma estrutura da vila nasce sobre água (autor 15-11, jogo da 0.4.86: casas e lampião… | cita | VillageGroundGameTest |
+| 288 | Nenhuma estrutura da vila nasce sobre água (autor 15-11, jogo da 0.4.86: casas e lampião… | cita | VillageCoreTest, VillageGroundGameTest |
 | 289 | A plantação grande trabalha (autor 15-11, jogo da 0.4.86: 167 canteiros arados e 5 planta… | cita | FarmSharesTest, FarmerTillLoopGameTest, LargeFarmSeedsGameTest |
 | 290 | Tronco inteiro e folha no caminho (autor 15-11, G7 da ADR-056; jogo da 0.4.85: "sobrou um… | cita | TreeAndLeafGameTest, WaterTerrainControlGameTest |
 | 291 | O grafo pisa na tábua de rua e na frente de toda porta (autor 15-11, G1 e G5 da ADR-056;… | cita | GraphFloorGameTest |
@@ -694,7 +694,7 @@ classe prova menos ainda.
 | 682 | A rota de fuga dá a volta no poço (opção B do autor 25-12, jogo da 0.4.310: um mineiro mo… | cita | DetourPlannerTest |
 | 683 | Quem está na mina não é chamado para nivelar (opção B do autor 25-12, jogo da 0.4.310; em… | cita | MineStoneLevelsGameTest |
 | 684 | O lenhador para no teto de troncos (opção B do autor 25-12, jogo da 0.4.310: 922 troncos… | cita | TreeOrdersGameTest |
-| 685 | Só se nivela o lado das construções, até 16 blocos (opção B do autor 25-12, jogo da 0.4.3… | cita | GradeSidesGameTest, GradeSidesTest |
+| 685 | Só se nivela o lado das construções, até 16 blocos (opção B do autor 25-12, jogo da 0.4.3… | cita | GradeOwnersTest, GradeSidesGameTest, GradeSidesTest |
 | 686 | A base da construção fica inteira na altura da entrada (opção B do autor 25-12, jogo da 0… | cita | GradeRampGameTest, GradeSidesGameTest, GradeSidesTest |
 | 687 | Onde a escada não cabe, o degrau alto fica no meio do vão (opção B do autor 25-12, jogo d… | cita | GradeNewStepsTest, GradeRampGameTest, GradeSidesGameTest |
 | 688 | O plano e a limpeza da porta pedem a mesma altura (opção B do autor 25-12, jogo da 0.4.31… | cita | GradeSidesGameTest, GradeSidesTest |
@@ -774,3 +774,5 @@ classe prova menos ainda.
 | 762 | A peça sai inteira, ou o material fica guardado (opção C do autor 26-12, jogo da 0.4.336:… | cita | ItemStockGameTest |
 | 763 | O pedido rápido não acaba com o turno de nivelamento (opção C do autor 26-12, jogo da 0.4… | cita | IdleSupportGameTest |
 | 764 | A caminhada longa do turno não para entre os trechos (opção C do autor 26-12, jogo da 0.4… | cita | GradeWorkGameTest |
+| 765 | O chão é plano de uma construção até a próxima (opção C do autor 26-12, jogo da 0.4.336,… | cita | GradeOwnersTest, GradeSettledGameTest, GradeSidesGameTest |
+| 766 | O vão entre as casas já nasce plano (opção C do autor 26-12, jogo da 0.4.336, notas 1 a 3… | cita | VillageApronsTest, VillageBlendTest, VillagePiecesGameTest |

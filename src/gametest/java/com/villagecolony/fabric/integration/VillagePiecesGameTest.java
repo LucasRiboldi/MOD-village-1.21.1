@@ -207,7 +207,7 @@ public class VillagePiecesGameTest implements FabricGameTest {
         VillageBlend.Area all = new VillageBlend.Area(0, 0, size - 1, size - 1);
         java.util.Map<Long, Integer> doors = new java.util.HashMap<>();
         java.util.Map<Long, Integer> aprons = new java.util.HashMap<>();
-        var core = VillagePieces.coreOf(start, 0, 0, size, size, templates, registries);
+        var core = VillagePieces.coreOf(start, natural, kinds, 0, 0, templates, registries);
 
         VillagePieces.settle(start, natural, kinds, core, all, 0, 0, templates, registries, doors, aprons,
                 VillageTerraces.NONE);
@@ -224,6 +224,46 @@ public class VillagePiecesGameTest implements FabricGameTest {
                 context.assertTrue(away > 8 ? Math.abs(height - level) <= away - 8 : height == level,
                         "Regra 730: a " + away + " blocos da casa, o chão nasce em " + height + " e não em " + level);
             }
+        }
+
+        context.complete();
+    }
+
+    /** Regra 766: o chão entre duas casas já nasce reto, sem o calombo do meio. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_pieces_gap", tickLimit = 5)
+    public void theGroundBetweenTwoHousesIsBornFlat(TestContext context) {
+        StructureTemplateManager templates = context.getWorld().getStructureTemplateManager();
+        var registries = context.getWorld().getRegistryManager();
+        int size = 80;
+        PoolStructurePiece west = house(templates, new BlockPos(16, 100, 30));
+        PoolStructurePiece east = house(templates, new BlockPos(56, 100, 30));
+        StructureStart start = new StructureStart(registries.get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_PLAINS),
+                new ChunkPos(0, 0), 0, new StructurePiecesList(List.<StructurePiece>of(west, east)));
+        int[][] natural = new int[size][size];
+        VillageSurface.Kind[][] kinds = new VillageSurface.Kind[size][size];
+        int from = west.getBoundingBox().getMaxX() + 1;
+        int to = east.getBoundingBox().getMinX() - 1;
+        int hump = (from + to) / 2;
+
+        for (int x = 0; x < size; x++) {
+            java.util.Arrays.fill(natural[x], 80 + Math.max(0, 5 - Math.abs(x - hump)));
+            java.util.Arrays.fill(kinds[x], VillageSurface.Kind.FREE);
+        }
+
+        VillageBlend.Area all = new VillageBlend.Area(0, 0, size - 1, size - 1);
+        var core = VillagePieces.coreOf(start, natural, kinds, 0, 0, templates, registries);
+
+        VillagePieces.settle(start, natural, kinds, core, all, 0, 0, templates, registries, new java.util.HashMap<>(),
+                new java.util.HashMap<>(), VillageTerraces.NONE);
+
+        VillageBlend.Shape shape = VillageBlend.shape(natural, kinds, core, all);
+        int middle = (west.getBoundingBox().getMinZ() + west.getBoundingBox().getMaxZ()) / 2;
+        int level = shape.target(from, middle, 0);
+
+        for (int x = from; x <= to; x++) {
+            int height = shape.target(x, middle, natural[x][middle]);
+
+            context.assertTrue(height == level, "Regra 766: entre as casas o chão nasce em " + height + " e não em " + level);
         }
 
         context.complete();

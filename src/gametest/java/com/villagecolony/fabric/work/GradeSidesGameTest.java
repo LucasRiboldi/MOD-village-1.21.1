@@ -50,6 +50,32 @@ public class GradeSidesGameTest implements FabricGameTest {
         });
     }
 
+    /** Regra 765: o morro entre duas casas sai até a altura delas, e o vão fica reto de uma à outra. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_sides_gap", tickLimit = 60)
+    public void theGroundIsFlatFromOneHouseToTheNext(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        BlockPos base = GradeRampGameTest.arena(context, 1_530_000, (x, z) -> x < 14 || x > 18 ? 10 : 13);
+        Colony colony = GradeRampGameTest.colony(colonyId, base);
+        List<UUID> houses = List.of(GradeRampGameTest.house(world, colonyId, base, 1, 12, 10),
+                GradeRampGameTest.house(world, colonyId, base, 26, 12, 10));
+
+        context.waitAndRun(2, () -> {
+            try {
+                GradeRampGameTest.apply(world, colony);
+
+                for (int x = 6; x < 26; x++) {
+                    context.assertTrue(height(world, base, x, 14) == 10,
+                            "Regra 765: entre as casas o chão em " + x + " ficou em " + height(world, base, x, 14));
+                }
+            } finally {
+                forget(world, colonyId, base, houses);
+            }
+
+            context.complete();
+        });
+    }
+
     /** O calombo e o buraco a mais de 16 blocos da casa ficam; o que está perto sai. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_sides_reach", tickLimit = 60)
     public void theGroundBeyondSixteenBlocksIsLeftAlone(TestContext context) {

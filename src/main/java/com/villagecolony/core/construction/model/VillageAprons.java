@@ -14,6 +14,9 @@ import java.util.List;
  *   <li>o terreno ali está a no máximo {@value #MOST} blocos da casa: o morro não vira cratera (Regra 556);</li>
  *   <li>não é água: o lago fica no cenário (Regra 347).</li>
  * </ul>
+ *
+ * <p>Entre duas casas com até {@link GradeOwners#GAP} blocos de vão, isso vale para o vão inteiro (Regra 766, ADR-106): a vila nasce
+ * reta de uma casa até a outra, e duas alturas se encontram numa escadaria do próprio chão.
  */
 public final class VillageAprons {
 
@@ -44,6 +47,7 @@ public final class VillageAprons {
     /** A altura do patamar de cada coluna, ou {@link #NONE}; dentro das peças não há patamar. */
     public static int[][] of(int[][] natural, VillageSurface.Kind[][] kinds, List<Piece> pieces) {
         int[][] levels = new int[natural.length][natural[0].length];
+        boolean[][] seen = new boolean[natural.length][natural[0].length];
 
         for (int[] column : levels) {
             java.util.Arrays.fill(column, NONE);
@@ -56,9 +60,11 @@ public final class VillageAprons {
 
             VillageBlend.Area area = piece.footprint();
 
-            for (int x = Math.max(0, area.minX() - WIDTH); x <= Math.min(natural.length - 1, area.maxX() + WIDTH); x++) {
-                for (int z = Math.max(0, area.minZ() - WIDTH); z <= Math.min(natural[0].length - 1, area.maxZ() + WIDTH); z++) {
-                    if (levels[x][z] == NONE) {
+            for (int x = Math.max(0, area.minX() - GradeOwners.GAP); x <= Math.min(natural.length - 1, area.maxX() + GradeOwners.GAP); x++) {
+                for (int z = Math.max(0, area.minZ() - GradeOwners.GAP);
+                     z <= Math.min(natural[0].length - 1, area.maxZ() + GradeOwners.GAP); z++) {
+                    if (levels[x][z] == NONE && !seen[x][z]) {
+                        seen[x][z] = true;
                         levels[x][z] = at(x, z, natural[x][z], kinds[x][z], pieces);
                     }
                 }
@@ -70,7 +76,8 @@ public final class VillageAprons {
 
     private static int at(int x, int z, int ground, VillageSurface.Kind kind, List<Piece> pieces) {
         Piece owner = null;
-        int away = WIDTH + 1;
+        int away = GradeOwners.GAP + 1;
+        int second = GradeOwners.GAP + 1;
 
         for (Piece piece : pieces) {
             int distance = distance(piece.footprint(), x, z);
@@ -78,7 +85,7 @@ public final class VillageAprons {
             if (distance == 0) {
                 return NONE;
             }
-            if (!piece.house() || distance > WIDTH) {
+            if (!piece.house() || distance > GradeOwners.GAP) {
                 continue;
             }
 
@@ -86,13 +93,15 @@ public final class VillageAprons {
             boolean both = distance <= LEAST && away <= LEAST;
             boolean ours = owner == null || (both ? piece.level() > owner.level() : distance < away);
 
+            second = Math.min(second, ours ? away : distance);
+
             if (ours) {
                 owner = piece;
                 away = distance;
             }
         }
 
-        if (owner == null) {
+        if (owner == null || (away > WIDTH && !isGap(away, second))) {
             return NONE;
         }
         if (away <= LEAST) {
@@ -112,6 +121,63 @@ public final class VillageAprons {
         }
 
         return owner.level();
+    }
+
+    /**
+     * O chão do vão entre as casas, que entra no miolo da vila — Regra 766: em tiras de uma coluna de largura, com {@value #LEAST} colunas
+     * a mais de cada lado para o degrau de 1 começar. Ficam de fora a água e o que está a mais de {@value #MOST} blocos do chão da casa
+     * mais perto.
+     */
+    public static List<VillageBlend.Area> gaps(int[][] natural, VillageSurface.Kind[][] kinds, List<VillageBlend.Area> houses) {
+        List<VillageBlend.Area> gaps = new java.util.ArrayList<>();
+
+        for (int x = 0; x < natural.length; x++) {
+            int from = NONE;
+
+            for (int z = 0; z <= natural[0].length; z++) {
+                boolean in = z < natural[0].length && kinds[x][z] != VillageSurface.Kind.WATER && isInGap(x, z, natural, houses);
+
+                if (in && from == NONE) {
+                    from = z;
+                } else if (!in && from != NONE) {
+                    gaps.add(new VillageBlend.Area(x - LEAST, from - LEAST, x + LEAST, z - 1 + LEAST));
+                    from = NONE;
+                }
+            }
+        }
+
+        return gaps;
+    }
+
+    private static boolean isInGap(int x, int z, int[][] natural, List<VillageBlend.Area> houses) {
+        VillageBlend.Area owner = null;
+        int away = GradeOwners.GAP + 1;
+        int second = GradeOwners.GAP + 1;
+
+        for (VillageBlend.Area house : houses) {
+            int distance = distance(house, x, z);
+
+            second = Math.min(second, Math.max(distance, away));
+
+            if (distance < away) {
+                owner = house;
+                away = distance;
+            }
+        }
+
+        if (owner == null || away <= WIDTH || !isGap(away, second)) {
+            return false;
+        }
+
+        int houseX = Math.clamp((owner.minX() + owner.maxX()) / 2, 0, natural.length - 1);
+        int houseZ = Math.clamp((owner.minZ() + owner.maxZ()) / 2, 0, natural[0].length - 1);
+
+        return Math.abs(natural[x][z] - natural[houseX][houseZ]) <= MOST;
+    }
+
+    /** Se as distâncias às duas casas mais perto são as de um vão; as duas contam a própria coluna. */
+    private static boolean isGap(int away, int second) {
+        return second <= GradeOwners.GAP && away + second <= GradeOwners.GAP + 1;
     }
 
     /** A distância em blocos da coluna à pegada, em quadrado: 0 dentro dela, 1 na coluna colada. */

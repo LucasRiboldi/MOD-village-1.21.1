@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 26-12-2026 — 0.4.340, vila plana entre construções
+
+Terceira parte da opção C do [jogo da 0.4.336](../../testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md) (Regras 765 e 766, ADR-106). O plano foi medido antes do
+código sobre as fotos de terreno de três vilas, e o nascimento em quatro mundos simulados com e sem a regra. A simulação mostrou um defeito
+que os testes não viam: na planície o chão trocava de altura numa coluna só, entre as casas e uma roça. O `VillageBlend` agora faz a
+transição. O teste da Regra 651 aceita a coluna que vai à altura do vão novo. Classe nova: `GradeOwners`.
+Sentinela `fast` `20261227T003216Z`: 2449 unitários, 7 testes de propriedades e 1878 GameTests, sem falha. Mutação do núcleo: 85,58% (mínimo 85%).
+
 ## 26-12-2026 — 0.4.339, obra sem parada e tarefa para quem não tem pedido
 
 Segunda parte da opção C do [jogo da 0.4.336](../../testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md) (Regras 760 a 764). Duas causas da auditoria estavam

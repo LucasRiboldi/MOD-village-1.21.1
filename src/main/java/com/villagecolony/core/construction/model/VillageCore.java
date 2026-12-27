@@ -61,6 +61,10 @@ public final class VillageCore {
                 double best = Double.MAX_VALUE;
 
                 for (VillageBlend.Area part : clipped) {
+                    if (best == 0) {
+                        break;
+                    }
+
                     double apart = part.distance(x, z);
 
                     if (apart < best) {

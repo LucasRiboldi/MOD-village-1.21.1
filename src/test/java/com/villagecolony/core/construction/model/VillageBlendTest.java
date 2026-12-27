@@ -387,4 +387,25 @@ class VillageBlendTest {
         assertEquals(1, VillageBlend.climb(one, new VillageBlend.Area(7, 0, 9, 4), 4));
         assertEquals(5, VillageBlend.climb(one, new VillageBlend.Area(10, 11, 14, 14), 4));
     }
+
+    /** Regra 766: entre duas partes da vila em alturas diferentes, o chão de fora passa de uma à outra em degraus de 1. */
+    @Test
+    void betweenTwoPartsOfTheVillageTheGroundGoesUpOneByOne() {
+        for (int gap : new int[] {10, 16, 30}) {
+            int[][] natural = new int[20 + gap][30];
+
+            for (int x = 0; x < natural.length; x++) {
+                Arrays.fill(natural[x], x < 10 ? 62 : x < 10 + gap ? 65 : 66);
+            }
+
+            VillageCore core = VillageCore.of(java.util.List.of(new VillageBlend.Area(0, 0, 9, 29),
+                    new VillageBlend.Area(10 + gap, 0, 19 + gap, 29)), natural.length, 30);
+            int[][] offsets = VillageBlend.offsets(natural, free(natural), core, EVERYWHERE);
+
+            for (int x = 0; x < natural.length - 1; x++) {
+                int step = Math.abs(natural[x + 1][15] + offsets[x + 1][15] - natural[x][15] - offsets[x][15]);
+                assertTrue(step <= 1, "vão " + gap + ": degrau de " + step + " entre x " + x + " e " + (x + 1));
+            }
+        }
+    }
 }

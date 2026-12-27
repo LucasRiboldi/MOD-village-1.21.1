@@ -8,13 +8,14 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **20 notas do jogo da 0.4.336 (26-12, taiga), nota 67 contra 63 na taiga anterior; opção C: 0.4.338 e 0.4.339 prontas (Regras 753 a 764), 0.4.340 a fazer** — [Auditoria](docs/testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md).
+- [ ] 🔴 **20 notas do jogo da 0.4.336 (26-12, taiga), nota 67 contra 63 na taiga anterior; opção C: 0.4.338, 0.4.339 e 0.4.340 prontas (Regras 753 a 766, ADR-106), esperam jogo** — [Auditoria](docs/testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md).
   - [x] O nivelamento abre paredão de 3 em volta da praça: o plano a trata como parede de casa (notas 4 a 6). Conferir também a folga da mina.
   - [x] Árvore tirada deixa buraco por cerca de dois dias: o lado pronto só reabre com construção nova (notas 7 a 10).
   - [x] Folha encostada na casa fica: a caixa da rua passa por cima da casa (notas 11 a 17).
   - [x] Placa a meio bloco da parede quando há tocha na entrada (nota 18).
   - [x] Terra no quarto de casa com piso abaixo da rua: a casa era assentada pela porta, dois blocos alta demais, e o vão não era cavado (nota 19).
-  - [ ] 🔵 Pedido novo: vila plana de uma estrutura até a próxima, com escadaria (notas 1 a 3), pede ADR-106.
+  - [x] Pedido novo: vila plana de uma estrutura até a próxima, com escadaria do próprio chão (notas 1 a 3; Regras 765 e 766, ADR-106).
+  - [ ] Playtest 0.4.340: chão plano entre as casas desde o nascimento, degraus de 1 no meio do vão, e o Zelador dando conta do trabalho.
   - [x] 812 s sem obra: a roça recusada voltava antes da casa, e o lote esperava o corte das árvores (Regras 760 e 761).
   - [x] Muro de arenito travado, e pedreiro, fundidor, carpinteiro e lenhador sem pedido (Regras 762 a 764).
   - [ ] Playtest 0.4.339: tempo sem pedido desses quatro ofícios contra 66%, 75%, 42% e 50%; tempo entre uma obra e a seguinte.

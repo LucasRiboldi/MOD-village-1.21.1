@@ -67,14 +67,16 @@ final class VillagePieces {
         return parts;
     }
 
-    /** O miolo da vila: cada peça com a folga dela (Regras 347 e 730). */
-    static VillageCore coreOf(StructureStart start, int minX, int minZ, int width, int depth,
+    /** O miolo da vila: cada peça com a folga dela (Regras 347 e 730), e o vão entre as casas (Regra 766). */
+    static VillageCore coreOf(StructureStart start, int[][] natural, VillageSurface.Kind[][] kinds, int minX, int minZ,
                               net.minecraft.structure.StructureTemplateManager templates,
                               net.minecraft.registry.DynamicRegistryManager registries) {
         List<VillageBlend.Area> parts = footprints(start, minX, minZ, VillageGround.CORE_PAD);
         parts.addAll(houses(start, minX, minZ, HOUSE_PAD, templates, registries));
 
-        return VillageCore.of(parts, width, depth);
+        parts.addAll(VillageAprons.gaps(natural, kinds, houses(start, minX, minZ, 0, templates, registries)));
+
+        return VillageCore.of(parts, natural.length, natural[0].length);
     }
 
     /** As caixas das casas (peça rígida com porta) nas coordenadas da grade, com a folga {@code pad}. */

@@ -74,12 +74,12 @@ public final class LevelledSides {
     }
 
     /**
-     * Uma construção apareceu ou mudou: todo lado das que estão a até {@link GradeSides#REACH} blocos dela volta à fila — Regra 691.
+     * Uma construção apareceu ou mudou: todo lado das que estão a até {@link GradeOwners#GAP} blocos dela volta à fila — Regras 691 e 765.
      *
      * @param built qualquer lado da construção nova
      */
     public void reopenAround(UUID colony, Side built) {
-        finished.getOrDefault(colony, new HashMap<>()).keySet().removeIf(side -> side.isWithin(GradeSides.REACH, built));
+        finished.getOrDefault(colony, new HashMap<>()).keySet().removeIf(side -> side.isWithin(GradeOwners.GAP, built));
     }
 
     /** O lado volta à fila antes do prazo: o chão dele mudou por fora do nivelamento — Regra 755. */

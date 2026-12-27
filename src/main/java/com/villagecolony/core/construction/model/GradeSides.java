@@ -10,13 +10,15 @@ import java.util.List;
  * para cada coluna e decide o que vale. Puro, sem Minecraft.
  *
  * <ul>
- *   <li><b>Até onde (Regra 685):</b> a até {@value #REACH} blocos de uma construção. Mais longe só a rua muda, um bloco por
- *   coluna. O corte e o aterro terminam rentes ao chão de fora.</li>
+ *   <li><b>Até onde (Regras 685 e 765):</b> a até {@value #REACH} blocos de uma construção, e no vão inteiro entre duas
+ *   ({@link GradeOwners}). Mais longe só a rua muda, um bloco por coluna. O corte e o aterro terminam rentes ao chão de fora.</li>
  *   <li><b>A base inteira (Regra 686):</b> a faixa colada fica na altura da entrada, nos quatro lados, e dali o chão sobe ou desce
  *   no máximo um bloco por coluna. A rua na faixa fica a no máximo um bloco da base.</li>
  *   <li><b>O chão plano (Regra 708):</b> até {@value #FLAT} blocos dela o chão fica na mesma altura, e só depois faz degraus. Na
  *   encosta ela só encolhe o que a escada precisa para caber até {@value #REACH}, e nunca abaixo de {@value #LEAST_FLAT} (Regra 727).
- *   No vão entre duas bases a escada divide o espaço.</li>
+ *   </li>
+ *   <li><b>De uma construção até a próxima (Regra 765):</b> o vão fica todo na altura da mais perto. O que está acima dela sai, e
+ *   duas alturas diferentes se encontram numa escadaria do próprio chão, no meio do vão.</li>
  *   <li><b>Quando a escada não cabe (Regra 687):</b> cada base faz a escada dela até o meio do vão, e a diferença que sobra é um
  *   muro ali. O paredão do terreno que a escada não vence fica como é.</li>
  *   <li><b>O chão mantido (Regra 709):</b> a coluna em que se anda e que o plano não mexe, a do jogador, a praça (Regra 753) ou a folga da mina, segura o
@@ -111,7 +113,7 @@ public final class GradeSides {
                     side.face());
         }
 
-        /** O lado de que a coluna é; nulo a mais de {@value #REACH} blocos de toda construção e dentro delas. */
+        /** O lado de que a coluna é; nulo dentro das construções e onde nenhuma é dona ({@link GradeOwners}). */
         public @Nullable Side sideAt(int x, int z) {
             if (x < 0 || z < 0 || x >= owner.length || z >= owner[0].length || owner[x][z] < 0) {
                 return null;
@@ -137,6 +139,7 @@ public final class GradeSides {
     private final int depth;
     private final int[][] owner;
     private final int[][] away;
+    private final boolean[][] gap;
 
     private GradeSides(int[][] target, int[][] natural, GradePlan.Kind[][] kinds, List<Base> bases) {
         this.target = target;
@@ -145,8 +148,12 @@ public final class GradeSides {
         this.bases = bases;
         width = target.length;
         depth = target[0].length;
-        owner = new int[width][depth];
-        away = CutLimit.noAccess(width, depth);
+
+        GradeOwners owners = GradeOwners.of(width, depth, bases.stream().map(Base::room).toList());
+
+        owner = owners.owner();
+        away = owners.away();
+        gap = owners.gap();
     }
 
     /**
@@ -164,8 +171,6 @@ public final class GradeSides {
                                  boolean[][] held, boolean[][] walked, int[][] caps, int[][] trunks,
                                  List<Base> bases) {
         GradeSides sides = new GradeSides(target, natural, kinds, bases);
-
-        sides.share();
 
         // Sem construção nenhuma não há lado: vale a altura proposta.
         if (bases.isEmpty()) {
@@ -207,29 +212,6 @@ public final class GradeSides {
         return fixed;
     }
 
-    /** A construção mais perto de cada coluna; à mesma distância, a mais baixa. */
-    private void share() {
-        for (int[] row : owner) {
-            java.util.Arrays.fill(row, -1);
-        }
-
-        for (int i = 0; i < bases.size(); i++) {
-            GradeCorridors.Room room = bases.get(i).room();
-
-            for (int x = Math.max(0, room.minX() - REACH); x <= Math.min(width - 1, room.maxX() + REACH); x++) {
-                for (int z = Math.max(0, room.minZ() - REACH); z <= Math.min(depth - 1, room.maxZ() + REACH); z++) {
-                    int distance = GradeTerraces.distance(room, x, z);
-
-                    if (distance < away[x][z] || (distance == away[x][z]
-                            && room.level() < bases.get(owner[x][z]).room().level())) {
-                        away[x][z] = distance;
-                        owner[x][z] = i;
-                    }
-                }
-            }
-        }
-    }
-
     private int[][] decide(boolean[][] street, boolean[][] held, boolean[][] walked, int[][] caps, int[][] trunks) {
         int[][] rings = rings(held);
         int[][] ceilings = new int[width][depth];
@@ -252,7 +234,7 @@ public final class GradeSides {
 
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < depth; z++) {
-                cliff[x][z] = low[x][z] <= high[x][z] && (Math.max(low[x][z], lowKept[x][z]) > highOutside[x][z]
+                cliff[x][z] = !gap[x][z] && low[x][z] <= high[x][z] && (Math.max(low[x][z], lowKept[x][z]) > highOutside[x][z]
                         || Math.min(high[x][z], highKept[x][z]) < lowOutside[x][z]);
             }
         }
@@ -328,7 +310,7 @@ public final class GradeSides {
     /**
      * O chão plano em volta de cada construção, na altura da base dela, e {@link CutLimit#NONE} no resto — Regra 708. São
      * {@value #FLAT} blocos, também na encosta: ela só encolhe quando a escada de degraus de 1 não cabe no que sobra até {@value #REACH},
-     * e nunca abaixo de {@value #LEAST_FLAT} (Regra 727). O chão que segura uma árvore mais alta fica fora dela (Regra 589).
+     * e nunca abaixo de {@value #LEAST_FLAT} (Regra 727). No vão entre duas construções ela é o vão todo (Regra 765). O chão que segura uma árvore mais alta fica fora dela (Regra 589).
      */
     private int[][] yard(boolean[][] held, boolean[][] cliff, int[][] trunks, int[][] lowOutside, int[][] highOutside) {
         int[][] yard = CutLimit.noAccess(width, depth);
@@ -352,7 +334,7 @@ public final class GradeSides {
                 int drop = Math.max(lowOutside[x][z] - level, level - highOutside[x][z]) + toTheEdge;
                 int flat = Math.clamp(REACH + 1 - (long) drop, LEAST_FLAT, FLAT);
 
-                if (away[x][z] <= flat && roots[x][z] <= level) {
+                if ((gap[x][z] || away[x][z] <= flat) && roots[x][z] <= level) {
                     yard[x][z] = level;
                 }
             }

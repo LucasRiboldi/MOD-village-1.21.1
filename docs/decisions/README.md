@@ -87,3 +87,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [103](ADR-103-altura-da-rua-e-trabalho-perto.md) | A casa nasce e é nivelada na altura da rua da planta; roça dividida e trabalho perto | Aceita, candidata | |
 | [104](ADR-104-vila-em-patamares.md) | No morro, menos chão plano à força, e a vila nasce em patamares | Aceita | |
 | [105](ADR-105-guarda-da-mina-e-segunda-fonte.md) | Uma guarda só para a casca da mina, e a segunda mina quando a primeira para | Aceita, candidata até o próximo jogo (0.4.337, Regras 751 e 752) | |
+| [106](ADR-106-vila-plana-entre-construcoes.md) | O chão é plano de uma construção até a próxima, com escadaria no meio do vão | Aceita, candidata até o próximo jogo (0.4.340, Regras 765 e 766) | |

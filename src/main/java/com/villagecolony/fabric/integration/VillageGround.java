@@ -247,8 +247,6 @@ public final class VillageGround {
 
         int[][] natural = new int[width][depth];
         VillageSurface.Kind[][] kinds = new VillageSurface.Kind[width][depth];
-        VillageCore core = VillagePieces.coreOf(start, minX, minZ, width, depth, world.toServerWorld().getStructureTemplateManager(),
-                world.getRegistryManager());
         VillageBlend.Area reach = reachOf(start.getPos(), minX, minZ, width, depth);
         VillageShore shore = new VillageShore(VillagePieces.footprints(start, minX, minZ, 0),
                 width, depth, minX, minZ, reach);
@@ -284,6 +282,8 @@ public final class VillageGround {
             }
         }
 
+        VillageCore core = VillagePieces.coreOf(start, natural, kinds, minX, minZ, world.toServerWorld().getStructureTemplateManager(),
+                world.getRegistryManager());
         // As peças rígidas (as casas) assentam no solo suavizado, em patamares no morro, e viram o piso fixo (Regras 296 e 747).
         Map<Long, Integer> doorFronts = new java.util.HashMap<>();
         Map<Long, Integer> aprons = new java.util.HashMap<>();
