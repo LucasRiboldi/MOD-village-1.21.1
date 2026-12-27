@@ -13,9 +13,6 @@ import sys
 import zipfile
 from pathlib import Path
 
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
-
 
 TAG_END = 0
 TAG_BYTE = 1
@@ -221,6 +218,10 @@ def village_blocks(minecraft_jar: Path) -> set[str]:
 
 def write_sheet(output: Path, blocks: set[str], direct_routes: dict[str, str]) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
+    # Só a planilha precisa do openpyxl: quem importa o leitor de NBT daqui não o tem instalado, como a CI.
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Blocos de vila Vanilla"
