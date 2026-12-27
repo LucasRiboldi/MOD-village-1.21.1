@@ -1,5 +1,7 @@
 # Continuidade da 0.4.293
 
+> Histórico. O índice vivo é o da [0.4.343](continuidade-0.4.343.md).
+
 Comece pelo [HANDOFF](../../HANDOFF.md). Este índice liga cada etapa aos seus registros.
 O [changelog](../../CHANGELOG.md) descreve cada versão. O [diário de desenvolvimento](../archive/technical/Development-Log.md) reúne a reprodução, os testes e as decisões.
 

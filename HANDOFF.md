@@ -1,6 +1,30 @@
 # Handoff — Village Colony
 
-## ⭐ Retomada — comece aqui (2026-12-25)
+## ⭐ Retomada — comece aqui (2026-12-27)
+
+**Onde parou.** A 0.4.343 está pronta e instalada no TLauncher do autor. As versões 0.4.295 a 0.4.343 vão para a `main`
+no PR da branch `feat/0.4.295-terreno-em-degraus`. A última publicada no GitHub é a 0.4.294. O último jogo do autor foi
+o da 0.4.336 (taiga, nota 67). As versões 0.4.337 a 0.4.343 não foram jogadas.
+
+**Próximo passo.** Esperar o autor jogar a 0.4.343 em mundo novo. Quando ele disser que jogou, use a skill
+`vc-log-driven-fix`: nota de 0 a 100, comparação com o jogo anterior, o que piorou e três opções. Não publique release
+sem pedido.
+
+**Leia nesta ordem.**
+1. [Como trabalhar com o autor](docs/agentes/Como-trabalhar-com-o-autor.md), se você é novo aqui.
+2. [Índice da 0.4.343](docs/testing/continuidade-0.4.343.md): provas, notas dos jogos e como comparar versões sem jogar.
+3. O topo do [TODO](TODO.md): os pontos abertos e as decisões do autor.
+
+**Antes de editar.** Crie a branch a partir da `main` atualizada. A pasta raiz do autor está em
+`codex/0.4.288-mina-segura`, com alterações do Codex sem commit: não mexa nelas. Próximos números livres: Regra 776,
+ADR-108, commit P0.92, versão 0.4.344.
+
+**Abertos que mais pesam.**
+1. Pastor e Lenhador ficam parados num canto por até 3 minutos, e o Pastor da taiga perde 38% a 42% do dia. Sem causa.
+2. Lenhador da savana e do deserto para cerca de 75 segundos a cada árvore sem caminho.
+3. Plantação grande longe da pequena: falta o autor escolher se o lote deve puxar para perto.
+
+### Registro por versão
 
 - **0.4.312 jogada em 25-12 no deserto (auditoria: Claude Code, Opus 5.6, esforço alto): 13 notas, foco no nivelamento, só leitura e relatório.** Causas e opções na [auditoria](docs/testing/relatorios/jogo-20261225-1057-04312-auditoria.md). O plano de alturas cobre área sem construção e, entre vizinhas de alturas diferentes, cava o chão colado nas casas (`GradeRamps`, Regra 587; `GradeWork.applyAround` na abertura da obra). O autor pede nivelamento por lateral de estrutura, até 16 blocos, com registro de 3 dias. O autor escolheu a opção B, em duas versões: o plano por lado na 0.4.313 e o registro por lado na 0.4.314, com a ADR-095.
 - **0.4.313 pronta para o jogo: nivelar por lado de construção (Regras 685 a 688, ADR-095), commit P0.55.** Classe nova no núcleo: `GradeSides`. Sentinela `fast` `20261225T164145Z`: 2.311 unitários, 7 testes de propriedades e 1.758 GameTests, sem falha. JAR com SHA-256 `e7ce8889d1343de830404dc2a8236e983e65fc22debc556f06a9e1c8e21de97f`.

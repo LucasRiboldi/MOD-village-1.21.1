@@ -14,7 +14,7 @@ O teste da cama passou para mineiro e pedreiro. O [playtest usado nessa avaliaç
 registram o que foi comprovado em GameTest.
 
 A continuidade de 2026-12-22 conserva as classificações dos 35 critérios da 0.4.287.
-O [índice da 0.4.293](../../testing/continuidade-0.4.293.md) reúne as provas posteriores e o próximo playtest.
+O [índice da 0.4.343](../../testing/continuidade-0.4.343.md) reúne as provas posteriores e o próximo playtest.
 
 ## Qualidade
 

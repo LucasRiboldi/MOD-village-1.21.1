@@ -2,6 +2,12 @@
 
 # Development-Log.md
 
+## 27-12-2026 — passagem para outro agente
+
+Sem mudança no jogo. Entram o índice `docs/testing/continuidade-0.4.343.md`, o topo novo do `HANDOFF.md` e dois medidores
+da simulação que só existiam na pasta de build: `scripts/sim_compare.py` e `scripts/pinned_report.py`, com testes em
+`tests/test_sim_tools.py`. As versões 0.4.295 a 0.4.343 vão para a `main` por PR, a pedido do autor.
+
 ## 27-12-2026 — 0.4.343, o construtor não fica preso longe da obra
 
 Escolha B do autor para o Construtor preso (Regra 775). `UnreachablePieces.setAside` zerava os prazos de caminhada a cada 200 tiques. O resgate

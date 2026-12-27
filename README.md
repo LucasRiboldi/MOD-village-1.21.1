@@ -79,33 +79,22 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Comece a **0.4.343 alpha** em um mundo novo em morro, com comandos liberados. Ligue `/vc grafos ligar` e siga os quadrados ao
-lado das casas: vermelho no dia em que o lado ficou pronto, laranja no segundo e branco no terceiro. Dê a volta em cada casa: o chão colado nela
-fica reto, e dali uma escada vai até a vizinha. Volte a uma casa antiga depois de uma obra nascer ao lado. Desça na mina e veja se há mineiro
-parado numa caverna. Confira o curral a partir do terceiro dia: perto de quatro
-adultos de cada espécie, sem raposa dentro. Da 0.4.310, confira os poços das fazendas e o curral sem gelo nem neve,
-o chão limpo por igual em volta da tocha da colônia, as casas sem neve dentro, as abóboras recolhidas e a madeira descascada feita na
-oficina. Da 0.4.309, confira a mina que passa por um lago sem mudar de boca, mais de
-um mineiro cavando ao mesmo tempo e ninguém preso na mina velha. Da 0.4.308, confira uma rua para cada lado do centro, sem passar por
-cima do poço, o Fazendeiro colhendo cacto, bambu, bagas e mel, o Pastor que larga o animal difícil e a obra sem esperar tronco. Da 0.4.307, confira o chão sem planta no ar, feno ou vaso soltos, o
-degrau das portas na pedra do bioma e a mina com piso, paredes e teto inteiros até o fundo. Da 0.4.306, confira o chão perto das obras e das portas, que não
-deve subir e descer, e se dá para entrar em toda casa a pé. Da 0.4.305, confira as árvores em volta da vila, o armazém de pilhas
-altas, os gatos fora do curral e se a obra de arenito não para. Da 0.4.304, confira o piso das casas do
-deserto, a areia que não cai, os baús encostados na parede e o grafo em cima do chão. Da 0.4.303, confira os mineiros no nível mais fundo, sem ir e
-voltar no mesmo lugar, e a galeria com piso onde cruza uma caverna. Da 0.4.302, confira os baús de ofício sem item alheio, a comida
-nos barris, o armazém em corredor e a carne guardada. Da 0.4.301, confira os dois construtores na mesma casa a
-partir de 40 moradores e os artesãos sem pedido nivelando o chão. Da 0.4.300, confira os 3 blocos planos em volta das casas e do
-curral grande, as ruas só de caminho e os aldeões espalhados pelo chão da vila. Da 0.4.299, confira o vão do arco da mina, as camas e a água nos
-bunkers, a segunda mina depois de 26 obras e se todos dormem de noite.
+Jogue a **0.4.343 alpha** em um mundo novo, de preferência em morro, com comandos liberados. As versões 0.4.337 a
+0.4.343 ainda não foram jogadas. O que conferir:
 
-Para comparar com a 0.4.289, use também os mesmos saves da Savana e da Taiga daquela versão. Ligue o histórico
-com `/vc terreno_historico ligar` e meça de novo após o nivelamento com `/vc terreno_historico medir`.
-Acompanhe se Construtor, Lenhador e Pastor mantêm o pedido ao trocar um alvo sem acesso por outro acessível.
+| Onde | O que olhar |
+| --- | --- |
+| Construtor | Se ele para longe da obra. Preso por 30 segundos, deve aparecer no centro da vila. |
+| Terreno | Chão plano de uma casa até a próxima, sem paredão na praça. `/vc grafos ligar` mostra os lados já nivelados. |
+| Seu bloco | Um bloco que você colocou no caminho de uma obra deve ficar onde está. |
+| Ruas | Se o jogo ainda trava por um instante quando uma obra abre ou termina. |
+| Mina | Escada com piso e paredes também dentro de caverna, e segunda mina quando a primeira para. |
+| Ovelhas | Lã branca vinda só da tosquia. Veja se o Pastor fica parado num canto. |
+| Lenhador | Quanto tempo ele para depois de desistir de uma árvore. |
+| Moradores | Se todos têm ofício e cama, e se dormem à noite. |
 
-Veja a fornalha da vila fundir sem combustível e se ainda saem tochas com 16 carvões guardados.
-
-Antes de sair, use `/vc salvar` e guarde as notas da sessão. No próximo recorte do Deserto, acompanhe a volta à cama
-e a saída do mineiro pela escada antiga. [Checklist](TODO.md) · [Como comparar os saves](docs/testing/continuidade-0.4.293.md)
+Anote cada ponto com `/vc bioma nota`. Antes de sair, use `/vc salvar`. [Lista completa](TODO.md) ·
+[Provas e notas dos jogos](docs/testing/continuidade-0.4.343.md)
 
 ### 👕 Roupa das profissões
 
@@ -1931,6 +1920,9 @@ ficam no [`TODO.md`](TODO.md), seção "Produção futura":
 
 ## Documentos de entrada
 
+- [`HANDOFF.md`](HANDOFF.md): onde o trabalho parou e o próximo passo.
+- [`docs/testing/continuidade-0.4.343.md`](docs/testing/continuidade-0.4.343.md): provas, notas dos jogos e como
+  comparar versões por simulação.
 - [`CLAUDE.md`](CLAUDE.md): regras para trabalhar no repositório.
 - [`STATE.md`](STATE.md): estado vivo e pendências de playtest.
 - [`TODO.md`](TODO.md): backlog canônico, com a produção futura.

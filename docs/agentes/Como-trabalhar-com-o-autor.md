@@ -144,10 +144,20 @@ Código e diagnóstico:
   outro número ("0 survived" casa em "30 survived").
 - As classes de `work/` são package-private de propósito; não mova para subpacotes.
 
+Simulação (`scripts/biome_sim.py`):
+
+- Uma rodada não prova piora: o mesmo código deu 16, 20 e 21 aldeões na taiga. Rode duas ou três vezes, compare com
+  `scripts/sim_compare.py` e procure quem ficou preso com `scripts/pinned_report.py`. Passo a passo em
+  `docs/testing/continuidade-0.4.343.md`.
+- Prazo que recomeça a cada troca de alvo nunca vence: quem está preso longe troca de alvo para sempre (Regra 775).
+- Resgate pela cama pode devolver o morador à mesma armadilha, se a cama fica ao lado dela.
+
 Ambiente Windows:
 
 - No Python, `subprocess` com `"bash"` pode cair no WSL: use `shutil.which("bash")`.
 - `time_ledger.py` precisa de `PYTHONIOENCODING=utf-8`; `action_report.py` não lê `.gz`.
+- `git worktree remove --force` falha com "Filename too long" numa cópia onde o Gradle rodou. Confira que não há
+  atalhos dentro dela, apague a pasta pelo Python com o prefixo `\\?\` e rode `git worktree prune`.
 - Parar uma tarefa de fundo não mata o laço de N rodadas nem o Gradle: não edite `src/` com rodada viva.
 - Entregar o JAR no chat não instala: só `scripts/install-mod.sh` põe na pasta de mods.
 
