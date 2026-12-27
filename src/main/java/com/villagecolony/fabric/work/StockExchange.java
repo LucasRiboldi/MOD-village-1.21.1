@@ -8,6 +8,7 @@ import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ChestWithdrawer;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.integration.VillageGoods;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -41,7 +42,7 @@ public final class StockExchange {
                 MinecraftTypeAdapter.toItem(task.targetResource()).ifPresent(item -> shortage.putIfAbsent(item, 1));
             }
         }
-        shortage.keySet().removeIf(item -> !exchangeable(item));
+        shortage.keySet().removeIf(item -> !exchangeable(item) || !VillageGoods.mayCreate(item)); // Regra 714
         if (shortage.isEmpty()) return;
 
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());

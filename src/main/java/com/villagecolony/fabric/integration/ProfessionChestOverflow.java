@@ -111,6 +111,21 @@ public final class ProfessionChestOverflow {
      * @return quantos itens foram transferidos
      */
     public static int spread(ServerWorld world, Colony colony) {
+        // A arrumação por tipo e por ofício vem antes do alívio (Regras 432, 433, 627 e 628).
+        StockDepots.Depots depots = StockDepots.read(world, colony);
+        ItemCeiling.survey(colony.id(), depots.all());
+        int tidied = StockDepots.tidy(depots);
+        StorageShelves.step(world, colony);
+
+        if (tidied > 0) {
+            VillageColonyMod.LOGGER.info("VC_STOCK_TIDY colony={} items={} rule=627",
+                    colony.id().toString().substring(0, 8), tidied);
+        }
+
+        return tidied + relieveTightChests(world, colony);
+    }
+
+    private static int relieveTightChests(ServerWorld world, Colony colony) {
         Set<ColonyPos> professionChests = professionChestsOf(colony.id());
         List<ColonyPos> community = publicChestsOf(world, colony);
 
@@ -120,12 +135,19 @@ public final class ProfessionChestOverflow {
 
         List<Inventory> destinations = new ArrayList<>();
         List<Inventory> boxes = new ArrayList<>();
+        List<Inventory> everything = new ArrayList<>();
 
         for (ColonyPos chest : community) {
-            ChestInventories.at(world, chest).map(ChestInventories.Handle::inventory).ifPresent(boxes::add);
+            ChestInventories.at(world, chest).ifPresent(handle -> {
+                everything.add(handle.inventory());
+
+                // O barril é só de comida: conta como espaço da vila, mas não recebe a sobra dos ofícios (Regra 628).
+                if (!handle.foodOnly()) {
+                    boxes.add(handle.inventory());
+                }
+            });
         }
 
-        List<Inventory> everything = new ArrayList<>(boxes);
         for (ColonyPos chest : professionChests) {
             ChestInventories.at(world, chest).map(ChestInventories.Handle::inventory).ifPresent(everything::add);
         }
@@ -212,7 +234,7 @@ public final class ProfessionChestOverflow {
         }
 
         List<Inventory> community = observed.values().stream()
-                .filter(handle -> !handle.isProfession(professionChests))
+                .filter(handle -> !handle.isProfession(professionChests) && !handle.foodOnly())
                 .map(ChestInventories.Handle::inventory)
                 .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
 
@@ -228,7 +250,7 @@ public final class ProfessionChestOverflow {
         // O destino é sempre um baú sem profissão, e nunca o próprio.
         for (ChestInventories.Handle handle : observed.values()) {
             Inventory source = handle.inventory();
-            if (isFull(source)) {
+            if (!handle.foodOnly() && isFull(source)) {
                 List<Inventory> elsewhere = destinations.stream()
                         .filter(destination -> destination != source)
                         .toList();

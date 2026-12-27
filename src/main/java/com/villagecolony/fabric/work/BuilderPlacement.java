@@ -287,7 +287,7 @@ public final class BuilderPlacement {
         com.villagecolony.fabric.integration.EditLedger.mod(world, target.toImmutable(), placed, "obra"); // Regra 345
         com.villagecolony.fabric.integration.PlacedLogs.note(target, placed, "build:" + project.blueprint().id());
 
-        BlockShaping.placeSecondHalf(world, target, placed);
+        BuriedPieces.placeSecondHalf(world, project.blueprint(), block, target, placed);
 
         project.markPlaced(block);
         ActionJournal.action(workerId, "PLACED", block.block().path(), 1, target, "");

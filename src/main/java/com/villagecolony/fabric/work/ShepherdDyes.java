@@ -10,6 +10,7 @@ import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.CraftingLookup;
 import com.villagecolony.fabric.integration.Supplies;
+import com.villagecolony.fabric.integration.VillageGoods;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -129,10 +130,10 @@ final class ShepherdDyes {
         return true;
     }
 
-    /** A primeira cor sem corante nos baús entre as que {@code flowers} dão, ou entre todas quando vazio. */
+    /** A primeira das 16 cores (Regra 715) sem corante nos baús, entre as que {@code flowers} dão ou, vazio, todas. */
     private static Optional<DyeColor> missing(ServerWorld world, List<ColonyPos> chests, Map<DyeColor, BlockPos> flowers) {
         for (DyeColor color : DyeColor.values()) {
-            if ((flowers.isEmpty() || flowers.containsKey(color))
+            if ((flowers.isEmpty() || flowers.containsKey(color)) && VillageGoods.mayCreate(DyeItem.byColor(color))
                     && ColonyChests.countIn(world, chests, DyeItem.byColor(color)) == 0) {
                 return Optional.of(color);
             }

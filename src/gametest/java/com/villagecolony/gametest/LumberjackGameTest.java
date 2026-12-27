@@ -570,6 +570,8 @@ public class LumberjackGameTest implements FabricGameTest {
         BlockPos base = new BlockPos(2, 2, 2);
         BlockPos canopy = base.up(3).east();
 
+        // O bosque de outro teste do lote pode cair aqui, e o tronco alheio segura a folha (Regra 378).
+        Arena.clear(context, BlockPos.ORIGIN.up(), new BlockPos(7, 8, 7));
         plantTree(context, base);
         context.setBlockState(canopy, Blocks.OAK_LEAVES.getDefaultState());
 
@@ -1264,7 +1266,8 @@ public class LumberjackGameTest implements FabricGameTest {
                                     .isOf(Blocks.OAK_LOG),
                             "tora abandonada na altura " + y);
                 }
-                context.assertTrue(stored == logCount,
+                // Depois da dele, ele pode colher a da arena vizinha, a até 16 blocos (Regra 741).
+                context.assertTrue(stored >= logCount,
                         "todas as toras devem chegar ao baú, recebidas: " + stored);
                 context.assertTrue(departuresDuringHarvest[0] == 0,
                         "o lenhador saiu do alcance antes de terminar: " + departuresDuringHarvest[0]);

@@ -42,7 +42,7 @@ import java.util.UUID;
  *   <li><b>Bloco solto:</b> terra, grama, pedra, areia ou cascalho sem vizinho nos quatro lados nem em cima — calombo de
  *   um bloco ou bloco no ar.</li>
  *   <li><b>Toco:</b> de uma a {@value #STUMP} toras naturais em pé sobre chão natural, sem folha a até {@value #LEAVES}
- *   blocos e sem bloco de construção encostado.</li>
+ *   blocos, sem bloco de construção encostado e sem outra tora ao lado, nem na diagonal (Regra 636).</li>
  * </ul>
  *
  * <p>Uma janela da caixa da vila é varrida a cada passada e o achado entra na fila da colônia; o ocioso de qualquer ofício
@@ -132,6 +132,13 @@ final class StrayBlocks {
                 if (!isOpen(world, log.offset(side))) {
                     return List.of();
                 }
+            }
+        }
+
+        // A árvore que segue na diagonal (acácia, carvalho-escuro) não é toco: cortar o pé deixa a copa no ar (Regra 636).
+        for (BlockPos near : BlockPos.iterate(base.add(-1, -1, -1), base.add(1, logs.size(), 1))) {
+            if (!logs.contains(near) && world.getBlockState(near).isIn(BlockTags.LOGS)) {
+                return List.of();
             }
         }
 

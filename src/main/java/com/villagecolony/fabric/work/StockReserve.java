@@ -25,7 +25,7 @@ public final class StockReserve {
     private StockReserve() {
     }
 
-    /** Quanto deste fabricado se guarda: 4, 12 ou 1; 0 para a bancada do mod, que as profissões não fazem. */
+    /** Quanto deste fabricado se guarda: 16, 48 ou 2; 0 para a bancada do mod, que as profissões não fazem. */
     public static int of(Item item) {
         return BlockReserve.reserveOf(idOf(item), true);
     }

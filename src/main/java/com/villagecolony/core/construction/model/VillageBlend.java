@@ -9,7 +9,8 @@ package com.villagecolony.core.construction.model;
  *   <li><b>Na vila</b> (o miolo): a superfície de degrau 1 ({@link VillageSurface}) — buraco tampado, calombo
  *   cortado, casa no próprio piso.</li>
  *   <li><b>Em volta</b>: {@code (1 − w)·natural + w·nível da vila}, com o nível da vila tirado da coluna do miolo
- *   mais perto. O peso {@code w} cai em curva suave (smoothstep) de 1, colado na vila, a 0, à distância de 4 vezes o
+ *   mais perto; entre duas partes dela em alturas diferentes, o nível passa de uma à outra aos poucos ({@link #levels},
+ *   Regra 766). O peso {@code w} cai em curva suave (smoothstep) de 1, colado na vila, a 0, à distância de 4 vezes o
  *   desnível daquela coluna; e o campo de pesos passa por um desfoque gaussiano, para a faixa não mudar de largura
  *   aos saltos. O relevo natural continua lá, só achatado na proporção do peso — a montanha vira encosta larga,
  *   não escada nem paredão.</li>
@@ -40,6 +41,9 @@ public final class VillageBlend {
 
     /** O raio do desfoque gaussiano do campo de pesos. */
     static final int BLUR = 2;
+
+    /** Até quantos blocos para cada lado o nível da vila é uma média, fora do miolo. */
+    static final int LEVEL_BLUR = 8;
 
     private static final double[][] KERNEL = kernel();
 
@@ -72,11 +76,13 @@ public final class VillageBlend {
         private final VillageCore core;
         private final int[][] village;
         private final double[][] weight;
+        private final double[][] levels;
 
         Shape(VillageCore core, int[][] village, double[][] weight) {
             this.core = core;
             this.village = village;
             this.weight = weight;
+            this.levels = levels(core, village, weight.length, weight[0].length);
         }
 
         /** Se a coluna muda: o miolo, ou em volta com peso. */
@@ -89,13 +95,11 @@ public final class VillageBlend {
          * {@code (1 − w)·topo + w·nível da vila} — colada na vila encontra o nível dela, longe não muda.
          */
         public int target(int x, int z, int top) {
-            int level = levelNear(core, village, x, z);
-
             if (core.contains(x, z)) {
-                return level;
+                return levelNear(core, village, x, z);
             }
 
-            return (int) Math.round((1 - weight[x][z]) * top + weight[x][z] * level);
+            return (int) Math.round((1 - weight[x][z]) * top + weight[x][z] * levels[x][z]);
         }
     }
 
@@ -105,7 +109,7 @@ public final class VillageBlend {
      * a peça desce ou sobe até o terreno da vila, e o terreno em volta não vira pilar nem parede.
      *
      * <p>As peças se assentam da maior para a menor, e cada uma fica na faixa que as já assentadas deixam: no máximo
-     * o piso delas mais a distância por lado entre as pegadas (o degrau de 1 de {@link VillageSurface}). Sem a faixa,
+     * o piso delas mais a subida que cabe entre as pegadas ({@link #climb}, o degrau de 1 de {@link VillageSurface}). Sem a faixa,
      * duas peças chatas numa encosta íngreme ficam mais longe em altura do que o caminho entre elas sobe. A peça presa a
      * outra (o aldeão do molde dentro da casa) anda junto com a menor que a contém. A peça que nasce da rua com a pegada sobre a de uma
      * maior (a casa dentro da caixa da praça) pisa no piso dessa maior, que é a altura do chão ali (Regra 538).
@@ -126,16 +130,19 @@ public final class VillageBlend {
         boolean[] attached = new boolean[floors.length];
         java.util.Arrays.fill(attached, true);
 
-        return settle(natural, kinds, core, reach, footprints, floors, attached);
+        return settle(natural, kinds, core, reach, footprints, floors, attached, new int[floors.length], VillageTerraces.NONE);
     }
 
     /**
      * O mesmo, sabendo quais peças são presas a outra peça rígida (Regra 538).
      *
      * @param attached se a peça nasce de outra peça rígida, e não da rua, na ordem das pegadas
+     * @param aprons quantas colunas de patamar plano cada peça tem em volta: a rampa entre duas peças só cabe no chão que
+     *     sobra entre os patamares (Regra 591)
+     * @param terraces as faixas de altura da vila em morro, em que a peça assenta (Regra 747)
      */
     public static int[] settle(int[][] natural, VillageSurface.Kind[][] kinds, VillageCore core, Area reach,
-                               java.util.List<Area> footprints, int[] floors, boolean[] attached) {
+                               java.util.List<Area> footprints, int[] floors, boolean[] attached, int[] aprons, VillageTerraces terraces) {
         VillageSurface.Kind[][] free = new VillageSurface.Kind[kinds.length][];
 
         for (int x = 0; x < kinds.length; x++) {
@@ -182,13 +189,13 @@ public final class VillageBlend {
             int low = Integer.MIN_VALUE;
 
             for (int j : settled) {
-                int apart = gap(piece, footprints.get(j));
+                int apart = climb(piece, footprints.get(j), aprons[i] + aprons[j]);
                 high = Math.min(high, settledFloors[j] + apart);
                 low = Math.max(low, settledFloors[j] - apart);
             }
 
             int wanted = median(ground, natural, piece);
-            settledFloors[i] = low > high ? Math.floorDiv(low + high, 2) : Math.max(low, Math.min(high, wanted));
+            settledFloors[i] = low > high ? Math.floorDiv(low + high, 2) : terraces.floorFor(wanted, low, high);
             settled.add(i);
         }
 
@@ -210,12 +217,15 @@ public final class VillageBlend {
         return under.isEmpty() ? 0 : under.get(under.size() / 2);
     }
 
-    /** Quantos passos por lado separam as duas pegadas; zero se encostam ou se cruzam. */
-    static int gap(Area one, Area other) {
-        int dx = Math.max(0, Math.max(one.minX() - other.maxX(), other.minX() - one.maxX()));
-        int dz = Math.max(0, Math.max(one.minZ() - other.maxZ(), other.minZ() - one.maxZ()));
+    /**
+     * Quantos blocos a rampa de 1 em 1 sobe entre as duas pegadas: um por passo, menos as {@code flat} colunas de patamar
+     * que as duas têm em cada lado. As que ficam coladas diferem no máximo 1.
+     */
+    static int climb(Area one, Area other, int flat) {
+        int dx = Math.max(one.minX() - other.maxX(), other.minX() - one.maxX()) - flat;
+        int dz = Math.max(one.minZ() - other.maxZ(), other.minZ() - one.maxZ()) - flat;
 
-        return dx + dz;
+        return Math.max(1, Math.max(0, dx) + Math.max(0, dz));
     }
 
     /** Se as duas pegadas têm alguma coluna em comum. */
@@ -353,6 +363,37 @@ public final class VillageBlend {
         Area bounds = core.bounds();
 
         return village[core.nearX(x, z) - bounds.minX()][core.nearZ(x, z) - bounds.minZ()];
+    }
+
+    /**
+     * O nível da vila visto de cada coluna: a média do nível mais perto num quadrado que cresce com a distância até o miolo, de até
+     * {@value #LEVEL_BLUR} blocos para cada lado. Sem ela, no meio do caminho entre duas partes da vila o nível salta de uma altura
+     * para a outra numa coluna só, e o chão ganha um paredão ali (Regra 766).
+     */
+    private static double[][] levels(VillageCore core, int[][] village, int width, int depth) {
+        long[][] sums = new long[width + 1][depth + 1];
+
+        for (int x = 0; x < width; x++) {
+            for (int z = 0; z < depth; z++) {
+                sums[x + 1][z + 1] = levelNear(core, village, x, z) + sums[x][z + 1] + sums[x + 1][z] - sums[x][z];
+            }
+        }
+
+        double[][] levels = new double[width][depth];
+
+        for (int x = 0; x < width; x++) {
+            for (int z = 0; z < depth; z++) {
+                int side = (int) Math.min(LEVEL_BLUR, core.distance(x, z));
+                int fromX = Math.max(0, x - side);
+                int fromZ = Math.max(0, z - side);
+                int toX = Math.min(width, x + side + 1);
+                int toZ = Math.min(depth, z + side + 1);
+                long sum = sums[toX][toZ] - sums[fromX][toZ] - sums[toX][fromZ] + sums[fromX][fromZ];
+                levels[x][z] = (double) sum / ((toX - fromX) * (toZ - fromZ));
+            }
+        }
+
+        return levels;
     }
 
     /** O peso desta coluna antes do desfoque: a curva da faixa vezes o amaciamento até a beira do alcance. */

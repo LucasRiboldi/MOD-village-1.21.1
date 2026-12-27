@@ -9,7 +9,7 @@ import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkFocus;
 import com.villagecolony.fabric.integration.RoadNetwork;
 import com.villagecolony.fabric.integration.VillageFocus;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.entity.ai.brain.EntityLookTarget;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
@@ -64,7 +64,7 @@ public final class IdleRoutine {
     }
 
     public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(world -> {
+        TickCost.onWorldTick(IdleRoutine.class, world -> {
             if (world.getRegistryKey().equals(World.OVERWORLD) && world.getTime() % EVERY == 0) {
                 for (Colony colony : List.copyOf(VillageColonyMod.COLONIES.all())) {
                     if (VillageFocus.isWorking(world, colony.id())) {

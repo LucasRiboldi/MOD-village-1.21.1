@@ -296,8 +296,8 @@ final class MinerSteps {
                     + job.stall.ticks() + " ticks of work time");
         } else if (job.lease.outOfTimeOnRoute(villager, job.target,
                 approachingMine ? down.orElseThrow() : null, down.isPresent())) {
-            MinerDetours.giveUpStuck(world, villager, job, down, "no progress along the mine route in "
-                    + job.lease.ticks() + " ticks of work time");
+            MinerDetours.stuck(world, villager, job, down, "no progress along the mine route in "
+                    + job.lease.ticks() + " ticks of work time" + MineObstacle.ahead(world, villager));
         } else if (job.stalled >= MinerWork.STALL_LIMIT) {
             MinerDetours.stuck(world, villager, job, down, "it walked for "
                     + job.stalled + " ticks of work time without arriving");
@@ -360,7 +360,7 @@ final class MinerSteps {
 
             return;
         }
-        if (MineWalk.follow(world, villager, job)) {
+        if (MineWalk.follow(world, villager, job) || MineReach.dropIfUnreachable(world, villager, job)) {
             return;
         }
 
@@ -394,14 +394,11 @@ final class MinerSteps {
      * {@link MineDigging} e {@link SandGathering}. O que ficou é o que os
      * dois compartilham, que é o trabalho em si: a picareta, o baú, o
      * guarda de travamento e a tarefa.
-     *
      * @return se esta passagem gastou uma busca do orçamento do tique
      */
     static boolean startNextStone(
             ServerWorld world, UUID workerId, Job job, VillagerEntity villager) {
-
         UUID colonyId = job.task.colonyId();
-
         boolean sand = job.task.targetResource().group() == ResourceGroup.SAND;
         // Regra 476. A frente extra usa somente a galeria alcançável e preserva a descida do titular.
         boolean barred = branchOccupied(workerId, job);
@@ -409,8 +406,10 @@ final class MinerSteps {
         if (barred && world.getTime() < job.nextProspect) {
             return false;
         }
-        var pick = site.flatMap(mine -> MineProspecting.choose(world, mine, villager, job));
-        if (barred && pick.isEmpty()) {
+        boolean surface = DesertQuarry.serves(world, colonyId, job.wanted); // Regra 643
+        var pick = surface ? Optional.<MineProspecting.Pick>empty()
+                : site.flatMap(mine -> MineProspecting.choose(world, mine, villager, job));
+        if (barred && !surface && pick.isEmpty()) {
             job.nextProspect = world.getTime() + 60;
         }
         int[] skipped = {0};
@@ -419,9 +418,10 @@ final class MinerSteps {
         // Alvo só com posição de trabalho válida e alcançável — E1, ver MiningTarget. A alta demais ou sem caminho
         // sai antes de virar alvo e a próxima é pedida na mesma passagem (T4, MinerPicks).
         Optional<BlockPos> found = pick.isPresent() ? Optional.of(pick.get().ore()) : MinerPicks.firstAccepted(
-                () -> barred ? site.flatMap(mine -> MineSideWork.whileBarred(world, workerId, colonyId, mine))
+                () -> DesertQuarry.forOrder(world, colonyId, job.wanted).or(() -> barred
+                        ? site.flatMap(mine -> MineSideWork.whileBarred(world, workerId, colonyId, mine))
                         : sand ? SandGathering.nextTarget(world, workerId, colonyId, job.center)
-                        : MineDigging.nextTarget(world, workerId, colonyId, job.center),
+                        : MineDigging.nextTarget(world, workerId, colonyId, job.center)),
                 stone -> {
                     judged[0] = MiningTarget.judge(world, stone, villager.getBlockPos());
 
@@ -433,8 +433,9 @@ final class MinerSteps {
                 });
 
         if (found.isEmpty()) {
+            job.nextProspect = surface ? world.getTime() + 60 : job.nextProspect;
             if (!sand && MineWorkSites.forWorker(colonyId, workerId)
-                    .filter(mine -> MineRounds.stairIdles(world, mine)).isPresent()) {
+                    .filter(mine -> MineWaiting.idles(world, mine)).isPresent()) {
                 job.task.release("mine stair blocked by fluid");
                 MinerWork.forget(workerId);
             }

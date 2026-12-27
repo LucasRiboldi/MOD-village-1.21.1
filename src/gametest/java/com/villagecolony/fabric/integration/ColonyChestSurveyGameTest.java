@@ -54,14 +54,9 @@ public final class ColonyChestSurveyGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /**
-     * Rodada aberta decide com a última fotografia completa — escolha do autor,
-     * 2026-10-11. Nove baús com uma tábua cada; um décimo baú entra e abre uma
-     * rodada nova. A parcial dela via 8 tábuas (8 baús relidos) e a meta enxergava
-     * falta; a decisão tem de ver as 9 da última leitura completa.
-     */
+    /** Regra 705: o baú que entra é lido no próprio ciclo e soma no que já se sabia; os outros nove não são relidos. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "chest_survey")
-    public void anOpenRoundDecidesWithTheLastCompleteSurvey(TestContext context) {
+    public void aNewChestJoinsTheCountWithoutStartingOver(TestContext context) {
         UUID colony = UUID.randomUUID();
         java.util.List<ColonyPos> chests = new java.util.ArrayList<>();
 
@@ -85,11 +80,74 @@ public final class ColonyChestSurveyGameTest implements FabricGameTest {
 
             context.assertTrue(complete.resources().amountOf(ResourceType.OAK_PLANKS) == 9,
                     "a primeira rodada não fechou com as nove tábuas");
-            context.assertTrue(whileOpen.resources().amountOf(ResourceType.OAK_PLANKS) == 9,
-                    "a rodada aberta decidiu com a parcial: "
+            context.assertTrue(whileOpen.resources().amountOf(ResourceType.OAK_PLANKS) == 10,
+                    "Regra 705: o décimo baú entrou e a conta deu "
                             + whileOpen.resources().amountOf(ResourceType.OAK_PLANKS) + " tábuas");
         } finally {
             ColonyChestSurvey.forget(colony);
+        }
+
+        context.complete();
+    }
+
+    /** Regra 705: com quarenta baús, dois ciclos fecham a contagem; antes eram cinco. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "chest_survey")
+    public void fortyChestsAreCountedInTwoCycles(TestContext context) {
+        UUID colony = UUID.randomUUID();
+        java.util.List<ColonyPos> chests = new java.util.ArrayList<>();
+
+        for (int i = 0; i < 40; i++) {
+            BlockPos at = new BlockPos(i % 8, 1 + i / 32 * 2, i / 8 % 4 * 2);
+            context.setBlockState(at, Blocks.CHEST.getDefaultState());
+            ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(at));
+            ChestDepositor.deposit(context.getWorld(), chest, Items.OAK_PLANKS, 1);
+            chests.add(chest);
+        }
+
+        try {
+            ColonyChestSurvey.advance(context.getWorld(), colony, chests, ResourceGroup.PLANKS);
+            ChestInventoryReader.ChestSurvey second =
+                    ColonyChestSurvey.advance(context.getWorld(), colony, chests, ResourceGroup.PLANKS);
+
+            context.assertTrue(!second.isPending() && second.resources().amountOf(ResourceType.OAK_PLANKS) == 40,
+                    "Regra 705: em dois ciclos a vila contou " + second.coverage());
+        } finally {
+            ColonyChestSurvey.forget(colony);
+            chests.forEach(chest -> context.getWorld().removeBlock(MinecraftTypeAdapter.toBlockPos(chest), false));
+        }
+
+        context.complete();
+    }
+
+    /** Regra 705: a ordem da lista muda quando um baú ganha dono; a conta não recomeça por isso. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "chest_survey")
+    public void aChestThatGetsAnOwnerDoesNotRestartTheCount(TestContext context) {
+        UUID colony = UUID.randomUUID();
+        java.util.List<ColonyPos> chests = new java.util.ArrayList<>();
+
+        for (int i = 0; i < 10; i++) {
+            BlockPos at = new BlockPos(i % 5, 2, i / 5 * 2);
+            context.setBlockState(at, Blocks.CHEST.getDefaultState());
+            chests.add(MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(at)));
+        }
+
+        try {
+            ColonyChestSurvey.advance(context.getWorld(), colony, chests, ResourceGroup.PLANKS);
+
+            for (ColonyPos chest : chests) {
+                ChestDepositor.deposit(context.getWorld(), chest, Items.OAK_PLANKS, 1);
+            }
+
+            ChestInventoryReader.ChestSurvey closed = ColonyChestSurvey.advance(context.getWorld(), colony, chests,
+                    java.util.Set.copyOf(chests.subList(0, 3)), ResourceGroup.PLANKS);
+
+            // Só os dois que faltavam são lidos agora, já com a tábua dentro.
+            context.assertTrue(!closed.isPending() && closed.resources().amountOf(ResourceType.OAK_PLANKS) == 2,
+                    "Regra 705: o dono novo recomeçou a contagem: " + closed.coverage() + ", tábuas "
+                            + closed.resources().amountOf(ResourceType.OAK_PLANKS));
+        } finally {
+            ColonyChestSurvey.forget(colony);
+            chests.forEach(chest -> context.getWorld().removeBlock(MinecraftTypeAdapter.toBlockPos(chest), false));
         }
 
         context.complete();

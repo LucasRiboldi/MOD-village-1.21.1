@@ -7,6 +7,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Regra 347: o miolo da vila é a soma das caixas das peças, não o retângulo que cerca todas — o lago entre duas casas
@@ -76,5 +77,32 @@ class VillageCoreTest {
 
         assertEquals(0, offsets[10][10], "o chão plano da casa mudou");
         assertEquals(0, offsets[60][10], "o chão plano da outra casa mudou");
+    }
+
+    /** Regra 288: a água é chão só onde o aterro aflora, e isso vale para o miolo inteiro. */
+    @Test
+    void waterIsGroundOnlyWhereTheFillShows() {
+        VillageCore core = VillageCore.of(new VillageBlend.Area(2, 3, 4, 5), 8, 9);
+
+        assertEquals(VillageSurface.Kind.WATER, VillageCore.waterKind(true, false));
+        assertEquals(VillageSurface.Kind.FREE, VillageCore.waterKind(true, true));
+        assertEquals(VillageSurface.Kind.FREE, VillageCore.waterKind(false, false));
+        assertEquals(VillageSurface.Kind.FREE, core.kindOf(true, 2, 3));
+        assertEquals(VillageSurface.Kind.WATER, core.kindOf(true, 1, 3));
+    }
+
+    /** A parte fora da grade não conta, a que passa da beira é cortada, e nada fora da grade é do miolo. */
+    @Test
+    void thePartsAreCutAtTheEdgeOfTheGrid() {
+        VillageCore core = VillageCore.of(java.util.List.of(new VillageBlend.Area(-3, -3, 0, 0), new VillageBlend.Area(7, 8, 20, 20),
+                new VillageBlend.Area(30, 0, 40, 5), new VillageBlend.Area(0, 30, 5, 40)), 8, 9);
+
+        assertEquals(new VillageBlend.Area(0, 0, 7, 8), core.bounds());
+        assertTrue(core.contains(0, 0));
+        assertTrue(core.contains(7, 8));
+
+        for (int[] at : new int[][] {{-1, 0}, {0, -1}, {8, 8}, {7, 9}, {0, 1}, {1, 0}, {5, 8}, {7, 5}}) {
+            assertFalse(core.contains(at[0], at[1]), at[0] + ", " + at[1]);
+        }
     }
 }

@@ -1,6 +1,7 @@
 package com.villagecolony.gametest;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.coordination.AdvanceStock;
 import com.villagecolony.core.coordination.MasonStock;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.task.model.Task;
@@ -12,6 +13,7 @@ import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.event.VillageDetectionHandler;
 import com.villagecolony.fabric.integration.ChestDepositor;
+import com.villagecolony.fabric.work.BiomePieces;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
@@ -31,7 +33,7 @@ public final class MasonStockGameTest implements FabricGameTest {
 
     private static final BlockPos CHEST = new BlockPos(2, 2, 2);
 
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mason_stock")
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mason_stock", tickLimit = 200)
     public void withoutWorkTheCycleAsksTheMasonForStonePieces(TestContext context) {
         context.setBlockState(CHEST, Blocks.CHEST.getDefaultState());
         ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));
@@ -45,11 +47,21 @@ public final class MasonStockGameTest implements FabricGameTest {
         Set<ResourceType> pieces = new HashSet<>(MasonStock.piecesFor(ResourceType.COBBLESTONE));
         pieces.addAll(MasonStock.piecesFor(ResourceType.SANDSTONE));
 
+        // As plantas da vila são lidas em pedaços (Regra 739): o ciclo que conta é o de depois da leitura.
+        BiomePieces.refresh(context.getWorld(), fixture.colony());
+        context.createTimedTaskRunner()
+                .createAndAdd(() -> context.assertTrue(!AdvanceStock.piecesFor(fixture.colony().id(), "mason", List.of()).isEmpty(),
+                        "as plantas da vila não foram lidas"))
+                .createAndAdd(() -> askedAfterTheCycle(context, fixture, pieces))
+                .completeIfSuccessful();
+    }
+
+    private static void askedAfterTheCycle(TestContext context, ColonyFixture fixture, Set<ResourceType> pieces) {
         try {
             VillageDetectionHandler.runCycleNow(context.getWorld(), context.getAbsolutePos(CHEST));
 
             // E as peças que as plantas da vila usam — ADR-039 item 4.
-            pieces.addAll(com.villagecolony.core.coordination.AdvanceStock.piecesFor(
+            pieces.addAll(AdvanceStock.piecesFor(
                     fixture.colony().id(), "mason", List.of()));
 
             boolean asked = false;
@@ -63,7 +75,5 @@ public final class MasonStockGameTest implements FabricGameTest {
         } finally {
             fixture.cleanUp();
         }
-
-        context.complete();
     }
 }

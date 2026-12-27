@@ -7,7 +7,7 @@ import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkTargets;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
@@ -38,17 +38,39 @@ public final class IdleHelps {
     /** Quanto ele anda até a lavoura antes de largar. */
     static final int GIVE_UP_AFTER = 600;
 
-    /** Quanto o lenhador anda até o tronco pendurado antes de largar: ele pode estar do outro lado da vila. */
+    /** Quanto o lenhador anda até o tronco que sobrou antes de largar: ele pode estar do outro lado da vila. */
     static final int TRUNK_GIVE_UP_AFTER = 2_400;
+
+    /** Quanto o lenhador anda sem chegar mais perto do tronco antes de largá-lo, em tiques (Regra 595). */
+    static final int TRUNK_STALL_AFTER = 400;
 
     /** Ajuda comum só começa depois de um turno sem tarefa do ofício. */
     static final long HELP_AFTER_IDLE = 1_200;
+
+    /** O avanço até o tronco: a menor distância até agora e há quantos tiques ela não diminui (Regra 595). */
+    static final class Approach {
+        private double closest = Double.MAX_VALUE;
+        private int stuck;
+
+        /** Conta mais {@code every} tiques; verdadeiro quando ele parou de chegar mais perto. */
+        boolean stalled(double squaredDistance, int every) {
+            if (squaredDistance < closest) {
+                closest = squaredDistance;
+                stuck = 0;
+            } else {
+                stuck += every;
+            }
+
+            return stuck >= TRUNK_STALL_AFTER;
+        }
+    }
 
     private static final class Help {
         final UUID worker;
         final BlockPos target;
         /** O tronco pendurado que ele vai derrubar, ou nulo quando a ajuda é o bosque. */
         final @Nullable BlockPos trunk;
+        final Approach approach = new Approach();
         int walked;
 
         Help(UUID worker, BlockPos target, @Nullable BlockPos trunk) {
@@ -72,7 +94,7 @@ public final class IdleHelps {
     }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(IdleHelps.class, server -> {
             ServerWorld world = server.getOverworld();
 
             if (world.getTime() % 10 == 5) {
@@ -129,7 +151,10 @@ public final class IdleHelps {
         if (!lumberjack.getBlockPos().isWithinDistance(help.target, 4)) {
             help.walked += 10;
 
-            if (help.walked > (help.trunk == null ? GIVE_UP_AFTER : TRUNK_GIVE_UP_AFTER)) {
+            boolean stalled = help.trunk != null
+                    && help.approach.stalled(lumberjack.getBlockPos().getSquaredDistance(help.target), 10);
+
+            if (stalled || help.walked > (help.trunk == null ? GIVE_UP_AFTER : TRUNK_GIVE_UP_AFTER)) {
                 if (help.trunk != null) {
                     TreeMarks.markUnreachable(world, help.trunk);
                 }

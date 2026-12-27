@@ -17,16 +17,6 @@ class MineBunkerTest {
     private static final MineBunker BUNKER = new MineBunker(new ColonyPos(10, 20, 30), Side.SOUTH);
 
     @Test
-    void theFirstLevelAndEveryThirdAfterItHaveABunker() {
-        assertTrue(MineBunker.atLevel(0));
-        assertFalse(MineBunker.atLevel(1));
-        assertFalse(MineBunker.atLevel(2));
-        assertTrue(MineBunker.atLevel(3));
-        assertFalse(MineBunker.atLevel(5));
-        assertTrue(MineBunker.atLevel(6));
-    }
-
-    @Test
     void theDoorIsTheMiddleLaneRightBehindTheWall() {
         assertEquals(new ColonyPos(10, 20, 31), BUNKER.door().get(0));
         assertEquals(new ColonyPos(10, 21, 31), BUNKER.door().get(1));
@@ -95,7 +85,6 @@ class MineBunkerTest {
         for (int slot : new int[] {-1, MineBunker.BEDS}) {
             org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> BUNKER.bedFoot(slot));
         }
-        assertFalse(MineBunker.atLevel(-1));
     }
 
     @Test

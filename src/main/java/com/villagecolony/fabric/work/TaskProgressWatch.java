@@ -12,6 +12,7 @@ import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.Supplies;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
@@ -53,6 +54,11 @@ public final class TaskProgressWatch {
             return;
         }
 
+        // Levar um animal, a ronda e a visita de abate são serviço do pastor: o prazo da lã espera por ele (Regra 769).
+        if (ShepherdWork.isBusyWithTheFlock(workerId)) {
+            return;
+        }
+
         Task task = tasks.getFirst();
         Watch previous = STALLED.get(workerId);
         long seconds = previous != null && previous.taskId().equals(task.id()) ? previous.seconds() + 1 : 1;
@@ -62,7 +68,7 @@ public final class TaskProgressWatch {
         }
 
         int attempts = RETRIES.recordFailure(new DemandKey(task.colonyId(), task.type(), task.targetResource()),
-                world.getTimeOfDay() / 24_000L);
+                ColonyDay.of(world));
         int supplied = attempts < 2 ? 0 : supplyMissing(world, workerId, task);
         FarmerWork.setAsideStalledTarget(workerId, task, world.getTime());
         int released = WorkerJobs.dropAll(workerId, "worker made no useful progress");
@@ -97,7 +103,9 @@ public final class TaskProgressWatch {
     }
 
     private static int supplyMissing(ServerWorld world, UUID workerId, Task task) {
-        if (task.type() == TaskType.BUILD || task.priority() == TaskPriority.CONSTRUCTION_MATERIAL) {
+        // A lã só vem da ovelha (Regra 769); a obra tem as regras dela.
+        if (task.type() == TaskType.BUILD || task.type() == TaskType.COLLECT_WOOL
+                || task.priority() == TaskPriority.CONSTRUCTION_MATERIAL) {
             return 0;
         }
         Optional<Item> item = MinecraftTypeAdapter.toItem(task.targetResource());

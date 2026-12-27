@@ -56,6 +56,27 @@ public class StrayBlocksGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 636: a acácia sobe na diagonal; as toras de baixo dela não são toco. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "stray_blocks", tickLimit = 5)
+    public void theTrunkThatGoesOnDiagonallyIsNotAStump(TestContext context) {
+        floor(context);
+        for (int y = 2; y <= 4; y++) {
+            context.setBlockState(new BlockPos(3, y, 3), Blocks.ACACIA_LOG);
+        }
+
+        try {
+            context.assertTrue(StrayBlocks.stumpAt(context.getWorld(), context.getAbsolutePos(new BlockPos(3, 2, 3))).size() == 3,
+                    "controle: as três toras sozinhas não são toco");
+            context.setBlockState(new BlockPos(4, 5, 4), Blocks.ACACIA_LOG);
+            context.assertTrue(StrayBlocks.stumpAt(context.getWorld(), context.getAbsolutePos(new BlockPos(3, 2, 3))).isEmpty(),
+                    "Regra 636: o pé da árvore que segue na diagonal virou toco");
+        } finally {
+            clearArena(context);
+        }
+
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "stray_blocks", tickLimit = 5)
     public void aDistantWorkerLeavesTheBumpForANearbyWorker(TestContext context) {
         var world = context.getWorld();

@@ -172,16 +172,16 @@ final class ShepherdHerding {
         for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
             UUID id = worker.villagerId();
 
-            if (worker.profession().filter(ProfessionType.SHEPHERD::equals).isEmpty()
-                    || PenEscape.isEscaping(id) || shearing.test(id) || HERDS.containsKey(id) || ShepherdRound.isWalking(id)
+            if (worker.profession().filter(ProfessionType.SHEPHERD::equals).isEmpty() || worker.isStranded() // Regra 665
+                    || PenEscape.isEscaping(id) || shearing.test(id) || HERDS.containsKey(id) || ShepherdRound.isWalking(id) || ShepherdCull.isWalking(id)
                     || now < NEXT_TRY.getOrDefault(id, Long.MIN_VALUE)
                     || !(world.getEntity(id) instanceof VillagerEntity shepherd)
                     || !WorkHours.isWorkTime(world, shepherd) || LevelingShift.isActive(world, shepherd)) {
                 continue;
             }
 
-            // A ronda do dia vem antes da coleta (Regra 329).
-            if (ShepherdRound.due(world, id) && ShepherdRound.start(world, colony, shepherd)) {
+            // A ronda do dia (Regra 329) e a visita de abate (Regra 677) vêm antes da coleta.
+            if ((ShepherdRound.due(world, id) && ShepherdRound.start(world, colony, shepherd)) || ShepherdCull.start(world, colony, shepherd)) {
                 continue;
             }
 
@@ -219,7 +219,7 @@ final class ShepherdHerding {
         for (AnimalEntity animal : candidates) {
             Optional<ShepherdPens.Pen> pen = ShepherdPens.forLooseAnimal(world, colony, animal, shepherd);
 
-            if (pen.isPresent()) {
+            if (pen.isPresent() && WayBack.orSetAside(world, colony, shepherd, animal)) {
                 Herd herd = new Herd(animal.getUuid(), pen.get().gate(), world.getTime());
                 herd.pen = pen.get();
 
@@ -232,7 +232,7 @@ final class ShepherdHerding {
                 continue;
             }
 
-            if (animal.isLeashed() || ShepherdFlock.isKept(world, animal)) {
+            if (animal.isLeashed() || ShepherdFlock.isKept(world, animal) || !WayBack.orSetAside(world, colony, shepherd, animal)) {
                 continue;
             }
 
@@ -317,6 +317,7 @@ final class ShepherdHerding {
 
         if (toPen && world.getTime() - herd.since > HerdDeadline.of(herd, shepherd, animal)
                 && herd.phase == Phase.LEAD) {
+            HerdPatience.setAside(world, shepherdId, herd.animal, "the lead took too long");
             abort(world, shepherdId, herd, "lead_deadline");
             return false;
         }
@@ -403,7 +404,7 @@ final class ShepherdHerding {
         BlockPos goal = herd.pen != null ? herd.pen.outside() : herd.fence;
 
         if (herd.pen != null && (atGate(herd.phase) || shepherd.getBlockPos().isWithinDistance(goal, REACH)
-                || herd.pen.reach().contains(shepherd.getBlockPos()))) {
+                || herd.pen.reach().contains(PenFeet.of(shepherd)))) {
             if (!(world.getBlockState(herd.fence).getBlock() instanceof net.minecraft.block.FenceGateBlock)) {
                 abort(world, shepherdId, herd, "gate_missing");
                 return false;
@@ -417,7 +418,7 @@ final class ShepherdHerding {
                             && PenJump.deliver(world, shepherdId, herd.pen, animal)))) {
                 herd.delivery.reset();
                 herd.phase = Phase.JUMP_OUT;
-                return herd.pen.reach().contains(shepherd.getBlockPos());
+                return herd.pen.reach().contains(PenFeet.of(shepherd));
             }
             if (herd.phase == Phase.LEAD) {
                 WorkTargets.clear(shepherdId);

@@ -201,7 +201,8 @@ final class ClimbOut {
             return;
         }
 
-        if (climb.moveTo != null || !villager.isOnGround()) {
+        // Quem boia nunca está no chão, e na água corrente ficava ali até o fim do dia (Regra 681).
+        if (climb.moveTo != null || (!villager.isOnGround() && !villager.isTouchingWater())) {
             return;
         }
 
@@ -330,6 +331,9 @@ final class ClimbOut {
         boolean arrived = dx * dx + dz * dz <= 0.35 * 0.35 && Math.abs(villager.getY() - target.y) < 0.5;
 
         if (arrived || now - climb.moveSince > MOVE_TICKS) {
+            if (!arrived && villager.isTouchingWater() && climb.moveTo.isWithinDistance(villager.getBlockPos(), 1.8)) {
+                villager.requestTeleport(target.x, target.y, target.z); // na água ele não pula o degrau (Regra 681)
+            }
             climb.moveTo = null;
 
             return;

@@ -101,7 +101,7 @@ public class MineHomeWayGameTest implements FabricGameTest {
             List<Integer> limits = List.of(origin.getX(), origin.getZ(), origin.getX() + SIZE, origin.getZ() + SIZE);
             for (int turn = 1; turn <= 3; turn++) {
                 var result = RoadGraphBuilds.build(new RoadGraphBuilds.Input(colony.id(), Set.of(), reading.planned(),
-                        colony.center(), reading.fronts(), Set.of(), terrain, 16, turn, Set.of(), Set.of(),
+                        colony.center(), reading.fronts(), Set.of(), terrain, turn, Set.of(), Set.of(),
                         store.graph(colony.id()), limits, 0, reading.far(), store, List.of(), reading.mineHome()));
                 var built = result.graph().orElseThrow();
                 store.update(colony.id(), built);

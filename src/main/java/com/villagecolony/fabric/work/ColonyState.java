@@ -18,8 +18,8 @@ import com.villagecolony.fabric.integration.ProfessionChestOverflow;
 import com.villagecolony.fabric.integration.RoadIndex;
 import com.villagecolony.fabric.integration.SupplyGapLedger;
 import com.villagecolony.fabric.integration.VillageStyle;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.entity.EntityType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -56,7 +56,7 @@ public final class ColonyState {
         state.addProperty("schema", SCHEMA);
         state.addProperty("mod", version());
         state.addProperty("tick", tick);
-        state.addProperty("day", world.getTimeOfDay() / 24_000);
+        state.addProperty("day", ColonyDay.of(world));
         state.addProperty("daytime", world.getTimeOfDay() % 24_000);
         state.addProperty("colony", colony.id().toString().substring(0, 8));
         state.addProperty("biome", world.getBiome(center).getKey().map(key -> key.getValue().getPath()).orElse("?"));

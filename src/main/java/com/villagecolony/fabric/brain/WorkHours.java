@@ -6,6 +6,7 @@ import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.ai.brain.EntityLookTarget;
@@ -72,7 +73,7 @@ public final class WorkHours {
      * posição dele entre os mineiros da colônia ({@link DayOff}).
      */
     public static boolean isDayOff(ServerWorld world, VillagerEntity villager) {
-        long day = Math.floorDiv(world.getTimeOfDay(), WorkClock.DAY);
+        long day = ColonyDay.of(world);
         if (day != minerIndexDay) {
             MINER_INDEX.clear();
             minerIndexDay = day;
@@ -92,7 +93,7 @@ public final class WorkHours {
             }
             index = MINER_INDEX.getOrDefault(villager.getUuid(), 0);
         }
-        return DayOff.isDayOff(world.getTimeOfDay(), index);
+        return DayOff.isDayOff(ColonyDay.time(world), index);
     }
 
     /** Adulto, sem pânico e sem esconderijo: a colônia pode mandar nele, seja qual for a hora. */

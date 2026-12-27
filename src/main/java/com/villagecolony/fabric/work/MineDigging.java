@@ -138,13 +138,14 @@ public final class MineDigging {
         }
 
         UUID mineId = mine.get().id();
-        // Regra 564: o pedido de pedregulho com a mina já na ardósia é cavado nos níveis de cima.
-        Optional<BlockPos> stone = MineStoneLevels.next(world, mine.get(), workerId);
+        // Regra 692: a escada até o fundo vem antes de qualquer pedido. Regras 564 e 693: cada pedido no nível dele.
+        Optional<BlockPos> stone = MineStairFirst.takesTheStair(world, mine.get(), workerId)
+                ? Optional.empty() : MineOreLevels.next(world, mine.get(), workerId);
         if (stone.isPresent()) {
             return stone;
         }
         if (MineRounds.stairIdles(world, mine.get())) {
-            return Optional.empty();
+            return MineWaiting.next(world, workerId, colonyId, mine.get()); // Regra 669
         }
         IdleLog.clear(colonyId, SURFACE_SUBJECT);
 
@@ -160,6 +161,8 @@ public final class MineDigging {
         // Regra 348: nos níveis do topo a mina é uma descida só, sem braço e sem escada girada.
         boolean top = MineEntrance.levelsDown(world, colonyId, mine.get()) < MineDigLimit.ONE_DESCENT_LEVELS;
         mine.get().keepOneDescent(top);
+        // Regra 668: a escadaria circular também é uma só em qualquer nível; ela não gira nem muda de boca.
+        boolean oneStair = top || mine.get().shaft().isCircle();
 
         // O ramal novo vai para o minério que a vila precisa — ADR-039 D3.
         int[] order = MineClaims.armAlreadyHeld(mineId, workerId).isPresent()
@@ -187,11 +190,12 @@ public final class MineDigging {
                 return Optional.empty();
             }
 
-            // Escada do topo fechada antes do salão: a mesma escada de novo, com pausa — Regra 348.
-            if (advance == Mine.LevelAdvance.BLOCKED && top) {
+            // Escada única fechada antes do salão: a mesma escada de novo, com pausa (Regras 348 e 668); até lá, os
+            // níveis prontos.
+            if (advance == Mine.LevelAdvance.BLOCKED && oneStair) {
                 MineTrouble.retryTheStair(colonyId, mine.get(), world.getTime());
 
-                return Optional.empty();
+                return MineWaiting.next(world, workerId, colonyId, mine.get());
             }
 
             // Escada fechada antes do salão: gira a escada, não desce — ADR-037 M1.
@@ -206,6 +210,11 @@ public final class MineDigging {
             }
 
             if (advance == Mine.LevelAdvance.EXHAUSTED && !mine.get().shaft().isRamp()) {
+                Optional<BlockPos> beyond = MineExtensions.atBottom(world, mine.get(), workerId); // Regra 606
+                if (beyond.isPresent()) {
+                    IdleLog.clear(colonyId, ARM_SUBJECT);
+                    return beyond;
+                }
                 if (MineBottomRetry.isDue(mineId, world.getTime())) {
                     if (MineExit.openAtBottom(world, mine.get(), center)) {
                         MineBottomRetry.clear(mineId);
@@ -255,7 +264,7 @@ public final class MineDigging {
             if (MineClaims.diggersIn(mineId) == 0
                     && mine.get().turnedWithoutAPickaxe()) {
 
-                if (top) {
+                if (oneStair) {
                     MineTrouble.retryTheStair(colonyId, mine.get(), world.getTime());
                 } else {
                     MineTrouble.rerouteOrBlameTheMouth(world, colonyId, mine.get(), center);
@@ -275,7 +284,7 @@ public final class MineDigging {
             // Cada ramal é de um mineiro só (MineClaims). Quem não achou ramal
             // livre não fica parado: raspa a pedra exposta em volta da vila
             // até um ramal abrir — ADR-037 M1; com mina, alarga o nível (Regra 193); no deserto, a pedreira (Regra 236).
-            return MineSideWork.nextCut(world, workerId, colonyId, mine.get())
+            return MineWaiting.next(world, workerId, colonyId, mine.get())
                     .or(() -> VillageColonyMod.COLONIES.find(colonyId).flatMap(colony -> DesertQuarry.next(world, colony)));
         }
 
@@ -284,7 +293,7 @@ public final class MineDigging {
         IdleLog.clear(colonyId, ARM_SUBJECT);
 
         Optional<BlockPos> found = MineVein.followingTheVein(world, mine.get(), arm)
-                .or(() -> MineCuts.nextCut(world, workerId, mine.get(), arm, top));
+                .or(() -> MineCuts.nextCut(world, workerId, mine.get(), arm, oneStair));
 
         if (found.isEmpty()) {
             // <b>Escada que ninguém está usando volta a ser de quem
@@ -313,6 +322,10 @@ public final class MineDigging {
                     IdleReason.NO_TARGET,
                     "branch " + claimed.getAsInt() + " gave no stone in "
                             + CUTS_PER_SEARCH + " positions from cursor " + arm.cut());
+
+            if (MineRounds.stairIdles(world, mine.get())) {
+                return MineWaiting.next(world, workerId, colonyId, mine.get()); // a escada passou a esperar agora: Regra 669
+            }
         } else {
             IdleLog.clear(colonyId, CUT_SUBJECT);
         }

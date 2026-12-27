@@ -71,6 +71,15 @@ public final class MineSpine {
         return List.copyOf(pieces);
     }
 
+    /**
+     * De onde sai o corredor número {@code generation} desta parede: o primeiro (0), da parede; os seguintes, do fim do
+     * corredor inteiro de antes (Regra 606).
+     */
+    public static ColonyPos startOf(ColonyPos wallFeet, Side side, int generation) {
+        int ahead = MAIN_LENGTH * generation;
+        return new ColonyPos(wallFeet.x() + side.offsetX() * ahead, wallFeet.y(), wallFeet.z() + side.offsetZ() * ahead);
+    }
+
     /** Os pés das peças de uma espinha: a parede e cada ponto de galeria do corredor, na ordem de cavar. */
     public static List<ColonyPos> pieceFeet(ColonyPos wallFeet, Side side) {
         List<ColonyPos> feet = new ArrayList<>();

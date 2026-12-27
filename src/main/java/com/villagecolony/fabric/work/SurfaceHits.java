@@ -49,11 +49,18 @@ final class SurfaceHits {
      */
     static final long UNREACHABLE_FOR = 24_000;
 
-    /** Quantos blocos em volta da coluna inalcançável ficam de fora com ela. */
+    /** Quantos blocos em volta da coluna inalcançável ficam de fora com ela, no primeiro fracasso. */
     static final int UNREACHABLE_PATCH = 2;
 
-    /** As colunas inalcançáveis de cada colônia, e até quando ficam de fora. */
-    private static final Map<UUID, Map<BlockPos, Long>> UNREACHABLE = new HashMap<>();
+    /** O máximo de blocos em volta que os fracassos vizinhos somam — Regra 774. */
+    static final int UNREACHABLE_WIDEST = 16;
+
+    /** Até quando a coluna fica de fora, e quantos blocos em volta dela. */
+    private record Mark(long until, int reach) {
+    }
+
+    /** As colunas inalcançáveis de cada colônia. */
+    private static final Map<UUID, Map<BlockPos, Mark>> UNREACHABLE = new HashMap<>();
 
     private SurfaceHits() {
     }
@@ -63,7 +70,11 @@ final class SurfaceHits {
         UNREACHABLE.clear();
     }
 
-    /** O coletor não alcançou {@code target}: a mancha sai da memória e a coluna fica fora por um dia. */
+    /**
+     * O coletor não alcançou {@code target}: a mancha sai da memória e a coluna fica fora por um dia. Cada fracasso a até
+     * {@link #UNREACHABLE_WIDEST} blocos dali dobra o tamanho da mancha: o barranco inteiro sai em quatro tentativas, e não
+     * bloco por bloco (Regra 774).
+     */
     static void unreachable(UUID colonyId, BlockPos target, long now) {
         BlockPos column = new BlockPos(target.getX(), 0, target.getZ());
 
@@ -72,22 +83,34 @@ final class SurfaceHits {
                 columns.removeIf(hit -> hit.getManhattanDistance(column) <= 2 * PATCH_RADIUS);
             }
         });
-        UNREACHABLE.computeIfAbsent(colonyId, id -> new HashMap<>()).put(column, now + UNREACHABLE_FOR);
+        Map<BlockPos, Mark> marks = UNREACHABLE.computeIfAbsent(colonyId, id -> new HashMap<>());
+        marks.values().removeIf(mark -> mark.until() <= now);
+        marks.remove(column);
+
+        int reach = UNREACHABLE_PATCH;
+        for (BlockPos marked : marks.keySet()) {
+            reach = isWithin(marked, column, UNREACHABLE_WIDEST) ? Math.min(2 * reach, UNREACHABLE_WIDEST) : reach;
+        }
+
+        marks.put(column, new Mark(now + UNREACHABLE_FOR, reach));
     }
 
-    /** Se esta coluna fica a {@link #UNREACHABLE_PATCH} de uma inalcançável há menos de um dia. */
+    /** Se esta coluna fica na mancha de uma inalcançável há menos de um dia (Regras 144 e 774). */
     static boolean isUnreachable(UUID colonyId, BlockPos column, long now) {
-        Map<BlockPos, Long> columns = UNREACHABLE.get(colonyId);
+        Map<BlockPos, Mark> marks = UNREACHABLE.get(colonyId);
 
-        if (columns == null) {
+        if (marks == null) {
             return false;
         }
 
-        columns.values().removeIf(until -> until <= now);
+        marks.values().removeIf(mark -> mark.until() <= now);
 
         // A mancha em volta do alvo também: a terra vizinha fica no mesmo lugar que não se alcança.
-        return columns.keySet().stream().anyMatch(marked -> Math.abs(marked.getX() - column.getX()) <= UNREACHABLE_PATCH
-                && Math.abs(marked.getZ() - column.getZ()) <= UNREACHABLE_PATCH);
+        return marks.entrySet().stream().anyMatch(marked -> isWithin(marked.getKey(), column, marked.getValue().reach()));
+    }
+
+    private static boolean isWithin(BlockPos marked, BlockPos column, int reach) {
+        return Math.abs(marked.getX() - column.getX()) <= reach && Math.abs(marked.getZ() - column.getZ()) <= reach;
     }
 
     /** As colunas lembradas, para o save — ADR-039 C. Chave {@code colônia|RECURSO}. */

@@ -1,5 +1,6 @@
 package com.villagecolony.core.colony.model;
 
+import com.villagecolony.core.type.Side;
 import com.villagecolony.core.type.ColonyPos;
 import org.junit.jupiter.api.Test;
 
@@ -155,5 +156,72 @@ class VillageBoundsTest {
                 "só a borda oeste, até 10 blocos: " + near);
         assertTrue(village.borderNear(50, 50, 10, 2).isEmpty(), "no meio da vila não há borda perto");
         assertEquals(400, village.borderNear(50, 50, 200, 1).size(), "a borda inteira de 101 x 101: 4 x 101 - 4");
+    }
+
+    @Test
+    void thePieceKeepsItsHeightAndGrowsByTheMarginOnFourSides() {
+        ColonyPos min = new ColonyPos(10, 60, 100);
+        ColonyPos max = new ColonyPos(16, 68, 109);
+
+        assertEquals(new VillageBounds(-5, 60, 85, 31, 68, 124), VillageBounds.aroundPiece(min, max));
+        assertEquals(new VillageBounds(7, 60, 97, 19, 68, 112), VillageBounds.aroundPiece(min, max, 3));
+    }
+
+    @Test
+    void theStripStartsRightBeyondEachSide() {
+        VillageBounds box = new VillageBounds(10, 60, 100, 20, 70, 130);
+
+        assertEquals(new VillageBounds(21, 60, 100, 25, 70, 130), box.stripBeyond(Side.EAST, 5));
+        assertEquals(new VillageBounds(5, 60, 100, 9, 70, 130), box.stripBeyond(Side.WEST, 5));
+        assertEquals(new VillageBounds(10, 60, 131, 20, 70, 135), box.stripBeyond(Side.SOUTH, 5));
+        assertEquals(new VillageBounds(10, 60, 95, 20, 70, 99), box.stripBeyond(Side.NORTH, 5));
+    }
+
+    /** O lado que ficou par ganha a linha do lado que cresceu; os dois crescendo, a leste e ao sul. */
+    @Test
+    void theExtraLineGoesToTheSideThatGrew() {
+        VillageBounds box = new VillageBounds(0, 60, 0, 10, 70, 10);
+
+        assertEquals(new VillageBounds(-2, 60, -2, 10, 70, 10), box.grownBy(new VillageBounds(-1, 60, -1, 5, 70, 5)));
+        assertEquals(new VillageBounds(0, 60, 0, 12, 70, 12), box.grownBy(new VillageBounds(5, 60, 5, 11, 70, 11)));
+        assertEquals(new VillageBounds(-1, 60, -1, 13, 70, 13), box.grownBy(new VillageBounds(-1, 60, -1, 12, 70, 12)));
+        assertEquals(new VillageBounds(0, 60, -2, 12, 70, 10), box.grownBy(new VillageBounds(5, 60, -1, 11, 70, 5)),
+                "cada eixo segue o próprio lado");
+    }
+
+    @Test
+    void theMarginCountsTheSameOnEverySide() {
+        VillageBounds box = new VillageBounds(10, 60, 100, 20, 70, 130);
+
+        for (int margin : new int[] {0, 4}) {
+            assertTrue(box.containsColumn(10 - margin, 100 - margin, margin));
+            assertTrue(box.containsColumn(20 + margin, 130 + margin, margin));
+            assertFalse(box.containsColumn(9 - margin, 110, margin));
+            assertFalse(box.containsColumn(21 + margin, 110, margin));
+            assertFalse(box.containsColumn(15, 99 - margin, margin));
+            assertFalse(box.containsColumn(15, 131 + margin, margin));
+
+            assertTrue(box.touches(new VillageBounds(0, 0, 90, 10 - margin, 9, 100 - margin), margin));
+            assertTrue(box.touches(new VillageBounds(20 + margin, 0, 130 + margin, 60, 9, 160), margin));
+            assertFalse(box.touches(new VillageBounds(0, 0, 100, 9 - margin, 9, 130), margin));
+            assertFalse(box.touches(new VillageBounds(21 + margin, 0, 100, 60, 9, 130), margin));
+            assertFalse(box.touches(new VillageBounds(10, 0, 60, 20, 9, 99 - margin), margin));
+            assertFalse(box.touches(new VillageBounds(10, 0, 131 + margin, 20, 9, 160), margin));
+        }
+    }
+
+    @Test
+    void theBorderIsMarkedUpToTheRadiusOnBothSides() {
+        VillageBounds box = new VillageBounds(0, 60, 0, 100, 70, 100);
+
+        assertEquals(java.util.List.of(new ColonyPos(40, 0, 0), new ColonyPos(50, 0, 0), new ColonyPos(60, 0, 0)),
+                box.borderNear(50, 0, 10, 10));
+        assertEquals(java.util.List.of(new ColonyPos(0, 0, 40), new ColonyPos(0, 0, 50), new ColonyPos(0, 0, 60)),
+                box.borderNear(0, 50, 10, 10));
+    }
+
+    @Test
+    void theTextSaysTheSizeAndTheCorners() {
+        assertEquals("11x31 [10,100 -> 20,130, y 60..70]", new VillageBounds(10, 60, 100, 20, 70, 130).toString());
     }
 }

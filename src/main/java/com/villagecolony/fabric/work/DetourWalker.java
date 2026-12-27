@@ -60,6 +60,9 @@ public final class DetourWalker {
     /** Quanto se espera o aldeão chegar ao vizinho já aberto e com chão. */
     static final int STEP_TICKS = 100;
 
+    /** Quanto se espera quem boia: na água corrente ele não encosta no chão, não pula, e é posto no passo (Regra 681). */
+    private static final int FLOAT_TICKS = 40;
+
     /** O passo de quem anda pelo controle de movimento, como o das tasks Vanilla. */
     private static final double STEER_SPEED = 0.6;
 
@@ -247,6 +250,14 @@ public final class DetourWalker {
         if (++ticksOnStep > STEP_TICKS) {
             return fail("it did not step onto " + step.x() + ", " + step.y() + ", " + step.z()
                     + " in " + STEP_TICKS + " ticks");
+        }
+
+        if (ticksOnStep == FLOAT_TICKS && villager.isTouchingWater()) {
+            VillageColonyMod.LOGGER.info("VC_DETOUR_FLOAT worker={} from={} to={} rule=681", workerId.toString().substring(0, 8),
+                    villager.getBlockPos().toShortString(), MinecraftTypeAdapter.toBlockPos(step).toShortString());
+            villager.requestTeleport(step.x() + 0.5, step.y(), step.z() + 0.5);
+
+            return Status.WALKING;
         }
 
         if (steer) {

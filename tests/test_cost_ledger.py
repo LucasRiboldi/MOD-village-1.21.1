@@ -45,6 +45,39 @@ class CostLedgerTest(unittest.TestCase):
         self.assertAlmostEqual(4.2, summary["build_ms"][2])
         self.assertAlmostEqual(2.5, summary["build_ms"][0])
 
+    def test_reads_what_each_work_costs_in_the_tick(self):
+        line = ("[12:00:00] [Server thread/INFO] (villagecolony) VC_COST_TICK version=1 ticks=6000 workers=14"
+                " FarmerWork=600000:3000:200 GradeReading=120000:24000:40 rule=740")
+        windows = cost_ledger.parse_ticks([line, "linha qualquer", line.replace("FarmerWork=600000:3000:200", "FarmerWork=0:0:1")])
+        rows, workers = cost_ledger.summarize_ticks(windows)
+
+        self.assertEqual(2, len(windows))
+        self.assertEqual(14, workers)
+        self.assertEqual("FarmerWork", rows[0]["work"])
+        # 600 ms em 12.000 tiques: 0,05 ms por tique; 14 aldeões: 3,6 µs cada um por tique.
+        self.assertAlmostEqual(0.05, rows[0]["ms_per_tick"])
+        self.assertAlmostEqual(50 / 14, rows[0]["us_per_worker"])
+        self.assertAlmostEqual(24.0, rows[1]["peak_ms"])
+
+    def test_a_part_of_a_work_is_not_counted_twice(self):
+        line = ("[12:00:00] [Server thread/INFO] (villagecolony) VC_COST_TICK version=1 ticks=1000 workers=10"
+                " StrandedEscape=500000:9000:1000 StrandedEscape_lots=300000:8000:50 FarmerWork=100000:200:1000")
+        rows, _ = cost_ledger.summarize_ticks(cost_ledger.parse_ticks([line]))
+
+        self.assertEqual(["StrandedEscape", "FarmerWork"], [row["work"] for row in cost_ledger.whole_works(rows)])
+        self.assertEqual({"StrandedEscape": ["StrandedEscape_lots"]},
+                         {work: [row["work"] for row in parts] for work, parts in cost_ledger.parts_of(rows).items()})
+
+    def test_reads_the_worst_slice_of_a_road_graph_build(self):
+        line = ("[12:00:00] [Server thread/INFO] (villagecolony) VC_COST_ROADS version=1 colony=6cd10dfe build_us=42000"
+                " routed=16 budget=32 queued=3 links=40 slices=17 worst_us=5100")
+        old = line[:line.index(" slices=")]
+        summary = cost_ledger.summarize_roads(cost_ledger.parse_roads([line]))
+
+        self.assertAlmostEqual(17, summary["slices"][2])
+        self.assertAlmostEqual(5.1, summary["worst_ms"][2])
+        self.assertAlmostEqual(42.0, cost_ledger.summarize_roads(cost_ledger.parse_roads([old]))["worst_ms"][2])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,9 +4,12 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.data.save.TemporaryStepsSavedData;
 import com.villagecolony.fabric.integration.EditLedger;
+import com.villagecolony.fabric.integration.MineFlooding;
+import com.villagecolony.fabric.world.MineFill;
+import com.villagecolony.fabric.world.TickCost;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.MinecraftServer;
@@ -25,7 +28,8 @@ import java.util.Map;
  * com o objetivo desta escadaria devem sumir, eles são usados como utilitário, mas não pode estragar o cenário"). O
  * pedregulho que o desvio põe ({@link DetourWalker}) sai depois de {@value #LIFETIME} tiques, um dia de jogo, se ainda
  * for pedregulho e ninguém estiver em cima ou dentro dele; o bloco que o jogador trocou fica. A lista vai para o save
- * ({@link TemporaryStepsSavedData}, Regra 395): o degrau de antes de fechar o mundo sai também.
+ * ({@link TemporaryStepsSavedData}, Regra 395): o degrau de antes de fechar o mundo sai também. O que ficou no lugar de um piso
+ * da mina não some: vira o enchimento dela (Regra 658).
  */
 public final class TemporarySteps {
 
@@ -50,7 +54,7 @@ public final class TemporarySteps {
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(TemporarySteps::open);
         ServerLifecycleEvents.SERVER_STOPPED.register(stopped -> server = null);
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(TemporarySteps.class, server -> {
             ServerWorld world = server.getOverworld();
 
             if (world.getTime() % EVERY == EVERY / 5 && !PLACED.isEmpty()) {
@@ -116,8 +120,10 @@ public final class TemporarySteps {
                 continue;
             }
 
-            world.setBlockState(at, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
-            EditLedger.mod(world, at, Blocks.AIR.getDefaultState(), "degrau_de_fuga"); // Regra 345
+            BlockState left = MineFlooding.isPassage(at.up()) && !MineFlooding.isPassage(at) ? MineFill.fillAt(world, at)
+                    : Blocks.AIR.getDefaultState();
+            world.setBlockState(at, left, Block.NOTIFY_ALL);
+            EditLedger.mod(world, at, left, "degrau_de_fuga"); // Regra 345
             it.remove();
             removed++;
         }

@@ -234,13 +234,15 @@ public final class SweepState {
     /**
      * Se esta colônia ainda não terminou de procurar lote — 2026-09-11.
      *
-     * <p>Cobre os <b>dois</b> jeitos de procurar: o quadrado em anéis e
-     * a volta pelo índice de ruas. O planejador pergunta isto antes de
+     * <p>Cobre os <b>três</b> jeitos de procurar: o quadrado em anéis, a
+     * volta pelo índice de ruas e a rodada pelo mapa de zonas livres que
+     * parou no prazo (Regra 772). O planejador pergunta isto antes de
      * mandar a rua crescer, porque a Regra 15 é o que se faz quando não
      * há lote — e quem parou no meio não sabe se há.
      */
     public static boolean stillLookingForALot(UUID colonyId) {
-        return SWEEPS.containsKey(colonyId) || ROAD_CURSOR.containsKey(colonyId);
+        return SWEEPS.containsKey(colonyId) || ROAD_CURSOR.containsKey(colonyId)
+                || RefusedLots.isPaused(colonyId);
     }
 
     /**
@@ -348,7 +350,7 @@ public final class SweepState {
             case BED -> ScanRefusalReason.BED;
             case ROAD -> ScanRefusalReason.ROAD;
             case PROTECTED, OCCUPIED, TOO_CLOSE, NO_WAY -> ScanRefusalReason.LOT;
-            case NO_GROUND, NOT_NATURAL_GROUND, OFF_ROAD_LEVEL -> ScanRefusalReason.TERRAIN;
+            case NO_GROUND, NOT_NATURAL_GROUND, OFF_ROAD_LEVEL, STEEP -> ScanRefusalReason.TERRAIN;
         };
     }
 

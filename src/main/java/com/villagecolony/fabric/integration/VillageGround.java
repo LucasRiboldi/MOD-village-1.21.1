@@ -32,12 +32,12 @@ import java.util.Map;
  * postas: as ruas do Minecraft seguem a altura de geração da coluna, que o corte leva junto (Regra 250), então nascem
  * sobre o chão novo.
  *
- * <p>A conta é do {@link VillageBlend}: na vila (cada peça + {@link #CORE_PAD}, Regra 347), degrau de 1 e buraco tampado; em
- * volta, até {@link #REACH}, a mistura suave do topo de verdade com o nível da vila, numa faixa de 4 vezes o desnível. Calculada uma
- * vez por vila, com a planta inteira dela e a altura natural do gerador, e guardada: todos os chunks da vila veem a
- * mesma. Cada chunk só mexe nas próprias colunas — corta ou aterra com o bloco de cima e o de baixo da própria
- * coluna, tampa os vãos de caverna logo abaixo, e a árvore em pé sobre o chão cortado sai inteira. A faixa de praia
- * segue as peças, incluindo ruas, e desce até o leito. Cada peça sobre água ganha solo (Regra 288 e ADR-063, decisão 4).
+ * <p>A conta é do {@link VillageBlend}: na vila (cada peça + {@link #CORE_PAD}, e a casa com o patamar dela, Regras 347 e 730), degrau
+ * de 1 e buraco tampado, em faixas de altura no morro (Regra 747); em volta, até {@link #REACH}, a mistura suave do topo de verdade com o
+ * nível da vila, numa faixa de 4 vezes o desnível. Calculada uma vez por vila, com a planta inteira dela e a altura natural do gerador, e
+ * guardada: todos os chunks da vila veem a mesma. Cada chunk só mexe nas próprias colunas — corta ou aterra com o bloco de cima e o de
+ * baixo da própria coluna, tampa os vãos de caverna logo abaixo, e a árvore em pé sobre o chão cortado sai inteira. A faixa de praia segue
+ * as peças, incluindo ruas, e desce até o leito. Cada peça sobre água ganha solo (Regra 288 e ADR-063, decisão 4).
  */
 public final class VillageGround {
 
@@ -96,7 +96,7 @@ public final class VillageGround {
             this.doorFronts = Map.copyOf(doorFronts);
         }
 
-        /** O piso da casa, se a coluna é do patamar em volta dela (Regra 305). */
+        /** A altura do patamar da casa, se a coluna é dele (Regras 305 e 730). */
         Integer apronFloor(int x, int z) {
             return aprons.get(com.villagecolony.core.construction.model.ColonyRoads.column(x, z));
         }
@@ -200,14 +200,16 @@ public final class VillageGround {
         int from = chunk.sampleHeightmap(Heightmap.Type.OCEAN_FLOOR_WG, x & 15, z & 15) + SCAN_ABOVE;
         int top = topOf(chunk, x, z, from);
         int target = plan.targetFor(x, z, top);
-        // As peças, entradas e patamares conservam o apoio (Regras 288, 303, 304 e 305).
+        boolean wet = VillageSoil.isWet(chunk, x, z, top);
+        // As peças, entradas e patamares conservam o apoio (Regras 288, 303, 304 e 305). O patamar para na água que a
+        // margem da vila não aterra (Regra 730).
         if (door != null) {
             DoorFronts.shape(world, chunk, x, z, top, door, soil);
-        } else if (apron != null) {
+        } else if (apron != null && (!wet || plan.drainsWater(x, z))) {
             column(world, chunk, x, z, top, apron, true, soil);
-        } else if (founds) {
+        } else if (founds && apron == null) {
             PieceGround.found(world, chunk, x, z, top, target, soil);
-        } else if (shapesShore && VillageSoil.isWet(chunk, x, z, top)) {
+        } else if (shapesShore && wet) {
             if (plan.shore.supportsPiece(localX, localZ)) {
                 column(world, chunk, x, z, top, target, true, soil);
             } else {
@@ -245,12 +247,7 @@ public final class VillageGround {
 
         int[][] natural = new int[width][depth];
         VillageSurface.Kind[][] kinds = new VillageSurface.Kind[width][depth];
-        VillageCore core = VillageCore.of(VillagePieces.footprints(start, minX, minZ, CORE_PAD), width, depth);
-        // O jogo procura a referência a até 8 chunks do início da vila: além disso a geração não alcança.
-        ChunkPos origin = start.getPos();
-        VillageBlend.Area reach = new VillageBlend.Area(
-                (origin.x - REFERENCE_CHUNKS) * 16 - minX, (origin.z - REFERENCE_CHUNKS) * 16 - minZ,
-                (origin.x + REFERENCE_CHUNKS) * 16 + 15 - minX, (origin.z + REFERENCE_CHUNKS) * 16 + 15 - minZ);
+        VillageBlend.Area reach = reachOf(start.getPos(), minX, minZ, width, depth);
         VillageShore shore = new VillageShore(VillagePieces.footprints(start, minX, minZ, 0),
                 width, depth, minX, minZ, reach);
         int samplesX = (width - 1) / SAMPLE + 2;
@@ -285,11 +282,14 @@ public final class VillageGround {
             }
         }
 
-        // As peças rígidas (as casas) descem ou sobem ao solo suavizado e viram o piso fixo (Regra 296).
+        VillageCore core = VillagePieces.coreOf(start, natural, kinds, minX, minZ, world.toServerWorld().getStructureTemplateManager(),
+                world.getRegistryManager());
+        // As peças rígidas (as casas) assentam no solo suavizado, em patamares no morro, e viram o piso fixo (Regras 296 e 747).
         Map<Long, Integer> doorFronts = new java.util.HashMap<>();
         Map<Long, Integer> aprons = new java.util.HashMap<>();
         String placed = VillagePieces.settle(start, natural, kinds, core, reach, minX, minZ,
-                world.toServerWorld().getStructureTemplateManager(), world.getRegistryManager(), doorFronts, aprons);
+                world.toServerWorld().getStructureTemplateManager(), world.getRegistryManager(), doorFronts, aprons,
+                com.villagecolony.core.construction.model.VillageTerraces.cut(natural, kinds, core, generator.getSeaLevel() - 1));
         VillageBlend.Shape shape = VillageBlend.shape(natural, kinds, core, reach);
 
         // A área moldada, o miolo, as peças fixas e quanto andaram, para medir o chão depois (scripts/ground_report.py).
@@ -298,6 +298,17 @@ public final class VillageGround {
                 (System.nanoTime() - began) / 1_000_000, placed);
 
         return new Plan(minX, minZ, kinds, shore, shape, doorFronts, aprons);
+    }
+
+    /**
+     * O que a mistura alcança: até 8 chunks do início da vila, onde o jogo procura a referência, e só dentro da área
+     * calculada, para ela acabar rente ao terreno (Regra 730).
+     */
+    static VillageBlend.Area reachOf(ChunkPos origin, int minX, int minZ, int width, int depth) {
+        return new VillageBlend.Area(
+                Math.max(0, (origin.x - REFERENCE_CHUNKS) * 16 - minX), Math.max(0, (origin.z - REFERENCE_CHUNKS) * 16 - minZ),
+                Math.min(width - 1, (origin.x + REFERENCE_CHUNKS) * 16 + 15 - minX),
+                Math.min(depth - 1, (origin.z + REFERENCE_CHUNKS) * 16 + 15 - minZ));
     }
 
     /** A caixa de todas as peças da vila. */
@@ -317,10 +328,9 @@ public final class VillageGround {
     }
 
     /**
-     * Corta ou aterra a coluna de {@code top} até {@code target}, com o bloco de cima e o de baixo que a coluna já
-     * tinha, e tampa os vãos logo abaixo. A coluna com água fica como está fora da vila e, dentro dela
-     * ({@code drainWater}), vira chão ({@link VillageSoil#fill}, Regra 288). A árvore em pé sobre o chão cortado sai
-     * inteira (autor, 2026-10-29).
+     * Corta ou aterra a coluna de {@code top} até {@code target}, com o bloco de cima e o de baixo que a coluna já tinha, e tampa os
+     * vãos logo abaixo. A coluna com água fica como está fora da vila e, dentro dela ({@code drainWater}), vira chão
+     * ({@link VillageSoil#fill}, Regra 288). A árvore em pé sobre o chão cortado sai inteira.
      */
     static void column(StructureWorldAccess world, Chunk chunk, int x, int z, int top, int target, boolean drainWater,
                        VillageSoil soil) {
@@ -390,16 +400,14 @@ public final class VillageGround {
 
     /**
      * Plantas soltas não sobrevivem ao nivelamento; lavoura não é flora espontânea. Flor e muda no topo não são o chão:
-     * a varredura passa por elas, ou a coluna fica de pé (Regra 251).
+     * a varredura passa por elas, ou a coluna fica de pé (Regra 251). O arbusto seco, a baga e o cogumelo contam (Regra 655).
      */
     private static boolean isFlora(BlockState state) {
-        return state.isOf(Blocks.SHORT_GRASS) || state.isOf(Blocks.TALL_GRASS)
-                || state.isOf(Blocks.FERN) || state.isOf(Blocks.LARGE_FERN) || state.isIn(BlockTags.FLOWERS)
-                || state.isIn(BlockTags.SAPLINGS);
+        return LoosePlants.isLoose(state) || state.isIn(BlockTags.FLOWERS) || state.isIn(BlockTags.SAPLINGS);
     }
 
     /**
-     * Confere o corte e o aterro antes de escrever: blocos de estrutura e líquidos ficam intactos. O minério é chão:
+     * Confere o corte e o aterro antes de escrever: blocos de estrutura e líquidos ficam intactos; a flor não segura a coluna. O minério é chão:
      * a coluna com ele desce como as vizinhas, e não fica de torre (Regra 292).
      */
     static boolean safeColumn(Chunk chunk, int x, int z, int top, int target, boolean drainWater) {
@@ -408,7 +416,7 @@ public final class VillageGround {
             BlockState state = chunk.getBlockState(at.setY(y));
             boolean fluid = !state.getFluidState().isEmpty();
             if ((!drainWater && fluid)
-                    || (!fluid && !state.isAir() && !state.isReplaceable()
+                    || (!fluid && !state.isAir() && !state.isReplaceable() && !isFlora(state)
                     && !SiteSurroundings.isNaturalOrOre(state))) {
                 return false;
             }

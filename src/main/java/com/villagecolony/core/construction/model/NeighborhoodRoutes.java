@@ -24,6 +24,14 @@ public final class NeighborhoodRoutes {
 
     final Map<Integer, Long> lastDay = new HashMap<>();
 
+    /** Os lados do centro que ficaram sem rua na última montagem, com o motivo (Regra 664). */
+    final Map<Integer, String> closedSides = new java.util.TreeMap<>();
+
+    /** Os lados (0 leste, 1 oeste, 2 sul, 3 norte) que ficaram sem rua na última montagem, com o motivo (Regra 664). */
+    public Map<Integer, String> closedSides() {
+        return Collections.unmodifiableMap(closedSides);
+    }
+
     /** Quantas ligações esperaram a vez na última montagem (ADR-065: fila não é falha). */
     int queued;
 
@@ -56,12 +64,58 @@ public final class NeighborhoodRoutes {
         budget = queued > 0 ? Math.min(budget * 2, MAX_ROUTES_PER_BUILD) : NeighborhoodRoads.ROUTES_PER_BUILD;
     }
 
-    /** Começa uma tentativa de montar a malha: a fila e a vez gasta voltam a zero. */
+    /** Começa uma montagem da malha: a fila e a vez gasta voltam a zero. */
     void startAttempt(long day) {
         queued = 0;
         routed = 0;
         outcomes.clear();
+        closedSides.clear();
+        settled.clear();
+        armFailures.clear();
         today = day;
+        pauseAt = Integer.MAX_VALUE;
+        paused = false;
+    }
+
+    /** As ligações que esta montagem já resolveu, por par e por quem pediu: o pedaço seguinte as usa como estão (Regra 772). */
+    private final Map<List<Long>, RoadLink> settled = new HashMap<>();
+
+    /** As entradas em que um braço desta montagem falhou: o ramal delas traça de novo com a busca larga. */
+    final Set<Long> armFailures = new java.util.HashSet<>();
+
+    /** Com quantas ligações traçadas o pedaço em curso para. */
+    private int pauseAt = Integer.MAX_VALUE;
+
+    private boolean paused;
+
+    /** Mais um pedaço da mesma montagem: a malha é refeita do começo, e só até {@code links} ligações são traçadas agora. */
+    void resume(int links) {
+        queued = 0;
+        closedSides.clear();
+        pauseAt = links >= Integer.MAX_VALUE - routed ? Integer.MAX_VALUE : routed + links;
+        paused = false;
+    }
+
+    /** Se o pedaço parou à espera do próximo tique; a malha dele está incompleta e não vale. */
+    boolean paused() {
+        return paused;
+    }
+
+    /** A ligação a traçar agora passa do pedaço, e a montagem ainda tem vez: o pedaço para aqui. */
+    boolean mustPause() {
+        paused |= routed < budget && routed >= pauseAt;
+
+        return paused;
+    }
+
+    /** O que esta montagem já decidiu para esta ligação, ou nulo; {@code front} é quem pediu, -1 no braço. */
+    @Nullable RoadLink settledFor(List<Long> pair, long front) {
+        return settled.get(List.of(pair.get(0), pair.get(1), front));
+    }
+
+    /** Esta montagem resolveu a ligação: os pedaços seguintes não a traçam nem a contam de novo. */
+    void settle(List<Long> pair, long front, RoadLink link) {
+        settled.put(List.of(pair.get(0), pair.get(1), front), link);
     }
 
     /** Se ainda há vez para traçar uma ligação nesta tentativa; a pergunta gasta a vez. */
@@ -143,6 +197,13 @@ public final class NeighborhoodRoutes {
         } else {
             failures.remove(pair);
         }
+    }
+
+    /** Por que esta ligação não passou; {@code queued} quando ela ainda espera a vez (Regra 664). */
+    String whyFailed(List<Long> pair) {
+        RoadLink link = byPair.get(pair);
+
+        return link == null || link.reason().isEmpty() ? "queued" : link.reason();
     }
 
     void retainConsidered(Set<List<Long>> considered) {

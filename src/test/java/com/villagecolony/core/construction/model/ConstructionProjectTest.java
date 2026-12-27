@@ -55,6 +55,17 @@ class ConstructionProjectTest {
         assertFalse(project.isFinished());
     }
 
+    /** Regra 620: a peça que o outro construtor foi pôr fica para ele, e este recebe a seguinte. */
+    @Test
+    void theNextBlockSkipsThePieceAnotherBuilderHolds() {
+        ColonyPos held = project.worldPositionOf(project.nextBlock().orElseThrow());
+
+        BlueprintBlock next = project.nextBlock(at -> !at.equals(held)).orElseThrow();
+
+        assertFalse(project.worldPositionOf(next).equals(held), "a peça do outro construtor saiu duas vezes");
+        assertTrue(project.nextBlock(at -> false).isEmpty(), "com todas na mão do outro não há peça livre");
+    }
+
     @Test
     void aRepairProjectKeepsBlocksAlreadyStanding() {
         Blueprint blueprint = Blueprint.of(HOUSE, List.of(

@@ -5,7 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -47,7 +47,7 @@ public final class HomeLeash {
     }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(HomeLeash.class, server -> {
             ServerWorld world = server.getOverworld();
             long now = world.getTime();
 

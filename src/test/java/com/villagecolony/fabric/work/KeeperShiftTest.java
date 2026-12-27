@@ -51,4 +51,35 @@ class KeeperShiftTest {
         assertFalse(KeeperShift.mayTrim(COLONY));
         assertTrue(KeeperShift.isGroundTurn(COLONY));
     }
+
+    @Test
+    @DisplayName("com mais do mesmo ao lado e nada do outro, ele fica no serviço, até o limite de vezes seguidas")
+    void heStaysWithWhatIsBesideHim() {
+        for (int turn = 1; turn < KeeperShift.LONGEST; turn++) {
+            assertTrue(KeeperShift.stays(COLONY, true, () -> false), "Regra 741: ele saiu na vez " + turn);
+        }
+
+        assertFalse(KeeperShift.stays(COLONY, true, () -> false), "Regra 441: o outro serviço nunca recebeu a vez");
+        assertFalse(KeeperShift.stays(COLONY, true, () -> true), "o outro serviço também está ao lado");
+        assertFalse(KeeperShift.stays(COLONY, false, () -> false), "não há mais nada ao lado");
+    }
+
+    @Test
+    @DisplayName("a janela do chão continua com outra coluna ao lado dele e nenhum passo da rua")
+    void theWindowGoesOnBesideHim() {
+        KeeperShift.open(COLONY, false);
+
+        for (int done = 1; done < KeeperShift.COLUMNS_PER_SHIFT; done++) {
+            KeeperShift.worked(COLONY, true, () -> false);
+        }
+
+        KeeperShift.worked(COLONY, true, () -> false);
+        assertTrue(KeeperShift.isGroundTurn(COLONY), "Regra 741: a janela fechou com coluna ao lado dele");
+
+        for (int done = 1; done <= KeeperShift.COLUMNS_PER_SHIFT; done++) {
+            KeeperShift.worked(COLONY, true, () -> true);
+        }
+
+        assertFalse(KeeperShift.isGroundTurn(COLONY), "Regra 441: a rua ao lado não recebeu a vez");
+    }
 }

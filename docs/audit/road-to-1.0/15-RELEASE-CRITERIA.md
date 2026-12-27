@@ -14,7 +14,7 @@ O teste da cama passou para mineiro e pedreiro. O [playtest usado nessa avaliaç
 registram o que foi comprovado em GameTest.
 
 A continuidade de 2026-12-22 conserva as classificações dos 35 critérios da 0.4.287.
-O [índice da 0.4.293](../../testing/continuidade-0.4.293.md) reúne as provas posteriores e o próximo playtest.
+O [índice da 0.4.343](../../testing/continuidade-0.4.343.md) reúne as provas posteriores e o próximo playtest.
 
 ## Qualidade
 
@@ -45,7 +45,7 @@ O [índice da 0.4.293](../../testing/continuidade-0.4.293.md) reúne as provas p
 | G2 | Construção autônoma: nenhuma obra parada mais de 2 dias de jogo; nenhum lote recusado mais de 3 vezes | `game_report.py`, `action_report.py` | **Em aberto.** Há teste de memória de recusa de lote e teste de rua bloqueada. `WaitingWork` ainda deixa uma obra sem material em espera quando vence o prazo e o material continua ausente. Falta comprovar o limite de dois dias e três recusas. |
 | G3 | Crescimento: a colônia termina pelo menos 5 obras em 5 dias de jogo, em cada bioma suportado | `biome_sim.py --all --days 5` | **Parcial.** Os retratos da 0.4.286 mostram 25 obras concluídas na taiga e 19 no deserto. Falta conferir a janela de cinco dias em cada bioma suportado na candidata. |
 | G4 | Nenhum aldeão encalhado mais de 5 minutos; nenhuma morte por afogamento em resgate; 0 teletransporte ou empurrão sem registro; 0 teletransporte só por distância; 100% dos resgates com diagnóstico (DEC-104, DEC-104a) | `game_report.py` e o registro de resgates | **Parcial.** Os GameTests cobrem o retorno à cama, água sob beirada e a detecção de vai e volta. Na 0.4.286, houve 7 perdas de cama, 4 com resgate imediato. Falta comprovar a cobertura dos registros e os limites em jogo. |
-| G5 | Blocos, baús e aldeões do jogador preservados: baú só entra marcado (DEC-106); aldeão com nome, troca destravada ou no cercado do jogador não é adotado (DEC-107); tronco sem copa nunca cortado (DEC-109) | roteiro de jogo, `block_report.py`, GameTests | **Em aberto.** A bateria inclui proteção de blocos. A Regra 553 manda o lenhador procurar tronco sem copa para a limpeza, em conflito com a proibição da DEC-109. Faltam provas atuais de todos os cenários de baús e aldeões. |
+| G5 | Blocos, baús e aldeões do jogador preservados: baú só entra marcado (DEC-106); aldeão com nome, troca destravada ou no cercado do jogador não é adotado (DEC-107); tronco sem copa só cai quando é sobra de árvore (DEC-109 emendada, Regras 504, 553 e 594) | roteiro de jogo, `block_report.py`, GameTests | **Em aberto.** A bateria inclui proteção de blocos. A Regra 553 manda o lenhador procurar tronco sem copa para a limpeza, em conflito com a proibição da DEC-109. Faltam provas atuais de todos os cenários de baús e aldeões. |
 | G6 | Geração assistida rastreada (DEC-102): 100% dos itens gerados com registro persistente, nenhum acima da demanda, nenhum pedido repetido | registro da geração assistida; GameTest | **Parcial.** `supply-gaps.jsonl` guardou 6 entregas excepcionais na taiga e 16 no deserto na 0.4.286. Falta demonstrar a cobertura de todas as origens e o limite por pedido, sem repetição. |
 
 ## Persistência
@@ -81,8 +81,8 @@ O [índice da 0.4.293](../../testing/continuidade-0.4.293.md) reúne as provas p
 |---|---|---|---|
 | R1 | README de jogador, manual de instalação e de uso, em inglês e português | leitura | **Parcial.** O README atual explica instalação e uso em português. Falta o conjunto de guias de jogador nos dois idiomas. |
 | R2 | CHANGELOG da 1.0 e lista de problemas conhecidos | leitura | **Parcial.** O changelog inclui a 0.4.287. Faltam a entrada da 1.0 e sua lista de problemas conhecidos. |
-| R3 | Declaração de uso de IA; `NOTICE` com a procedência de toda textura, ícone e estrutura; `small_house.nbt` fora do JAR (DEC-111) | leitura; listar o JAR | **Parcial.** `small_house.nbt` saiu do JAR na 0.4.294. Falta a declaração de uso de IA e o inventário das texturas, do ícone e das estruturas. O autor também precisa decidir sobre `big_house_mod.nbt`, cópia editada de uma casa do jogo. |
-| R4 | Release publicada só pelo `release.yml`, com o JAR do CI do mesmo SHA e `.sha256` anexado | `gh release view` | **Parcial.** Na 0.4.294 o fluxo baixa o JAR do CI do mesmo commit e anexa o `.sha256`; `test_release_workflow_file.py`. Falta uma publicação real por esse caminho. |
+| R3 | Declaração de uso de IA; `NOTICE` com a procedência de toda textura, ícone e estrutura; `small_house.nbt` fora do JAR (DEC-111) | leitura; listar o JAR | **Parcial.** `small_house.nbt` saiu do JAR na 0.4.294. Falta a declaração de uso de IA e o inventário das texturas, do ícone e das estruturas. `big_house_mod.nbt`, cópia editada de uma casa do jogo, fica no JAR por decisão do autor em 26-12; o inventário diz a origem dela. |
+| R4 | Release publicada só pelo `release.yml`, com o JAR do CI do mesmo SHA e `.sha256` anexado | `gh release view` | **Cumprido na 0.4.294.** O `release.yml` publicou a [v0.4.294-alpha](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases/tag/v0.4.294-alpha) no commit `61172ab3`, com o JAR do CI desse commit e o `.sha256` ([execução](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/runs/51158781008)); `test_release_workflow_file.py`. Conferir de novo na 1.0. |
 | R5 | JAR final instalado num `.minecraft` limpo e jogado 30 minutos sem erro | roteiro do autor | **A confirmar.** A instalação local da 0.4.287 está registrada. Falta o teste de 30 minutos com o JAR final em uma instalação limpa. |
 | R6 | Aprovação final do autor | registro em 20 | **A confirmar.** O roteiro foi aprovado na DEC-006. A aprovação do lançamento depende da candidata final. |
 

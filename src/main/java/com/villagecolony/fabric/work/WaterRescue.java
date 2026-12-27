@@ -44,6 +44,10 @@ public final class WaterRescue {
     /** Tiques de ida à margem antes do gelo. */
     static final int ICE_AFTER = 200;
 
+    /** Até que distância e em quanto tempo o resgate seguinte é a mesma queda (Regra 699). */
+    static final int SAME_PLACE = 4;
+    static final long AGAIN_WITHIN = 1_200;
+
     /** O raio da busca pela margem, em blocos. */
     static final int SHORE_RADIUS = 8;
 
@@ -56,6 +60,12 @@ public final class WaterRescue {
     private static final Map<UUID, Integer> IN_WATER = new HashMap<>();
 
     private static final Map<UUID, Integer> ICE_PLACED = new HashMap<>();
+
+    private record Fall(BlockPos at, long time, boolean again) {
+    }
+
+    /** O último resgate de cada um, que sobrevive à saída da água. */
+    private static final Map<UUID, Fall> FALLS = new HashMap<>();
 
     private WaterRescue() {
     }
@@ -111,6 +121,7 @@ public final class WaterRescue {
         if (ticks == STUCK_AFTER || ticks % 40 == 0) {
             Optional<BlockPos> shore = shoreNear(world, feet);
             if (ticks == STUCK_AFTER) {
+                fell(id, feet, world.getTime());
                 VillageColonyMod.LOGGER.info("VC_WATER_RESCUE {}={} stuck=true at={} shore={}",
                         kindOf(mob), id.toString().substring(0, 8), feet.toShortString(), shore.map(BlockPos::toShortString).orElse("none"));
             }
@@ -220,6 +231,22 @@ public final class WaterRescue {
                 && floor.isSideSolidFullSquare(world, at.down(), net.minecraft.util.math.Direction.UP);
     }
 
+    /** Um resgate dele neste lugar: o segundo, a até {@link #SAME_PLACE} blocos e {@link #AGAIN_WITHIN} tiques, é laço. */
+    public static void fell(UUID id, BlockPos at, long now) {
+        Fall last = FALLS.get(id);
+        boolean again = last != null && last.at().isWithinDistance(at, SAME_PLACE) && now - last.time() <= AGAIN_WITHIN;
+        FALLS.put(id, new Fall(at.toImmutable(), now, again));
+    }
+
+    /**
+     * Se ele caiu duas vezes seguidas na mesma água (Regra 699): o destino de agora passa por ela, e quem pergunta o larga.
+     * A resposta vale uma vez.
+     */
+    static boolean fallsAgain(UUID id) {
+        Fall last = FALLS.get(id);
+        return last != null && last.again() && FALLS.remove(id) != null;
+    }
+
     /** Há quantos tiques ele está na água, para o teste. */
     static int ticksInWater(UUID id) {
         return IN_WATER.getOrDefault(id, 0);
@@ -232,6 +259,7 @@ public final class WaterRescue {
 
     static void clearAll() {
         IN_WATER.clear();
+        FALLS.clear();
         ICE_PLACED.clear();
     }
 }

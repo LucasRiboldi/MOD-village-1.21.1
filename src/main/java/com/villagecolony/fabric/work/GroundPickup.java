@@ -12,6 +12,7 @@ import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.integration.ItemCeiling;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.Item;
@@ -125,7 +126,8 @@ public final class GroundPickup {
             for (ItemEntity item : world.getEntitiesByClass(ItemEntity.class,
                     villager.getBoundingBox().expand(PASSING_REACH),
                     drop -> drop.isAlive() && villager.squaredDistanceTo(drop) <= PASSING_REACH * PASSING_REACH)) {
-                if (EarthSurplus.full(world, chests, item.getStack().getItem())) {
+                if (ItemCeiling.stops(colony.id(), item.getStack().getItem())
+                        || EarthSurplus.full(world, chests, item.getStack().getItem())) {
                     continue;
                 }
                 int left = item.getStack().getCount();

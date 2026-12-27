@@ -466,7 +466,12 @@ public final class ConstructionProject {
      * lista para a próxima passagem.
      */
     public Optional<BlueprintBlock> nextBlock() {
-        return remaining.stream()
+        return nextBlock(position -> true);
+    }
+
+    /** A primeira peça que se pode pôr agora e que está livre: o outro construtor não foi pôr esta (Regra 620). */
+    public Optional<BlueprintBlock> nextBlock(java.util.function.Predicate<ColonyPos> free) {
+        return remaining.stream().filter(block -> free.test(worldPositionOf(block)))
                 .filter(block -> !deferred.containsKey(worldPositionOf(block)))
                 .findFirst();
     }

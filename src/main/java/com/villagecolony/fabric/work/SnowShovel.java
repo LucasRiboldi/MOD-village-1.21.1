@@ -148,6 +148,10 @@ final class SnowShovel {
 
         world.breakBlock(snow, false);
 
+        if (com.villagecolony.fabric.integration.ItemCeiling.stops(colonyId, net.minecraft.item.Items.SNOWBALL)) {
+            return 0; // a bola de neve está no teto da vila (Regra 432)
+        }
+
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colonyId, MinecraftTypeAdapter.toColonyPos(snow));
 
         return snowballs - ColonyChests.deposit(world, chests, net.minecraft.item.Items.SNOWBALL, snowballs);

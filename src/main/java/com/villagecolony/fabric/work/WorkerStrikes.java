@@ -103,8 +103,11 @@ public final class WorkerStrikes {
      * desistência de 01-10 às 09:22, quando o curral o prendeu. Agora, se a
      * última linha da profissão é uma interrupção, a tarefa concluída grava a
      * volta ao trabalho — uma linha por interrupção, não uma por tarefa.
+     *
+     * <p>O serviço feito é progresso em todo ofício: o prazo de {@link TaskProgressWatch} recomeça aqui (Regra 769).
      */
     public static void worked(UUID workerId, Task task) {
+        TaskProgressWatch.progressed(task);
         VillageColonyMod.WORKERS.find(workerId).ifPresent(worker -> worker.profession().ifPresent(profession -> {
             ActivityProfession traced = toActivityProfession(profession);
 

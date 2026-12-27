@@ -6,6 +6,7 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.world.PieceTemplates;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -68,6 +69,8 @@ public final class PieceRepairs {
                 BY_VILLAGE.computeIfAbsent(world.getSeed() + "/" + start.getPos(), key -> of(start,
                         world.toServerWorld().getStructureTemplateManager(), world.getRegistryManager())).apply(chunk);
             }
+
+            VillageWater.sealAtBirth(world, chunk, start); // Regra 722
         }
     }
 
@@ -82,7 +85,7 @@ public final class PieceRepairs {
 
         for (StructurePiece piece : start.getChildren()) {
             if (piece instanceof PoolStructurePiece pool) {
-                DoorFronts.locationOf(pool.getPoolElement(), registries).ifPresent(id -> templates.getTemplate(id)
+                PieceTemplates.locationOf(pool.getPoolElement(), registries).ifPresent(id -> templates.getTemplate(id)
                         .ifPresent(template -> add(pool, MinecraftTypeAdapter.toResourceId(id), template, byChunk)));
             }
         }
@@ -109,7 +112,7 @@ public final class PieceRepairs {
         byChunk.computeIfAbsent(ChunkPos.toLong(at), chunk -> new HashMap<>()).put(at, state);
     }
 
-    /** Aplica ao chunk: só onde a peça pôs água, ar ou planta; o resto do mundo fica como está. */
+    /** Aplica ao chunk: só onde a peça pôs água, ar, planta ou pepino-do-mar; o resto do mundo fica como está. */
     void apply(Chunk chunk) {
         byChunk.getOrDefault(chunk.getPos().toLong(), Map.of()).forEach((at, wanted) -> {
             BlockState now = chunk.getBlockState(at);
@@ -118,7 +121,8 @@ public final class PieceRepairs {
                 if (now.contains(Properties.WATERLOGGED) && now.get(Properties.WATERLOGGED)) {
                     chunk.setBlockState(at, now.with(Properties.WATERLOGGED, false), false);
                 }
-            } else if (now.isOf(Blocks.WATER) || now.isAir() || now.isReplaceable() || now.isIn(BlockTags.FLOWERS)) {
+            } else if (now.isOf(Blocks.WATER) || now.isAir() || now.isReplaceable() || now.isIn(BlockTags.FLOWERS)
+                    || now.isOf(Blocks.SEA_PICKLE)) {
                 chunk.setBlockState(at, wanted, false);
             }
         });

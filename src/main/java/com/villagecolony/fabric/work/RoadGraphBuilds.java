@@ -1,7 +1,9 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.construction.model.NeighborhoodRoutes;
 import com.villagecolony.core.construction.model.NeighborhoodRoutes.Trace;
+import com.villagecolony.core.construction.model.RoadAssembly;
 import com.villagecolony.core.construction.model.MineHomeWay;
 import com.villagecolony.core.construction.model.PathTerrain;
 import com.villagecolony.core.construction.model.RoadGraph;
@@ -33,7 +35,7 @@ final class RoadGraphBuilds {
     private static final Map<UUID, RoadRegions.Memory> PRINTS = new HashMap<>();
 
     /** As ligações traçadas, por colônia. */
-    private static final Map<UUID, com.villagecolony.core.construction.model.NeighborhoodRoutes> ROUTES = new HashMap<>();
+    private static final Map<UUID, NeighborhoodRoutes> ROUTES = new HashMap<>();
 
     /** A conta de releituras iguais de cada aresta, por colônia (Regra 322). */
     private static final Map<UUID, com.villagecolony.core.construction.model.RoadStability.Memory> STABILITY = new HashMap<>();
@@ -44,6 +46,11 @@ final class RoadGraphBuilds {
     /** Onde a rua nasceu fora da ilha do centro na última montagem, por colônia (Regra 516). */
     private static final Map<UUID, Optional<ColonyPos>> LAST_HUB = new HashMap<>();
 
+    /** Os lados do centro sem rua na última montagem, por colônia, com o motivo (Regra 664). */
+    private static final Map<UUID, Map<Integer, String>> LAST_CLOSED = new HashMap<>();
+
+    private static final List<String> SIDE_NAMES = List.of("east", "west", "south", "north");
+
     /** Quantos quadrados a última montagem refez, por colônia; -1 antes da primeira. */
     private static final Map<UUID, Integer> LAST_DIRTY = new HashMap<>();
 
@@ -52,7 +59,7 @@ final class RoadGraphBuilds {
 
     /** O que a releitura leu. */
     record Input(UUID colonyId, Set<ColonyPos> cells, Set<ColonyPos> planned, ColonyPos center, Set<ColonyPos> fronts,
-                 Set<ColonyPos> farmRings, PathTerrain terrain, int maxLinks, int turn, Set<ColonyPos> fixed,
+                 Set<ColonyPos> farmRings, PathTerrain terrain, int turn, Set<ColonyPos> fixed,
                  Set<ColonyPos> retired, Optional<RoadGraph> previous, java.util.List<Integer> limit, long today,
                  Set<ColonyPos> far, com.villagecolony.data.save.RoadGraphStore store, java.util.List<Integer> edge,
                  Optional<MineHomeWay.Ends> mineHome) {
@@ -61,36 +68,89 @@ final class RoadGraphBuilds {
     /**
      * O grafo planejado, o único (ADR-065 etapa 4): malha de cidade entre o centro e as entradas, cada ligação por A*; a
      * ligação feita é refeita quando um quadrado sujo a cruza (Regra 320). A falha espera o chão que a barrou ou o próximo
-     * dia (Regra 575).
+     * dia (Regra 575). A montagem anda por {@link Build#advance}, uma ligação por pedaço (Regra 772).
      */
+    static Build open(Input in) {
+        return new Build(in);
+    }
+
+    /** A montagem inteira de uma vez, para os testes. */
     static RoadLines.Result build(Input in) {
-        Set<Long> dirty = dirty(in);
-        // As ligações vêm do save na primeira montagem depois de abrir o mundo, e voltam para ele (Regra 388, ADR-065 §8).
-        com.villagecolony.core.construction.model.NeighborhoodRoutes routes = ROUTES.computeIfAbsent(in.colonyId(),
-                ignored -> in.store().routes(in.colonyId()));
-        long began = System.nanoTime();
-        RoadLines.Result result = com.villagecolony.core.construction.model.NeighborhoodRoads.build(in.cells(), in.center(),
-                in.fronts(), in.terrain(), routes, dirty, in.limit().stream().mapToInt(Integer::intValue).toArray(), in.today(),
-                com.villagecolony.fabric.integration.StreetGrowth.take(in.colonyId()),
-                in.edge().isEmpty() ? null : in.edge().stream().mapToInt(Integer::intValue).toArray(),
-                in.mineHome(), in.far());
+        Build build = open(in);
 
-        long micros = (System.nanoTime() - began) / 1_000L;
+        while (!build.advance()) {
+            // um pedaço por volta
+        }
 
-        in.store().keepRoutes(in.colonyId(), routes);
-        LAST_QUEUED.put(in.colonyId(), routes.queued());
-        // O custo de cada montagem do grafo, fora do ciclo da colônia que o VC_COST mede (ADR-035 §5).
-        SnapshotHistory.info(in.colonyId(), "VC_COST_ROADS version=1 colony={} build_us={} routed={} budget={} queued={} links={}",
-                in.colonyId().toString().substring(0, 8), micros, routes.routed(), routes.budget(), routes.queued(),
-                routes.size());
-        logTraces(in.colonyId(), routes);
-        logMovedHub(in.colonyId(), routes.movedHub());
+        return build.result();
+    }
 
-        return result;
+    /** A montagem em curso de uma colônia, com o custo dela. */
+    static final class Build {
+
+        private final Input in;
+        private final NeighborhoodRoutes routes;
+        private final RoadAssembly assembly;
+        private long micros;
+        private long worst;
+        private int slices;
+
+        private Build(Input in) {
+            long began = System.nanoTime();
+            Set<Long> dirty = dirty(in);
+
+            this.in = in;
+            // As ligações vêm do save na primeira montagem depois de abrir o mundo, e voltam para ele (Regra 388, ADR-065 §8).
+            this.routes = ROUTES.computeIfAbsent(in.colonyId(), ignored -> in.store().routes(in.colonyId()));
+            this.assembly = new RoadAssembly(in.cells(), in.center(), in.fronts(), in.terrain(), routes, dirty,
+                    in.limit().stream().mapToInt(Integer::intValue).toArray(), in.today(),
+                    com.villagecolony.fabric.integration.StreetGrowth.take(in.colonyId()),
+                    in.edge().isEmpty() ? null : in.edge().stream().mapToInt(Integer::intValue).toArray(),
+                    in.mineHome(), in.far());
+            charge(began);
+        }
+
+        /** Mais um pedaço, com uma ligação traçada no máximo; verdadeiro quando o grafo está pronto. */
+        boolean advance() {
+            long began = System.nanoTime();
+            boolean ready = assembly.advance(1);
+
+            charge(began);
+
+            if (ready) {
+                close();
+            }
+
+            return ready;
+        }
+
+        RoadLines.Result result() {
+            return assembly.result();
+        }
+
+        private void charge(long began) {
+            long spent = (System.nanoTime() - began) / 1_000L;
+
+            micros += spent;
+            worst = Math.max(worst, spent);
+            slices++;
+        }
+
+        private void close() {
+            in.store().keepRoutes(in.colonyId(), routes);
+            LAST_QUEUED.put(in.colonyId(), routes.queued());
+            // O custo de cada montagem, fora do ciclo que o VC_COST mede (ADR-035 §5); worst_us é o pedaço mais caro.
+            SnapshotHistory.info(in.colonyId(), "VC_COST_ROADS version=1 colony={} build_us={} routed={} budget={} queued={} links={} slices={} worst_us={}",
+                    in.colonyId().toString().substring(0, 8), micros, routes.routed(), routes.budget(), routes.queued(),
+                    routes.size(), slices, worst);
+            logTraces(in.colonyId(), routes);
+            logMovedHub(in.colonyId(), routes.movedHub());
+            logClosedSides(in.colonyId(), routes.closedSides());
+        }
     }
 
     /** Quais ligações a montagem traçou de novo, e as que mais se repetem desde que o mundo abriu — Regra 571. */
-    private static void logTraces(UUID colonyId, com.villagecolony.core.construction.model.NeighborhoodRoutes routes) {
+    private static void logTraces(UUID colonyId, NeighborhoodRoutes routes) {
         if (routes.routed() == 0) {
             return;
         }
@@ -116,6 +176,20 @@ final class RoadGraphBuilds {
         LAST_HUB.put(colonyId, moved);
         SnapshotHistory.info(colonyId, "VC_ROAD_HUB_MOVED colony={} hub={} rule=516", colonyId.toString().substring(0, 8),
                 moved.map(at -> at.x() + "," + at.y() + "," + at.z()).orElse("center"));
+    }
+
+    /** Diz no log qual lado do centro ficou sem rua, e por quê (Regra 664); só quando muda. */
+    private static void logClosedSides(UUID colonyId, Map<Integer, String> closed) {
+        Map<Integer, String> now = Map.copyOf(closed);
+
+        if (now.equals(java.util.Objects.requireNonNullElse(LAST_CLOSED.put(colonyId, now), Map.of()))) {
+            return;
+        }
+
+        String sides = closed.entrySet().stream().map(side -> SIDE_NAMES.get(side.getKey()) + "=" + side.getValue())
+                .collect(java.util.stream.Collectors.joining(";"));
+        SnapshotHistory.info(colonyId, "VC_ROAD_SIDES version=1 colony={} closed={} rule=664",
+                colonyId.toString().substring(0, 8), sides.isEmpty() ? "-" : sides);
     }
 
     /** A área da vila (Regra 413), onde fica a ponta de cada lado (Regra 444); vazia sem área medida. */
@@ -165,7 +239,7 @@ final class RoadGraphBuilds {
             return java.util.List.of();
         }
 
-        com.villagecolony.core.construction.model.NeighborhoodRoutes routes = ROUTES.get(colonyId);
+        NeighborhoodRoutes routes = ROUTES.get(colonyId);
 
         if (routes != null) {
             return lockedSteps(routes, toPave);
@@ -184,7 +258,7 @@ final class RoadGraphBuilds {
      * "só calça caminhos que já estão travados definitivamente").
      */
     static java.util.List<com.villagecolony.core.construction.model.PathStep> lockedSteps(
-            com.villagecolony.core.construction.model.NeighborhoodRoutes routes,
+            NeighborhoodRoutes routes,
             java.util.List<com.villagecolony.core.construction.model.PathStep> toPave) {
         Set<Long> locked = new java.util.HashSet<>();
 
@@ -205,6 +279,7 @@ final class RoadGraphBuilds {
         LAST_DIRTY.clear();
         LAST_QUEUED.clear();
         LAST_HUB.clear();
+        LAST_CLOSED.clear();
         ROUTES.clear();
     }
 
@@ -213,6 +288,7 @@ final class RoadGraphBuilds {
         PRINTS.remove(colony);
         LAST_DIRTY.remove(colony);
         LAST_QUEUED.remove(colony);
+        LAST_CLOSED.remove(colony);
         ROUTES.remove(colony);
     }
 }

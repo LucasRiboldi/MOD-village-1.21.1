@@ -1,0 +1,472 @@
+[
+ {
+  "versao": "0.4.326",
+  "vila": "ea383dd2",
+  "bioma": "savanna",
+  "minutos": 106,
+  "aldeoes": 17,
+  "nasceu": {
+   "a_pe": 99.2,
+   "a_pe_perto": 99.5,
+   "perto_maior2": 3.4,
+   "perto_de2": 9.4,
+   "anda_de2": 2.6,
+   "anda_maior2": 2.3
+  },
+  "medidas": {
+   "a_pe": 99.3,
+   "a_pe_perto": 99.8,
+   "perto_maior2": 1.0,
+   "perto_de2": 9.2,
+   "perdido": 28.5,
+   "andando": 34.8,
+   "oficios_fora": 66.7,
+   "paradas": 4.79,
+   "obras_dia": 1.89,
+   "ligadas": 100.0,
+   "camas": 91.3,
+   "ciclo_medio": 35.5,
+   "ciclo_p95": 84.0,
+   "surgidos": 105.2,
+   "anda_de2": 1.7,
+   "anda_maior2": 0.5,
+   "mina_parada": 0.0,
+   "defeitos": 3,
+   "regressoes": 0
+  },
+  "regua": 3,
+  "nota": 73,
+  "grupos": {
+   "Terreno": [
+    19.4,
+    23
+   ],
+   "Aldeões": [
+    14.8,
+    27
+   ],
+   "Vila": [
+    10.9,
+    14
+   ],
+   "Peso no jogo": [
+    9.2,
+    10
+   ],
+   "Blocos com origem": [
+    1.2,
+    4
+   ],
+   "Mina": [
+    8.0,
+    8
+   ],
+   "Notas do autor": [
+    10.0,
+    14
+   ]
+  }
+ },
+ {
+  "versao": "0.4.329",
+  "vila": "9cfab189",
+  "bioma": "savanna",
+  "minutos": 151,
+  "aldeoes": 32,
+  "nasceu": {
+   "a_pe": 92.0,
+   "a_pe_perto": 99.6,
+   "perto_maior2": 1.4,
+   "perto_de2": 3.1,
+   "anda_de2": 1.1,
+   "anda_maior2": 0.9
+  },
+  "medidas": {
+   "a_pe": 92.2,
+   "a_pe_perto": 99.9,
+   "perto_maior2": 0.6,
+   "perto_de2": 2.7,
+   "perdido": 19.0,
+   "andando": 46.9,
+   "oficios_fora": 66.7,
+   "paradas": 4.3,
+   "obras_dia": 2.38,
+   "ligadas": 100.0,
+   "camas": 94.1,
+   "ciclo_medio": 95.1,
+   "ciclo_p95": 353.7,
+   "surgidos": 69.5,
+   "anda_de2": 0.3,
+   "anda_maior2": 0.3,
+   "mina_parada": 0.0,
+   "defeitos": 3,
+   "regressoes": 1
+  },
+  "regua": 3,
+  "nota": 69,
+  "grupos": {
+   "Terreno": [
+    19.9,
+    23
+   ],
+   "Aldeões": [
+    16.2,
+    27
+   ],
+   "Vila": [
+    12.2,
+    14
+   ],
+   "Peso no jogo": [
+    3.8,
+    10
+   ],
+   "Blocos com origem": [
+    2.1,
+    4
+   ],
+   "Mina": [
+    8.0,
+    8
+   ],
+   "Notas do autor": [
+    7.0,
+    14
+   ]
+  }
+ },
+ {
+  "versao": "0.4.332",
+  "vila": "6bb9bf9d",
+  "bioma": "taiga",
+  "minutos": 205,
+  "aldeoes": 26,
+  "nasceu": {
+   "a_pe": 83.9,
+   "a_pe_perto": 99.7,
+   "perto_maior2": 4.3,
+   "perto_de2": 7.8,
+   "anda_de2": 4.5,
+   "anda_maior2": 2.2
+  },
+  "medidas": {
+   "a_pe": 84.0,
+   "a_pe_perto": 99.8,
+   "perto_maior2": 3.7,
+   "perto_de2": 12.8,
+   "perdido": 26.1,
+   "andando": 40.0,
+   "oficios_fora": 88.9,
+   "paradas": 4.1,
+   "obras_dia": 1.66,
+   "ligadas": 100.0,
+   "camas": 94.3,
+   "ciclo_medio": 85.7,
+   "ciclo_p95": 141.0,
+   "surgidos": 66.0,
+   "anda_de2": 2.0,
+   "anda_maior2": 2.4,
+   "mina_parada": 0.0,
+   "defeitos": null,
+   "regressoes": null
+  },
+  "observacao": "Dois jogos gravaram no mesmo latest.log. O log guardou 63% desta vila: paradas e surgidos divididos por essa parte. O autor não deixou notas: as medidas de notas ficam sem dado.",
+  "regua": 3,
+  "nota": 61,
+  "grupos": {
+   "Terreno": [
+    10.8,
+    23
+   ],
+   "Aldeões": [
+    14.0,
+    27
+   ],
+   "Vila": [
+    10.5,
+    14
+   ],
+   "Peso no jogo": [
+    6.6,
+    10
+   ],
+   "Blocos com origem": [
+    2.2,
+    4
+   ],
+   "Mina": [
+    8.0,
+    8
+   ]
+  }
+ },
+ {
+  "versao": "0.4.332",
+  "vila": "99711f44",
+  "bioma": "snowy_plains",
+  "minutos": 234,
+  "aldeoes": 21,
+  "nasceu": {
+   "a_pe": 98.8,
+   "a_pe_perto": 99.3,
+   "perto_maior2": 8.9,
+   "perto_de2": 22.0,
+   "anda_de2": 6.9,
+   "anda_maior2": 5.2
+  },
+  "medidas": {
+   "a_pe": 98.7,
+   "a_pe_perto": 98.8,
+   "perto_maior2": 10.4,
+   "perto_de2": 28.2,
+   "perdido": 20.8,
+   "andando": 46.6,
+   "oficios_fora": 88.9,
+   "paradas": 3.73,
+   "obras_dia": 1.88,
+   "ligadas": 100.0,
+   "camas": 97.0,
+   "ciclo_medio": 45.1,
+   "ciclo_p95": 108.9,
+   "surgidos": 59.3,
+   "anda_de2": 6.1,
+   "anda_maior2": 6.8,
+   "mina_parada": 0.0,
+   "defeitos": null,
+   "regressoes": null
+  },
+  "observacao": "Dois jogos gravaram no mesmo latest.log. O log guardou 57% desta vila: paradas e surgidos divididos por essa parte. O autor não deixou notas: as medidas de notas ficam sem dado.",
+  "regua": 3,
+  "nota": 62,
+  "grupos": {
+   "Terreno": [
+    8.5,
+    23
+   ],
+   "Aldeões": [
+    14.9,
+    27
+   ],
+   "Vila": [
+    11.2,
+    14
+   ],
+   "Peso no jogo": [
+    8.5,
+    10
+   ],
+   "Blocos com origem": [
+    2.4,
+    4
+   ],
+   "Mina": [
+    8.0,
+    8
+   ]
+  }
+ },
+ {
+  "versao": "0.4.335",
+  "vila": "8a24fb39",
+  "bioma": "taiga",
+  "minutos": 154,
+  "aldeoes": 17,
+  "nasceu": {
+   "a_pe": 99.6,
+   "a_pe_perto": 99.8,
+   "anda_maior2": 1.6,
+   "anda_de2": 3.3,
+   "perto_maior2": 2.8,
+   "perto_de2": 18.8
+  },
+  "medidas": {
+   "a_pe": 99.6,
+   "a_pe_perto": 99.9,
+   "anda_maior2": 0.8,
+   "anda_de2": 1.6,
+   "perto_maior2": 1.3,
+   "perto_de2": 23.1,
+   "perdido": 40.8,
+   "andando": 29.8,
+   "oficios_fora": 77.8,
+   "paradas": 4.18,
+   "obras_dia": 1.3,
+   "ligadas": 100.0,
+   "camas": 100.0,
+   "ciclo_medio": 41.0,
+   "ciclo_p95": 103.0,
+   "surgidos": 153.9,
+   "mina_parada": 49.4,
+   "defeitos": 1,
+   "regressoes": 0
+  },
+  "regua": 3,
+  "nota": 63,
+  "grupos": {
+   "Terreno": [
+    19.0,
+    23
+   ],
+   "Aldeões": [
+    12.2,
+    27
+   ],
+   "Vila": [
+    10.0,
+    14
+   ],
+   "Peso no jogo": [
+    8.8,
+    10
+   ],
+   "Blocos com origem": [
+    0.0,
+    4
+   ],
+   "Mina": [
+    0.0,
+    8
+   ],
+   "Notas do autor": [
+    12.7,
+    14
+   ]
+  }
+ },
+ {
+  "versao": "0.4.335",
+  "vila": "f364761d",
+  "bioma": "savanna",
+  "minutos": 194,
+  "aldeoes": 27,
+  "nasceu": {
+   "a_pe": 91.1,
+   "a_pe_perto": 99.0,
+   "anda_maior2": 1.6,
+   "anda_de2": 3.2,
+   "perto_maior2": 2.8,
+   "perto_de2": 6.5
+  },
+  "medidas": {
+   "a_pe": 91.5,
+   "a_pe_perto": 100.0,
+   "anda_maior2": 0.3,
+   "anda_de2": 0.4,
+   "perto_maior2": 0.5,
+   "perto_de2": 3.8,
+   "perdido": 18.0,
+   "andando": 45.0,
+   "oficios_fora": 66.7,
+   "paradas": 5.64,
+   "obras_dia": 2.26,
+   "ligadas": 100.0,
+   "camas": 95.2,
+   "ciclo_medio": 48.9,
+   "ciclo_p95": 121.3,
+   "surgidos": 69.0,
+   "mina_parada": 0.0,
+   "defeitos": 1,
+   "regressoes": 0
+  },
+  "regua": 3,
+  "nota": 78,
+  "grupos": {
+   "Terreno": [
+    19.7,
+    23
+   ],
+   "Aldeões": [
+    15.6,
+    27
+   ],
+   "Vila": [
+    12.0,
+    14
+   ],
+   "Peso no jogo": [
+    8.3,
+    10
+   ],
+   "Blocos com origem": [
+    2.2,
+    4
+   ],
+   "Mina": [
+    8.0,
+    8
+   ],
+   "Notas do autor": [
+    12.7,
+    14
+   ]
+  }
+ },
+ {
+  "versao": "0.4.336",
+  "vila": "c63be03a",
+  "bioma": "taiga",
+  "minutos": 166,
+  "aldeoes": 22,
+  "nasceu": {
+   "a_pe": 99.9,
+   "a_pe_perto": 100.0,
+   "anda_maior2": 0.5,
+   "anda_de2": 1.3,
+   "perto_maior2": 0.9,
+   "perto_de2": 4.9
+  },
+  "medidas": {
+   "a_pe": 99.9,
+   "a_pe_perto": 100.0,
+   "anda_maior2": 1.3,
+   "anda_de2": 0.6,
+   "perto_maior2": 1.6,
+   "perto_de2": 5.9,
+   "perdido": 20.5,
+   "andando": 31.8,
+   "oficios_fora": 66.7,
+   "paradas": 3.67,
+   "obras_dia": 1.93,
+   "ligadas": 100.0,
+   "camas": 90.9,
+   "ciclo_medio": 38.4,
+   "ciclo_p95": 81.0,
+   "surgidos": 132.7,
+   "mina_parada": 0,
+   "defeitos": 5,
+   "regressoes": 3
+  },
+  "regua": 3,
+  "nota": 67,
+  "grupos": {
+   "Terreno": [
+    19.2,
+    23
+   ],
+   "Aldeões": [
+    17.6,
+    27
+   ],
+   "Vila": [
+    11.0,
+    14
+   ],
+   "Peso no jogo": [
+    9.1,
+    10
+   ],
+   "Blocos com origem": [
+    0.5,
+    4
+   ],
+   "Mina": [
+    8.0,
+    8
+   ],
+   "Notas do autor": [
+    1.3,
+    14
+   ]
+  }
+ }
+]

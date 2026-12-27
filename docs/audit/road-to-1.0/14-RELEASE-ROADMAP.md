@@ -40,7 +40,7 @@ garantida com Lithium, C2ME e mods de aldeão (testar, mas não prometer).
 | **Medir certo:** estados do expediente separados (trabalho, deslocamento profissional e logístico, bloqueio, ócio, falha de navegação e de comportamento, sem demanda) e os indicadores novos no `time_ledger` e no `game_report` (DEC-103 etapas 1–3) | base de VC-FEATURE-0007 | DEC-103, DEC-103a |
 | **A vila trabalha:** Regra 51 recalculada cumprida em 3 biomas; deslocamento excessivo detectado (etapa 4) | VC-FEATURE-0007, VC-BUG-0024, VC-BUG-0020, VC-CONFLICT-0025 | DEC-103 |
 | Fundidor na fornalha, sem combustível | VC-FEATURE-0003 | DEC-108 |
-| Lenhador corta da base ao topo, sem arrancar copa; tronco sem copa nunca cortado | VC-FEATURE-0005 | DEC-109 |
+| Lenhador corta da base ao topo, sem arrancar copa; tronco sem copa só cai quando é sobra de árvore (Regra 594) | VC-FEATURE-0005 | DEC-109 |
 | Obra nunca parada para sempre e lote recusado lembrado (prazo e memória de fracasso, G3) | VC-BUG-0018, 0019, 0001, 0009, 0022, 0023 | — |
 | Pastor sem trava no curral | VC-BUG-0009, VC-TEST-0001, VC-TEST-0010 | — |
 | **Geração assistida rastreada:** registro persistente de todo item gerado (material, quantidade, quem pediu, obra, bioma, motivo) e limite à demanda | VC-CONFLICT-0005, 0006, 0023; VC-FEATURE-0006 | DEC-102 |

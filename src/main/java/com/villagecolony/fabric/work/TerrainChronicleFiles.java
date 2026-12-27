@@ -23,7 +23,7 @@ final class TerrainChronicleFiles {
 
     record Frame(int version, String colony, String dimension, long revision, long previous,
                  String recordedAt, long firstTick, long lastTick, boolean stable, Layout layout,
-                 List<Column> changes) {}
+                 List<Column> changes, TerrainChronicleSummary.Summary summary) {}
 
     private TerrainChronicleFiles() {}
 
@@ -35,11 +35,20 @@ final class TerrainChronicleFiles {
     }
 
     static Frame frame(String colony, String dimension, long revision, long previous, long firstTick, long lastTick,
-                       boolean stable, Layout layout, Column[] before, Column[] after) {
+                       boolean stable, Layout layout, Column[] before, Column[] after,
+                       @org.jspecify.annotations.Nullable List<DoorFronts.Entrance> doors) {
         var changed = Arrays.stream(after).filter(column -> before == null
                 || !column.equals(before[column.index()])).toList();
         return new Frame(1, colony, dimension, revision, before == null ? 0 : previous, Instant.now().toString(),
-                firstTick, lastTick, stable, layout, changed);
+                firstTick, lastTick, stable, layout, changed, TerrainChronicleSummary.of(layout, after, doors));
+    }
+
+    /** De quanto em quanto tempo o quadro sai mesmo sem mudança, em tiques (Regra 618). */
+    static final long HEARTBEAT = 6_000;
+
+    /** Se o quadro lido é gravado: mudou, foi pedido ou o último tem {@value #HEARTBEAT} tiques (Regra 618). */
+    static boolean isDue(boolean changed, boolean requested, long sinceLast) {
+        return changed || requested || sinceLast >= HEARTBEAT;
     }
 
     static void write(Path folder, Frame frame) throws IOException {

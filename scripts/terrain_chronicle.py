@@ -44,6 +44,7 @@ def frames(folder, stop=None):
         identity = current_identity
         bounds = frame["layout"]["bounds"]
         count = (bounds["maxX"] - bounds["minX"] + 1) * (bounds["maxZ"] - bounds["minZ"] + 1)
+        before = columns if previous and len(columns) == count and bounds == previous_bounds else [None] * count
         if not frame["previous"]:
             columns = [None] * count
         elif frame["previous"] != previous or len(columns) != count or bounds != previous_bounds:
@@ -54,6 +55,8 @@ def frames(folder, stop=None):
             if index in changed or not 0 <= index < count:
                 raise ValueError(f"Índice de coluna inválido em {file.name}")
             changed.add(index)
+            # A marca da vila vive na memória do jogo e some ao reabrir o save: aqui ela soma (Regra 701).
+            column["by"] = column.get("by", 0) | (before[index] or {}).get("by", 0)
             columns[index] = column
         if not frame["previous"] and len(changed) != count:
             raise ValueError(f"Fotografia inicial incompleta em {file.name}")
@@ -349,10 +352,15 @@ def view_data(frame, columns, changed, target):
         flags |= 8 if any(fluid["type"] == "lava" for fluid in column["fluids"]) else 0
         flags |= 16 if index in changed else 0
         flags |= 32 if point in gaps else 0
+        flags |= 64 if column.get("by", 0) & 1 else 0
+        flags |= 128 if column.get("by", 0) & 2 else 0
         cells.append([column.get("ground"), column.get("top"), flags,
                       levels,
                       [column["low"], column["runs"]]])
-    return dict(revision=frame["revision"], time=frame["recordedAt"], ticks=[frame["firstTick"], frame["lastTick"]],
+    return dict(player=sum(bool(cell and cell[2] & 64) for cell in cells),
+                village=sum(bool(cell and cell[2] & 128) for cell in cells),
+                playerSteps=sum(bool(cell and cell[2] & 64 and cell[2] & 2) for cell in cells),
+                revision=frame["revision"], time=frame["recordedAt"], ticks=[frame["firstTick"], frame["lastTick"]],
                 bounds=bounds, cells=cells, structures=frame["layout"]["structures"], status=result["status"],
                 unknown=result["unknown"], pending=reasons, reached=len(result["reached"]), total=result["total"],
                 steep=result["pairs"], circulation=result["circulation_pairs"], doors=result["doors"],
@@ -375,6 +383,7 @@ summary{cursor:pointer}pre{white-space:pre-wrap}#position{min-height:1.4rem}
 <label>Quadro <select id="revision"></select></label>
 <label>Mostrar <select id="layer"><option value="soil">Altura do solo</option><option value="top">Topo dos blocos</option>
 <option value="walk">Alcance a pé</option><option value="change">Mudanças do quadro</option>
+<option value="who">Quem mexeu no solo</option>
 <option value="plan">Previsão de uma rota</option>
 <option value="area">Previsão da área toda</option></select></label>
 <p id="status"></p>
@@ -382,7 +391,7 @@ summary{cursor:pointer}pre{white-space:pre-wrap}#position{min-height:1.4rem}
 <p id="position" aria-live="polite">Aponte para o mapa para ver a coluna.</p>
 <p>Azul: água · Vermelho: degrau de 2 ou mais · Laranja: lava · Cinza: sem leitura · Contorno: estrutura.
 No alcance, verde indica piso ligado ao centro. Na previsão, laranja claro indica corte e lilás indica aterro.
-Uma ponte pode ter piso acima da água.</p>
+Em quem mexeu, roxo indica o jogador e marrom indica a vila. Uma ponte pode ter piso acima da água.</p>
 <details><summary>Entradas, ruas e previsão</summary><pre id="details"></pre></details>
 <details><summary>Blocos da coluna selecionada</summary><pre id="blocks">Clique em uma coluna no mapa.</pre></details>
 <script id="data" type="application/json">__DATA__</script>
@@ -412,9 +421,11 @@ function draw(){
     let color=y==null?"#9fa49f":`hsl(${hue} 34% 55%)`;
     if(mode==="walk" && c) color=(f&1)?"#61945a":(c[3].length || f&32)?"#b34e45":"#ddd9cb";
     if(mode==="change" && c) color=(f&16)?"#be8355":"#deddd3";
-    if(mode!=="walk" && mode!=="change" && (f&2)) color="#b34e45";
-    if(mode!=="change" && f&4 && !(mode==="walk" && f&1)) color="#477db0";
-    if(mode!=="change" && f&8) color="#d36b29";
+    if(mode==="who" && c) color=(f&64)?"#7a4fa3":(f&128)?"#a9855a":"#deddd3";
+    const plain=mode==="change" || mode==="who";
+    if(mode!=="walk" && !plain && (f&2)) color="#b34e45";
+    if(!plain && f&4 && !(mode==="walk" && f&1)) color="#477db0";
+    if(!plain && f&8) color="#d36b29";
     if((mode==="plan" || mode==="area") && edit) color=edit[1]<0?"#e8a354":"#9e6ac0";
     ctx.fillStyle=color; ctx.fillRect(x,z,1,1);
   }
@@ -428,7 +439,7 @@ function draw(){
     ctx.fillRect(x-b.minX,z-b.minZ,1,1);
   }
   status.textContent=`${current.status} · ${current.reached}/${current.total} pisos ligados · ${current.gaps} colunas secas sem piso · ${current.unknown} colunas pendentes · ${current.circulation} degraus no solo de circulação · tiques ${current.ticks.join(" a ")}.`;
-  details.textContent=`Entradas medidas: ${current.doors.length}\nEntradas sem acesso:\n${coords(current.missing)}\n\nRuas sem acesso:\n${coords(current.missingRoad)}\n\nEstruturas sem piso ligado: ${current.missingStructures.join(", ")||"nenhuma"}\n\nPrevisão: ${plan.status}`;
+  details.textContent=`Colunas mexidas pelo jogador: ${current.player}, ${current.playerSteps} delas com degrau de 2 ou mais · Mexidas pela vila: ${current.village}\nEntradas medidas: ${current.doors.length}\nEntradas sem acesso:\n${coords(current.missing)}\n\nRuas sem acesso:\n${coords(current.missingRoad)}\n\nEstruturas sem piso ligado: ${current.missingStructures.join(", ")||"nenhuma"}\n\nPrevisão: ${plan.status}`;
   if(current.pending.length) details.textContent+="\nMedição pendente. "+current.pending.join(" · ");
   if(plan.target) details.textContent+="\nDestino: "+plan.target.join(", ");
   if(plan.conflict) details.textContent+="\nPrimeiro conflito de altura em X, Z: "+coords(plan.conflict);
@@ -450,7 +461,7 @@ canvas.onpointermove = event => {
   const b=current.bounds,c=cell(x,z), edit=preview.get(x*depth+z);
   document.getElementById("position").textContent=`X ${b.minX+x}, Z ${b.minZ+z} · `+
     (c?`Solo ${c[0]??"sem leitura de solo"} · Topo ${c[1]??"sem bloco"} · Pisos ${c[3].map(([y,linked])=>y+(linked?" ligado":" isolado")).join(", ")||"nenhum"}`:"sem leitura")+
-    (edit?` · Piso previsto ${edit[0]}`:"");
+    (c?.[2]&64?" · Mexido pelo jogador":"")+(c?.[2]&128?" · Mexido pela vila":"")+(edit?` · Piso previsto ${edit[0]}`:"");
 };
 canvas.onclick = event => {
   const point=pointAt(event);

@@ -13,9 +13,8 @@ import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.LotGround;
 import com.villagecolony.fabric.integration.RoadIndex;
 import com.villagecolony.fabric.integration.RoadRegionEvents;
-import com.villagecolony.fabric.integration.StreetSurface;
 import com.villagecolony.fabric.integration.WorldPathTerrain;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.registry.Registries;
@@ -91,7 +90,7 @@ public final class PathPaving {
     }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(PathPaving.class, server -> {
             ServerWorld world = server.getOverworld();
 
             if (world.getTime() % 10 == 0) {
@@ -185,7 +184,7 @@ public final class PathPaving {
             turn.walked = 0;
 
             if (plan.done()) {
-                KeeperShift.pavingTurnEnded(world, colonyId);
+                KeeperShift.pavingTurnEnded(world, colonyId, floor, false);
                 endTurn(colonyId);
             }
 
@@ -200,8 +199,8 @@ public final class PathPaving {
             turn.walked += 10;
 
             if (turn.walked > GIVE_UP_AFTER || stalls(turn, paver.getBlockPos().getSquaredDistance(floor))) {
-                // Coluna inalcançável sai do trecho até uma mudança relevante no terreno (Regras 177 e 295), e as
-                // vizinhas dela também: uma tentativa por trecho, e não uma por coluna (Regra 546).
+                // A coluna inalcançável sai do trecho até o dia seguinte, e as vizinhas dela também: uma tentativa por trecho,
+                // e não uma por coluna (Regras 546 e 614).
                 skipStretch(world, colonyId, turn, plan, step);
 
                 endTurn(colonyId);
@@ -244,7 +243,7 @@ public final class PathPaving {
             }
 
             // Entre uma vez e outra de calçar, o chão (Regra 441).
-            KeeperShift.pavingTurnEnded(world, colonyId);
+            KeeperShift.pavingTurnEnded(world, colonyId, floor, plan.hasBeside(floor, KeeperShift.BESIDE));
             endTurn(colonyId);
         }
     }
@@ -268,15 +267,21 @@ public final class PathPaving {
     }
 
     /**
-     * Larga o passo inalcançável e, até o dia seguinte, os que faltam a até {@link #STRETCH} blocos dele (Regra 546).
+     * Larga até o dia seguinte o passo inalcançável e os que faltam a até {@link #STRETCH} blocos dele (Regras 546 e 614): o chão que o segura
+     * pode mudar longe dele.
      */
     private static void skipStretch(ServerWorld world, UUID colonyId, Turn turn, PathLinks.Plan plan, PathStep step) {
+        long tomorrow = world.getTime() + com.villagecolony.core.coordination.WorkClock.DAY;
+
         plan.gather(step, STRETCH);
-        skipStep(colonyId, turn, plan, step, "path unreachable");
+        ActionJournal.action(turn.worker, "SET_ASIDE", "path_column", 1,
+                new BlockPos(step.x(), step.floorY(), step.z()), "path unreachable");
+        RoadRegionEvents.asideUntil(colonyId, step, tomorrow);
+        plan.next++;
+        turn.walked = 0;
 
         while (!plan.done() && PathLinks.Plan.near(plan.steps.get(plan.next), step, STRETCH)) {
-            RoadRegionEvents.asideUntil(colonyId, plan.steps.get(plan.next),
-                    world.getTime() + com.villagecolony.core.coordination.WorkClock.DAY);
+            RoadRegionEvents.asideUntil(colonyId, plan.steps.get(plan.next), tomorrow);
             plan.next++;
         }
     }
@@ -325,7 +330,7 @@ public final class PathPaving {
             return false;
         }
 
-        return pave(world, colonyId, step.x(), step.z(), axis.getAsInt(), step.floorY(), false);
+        return pave(world, colonyId, step.x(), step.z(), axis.getAsInt(), step.floorY());
     }
 
     /**
@@ -333,7 +338,7 @@ public final class PathPaving {
      * cima vira caminho; um abaixo, o bloco de cima sai (o corte); um acima, o caminho vai por cima do
      * buraco. Por cima do piso só sai planta.
      */
-    static boolean pave(ServerWorld world, UUID colonyId, int x, int z, int ground, int floorY, boolean edge) {
+    static boolean pave(ServerWorld world, UUID colonyId, int x, int z, int ground, int floorY) {
         BlockPos top = new BlockPos(x, ground, z);
         BlockState surface = world.getBlockState(top);
         BlockPos floor = new BlockPos(x, floorY, z);
@@ -374,8 +379,8 @@ public final class PathPaving {
             }
         }
 
-        // Meio e borda são o caminho do chão (StreetSurface, autor 2026-10-28).
-        BlockState paving = edge ? StreetSurface.edge(world, floor, surface) : StreetSurface.center(world, floor, surface);
+        // Só bloco de caminho, qualquer que seja o chão (Regra 614).
+        BlockState paving = com.villagecolony.fabric.integration.VillageRoad.pavingOn(world, floor).getDefaultState();
         if (!world.getBlockState(floor).equals(paving) && !world.setBlockState(floor, paving)) {
             return false;
         }

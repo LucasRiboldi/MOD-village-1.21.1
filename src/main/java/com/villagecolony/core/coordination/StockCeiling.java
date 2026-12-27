@@ -1,5 +1,6 @@
 package com.villagecolony.core.coordination;
 
+import com.villagecolony.core.storage.model.VillageItemCap;
 import com.villagecolony.core.type.ResourceType;
 
 import java.util.Collections;
@@ -9,7 +10,7 @@ import java.util.Objects;
 
 /**
  * O teto geral do estoque da vila — ADR-062, Regra 340: o fabricado vai até a reserva
- * da classe dele ({@link BlockReserve}: 4, 12 ou 1), o cru até 256 (regra do autor de
+ * da classe dele ({@link BlockReserve}: 16, 48 ou 2), o cru até 256 (regra do autor de
  * 2026-10-11).
  *
  * <p>No playtest da 0.3.26 a vila guardava 363 escadas, 330 lajes de pedra lisa e
@@ -23,6 +24,9 @@ public final class StockCeiling {
     /** Bloco cru: colhido, minerado, cortado, tosquiado. */
     public static final int RAW = BlockReserve.RAW_CEILING;
 
+    /** O recurso declarado empilha 64; o teto da vila (Regra 432) vale também para a obra. */
+    private static final int FULL_STACK = 64;
+
     private StockCeiling() {
     }
 
@@ -33,7 +37,7 @@ public final class StockCeiling {
 
     /**
      * As metas com o teto: cada uma vai até {@link #base} ou até o que a obra ainda
-     * pede, o que for maior. A ordem das metas é mantida.
+     * pede, o que for maior, sem passar do teto da vila ({@link VillageItemCap}, Regra 432). A ordem das metas é mantida.
      */
     public static Map<ResourceType, Integer> cap(
             Map<ResourceType, Integer> goals, Map<ResourceType, Integer> buildNeeds) {
@@ -44,7 +48,8 @@ public final class StockCeiling {
         Map<ResourceType, Integer> capped = new LinkedHashMap<>();
 
         goals.forEach((type, goal) -> capped.put(type,
-                Math.min(goal, Math.max(base(type), buildNeeds.getOrDefault(type, 0)))));
+                Math.min(Math.min(goal, VillageItemCap.of(FULL_STACK)),
+                        Math.max(base(type), buildNeeds.getOrDefault(type, 0)))));
 
         return Collections.unmodifiableMap(capped);
     }

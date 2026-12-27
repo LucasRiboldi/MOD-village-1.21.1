@@ -41,8 +41,21 @@ public final class VillageShore {
         }
     }
 
+    /** De 3 a 5,9 blocos, com ondas de 15 a 18 blocos: a beira não repete o lado reto da casa (Regra 694). */
     private static double radius(int x, int z) {
-        return 4.25 + 0.8 * Math.sin(x * 0.13 + z * 0.09) + 0.45 * Math.cos(z * 0.17 - x * 0.08);
+        return 4.45 + 0.9 * Math.sin(x * 0.34 + z * 0.23) + 0.55 * Math.cos(z * 0.41 - x * 0.19);
+    }
+
+    /**
+     * Se a coluna da margem é de areia — Regra 694: a areia fica em manchas na beira e na rampa submersa, cerca de um
+     * terço delas, e entra um bloco na terra só no meio da mancha. No resto, o chão da vila chega à água.
+     */
+    public static boolean isSandy(int x, int z, int offset) {
+        if (offset > 1) {
+            return false;
+        }
+        double patch = Math.sin(x * 0.27 + z * 0.19) + Math.sin(z * 0.31 - x * 0.23);
+        return patch > (offset == 1 ? 1.2 : 0.55);
     }
 
     public boolean shapes(int x, int z) {

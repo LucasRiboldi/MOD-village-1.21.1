@@ -130,6 +130,7 @@ public record WorkDemand(
         Map<ResourceType, Integer> materials = new EnumMap<>(ResourceType.class);
         add(materials, stone, stoneAmount);
         add(materials, ResourceType.OAK_PLANKS, planks);
+        add(materials, ResourceType.OAK_LOG, rawLogs);
         add(materials, ResourceType.WHITE_WOOL, wool);
         add(materials, ResourceType.GLASS, glass);
         add(materials, ResourceType.COAL, coal);

@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.core.colony.model.Colony;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.server.world.ServerWorld;
 
 import java.util.HashSet;
@@ -23,6 +24,11 @@ record PenFlock(List<Stock> pens) {
         }
     }
 
+    /** Regra 645: gato, cachorro e papagaio não são criação; não contam no curral nem são levados pelo pastor. */
+    static boolean isLivestock(AnimalEntity animal) {
+        return !(animal instanceof TameableEntity);
+    }
+
     static PenFlock read(ServerWorld world, Colony colony) {
         return read(world, ShepherdPens.pensOf(world, colony));
     }
@@ -31,7 +37,7 @@ record PenFlock(List<Stock> pens) {
         Set<UUID> counted = new HashSet<>();
         return new PenFlock(pens.stream().map(pen -> new Stock(pen,
                 world.getEntitiesByClass(AnimalEntity.class, ShepherdPens.areaOf(pen),
-                        animal -> animal.isAlive() && pen.reach().contains(animal.getBlockPos()))
+                        animal -> animal.isAlive() && isLivestock(animal) && pen.reach().contains(PenFeet.of(animal)))
                         .stream().filter(animal -> counted.add(animal.getUuid())).toList())).toList());
     }
 

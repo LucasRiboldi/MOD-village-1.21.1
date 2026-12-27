@@ -76,55 +76,14 @@ public final class NeighborhoodRoads {
                                          NeighborhoodRoutes routes, Set<Long> dirty, int[] limit, long today, boolean[] grow,
                                          int @org.jspecify.annotations.Nullable [] edge, Optional<MineHomeWay.Ends> mineHome,
                                          Set<ColonyPos> mineFronts) {
-        Map<Long, Integer> physical = new HashMap<>();
+        RoadAssembly assembly = new RoadAssembly(cells, center, fronts, terrain, routes, dirty, limit, today, grow, edge,
+                mineHome, mineFronts);
 
-        cells.forEach(at -> physical.putIfAbsent(ColonyRoads.column(at.x(), at.z()), at.y()));
-
-        routes.relevel(physical, terrain); // Regra 494
-        routes.planBudget(); // Regra 517
-
-        ColonyPos hub = hubOf(center, physical, terrain);
-        List<ColonyPos> near = groundNear(center, physical, terrain);
-
-        routes.movedHub = near.isEmpty() || near.getFirst().equals(hub) ? null : hub; // Regra 516
-        CityStreets.Grid grid = CityStreets.build(hub, fronts, physical, terrain, routes, dirty, limit, today, grow, edge,
-                mineHome.filter(ends -> fronts.contains(ends.house()) && fronts.contains(ends.gate())), mineFronts);
-        Map<Long, Integer> columns = grid.columns();
-        Map<Long, Integer> toLay = new HashMap<>();
-        Set<Long> doors = new HashSet<>();
-
-        fronts.forEach(at -> {
-            long column = ColonyRoads.column(at.x(), at.z());
-
-            toLay.putIfAbsent(column, at.y());
-            doors.add(column);
-        });
-
-        Set<Long> keep = new HashSet<>(doors);
-        keep.addAll(grid.tips());
-        withoutLooseEnds(columns, keep, ColonyRoads.column(hub.x(), hub.z()));
-
-        // A rede simples: ramal pela linha mais perto, sem rua paralela colada nem quadrado cheio (Regra 522).
-        if (RoadSimplify.apply(columns, keep, ColonyRoads.column(hub.x(), hub.z()), physical, terrain) > 0) {
-            withoutLooseEnds(columns, keep, ColonyRoads.column(hub.x(), hub.z()));
+        while (!assembly.advance(Integer.MAX_VALUE)) {
+            // de uma vez: cada volta é uma das partes da montagem
         }
 
-        List<String> loose = new ArrayList<>();
-
-        for (ColonyPos front : fronts) {
-            long column = ColonyRoads.column(front.x(), front.z());
-
-            if (!columns.containsKey(column) && !grid.queued().contains(column)) {
-                loose.add("door@" + front.x() + "," + front.y() + "," + front.z() + ":" + whyLoose(routes, column));
-            }
-        }
-
-        if (columns.size() <= 1) {
-            return new RoadLines.Result(Optional.empty(), List.of(), 0, List.of(), List.copyOf(loose));
-        }
-
-        return new RoadLines.Result(Optional.of(RoadLinesGraph.of(columns, toLay, hub, doors)),
-                RoadLines.toPave(columns, toLay, physical, terrain), 0, List.of(), List.copyOf(loose));
+        return assembly.result();
     }
 
     /**
@@ -189,7 +148,7 @@ public final class NeighborhoodRoads {
     }
 
     /** As colunas livres com chão até {@value #HUB_REACH} blocos, anel por anel; no anel, a mais perto primeiro. */
-    private static List<ColonyPos> groundNear(ColonyPos center, Map<Long, Integer> physical, PathTerrain terrain) {
+    static List<ColonyPos> groundNear(ColonyPos center, Map<Long, Integer> physical, PathTerrain terrain) {
         List<ColonyPos> near = new ArrayList<>();
 
         for (int reach = 0; reach <= HUB_REACH; reach++) {
@@ -252,7 +211,7 @@ public final class NeighborhoodRoads {
     }
 
     /** O motivo da porta solta: o da ligação dela que falhou, ou {@code no-route} sem nenhuma tentada. */
-    private static String whyLoose(NeighborhoodRoutes routes, long column) {
+    static String whyLoose(NeighborhoodRoutes routes, long column) {
         return routes.byPair.entrySet().stream()
                 .filter(entry -> entry.getKey().contains(column) && entry.getValue().state() == RoadEdgeState.FAILED)
                 .map(entry -> entry.getValue().reason()).findFirst().orElse("no-route");

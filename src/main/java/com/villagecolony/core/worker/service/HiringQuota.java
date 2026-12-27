@@ -42,7 +42,7 @@ final class HiringQuota {
         // Arco de mina sem mineiro vem antes da cota e da sobra de pedra (Regra 491).
         Optional<ProfessionType> missing = ProfessionDemand.belowFloor(candidate.colonyId(), counts)
                 .filter(type -> candidate.profession().isEmpty() && growthOrder.contains(type)
-                        && !atMaximum(type, counts, policies) && !candidate.isShunning(type));
+                        && !atMaximum(type, counts, policies, adultPopulation) && !candidate.isShunning(type));
 
         if (missing.isPresent()) {
             return missing;
@@ -51,7 +51,7 @@ final class HiringQuota {
         boolean anySlotOpen = false;
 
         for (ProfessionType type : growthOrder) {
-            if (!atMaximum(type, counts, policies)
+            if (!atMaximum(type, counts, policies, adultPopulation)
                     && counts.getOrDefault(type, 0)
                             < targetCount(type, adultPopulation, growthOrder, policies)) {
                 anySlotOpen = true;
@@ -68,7 +68,8 @@ final class HiringQuota {
 
         for (ProfessionType type : ProfessionDemand.of(candidate.colonyId())) {
             if ((onlyWood && type != ProfessionType.LUMBERJACK) || !counts.containsKey(type) || !growthOrder.contains(type)
-                    || atMaximum(type, counts, policies) || candidate.isShunning(type)
+                    || atMaximum(type, counts, policies, adultPopulation) || candidate.isShunning(type)
+                    || ProfessionDemand.awaitsQueue(candidate.colonyId(), type, counts.getOrDefault(type, 0))
                     || ProfessionDemand.atCap(candidate.colonyId(), type, counts.getOrDefault(type, 0))) {
                 continue;
             }
@@ -82,16 +83,21 @@ final class HiringQuota {
         return Optional.empty();
     }
 
-    /** Quantos construtores a vila contrata: um, porque a vila tem uma obra aberta por vez (Regra 273). */
-    static final int BUILDERS = 1;
+    /** Quantos moradores adultos pedem o segundo construtor na mesma obra (Regra 620). */
+    static final int ADULTS_FOR_TWO_BUILDERS = 40;
+
+    /** Quantos construtores a vila contrata: um por obra aberta (Regra 273), dois na vila grande (Regra 620). */
+    static int buildersFor(int adults) {
+        return adults >= ADULTS_FOR_TWO_BUILDERS ? 2 : 1;
+    }
 
     static boolean atMaximum(ProfessionType type, Map<ProfessionType, Integer> counts,
-            ProfessionPolicySet policies) {
+            ProfessionPolicySet policies, int adults) {
         int maximum = policies.policyOf(type).maximumWorkers();
 
-        // Uma obra aberta por vila, um construtor, também em mundo salvo com a política antiga (Regra 273).
-        if (type == ProfessionType.BUILDER && (maximum == 0 || maximum > BUILDERS)) {
-            maximum = BUILDERS;
+        // O teto do construtor vale também em mundo salvo com a política antiga (Regras 273 e 620).
+        if (type == ProfessionType.BUILDER) {
+            maximum = maximum == 0 ? buildersFor(adults) : Math.min(maximum, buildersFor(adults));
         }
 
         return maximum != 0 && counts.getOrDefault(type, 0) >= maximum;
@@ -112,7 +118,7 @@ final class HiringQuota {
         int cursor = 0;
         for (int assigned = 0; assigned < slots; assigned++) {
             int checked = 0;
-            while (checked < order.size() && atMaximum(order.get(cursor), targets, policies)) {
+            while (checked < order.size() && atMaximum(order.get(cursor), targets, policies, adults)) {
                 cursor = (cursor + 1) % order.size();
                 checked++;
             }

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.SequencedSet;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -41,6 +42,13 @@ public final class ProfessionDemand {
 
     /** O mínimo de cabeças que a vila pede de um ofício: um mineiro por arco de mina (Regra 491). */
     private static final Map<UUID, Map<ProfessionType, Integer>> FLOORS = new HashMap<>();
+
+    /** Os ofícios com todos ocupados e pedido em aberto, medidos antes da contratação (Regra 626). */
+    private static final Map<UUID, Set<ProfessionType>> QUEUES = new HashMap<>();
+
+    /** Quem vive de pedido: a vaga a mais só abre com fila. Comida, rebanho, chão e obra têm conta própria. */
+    public static final Set<ProfessionType> BY_QUEUE = Set.of(ProfessionType.CARPENTER, ProfessionType.MASON,
+            ProfessionType.SMELTER, ProfessionType.LUMBERJACK, ProfessionType.MINER);
 
     /** Quantos animais da vila cada pastor pede (Regra 235, autor 2026-11-11). */
     public static final int ANIMALS_PER_SHEPHERD = 16;
@@ -90,6 +98,18 @@ public final class ProfessionDemand {
         return colonyId == null ? List.of() : SURPLUS.getOrDefault(colonyId, List.of());
     }
 
+    /** Grava os ofícios com fila: todos ocupados e ainda pedido em aberto (Regra 626). */
+    public static synchronized void setQueue(UUID colonyId, Set<ProfessionType> trades) {
+        QUEUES.put(colonyId, Set.copyOf(trades));
+    }
+
+    /** Se a vaga a mais deste ofício ainda espera fila: o primeiro de cada ofício nunca espera (Regra 626). */
+    static synchronized boolean awaitsQueue(@org.jspecify.annotations.Nullable UUID colonyId, ProfessionType type, int heads) {
+        Set<ProfessionType> queued = colonyId == null ? null : QUEUES.get(colonyId);
+
+        return queued != null && heads > 0 && BY_QUEUE.contains(type) && !queued.contains(type);
+    }
+
     /** Substitui o que esta colônia pede, na ordem de urgência. */
     public static synchronized void set(UUID colonyId, List<ProfessionType> urgentFirst) {
         Objects.requireNonNull(colonyId, "colonyId");
@@ -112,5 +132,6 @@ public final class ProfessionDemand {
         SURPLUS.clear();
         CAPS.clear();
         FLOORS.clear();
+        QUEUES.clear();
     }
 }

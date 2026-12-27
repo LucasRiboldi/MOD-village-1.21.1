@@ -7,11 +7,13 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.EditLedger;
+import com.villagecolony.fabric.integration.MineMouths;
 import com.villagecolony.fabric.integration.PublicChests;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.FluidBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
@@ -27,7 +29,8 @@ import java.util.UUID;
 /**
  * O bunker fica livre — Regra 557 (autor, 2026-12-19: "não podem ser postos blocos dentro do bunker"). A terra e a pedra
  * bruta que entopem a sala, a porta ou a frente dela saem para os baús da vila; o que é móvel ou bloco trabalhado fica. A
- * porta que sumiu volta. E o encalhado que acordou lá dentro e tem caminho até o salão é solto, em vez de cavar.
+ * porta que sumiu volta, e o furo ou a água na casca vira parede de novo (Regra 607). O vão do arco tem o mesmo cuidado
+ * (Regra 604). E o encalhado que acordou lá dentro e tem caminho até o salão é solto, em vez de cavar.
  */
 final class MineBunkerCare {
 
@@ -43,7 +46,35 @@ final class MineBunkerCare {
     private MineBunkerCare() {
     }
 
-    /** Tira o entulho e repõe a porta. Chamado com a sala carregada. */
+    /** Tira o entulho do vão de cada arco desta colônia (Regra 604). */
+    static void keepArchways(ServerWorld world, UUID colonyId) {
+        MineMouths.of(colonyId).forEach((mouth, descent) -> {
+            for (BlockPos at : MineMouths.archway(mouth, descent)) {
+                if (world.isChunkLoaded(at) && isRubble(world.getBlockState(at))) {
+                    haulAway(world, colonyId, at, "arco_mina");
+                    VillageColonyMod.LOGGER.info("VC_MINE_ARCH colony={} cleared={} rule=604", colonyId, at.toShortString());
+                }
+            }
+        });
+    }
+
+    /** Fecha a casca (Regra 751) e seca a sala: a água sai depois que a parede está de pé (Regra 607). */
+    private static int closeShell(ServerWorld world, Mine mine, MineBunker bunker) {
+        MineCasing casing = new MineCasing(world, mine, 0);
+        casing.around(bunker);
+
+        for (ColonyPos cell : bunker.room()) {
+            BlockPos at = MinecraftTypeAdapter.toBlockPos(cell);
+
+            if (world.getBlockState(at).getBlock() instanceof FluidBlock) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState());
+            }
+        }
+
+        return casing.closed();
+    }
+
+    /** Tira o entulho, repõe a porta e fecha a casca. Chamado com a sala carregada. */
     static void keep(ServerWorld world, Mine mine, MineBunker bunker) {
         List<ColonyPos> cells = new ArrayList<>(bunker.door());
         cells.addAll(bunker.room());
@@ -55,16 +86,17 @@ final class MineBunkerCare {
             BlockPos at = MinecraftTypeAdapter.toBlockPos(cell);
 
             if (world.isChunkLoaded(at) && isRubble(world.getBlockState(at))) {
-                haulAway(world, mine.colonyId(), at);
+                haulAway(world, mine.colonyId(), at, "bunker");
                 cleared++;
             }
         }
 
         boolean door = restoreDoor(world, bunker);
+        int closed = closeShell(world, mine, bunker);
 
-        if (cleared > 0 || door) {
-            VillageColonyMod.LOGGER.info("VC_MINE_BUNKER_CARE mine={} at={} cleared={} door={} rule=557",
-                    mine.id(), bunker.wall(), cleared, door);
+        if (cleared > 0 || closed > 0 || door) {
+            VillageColonyMod.LOGGER.info("VC_MINE_BUNKER_CARE mine={} at={} cleared={} closed={} door={} rule=557",
+                    mine.id(), bunker.wall(), cleared, closed, door);
         }
     }
 
@@ -96,11 +128,11 @@ final class MineBunkerCare {
                 || state.isOf(Blocks.COBBLED_DEEPSLATE);
     }
 
-    private static void haulAway(ServerWorld world, UUID colonyId, BlockPos at) {
+    private static void haulAway(ServerWorld world, UUID colonyId, BlockPos at, String system) {
         List<ItemStack> drops = Block.getDroppedStacks(world.getBlockState(at), world, at, null, null, ItemStack.EMPTY);
 
         world.setBlockState(at, Blocks.AIR.getDefaultState());
-        EditLedger.mod(world, at, Blocks.AIR.getDefaultState(), "bunker"); // Regra 345
+        EditLedger.mod(world, at, Blocks.AIR.getDefaultState(), system); // Regra 345
 
         for (ItemStack drop : drops) {
             int left = PublicChests.store(world, colonyId, at, drop.getItem(), drop.getCount());

@@ -71,7 +71,7 @@ final class ClimbReshape {
 
         for (BlockPos cell : List.of(ahead, ahead.up())) {
             if (!ClimbTerrain.isOpen(world, cell)) {
-                if (ClimbTerrain.mayBreak(world, cell, climb.breakPieces)) {
+                if (ClimbTerrain.mayBreak(world, cell, climb.breakPieces, feet)) {
                     ClimbOut.breakOne(world, villager, climb, workerId, cell);
                 } else {
                     climb.tunnelWay = null;

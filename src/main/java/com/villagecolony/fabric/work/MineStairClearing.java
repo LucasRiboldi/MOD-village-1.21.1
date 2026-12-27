@@ -11,6 +11,7 @@ import com.villagecolony.fabric.integration.MineGate;
 import com.villagecolony.fabric.integration.MineMouths;
 import com.villagecolony.fabric.integration.PlayerGround;
 import com.villagecolony.fabric.integration.SiteSurroundings;
+import com.villagecolony.fabric.integration.WorldPathTerrain;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -99,7 +100,8 @@ final class MineStairClearing {
 
     /**
      * Tira o chão natural por cima da boca, até {@link MineSky#OVERHANG_TOP} acima dela, na coluna da boca e nas do
-     * caracol — areia que caiu e a sobra do morro —, de cima para baixo e sem tocar no arco (Regra 359).
+     * caracol — areia que caiu e a sobra do morro —, de cima para baixo e sem tocar no arco (Regra 359). Só na folga da
+     * boca, de {@link WorldPathTerrain#MINE_CLEARANCE} blocos: fora dela o chão é do nivelamento (Regra 602).
      *
      * @return quantos blocos tirou, até {@code budget}
      */
@@ -107,7 +109,10 @@ final class MineStairClearing {
         java.util.Set<Long> columns = new java.util.LinkedHashSet<>();
 
         columns.add(BlockPos.asLong(mouth.getX(), 0, mouth.getZ()));
-        MineMouths.stairCells(mouth, descent).forEach(cell -> columns.add(BlockPos.asLong(cell.getX(), 0, cell.getZ())));
+        MineMouths.stairCells(mouth, descent).stream()
+                .filter(cell -> Math.abs(cell.getX() - mouth.getX()) <= WorldPathTerrain.MINE_CLEARANCE
+                        && Math.abs(cell.getZ() - mouth.getZ()) <= WorldPathTerrain.MINE_CLEARANCE)
+                .forEach(cell -> columns.add(BlockPos.asLong(cell.getX(), 0, cell.getZ())));
 
         int cleared = 0;
 

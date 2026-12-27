@@ -3,12 +3,11 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.Building;
-import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceGroup;
 import com.villagecolony.core.type.ServerMemory;
-import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -73,7 +72,7 @@ public final class BuildingUpkeep {
             return 0;
         }
 
-        long day = Math.floorDiv(world.getTimeOfDay(), (long) WorkClock.DAY);
+        long day = ColonyDay.of(world);
         Optional<Building> next = VillageColonyMod.BUILDINGS.ofColony(colony.id()).stream()
                 .filter(Building::finished)
                 .filter(building -> KEPT_ON.getOrDefault(building.id(), Long.MIN_VALUE) != day)

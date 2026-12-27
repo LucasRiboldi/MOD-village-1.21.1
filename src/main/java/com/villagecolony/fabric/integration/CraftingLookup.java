@@ -6,19 +6,25 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.CraftingRecipe;
 import net.minecraft.recipe.Ingredient;
+import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.SmeltingRecipe;
 import net.minecraft.recipe.StonecuttingRecipe;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.recipe.input.RecipeInput;
 import net.minecraft.server.world.ServerWorld;
+import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 
 /**
  * O que um item vira, segundo o próprio jogo — Fase 9.
@@ -42,7 +48,15 @@ public final class CraftingLookup {
     }
 
     /** "feito>ingrediente" → se o ingrediente é a forma guardada do feito. As receitas mudam com o servidor. */
-    private static final Map<String, Boolean> STORAGE_FORMS = new java.util.HashMap<>();
+    private static final Map<String, Boolean> STORAGE_FORMS = new HashMap<>();
+
+    /** As receitas de bancada e de cortador de cada produto, na ordem do jogo. */
+    private static final Map<Item, List<RecipeEntry<CraftingRecipe>>> CRAFTS = new HashMap<>();
+
+    private static final Map<Item, List<RecipeEntry<StonecuttingRecipe>>> CUTS = new HashMap<>();
+
+    /** O livro de receitas de que os dois índices saíram: o {@code /reload} traz outro, e eles são refeitos. */
+    private static @Nullable Object indexed;
 
     private CraftingLookup() {
     }
@@ -50,6 +64,34 @@ public final class CraftingLookup {
     /** Esquece o que aprendeu das receitas. Chamado ao parar o servidor. */
     public static void clearAll() {
         STORAGE_FORMS.clear();
+        CRAFTS.clear();
+        CUTS.clear();
+        indexed = null;
+    }
+
+    /** Refaz os índices quando o livro de receitas é outro. */
+    private static void index(ServerWorld world) {
+        Object book = world.getRecipeManager().values();
+
+        if (book == indexed) {
+            return;
+        }
+
+        clearAll();
+        fill(world, RecipeType.CRAFTING, CRAFTS);
+        fill(world, RecipeType.STONECUTTING, CUTS);
+        indexed = book;
+    }
+
+    private static <I extends RecipeInput, T extends Recipe<I>> void fill(
+            ServerWorld world, RecipeType<T> type, Map<Item, List<RecipeEntry<T>>> byResult) {
+        for (RecipeEntry<T> entry : world.getRecipeManager().listAllOfType(type)) {
+            ItemStack result = entry.value().getResult(world.getRegistryManager());
+
+            if (!result.isEmpty()) {
+                byResult.computeIfAbsent(result.getItem(), item -> new ArrayList<>()).add(entry);
+            }
+        }
     }
 
     /**
@@ -186,14 +228,37 @@ public final class CraftingLookup {
     public static Optional<Bill> billFor(
             ServerWorld world, Item target, Predicate<Item> available) {
 
-        for (RecipeEntry<CraftingRecipe> entry
-                : world.getRecipeManager().listAllOfType(RecipeType.CRAFTING)) {
+        return billOf(world, target, (slot, places) -> firstAvailable(slot, available));
+    }
 
+    /**
+     * O mesmo, com a quantidade de cada item: entre os que uma casa aceita, o primeiro que dá para todas as casas iguais; sem
+     * nenhum que dê, o que mais chega perto (Regra 716). Quando a quantidade não paga a bancada e paga o cortador de pedra, vai
+     * o cortador: o muro sai de um arenito, e não espera seis (Regra 762).
+     */
+    public static Optional<Bill> billByStock(ServerWorld world, Item target, ToIntFunction<Item> stored) {
+        Choice choice = (slot, places) -> mostStored(slot, places, stored);
+        Optional<Bill> bill = billOf(world, target, choice);
+
+        return bill.filter(found -> isPaid(found, stored)).isPresent() ? bill
+                : cutFor(world, target, choice).filter(cut -> isPaid(cut, stored)).or(() -> bill);
+    }
+
+    private static boolean isPaid(Bill bill, ToIntFunction<Item> stored) {
+        return bill.ingredients().entrySet().stream().allMatch(part -> stored.applyAsInt(part.getKey()) >= part.getValue());
+    }
+
+    /** Quem escolhe o item de uma casa da receita; {@code places} é quantas casas aceitam os mesmos itens. */
+    @FunctionalInterface
+    private interface Choice {
+        Optional<Item> of(Ingredient slot, int places);
+    }
+
+    private static Optional<Bill> billOf(ServerWorld world, Item target, Choice choice) {
+        index(world);
+
+        for (RecipeEntry<CraftingRecipe> entry : CRAFTS.getOrDefault(target, List.of())) {
             ItemStack result = entry.value().getResult(world.getRegistryManager());
-
-            if (!result.isOf(target) || result.isEmpty()) {
-                continue;
-            }
 
             // Retoque de cor fica de fora — decisão do autor, 2026-09-26. Ver
             // RecolorRecipes: o tapete verde ia por "corante + tapete preto".
@@ -201,7 +266,7 @@ public final class CraftingLookup {
                 continue;
             }
 
-            Optional<Map<Item, Integer>> needed = resolve(entry.value(), available);
+            Optional<Map<Item, Integer>> needed = resolve(entry.value(), choice);
 
             if (needed.isPresent() && !needed.get().isEmpty()) {
                 Bill bench = new Bill(target, result.getCount(), needed.get());
@@ -212,11 +277,11 @@ public final class CraftingLookup {
                 // três por seis contra um por dois. Preferir a bancada
                 // sempre era gastar pedra tendo a ferramenta certa no
                 // baú do pedreiro. Ver cutFor.
-                return Optional.of(cheaperOf(bench, cutFor(world, target, available)));
+                return Optional.of(cheaperOf(bench, cutFor(world, target, choice)));
             }
         }
 
-        return cutFor(world, target, available);
+        return cutFor(world, target, choice);
     }
 
     /**
@@ -233,14 +298,13 @@ public final class CraftingLookup {
             return false;
         }
 
+        index(world);
+
         return STORAGE_FORMS.computeIfAbsent(
                 Registries.ITEM.getId(made) + ">" + Registries.ITEM.getId(ingredient),
                 key -> {
-                    for (RecipeEntry<CraftingRecipe> entry
-                            : world.getRecipeManager().listAllOfType(RecipeType.CRAFTING)) {
-
-                        if (entry.value().getResult(world.getRegistryManager()).isOf(ingredient)
-                                && resolve(entry.value(), item -> item == made).isPresent()) {
+                    for (RecipeEntry<CraftingRecipe> entry : CRAFTS.getOrDefault(ingredient, List.of())) {
+                        if (resolve(entry.value(), (slot, places) -> firstAvailable(slot, item -> item == made)).isPresent()) {
                             return true;
                         }
                     }
@@ -279,8 +343,8 @@ public final class CraftingLookup {
      * peça, e uma que pede um e devolve um custa 1,0. Comparar só o
      * total escolheria a errada toda vez que a bancada rendesse mais.
      *
-     * <p>Empate fica com a bancada, que é o caminho que o mod já andava
-     * — mudar o que já funciona precisa de motivo, e empate não é.
+     * <p>Empate fica com a bancada, que faz várias peças por vez; com pedra para menos de uma receita dela, o cortador
+     * faz a peça com uma só ({@link #billByStock}, Regra 762).
      */
     private static Bill cheaperOf(Bill bench, Optional<Bill> cut) {
         if (cut.isEmpty()) {
@@ -302,7 +366,7 @@ public final class CraftingLookup {
 
     /** A receita do cortador de pedra que faz {@code target} com um item que {@code available} aceita (Regra 531). */
     public static Optional<Bill> stonecutFor(ServerWorld world, Item target, Predicate<Item> available) {
-        return cutFor(world, target, available);
+        return cutFor(world, target, (slot, places) -> firstAvailable(slot, available));
     }
 
     /**
@@ -329,24 +393,19 @@ public final class CraftingLookup {
      * {@code javap} no JAR de 1.21.1.
      */
     private static Optional<Bill> cutFor(
-            ServerWorld world, Item target, Predicate<Item> available) {
+            ServerWorld world, Item target, Choice choice) {
 
-        for (RecipeEntry<StonecuttingRecipe> entry
-                : world.getRecipeManager().listAllOfType(RecipeType.STONECUTTING)) {
+        index(world);
 
+        for (RecipeEntry<StonecuttingRecipe> entry : CUTS.getOrDefault(target, List.of())) {
             ItemStack result = entry.value().getResult(world.getRegistryManager());
-
-            if (!result.isOf(target) || result.isEmpty()) {
-                continue;
-            }
-
             List<Ingredient> slots = entry.value().getIngredients();
 
             if (slots.isEmpty()) {
                 continue;
             }
 
-            Optional<Item> chosen = firstAvailable(slots.get(0), available);
+            Optional<Item> chosen = choice.of(slots.get(0), 1);
 
             if (chosen.isEmpty()) {
                 continue;
@@ -367,9 +426,15 @@ public final class CraftingLookup {
      * baú para uma feitura que não vai acontecer.
      */
     private static Optional<Map<Item, Integer>> resolve(
-            CraftingRecipe recipe, Predicate<Item> available) {
+            CraftingRecipe recipe, Choice choice) {
 
         Map<Item, Integer> needed = new LinkedHashMap<>();
+
+        Map<List<Item>, Integer> places = new HashMap<>();
+
+        for (Ingredient slot : recipe.getIngredients()) {
+            places.merge(acceptedBy(slot), 1, Integer::sum);
+        }
 
         for (Ingredient slot : recipe.getIngredients()) {
             if (slot.isEmpty()) {
@@ -377,7 +442,7 @@ public final class CraftingLookup {
                 continue;
             }
 
-            Optional<Item> chosen = firstAvailable(slot, available);
+            Optional<Item> chosen = choice.of(slot, places.getOrDefault(acceptedBy(slot), 1));
 
             if (chosen.isEmpty()) {
                 return Optional.empty();
@@ -387,6 +452,30 @@ public final class CraftingLookup {
         }
 
         return Optional.of(needed);
+    }
+
+    private static List<Item> acceptedBy(Ingredient slot) {
+        return Arrays.stream(slot.getMatchingStacks()).map(ItemStack::getItem).toList();
+    }
+
+    /** O primeiro item desta casa que chega para {@code places} casas; senão, o de maior quantidade (Regra 716). */
+    private static Optional<Item> mostStored(Ingredient slot, int places, ToIntFunction<Item> stored) {
+        Item most = null;
+        int best = 0;
+
+        for (Item candidate : acceptedBy(slot)) {
+            int have = stored.applyAsInt(candidate);
+
+            if (have >= places) {
+                return Optional.of(candidate);
+            }
+            if (have > best) {
+                most = candidate;
+                best = have;
+            }
+        }
+
+        return Optional.ofNullable(most);
     }
 
     /** O primeiro item desta casa que a colônia tem para gastar. */

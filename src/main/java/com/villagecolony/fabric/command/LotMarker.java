@@ -48,30 +48,32 @@ public final class LotMarker {
     static final int WITHIN = 96;
 
     /** A cor de cada desfecho, de {@code LotRefusals.Reason} mais o aceito. */
-    static final Map<String, Vector3f> COLORS = Map.of(
-            LotJournal.ACCEPTED, new Vector3f(0.2f, 1.0f, 0.2f),
-            "TOO_CLOSE", new Vector3f(1.0f, 0.55f, 0.0f),
-            "NO_GROUND", new Vector3f(0.15f, 0.15f, 0.15f),
-            "OFF_ROAD_LEVEL", new Vector3f(1.0f, 1.0f, 0.0f),
-            "BED", new Vector3f(1.0f, 0.4f, 0.8f),
-            "OCCUPIED", new Vector3f(1.0f, 0.0f, 0.0f),
-            "ROAD", new Vector3f(0.2f, 0.4f, 1.0f),
-            "NOT_NATURAL_GROUND", new Vector3f(0.55f, 0.3f, 0.1f),
-            "PROTECTED", new Vector3f(0.6f, 0.0f, 0.9f),
-            "NO_WAY", new Vector3f(0.5f, 0.5f, 0.5f));
+    static final Map<String, Vector3f> COLORS = Map.ofEntries(
+            Map.entry(LotJournal.ACCEPTED, new Vector3f(0.2f, 1.0f, 0.2f)),
+            Map.entry("TOO_CLOSE", new Vector3f(1.0f, 0.55f, 0.0f)),
+            Map.entry("NO_GROUND", new Vector3f(0.15f, 0.15f, 0.15f)),
+            Map.entry("OFF_ROAD_LEVEL", new Vector3f(1.0f, 1.0f, 0.0f)),
+            Map.entry("BED", new Vector3f(1.0f, 0.4f, 0.8f)),
+            Map.entry("OCCUPIED", new Vector3f(1.0f, 0.0f, 0.0f)),
+            Map.entry("ROAD", new Vector3f(0.2f, 0.4f, 1.0f)),
+            Map.entry("NOT_NATURAL_GROUND", new Vector3f(0.55f, 0.3f, 0.1f)),
+            Map.entry("PROTECTED", new Vector3f(0.6f, 0.0f, 0.9f)),
+            Map.entry("NO_WAY", new Vector3f(0.5f, 0.5f, 0.5f)),
+            Map.entry("STEEP", new Vector3f(0.0f, 0.5f, 0.45f)));
 
     /** O nome da cor de cada desfecho, para a legenda no chat. */
-    static final Map<String, String> COLOR_NAMES = Map.of(
-            LotJournal.ACCEPTED, "verde",
-            "TOO_CLOSE", "laranja",
-            "NO_GROUND", "preto",
-            "OFF_ROAD_LEVEL", "amarelo",
-            "BED", "rosa",
-            "OCCUPIED", "vermelho",
-            "ROAD", "azul",
-            "NOT_NATURAL_GROUND", "marrom",
-            "PROTECTED", "roxo",
-            "NO_WAY", "cinza");
+    static final Map<String, String> COLOR_NAMES = Map.ofEntries(
+            Map.entry(LotJournal.ACCEPTED, "verde"),
+            Map.entry("TOO_CLOSE", "laranja"),
+            Map.entry("NO_GROUND", "preto"),
+            Map.entry("OFF_ROAD_LEVEL", "amarelo"),
+            Map.entry("BED", "rosa"),
+            Map.entry("OCCUPIED", "vermelho"),
+            Map.entry("ROAD", "azul"),
+            Map.entry("NOT_NATURAL_GROUND", "marrom"),
+            Map.entry("PROTECTED", "roxo"),
+            Map.entry("NO_WAY", "cinza"),
+            Map.entry("STEEP", "verde-azulado"));
 
     private static final Vector3f OTHER = new Vector3f(1.0f, 1.0f, 1.0f);
 

@@ -251,7 +251,7 @@ public final class ProfessionAssigner {
                 && index < adultPopulation; index++) {
             ProfessionType type = foundationOrder.get(index);
 
-            if (HiringQuota.atMaximum(type, counts, policies)
+            if (HiringQuota.atMaximum(type, counts, policies, adultPopulation)
                     || counts.getOrDefault(type, 0) >= 1) {
                 continue;
             }
@@ -299,12 +299,12 @@ public final class ProfessionAssigner {
         }
 
         // A vaga de Zelador é da primeira leva: abre quando as funções dela estão ocupadas, menos o pastor, que fica com o
-        // adulto seguinte (Regra 439); depois da falta de comida (Regra 330). A segunda abre quando o chão da vila não
-        // anda (ADR-063, Regra 357).
+        // adulto seguinte (Regra 439); depois da falta de comida (Regra 330). As outras abrem com o chão
+        // parado, na vila grande ou com muita rua por arrumar (ADR-063, Regras 357, 451 e 768).
         if (firstBatchHasRoomForTheKeeper(counts, policies)
-                && counts.values().stream().mapToInt(Integer::intValue).sum() < adultPopulation && policies.policyOf(ProfessionType.GROUNDSKEEPER).enabled()
-                && counts.getOrDefault(ProfessionType.GROUNDSKEEPER, 0)
-                        < GradeCrew.keepers(colonyId)
+                && policies.policyOf(ProfessionType.GROUNDSKEEPER).enabled()
+                && GradeCrew.hasVacancy(colonyId, counts.getOrDefault(ProfessionType.GROUNDSKEEPER, 0),
+                        adultPopulation - counts.values().stream().mapToInt(Integer::intValue).sum())
                 && (candidate == null || !candidate.isShunning(ProfessionType.GROUNDSKEEPER))) {
             if (colonyId != null) {
                 HiringLog.record(colonyId, ProfessionType.GROUNDSKEEPER, HiringLog.Outcome.FILLED);
@@ -314,8 +314,9 @@ public final class ProfessionAssigner {
         }
 
         for (ProfessionType type : growthOrder) {
-            // O ofício que já sobra não ganha vaga nova (Regra 233): a vaga passa ao seguinte.
-            if (HiringQuota.atMaximum(type, counts, policies)
+            // O ofício que já sobra (Regra 233) ou sem fila (Regra 626) não ganha vaga nova: a vaga passa ao seguinte.
+            if (HiringQuota.atMaximum(type, counts, policies, adultPopulation)
+                    || ProfessionDemand.awaitsQueue(colonyId, type, counts.getOrDefault(type, 0))
                     || ProfessionDemand.surplusOf(colonyId).contains(type)
                     || ProfessionDemand.atCap(colonyId, type, counts.getOrDefault(type, 0))
                     || counts.getOrDefault(type, 0)

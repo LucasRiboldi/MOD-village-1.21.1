@@ -63,6 +63,11 @@ public final class SweepDeadline {
 
     /** Se a passagem deve parar aqui: o piso foi cumprido e o prazo venceu. */
     public static boolean expired(int columnsLooked) {
-        return columnsLooked > MIN_COLUMNS && deadline != Long.MAX_VALUE && System.nanoTime() > deadline;
+        return columnsLooked > MIN_COLUMNS && isOver();
+    }
+
+    /** Se há prazo armado e ele venceu. */
+    static boolean isOver() {
+        return deadline != Long.MAX_VALUE && System.nanoTime() > deadline;
     }
 }

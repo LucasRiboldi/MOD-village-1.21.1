@@ -92,6 +92,33 @@ public final class TreeReplantingGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 637: onde o lenhador não chegou, a muda não volta. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "tree_replanting_far", tickLimit = 20)
+    public void noSaplingWhereTheLumberjackCouldNotReach(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos base = context.getAbsolutePos(new BlockPos(1, 60, 1));
+        BlockPos other = base.east(2);
+
+        for (BlockPos at : List.of(base, other)) {
+            world.setBlockState(at.down(), Blocks.DIRT.getDefaultState());
+        }
+
+        try {
+            TreeReplanting.refuseAt(world, base);
+            TreeReplanting.replant(world, TreeSpecies.OAK, base);
+            TreeReplanting.replant(world, TreeSpecies.OAK, other);
+            context.assertTrue(world.getBlockState(base).isAir(), "Regra 637: a muda voltou onde o lenhador não chega");
+            context.assertTrue(world.getBlockState(other).isOf(Blocks.OAK_SAPLING), "controle: a árvore alcançada não voltou");
+        } finally {
+            for (BlockPos at : List.of(base, other)) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState());
+                world.setBlockState(at.down(), Blocks.AIR.getDefaultState());
+            }
+        }
+
+        context.complete();
+    }
+
     private static Building buildingAt(BlockPos at) {
         ColonyPos pos = new ColonyPos(at.getX(), at.getY(), at.getZ());
 

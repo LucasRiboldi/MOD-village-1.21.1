@@ -23,13 +23,7 @@ import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ChestWithdrawer;
 import com.villagecolony.fabric.integration.ColonySupply;
 import com.villagecolony.fabric.integration.BiomeConstructionSupply;
-import net.minecraft.block.Block;
-import net.minecraft.block.enums.BedPart;
-import net.minecraft.block.enums.DoubleBlockHalf;
-import net.minecraft.state.property.Properties;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.CropBlock;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -135,6 +129,12 @@ public final class BuilderWork {
 
         /** Lugares de pé que a navegação recusou nesta tarefa — 2026-10-03. */
         final UnreachableSpots unreachable = new UnreachableSpots();
+
+        /** A peça que ele foi pôr (Regras 619 e 620). */
+        final BuilderPiece piece = new BuilderPiece();
+
+        /** O caminho até a obra (Regra 775). */
+        final SiteWalk site = new SiteWalk();
 
         Job(Task task, UUID projectId) {
             this.task = task;
@@ -273,9 +273,12 @@ public final class BuilderWork {
             job.task.start();
         }
 
-        Optional<BlueprintBlock> next = project.nextBlock();
+        Optional<BlueprintBlock> next = BuilderPiece.next(world, project, job);
 
         if (next.isEmpty()) {
+            if (project.nextBlock().isPresent()) {
+                return true; // só resta a peça que o outro construtor foi pôr (Regra 620)
+            }
             job.unreachable.reset();
 
             if (project.isFinished()) {
@@ -315,6 +318,13 @@ public final class BuilderWork {
 
             WorkTargets.set(workerId, MineApproachPath.legToward(world, villager, spot), BuilderApproach.ARRIVAL);
 
+            if (job.site.gaveUp(world, project, villager)) {
+                WorkerStrikes.gaveUp(workerId, job.task, target);
+                finish(job, workerId, "the builder got no closer to the site in " + STALL_LIMIT + " ticks");
+
+                return false;
+            }
+
             if (job.unreachable.gaveUp(world, villager, spot)) {
                 return HelperReach.gaveUp(job, workerId, spot, target);
             }
@@ -329,16 +339,15 @@ public final class BuilderWork {
                 // nunca na falta de material.
                 WorkerStrikes.gaveUp(workerId, job.task, target);
 
-                finish(
-                        job,
-                        workerId,
-                        "the builder has not moved a block in " + job.stall.ticks()
-                                + " ticks of work time on the way to "
-                                + target.toShortString() + " — "
-                                + BuilderApproach.whyNotReached(
-                                        world, project, villager, target));
+                finish(job, workerId, "the builder has not moved a block in " + job.stall.ticks()
+                        + " ticks of work time on the way to " + target.toShortString() + " — "
+                        + BuilderApproach.whyNotReached(world, project, villager, target));
 
                 return false;
+            }
+
+            if (job.piece.nearer(villager, target)) {
+                job.stalled = 0; // o contador só corre quando ele não se aproxima (Regra 619)
             }
 
             // A peça que não se alcança fica de lado, e a obra segue pela próxima — A-6.
@@ -353,13 +362,8 @@ public final class BuilderWork {
                 // Andou dois minutos sem chegar ao bloco: a obra volta para a fila, sem este dono.
                 WorkerStrikes.gaveUp(workerId, job.task, target);
 
-                finish(
-                        job,
-                        workerId,
-                        "the builder could not reach " + target.toShortString()
-                                + " — "
-                                + BuilderApproach.whyNotReached(
-                                        world, project, villager, target));
+                finish(job, workerId, "the builder could not reach " + target.toShortString() + " — "
+                        + BuilderApproach.whyNotReached(world, project, villager, target));
 
                 return false;
             }
@@ -368,7 +372,7 @@ public final class BuilderWork {
         }
 
         // Ninguém de pé onde o bloco vai: quem estiver ali seria soterrado.
-        if (BuilderApproach.someoneStandsIn(world, target)) {
+        if (BuilderApproach.wouldBury(world, target, next.get())) {
             WorkTargets.set(workerId,
                     BuilderApproach.footOf(world, project, target, villager.getBlockPos()), BuilderApproach.ARRIVAL);
 
@@ -427,8 +431,10 @@ public final class BuilderWork {
         // registro — ver HousePlans.hasNoHouseYet e Building.finished.
         Building building = Building.of(project, true);
 
+        SunkenRooms.open(world, building); // Regra 758
         VillageColonyMod.BUILDINGS.registerOrMerge(building);
         LargeFarmSeeds.sowAtCompletion(world, project);
+        com.villagecolony.fabric.integration.WarmGround.clearIndoors(world, building, project.blueprint()); // Regra 672
         com.villagecolony.fabric.integration.TradeHouseSign.mark(world, building); // Regra 392
 
         // As peças contadas no mundo, não as do último construtor (Regra 147).

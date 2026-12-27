@@ -40,7 +40,7 @@ class CityBlocksTest {
     }
 
     private static Map<List<Integer>, int[]> plan(int[] need, ColonyPos... fronts) {
-        return CityStreets.parallelsFor(HUB, List.of(fronts), need);
+        return StreetParallels.of(HUB, List.of(fronts), need);
     }
 
     private static void assertOneParallel(int axis, int offset, int[] span, int[] need, ColonyPos... fronts) {

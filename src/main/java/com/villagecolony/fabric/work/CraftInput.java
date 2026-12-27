@@ -93,7 +93,11 @@ final class CraftInput {
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, task.colonyId(), colony.get().center());
         ResourceGroup group = task.targetResource().group();
 
-        if (group == ResourceGroup.PLANKS || group == ResourceGroup.STRIPPED) {
+        if (group == ResourceGroup.PLANKS) {
+            return BuildReserve.mayMakePlanks(world, colony.get(), chests); // Regra 666
+        }
+
+        if (group == ResourceGroup.STRIPPED) {
             return ColonyChests.countGroup(world, chests, ResourceGroup.WOOD) > 0;
         }
 

@@ -5,6 +5,7 @@ import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.telemetry.model.ActivityTrace;
 import com.villagecolony.core.worker.model.Worker;
+import com.villagecolony.fabric.world.ColonyDay;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -318,7 +319,7 @@ public final class ServerLifecycleHandler {
         com.villagecolony.data.save.WorkMemorySavedData.get(server)
                 .sync(com.villagecolony.fabric.work.WorkMemory.save());
         DemandRetrySave.get(server).sync(com.villagecolony.fabric.work.TaskProgressWatch.retries(
-                server.getOverworld().getTimeOfDay() / 24_000L));
+                ColonyDay.of(server.getOverworld())));
 
         return new CopyCounts(roads.size(), sweeps.size(), openProjects().size());
     }

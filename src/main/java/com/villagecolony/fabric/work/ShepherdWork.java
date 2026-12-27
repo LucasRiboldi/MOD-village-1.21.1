@@ -11,14 +11,11 @@ import com.villagecolony.core.task.model.TaskState;
 import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.data.save.ProfessionPolicySavedData;
-import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.VillageFocus;
-import com.villagecolony.fabric.integration.ChestDepositor;
-import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -205,6 +202,7 @@ public final class ShepherdWork {
     public static void tick(ServerWorld world) {
         ShepherdHerding.tick(world);
         ShepherdRound.tick(world);
+        ShepherdCull.tick(world);
 
         if (JOBS.isEmpty()) {
             return;
@@ -226,13 +224,17 @@ public final class ShepherdWork {
                 continue;
             }
 
-            // Com um animal na corda ou na ronda do dia (Regra 329), a tosquia espera.
-            if (ShepherdHerding.isHerding(entry.getKey()) || ShepherdRound.isWalking(entry.getKey())) {
+            if (isBusyWithTheFlock(entry.getKey())) {
                 continue;
             }
 
             step(world, entry.getKey(), job);
         }
+    }
+
+    /** Com um animal na corda, na ronda do dia (Regra 329) ou na visita de abate (Regra 677), a tosquia espera. */
+    static boolean isBusyWithTheFlock(UUID shepherd) {
+        return ShepherdHerding.isHerding(shepherd) || ShepherdRound.isWalking(shepherd) || ShepherdCull.isWalking(shepherd);
     }
 
     private static void step(ServerWorld world, UUID workerId, Job job) {
@@ -304,15 +306,15 @@ public final class ShepherdWork {
                 SheepEntity.class, job.area,
                 sheep -> isWoolly(sheep) && ActiveArea.covers(world, sheep.getBlockPos())); // Regra 567
 
-        if (flock.isEmpty()) {
+        SheepEntity nearest = job.targets.nearest(world, villager, flock);
+
+        if (job.targets.areAllLost()) { // Também quando não há nenhuma.
             noWoollySheep(world, workerId, job);
 
             return;
         }
 
         job.emptySince = -1;
-
-        SheepEntity nearest = job.targets.nearest(world, villager, flock);
         if (nearest == null) {
             return;
         }
@@ -337,7 +339,7 @@ public final class ShepherdWork {
     }
 
     /**
-     * Tosquia, e guarda a lã no baú do pastor.
+     * Tosquia, e guarda a lã no baú do pastor ou, sem lugar ali, nos da vila ({@link ShepherdWool}).
      *
      * <p>A lã sai da própria ovelha — a cor dela, e não branco sempre.
      * Uma colônia que só contasse lã branca ignoraria o rebanho preto do
@@ -352,28 +354,19 @@ public final class ShepherdWork {
 
         villager.swingHand(Hand.MAIN_HAND);
 
-        Item wool = woolOf(sheep);
+        Item wool = ShepherdWool.of(sheep);
 
         sheep.setSheared(true);
+        ShepherdShearingTargets.sheared(sheep);
 
         // A grama ao pé do poste volta, para a lã voltar (PostGrass, autor 2026-10-20).
         PostGrass.forSheep(world, sheep);
 
         int dropped = 1 + world.random.nextInt(3);
 
-        ColonyPos chest = storage.chestPosition();
-
-        int leftOver = ChestDepositor.deposit(world, chest, wool, dropped);
+        int leftOver = ShepherdWool.store(world, job.task.colonyId(), storage.chestPosition(), wool, dropped);
 
         job.collected += dropped - leftOver;
-
-        if (leftOver > 0) {
-            VillageColonyMod.LOGGER.warn(
-                    "Chest of shepherd at {} filled up — {} of {} lost",
-                    chest,
-                    leftOver,
-                    dropped);
-        }
 
         VillageColonyMod.LOGGER.info(
                 "Shepherd {} sheared {} of {} — {} this task",
@@ -383,36 +376,9 @@ public final class ShepherdWork {
                 job.collected);
         ActionJournal.action(villager.getUuid(), "SHEARED", ActionJournal.idOf(wool), dropped - leftOver, null, "");
         WorkerStrikes.worked(villager.getUuid(), job.task);
+        EmptySweeps.found(job.task.colonyId(), job.task.targetResource()); // a espera entre buscas volta a um minuto
 
         release(villager.getUuid(), job);
-    }
-
-    /**
-     * A lã da cor desta ovelha.
-     *
-     * <p>A tabela é do jogo, e não uma escrita aqui: uma colônia que
-     * contasse só lã branca ignoraria o rebanho preto do jogador e
-     * mandaria tosquiar para sempre, porque a meta nunca fecharia.
-     */
-    private static Item woolOf(SheepEntity sheep) {
-        return switch (sheep.getColor()) {
-            case WHITE -> Blocks.WHITE_WOOL.asItem();
-            case ORANGE -> Blocks.ORANGE_WOOL.asItem();
-            case MAGENTA -> Blocks.MAGENTA_WOOL.asItem();
-            case LIGHT_BLUE -> Blocks.LIGHT_BLUE_WOOL.asItem();
-            case YELLOW -> Blocks.YELLOW_WOOL.asItem();
-            case LIME -> Blocks.LIME_WOOL.asItem();
-            case PINK -> Blocks.PINK_WOOL.asItem();
-            case GRAY -> Blocks.GRAY_WOOL.asItem();
-            case LIGHT_GRAY -> Blocks.LIGHT_GRAY_WOOL.asItem();
-            case CYAN -> Blocks.CYAN_WOOL.asItem();
-            case PURPLE -> Blocks.PURPLE_WOOL.asItem();
-            case BLUE -> Blocks.BLUE_WOOL.asItem();
-            case BROWN -> Blocks.BROWN_WOOL.asItem();
-            case GREEN -> Blocks.GREEN_WOOL.asItem();
-            case RED -> Blocks.RED_WOOL.asItem();
-            case BLACK -> Blocks.BLACK_WOOL.asItem();
-        };
     }
 
     private static boolean isWoolly(SheepEntity sheep) {
@@ -448,13 +414,13 @@ public final class ShepherdWork {
 
     private static void setAside(ServerWorld world, VillagerEntity villager, Job job, SheepEntity sheep, String reason) {
         UUID workerId = villager.getUuid();
-        job.targets.pause(world.getTime(), sheep);
+        long ticks = job.targets.pause(world.getTime(), sheep);
         BlockPos at = sheep.getBlockPos();
         ActionJournal.action(workerId, "SET_ASIDE", "sheep", 0, at,
                 reason + "; shepherd at " + villager.getBlockPos().toShortString()
-                        + "; sheep=" + sheep.getUuid() + "; ticks=" + ShepherdShearingTargets.WAIT);
+                        + "; sheep=" + sheep.getUuid() + "; ticks=" + ticks);
         VillageColonyMod.LOGGER.info("VC_SHEEP_WAIT shepherd={} sheep={} at={} reason={} ticks={}",
-                workerId, sheep.getUuid(), at.toShortString(), reason, ShepherdShearingTargets.WAIT);
+                workerId, sheep.getUuid(), at.toShortString(), reason, ticks);
         release(workerId, job);
     }
 

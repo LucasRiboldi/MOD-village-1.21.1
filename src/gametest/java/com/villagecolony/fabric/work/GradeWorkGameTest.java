@@ -188,6 +188,67 @@ public class GradeWorkGameTest implements FabricGameTest {
     }
 
     /**
+     * Regra 726: o nivelamento não tem cota do dia. Um Zelador ao lado das colunas leva mais de 356 ao alvo no mesmo dia,
+     * que era a cota de um dia inteiro com 400 colunas na fila.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_work_no_quota", tickLimit = 100)
+    public void theKeeperKeepsLevellingWhileThereIsWork(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        int side = 40;
+        BlockPos base = context.getAbsolutePos(BlockPos.ORIGIN).add(2_951_600, 20, 2_951_600);
+
+        for (int x = -1; x <= 3; x++) {
+            for (int z = -1; z <= 3; z++) {
+                world.setChunkForced((base.getX() >> 4) + x, (base.getZ() >> 4) + z, true);
+            }
+        }
+        for (int x = 0; x < side; x++) {
+            for (int z = 0; z < side; z++) {
+                boolean high = x % 2 == 0 && z % 2 == 0;
+                for (int y = 0; y <= (high ? 3 : 1); y++) {
+                    world.setBlockState(base.add(x, y, z), Blocks.DIRT.getDefaultState());
+                }
+            }
+        }
+
+        Colony colony = Colony.create(colonyId, MinecraftTypeAdapter.toColonyPos(base.add(20, 2, 20)));
+        colony.restoreBounds(new VillageBounds(base.getX(), base.getY(), base.getZ(), base.getX() + side - 1,
+                base.getY() + 4, base.getZ() + side - 1));
+        net.minecraft.entity.passive.VillagerEntity keeper = idler(world, base.add(20, 4, 20), false);
+
+        context.waitAndRun(2, () -> {
+            try {
+                long day = com.villagecolony.fabric.world.ColonyDay.of(world);
+                int done = 0;
+
+                for (int pass = 0; pass < 2_000 && done <= 370; pass++) {
+                    int result = GradeWork.walk(world, colony, keeper);
+                    done += Math.max(0, result);
+                    GradeWork.targetOf(colonyId, keeper.getUuid()).ifPresent(target -> keeper.refreshPositionAndAngles(
+                            target[0] + 0.5, GradeColumns.topOf(world, target[0], target[1]) + 1, target[1] + 0.5, 0, 0));
+                    if (result == 0 && GradeWork.targetOf(colonyId, keeper.getUuid()).isEmpty()) {
+                        break;
+                    }
+                }
+
+                context.assertTrue(done > 370, "Regra 726: o Zelador parou em " + done + " colunas, "
+                        + GradeWork.idleReason(world, colony));
+                context.assertTrue(GradeWork.doneToday(colonyId, day) == done, "a conta do dia não bate");
+            } finally {
+                keeper.discard();
+                GradeWork.forget(colonyId);
+                for (int x = -1; x <= 3; x++) {
+                    for (int z = -1; z <= 3; z++) {
+                        world.setChunkForced((base.getX() >> 4) + x, (base.getZ() >> 4) + z, false);
+                    }
+                }
+            }
+            context.complete();
+        });
+    }
+
+    /**
      * Regra 458 (G3 B do jogo da 0.4.209: 2 Zeladores, 67% do tempo andando): cada Zelador tem a coluna dele e não anda
      * atrás da coluna do outro; o que chegou ao lado da dele trabalha sem esperar a passada.
      */
@@ -241,8 +302,9 @@ public class GradeWorkGameTest implements FabricGameTest {
                         "Regra 458: os dois Zeladores andam atrás da mesma coluna " + java.util.Arrays.toString(mineWest));
                 context.assertTrue(!GradeWork.arrived(world, colonyId, east), "o Zelador longe contou como chegado");
 
-                east.refreshPositionAndAngles(mineEast[0] + 1, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
-                        mineEast[0] + 1, mineEast[1]), mineEast[1], 0, 0);
+                // Do lado de dentro: a coluna pode ser a última da arena.
+                east.refreshPositionAndAngles(mineEast[0] - 1, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
+                        mineEast[0] - 1, mineEast[1]), mineEast[1], 0, 0);
                 context.assertTrue(GradeWork.arrived(world, colonyId, east),
                         "Regra 458: o Zelador ao lado da coluna dele não contou como chegado");
             } finally {
@@ -310,5 +372,93 @@ public class GradeWorkGameTest implements FabricGameTest {
                 world.setChunkForced(cx, cz, forced);
             }
         }
+    }
+
+    /** Regra 697: o adulto sem ofício também assume o turno de nivelamento depois de 30 segundos parado; a criança, não. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_work_no_trade", tickLimit = 700)
+    public void theAdultWithoutATradeTakesTheLevelingShift(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos base = new BlockPos(2_800_000, 120, 2_800_000);
+
+        force(world, base, true);
+        for (int x = 0; x < SIDE; x++) {
+            for (int z = 0; z < SIDE; z++) {
+                world.setBlockState(base.add(x, 0, z), Blocks.STONE.getDefaultState());
+                world.setBlockState(base.add(x, 1, z), Blocks.GRASS_BLOCK.getDefaultState());
+                for (int y = 2; y <= 4 && x >= 14; y++) {
+                    world.setBlockState(base.add(x, y, z), y == 4 ? Blocks.GRASS_BLOCK.getDefaultState()
+                            : Blocks.DIRT.getDefaultState());
+                }
+            }
+        }
+
+        UUID colonyId = UUID.randomUUID();
+        Colony colony = Colony.create(colonyId, MinecraftTypeAdapter.toColonyPos(base.add(12, 1, 12)));
+        colony.restoreBounds(new VillageBounds(base.getX() + 2, base.getY(), base.getZ() + 2,
+                base.getX() + 21, base.getY() + 4, base.getZ() + 21));
+        net.minecraft.entity.passive.VillagerEntity adult = idler(world, base.add(5, 2, 5), false);
+        net.minecraft.entity.passive.VillagerEntity child = idler(world, base.add(7, 2, 5), true);
+        // Fora do registro: a contratação da vila não pode dar um ofício a eles no meio do teste.
+        var adultWorker = com.villagecolony.core.worker.model.Worker.register(adult.getUuid(), colonyId);
+        var childWorker = com.villagecolony.core.worker.model.Worker.register(child.getUuid(), colonyId);
+
+        for (int tick = 10; tick <= LevelingShift.IDLE_BEFORE_SHIFT + 20; tick += 10) {
+            context.runAtTick(tick, () -> atWork(world, () -> {
+                LevelingShift.observe(world, adultWorker, adult, WorkTime.State.IDLE);
+                LevelingShift.observe(world, childWorker, child, WorkTime.State.IDLE);
+            }));
+        }
+
+        context.runAtTick(LevelingShift.IDLE_BEFORE_SHIFT + 25, () -> {
+            try {
+                com.villagecolony.VillageColonyMod.COLONIES.register(colony);
+                atWork(world, () -> {
+                    LevelingShift.pass(world, colony, adult, true);
+                    LevelingShift.pass(world, colony, child, true);
+                });
+                context.assertTrue(GradeWork.hasPending(world, colonyId), "o cenário precisa de chão por nivelar");
+                context.assertTrue(LevelingShift.isActive(adult, world.getTime()),
+                        "Regra 697: o adulto sem ofício ficou parado com chão por nivelar");
+                context.assertFalse(LevelingShift.isActive(child, world.getTime()), "a criança não trabalha");
+
+                // Regra 764: no fim de um trecho da caminhada o seguinte sai no segundo, sem esperar a passada de 10 s.
+                BlockPos here = adult.getBlockPos();
+                com.villagecolony.fabric.brain.WorkTargets.set(adult.getUuid(), here, 2);
+                atWork(world, () -> LevelingShift.pass(world, colony, adult, false));
+                context.assertFalse(com.villagecolony.fabric.brain.WorkTargets.of(adult.getUuid()).filter(here::equals).isPresent(),
+                        "Regra 764: ele parou no fim do trecho à espera da passada inteira");
+            } finally {
+                com.villagecolony.VillageColonyMod.COLONIES.remove(colonyId);
+                com.villagecolony.fabric.brain.WorkTargets.clear(adult.getUuid());
+                com.villagecolony.fabric.brain.WorkTargets.clear(child.getUuid());
+                adult.discard();
+                child.discard();
+                GradeWork.forget(colonyId);
+                force(world, base, false);
+            }
+
+            context.complete();
+        });
+    }
+
+    /** Com o relógio no expediente só enquanto {@code act} roda: ele é de todos os testes. */
+    private static void atWork(ServerWorld world, Runnable act) {
+        long clock = world.getTimeOfDay();
+        world.setTimeOfDay(Math.floorDiv(clock, 24_000L) * 24_000L + 3_000L);
+        try {
+            act.run();
+        } finally {
+            world.setTimeOfDay(clock);
+        }
+    }
+
+    private static net.minecraft.entity.passive.VillagerEntity idler(ServerWorld world, BlockPos at, boolean baby) {
+        net.minecraft.entity.passive.VillagerEntity villager = net.minecraft.entity.EntityType.VILLAGER.create(world);
+        villager.setAiDisabled(true);
+        villager.setNoGravity(true);
+        villager.setBaby(baby);
+        villager.refreshPositionAndAngles(at, 0, 0);
+        world.spawnEntity(villager);
+        return villager;
     }
 }

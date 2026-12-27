@@ -259,6 +259,9 @@ final class SiteOpening {
         return openPlanned(world, colony, site, project, builders, drawnFrom);
     }
 
+    /** Até quantos blocos da obra o chão vai à altura do plano quando ela abre (Regra 616). */
+    static final int PLAN_MARGIN = 12;
+
     /** A obra já escolhida ocupa a vaga do construtor; é o que a Regra 213 reaproveita. */
     static Optional<ConstructionProject> openPlanned(ServerWorld world, Colony colony, BuildSiteScanner.Site site,
                                                      ConstructionProject project, int builders, String drawnFrom) {
@@ -319,9 +322,11 @@ final class SiteOpening {
 
         SitePreparation.clear(world, project);
 
-        // E o chão em volta, suavizado a partir da altura da rua até o terreno (Regras 131 e 297): a obra nova cuida do
-        // terreno dela, como sempre (Regra 364).
-        com.villagecolony.fabric.integration.SiteSurroundings.level(world, project);
+        // O chão em volta vai direto à altura do plano da vila (Regra 616); sem plano, é suavizado a partir da altura da rua
+        // até o terreno (Regras 131 e 297).
+        if (!GradeWork.levelOpened(world, colony, project, PLAN_MARGIN)) {
+            com.villagecolony.fabric.integration.SiteSurroundings.level(world, project);
+        }
 
         project.moveTo(ConstructionState.BUILDING);
 

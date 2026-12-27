@@ -15,13 +15,17 @@ import net.minecraft.util.math.Vec3d;
 
 import java.util.List;
 
-/** Desenha o sinalizador dos caminhos ({@code RoadMapSync}): linhas pouco acima do chão e caixas nos marcadores. */
+/** Desenha o sinalizador dos caminhos ({@code RoadMapSync}): linhas pouco acima do chão, caixas nos marcadores e quadrados transparentes nos lados nivelados. */
 public final class RoadMapRenderer {
 
     /** Quanto acima do bloco de caminho a linha passa. */
     private static final double LIFT = 1.2;
 
-    private static volatile RoadMapPayload map = new RoadMapPayload(List.of(), List.of());
+    /** Quanto acima do chão o quadrado do lado nivelado fica, e quanto dele se vê. */
+    private static final float SQUARE_LIFT = 1.03F;
+    private static final float SQUARE_ALPHA = 0.4F;
+
+    private static volatile RoadMapPayload map = new RoadMapPayload(List.of(), List.of(), List.of());
 
     private RoadMapRenderer() {
     }
@@ -37,7 +41,7 @@ public final class RoadMapRenderer {
     private static void render(WorldRenderContext context) {
         RoadMapPayload current = map;
 
-        if (current.lines().isEmpty() && current.markers().isEmpty()) {
+        if (current.lines().isEmpty() && current.markers().isEmpty() && current.squares().isEmpty()) {
             return;
         }
 
@@ -73,6 +77,28 @@ public final class RoadMapRenderer {
         }
 
         buffers.draw(RenderLayer.getLines());
+
+        VertexConsumer quads = buffers.getBuffer(RenderLayer.getDebugQuads());
+
+        for (RoadMapPayload.Marker square : current.squares()) {
+            square(quads, entry, BlockPos.fromLong(square.position()), square.color());
+        }
+
+        buffers.draw(RenderLayer.getDebugQuads());
+    }
+
+    /** Um quadrado transparente do tamanho do bloco, deitado no chão (Regra 691). */
+    private static void square(VertexConsumer quads, MatrixStack.Entry entry, BlockPos at, int color) {
+        float red = ((color >> 16) & 0xFF) / 255.0F;
+        float green = ((color >> 8) & 0xFF) / 255.0F;
+        float blue = (color & 0xFF) / 255.0F;
+        float x = at.getX();
+        float y = at.getY() + SQUARE_LIFT;
+        float z = at.getZ();
+
+        for (float[] corner : new float[][] {{x, z}, {x, z + 1}, {x + 1, z + 1}, {x + 1, z}}) {
+            quads.vertex(entry, corner[0], y, corner[1]).color(red, green, blue, SQUARE_ALPHA);
+        }
     }
 
     private static void segment(VertexConsumer lines, MatrixStack.Entry entry, BlockPos from, BlockPos to,

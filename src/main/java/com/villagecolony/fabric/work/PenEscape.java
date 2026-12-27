@@ -9,6 +9,7 @@ import com.villagecolony.fabric.integration.PenFloors;
 import com.villagecolony.fabric.integration.SimulatedObserver;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.CatEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -208,12 +209,7 @@ public final class PenEscape {
         List<FencedIn.Exit> exits = pen.enclosed() ? FencedIn.exits(world, pen, feet) : List.of();
         if (shepherdInPen) exits = exits.stream().filter(exit -> !exit.gate()).toList();
 
-        if (PenGolems.isWide(villager)) {
-            // Porteira simples não passa o golem: só a dupla, e a cerca.
-            exits = exits.stream()
-                    .filter(exit -> !exit.gate() || PenGolems.twinOf(world, exit).isPresent())
-                    .toList();
-        }
+        exits = PenGolems.usable(world, villager, exits);
 
         if (exits.isEmpty()) {
             // Solto, ou preso por outra coisa que não cerca — buraco é do E47.
@@ -471,7 +467,7 @@ public final class PenEscape {
     }
 
     private static String who(MobEntity mob) {
-        return mob instanceof VillagerEntity ? "Worker" : "Golem";
+        return mob instanceof VillagerEntity ? "Worker" : mob instanceof CatEntity ? "Cat" : "Golem";
     }
 
     private static String describe(FencedIn.Exit exit) {

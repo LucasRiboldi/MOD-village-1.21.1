@@ -8,6 +8,97 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **Pontos abertos depois da 0.4.336, opção C do autor (26-12): 0.4.341 a 0.4.343 prontas, esperam jogo.** Base: a 0.4.340 em quatro vilas simuladas de 4 dias ([comparação](docs/testing/relatorios/simulacao-20261227-04342-contra-04340.md)).
+  - [x] Aldeões sem ofício: 16 de 33. A rua por arrumar abre vaga de Zelador (Regra 768, ADR-107).
+  - [x] Fazendeiro sem cama: a troca de cama deixava uma livre para outro morador (Regra 767).
+  - [x] Pastor fecha 7 de 20 tarefas, e a lã branca surgia no baú (Regra 769).
+  - [x] Zelador passa 78% do dia andando (Regra 770). Na simulação: planície 72% para 38%.
+  - [x] O preparo do terreno desfaz o bloco que o jogador colocou (Regra 771).
+  - [x] Travadinhas de até 104 ms ao recalcular as ruas: ruas em pedaços e lote recusado fora por um minuto (Regra 772).
+  - [x] Fundidor do deserto insistia na areia do mesmo barranco, 40 vezes na bancada (Regra 774).
+  - [ ] 🟡 Plantação grande longe da pequena: na taiga simulada caiu a 25 blocos, e o fazendeiro anda entre as duas (trabalho 33% contra 62% com elas juntas). Falta o autor escolher se o lote da plantação deve puxar para perto da outra.
+  - [x] Construtor preso longe da obra por dois dias (taiga simulada): a troca de peça zerava os prazos de caminhada (Regra 775).
+  - [ ] 🟠 Pastor e Lenhador também ficam parados num canto, por até 3 minutos, e o Pastor da taiga perde 38% a 42% do dia (simulação). Falta achar a causa.
+  - [ ] 🟠 Lenhador perde mais tempo na savana (26% para 32%) e no deserto (8% para 16%): desiste da árvore sem caminho e fica cerca de 75 s parado. Falta tora de acácia por mais tempo. Conferir no próximo jogo.
+  - [ ] 🟡 Picos que ficaram fora deste ciclo: `BenchUpkeep` (717 ms na planície), `GroundKeeper` na primeira janela do mundo (até 514 ms), `IdleHelps` (180 a 300 ms, procura de tronco solto), `ColonyCycle_lumberjack` (173 ms) e `BedChoice` ao amanhecer (115 ms).
+  - [ ] 🟡 `scripts/biome_report.py` quebra ao ler o `VC_TIME` versão 2 (`IndexError: no such group`): a leitura e a régua ainda usam os estados antigos.
+  - [ ] 🟡 Três cactos de `desert_small_house_7` não acham apoio e seguram a obra por até um dia (bancada). Prioridade baixa.
+  - Decisões do autor em 26-12: `big_house_mod.nbt` fica no JAR; o lugar dos cavalos espera; dos itens que surgem, só a lã branca passa a ser produzida.
+  - [ ] 🟡 Criança parada embaixo da escada interna da casa grande (2 casos em 10 dias simulados), a dois blocos da cama. O resgate da noite funciona. Prioridade baixa.
+- [ ] 🔴 **20 notas do jogo da 0.4.336 (26-12, taiga), nota 67 contra 63 na taiga anterior; opção C: 0.4.338, 0.4.339 e 0.4.340 prontas (Regras 753 a 766, ADR-106), esperam jogo** — [Auditoria](docs/testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md).
+  - [x] O nivelamento abre paredão de 3 em volta da praça: o plano a trata como parede de casa (notas 4 a 6). Conferir também a folga da mina.
+  - [x] Árvore tirada deixa buraco por cerca de dois dias: o lado pronto só reabre com construção nova (notas 7 a 10).
+  - [x] Folha encostada na casa fica: a caixa da rua passa por cima da casa (notas 11 a 17).
+  - [x] Placa a meio bloco da parede quando há tocha na entrada (nota 18).
+  - [x] Terra no quarto de casa com piso abaixo da rua: a casa era assentada pela porta, dois blocos alta demais, e o vão não era cavado (nota 19).
+  - [x] Pedido novo: vila plana de uma estrutura até a próxima, com escadaria do próprio chão (notas 1 a 3; Regras 765 e 766, ADR-106).
+  - [ ] Playtest 0.4.340: chão plano entre as casas desde o nascimento, degraus de 1 no meio do vão, e o Zelador dando conta do trabalho.
+  - [x] 812 s sem obra: a roça recusada voltava antes da casa, e o lote esperava o corte das árvores (Regras 760 e 761).
+  - [x] Muro de arenito travado, e pedreiro, fundidor, carpinteiro e lenhador sem pedido (Regras 762 a 764).
+  - [ ] Playtest 0.4.339: tempo sem pedido desses quatro ofícios contra 66%, 75%, 42% e 50%; tempo entre uma obra e a seguinte.
+  - [ ] 🟡 Pastor larga 12 de 20 tarefas; 16 de 33 adultos sem ofício.
+  - [ ] Blocos surgidos sem fabricação (nota 20): farinha de osso 6.608, terra arada, lavoura e relva 894, aterro de lote 335, lã branca 122, corantes 87.
+  - [x] Playtest 0.4.336: mina com casca em 19 cavernas, sem parada, e fazendas grandes 384 de 384 aradas.
+- [ ] 🔴 **Jogo da 0.4.335 (26-12, savana e taiga no morro), notas 76 e 68; opção C pronta: 0.4.336 jogada e confirmada, 0.4.337 (Regras 751 e 752, ADR-105) espera jogo** — [Auditoria](docs/testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md).
+  - [x] A escada da mina que cruza uma caverna fica sem piso e sem parede, e a retomada confere zero degraus: 152 tentativas iguais, 185 pedras no jogo inteiro (nota do autor, taiga).
+  - [x] Mato sobre canteiro já arado da plantação grande não sai: 74 canteiros da savana sem planta (nota do autor).
+  - [x] A mina parada para fundidor, carpinteiro, pedreiro e construtor: não há segunda fonte de pedra.
+  - [ ] 🟡 14 adultos sem ofício na savana; dois moradores a dois blocos da cama sem entrar. (O item "o plano desfaz o que o jogador preenche" era leitura invertida de `VC_PLAYER_UNDO`; o caso real é o preparo do lote, Regra 771.)
+- [ ] 🔴 **Jogo da 0.4.332 (26-12, taiga e neve), notas 57 e 59 contra 70 (régua 2); opção C pronta nas 0.4.333 a 0.4.335 (Regras 742 a 747, ADR-104), espera jogo** — [Auditoria](docs/testing/relatorios/jogo-20261226-1257-04332-taiga-neve-auditoria.md).
+  - [x] 0.4.333: busca de árvore sem resultado repetia a cada tique: até 138 s de servidor em 236 s.
+  - [x] 0.4.334: o plano abria degrau novo na encosta (Regras 745 e 746).
+  - [x] 0.4.333: frente da porta 1 bloco abaixo do piso prendia o morador à noite.
+  - [x] 0.4.333: alvo sem alcance voltava sempre à lista do fazendeiro.
+  - [x] 0.4.335: a vila em morro nasce em patamares (Regra 747).
+  - [x] Playtest 0.4.335: patamares agiram nos dois mundos (4 e 7 faixas) e todas as construções estão ligadas a pé.
+  - [x] Playtest 0.4.334: degrau perto das casas caiu nos dois mundos, e houve lote nos dois.
+- [ ] 🔴 **10 notas do jogo da 0.4.329 (26-12, savana), nota 65 de 100; opção C escolhida, em três versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0855-04329-savana-auditoria.md).
+  - [x] 0.4.330: a casa com escada própria usa o pé da escada, em todas as plantas, Regra 731 e ADR-103.
+  - [x] 0.4.331: cada dono com a sua metade da plantação e roça solta com um fazendeiro por vez, Regras 734 e 735.
+  - [x] 0.4.330: placa logo acima da porta, mesmo com tocha, Regra 732.
+  - [x] 0.4.330: chão na altura da terra arada até 3 blocos da fonte do canteiro, Regra 733.
+  - [ ] Playtest 0.4.330 (mundo novo): casas com escada sem muro em volta, placa acima da porta, chão reto em volta dos canteiros com água.
+  - [x] 0.4.331: bunker em todo nível da mina com salões, Regra 738.
+  - [x] 0.4.331: o pastor confere a volta antes de ir, e a boca de caverna perto das casas é fechada, Regras 736 e 737.
+  - [ ] Playtest 0.4.331 (mundo novo): fazendeiros separados, pastores na superfície, bunker em cada altura da mina. Medir o tempo parado do fazendeiro.
+  - [x] 0.4.332: leitura do plano de alturas, relatório e foto do terreno em pedaços de até 8 ms por tique, Regra 739. A travada vinha da releitura do plano, e não da busca de lote.
+  - [x] 0.4.332: custo de cada ofício e rotina no log (`VC_COST_TICK`), Regra 740.
+  - [x] 0.4.332: fazendeiro, lenhador e Zelador fazem primeiro o que está a até 16 blocos, Regra 741.
+  - [ ] Picos que a medida nova achou, na simulação da savana: `RoadGraphRefresh` até 104 ms, `StrandedEscape` até 90 ms e `ColonyCycle` até 89 ms num tique. Passar para pedaços (Regra 739).
+  - [ ] Playtest 0.4.332 (mundo novo): soluço ao abrir e terminar obra, tempo andando dos três ofícios (era 71%, 67% e 62%) e os maiores picos do `VC_COST_TICK`.
+  - [ ] Sem causa provada: fase `workers` mais pesada com a vila grande (medir no `VC_COST_TICK`), alto-forno sem material (748 s), lenhador na água.
+  - [ ] Blocos surgidos sem fabricação: farinha de osso 3.904, lã branca 180, corantes 102, baú 5.
+- [ ] 🔴 **5 notas do jogo da 0.4.326 (26-12, savana); opção C escolhida, em três versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0345-04326-savana-auditoria.md).
+  - [x] 0.4.327: água da vila com parede, poça pequena tapada, dia da colônia, corte que respeita a água e Zelador sem cota, Regras 722 a 726 e ADR-102.
+  - [x] Playtest 0.4.327: confirmadas em jogo as Regras 722, 723, 724 e 726. A 725 não teve caso.
+  - [x] 0.4.328: faixa reta de 8 blocos na encosta e entre vizinhas, piso de tora em pé como chão e anel reto nas peças pequenas, Regras 727 a 729.
+  - [ ] Playtest 0.4.328: Regra 727 confirmada. Falta o entorno dos canteiros (729) e zerar as paradas dentro da `savanna_small_house_7` (728: de 23 para 11).
+  - [x] 0.4.329: chão em volta das casas nasce reto, até 8 blocos, na criação do mundo, Regra 730.
+  - [x] Playtest 0.4.329 (mundo novo): o chão nasce reto, mas na altura errada nas casas com escada própria.
+  - [ ] Blocos surgidos sem fabricação: farinha de osso 1.536, lã branca 213, tora de acácia 17, corantes 6.
+- [ ] 🔴 **4 notas do jogo da 0.4.323 (26-12, taiga); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261226-0050-04323-taiga-auditoria.md).
+  - [x] 0.4.325: folha longe das construções, madeira certa na receita, pouso no chão e busca de árvores numa passada, Regras 716 a 719 e ADR-100.
+  - [ ] Playtest 0.4.325: obra sem esperar carvalho com outra madeira no baú. As folhas (718) e a busca de árvores (719) foram confirmadas no jogo da 0.4.326.
+  - [x] 0.4.326: mina nova com dono próprio e níveis abertos de cima para baixo pelos ajudantes, Regras 720 e 721 e ADR-101.
+  - [ ] Playtest 0.4.326: `reason=mine_owner` no começo da obra do segundo arco; dono dormindo na casa do arco; salões de cima completos com dois mineiros.
+  - [ ] Sem causa provada: carpinteiro à espera do defumador (1.640 s), casa do armeiro com 77 de 86 peças, morte por sufocamento na casa do cartógrafo.
+  - [ ] Blocos surgidos sem fabricação: farinha de osso 12.256, lã branca 151, corantes 127, cama branca 7, baú 3.
+- [ ] 🔴 **9 notas do jogo da 0.4.318 (25-12, deserto); opção C escolhida, em quatro versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md).
+  - [x] 0.4.319: bunker no primeiro nível com salões, areia solta sobre a escada da mina e casa nova a 3 blocos das originais, Regras 702 a 704 e ADR-098.
+  - [ ] Playtest 0.4.319: quatro salões e bunker no primeiro nível; escada que não para embaixo da areia; nenhuma casa nova encostada nas originais.
+  - [x] 0.4.320: contagem dos baús em um minuto, oficina que para na meta e estoque só do que a vila usa, Regras 705 a 707.
+  - [ ] Playtest 0.4.320: laje de carvalho parando perto de 48; nenhum item de mar, Nether ou End no baú sem obra que o peça; ócio do pedreiro e do fundidor.
+  - [x] 0.4.321: chão reto na altura da porta a até 8 blocos de cada construção, Regra 708.
+  - [ ] Playtest 0.4.321: nenhum degrau a até 8 blocos das casas em chão plano, depois de 2 a 4 dias; contar de novo as colunas mexidas à mão.
+  - [x] 0.4.322: vala atrás do chão do jogador (709), tijolo do vaso (710), morador sem cama no vale (711), bosque replantado na areia (712), fundidor busca areia (713).
+  - [x] 0.4.323: lista única dos itens que a vila cria, com os nomes da 26.3 (714, ADR-099).
+  - [x] 0.4.324: toda variação de madeira, pedra e cor que sai do que a vila recolhe (715, emenda da ADR-099).
+  - [ ] Playtest 0.4.324: baús com peças das árvores e pedras recolhidas e camas de várias cores; nenhum baú cheio só de variação; obra sem esperar material gasto em variação.
+  - [ ] Playtest 0.4.323: nenhum item fora de `docs/technical/Itens-da-vila.md` feito pelas oficinas; nenhuma obra parada por peça.
+  - [ ] Playtest 0.4.322: sem vala ao lado do chão nivelado à mão; ninguém no fundo do vale de manhã; vaso com planta posto; bosque replantado; pedreiro e fundidor com menos de 15% de ócio e bloqueio.
+  - [ ] Fazendeiro parado em 52, 95, 275 (827 s) e mineiro parado em 158, 88, 319 (429 s) no jogo da 0.4.318: causa não encontrada.
+  - [x] `terrain_evolution.py`: aceitar o caminho do save em `--mundo` e medir o chão a pé a partir de uma rua.
+  - [ ] Blocos surgidos sem fabricação: farinha de osso 8.272, itens de criaturas e do mar cerca de 1.590, lã branca 155, cana 90, corantes 66, arenito liso 18.
 - [ ] 🔴 **Playtests do ciclo da opção C do autor (19-12)** — [plano](docs/technical/Plano-0.4.280-opcao-C.md), [ADR-088](docs/decisions/ADR-088-guarda-unica-de-travamento.md), [causas](docs/testing/relatorios/jogo-20261219-1320-causas.md). Uma versão por item:
   - [x] 0.4.280: aldeão sem cama é resgatado, pastor com animal na corda tem prazo e `VC_BED_LOST` registra a perda da memória (Regra 572).
   - [ ] Playtest 0.4.280: confirmar o resgate no deserto com falta real de camas.
@@ -26,9 +117,89 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [ ] Playtest 0.4.286: reposição do pedreiro e vidro com areia produzida na taiga observados. Ainda falta ver a reposição com obra esperando o vaso, a coleta de cana e areia perto da obra e o Zelador atravessando o portão do curral pequeno vazio no deserto. [Auditoria](docs/testing/relatorios/jogo-20261220-1608-04286-auditoria.md)
   - [x] 0.4.287: o mineiro e o pedreiro refazem o caminho e dormem na mesma cama sem soltar a reserva (Regra 579, `MinerBedLossGameTest`).
   - [ ] Playtest 0.4.287: mineiros e pedreiros dormiram na taiga e no deserto. Falta seguir a reserva durante uma passagem bloqueada que reabre. Dois aldeões sem ofício perderam uma cama intacta e livre. [Auditoria](docs/testing/relatorios/jogo-20261220-1945-04287-biomas-auditoria.md#achados-por-prioridade)
+- [ ] 🔴 **Playtest da 0.4.295, terreno em degraus de 1 (opção C, Regras 586–591)** — em mundo novo, de preferência em montanha: andar pela vila inteira subindo 1 bloco por vez; casas vizinhas com rampa entre elas; árvore sem pedestal nem raiz no ar; nenhuma cratera de novo (Regra 556). No `VC_GRADE`, `walls=` perto de zero e `pending=` caindo todo dia (na 0.4.294 foi de 7.303 para 5.053). Contar as recusas `STEEP` no `/vc lotes`: se faltar lote na montanha, subir o corte de um quarto da Regra 590.
+- [ ] 🔴 **Mineiro trava na descida e larga a tarefa (jogo da 0.4.294)** — em y≈88, 8 de 16 `COLLECT_STONE` largadas e 293 `VC_STUCK`. Pedido do autor: minerar sempre e, chegando ao fundo, ir para o lado e voltar minerando para cima.
+- [ ] 🟠 **Bunker em cada área aberta da mina (pedido do autor no jogo da 0.4.294)** — antes de descer de novo, a área aberta ganha o seu bunker.
+- [ ] 🟠 **Defumador feito sem parar (jogo da 0.4.294)** — 108 linhas `The colony made 1 minecraft:smoker`, cada uma gastando 4 troncos e 1 fornalha, entre 21:42 e 23:00. Achar quem pede de novo e para onde vão as peças.
+- [ ] 🟡 **Área cercada fora do plano de alturas** — na simulação, 22 de 27 portas ficaram ligadas a pé, com ou sem a rampa. As outras 5 parecem cercadas por áreas fora do plano; conferir em jogo.
 - [ ] 🟠 **Playtest da fornalha e do carvão na 0.4.294** — criar ou abrir o mundo com comandos liberados. Pôr ferro cru na fornalha de uma casa da vila, sem combustível, e ver se ela acende e termina. Conferir se o estoque de carvão para em 16 e se ainda saem tochas para as obras. Se faltar tocha por causa da reserva (`above the reserve of 16` no log), baixar o número da Regra 584.
-- [ ] 🟡 **Procedência da arte (DEC-111)** — declarar o uso de IA no README, inventariar texturas, ícone e estruturas, e decidir o destino de `big_house_mod.nbt`, cópia editada de uma casa do jogo.
-- [ ] 🟡 **Lenhador e tronco sem copa** — a Regra 553 manda cortar e a DEC-109 proíbe. Falta a decisão do autor.
+- [ ] 🟡 **Procedência da arte (DEC-111)** — declarar o uso de IA no README e inventariar texturas, ícone e estruturas. O autor decidiu em 26-12: `big_house_mod.nbt`, cópia editada de uma casa do jogo, fica no JAR, e o inventário diz de onde ela veio.
+- [ ] 🔴 **2 notas do segundo jogo da 0.4.312 (25-12, savana, 35 dias); opção C escolhida, em quatro versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md). A mina só desce depois de cavar o nível inteiro; a margem nasce com faixa de areia de 1 a 4 blocos.
+  - [x] 0.4.315: escada da mina até o fundo, minério na altura dele e margem natural, Regras 692 a 694 e ADR-096.
+  - [ ] Playtest 0.4.315: a escada chega ao fundo antes dos salões; ferro, ouro e diamante nos baús; margem do lago sem faixa de areia posta pela vila.
+  - [x] 0.4.316: segundo lenhador quando a obra espera madeira, Regra 695.
+  - [ ] Playtest 0.4.316: `VC_HIRED ... trade=LUMBERJACK` com a obra parada por madeira; os dois lenhadores em árvores diferentes.
+  - [x] 0.4.317: cama do filho na vila inteira, sem ofício no nivelamento e volta a seco, Regras 696 a 699 e ADR-097.
+  - [ ] Playtest 0.4.317: moradores acompanham as camas (`VC_CHILD_BED`); quem está sem ofício trabalha no chão; menos resgates na água.
+  - [x] 0.4.318: casca em toda a escada da mina e histórico do terreno com quem mexeu em cada coluna, Regras 700 e 701.
+  - [ ] Playtest 0.4.318: escada com a pedra da mina até o fundo; `/vc terreno_historico medir` conta as colunas que o jogador mexeu.
+  - [ ] Dois baús fora do alcance.
+- [ ] 🔴 **13 notas do jogo da 0.4.312 (25-12, deserto), foco no nivelamento; opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-1057-04312-auditoria.md). Nivelar por lateral de estrutura, base nunca cavada, registro de 3 dias, quadrados coloridos, histórico com edições do jogador, casca na escada da mina e mina abaixo de y 39.
+  - [x] 0.4.313: base inteira, escada até a vizinha, nada além de 16 blocos e frente da porta, Regras 685 a 688.
+  - [ ] Playtest 0.4.313: chão reto colado em cada casa, também depois de uma obra ao lado; nada mexido longe das construções.
+  - [x] 0.4.314: registro por lado, um trabalhador por lado e quadrados coloridos, Regras 689 a 691.
+  - [ ] Playtest 0.4.314: quadrados vermelhos, laranja e brancos com `/vc grafos ligar`; dois aldeões nunca no mesmo lado; `resting=` no `VC_GRADE_SIDES` subindo a cada dia.
+  - [ ] Das 13 notas, ainda sem correção: histórico do nivelamento com as edições do jogador, casca na escada da mina e mina abaixo de y 39.
+- [ ] 🔴 **1 nota do jogo da 0.4.310 (25-12, taiga); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-0308-04310-auditoria.md).
+  - [x] 0.4.311: abate dos porcos, visita ao curral, lã nos baús da vila e raposa fora do curral, Regras 676 a 679.
+  - [ ] Playtest 0.4.311: perto de quatro adultos de cada espécie a partir do terceiro dia; `VC_CULL` no log; mais carne assada que moradores; nenhuma raposa no curral.
+  - [x] 0.4.312: mineiros presos na caverna, queda na rota de fuga, Lenhador no teto de troncos e nivelamento que chamava mineiro, Regras 680 a 684.
+  - [ ] Playtest 0.4.312: nenhum mineiro parado embaixo do primeiro nível; `VC_DETOUR_FLOAT` no log; nenhum tronco no chão com 640 guardados.
+- [ ] 🔴 **7 notas do jogo da 0.4.308 (25-12, planície nevada); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261225-0002-04308-auditoria.md).
+  - [x] 0.4.309: mina no lago, mineiros à espera da escada e mineiros presos na mina velha, Regras 668 a 670.
+  - [ ] Playtest 0.4.309: a boca da mina fica no lugar quando a escada passa por um lago; mais de um mineiro cavando; ninguém embaixo da mina velha.
+  - [x] 0.4.310: notas 1, 2, 3 e 5, madeira descascada e arenito liso, Regras 671 a 675 e ADR-094.
+  - [ ] Playtest 0.4.310, na neve: poços da fazenda e curral sem gelo nem neve; chão limpo por igual em volta da tocha; casas sem neve dentro; abóboras recolhidas; madeira descascada feita na oficina.
+  - [ ] Dois aldeões sufocados.
+  - [ ] Blocos surgidos sem fabricação: neve (730), camada de neve (432), gelo azul (42), gelo compactado (41), madeira de pinheiro descascada (207).
+  - [ ] A tabela de alcance do `terrain_report.py` marca uma coluna só quando o centro da vila não é pisável.
+  - Notas 4, 6 e 7 (fornalha transparente): conflito entre os pacotes Redstone Tweaks e Nautilus3D, fora do mod.
+- [ ] 🔴 **12 notas do jogo da 0.4.306 (24-12, deserto em morro); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261224-1934-04306-auditoria.md).
+  - [x] 0.4.307: chão e mina (2 a 6, 8, 10 a 12 e os baús altos), Regras 655 a 661.
+  - [ ] Playtest 0.4.307: chão sem planta no ar, feno nem vaso; muda que acompanha o chão; degrau de arenito no deserto; escada da mina sem buraco; galeria e salão fechados onde cruzam caverna; nenhum baú armadilhado novo no estoque.
+  - [x] 0.4.308: ruas (7 e 9), colheita do mato (1), Pastor preso, madeira da obra e árvore mais perto, Regras 662 a 667.
+  - [ ] Playtest 0.4.308 (25-12: quatro lados com rua, árvores a 47 blocos em média, Pastor de 57% para 14% de tempo perdido): falta ver o Fazendeiro colhendo cacto, bambu, bagas e mel, na taiga ou no deserto.
+  - [ ] Conferir com o autor a troca de árvore a 40 blocos (16 com a obra pedindo tora) e a colmeia de bancada fora da colheita: escolhas do agente.
+  - [ ] Achados sem nota: animais que fogem; 8.685 blocos nivelados em lote quando a obra abre; Mineiro que dorme por teleporte; cinco ofícios acima de 15% de tempo perdido.
+  - [ ] Blocos surgidos sem fabricação: farinha de osso 7.760, itens de criaturas cerca de 1.560, tronco de carvalho 193, lã branca 38, corantes 168.
+- [ ] 🔴 **7 notas do jogo da 0.4.304 (24-12, deserto); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261224-1617-04304-auditoria.md).
+  - [x] 0.4.305: material e pedidos curtos (1 a 4, 7 e a falta de arenito), Regras 641 a 649.
+  - [ ] Playtest 0.4.305 (24-12: arenito não faltou, armazém de 5 baús usado, nenhum gato no curral; falta conferir velas e árvores de fora): obra de arenito sem parar por material depois de y 0, areia cavada a mais de 12 blocos das casas, gato fora do curral, até 4 velas por cor, armazém novo com pilhas de 5 baús, 16 árvores de fora da vila.
+  - [ ] Conferir com o autor a quantidade de árvores de fora: 2 de cada espécie foi escolha do agente.
+  - [x] 0.4.306: portas e chão (5 e 6), Regras 650 a 654, ADR-093.
+  - [ ] Playtest 0.4.306 (24-12: vai e volta em 80 de 6.001 colunas; uma porta ainda acusada no fim): cavar na frente de uma porta sem o chão em volta descer, chão plano que não sobe e desce perto de obra, entrar em toda casa a pé, `closed=` do `VC_GRADE` igual à conta da medição do terreno.
+  - [ ] Vila mais plana: no jogo da 0.4.304 o autor mexeu em 2.447 colunas, quase sempre baixando 1. A 0.4.306 não trata disso. No jogo dela foram 1.465 colunas, ainda quase sempre baixando 1; decidir com o autor.
+  - [ ] Blocos surgidos sem fabricação: arenito liso 805, lã branca 199, tronco de carvalho 132, itens de criaturas 2.516, corantes 46.
+- [ ] 🔴 **9 notas do jogo da 0.4.302 (24-12, deserto); opção B escolhida, em duas versões** — [Auditoria](docs/testing/relatorios/jogo-20261224-1405-04302-auditoria.md).
+  - [x] 0.4.303: mina (8, 9), Regras 631 a 633.
+  - [x] Playtest 0.4.303 (24-12): a mina foi de y 34 a y -14. Critério: mineiros sem vai e volta no nível mais fundo, galeria com piso onde cruza caverna, mais pedidos entregues que largados.
+  - [x] 0.4.304: vila (1 a 7) e barris, Regras 634 a 640, ADR-092.
+  - [ ] Playtest 0.4.304: jogada em 24-12 sem reincidência; falta exercitar o barril de comida e o piso das casas. Critério: areia que não cai, piso das casas do deserto, baú na parede, casa sem água, acácia inteira, grafo em cima do chão, barril só com comida.
+  - [ ] Achados sem nota: 360 recusas do Construtor sem lugar de pé; sete ofícios acima de 15% de tempo perdido.
+- [ ] 🟡 **Blocos que surgiram sozinhos no jogo da 0.4.302: buscar fabricação** — farinha de osso 5.568, terra arada 588, mudas 576, arenito liso 230, grama 212, tronco de carvalho 57, lã branca 39, corantes 28. Sem rota e parando a obra: atril, estante, mesa de flechas, mesa de cartografia e pepino-do-mar. [Auditoria](docs/testing/relatorios/jogo-20261224-1405-04302-auditoria.md).
+- [ ] 🟡 **`scripts/time_ledger.py` quebra no console do Windows** — `UnicodeEncodeError` no sinal de maior ou igual sem `PYTHONIOENCODING=utf-8`.
+- [ ] 🔴 **19 notas do jogo da 0.4.298 (24-12, taiga); opção C escolhida, [plano](docs/technical/Plano-0.4.299-opcao-C.md)** — causas e soluções na [auditoria](docs/testing/relatorios/jogo-20261224-0109-04298-auditoria.md).
+  - [x] 0.4.299: mina e sono (Regras 604 a 610).
+  - [ ] Playtest 0.4.299: arco livre, segunda mina, bunkers com cama e sem água, todos dormindo. Antes era: Mina e sono (3, 4, 5, 8, 15, 17): bloco no vão do arco (`MineFloor.patch`), segunda mina que nunca abre (`SecondMineCamp` parte de cima do poço), mina terminada sem ramal novo e com mineiro novo, água pela fuga no bunker, bunker sem cama, folga que troca de cama de noite.
+  - [x] 0.4.300: terreno e ruas (Regras 611 a 618).
+  - [ ] Playtest 0.4.300: aldeões espalhados, 3 blocos planos, rua só de caminho, portas a pé, `medir 5`. Antes era: Terreno e ruas (1, 6, 7, 10, 14, 16, 19): faixa plana de 3 blocos e escada reta em volta das estruturas e do curral grande, setor por trabalhador, só bloco de caminho na linha do grafo, árvore inteira quando o lote rebaixa o chão (`LotTerraform.cutRing`), histórico periódico, a porta -3018, 76, 3388.
+  - [x] 0.4.301: profissões (Regras 619 a 626).
+  - [ ] Playtest 0.4.301: dois construtores com 40 moradores, artesãos no chão, até 15% de tempo perdido por ofício, árvore cortada de longe, tábua suficiente para a primeira casa.
+  - [x] Estoque (9, 11, 12, 13, 18): armazém da Regra 433, barril para comida, baú de ofício só com itens do ofício, tipos juntos, teto da Regra 432 e meta de carne. Feito na 0.4.302 (Regras 432, 433 e 627 a 630).
+  - [ ] Playtest 0.4.302: baú de ofício sem item alheio depois de um dia, comida nos barris e abaixo de 640 de cada, armazém em corredor empilhando, uma carne por morador.
+  - [ ] Achados sem nota: 7.257 perdas de cama (`VillageFoundation.giveHome` grava cama ocupada), 1.329 blocos no vai e volta entre rotinas, um construtor só para 76 moradores, vagas acima da demanda, `LotTerraform` e lenhador fora do diário de blocos.
+- [ ] 🟡 **Blocos que surgiram sozinhos no jogo da 0.4.298: buscar fabricação** — farinha de osso 104.416, terra moldada 2.737, ferro cru 666, argila 568 e bola de argila 384, trigo 320, fragmento de prismarinho 303, carvão 265, lã branca 263, corantes 210, favo 158, bambu 85. O ferro e o carvão surgem porque a mina acabou. [Auditoria](docs/testing/relatorios/jogo-20261224-0109-04298-auditoria.md).
+- [x] **Profissões e materiais, pontos 9 a 14 já escolhidos em 23-12** — feitos na 0.4.301 (Regras 619 a 625). [Escolhas](docs/testing/relatorios/jogo-20261223-1944-04297-auditoria.md#escolhas-do-autor-23-12).
+- [ ] 🟡 **Paredão na beira de vale longe das casas** — a Regra 598 não aterra o vale, e a simulação deixa 2.599 degraus de 2 ou mais no plano, contra 1.430 com aterro. Conferir em jogo se algum fica no caminho. [Auditoria](docs/testing/relatorios/jogo-20261223-1944-04297-auditoria.md).
+- [x] **O construtor larga peça durante a viagem até a obra (jogo da 0.4.297)** — 71 peças; `BuilderWork` conta 200 tiques mesmo quando ele se aproxima. Corrigido na 0.4.301 (Regra 619). [Auditoria](docs/testing/relatorios/jogo-20261223-1944-04297-auditoria.md).
+- [ ] 🟠 **O animal sobre a horta do curral não conta como dentro (jogo da 0.4.297)** — 1.403 das 1.623 linhas `GATE_RETRY`; e lã de sobra aparece como bloqueio do pastor. [Auditoria](docs/testing/relatorios/jogo-20261223-1944-04297-auditoria.md).
+- [ ] 🟠 **Lenhador repete árvore sem acesso (jogo da 0.4.297)** — duas árvores que cresceram de novo somam 181 das 329 esperas. [Auditoria](docs/testing/relatorios/jogo-20261223-1944-04297-auditoria.md).
+- [ ] 🟠 **Mineiro solta a tarefa a poucos blocos do ponto seguinte (jogo da 0.4.297)** — falta registrar o bloco que impede o passo. [Auditoria](docs/testing/relatorios/jogo-20261223-1944-04297-auditoria.md).
+- [ ] 🟡 **Alto-forno surge do nada com o ferro chegando, e tocha sem carvão acima da reserva (jogo da 0.4.297)** — [Auditoria](docs/testing/relatorios/jogo-20261223-1944-04297-auditoria.md).
+- [ ] 🟡 **Blocos que surgiram no jogo da 0.4.297** — buscar fluxo: farinha de osso 6.800, trigo 192, corantes 112, lã branca 103, cana 32, tocha 9, bambu 6, argila 4, vidraça 1, alto-forno 1.
+- [ ] 🟡 **`terrain_report.py` mede acesso a partir de um ponto fechado** — no jogo da 0.4.297 o centro caiu num pedaço de 25 colunas e o relatório deu 0%.
+- [ ] 🟠 **Fazendeiro parado longe da plantação (jogo da 0.4.295)** — 27 tarefas soltas por um só; onze delas parado em -5386, 70, -1341. Falta evidência da causa. Bloco surgido sozinho neste jogo a trocar por produção: farinha de osso 2.656, lã branca 132, corantes 57.
+- [ ] 🟠 **O plano do terreno muda quando o mundo reabre** (achado em 24-12, no código desde a 0.4.298). A memória do plano (`GradeMemory`, Regra 588) some ao fechar o mundo, e o plano refeito sobre o chão já nivelado ainda quer mexer em algumas colunas de 1 bloco: aconteceu nas 16 posições possíveis da grade de 4 em 4 (Regra 599), quase sempre fora do vão entre casas. Dentro do vão só na posição 0,1, com 3 colunas; era o que derrubava `GradeTerraceGameTest.theSlopeBetweenTwoHousesBecomesTwoTerraces` de vez em quando. A arena do teste agora nasce sempre no canto da grade, então o teste **não cobre** esse caso. Conferir no jogo se o `pending` do `VC_GRADE` sobe depois de reabrir o mundo.
 - [ ] 🟠 **Playtest de terreno e fazenda na 0.4.293** — gravar o primeiro quadro com `/vc terreno_historico ligar` e outro após o nivelamento com `/vc terreno_historico medir`. Conferir a irrigação ao amanhecer e a retomada do carvão na Savana. Na Taiga, observar se a horta só cresce com obra aprovada, se os dois fazendeiros adubam pés distintos na mesma rodada e se a escada permanece com a passagem livre. [Auditoria da 0.4.289](docs/testing/relatorios/jogo-20261221-2011-04289-savana-taiga-auditoria.md)
 - [ ] 🟠 **Playtest do Pastor na 0.4.293** — na Savana e na Taiga, acompanhar uma tosquia com uma ovelha bloqueada e outra acessível. Conferir se o mesmo Pastor entrega a lã e conserva o pedido. Cruzar `VC_SHEEP_WAIT` com `SHEARED` no diário e medir as devoluções e o tempo bloqueado com demanda. [Linha de base](docs/testing/relatorios/levantamento-profissoes-20261221-04289.md)
 - [ ] 🟠 **Playtest do Lenhador na 0.4.293** — na Savana e na Taiga, seguir um lenhador que perdeu o acesso depois de reservar a árvore. Conferir se ele deixa a primeira em pé, se corta outra com o mesmo pedido e se volta a considerar a primeira quando o caminho abre e a espera termina. Cruzar `VC_LUMBER_TREE_WAIT`, `FELLED_TREE`, devoluções da tarefa e tempo bloqueado com demanda. [Linha de base](docs/testing/relatorios/levantamento-profissoes-20261221-04289.md)
@@ -41,7 +212,7 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - [ ] 🟡 **Suprimento excepcional da 0.4.286 (Regra 51)** — rastrear o fluxo físico dos pedidos. Taiga: 6 bambus, 7 abóboras, 1 cana e 1 mesa de cartografia. Deserto: 47 troncos de carvalho, 1 pepino-do-mar, 37 lãs brancas, 314 arenitos lisos e 60 cortados. [Evidência](docs/testing/relatorios/jogo-20261220-1608-04286-auditoria.md#suprimento-excepcional-a-esclarecer)
 - [ ] 🟡 **Blocos que surgiram nos jogos da 0.4.279** — buscar fluxo: farinha de osso 10.768, terra arada 396, plantação 334, relva 226, trigo 204, ferro bruto 128, carvão 64, lã branca 37, areia 32, bambu 29, caminho 23, botão de selva 16, água 9, granito 7, corantes 59.
 - [ ] 🟡 **Falta ver das 0.4.277 a 0.4.279** — os dois jogos de 19-12 confirmaram a maior parte. Sem caso ainda: cavalo solto (559), caminho tirado pelo jogador (563) e volta da fenda (565); teto da caverna parcial (566).
-- [ ] 🟡 **Lugar próprio para os cavalos** — o autor vai definir depois (nota 1 do jogo da 0.4.276).
+- [ ] ⚪ **Lugar próprio para os cavalos** — fora do escopo por ora, decisão do autor em 26-12 (nota 1 do jogo da 0.4.276).
 - [ ] 🟡 **Blocos que surgiram no jogo da 0.4.276** — buscar fluxo: farinha de osso 6.304, terra arada 192, plantação 171, tijolo de pedra 76, areia 64, bambu 28, tronco descascado 16, corantes 45.
 - [ ] 🟠 **Pastor preso em cercado** — 22 vezes no jogo da 0.4.274 e 31 no da 0.4.276; 20 das 31 no próprio curral, tratadas pela Regra 568. Conferir no próximo jogo as que sobram.
 - [ ] 🟡 **Blocos que surgiram no jogo da 0.4.274** — buscar fluxo: farinha de osso 3.440, bola de argila 80, argila 48, lã branca 43, areia 32, tronco descascado 16, corantes 41.
@@ -196,8 +367,8 @@ pontas (0.4.199), Regra 432, Regra 433, bunker, e o resto.
 
 - [x] 🟠 Ruas paralelas a cada 24 blocos (quarteirões) e uma ponta por lado do quadrado da vila crescendo 1 bloco por dia,
   sempre (Regra 442, candidata 0.4.199; conferir no jogo).
-- [ ] 🟠 Regra 432: teto de 10 espaços de baú por item na colônia.
-- [ ] 🟠 Regra 433: armazém em corredor.
+- [x] Regra 432: teto de 10 espaços de baú por item na colônia. Feita na 0.4.302.
+- [x] Regra 433: armazém em corredor. Feita na 0.4.302.
 - [x] 🟠 Bunker M4-C (ADR-077): etapa 1 na 0.4.222 (Regra 434), etapa 2 na 0.4.223 (Regra 435: frente e folga com ícone). Conferir no jogo.
 - [ ] 1B: o mineiro preso só cava dentro da área da mina (Regras 312 × 364).
 - [ ] 2: só a água das plantações da vila não congela; diagnosticar por que a das outras estruturas do mod não congela.

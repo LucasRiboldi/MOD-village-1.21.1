@@ -22,6 +22,8 @@ import java.util.regex.Pattern;
  *   <li>{@link StockClass#VILLAGE}: fabricado com {@value #VILLAGE_MIN} ou mais blocos nas vilas geradas,
  *       {@value #VILLAGE};</li>
  *   <li>{@link StockClass#SPECIAL}: fabricado com menos de {@value #VILLAGE_MIN} nas vilas, {@value #SPECIAL};</li>
+ *   <li>{@link StockClass#FEW}: as velas, {@value #FEW} de cada cor (Regra 647);</li>
+ *   <li>{@link StockClass#ONE}: cama, estandarte e barco, {@value #ONE} de cada cor ou madeira (Regra 715);</li>
  *   <li>{@link StockClass#NEVER}: as bancadas do mod, fora da fabricação das profissões.</li>
  * </ul>
  * Os pedidos das profissões e da obra passam da reserva. A contagem das vilas e os naturais com receita vêm de
@@ -30,18 +32,25 @@ import java.util.regex.Pattern;
 public final class BlockReserve {
 
     /** A classe de estoque de um bloco. */
-    public enum StockClass { RAW, CRAFTED, VILLAGE, SPECIAL, NEVER }
+    public enum StockClass { RAW, CRAFTED, VILLAGE, SPECIAL, FEW, ONE, NEVER }
 
     public static final int RAW_CEILING = 256;
 
-    public static final int CRAFTED = 4;
+    public static final int CRAFTED = 16;
 
-    public static final int VILLAGE = 12;
+    public static final int VILLAGE = 48;
 
-    public static final int SPECIAL = 1;
+    public static final int SPECIAL = 2;
+
+    public static final int FEW = 4;
+
+    public static final int ONE = 1;
 
     /** A partir de quantos blocos nas vilas geradas o fabricado é da vila. */
     public static final int VILLAGE_MIN = 10;
+
+    /** O que quase não empilha: um de cada enche menos o baú. */
+    private static final Set<String> BARELY_STACKS = Set.of("_bed", "_banner", "_boat", "_raft");
 
     private static final String VILLAGE_BLOCKS = "/data/villagecolony/stock/village_blocks.json";
 
@@ -68,6 +77,14 @@ public final class BlockReserve {
             return StockClass.NEVER;
         }
 
+        if (id.endsWith("candle")) {
+            return StockClass.FEW;
+        }
+
+        if (BARELY_STACKS.stream().anyMatch(id::endsWith)) {
+            return StockClass.ONE;
+        }
+
         if (!crafted || Data.NATURALS.contains(id)) {
             return StockClass.RAW;
         }
@@ -88,6 +105,8 @@ public final class BlockReserve {
             case CRAFTED -> CRAFTED;
             case VILLAGE -> VILLAGE;
             case SPECIAL -> SPECIAL;
+            case FEW -> FEW;
+            case ONE -> ONE;
             case NEVER -> 0;
         };
     }

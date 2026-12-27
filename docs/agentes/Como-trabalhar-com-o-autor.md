@@ -74,10 +74,12 @@ Autorizações que ele já deu:
    volta por PR. Outra branch viva no mesmo sistema: pare e pergunte.
 2. **Jogo do autor:** use a skill `vc-log-driven-fix`. Leia primeiro as notas `VC_BIOME_NOTE` e os dados de `/vc dados`,
    `/vc bioma` e `/vc log`. Confirme a versão carregada (`villagecolony 0.4.X` no log) antes de atribuir qualquer
-   ganho a uma correção. Rode `game_report.py`, `time_ledger.py`, `action_report.py`, `cost_ledger.py` e
-   `stock_report.py` (`CLAUDE.md` §0.4) e mostre ao autor também a saída do `action_report.py`. A cada leitura de log,
+   ganho a uma correção. Rode `game_report.py`, `time_ledger.py`, `action_report.py`, `cost_ledger.py`,
+   `stock_report.py` e `terrain_evolution.py` (`CLAUDE.md` §0.4) e mostre ao autor também a saída do `action_report.py`. A cada leitura de log,
    traga opções para os aldeões ficarem mais ativos (Regra 51: parado ≤ 15% por profissão). Liste todo bloco que surgiu
-   sozinho no `TODO.md`, para buscar o fluxo de fabricação.
+   sozinho no `TODO.md`, para buscar o fluxo de fabricação. **Toda avaliação de jogo sai com nota de 0 a 100**
+   (`python scripts/playtest_score.py`), medida e comparada com a imediatamente anterior, e diz sempre o que piorou,
+   com a causa, mesmo quando a nota sobe (pedido de 26-12).
 3. **Antes de mexer em comportamento Vanilla:** skill `minecraft-code-research`; mostre como o Vanilla 1.21.1 faz, com
    arquivo e método (fontes em `.gradle/loom-cache/minecraftMaven/.../*-sources.jar`).
 4. **Bug:** hipóteses com arquivo e linha (`superpowers:systematic-debugging`). Depois, um GameTest que falha **pela
@@ -142,10 +144,20 @@ Código e diagnóstico:
   outro número ("0 survived" casa em "30 survived").
 - As classes de `work/` são package-private de propósito; não mova para subpacotes.
 
+Simulação (`scripts/biome_sim.py`):
+
+- Uma rodada não prova piora: o mesmo código deu 16, 20 e 21 aldeões na taiga. Rode duas ou três vezes, compare com
+  `scripts/sim_compare.py` e procure quem ficou preso com `scripts/pinned_report.py`. Passo a passo em
+  `docs/testing/continuidade-0.4.343.md`.
+- Prazo que recomeça a cada troca de alvo nunca vence: quem está preso longe troca de alvo para sempre (Regra 775).
+- Resgate pela cama pode devolver o morador à mesma armadilha, se a cama fica ao lado dela.
+
 Ambiente Windows:
 
 - No Python, `subprocess` com `"bash"` pode cair no WSL: use `shutil.which("bash")`.
 - `time_ledger.py` precisa de `PYTHONIOENCODING=utf-8`; `action_report.py` não lê `.gz`.
+- `git worktree remove --force` falha com "Filename too long" numa cópia onde o Gradle rodou. Confira que não há
+  atalhos dentro dela, apague a pasta pelo Python com o prefixo `\\?\` e rode `git worktree prune`.
 - Parar uma tarefa de fundo não mata o laço de N rodadas nem o Gradle: não edite `src/` com rodada viva.
 - Entregar o JAR no chat não instala: só `scripts/install-mod.sh` põe na pasta de mods.
 

@@ -9,7 +9,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** O teto do estoque — ADR-062, Regra 340: o fabricado na reserva da classe (4, 12 ou 1), o cru em 256. */
+/** O teto do estoque — ADR-062, Regra 340: o fabricado na reserva da classe (16, 48 ou 2), o cru em 256. */
 class StockCeilingTest {
 
     @Test
@@ -21,9 +21,9 @@ class StockCeilingTest {
                 ResourceType.OAK_LOG, 751,
                 ResourceType.WHEAT, 191), Map.of());
 
-        assertEquals(12, capped.get(ResourceType.OAK_STAIRS), "Regra 340: a escada das vilas guarda 12");
-        assertEquals(12, capped.get(ResourceType.SMOOTH_STONE_SLAB));
-        assertEquals(4, capped.get(ResourceType.GLASS), "Regra 340: o vidro não está nas vilas e guarda 4");
+        assertEquals(48, capped.get(ResourceType.OAK_STAIRS), "Regra 625: a escada das vilas guarda 48");
+        assertEquals(48, capped.get(ResourceType.SMOOTH_STONE_SLAB));
+        assertEquals(16, capped.get(ResourceType.GLASS), "Regra 625: o vidro não está nas vilas e guarda 16");
         assertEquals(256, capped.get(ResourceType.OAK_LOG));
         assertEquals(191, capped.get(ResourceType.WHEAT), "meta abaixo do teto fica como está");
     }
@@ -36,6 +36,21 @@ class StockCeilingTest {
 
         assertEquals(100, capped.get(ResourceType.OAK_PLANKS));
         assertEquals(300, capped.get(ResourceType.COBBLESTONE));
+    }
+
+    /** Regra 432: nem a obra pede mais que os 10 espaços do item na vila. */
+    @Test
+    void theOpenBuildStopsAtTheVillageCap() {
+        Map<ResourceType, Integer> capped = StockCeiling.cap(
+                Map.of(ResourceType.COBBLESTONE, 2_000), Map.of(ResourceType.COBBLESTONE, 1_500));
+
+        assertEquals(640, capped.get(ResourceType.COBBLESTONE));
+    }
+
+    /** Regra 233: a pedra que sobra o mineiro cabe abaixo do teto da vila, senão a trava nunca agiria. */
+    @Test
+    void theStoneSurplusIsBelowTheVillageCap() {
+        assertEquals(true, ColonyCycle.STONE_SURPLUS < com.villagecolony.core.storage.model.VillageItemCap.of(64));
     }
 
     @Test

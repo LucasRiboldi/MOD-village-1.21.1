@@ -17,6 +17,7 @@ import java.util.ArrayDeque;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /** ADR-080. Só a geometria fica em memória. Cada busca confirma piso, vão e carga no mundo. */
@@ -26,6 +27,9 @@ final class MineWalk {
     private static final int BELOW_THE_MOUTH = 4;
     private static final int WAY_BACK = 768;
     private static final int ANOTHER_LEVEL = 4;
+
+    /** Quantos lugares a rota até uma pedra visita: a rede inteira de um nível com quatro salões (Regra 631). */
+    static final int ROUTE_LIMIT = 8192;
 
     private MineWalk() {
     }
@@ -88,8 +92,19 @@ final class MineWalk {
         return reachable(world, mine, start, goal == null ? at -> false : goal::equals, limit);
     }
 
+    /** Regra 631. Tudo o que se alcança a pé de {@code start} sem sair {@code band} blocos da altura dele. */
+    static Set<BlockPos> around(ServerWorld world, Mine mine, BlockPos start, int band, int limit) {
+        return reachable(world, mine, start, at -> false, limit,
+                at -> Math.abs(at.getY() - start.getY()) < band).keySet();
+    }
+
     private static Map<BlockPos, BlockPos> reachable(
             ServerWorld world, Mine mine, BlockPos start, Predicate<BlockPos> goal, int limit) {
+        return reachable(world, mine, start, goal, limit, at -> true);
+    }
+
+    private static Map<BlockPos, BlockPos> reachable(ServerWorld world, Mine mine, BlockPos start,
+            Predicate<BlockPos> goal, int limit, Predicate<BlockPos> allowed) {
         Map<BlockPos, BlockPos> parent = new LinkedHashMap<>();
         if (!inside(mine, start) || !open(world, start)) {
             return parent;
@@ -101,7 +116,7 @@ final class MineWalk {
             BlockPos at = queue.removeFirst();
             for (Direction face : Direction.Type.HORIZONTAL) {
                 BlockPos step = neighbor(world, mine, at, face, parent);
-                if (step == null) {
+                if (step == null || !allowed.test(step)) {
                     continue;
                 }
                 parent.put(step, at);
@@ -217,7 +232,7 @@ final class MineWalk {
         if (start.equals(goal) || !inside(mine, goal)) {
             return Optional.empty();
         }
-        Map<BlockPos, BlockPos> parent = reachable(world, mine, start, goal, 768);
+        Map<BlockPos, BlockPos> parent = reachable(world, mine, start, goal, ROUTE_LIMIT);
         return parent.containsKey(goal) ? Optional.of(leg(start, goal, parent)) : Optional.empty();
     }
 

@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.fabric.integration.DryLegs;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
@@ -30,9 +31,16 @@ public final class WalkLegs {
 
     /**
      * O ponto de chão da próxima perna — vazio quando o destino está perto, ou quando
-     * não há chão de pé carregado ali (então vai direto, como antes).
+     * não há chão de pé carregado ali (então vai direto, como antes). Com água no meio, a perna dá a volta por terra
+     * ({@link DryLegs}, Regra 698).
      */
     public static Optional<BlockPos> towards(ServerWorld world, BlockPos from, BlockPos to) {
+        Optional<BlockPos> dry = DryLegs.around(world, from, to);
+
+        if (dry.isPresent()) {
+            return dry;
+        }
+
         double dx = to.getX() - from.getX();
         double dz = to.getZ() - from.getZ();
         double distance = Math.sqrt(dx * dx + dz * dz);

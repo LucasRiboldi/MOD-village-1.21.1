@@ -1,7 +1,7 @@
 package com.villagecolony.fabric.work;
 
-import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -40,7 +40,7 @@ final class HouseDoors {
 
     /** Fecha as portas da casa deste aldeão, se ainda não fechou nesta noite. */
     static int closeOnce(ServerWorld world, VillagerEntity villager, BlockPos bed) {
-        long night = Math.floorDiv(world.getTimeOfDay(), (long) WorkClock.DAY);
+        long night = ColonyDay.of(world);
 
         if (CLOSED_ON.getOrDefault(villager.getUuid(), Long.MIN_VALUE) == night) {
             return 0;

@@ -119,4 +119,26 @@ public class MineMouthSurfaceGameTest implements FabricGameTest {
 
         return x == 17 && z >= 13 && z <= 16 ? z - 10 : -1;
     }
+
+    /** A conta direta de "isto é peça do arco" responde o mesmo que a procura peça a peça, nos quatro rumos (Regra 772). */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_mouth_surface", tickLimit = 40)
+    public void theGateKnowsItsPiecesInEveryDirection(TestContext context) {
+        BlockPos mouth = context.getAbsolutePos(new BlockPos(6, 1, 6));
+
+        for (net.minecraft.util.math.Direction descent : net.minecraft.util.math.Direction.Type.HORIZONTAL) {
+            java.util.Set<BlockPos> all = com.villagecolony.fabric.integration.MineGateTestAccess.everyPiece(mouth, descent);
+            java.util.Set<BlockPos> arch = com.villagecolony.fabric.integration.MineGateTestAccess.archPieces(mouth, descent);
+
+            context.assertTrue(arch.size() > 10 && all.size() > arch.size(), "o teste não leu as estruturas do arco");
+
+            for (BlockPos at : BlockPos.iterate(mouth.add(-12, -3, -12), mouth.add(12, 12, 12))) {
+                context.assertTrue(com.villagecolony.fabric.integration.MineGate.isPart(mouth, descent, at) == all.contains(at),
+                        "o portão errou a peça de " + at.toShortString() + " no rumo " + descent);
+                context.assertTrue(com.villagecolony.fabric.integration.MineGateTestAccess.isArchPiece(mouth, descent, at)
+                        == arch.contains(at), "o arco errou a peça de " + at.toShortString() + " no rumo " + descent);
+            }
+        }
+
+        context.complete();
+    }
 }

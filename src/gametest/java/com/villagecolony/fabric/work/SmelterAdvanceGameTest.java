@@ -76,9 +76,9 @@ public class SmelterAdvanceGameTest implements FabricGameTest {
         owned.owning(smelter);
         VillageColonyMod.STORAGES.register(WorkerStorage.of(smelter, chest));
         world.setBlockState(chestAt, Blocks.CHEST.getDefaultState());
-        ((Inventory) world.getBlockEntity(chestAt)).setStack(0, new ItemStack(Items.CLAY, 48));
+        ((Inventory) world.getBlockEntity(chestAt)).setStack(0, new ItemStack(Items.CLAY, 64));
         try {
-            for (int i = 0; i < 2; i++) {
+            for (int i = 0; i < 2 + StockReserve.of(Items.TERRACOTTA) / SmelterAdvance.PER_SMELTER; i++) {
                 SmelterAdvance.smeltForIdleSmelters(world, colony);
             }
             context.assertTrue(ColonyChests.countIn(world, List.of(chest), Items.TERRACOTTA) == StockReserve.of(Items.TERRACOTTA),

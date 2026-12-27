@@ -22,7 +22,7 @@ class CraftFamilyTest {
     @Test
     void stoneAndClayGoToTheMason() {
         for (String path : List.of("cobblestone_stairs", "sandstone_wall", "bricks", "white_terracotta",
-                "grindstone", "flower_pot", "clay")) {
+                "grindstone", "flower_pot", "clay", "pink_concrete_powder")) {
             assertEquals(TaskType.CRAFT_STONE_MATERIAL, CraftFamily.of(path), path);
         }
     }

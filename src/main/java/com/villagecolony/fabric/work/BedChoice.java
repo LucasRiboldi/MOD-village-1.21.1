@@ -15,6 +15,7 @@ import com.villagecolony.fabric.integration.ChestMarker;
 import com.villagecolony.fabric.integration.ChestScanner;
 import com.villagecolony.fabric.integration.TradeHomes;
 import com.villagecolony.fabric.integration.VillageFoundation;
+import com.villagecolony.fabric.world.ColonyDay;
 import com.villagecolony.fabric.world.GeneratedVillages;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -142,7 +143,7 @@ final class BedChoice {
 
     /** Uma passagem: ao amanhecer, uma vez por dia, cada colônia reavalia as camas. */
     static void pass(ServerWorld world) {
-        long time = world.getTimeOfDay();
+        long time = ColonyDay.time(world);
 
         if (Math.floorMod(time, 24_000L) >= DAWN_END) {
             return;
@@ -314,13 +315,9 @@ final class BedChoice {
 
         List<BedPlan.Move> done = moves.stream().filter(move -> !failed.contains(move.id())).toList();
 
-        // Numa troca as duas camas se soltam antes de alguma ser dada: dar primeiro acharia a outra ocupada.
+        // Numa troca os dois deixam a cama antes de receber a do outro: dar primeiro acharia a outra ocupada (Regra 767).
         for (BedPlan.Move move : done) {
-            BlockPos from = MinecraftTypeAdapter.toBlockPos(move.from());
-
-            if (pois.getType(from).isPresent()) {
-                pois.releaseTicket(from);
-            }
+            VillageFoundation.leaveHome(world, Objects.requireNonNull(villagers.get(move.id())));
         }
 
         for (BedPlan.Move move : done) {
@@ -348,7 +345,7 @@ final class BedChoice {
     }
 
     /** As camas da vila sem dono. */
-    private static List<ColonyPos> freeBeds(ServerWorld world, VillageBounds box) {
+    static List<ColonyPos> freeBeds(ServerWorld world, VillageBounds box) {
         BlockPos middle = new BlockPos((box.minX() + box.maxX()) / 2, (box.minY() + box.maxY()) / 2,
                 (box.minZ() + box.maxZ()) / 2);
         int radius = (int) Math.ceil(Math.sqrt(

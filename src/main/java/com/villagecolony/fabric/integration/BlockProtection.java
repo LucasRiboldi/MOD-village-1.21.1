@@ -238,6 +238,18 @@ public final class BlockProtection {
      * A peça diz o que a parede não diz: a casa é de outro molde.
      */
     public static boolean isVillageStreet(ServerWorld world, BlockPos pos) {
+        return isInVillagePiece(world, pos, true);
+    }
+
+    /**
+     * Se este bloco está dentro de alguma peça da vila gerada que não é rua: casa, praça ou enfeite — Regra 756. A caixa da rua
+     * cobre também a casa ao lado dela, e ali {@link #isVillageStreet} diz sim: quem pergunta pela casa pergunta por aqui.
+     */
+    public static boolean isInVillageStructure(ServerWorld world, BlockPos pos) {
+        return isInVillagePiece(world, pos, false);
+    }
+
+    private static boolean isInVillagePiece(ServerWorld world, BlockPos pos, boolean street) {
         StructureAccessor structures = world.getStructureAccessor();
 
         if (!structures.hasStructureReferences(pos)) {
@@ -253,7 +265,7 @@ public final class BlockProtection {
         for (net.minecraft.structure.StructurePiece piece : village.getChildren()) {
             if (piece instanceof net.minecraft.structure.PoolStructurePiece pool
                     && piece.getBoundingBox().contains(pos)
-                    && pool.getPoolElement().toString().contains("/streets/")) {
+                    && pool.getPoolElement().toString().contains("/streets/") == street) {
                 return true;
             }
         }

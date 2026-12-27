@@ -174,6 +174,68 @@ public class LeftTrunksGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /**
+     * Regra 594 (autor 23-12, jogo da 0.4.295: "lenhador corta tronco isolado sem copa"): a árvore com copa ao lado do centro
+     * não é sobra, e o tronco sem copa longe é o escolhido.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "left_trunks", tickLimit = 20)
+    public void theTreeWithACanopyIsNotALeftover(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 100, 1)).add(2_900_000, 0, 2_850_300);
+        BlockPos tree = origin.add(4, 1, 4);
+        BlockPos bare = origin.add(13, 1, 13);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(2, 1, 2));
+        net.minecraft.block.BlockState leaf = Blocks.SPRUCE_LEAVES.getDefaultState()
+                .with(net.minecraft.block.LeavesBlock.DISTANCE, 1);
+
+        platform(world, origin, true);
+
+        try {
+            fixture.colony().restoreBounds(new VillageBounds(origin.getX(), origin.getY(), origin.getZ(),
+                    origin.getX() + SIZE, origin.getY() + 20, origin.getZ() + SIZE));
+
+            for (int y = 0; y < 7; y++) {
+                world.setBlockState(tree.up(y), Blocks.SPRUCE_LOG.getDefaultState(), 18);
+                world.setBlockState(bare.up(y), Blocks.SPRUCE_LOG.getDefaultState(), 18);
+            }
+            for (net.minecraft.util.math.Direction side : net.minecraft.util.math.Direction.Type.HORIZONTAL) {
+                world.setBlockState(tree.up(5).offset(side), leaf, 18);
+                world.setBlockState(tree.up(6).offset(side), leaf, 18);
+            }
+            world.setBlockState(tree.up(7), leaf, 18);
+            com.villagecolony.fabric.integration.VillageTrees.rememberTree(fixture.colony().id(), tree);
+
+            context.assertFalse(TreeHarvester.isLeftover(world, tree), "Regra 594: a árvore com copa virou sobra");
+            context.assertFalse(TreeHarvester.plan(world, tree).isEmpty(), "a árvore com copa deixou de ser árvore");
+            context.assertTrue(LeftTrunks.find(world, fixture.colony()).filter(bare::equals).isPresent(),
+                    "Regra 594: o lenhador sem tarefa não foi ao tronco sem copa");
+        } finally {
+            fixture.cleanUp();
+            platform(world, origin, false);
+        }
+
+        context.complete();
+    }
+
+    /** Regra 595: o lenhador que não chega mais perto do tronco em 20 s o larga e segue para outra coisa. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "left_trunks", tickLimit = 20)
+    public void theTrunkHeCannotGetCloserToIsDropped(TestContext context) {
+        IdleHelps.Approach approach = new IdleHelps.Approach();
+
+        for (int walked = 0; walked < IdleHelps.TRUNK_STALL_AFTER; walked += 10) {
+            context.assertFalse(approach.stalled(400 - walked, 10), "Regra 595: largou o tronco enquanto chegava mais perto");
+        }
+
+        boolean dropped = false;
+
+        for (int stuck = 0; stuck <= IdleHelps.TRUNK_STALL_AFTER; stuck += 10) {
+            dropped |= approach.stalled(9_000, 10);
+        }
+
+        context.assertTrue(dropped, "Regra 595: o tronco sem caminho segurou o lenhador");
+        context.complete();
+    }
+
     /** Força e carrega os pedaços do cenário. */
     private static void hold(ServerWorld world, BlockPos origin) {
         for (int cx = (origin.getX() >> 4) - 1; cx <= ((origin.getX() + SIZE) >> 4) + 1; cx++) {

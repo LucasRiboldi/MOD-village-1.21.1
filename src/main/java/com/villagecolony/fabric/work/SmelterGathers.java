@@ -25,9 +25,10 @@ import java.util.UUID;
  *
  * <p>Com o britador dando conta da areia ({@link Crusher#covers}), ele chama o
  * pedreiro e vai ajudar outro ofício (a cadeia de alternativas da Regra 51) até
- * a areia chegar. Sem pedra a moer, e sendo o cru de superfície, ele mesmo vai
- * buscá-lo: antes os dois fundidores seguravam "fundir vidro" esperando areia e a
- * colônia contratou um terceiro só para pegá-la.
+ * a areia chegar. Sem pedra que renda o que falta, e sendo o cru de superfície ou o
+ * arenito que se faz de areia (Regra 713), ele mesmo vai buscá-lo: antes os dois
+ * fundidores seguravam "fundir vidro" esperando areia e a colônia contratou um terceiro
+ * só para pegá-la.
  */
 final class SmelterGathers {
 
@@ -56,7 +57,10 @@ final class SmelterGathers {
         }
 
         UUID colonyId = colony.id();
-        if (hasSmelterChest && raws.contains(Items.SAND) && ColonyChests.countIn(world, chests, Items.SAND) == 0
+        int sand = ColonyChests.countIn(world, chests, Items.SAND);
+        // O arenito que falta também se faz de areia: sem quatro no baú, o pedreiro não tem com que fazê-lo (Regra 713).
+        boolean forSandstone = raws.contains(Items.SANDSTONE) && sand < Crusher.SAND_PER_SANDSTONE;
+        if (hasSmelterChest && (forSandstone || (raws.contains(Items.SAND) && sand == 0))
                 && !KnownAbsent.isAbsent(colonyId, ResourceType.SAND, world.getTime())
                 && !Crusher.covers(world, colony)) {
             VillageColonyMod.TASKS.ofColony(colonyId).stream()
@@ -64,7 +68,8 @@ final class SmelterGathers {
                             && task.targetResource() == ResourceType.SAND)
                     .findFirst()
                     .orElseGet(() -> VillageColonyMod.TASKS.create(colonyId, TaskType.COLLECT_SURFACE_RESOURCE,
-                            TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.SAND, ORDER))
+                            TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.SAND, forSandstone
+                                    ? Math.clamp(Crusher.sandShortAhead(world, colony), ORDER, Crusher.MAX_ORDER) : ORDER))
                     .reprioritize(TaskPriority.CONSTRUCTION_MATERIAL);
         }
     }

@@ -27,8 +27,11 @@ import java.util.Objects;
  */
 public final class MineCircle {
 
-    /** As células da escada de um nível, relativas ao centro e aos pés do setor 0, por giro de um quarto de volta. */
-    private static final List<List<int[]>> STAIR = List.of(stair(0), stair(1), stair(2), stair(3));
+    /**
+     * As células da escada de um nível, relativas ao centro e aos pés do setor 0, por giro de um quarto de volta e, dentro
+     * dele, por altura do lance, de {@value MineStair#SHORTEST_DROP} a {@value MineStair#LEVEL_DROP} (Regra 692).
+     */
+    private static final List<List<List<int[]>>> STAIR = List.of(stairs(0), stairs(1), stairs(2), stairs(3));
 
     /** As colunas da passagem e do salão de cada lado, na ordem de cavar. */
     private static final Map<Side, List<int[]>> HALLS = halls();
@@ -40,7 +43,7 @@ public final class MineCircle {
     private static final int MIDDLE_SQ = (MineStair.OUTER - 1) * (MineStair.OUTER - 1);
 
     /** Células da escada de um nível. */
-    static final int STAIR_CELLS = STAIR.get(0).size();
+    static final int STAIR_CELLS = STAIR.get(0).get(0).size();
 
     /** Células da passagem e do salão de um ramal. */
     static final int HALL_CELLS = MinePlan.hallColumns(Side.NORTH).size() * MineShaft.HEADROOM;
@@ -62,7 +65,13 @@ public final class MineCircle {
 
     /** Os pés do patamar deste nível. */
     static int landingFeet(MineShaft shaft) {
-        return firstFeet(shaft) - MineStair.LEVEL_DROP;
+        return firstFeet(shaft) - drop(shaft);
+    }
+
+    /** Quanto este nível desce: o lance inteiro, ou o último, mais curto (Regra 692). */
+    static int drop(MineShaft shaft) {
+        int drop = MinePlan.dropFrom(firstFeet(shaft));
+        return drop == 0 ? MineStair.LEVEL_DROP : drop;
     }
 
     /** A entrada do nível de baixo: o piso da ponta de fora do setor 0 no patamar deste nível. */
@@ -82,7 +91,7 @@ public final class MineCircle {
 
         ColonyPos center = center(shaft);
         if (index - run < STAIR_CELLS) {
-            int[] cell = STAIR.get(turns(shaft)).get(index - run);
+            int[] cell = STAIR.get(turns(shaft)).get(drop(shaft) - MineStair.SHORTEST_DROP).get(index - run);
             return new ColonyPos(center.x() + cell[0], center.y() + cell[1], center.z() + cell[2]);
         }
 
@@ -102,7 +111,7 @@ public final class MineCircle {
     /** O caminho a pé do nível, em pisos: um ponto a cada 6 setores da escada e a entrada do nível de baixo. */
     static List<ColonyPos> waypoints(MineShaft shaft) {
         ColonyPos center = center(shaft);
-        List<MineStair.Step> steps = MineStair.descent(firstFeet(shaft), 1);
+        List<MineStair.Step> steps = MineStair.level(firstFeet(shaft), drop(shaft));
         List<ColonyPos> path = new ArrayList<>();
         for (int step = RUN_WAYPOINT; step < shaft.run() + RUN_WAYPOINT; step += RUN_WAYPOINT) {
             ColonyPos feet = runFeet(shaft, Math.min(step, shaft.run()), 0);
@@ -137,7 +146,7 @@ public final class MineCircle {
      */
     public static List<MineShaft.WallLight> stairLights(MineShaft shaft) {
         ColonyPos center = center(shaft);
-        List<MineStair.Step> steps = MineStair.descent(firstFeet(shaft), 1);
+        List<MineStair.Step> steps = MineStair.level(firstFeet(shaft), drop(shaft));
         List<MineShaft.WallLight> lights = new ArrayList<>();
         Side across = shaft.descent().clockwise();
         for (int step = MineShaft.LIGHT_SPACING / 2; step <= shaft.run(); step += MineShaft.LIGHT_SPACING) {
@@ -201,10 +210,17 @@ public final class MineCircle {
         return new int[] {x, z};
     }
 
-    private static List<int[]> stair(int turns) {
+    private static List<List<int[]>> stairs(int turns) {
+        List<List<int[]>> byDrop = new ArrayList<>();
+        for (int drop = MineStair.SHORTEST_DROP; drop <= MineStair.LEVEL_DROP; drop++) {
+            byDrop.add(stair(turns, drop));
+        }
+        return List.copyOf(byDrop);
+    }
+
+    private static List<int[]> stair(int turns, int drop) {
         List<int[]> cells = new ArrayList<>();
-        int first = 0;
-        for (MineStair.Step step : MineStair.descent(first, 1)) {
+        for (MineStair.Step step : MineStair.level(0, drop)) {
             List<int[]> columns = new ArrayList<>(MineStair.columns(step.sector()));
             columns.sort(Comparator.comparingInt((int[] column) -> -(column[0] * column[0] + column[1] * column[1])));
             for (int[] column : columns) {

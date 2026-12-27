@@ -10,19 +10,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** ADR-063 §3: o orçamento do Zelador cresce com o atraso, e o atraso parado abre a segunda vaga. */
+/** ADR-063 §3: o atraso parado abre a segunda vaga de Zelador. */
 class GradeCrewTest {
 
     @AfterEach
     void forget() {
         GradeCrew.clearAll();
-    }
-
-    @Test
-    void theBudgetGrowsWithThePendingColumnsUpToTheCap() {
-        assertEquals(256, GradeCrew.perDay(0));
-        assertEquals(256 + 250, GradeCrew.perDay(1_000));
-        assertEquals(1_024, GradeCrew.perDay(10_000));
     }
 
     @Test
@@ -57,5 +50,35 @@ class GradeCrewTest {
         GradeCrew.measure(colony, GradeCrew.LARGE_VILLAGE + 1);
         GradeCrew.endOfDay(colony, 0);
         assertEquals(2, GradeCrew.keepers(colony), "a vila grande ficou com um Zelador");
+    }
+
+    /** Regra 768: a rua por arrumar abre a segunda e a terceira vaga, com um adulto a mais sem ofício. */
+    @Test
+    void aLongStreetQueueOpensMoreVacancies() {
+        UUID colony = UUID.randomUUID();
+        int perKeeper = GradeCrew.STREET_PER_KEEPER;
+
+        GradeCrew.measureStreet(colony, perKeeper - 1);
+        assertFalse(GradeCrew.hasVacancy(colony, 1, 9), "pouca rua por arrumar abriu a segunda vaga");
+        GradeCrew.measureStreet(colony, perKeeper);
+        assertTrue(GradeCrew.hasVacancy(colony, 1, 2), "Regra 768: a rua por arrumar não abriu a segunda vaga");
+        assertFalse(GradeCrew.hasVacancy(colony, 2, 9), "a segunda vaga virou terceira com rua para dois");
+        GradeCrew.measureStreet(colony, perKeeper * 9);
+        assertTrue(GradeCrew.hasVacancy(colony, 2, 2), "Regra 768: a fila grande não abriu a terceira vaga");
+        assertFalse(GradeCrew.hasVacancy(colony, GradeCrew.MAX_KEEPERS, 9), "passou do teto de Zeladores");
+    }
+
+    /** Regra 768: a vaga da fila deixa sempre um adulto sem ofício; as outras vagas de Zelador, não. */
+    @Test
+    void theStreetQueueLeavesOneAdultFree() {
+        UUID colony = UUID.randomUUID();
+
+        assertTrue(GradeCrew.hasVacancy(colony, 0, 1), "Regra 439: o primeiro Zelador esperou");
+        GradeCrew.measureStreet(colony, GradeCrew.STREET_PER_KEEPER);
+        assertFalse(GradeCrew.hasVacancy(colony, 1, 1), "Regra 768: a fila levou o último adulto sem ofício");
+        GradeCrew.measure(colony, GradeCrew.LARGE_VILLAGE + 1);
+        assertTrue(GradeCrew.hasVacancy(colony, 1, 1), "Regra 451: a vila grande esperou um adulto a mais");
+        assertFalse(GradeCrew.hasVacancy(colony, 0, 0), "vaga sem ninguém para ocupar");
+        assertFalse(GradeCrew.hasVacancy(null, 1, 5), "sem colônia há uma vaga só");
     }
 }

@@ -8,6 +8,7 @@ import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
+import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.BuildSiteScanner;
 import com.villagecolony.fabric.integration.ConstructionPalette;
@@ -16,27 +17,59 @@ import com.villagecolony.fabric.integration.MineGate;
 import com.villagecolony.fabric.integration.MineMouths;
 import com.villagecolony.fabric.integration.StructureBlueprintReader;
 import com.villagecolony.fabric.integration.VillageArea;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
 
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** O segundo arco e a sua casa entram na fila comum de obra quando a vila chega a 26 construções prontas. */
+/**
+ * O segundo arco e a sua casa entram na fila comum de obra quando a vila chega a 26 construções prontas, ou antes, quando
+ * a primeira mina se esgota (Regra 606).
+ */
 final class SecondMineCamp {
 
     private static final int REQUIRED_BUILDINGS = 26;
 
+    /** Quanto se espera para procurar de novo uma boca depois de nenhuma servir: a busca anda a vila inteira a pé. */
+    private static final int RETRY = 1_200;
+
+    /** Colônia → a hora da próxima busca. */
+    private static final Map<UUID, Long> NEXT_TRY = new HashMap<>();
+
+    /** Colônia → a última recusa registrada no log. */
+    private static final Map<UUID, String> REFUSED = new HashMap<>();
+
+    static {
+        ServerMemory.register(SecondMineCamp.class, () -> {
+            NEXT_TRY.clear();
+            REFUSED.clear();
+        });
+    }
+
     private SecondMineCamp() {
     }
 
-    static boolean isDue(List<Building> buildings) {
-        return buildings.stream().filter(Building::finished).limit(REQUIRED_BUILDINGS).count() == REQUIRED_BUILDINGS
+    /** Sem canteiro desta vez (Regra 605): o motivo vai para o log quando muda, no máximo uma vez por dia. */
+    private static Optional<ConstructionProject> refuse(ServerWorld world, UUID colonyId, String reason) {
+        String today = reason + "@" + ColonyDay.of(world);
+        if (!today.equals(REFUSED.put(colonyId, today))) {
+            VillageColonyMod.LOGGER.info("VC_SECOND_MINE_WAIT colony={} reason={} buildings={} rule=605", colonyId, reason,
+                    VillageColonyMod.BUILDINGS.ofColony(colonyId).stream().filter(Building::finished).count());
+        }
+        return Optional.empty();
+    }
+
+    static boolean isDue(List<Building> buildings, Mine mine) {
+        return (MineExtensions.isSpent(mine) || MineStopped.isStopped(mine) || buildings.stream().filter(Building::finished)
+                .limit(REQUIRED_BUILDINGS).count() == REQUIRED_BUILDINGS)
                 && buildings.stream().noneMatch(building -> building.finished() && isCamp(building));
     }
 
@@ -48,16 +81,24 @@ final class SecondMineCamp {
         UUID colonyId = colony.id();
         List<Mine> mines = VillageColonyMod.MINES.inColony(colonyId);
         if (mines.size() != 1 || colony.bounds().isEmpty()
-                || VillageColonyMod.CONSTRUCTIONS.openOf(colonyId).isPresent()
-                || VillageColonyMod.CONSTRUCTIONS.pendingOf(colonyId).isPresent()
-                || !isDue(VillageColonyMod.BUILDINGS.ofColony(colonyId))) {
+                || !isDue(VillageColonyMod.BUILDINGS.ofColony(colonyId), mines.getFirst())) {
             return Optional.empty();
         }
+        if (VillageColonyMod.CONSTRUCTIONS.openOf(colonyId).isPresent()
+                || VillageColonyMod.CONSTRUCTIONS.pendingOf(colonyId).isPresent()) {
+            return refuse(world, colonyId, "another_work_open");
+        }
+        long now = world.getTime();
+        long next = NEXT_TRY.getOrDefault(colonyId, now);
+        if (now < next && next - now <= RETRY) {
+            return Optional.empty();
+        }
+        NEXT_TRY.put(colonyId, now + RETRY);
 
         Map<Direction, Blueprint> plans = plans(world, colony);
         BlockPos center = MinecraftTypeAdapter.toBlockPos(colony.center());
         BlockPos avoid = MinecraftTypeAdapter.toBlockPos(MineEntrance.surfaceOf(world, colonyId, mines.getFirst()));
-        return MineEdge.inside(world, colonyId, center, avoid, choice -> {
+        Optional<ConstructionProject> camp = MineEdge.inside(world, colonyId, center, avoid, choice -> {
             Direction descent = MinecraftTypeAdapter.toDirection(choice.side());
             Blueprint blueprint = plans.get(descent);
             return blueprint != null && MineCamp.fitsHouseApproach(world, choice.mouth(), descent)
@@ -74,9 +115,11 @@ final class SecondMineCamp {
                     world, colony, site, project, builders, "the second mine camp");
             if (opened.isPresent()) {
                 MineCamp.prepareHouseApproach(world, choice.mouth(), descent);
+                MineOwners.workBegan(world, colony, choice.mouth()); // Regra 720
             }
             return opened;
         });
+        return camp.isPresent() ? camp : refuse(world, colonyId, "no_mouth_on_foot_fits");
     }
 
     private static Map<Direction, Blueprint> plans(ServerWorld world, Colony colony) {

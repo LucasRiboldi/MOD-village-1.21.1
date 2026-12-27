@@ -9,7 +9,8 @@ import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.CraftingLookup;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.integration.VillageGoods;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -29,7 +30,7 @@ import java.util.Optional;
  * fundidor 80% e pedreiro 64% parados com 1.209 pedras, porque o produto batia no teto de 128). O titular
  * sem tarefa do ofício, no expediente, repõe até 16 por tipo: o lenhador faz carvão vegetal da tora; o
  * pedreiro faz tijolo, pedra polida, arenito cortado e as peças de pedregulho das obras; o carpinteiro faz tábua,
- * escada e laje da tora que a vila tem mais (O4); o que a obra aberta pede vem primeiro (O1); o fazendeiro faz composto da
+ * escada e laje da tora que a vila tem mais (O4), em toda madeira da lista da vila (Regras 714 e 715); o que a obra aberta pede vem primeiro (O1); o fazendeiro faz composto da
  * semente de sobra (O7); o fundidor funde o
  * minério cru, assa a carne, e faz pedra, pedra lisa, vidro, vidraça (T5, autor 2026-10-29), tijolo e terracota. Cada receita guarda uma
  * reserva do cru ({@link Recipe#keep}) e para com o produto na reserva da classe dele ({@link StockReserve}, Regra 340):
@@ -74,7 +75,6 @@ public final class ValueGoods {
             ProfessionType.SMELTER, List.of(
                     Recipe.allOf(Items.RAW_IRON, Items.IRON_INGOT),
                     Recipe.allOf(Items.RAW_GOLD, Items.GOLD_INGOT),
-                    Recipe.allOf(Items.RAW_COPPER, Items.COPPER_INGOT),
                     Recipe.allOf(Items.BEEF, Items.COOKED_BEEF),
                     Recipe.allOf(Items.PORKCHOP, Items.COOKED_PORKCHOP),
                     Recipe.allOf(Items.MUTTON, Items.COOKED_MUTTON),
@@ -95,7 +95,7 @@ public final class ValueGoods {
     }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(ValueGoods.class, server -> {
             ServerWorld world = server.getOverworld();
             long now = world.getTime();
 
@@ -177,7 +177,7 @@ public final class ValueGoods {
             }
 
             Optional<Recipe> recipe = select(world, chests, trade.get(), item -> buildNeed.applyAsInt(item) > 0,
-                    buildNeed, stockLog);
+                    buildNeed, lot -> Crusher.isWaitingFor(world, colony, lot.raw(), lot.product()), stockLog);
             int crafted = 0;
 
             if (recipe.isPresent()) {
@@ -211,7 +211,7 @@ public final class ValueGoods {
      */
     static Optional<Recipe> recipeForBuild(ServerWorld world, List<ColonyPos> chests, ProfessionType trade,
                                            java.util.function.ToIntFunction<Item> buildNeed) {
-        return select(world, chests, trade, item -> buildNeed.applyAsInt(item) > 0, buildNeed, null);
+        return select(world, chests, trade, item -> buildNeed.applyAsInt(item) > 0, buildNeed, lot -> false, null);
     }
 
     /**
@@ -260,12 +260,13 @@ public final class ValueGoods {
      */
     static Optional<Recipe> recipeFor(ServerWorld world, List<ColonyPos> chests, ProfessionType trade,
                                       java.util.function.Predicate<Item> wanted) {
-        return select(world, chests, trade, wanted, item -> 0, null);
+        return select(world, chests, trade, wanted, item -> 0, lot -> false, null);
     }
 
     private static Optional<Recipe> select(ServerWorld world, List<ColonyPos> chests, ProfessionType trade,
                                            java.util.function.Predicate<Item> wanted,
                                            java.util.function.ToIntFunction<Item> buildNeed,
+                                           java.util.function.Predicate<Recipe> waits,
                                            @Nullable ArtisanStockLog stockLog) {
         List<Recipe> recipes = switch (trade) {
             case LUMBERJACK -> charcoalFromTheMostLogs(world, chests);
@@ -277,6 +278,9 @@ public final class ValueGoods {
         ordered.sort(java.util.Comparator.comparing(recipe -> !wanted.test(recipe.product())));
 
         for (Recipe recipe : ordered) {
+            if (waits.test(recipe)) { // Regra 644
+                continue;
+            }
             int keep = recipe.keep() + buildNeed.applyAsInt(recipe.raw());
 
             int raw = ColonyChests.countIn(world, chests, recipe.raw());
@@ -300,7 +304,7 @@ public final class ValueGoods {
 
     /**
      * A madeira adiantada do carpinteiro — O4: da tora de que a vila tem mais, a tábua (1 dá 4), e da tábua a escada
-     * (6 dão 4) e a laje (3 dão 6), da mesma espécie.
+     * (6 dão 4) e a laje (3 dão 6), da mesma espécie, quando a peça está na lista da vila (Regras 714 e 715).
      */
     private static List<Recipe> woodFromTheMostLogs(ServerWorld world, List<ColonyPos> chests) {
         Item most = null;
@@ -336,11 +340,11 @@ public final class ValueGoods {
 
         List<Recipe> recipes = new java.util.ArrayList<>(List.of(new Recipe(most, 1, planks, 4, KEEP_RAW)));
 
-        if (stairs != Items.AIR) {
+        if (stairs != Items.AIR && VillageGoods.mayCreate(stairs)) {
             recipes.add(new Recipe(planks, 6, stairs, 4, 8));
         }
 
-        if (slab != Items.AIR) {
+        if (slab != Items.AIR && VillageGoods.mayCreate(slab)) {
             recipes.add(new Recipe(planks, 3, slab, 6, 8));
         }
 

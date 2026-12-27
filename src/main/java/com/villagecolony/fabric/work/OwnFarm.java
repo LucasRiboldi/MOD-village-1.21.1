@@ -30,22 +30,17 @@ final class OwnFarm {
     private OwnFarm() {
     }
 
-    /** O trabalho na roça deste fazendeiro, se ela tem algum, varrida do canto de menor x e z. */
+    /** Se a roça deste fazendeiro tem trabalho, e qual, a partir do meio dela. */
     static Optional<Found> work(ServerWorld world, BlockBox farm, boolean hasSeed) {
-        return work(world, farm, hasSeed, false);
+        return work(world, farm, at -> hasSeed, at -> CropPatch.isRipe(world.getBlockState(at)), farm.getCenter());
     }
 
     /**
-     * O trabalho na roça: o maduro primeiro, depois o canteiro vazio ou a terra comum entre canteiros (Regra 289).
-     * Com {@code fromFar}, vale o último achado da varredura, e não o primeiro: os dois donos da plantação grande
-     * começam por cantos opostos e não disputam o mesmo canteiro.
+     * O trabalho nesta roça, ou na parte de um dono (Regra 734): o maduro primeiro, depois o canteiro vazio ou a terra comum
+     * entre canteiros (Regra 289); de cada um, o mais perto de {@code from}, o lugar dele (Regra 741).
      */
-    static Optional<Found> work(ServerWorld world, BlockBox farm, boolean hasSeed, boolean fromFar) {
-        return work(world, farm, at -> hasSeed, at -> CropPatch.isRipe(world.getBlockState(at)), fromFar);
-    }
-
-    static Optional<Found> work(ServerWorld world, BlockBox farm, Predicate<BlockPos> hasSeed,
-                                Predicate<BlockPos> harvestable, boolean fromFar) {
+    static Optional<Found> work(ServerWorld world, BlockBox farm, Predicate<BlockPos> hasSeed, Predicate<BlockPos> harvestable,
+                                BlockPos from) {
         if (!world.isChunkLoaded(farm.getMinX() >> 4, farm.getMinZ() >> 4)
                 || !world.isChunkLoaded(farm.getMaxX() >> 4, farm.getMaxZ() >> 4)) {
             return Optional.empty();
@@ -59,25 +54,22 @@ final class OwnFarm {
         for (BlockPos at : BlockPos.iterate(farm.getMinX(), farm.getMinY() - SLOPE, farm.getMinZ(),
                 farm.getMaxX(), farm.getMaxY() + SLOPE, farm.getMaxZ())) {
 
-            if (harvestable.test(at) && ActiveArea.covers(world, at)) {
-                if (!fromFar) {
-                    return Optional.of(new Found(at.toImmutable(), FarmerWork.Chore.HARVEST));
-                }
-
+            if (isCloser(from, at, ripe) && harvestable.test(at) && ActiveArea.covers(world, at)) {
                 ripe = at.toImmutable();
             }
 
-            if ((fromFar || empty == null) && (CropPatch.isEmptyPlot(world, at) || isTillable(world, at))
+            if (ripe == null && isCloser(from, at, empty) && (CropPatch.isEmptyPlot(world, at) || isTillable(world, at))
                     && hasSeed.test(at) && ActiveArea.covers(world, at)) {
                 empty = at.toImmutable();
             }
         }
 
-        if (ripe != null) {
-            return Optional.of(new Found(ripe, FarmerWork.Chore.HARVEST));
-        }
+        return ripe != null ? Optional.of(new Found(ripe, FarmerWork.Chore.HARVEST))
+                : Optional.ofNullable(empty).map(plot -> new Found(plot, FarmerWork.Chore.SOW));
+    }
 
-        return Optional.ofNullable(empty).map(plot -> new Found(plot, FarmerWork.Chore.SOW));
+    private static boolean isCloser(BlockPos from, BlockPos at, @org.jspecify.annotations.Nullable BlockPos best) {
+        return best == null || from.getSquaredDistance(at) < from.getSquaredDistance(best);
     }
 
     /**
@@ -104,7 +96,7 @@ final class OwnFarm {
         return false;
     }
 
-    /** Ara a terra comum da roça antes de semear, tirando o mato de cima; diz se arou. */
+    /** Ara a terra comum da roça antes de semear, tirando o mato de cima; a já arada só perde o mato. Diz se preparou. */
     static boolean tillIfDirt(ServerWorld world, BlockPos at) {
         if (!isTillable(world, at)) {
             return false;
@@ -114,7 +106,9 @@ final class OwnFarm {
             world.breakBlock(at.up(), false);
         }
 
-        world.setBlockState(at, Blocks.FARMLAND.getDefaultState());
+        if (!CropPatch.isFarmland(world.getBlockState(at))) {
+            world.setBlockState(at, Blocks.FARMLAND.getDefaultState());
+        }
 
         return true;
     }

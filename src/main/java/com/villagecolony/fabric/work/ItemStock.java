@@ -15,18 +15,17 @@ import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.ChestCounts;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.ColonySupply;
 import com.villagecolony.fabric.integration.ConstructionPalette;
 import com.villagecolony.fabric.integration.CraftingLookup;
 import com.villagecolony.fabric.integration.StructureBlueprintReader;
+import com.villagecolony.fabric.integration.VillageGoods;
 import com.villagecolony.fabric.integration.VillageStructures;
 import net.minecraft.block.Block;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
@@ -42,16 +41,14 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Um pouco de tudo no estoque — regra do autor, 2026-10-11: <i>"a produção de blocos
- * de carpintaria e fundidor devem produzir um pouco de todos os itens possíveis para
- * criar um estoque de todos que futuras profissões vão precisar"</i>.
+ * O estoque das oficinas — Regra 707.
  *
- * <p>Os itens são os que as plantas do estilo da vila usam e os ingredientes deles,
- * descendo a receita até {@link #DEPTH} degraus, e todas as peças de madeira do jogo
- * ({@link #isWoodPiece}, autor 2026-10-12: "um pouco de todas as peças de madeira"); entram também os blocos
- * fabricáveis de pedra e metal (autor 2026-10-31), pela divisão do
- * {@link CraftFamily}. Cada um vai até a reserva da classe dele ({@link StockReserve}, ADR-062, Regra 340: 4, 12 ou 1;
- * a bancada do mod nunca), em rodízio. A obra vem antes: a ordem de estoque é uma
+ * <p>Os itens são os que as construções do estilo da vila usam e os ingredientes deles,
+ * descendo a receita até {@link #DEPTH} degraus, a escada de mão e as variações de madeira,
+ * pedra e cor ({@link VillageGoods#isVariation}, Regra 715), divididos entre os ofícios pelo
+ * {@link CraftFamily}. O que está fora da lista dos itens da vila ({@link VillageGoods}, Regra 714) não entra. Cada um
+ * vai até a reserva da classe dele ({@link StockReserve}, ADR-062, Regra 340: 16, 48 ou 2, e um só de cada barco; a
+ * bancada do mod nunca), em rodízio. A obra vem antes: a ordem de estoque é uma
  * tarefa de fabricação, e o artesão atende primeiro a peça que a obra espera
  * ({@code CraftingSteps.produceForWork}); com a obra aberta parada esperando material, nenhuma ordem de estoque abre e a
  * que está em curso cede a bancada (Regra 232).
@@ -65,7 +62,7 @@ public final class ItemStock {
         ServerMemory.register(ItemStock.class, ItemStock::clearAll);
     }
 
-    /** Os ofícios que guardam um pouco de tudo. */
+    /** Os ofícios que mantêm estoque. */
     static final List<TaskType> FAMILIES = List.of(TaskType.CRAFT_WOOD_MATERIAL, TaskType.CRAFT_STONE_MATERIAL,
             TaskType.CRAFT_METAL_MATERIAL);
 
@@ -124,6 +121,10 @@ public final class ItemStock {
 
     /** Uma vez por ciclo: abre as ordens de estoque das oficinas com artesão sem pedido (Regra 485). */
     public static void openOrders(ServerWorld world, Colony colony) {
+        ChestCounts.during(() -> search(world, colony)); // a procura só lê, e cada baú uma vez (Regra 772)
+    }
+
+    private static void search(ServerWorld world, Colony colony) {
         long now = world.getTime();
 
         ORDERS.keySet().removeIf(id -> VillageColonyMod.TASKS.find(id).filter(Task::isOpen).isEmpty());
@@ -142,7 +143,8 @@ public final class ItemStock {
     /** O artesão acabou de fechar {@code done}: a ordem seguinte nasce agora, e não no próximo ciclo (Regra 485). */
     static void refill(ServerWorld world, Task done) {
         if (FAMILIES.contains(done.type())) {
-            VillageColonyMod.COLONIES.find(done.colonyId()).ifPresent(colony -> refill(world, colony, done.type()));
+            VillageColonyMod.COLONIES.find(done.colonyId())
+                    .ifPresent(colony -> ChestCounts.during(() -> refill(world, colony, done.type())));
         }
     }
 
@@ -188,16 +190,25 @@ public final class ItemStock {
     }
 
     /** Se fazer este item tira material da obra aberta ou de um pedido que está esperando por ele (Regra 484). */
-    private static boolean takesWhatOthersNeed(
+    static boolean takesWhatOthersNeed(
             ServerWorld world, Colony colony, List<ColonyPos> chests, Item item, Set<Item> awaited) {
         return BuildReserve.takenFromTheBuild(world, colony, chests, item).isPresent()
+                || Crusher.needsTheCobbleOf(world, colony, chests, item) // Regra 644
+                || (ColonyChests.countIn(world, chests, Items.SAND) <= ValueGoods.KEEP_RAW
+                        && spendsAwaited(world, chests, item, Set.of(Items.SAND), DEPTH)) // Regra 762: a areia do vidro
+                || ColonySupply.strippedFrom(item).filter(log -> pathOf(log).endsWith("_log")
+                        && ColonyChests.countIn(world, chests, log) <= ValueGoods.KEEP_RAW).isPresent()
                 || (!awaited.isEmpty() && spendsAwaited(world, chests, item, awaited, DEPTH));
     }
 
     /** Desce a receita pelos degraus que a oficina faria: a corrente gasta lingote também na pepita. */
     private static boolean spendsAwaited(
             ServerWorld world, List<ColonyPos> chests, Item item, Set<Item> awaited, int depth) {
-        return CraftingLookup.billFor(world, item, ingredient -> ColonyChests.countIn(world, chests, ingredient) > 0)
+        if (ColonySupply.strippedFrom(item).filter(awaited::contains).isPresent()) {
+            return true; // descascar gasta a tora (Regra 674)
+        }
+
+        return CraftingLookup.billByStock(world, item, ingredient -> ColonyChests.countIn(world, chests, ingredient))
                 .or(() -> CraftingLookup.billFor(world, item, any -> true))
                 .filter(bill -> bill.ingredients().entrySet().stream().anyMatch(part -> awaited.contains(part.getKey())
                         || (depth > 0 && ColonyChests.countIn(world, chests, part.getKey()) < part.getValue()
@@ -311,6 +322,7 @@ public final class ItemStock {
         for (ResourceId id : VillageStructures.housesFor(style)) {
             HousePlans.READ.computeIfAbsent(id, missing -> StructureBlueprintReader.read(world, missing))
                     .map(plan -> com.villagecolony.fabric.integration.BiomeBlueprints.styledAt(world, colony.center(), plan))
+                    .map(plan -> ConstructionPalette.forStock(world, colony, plan))
                     .map(Blueprint::blocks)
                     .ifPresent(blocks -> blocks.forEach(block -> MinecraftTypeAdapter.toBlock(block.block())
                             .map(Block::asItem)
@@ -335,10 +347,12 @@ public final class ItemStock {
             layer = below;
         }
 
-        // Todas as peças de madeira do jogo, além das do estilo — autor, 2026-10-12.
-        Registries.ITEM.stream().filter(ItemStock::isWoodPiece).forEach(seen::add);
-        Registries.ITEM.stream().filter(item -> item instanceof BlockItem)
-                .filter(item -> FAMILIES.contains(CraftFamily.of(pathOf(item)))).forEach(seen::add);
+        // A mesma peça em toda madeira, pedra e cor, além das do estilo (Regras 59 e 715).
+        seen.add(Items.LADDER);
+        Registries.ITEM.stream().filter(VillageGoods::isVariation).forEach(seen::add);
+
+        seen.remove(Items.TRAPPED_CHEST); // Regra 660: só a obra que o pede o faz
+        seen.removeIf(item -> !VillageGoods.mayCreate(item)); // Regra 714
 
         // Sem argila, a reserva das oficinas acompanha a troca da obra (Regra 352).
         if (!ConstructionPalette.hasClay(world, colony)) {
@@ -350,25 +364,13 @@ public final class ItemStock {
         for (Item item : seen) {
             TaskType family = CraftFamily.of(pathOf(item));
 
-            if (FAMILIES.contains(family) && CraftingLookup.billFor(world, item, any -> true).isPresent()) {
+            if (FAMILIES.contains(family) && (ColonySupply.strippedFrom(item).isPresent()
+                    || CraftingLookup.billFor(world, item, any -> true).isPresent())) {
                 byFamily.computeIfAbsent(family, ignored -> new ArrayList<>()).add(item);
             }
         }
 
         return byFamily;
-    }
-
-    /** As famílias de peça de madeira que o carpinteiro guarda um pouco de cada. */
-    private static final List<TagKey<Item>> WOOD_PIECES = List.of(
-            ItemTags.WOODEN_STAIRS, ItemTags.WOODEN_SLABS, ItemTags.WOODEN_FENCES, ItemTags.FENCE_GATES,
-            ItemTags.WOODEN_DOORS, ItemTags.WOODEN_TRAPDOORS, ItemTags.WOODEN_PRESSURE_PLATES,
-            ItemTags.WOODEN_BUTTONS, ItemTags.SIGNS);
-
-    /** Se este item é peça de madeira: das famílias acima, ou escada de mão. */
-    static boolean isWoodPiece(Item item) {
-        ItemStack stack = new ItemStack(item);
-
-        return item == Items.LADDER || WOOD_PIECES.stream().anyMatch(stack::isIn);
     }
 
     static String pathOf(Item item) {

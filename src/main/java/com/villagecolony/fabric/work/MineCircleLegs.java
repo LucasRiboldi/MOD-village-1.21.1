@@ -13,11 +13,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /** Regras 119 e 468, ADR-080. Os marcos dão o rumo e as faixas abertas da escada dão o próximo passo. */
 final class MineCircleLegs {
     private static final int SAME_FLOOR = 3;
+    /** O lance seguinte costuma estar perto. Do fim de uma galeria até o degrau vale a rede inteira (Regra 670). */
     private static final int SEARCH_LIMIT = 256;
     private static final int RECHECK_TICKS = 10;
     private static final Map<Mine, Searches> SEARCHES = new WeakHashMap<>();
@@ -92,12 +94,13 @@ final class MineCircleLegs {
     /** Busca só no vão previsto, aceita a faixa alcançável e reconfere o próximo passo enquanto o mineiro anda. */
     private static Optional<BlockPos> through(
             ServerWorld world, Mine mine, BlockPos here, BlockPos marker, int direction) {
-        return cached(world, mine, new Leg(here, marker, direction), () -> MineWalk.toward(world, mine, here,
-                feet -> direction * (feet.getY() - here.getY()) > 0
-                        && Math.abs(feet.getY() - marker.getY()) <= 1
-                        && Math.abs(feet.getX() - marker.getX()) <= 2
-                        && Math.abs(feet.getZ() - marker.getZ()) <= 2, SEARCH_LIMIT)
-                .map(MineWalk.Leg::waypoint));
+        Predicate<BlockPos> nextLeg = feet -> direction * (feet.getY() - here.getY()) > 0
+                && Math.abs(feet.getY() - marker.getY()) <= 1
+                && Math.abs(feet.getX() - marker.getX()) <= 2
+                && Math.abs(feet.getZ() - marker.getZ()) <= 2;
+        int limit = direction > 0 ? MineWalk.ROUTE_LIMIT : SEARCH_LIMIT;
+        return cached(world, mine, new Leg(here, marker, direction),
+                () -> MineWalk.toward(world, mine, here, nextLeg, limit).map(MineWalk.Leg::waypoint));
     }
 
     /** O passo já achado vale por {@value #RECHECK_TICKS} tiques, enquanto continua aberto. */

@@ -8,7 +8,8 @@ import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.VillageFocus;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.ColonyDay;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
@@ -55,7 +56,7 @@ public final class EveningGathering {
     }
 
     public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(world -> {
+        TickCost.onWorldTick(EveningGathering.class, world -> {
             if (world.getRegistryKey().equals(World.OVERWORLD) && world.getTime() % EVERY == 0
                     && WorkClock.isGatheringTime(world.getTimeOfDay())) {
                 pass(world);
@@ -128,7 +129,7 @@ public final class EveningGathering {
     }
 
     private static void report(ServerWorld world, Colony colony, int called, int there) {
-        long day = world.getTimeOfDay() / WorkClock.DAY;
+        long day = ColonyDay.of(world);
 
         if (Math.floorMod(world.getTimeOfDay(), WorkClock.DAY) >= LAST_PASS
                 && !Long.valueOf(day).equals(REPORTED_DAY.put(colony.id(), day))) {

@@ -35,10 +35,10 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * O bunker da mina — Regras 434 e 435, ADR-077. No salão principal do primeiro nível e de cada terceiro depois dele (Regra 507), uma parede ganha a sala
+ * O bunker da mina — Regras 434 e 435, ADR-077. No salão principal de todo nível com salões (Regra 738), uma parede ganha a sala
  * escondida em vez da espinha da rede; a sala é aberta e mobiliada de uma vez, com itens que aparecem (como o arco da
- * boca). Vale o bunker mais fundo: as camas dos de cima são levadas para ele. O mineiro dentro da mina se vincula à
- * cama livre dele, fora das regras das camas da vila; no dia de folga, sobe ({@link MinerDayOff}).
+ * boca). Cada bunker fica com as camas dele (Regra 608). O mineiro dentro da mina se vincula à cama livre do mais perto,
+ * fora das regras das camas da vila; no dia de folga, sobe ({@link MinerDayOff}).
  */
 public final class MineBunkers {
 
@@ -48,7 +48,10 @@ public final class MineBunkers {
     /** Quanto abaixo da boca o mineiro precisa estar para contar como dentro da mina. */
     static final int INSIDE = 6;
 
-    /** Salões já decididos nesta sessão: com bunker, sem bunker no nível ou sem parede livre. */
+    /** Quanto mais perto, na altura, outro bunker precisa estar para o mineiro trocar de cama. */
+    static final int CLOSER = 12;
+
+    /** Salões já decididos nesta sessão: com bunker ou sem parede livre. */
     private static final Set<ColonyPos> DECIDED = new HashSet<>();
 
     private static final Set<BlockPos> RESERVED = new HashSet<>();
@@ -72,10 +75,6 @@ public final class MineBunkers {
             DECIDED.add(center);
             return true;
         }
-        if (!MineBunker.atLevel(MineEntrance.levelsDown(world, mine.colonyId(), mine))) {
-            DECIDED.add(center);
-            return true;
-        }
         boolean awaitingChunk = false;
         for (Side side : Side.values()) {
             ColonyPos wall = MineRounds.atWall(center, side);
@@ -92,7 +91,6 @@ public final class MineBunkers {
                 continue;
             }
             mine.graph().recordRound(new MineRound(wall, List.of(), true));
-            carryBeds(world, mine, bunker);
             mine.graph().recordBunker(bunker);
             reserveBeds(world, bunker);
             DECIDED.add(center);
@@ -183,52 +181,7 @@ public final class MineBunkers {
     }
 
     /**
-     * O bunker acompanha a frente (Regra 435): as camas dos bunkers de cima saem, e quem dormia nelas esquece a cama
-     * para se vincular ao novo.
-     *
-     * @return quantas camas foram levadas
-     */
-    static int carryBeds(ServerWorld world, Mine mine, MineBunker deeper) {
-        int carried = 0;
-        Set<BlockPos> heads = new HashSet<>();
-        for (MineBunker old : mine.graph().bunkers()) {
-            if (old.equals(deeper)) {
-                continue;
-            }
-            for (int slot = 0; slot < MineBunker.BEDS; slot++) {
-                BlockPos foot = MinecraftTypeAdapter.toBlockPos(old.bedFoot(slot));
-                BlockPos head = MinecraftTypeAdapter.toBlockPos(old.bedHead(slot));
-                if (world.isChunkLoaded(foot) && world.isChunkLoaded(head)
-                        && matchesBed(world, old, slot)) {
-                    world.setBlockState(head, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.SKIP_DROPS);
-                    world.setBlockState(foot, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.SKIP_DROPS);
-                    RESERVED.remove(head);
-                    heads.add(head);
-                    carried++;
-                }
-            }
-        }
-        if (heads.isEmpty()) {
-            return 0;
-        }
-        for (Worker worker : VillageColonyMod.WORKERS.ofColony(mine.colonyId())) {
-            if (world.getEntity(worker.villagerId()) instanceof VillagerEntity villager
-                    && BedChoice.homeOf(world, villager).filter(heads::contains).isPresent()) {
-                villager.getBrain().forget(net.minecraft.entity.ai.brain.MemoryModuleType.HOME);
-            }
-        }
-        VillageColonyMod.LOGGER.info("VC_MINE_BUNKER_MOVE mine={} to={} beds={} rule=435", mine.id(),
-                    deeper.wall(), carried);
-        return carried;
-    }
-
-    /** O bunker que vale: o mais fundo da mina (Regra 435). */
-    static Optional<MineBunker> active(Mine mine) {
-        return mine.graph().bunkers().stream().min(Comparator.comparingInt(bunker -> bunker.wall().y()));
-    }
-
-    /**
-     * A cada {@value #CHECK_EVERY} tiques: o mineiro dentro da mina se vincula à cama livre do bunker mais fundo; no dia
+     * A cada {@value #CHECK_EVERY} tiques: o mineiro dentro da mina se vincula à cama livre do bunker mais perto; no dia
      * de folga (Regra 435) ele ganha uma cama livre da superfície e sobe.
      */
     static void pass(ServerWorld world) {
@@ -239,16 +192,17 @@ public final class MineBunkers {
             lastCheck = now;
         }
         for (Mine mine : VillageColonyMod.MINES.all()) {
+            if (check) {
+                MineBunkerCare.keepArchways(world, mine.colonyId());
+                mine.retired().forEach(site -> leave(world, site.layout()));
+            }
+            MineRelocation.climbAtRest(world, mine.colonyId());
             if (mine.graph().bunkers().isEmpty()) {
                 continue;
             }
-            Optional<MineBunker> front = active(mine).filter(room -> loaded(world, room));
-            if (check) {
-                front.ifPresent(room -> carryBeds(world, mine, room));
-            }
-            front.ifPresent(room -> reserveBeds(world, room));
             for (MineBunker room : mine.graph().bunkers()) {
                 if (loaded(world, room)) {
+                    reserveBeds(world, room);
                     if (check) {
                         MineBunkerCare.keep(world, mine, room);
                     }
@@ -283,35 +237,65 @@ public final class MineBunkers {
     }
 
     /**
-     * Vincula o mineiro à cama livre do bunker mais fundo, pondo a cama se o lugar está vazio (Regras 434 e 435).
+     * Vincula o mineiro à cama livre do bunker mais perto dele, pondo a cama se o lugar está vazio (Regras 434 e 608).
+     * Quem já tem cama de bunker só troca por outra ao menos {@value #CLOSER} blocos mais perto na altura.
      *
      * @return se ele ganhou cama de bunker
      */
     static boolean bind(ServerWorld world, Mine mine, VillagerEntity miner) {
-        Optional<MineBunker> front = active(mine).filter(bunker -> loaded(world, bunker));
-        if (front.isEmpty()) {
-            return false;
-        }
-        MineBunker bunker = front.get();
-        Optional<BlockPos> home = BedChoice.homeOf(world, miner);
-        for (int slot = 0; slot < MineBunker.BEDS; slot++) {
-            if (home.filter(MinecraftTypeAdapter.toBlockPos(bunker.bedHead(slot))::equals).isPresent()
-                    && world.getBlockState(home.get()).getBlock() instanceof BedBlock) {
+        Optional<BlockPos> home = BedChoice.homeOf(world, miner).filter(MineBunkers::isBunkerBed)
+                .filter(bed -> world.getBlockState(bed).getBlock() instanceof BedBlock);
+        int here = miner.getBlockY();
+        List<MineBunker> rooms = mine.graph().bunkers().stream().filter(room -> loaded(world, room))
+                .sorted(Comparator.comparingInt(room -> Math.abs(room.wall().y() - here))).toList();
+
+        for (MineBunker bunker : rooms) {
+            if (home.filter(bed -> Math.abs(bed.getY() - here) - Math.abs(bunker.wall().y() - here) < CLOSER).isPresent()) {
                 return false;
             }
+            Optional<Integer> slot = freeSlot(world, mine, bunker);
+            if (slot.isEmpty()) {
+                continue;
+            }
+            BlockPos foot = MinecraftTypeAdapter.toBlockPos(bunker.bedFoot(slot.get()));
+            if (!(world.getBlockState(foot).getBlock() instanceof BedBlock)) {
+                placeBed(world, bunker, slot.get());
+            }
+            if (VillageFoundation.giveHome(world, miner, foot)) {
+                VillageColonyMod.LOGGER.info("VC_MINE_BUNKER_BED miner={} bed={} slot={} rule=434",
+                        miner.getUuid().toString().substring(0, 8), foot.toShortString(), slot.get());
+                return true;
+            }
         }
-        Optional<Integer> slot = freeSlot(world, mine, bunker);
-        if (slot.isEmpty()) {
-            return false;
+        return false;
+    }
+
+    /**
+     * Regra 670. A mina mudou de lugar: a cama do bunker velho deixa de ser a casa do mineiro e continua reservada, para
+     * ninguém da vila descer até ela. Ele ganha a cama do bunker novo, ou uma da superfície.
+     */
+    static void leave(ServerWorld world, Mine old) {
+        var storage = world.getPointOfInterestStorage();
+        for (MineBunker room : old.graph().bunkers()) {
+            Set<BlockPos> heads = new HashSet<>();
+            for (int slot = 0; slot < MineBunker.BEDS; slot++) {
+                heads.add(MinecraftTypeAdapter.toBlockPos(room.bedHead(slot)));
+            }
+            for (Worker worker : VillageColonyMod.WORKERS.ofColony(old.colonyId())) {
+                if (world.getEntity(worker.villagerId()) instanceof VillagerEntity miner
+                        && BedChoice.homeOf(world, miner).filter(heads::contains).isPresent()) {
+                    if (miner.isSleeping()) {
+                        miner.wakeUp();
+                    }
+                    miner.getBrain().forget(net.minecraft.entity.ai.brain.MemoryModuleType.HOME);
+                }
+            }
+            if (loaded(world, room)) {
+                heads.stream().filter(head -> storage.getFreeTickets(head) > 0).forEach(head -> storage.getPosition(
+                        type -> type.matchesKey(net.minecraft.world.poi.PointOfInterestTypes.HOME),
+                        (type, at) -> at.equals(head), head, 1));
+            }
         }
-        BlockPos foot = MinecraftTypeAdapter.toBlockPos(bunker.bedFoot(slot.get()));
-        if (!(world.getBlockState(foot).getBlock() instanceof BedBlock)) {
-            placeBed(world, bunker, slot.get());
-        }
-        VillageFoundation.giveHome(world, miner, foot);
-        VillageColonyMod.LOGGER.info("VC_MINE_BUNKER_BED miner={} bed={} slot={} rule=434",
-                miner.getUuid().toString().substring(0, 8), foot.toShortString(), slot.get());
-        return true;
     }
 
     private static boolean matchesBed(ServerWorld world, MineBunker room, int slot) {

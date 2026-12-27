@@ -73,6 +73,98 @@ public class NightHomeRangeGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 772: ao cair a noite a vila inteira tem o caminho conferido aos poucos, e não no mesmo tique. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "night_home_queue", tickLimit = 40)
+    public void theVillageIsCheckedAFewVillagersAtATime(TestContext context) {
+        BlockPos center = new BlockPos(1, 1, 1);
+        ColonyFixture fixture = ColonyFixture.colonyAt(context, center);
+        fixture.colony().restoreBounds(VillageBounds.block(
+                MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(center))));
+        java.util.List<VillagerEntity> villagers = new java.util.ArrayList<>();
+        ServerWorld world = context.getWorld();
+        long now = world.getTime();
+
+        try {
+            for (int i = 0; i < 5; i++) {
+                VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, center.add(2 + i, 0, 2));
+                villager.setAiDisabled(true);
+                villagers.add(villager);
+                fixture.owning(villager.getUuid());
+                VillageColonyMod.WORKERS.register(villager.getUuid(), fixture.colony().id());
+            }
+
+            int first = NightHome.passOver(world, fixture.colony(), now);
+            int rest = 0;
+
+            for (int pass = 1; pass < 5; pass++) {
+                rest += NightHome.passOver(world, fixture.colony(), now + pass * 20L);
+            }
+
+            context.assertTrue(first == NightHome.PER_PASS,
+                    "Regra 772: " + first + " moradores procuraram caminho no mesmo tique");
+            context.assertTrue(first + rest == 5, "Regra 772: " + (first + rest) + " de 5 moradores foram conferidos");
+        } finally {
+            villagers.forEach(VillagerEntity::discard);
+            fixture.cleanUp();
+        }
+        context.complete();
+    }
+
+    /** Regra 711: dentro da vila, sem cama e sem caminho até o centro, ele volta mesmo andando pelo fundo do vale. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "night_home_valley", tickLimit = 40)
+    public void aVillagerWithoutABedLeavesTheValleyInsideTheVillage(TestContext context) {
+        withoutABedInside(context, true);
+    }
+
+    /** Regra 711: com caminho até o centro, o morador sem cama fica onde está. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "night_home_valley", tickLimit = 40)
+    public void aVillagerWithoutABedStaysWhereItCanWalkToTheCenter(TestContext context) {
+        withoutABedInside(context, false);
+    }
+
+    /** O centro no alto, a 6 blocos do chão da arena; com {@code valley}, sem escada até ele. */
+    private static void withoutABedInside(TestContext context, boolean valley) {
+        ServerWorld world = context.getWorld();
+        BlockPos center = new BlockPos(1, 7, 1);
+        BlockPos floor = new BlockPos(1, 1, 1);
+        ColonyFixture fixture = ColonyFixture.colonyAt(context, center);
+        BlockPos middle = context.getAbsolutePos(center);
+        fixture.colony().restoreBounds(new VillageBounds(middle.getX() - 40, middle.getY() - 20, middle.getZ() - 40,
+                middle.getX() + 40, middle.getY() + 20, middle.getZ() + 40));
+
+        for (BlockPos at : BlockPos.iterate(floor.add(-1, -1, -1), floor.add(13, 9, 3))) {
+            int x = at.getX() - floor.getX();
+            int y = at.getY() - floor.getY();
+            // O patamar do centro até x=2; a escada desce de 1 em 1 até o fundo, que vai de x=8 a x=13.
+            int ground = x <= 2 ? 5 : valley ? -1 : Math.max(-1, 7 - x);
+            context.setBlockState(at, y <= ground ? Blocks.STONE : Blocks.AIR);
+        }
+
+        VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, floor.add(9, 0, 1));
+
+        try {
+            fixture.owning(villager.getUuid());
+            VillageColonyMod.WORKERS.register(villager.getUuid(), fixture.colony().id());
+            villager.setAiDisabled(true);
+            villager.setOnGround(true);
+            context.assertFalse(NightHome.check(world, villager, villager.getUuid()),
+                    "o morador foi levado na primeira conferência");
+            BlockPos walked = context.getAbsolutePos(floor.add(13, 0, 1));
+            villager.refreshPositionAndAngles(walked.getX() + 0.5, walked.getY(), walked.getZ() + 0.5, 0, 0);
+            villager.setOnGround(true);
+            boolean taken = NightHome.check(world, villager, villager.getUuid());
+
+            context.assertTrue(taken == valley && (valley ? villager.getBlockPos().isWithinDistance(middle, 4)
+                            : villager.getBlockPos().equals(walked)),
+                    "Regra 711: " + (valley ? "sem caminho até o centro, ele ficou no vale em "
+                            : "com caminho até o centro, ele foi levado para ") + villager.getBlockPos().toShortString());
+        } finally {
+            villager.discard();
+            fixture.cleanUp();
+        }
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "night_home_range", tickLimit = 40)
     public void aVillagerFarFromItsBedWalksHomeInsteadOfTeleporting(TestContext context) {
         walksHome(context, 32, false);

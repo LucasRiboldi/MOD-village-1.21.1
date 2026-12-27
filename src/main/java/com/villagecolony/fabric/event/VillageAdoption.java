@@ -380,7 +380,7 @@ final class VillageAdoption {
             }
 
             if (created) {
-                int trees = VillageForest.seedInitial(world, colony);
+                int trees = VillageForest.seedInitial(world, colony) + com.villagecolony.fabric.integration.OuterTreeBelt.seed(world, colony);
                 // Dois de cada bicho de criação, sorteados na caixa da vila (regra do autor, 2026-10-20).
                 VillageFarmAnimals.seedInitial(world, colony);
                 VillageColonyMod.LOGGER.info(

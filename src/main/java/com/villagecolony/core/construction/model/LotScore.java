@@ -30,9 +30,9 @@ public final class LotScore {
     /** A nota de um lote pelo canto e pelo tamanho dele, para a vila com o centro dado. */
     public static double of(int centerX, int centerY, int centerZ, int originX, int originY, int originZ,
                             int sizeX, int sizeZ, int pathLength) {
-        double middleX = originX + sizeX / 2.0;
-        double middleZ = originZ + sizeZ / 2.0;
-        double distance = Math.hypot(middleX - centerX, middleZ - centerZ);
+        double dx = originX + sizeX / 2.0 - centerX;
+        double dz = originZ + sizeZ / 2.0 - centerZ;
+        double distance = Math.sqrt(dx * dx + dz * dz); // e não hypot, bem mais lento: a procura faz milhares
 
         return distance + HEIGHT_WEIGHT * Math.abs(originY - centerY) + PATH_WEIGHT * pathLength;
     }

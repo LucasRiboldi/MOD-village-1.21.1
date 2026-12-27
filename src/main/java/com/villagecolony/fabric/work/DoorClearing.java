@@ -27,7 +27,7 @@ import java.util.List;
  * A frente da porta fica livre — Regra 356 (autor, 2026-11-25, jogo da 0.4.136: "no mínimo os aldeões devem limpar a
  * entrada da casa"). O Zelador tira o chão natural que tapa a porta térrea, na altura dela e da cabeça, nas
  * {@value #STEPS} colunas de fora em linha reta. A areia de cima sai junto, para não cair de novo; o piso que faltar
- * embaixo vira chão do bioma. O caminho alto demais sai também, e a caixa da praça ou da rua não protege o chão do
+ * embaixo da coluna colada à porta vira chão do bioma (Regra 743). O caminho alto demais sai também, e a caixa da praça ou da rua não protege o chão do
  * mundo (Regra 505). O que é peça da vila, obra da colônia ou chão do jogador fica.
  */
 final class DoorClearing {
@@ -92,7 +92,8 @@ final class DoorClearing {
                     changed += free(world, column.up(up));
                 }
 
-                changed += floor(world, column.down());
+                // A segunda coluna, um bloco abaixo, já é degrau: enchê-la desfazia o plano de alturas (Regra 743).
+                changed += step == 1 ? floor(world, column.down()) : 0;
             }
         }
 

@@ -145,11 +145,11 @@ public final class LocateFallbackGameTest implements FabricGameTest {
     }
 
     /**
-     * O pastor sem ovelha com lã solta a tarefa, e na terceira busca a lã
-     * aparece — playtest de 2026-10-03, meia hora segurando a tarefa calado.
+     * O pastor sem ovelha com lã solta a tarefa em vez de segurá-la calado, e a lã não surge nem na quarta busca: o pedido
+     * espera a ovelha (Regra 769).
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "locate_fallback")
-    public void aShepherdWithNoWoollySheepLetsGoAndTheFourthSearchStocksWool(TestContext context) {
+    public void aShepherdWithNoWoollySheepLetsGoAndTheOrderWaits(TestContext context) {
         ServerWorld world = context.getWorld();
         Scene scene = Scene.of(context);
         UUID shepherd = UUID.randomUUID();
@@ -174,9 +174,9 @@ public final class LocateFallbackGameTest implements FabricGameTest {
 
             int wool = ChestWithdrawer.countIn(world, scene.builderChest, Items.WHITE_WOOL)
                     + ChestWithdrawer.countIn(world, scene.smelterChest, Items.WHITE_WOOL);
-            context.assertTrue(wool == 4,
-                    "na quarta busca vazia as quatro lãs deviam aparecer num baú da vila: " + wool);
-            context.assertFalse(task.isOpen(), "entregue a lã, a tarefa de tosquia acaba");
+            context.assertTrue(wool == 0, "Regra 769: na quarta busca vazia " + wool + " lãs surgiram num baú da vila");
+            context.assertTrue(task.isOpen() && !task.isHeld(),
+                    "Regra 769: o pedido de lã devia esperar a ovelha, e está " + task.state());
         } finally {
             EmptySweeps.found(scene.colony.id(), ResourceType.WHITE_WOOL);
             scene.forget();

@@ -25,7 +25,8 @@ import java.util.List;
  * {@link LotSeeking#seek} do ciclo, com o mesmo prazo de
  * {@link PlanningBudget#DEADLINE_MS}, e só <b>continua</b> uma varredura já em
  * curso — nunca começa uma, nunca abre reparo, nunca passa à frente de obra
- * aberta.
+ * aberta. Com obra em curso, a passagem só escolhe o lote seguinte para o
+ * lenhador adiantar o corte ({@link LotAhead}, Regra 761).
  *
  * <p>Uma passagem por segundo, para uma colônia só: o custo fica em até
  * 15 ms de varredura por segundo. Sem jogador no mundo não roda — o servidor
@@ -52,15 +53,21 @@ final class SweepCadence {
     }
 
     /**
-     * Continua a varredura desta colônia, se ela está no meio de uma.
+     * Continua a varredura desta colônia, se ela está no meio de uma, ou a escolha do lote seguinte durante a obra.
      *
      * @return se houve passagem
      */
     static boolean passFor(ServerWorld world, Colony colony) {
         // A obra que o save trouxe também ocupa a vaga: ela renasce no
         // planejador do ciclo, e abrir lote antes disso dava duas obras.
-        if (VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).isPresent()
-                || VillageColonyMod.CONSTRUCTIONS.pendingOf(colony.id()).isPresent()
+        var open = VillageColonyMod.CONSTRUCTIONS.openOf(colony.id());
+
+        if (open.isPresent()) {
+            // Só o lenhador usa o lote seguinte (Regra 761), e a escolha dele cabe no mesmo prazo (Regra 772).
+            return SweepDeadline.within(PlanningBudget.DEADLINE_MS, () -> LotAhead.look(world, colony, open.get()));
+        }
+
+        if (VillageColonyMod.CONSTRUCTIONS.pendingOf(colony.id()).isPresent()
                 || !SweepState.stillLookingForALot(colony.id())
                 || RoadExtension.isGrowing(colony.id())
                 || !ColonyAbandonment.plansConstruction(colony)) {

@@ -86,6 +86,25 @@ public class VillageMealsGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 630: a carne assada vai à mesa antes da horta; uma serve quatro adultos. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_meals")
+    public void supperServesTheRoastMeatFirst(TestContext context) {
+        Scene scene = scene(context, 500);
+        scene.chest().setStack(1, new ItemStack(Items.CARROT, 32));
+        scene.chest().setStack(2, new ItemStack(Items.COOKED_BEEF, 3));
+
+        try {
+            VillageMeals.serve(context.getWorld(), scene.colony());
+
+            context.assertTrue(scene.chest().count(Items.COOKED_BEEF) == 2,
+                    "Regra 630: a ceia devia servir uma carne assada, e sobraram " + scene.chest().count(Items.COOKED_BEEF) + " de 3");
+        } finally {
+            scene.fixture().cleanUp();
+        }
+
+        context.complete();
+    }
+
     /**
      * A ceia deixa no baú um par da comida do rebanho — D2, decisão do autor de 2026-10-21.
      *

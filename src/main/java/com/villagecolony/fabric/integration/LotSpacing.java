@@ -5,6 +5,8 @@ import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.world.GeneratedVillages;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.Optional;
@@ -12,7 +14,8 @@ import java.util.UUID;
 
 /**
  * Construção nova nasce a no mínimo {@link #GAP} blocos de qualquer outra construção — Regra 124
- * (decisão D1 do autor, 2026-10-27). O caminho pode encostar no lote: só construção e boca de mina contam.
+ * (decisão D1 do autor, 2026-10-27) —, inclusive das casas que o jogo gerou (Regra 704). O caminho pode encostar no lote:
+ * só construção e boca de mina contam.
  */
 public final class LotSpacing {
 
@@ -55,6 +58,25 @@ public final class LotSpacing {
 
             return !(origin.x() == originX && origin.z() == originZ) && overlaps(minX, minZ, maxX, maxZ, origin, end);
         }).isPresent();
+    }
+
+    /** Se a pegada fica a menos de {@link #GAP} de uma casa da vila gerada (Regra 704); rua, roça e enfeite não contam. */
+    static boolean tooCloseToOriginal(ServerWorld world, int originX, int originZ, ColonyPos size) {
+        int minX = originX - GAP;
+        int minZ = originZ - GAP;
+        int maxX = originX + size.x() - 1 + GAP;
+        int maxZ = originZ + size.z() - 1 + GAP;
+
+        for (int chunkX = minX >> 4; chunkX <= maxX >> 4; chunkX++) {
+            for (int chunkZ = minZ >> 4; chunkZ <= maxZ >> 4; chunkZ++) {
+                if (GeneratedVillages.structuresAt(world, chunkX << 4, chunkZ << 4).stream()
+                        .anyMatch(house -> house.intersectsXZ(minX, minZ, maxX, maxZ))) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static boolean overlaps(int minX, int minZ, int maxX, int maxZ, ColonyPos min, ColonyPos max) {

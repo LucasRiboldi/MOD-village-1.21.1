@@ -7,6 +7,7 @@ import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.entity.Entity;
@@ -46,8 +47,6 @@ final class ShepherdRound {
     /** A que distância da frente do curral ele conta e fecha. */
     static final int REACH = 3;
 
-    private static final long DAY_TICKS = 24_000L;
-
     static final class Round {
         final Colony colony;
         final List<ShepherdPens.Pen> pens;
@@ -66,7 +65,7 @@ final class ShepherdRound {
         }
     }
 
-    private static final Map<UUID, Round> ROUNDS = new HashMap<>();
+    static final Map<UUID, Round> ROUNDS = new HashMap<>();
 
     /** Pastor → o dia da última ronda. */
     private static final Map<UUID, Long> DONE = new HashMap<>();
@@ -76,7 +75,7 @@ final class ShepherdRound {
 
     /** O dia do mundo, que vira à meia-noite do relógio do jogo. */
     static long dayOf(ServerWorld world) {
-        return Math.floorDiv(world.getTimeOfDay(), DAY_TICKS);
+        return ColonyDay.of(world);
     }
 
     static boolean isWalking(UUID shepherd) {

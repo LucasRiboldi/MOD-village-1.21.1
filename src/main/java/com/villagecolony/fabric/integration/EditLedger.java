@@ -6,7 +6,7 @@ import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.content.ModContent;
 import com.villagecolony.fabric.world.GeneratedVillages;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -79,7 +79,7 @@ public final class EditLedger {
     }
 
     public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(world -> {
+        TickCost.onWorldTick(EditLedger.class, world -> {
             if (world.getRegistryKey().equals(World.OVERWORLD) && world.getTime() % 100 == 0) {
                 watch(world);
             }

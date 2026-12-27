@@ -1,7 +1,9 @@
 package com.villagecolony.fabric.integration;
 
 import com.villagecolony.core.construction.model.VillageBlend;
+import com.villagecolony.core.construction.model.VillageCore;
 import com.villagecolony.core.construction.model.VillageSurface;
+import com.villagecolony.core.construction.model.VillageTerraces;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.structure.PoolStructurePiece;
@@ -83,8 +85,55 @@ public class VillagePiecesGameTest implements FabricGameTest {
     }
 
     /**
-     * Regra 305: a casa ganha um patamar de 2 colunas no piso em volta, e a entrada de cada porta é a primeira coluna à
-     * frente dela sem bloco da estrutura, também no piso — mesmo dentro da caixa do molde.
+     * Regra 747: numa ladeira de 1 bloco a cada 4, as casas nascem em patamares de 4 em 4, e as da mesma faixa, na mesma altura. Sem
+     * os patamares, cada casa ficava na altura do meio dela.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_pieces_terraces", tickLimit = 5)
+    public void theHousesOfAHillAreBornOnTerraces(TestContext context) {
+        StructureTemplateManager templates = context.getWorld().getStructureTemplateManager();
+        int size = 96;
+        List<StructurePiece> houses = new java.util.ArrayList<>();
+
+        for (int x = 6; x < 84; x += 20) {
+            houses.add(house(templates, new BlockPos(x, 80, 20)));
+            houses.add(house(templates, new BlockPos(x, 80, 50)));
+        }
+
+        StructureStart start = new StructureStart(
+                context.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_PLAINS),
+                new ChunkPos(0, 0), 0, new StructurePiecesList(houses));
+        int[][] natural = new int[size][size];
+        VillageSurface.Kind[][] kinds = new VillageSurface.Kind[size][size];
+
+        for (int x = 0; x < size; x++) {
+            java.util.Arrays.fill(natural[x], 80 + x / 4);
+            java.util.Arrays.fill(kinds[x], VillageSurface.Kind.FREE);
+        }
+
+        VillageBlend.Area all = new VillageBlend.Area(0, 0, size - 1, size - 1);
+        VillageCore core = VillageCore.of(all, size, size);
+        java.util.Map<Long, Integer> aprons = new java.util.HashMap<>();
+
+        VillagePieces.settle(start, natural, kinds, core, all, 0, 0, templates, context.getWorld().getRegistryManager(),
+                new java.util.HashMap<>(), aprons, VillageTerraces.cut(natural, kinds, core, 63));
+
+        java.util.Set<Integer> levels = new java.util.TreeSet<>(aprons.values());
+
+        context.assertTrue(levels.size() > 1, "a ladeira de 23 blocos ficou com um patamar só: " + levels);
+        context.assertTrue(levels.stream().map(level -> Math.floorMod(level, VillageTerraces.STEP)).distinct().count() == 1,
+                "Regra 747: casa fora do patamar, nas alturas " + levels);
+
+        for (int i = 0; i < houses.size(); i += 2) {
+            context.assertTrue(houses.get(i).getBoundingBox().getMinY() == houses.get(i + 1).getBoundingBox().getMinY(),
+                    "Regra 747: as duas casas da mesma faixa ficaram em alturas diferentes");
+        }
+
+        context.complete();
+    }
+
+    /**
+     * Regra 305: a casa ganha pelo menos 2 colunas de patamar no piso em volta (até 8, Regra 730), e a entrada de cada porta
+     * é a primeira coluna à frente dela sem bloco da estrutura, também no piso — mesmo dentro da caixa do molde.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_pieces_apron", tickLimit = 5)
     public void aHouseGetsAnApronAndAnEntryOnItsFloor(TestContext context) {
@@ -110,7 +159,7 @@ public class VillagePiecesGameTest implements FabricGameTest {
 
         VillagePieces.settle(start, natural, kinds, com.villagecolony.core.construction.model.VillageCore.of(all, size,
                 size), all, 0, 0, templates, context.getWorld().getRegistryManager(),
-                doors, aprons);
+                doors, aprons, VillageTerraces.NONE);
 
         BlockBox box = house.getBoundingBox();
         int floor = box.getMinY() + house.getGroundLevelDelta() - 1;
@@ -133,6 +182,88 @@ public class VillagePiecesGameTest implements FabricGameTest {
                             "Regra 305: o patamar em " + x + "," + z + " não ficou em " + apron + ": " + natural[x][z]);
                 }
             }
+        }
+
+        context.complete();
+    }
+
+    /** Regra 730: numa encosta suave, a casa nasce com oito blocos retos nos quatro lados, e dali o chão vai de 1 em 1. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_pieces_yard", tickLimit = 5)
+    public void aHouseIsBornOnEightFlatBlocks(TestContext context) {
+        StructureTemplateManager templates = context.getWorld().getStructureTemplateManager();
+        var registries = context.getWorld().getRegistryManager();
+        int size = 64;
+        PoolStructurePiece house = house(templates, new BlockPos(28, 100, 28));
+        StructureStart start = new StructureStart(registries.get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_PLAINS),
+                new ChunkPos(0, 0), 0, new StructurePiecesList(List.<StructurePiece>of(house)));
+        int[][] natural = new int[size][size];
+        VillageSurface.Kind[][] kinds = new VillageSurface.Kind[size][size];
+
+        for (int x = 0; x < size; x++) {
+            java.util.Arrays.fill(natural[x], 80 + x / 3);
+            java.util.Arrays.fill(kinds[x], VillageSurface.Kind.FREE);
+        }
+
+        VillageBlend.Area all = new VillageBlend.Area(0, 0, size - 1, size - 1);
+        java.util.Map<Long, Integer> doors = new java.util.HashMap<>();
+        java.util.Map<Long, Integer> aprons = new java.util.HashMap<>();
+        var core = VillagePieces.coreOf(start, natural, kinds, 0, 0, templates, registries);
+
+        VillagePieces.settle(start, natural, kinds, core, all, 0, 0, templates, registries, doors, aprons,
+                VillageTerraces.NONE);
+
+        VillageBlend.Shape shape = VillageBlend.shape(natural, kinds, core, all);
+        BlockBox box = house.getBoundingBox();
+        int middle = (box.getMinZ() + box.getMaxZ()) / 2;
+        int level = shape.target(box.getMinX() - 1, middle, 0);
+
+        for (int away = 1; away <= 10; away++) {
+            for (int x : new int[] {box.getMinX() - away, box.getMaxX() + away}) {
+                int height = shape.target(x, middle, natural[x][middle]);
+
+                context.assertTrue(away > 8 ? Math.abs(height - level) <= away - 8 : height == level,
+                        "Regra 730: a " + away + " blocos da casa, o chão nasce em " + height + " e não em " + level);
+            }
+        }
+
+        context.complete();
+    }
+
+    /** Regra 766: o chão entre duas casas já nasce reto, sem o calombo do meio. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_pieces_gap", tickLimit = 5)
+    public void theGroundBetweenTwoHousesIsBornFlat(TestContext context) {
+        StructureTemplateManager templates = context.getWorld().getStructureTemplateManager();
+        var registries = context.getWorld().getRegistryManager();
+        int size = 80;
+        PoolStructurePiece west = house(templates, new BlockPos(16, 100, 30));
+        PoolStructurePiece east = house(templates, new BlockPos(56, 100, 30));
+        StructureStart start = new StructureStart(registries.get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_PLAINS),
+                new ChunkPos(0, 0), 0, new StructurePiecesList(List.<StructurePiece>of(west, east)));
+        int[][] natural = new int[size][size];
+        VillageSurface.Kind[][] kinds = new VillageSurface.Kind[size][size];
+        int from = west.getBoundingBox().getMaxX() + 1;
+        int to = east.getBoundingBox().getMinX() - 1;
+        int hump = (from + to) / 2;
+
+        for (int x = 0; x < size; x++) {
+            java.util.Arrays.fill(natural[x], 80 + Math.max(0, 5 - Math.abs(x - hump)));
+            java.util.Arrays.fill(kinds[x], VillageSurface.Kind.FREE);
+        }
+
+        VillageBlend.Area all = new VillageBlend.Area(0, 0, size - 1, size - 1);
+        var core = VillagePieces.coreOf(start, natural, kinds, 0, 0, templates, registries);
+
+        VillagePieces.settle(start, natural, kinds, core, all, 0, 0, templates, registries, new java.util.HashMap<>(),
+                new java.util.HashMap<>(), VillageTerraces.NONE);
+
+        VillageBlend.Shape shape = VillageBlend.shape(natural, kinds, core, all);
+        int middle = (west.getBoundingBox().getMinZ() + west.getBoundingBox().getMaxZ()) / 2;
+        int level = shape.target(from, middle, 0);
+
+        for (int x = from; x <= to; x++) {
+            int height = shape.target(x, middle, natural[x][middle]);
+
+            context.assertTrue(height == level, "Regra 766: entre as casas o chão nasce em " + height + " e não em " + level);
         }
 
         context.complete();
@@ -213,13 +344,16 @@ public class VillagePiecesGameTest implements FabricGameTest {
             PoolStructurePiece fisher = piece(templates, "minecraft:village/taiga/houses/taiga_fisher_cottage_1", at, rotation);
             PoolStructurePiece mason = piece(templates, "minecraft:village/taiga/houses/taiga_masons_house_1",
                     at.add(0, 30, 0), rotation);
+            // O pepino-do-mar do molde guarda água dentro dele (Regra 541).
+            PoolStructurePiece pickle = piece(templates, "minecraft:village/desert/houses/desert_small_house_8",
+                    at.add(0, 50, 0), rotation);
             StructureStart start = new StructureStart(
                     world.getRegistryManager().get(RegistryKeys.STRUCTURE).get(StructureKeys.VILLAGE_TAIGA),
-                    new ChunkPos(at), 0, new StructurePiecesList(List.<StructurePiece>of(fisher, mason)));
+                    new ChunkPos(at), 0, new StructurePiecesList(List.<StructurePiece>of(fisher, mason, pickle)));
             PieceRepairs repairs = PieceRepairs.of(start, templates, world.getRegistryManager());
             List<BlockPos> touched = new java.util.ArrayList<>();
 
-            for (PoolStructurePiece piece : List.of(fisher, mason)) {
+            for (PoolStructurePiece piece : List.of(fisher, mason, pickle)) {
                 BlockBox box = piece.getBoundingBox();
                 piece.generate(world, world.getStructureAccessor(), world.getChunkManager().getChunkGenerator(),
                         world.getRandom(), box, new ChunkPos(at), piece.getPos());
@@ -229,6 +363,7 @@ public class VillagePiecesGameTest implements FabricGameTest {
             long before = touched.stream().filter(pos -> !world.getFluidState(pos).isEmpty()).count();
             touched.stream().map(ChunkPos::new).distinct().forEach(pos -> repairs.apply(world.getChunk(pos.x, pos.z)));
             long water = touched.stream().filter(pos -> !world.getFluidState(pos).isEmpty()).count();
+            long pickles = touched.stream().filter(pos -> world.getBlockState(pos).isOf(net.minecraft.block.Blocks.SEA_PICKLE)).count();
             List<BlockPos> traps = touched.stream().filter(pos -> world.getBlockState(pos).isAir()
                     && net.minecraft.util.math.Direction.Type.HORIZONTAL.stream().allMatch(side ->
                     ColonyPathing.uprightTrapdoor(world, pos.getX() + side.getOffsetX(), pos.getY(),
@@ -238,6 +373,7 @@ public class VillagePiecesGameTest implements FabricGameTest {
 
             context.assertTrue(before > 0, "a casa do pescador nasceu sem água: o teste não mede nada");
             context.assertTrue(water == 0, "Regra 541: sobraram " + water + " blocos de água, giro " + rotation);
+            context.assertTrue(pickles == 0, "Regra 541: o pepino-do-mar ficou na casa, giro " + rotation);
             context.assertTrue(traps.isEmpty(), "Regra 540: canteiro que prende em " + traps + ", giro " + rotation);
         }
 

@@ -195,7 +195,7 @@ public final class ConstructionPlanner {
      * ciclo continua dono do que nasce de falta, e a vida desta tarefa
      * pertence ao projeto. Ver {@code TaskType.isResourceRequest}.
      *
-     * <p>Uma tarefa por vez, e só enquanto a obra está em
+     * <p>Uma tarefa por construtor da vila, uma a cada passagem (Regra 620), e só enquanto a obra está em
      * {@link ConstructionState#BUILDING}: em {@code WAITING_RESOURCES} não
      * há o que colocar, e abrir tarefa ali poria um construtor a andar
      * até um canteiro para não fazer nada.
@@ -209,10 +209,14 @@ public final class ConstructionPlanner {
             return;
         }
 
-        for (Task task : VillageColonyMod.TASKS.ofColony(colony.id())) {
-            if (task.type() == TaskType.BUILD && task.isOpen()) {
-                return;
-            }
+        // Uma tarefa por construtor, e nunca mais tarefas que peças a pôr (Regra 620).
+        long open = VillageColonyMod.TASKS.ofColony(colony.id()).stream()
+                .filter(task -> task.type() == TaskType.BUILD && task.isOpen()).count();
+        int hands = Math.min(project.remainingCount() - project.deferredPieces().size(),
+                WorkAssignment.countCapableOf(colony.id(), TaskType.BUILD.required(), VillageColonyMod.WORKERS));
+
+        if (open >= Math.max(1, hands)) {
+            return;
         }
 
         if (project.nextBlock().isEmpty()) {

@@ -85,7 +85,7 @@ public class SavanaTaigaGameTest implements FabricGameTest {
     public void twoFarmersPickDifferentCropsBeforeEitherArrives(TestContext context) throws ReflectiveOperationException {
         var world = context.getWorld();
         var shared = context.getAbsolutePos(new BlockPos(3, 55, 3));
-        var other = shared.east(4);
+        var other = shared.east(FarmShares.ZONE + 1); // outra roça solta: a mesma é de um fazendeiro por vez (Regra 735)
         var fixture = ColonyFixture.colonyAtWorld(shared);
         UUID colony = fixture.colony().id();
         var first = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, shared.south());
@@ -246,7 +246,7 @@ public class SavanaTaigaGameTest implements FabricGameTest {
             context.assertTrue(sideGap != null && inside != null, "a arena precisa de uma face externa");
             world.setBlockState(sideGap, Blocks.AIR.getDefaultState());
             world.setBlockState(inside, Blocks.AIR.getDefaultState());
-            MineStairKeeper.check(world, mine, arm);
+            MineGuard.check(world, mine);
             context.assertTrue(world.getBlockState(inside).isAir(), "o reparo fechou a passagem prevista");
             context.assertTrue(world.getBlockState(sideGap).isFullCube(world, sideGap),
                     "a escada já aberta ficou com a face lateral vazia para a caverna");

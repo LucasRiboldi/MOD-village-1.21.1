@@ -30,7 +30,8 @@ import java.util.UUID;
  * ficou parado (menos de {@link #MOVED} blocos) em {@link #STILL_CHECKS} conferências seguidas. Com caminho, mas parado em
  * {@link #STILL_WITH_PATH} conferências seguidas, ele também vai: o caminho não serve (Regra 551). O pastor com um animal
  * na corda fica fora enquanto a entrega estiver em curso (Regras 403 e 572). Sem cama, quem está parado fora da vila
- * vai para o centro (Regra 572). Ver {@link BedTeleport}.
+ * vai para o centro (Regra 572); dentro dela, vai quem passa {@link #STILL_CHECKS} conferências sem caminho até o centro e
+ * sem chegar mais perto dele, mesmo andando (Regra 711). Ver {@link BedTeleport}.
  */
 final class NightHome {
 
@@ -40,6 +41,9 @@ final class NightHome {
 
     /** De quanto em quanto tempo cada aldeão tem o caminho de casa conferido. */
     static final int CHECK_EVERY = 600;
+
+    /** Quantos moradores de uma vila procuram caminho por passagem, que é de um segundo (Regra 772). */
+    static final int PER_PASS = 2;
 
     /** Já está em casa: a esta distância da cama não se procura caminho. */
     private static final int AT_HOME = 2;
@@ -95,43 +99,69 @@ final class NightHome {
                 continue;
             }
 
-            for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
-                UUID id = worker.villagerId();
-
-                // Quem deitou fecha a porta da casa — ADR-037 V2.
-                if (world.getEntity(id) instanceof VillagerEntity sleeper && sleeper.isSleeping()) {
-                    sleeper.getSleepingPosition()
-                            .ifPresent(bed -> HouseDoors.closeOnce(world, sleeper, bed));
-                }
-
-                if (now < NEXT_CHECK.getOrDefault(id, Long.MIN_VALUE)
-                        || !(world.getEntity(id) instanceof VillagerEntity villager)
-                        || !villager.isAlive() || villager.isSleeping()) {
-                    continue;
-                }
-
-                NEXT_CHECK.put(id, now + CHECK_EVERY);
-                check(world, villager, id);
-            }
+            passOver(world, colony, now);
         }
     }
 
-    /** Confere um aldeão parado: vai à cama ou, sem cama fora da vila, ao centro (Regras 142 e 572). */
+    /** Uma passagem pelos trabalhadores desta colônia; devolve quantos tiveram o caminho procurado. */
+    static int passOver(ServerWorld world, Colony colony, long now) {
+        int searched = 0;
+
+        for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
+            UUID id = worker.villagerId();
+
+            // Quem deitou fecha a porta da casa — ADR-037 V2.
+            if (world.getEntity(id) instanceof VillagerEntity sleeper && sleeper.isSleeping()) {
+                sleeper.getSleepingPosition()
+                        .ifPresent(bed -> HouseDoors.closeOnce(world, sleeper, bed));
+            }
+
+            if (now < NEXT_CHECK.getOrDefault(id, Long.MIN_VALUE)
+                    || !(world.getEntity(id) instanceof VillagerEntity villager)
+                    || !villager.isAlive() || villager.isSleeping()) {
+                continue;
+            }
+
+            if (isHome(villager, BedTeleport.bedOf(world, villager))) {
+                NEXT_CHECK.put(id, now + CHECK_EVERY);
+                STILL.remove(id);
+                continue;
+            }
+
+            if (searched == PER_PASS) {
+                continue; // a vez dele vem numa das próximas passagens
+            }
+
+            NEXT_CHECK.put(id, now + CHECK_EVERY);
+            check(world, villager, id);
+            searched++;
+        }
+
+        return searched;
+    }
+
+    /** Confere um aldeão: vai à cama ou, sem cama, ao centro (Regras 142, 572 e 711). */
     static boolean check(ServerWorld world, VillagerEntity villager, UUID workerId) {
         Optional<BlockPos> bed = BedTeleport.bedOf(world, villager);
         BlockPos here = villager.getBlockPos();
+        Optional<Colony> colony = bed.isPresent() ? Optional.empty() : colonyWithoutBed(world, villager, workerId);
+        boolean inside = colony.isPresent() && isInside(colony.get(), villager);
+        Optional<BlockPos> center = inside ? WalkCenter.feet(world, colony.get()) : Optional.empty();
 
         if (WorkTargets.isLeadingAnimal(workerId)
-                || (bed.isPresent() ? here.isWithinDistance(bed.get(), AT_HOME)
-                        : !canRescueWithoutBed(world, villager, workerId))) {
+                || (bed.isPresent() ? isHome(villager, bed) : colony.isEmpty())
+                || (inside && (center.isEmpty() || pathTo(villager, center.get(), false)))) {
             STILL.remove(workerId);
 
             return false;
         }
 
-        boolean path = bed.isPresent() && walksHome(villager, bed.get());
+        boolean path = bed.isPresent() && pathTo(villager, bed.get(), true);
         Still before = STILL.get(workerId);
-        int checks = before != null && before.at().isWithinDistance(here, MOVED) ? before.checks() + 1 : 1;
+        // No vale dentro da vila ele anda sem sair de lá: só conta como ida o que o deixa mais perto do centro (Regra 711).
+        boolean stuck = before != null && (center.isEmpty() ? before.at().isWithinDistance(here, MOVED)
+                : distance(before.at(), center.get()) - distance(here, center.get()) < MOVED);
+        int checks = stuck ? before.checks() + 1 : 1;
 
         if (checks < (path ? STILL_WITH_PATH : STILL_CHECKS)) {
             // Sem caminho inteiro, mas talvez andando: o cérebro do jogo vai por trechos. Espera a próxima.
@@ -143,31 +173,44 @@ final class NightHome {
         STILL.remove(workerId);
 
         if (bed.isEmpty()) {
-            return BedTeleport.toSafety(world, villager, workerId, "stuck outside the village without a bed at night");
+            return BedTeleport.toSafety(world, villager, workerId, center.isPresent()
+                    ? "no bed and no path to the village center at night" : "stuck outside the village without a bed at night");
         }
         return BedTeleport.toBed(world, villager, workerId, path ? "still at night with a path home it does not follow"
                 : "stuck with no path home at night");
     }
 
-    private static boolean canRescueWithoutBed(ServerWorld world, VillagerEntity villager, UUID workerId) {
+    /** Se ele já está junto da cama dele. */
+    private static boolean isHome(VillagerEntity villager, Optional<BlockPos> bed) {
+        return bed.isPresent() && villager.getBlockPos().isWithinDistance(bed.get(), AT_HOME);
+    }
+
+    /** A colônia do aldeão sem cama; vazio quando a cama lembrada pode existir ou ele não é de colônia. */
+    private static Optional<Colony> colonyWithoutBed(ServerWorld world, VillagerEntity villager, UUID workerId) {
         // Cama lembrada num pedaço descarregado ainda pode existir (Regra 572).
         boolean unverifiedHome = villager.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME)
                 .filter(home -> home.dimension().equals(world.getRegistryKey()))
                 .filter(home -> !world.isChunkLoaded(home.pos())).isPresent();
-        return !unverifiedHome && VillageColonyMod.WORKERS.find(workerId)
-                .flatMap(worker -> VillageColonyMod.COLONIES.find(worker.colonyId()))
-                .filter(colony -> !colony.bounds()
-                        .map(box -> box.containsColumn(villager.getBlockX(), villager.getBlockZ()))
-                        .orElseGet(() -> VillageFocus.isInside(colony, villager.getBlockX(), villager.getBlockZ())))
-                .isPresent();
+        return unverifiedHome ? Optional.empty() : VillageColonyMod.WORKERS.find(workerId)
+                .flatMap(worker -> VillageColonyMod.COLONIES.find(worker.colonyId()));
+    }
+
+    private static double distance(BlockPos from, BlockPos to) {
+        return Math.sqrt(from.getSquaredDistance(to));
+    }
+
+    private static boolean isInside(Colony colony, VillagerEntity villager) {
+        return colony.bounds().map(box -> box.containsColumn(villager.getBlockX(), villager.getBlockZ()))
+                .orElseGet(() -> VillageFocus.isInside(colony, villager.getBlockX(), villager.getBlockZ()));
     }
 
     /**
-     * O caminho até a cama, buscado até {@link #HOME_RANGE} blocos; o atributo e os nós voltam ao normal. O aldeão segue por
-     * ele — Regra 513: a busca do jogo visita 768 nós, e a escada da mina pede mais de mil, então sozinho ele só acha meio
-     * caminho. Com meio caminho em curso, {@code findPathTo} devolve o próprio meio caminho; por isso ele para antes.
+     * O caminho até {@code target}, buscado até {@link #HOME_RANGE} blocos; o atributo e os nós voltam ao normal. Com
+     * {@code walk} o aldeão segue por ele — Regra 513: a busca do jogo visita 768 nós, e a escada da mina pede mais de mil,
+     * então sozinho ele só acha meio caminho. Com meio caminho em curso, {@code findPathTo} devolve o próprio meio caminho;
+     * por isso ele para antes.
      */
-    private static boolean walksHome(VillagerEntity villager, BlockPos bed) {
+    private static boolean pathTo(VillagerEntity villager, BlockPos target, boolean walk) {
         EntityAttributeInstance follow = villager.getAttributeInstance(EntityAttributes.GENERIC_FOLLOW_RANGE);
         double usual = follow == null ? 0 : follow.getBaseValue();
         Path before = villager.getNavigation().getCurrentPath();
@@ -180,13 +223,13 @@ final class NightHome {
             }
             villager.getNavigation().setRangeMultiplier(NODE_MULTIPLIER);
 
-            Path path = villager.getNavigation().findPathTo(bed, 1);
+            Path path = villager.getNavigation().findPathTo(target, 1);
 
-            boolean home = path != null && path.reachesTarget();
+            boolean reaches = path != null && path.reachesTarget();
 
-            villager.getNavigation().startMovingAlong(home ? path : before, WALK_SPEED);
+            villager.getNavigation().startMovingAlong(walk && reaches ? path : before, WALK_SPEED);
 
-            return home;
+            return reaches;
         } finally {
             if (follow != null) {
                 follow.setBaseValue(usual);

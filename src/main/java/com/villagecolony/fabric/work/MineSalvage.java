@@ -241,8 +241,9 @@ final class MineSalvage {
         boolean floor = isFloor(world, mine, villager.getBlockPos(), at, state);
         BlockState after = floor ? MineShell.stoneAt(at).getDefaultState() : Blocks.AIR.getDefaultState();
         ColonyEdits.remember(MinecraftTypeAdapter.toColonyPos(at));
-        if (!floor && MineSettling.shoreUp(world, at)) {
-            ColonyEdits.remember(MinecraftTypeAdapter.toColonyPos(at.up()));
+        if (!floor) {
+            MineSettling.shoreUp(world, at, 1)
+                    .ifPresent(firm -> ColonyEdits.remember(MinecraftTypeAdapter.toColonyPos(firm)));
         }
         world.setBlockState(at, after);
         EditLedger.mod(world, at, after, "recolhe_mina"); // Regra 351

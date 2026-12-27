@@ -121,6 +121,30 @@ public class DoorFrontsGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 743: a limpeza enche só a coluna colada à porta; a segunda, 1 abaixo, é degrau que se sobe, e o plano decide nela. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "door_fronts_second", tickLimit = 20)
+    public void theClearingFillsOnlyTheColumnAtTheDoor(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 92, 1));
+
+        ground(world, origin);
+
+        try {
+            world.setBlockState(origin.add(4, 1, 2), Blocks.OAK_PLANKS.getDefaultState(), 18);
+            door(world, origin.add(4, 2, 2), Direction.WEST);
+            DoorClearing.clear(world, origin.up(), origin.add(4, 4, 4), DoorClearing.BUDGET);
+
+            context.assertTrue(world.getBlockState(origin.add(5, 1, 2)).isSolidBlock(world, origin.add(5, 1, 2)),
+                    "Regra 743: a frente da porta ficou 1 bloco abaixo da soleira");
+            context.assertTrue(world.getBlockState(origin.add(6, 1, 2)).isAir(),
+                    "Regra 743: a limpeza encheu a segunda coluna, que o plano tira");
+        } finally {
+            clean(world, origin);
+        }
+
+        context.complete();
+    }
+
     /** Uma parede logo do lado de fora: a porta sai pelo outro lado, em vez de sumir. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "door_fronts_blocked", tickLimit = 20)
     public void aBlockedOutsideFallsBackToTheOtherSide(TestContext context) {

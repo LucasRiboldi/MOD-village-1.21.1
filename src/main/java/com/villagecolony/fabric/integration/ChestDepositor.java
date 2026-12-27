@@ -6,6 +6,7 @@ import com.villagecolony.core.storage.service.StorageRegistry;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceGroup;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import net.minecraft.block.Block;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
@@ -67,12 +68,13 @@ public final class ChestDepositor {
         }
 
         ChestInventories.Handle handle = ChestInventories.at(world, chest).orElse(null);
-        if (handle == null) return amount;
+        if (handle == null || !handle.accepts(item.getDefaultStack())) return amount;
 
         Inventory inventory = handle.inventory();
-        int remaining = fill(inventory, item, amount, handle.named() || uncapped);
+        int remaining = fill(inventory, item, amount, handle.named() || handle.foodOnly() || uncapped);
 
         inventory.markDirty();
+        ChestCounts.forget();
         // O balanço do dia (Regra 344): o que entrou e o que não coube.
         ItemFlow.in(item, amount - remaining);
         ItemFlow.refused(item, remaining);
@@ -82,16 +84,19 @@ public final class ChestDepositor {
 
     /**
      * Guarda toda a colheita, ou deixa os baús intactos para que a planta possa esperar.
-     * O excedente do baú de ofício vai para os baús públicos, pela Regra 143.
+     * A comida vai primeiro ao barril (Regra 628); o excedente do baú de ofício, para os baús públicos (Regra 143). O que
+     * está no teto da vila fica no chão (Regra 432).
      */
     public static boolean depositHarvest(ServerWorld world, ColonyPos ownChest, UUID colonyId,
             BlockPos crop, List<ItemStack> drops) {
-        List<ItemStack> remaining = drops.stream().filter(drop -> !drop.isEmpty()).map(ItemStack::copy).toList();
-        if (remaining.isEmpty()) {
-            return true;
-        }
+        List<ItemStack> kept = drops.stream()
+                .filter(drop -> !drop.isEmpty() && !ItemCeiling.stops(colonyId, drop.getItem())).toList();
+        List<ItemStack> remaining = kept.stream().map(ItemStack::copy).toList();
 
         Map<Inventory, SimpleInventory> staged = new LinkedHashMap<>();
+        for (ColonyPos barrel : VillageChests.barrels(world, colonyId)) {
+            ChestInventories.at(world, barrel).ifPresent(handle -> stageHarvest(handle, true, remaining, staged));
+        }
         ChestInventories.at(world, ownChest)
                 .ifPresent(handle -> stageHarvest(handle, handle.named(), remaining, staged));
         if (hasItems(remaining)) {
@@ -118,10 +123,13 @@ public final class ChestDepositor {
                 }
             }
             inventory.markDirty();
+            ChestCounts.forget();
         });
         for (ItemStack drop : drops) {
-            if (!drop.isEmpty()) {
+            if (kept.contains(drop)) {
                 ItemFlow.in(drop.getItem(), drop.getCount()); // Regra 344: só o que entrou de fato
+            } else if (!drop.isEmpty()) {
+                Block.dropStack(world, crop, drop.copy());
             }
         }
         return true;
@@ -140,7 +148,7 @@ public final class ChestDepositor {
         }
         boolean changed = false;
         for (ItemStack stack : remaining) {
-            if (!stack.isEmpty()) {
+            if (!stack.isEmpty() && handle.accepts(stack)) {
                 int left = fill(copy, stack.getItem(), stack.getCount(), uncapped);
                 changed |= left != stack.getCount();
                 stack.setCount(left);
@@ -167,7 +175,7 @@ public final class ChestDepositor {
     public static boolean depositExact(ServerWorld world, ColonyPos chest, ItemStack stack) {
         ChestInventories.Handle handle = ChestInventories.at(world, chest).orElse(null);
 
-        if (handle == null) {
+        if (handle == null || !handle.accepts(stack)) {
             return false;
         }
 
@@ -182,6 +190,7 @@ public final class ChestDepositor {
             if (inventory.getStack(slot).isEmpty()) {
                 inventory.setStack(slot, stack.copy());
                 inventory.markDirty();
+                ChestCounts.forget();
                 ItemFlow.in(stack.getItem(), stack.getCount()); // o balanço do dia (Regra 344)
 
                 return true;
@@ -206,7 +215,7 @@ public final class ChestDepositor {
      */
     public static int freeSpaceFor(ServerWorld world, ColonyPos chest, Item item) {
         ChestInventories.Handle handle = ChestInventories.at(world, chest).orElse(null);
-        if (handle == null) return 0;
+        if (handle == null || !handle.accepts(item.getDefaultStack())) return 0;
 
         Inventory inventory = handle.inventory();
         int room = 0;
@@ -219,7 +228,8 @@ public final class ChestDepositor {
             }
         }
 
-        int open = ChestSlotCap.slotsOpenFor(emptySlots(inventory), slotsHolding(inventory, item), handle.named());
+        int open = ChestSlotCap.slotsOpenFor(emptySlots(inventory), slotsHolding(inventory, item),
+                handle.named() || handle.foodOnly());
 
         return room + open * item.getDefaultStack().getMaxCount();
     }
@@ -275,7 +285,7 @@ public final class ChestDepositor {
             ServerWorld world, ColonyPos chest, ResourceGroup group) {
 
         ChestInventories.Handle handle = ChestInventories.at(world, chest).orElse(null);
-        if (handle == null) return 0;
+        if (handle == null || handle.foodOnly()) return 0; // o barril não promete lugar para o grupo (Regra 628)
 
         Inventory inventory = handle.inventory();
         Map<Item, Integer> slotsPerItem = new HashMap<>();

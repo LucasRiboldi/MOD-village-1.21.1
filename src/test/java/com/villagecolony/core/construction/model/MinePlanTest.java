@@ -140,4 +140,57 @@ class MinePlanTest {
         assertEquals(5, plan.levels().size());
         assertTrue(plan.stairCells().stream().allMatch(cell -> cell.y() >= MinePlan.LOWEST_FEET));
     }
+
+    /** Regra 468: basta uma coluna do anel sem cobertura para a descida reta seguir; fora do anel não conta. */
+    @Test
+    void oneBareColumnOfTheRingMakesTheRunLonger() {
+        int away = MineStair.OUTER + 1 + MinePlan.MIN_RUN;
+        int needed = MOUTH.y() - MinePlan.MIN_RUN + MineShaft.HEADROOM + MinePlan.COVER - 1;
+
+        for (Side descent : Side.values()) {
+            int cx = MOUTH.x() + descent.offsetX() * away;
+            int cz = MOUTH.z() + descent.offsetZ() * away;
+            assertEquals(MinePlan.MIN_RUN, MinePlan.run(MOUTH, descent, (x, z) -> needed), "a cobertura exata basta");
+
+            for (int dx = -MineStair.OUTER; dx <= MineStair.OUTER; dx++) {
+                for (int dz = -MineStair.OUTER; dz <= MineStair.OUTER; dz++) {
+                    int bareX = cx + dx;
+                    int bareZ = cz + dz;
+                    int run = MinePlan.run(MOUTH, descent, (x, z) -> x == bareX && z == bareZ ? needed - 1 : needed);
+                    assertEquals(MineStair.isRing(dx, dz), run > MinePlan.MIN_RUN, descent + ": coluna " + dx + ", " + dz);
+                }
+            }
+        }
+    }
+
+    /** Regra 465: uma coluna de salão sem cobertura tira os salões do nível. */
+    @Test
+    void oneBareColumnOfAHallLeavesTheLevelWithoutHalls() {
+        int feet = 40;
+        int needed = feet + MineShaft.HEADROOM + MinePlan.COVER - 1;
+        assertTrue(MinePlan.covered(MOUTH, feet, (x, z) -> needed));
+
+        for (Side side : Side.values()) {
+            for (int[] column : MinePlan.columnsOf(side)) {
+                assertFalse(MinePlan.covered(MOUTH, feet,
+                        (x, z) -> x == MOUTH.x() + column[0] && z == MOUTH.z() + column[1] ? needed - 1 : needed));
+            }
+        }
+    }
+
+    @Test
+    void thePassageAndTheHallGoOutToTheirSide() {
+        for (Side side : Side.values()) {
+            List<int[]> columns = MinePlan.columnsOf(side);
+            int half = MineShaft.HALL_SIDE / 2;
+            assertEquals(3 * MinePlan.PASSAGE + MineShaft.HALL_SIDE * MineShaft.HALL_SIDE, columns.size());
+
+            for (int[] column : columns) {
+                int along = column[0] * side.offsetX() + column[1] * side.offsetZ();
+                int lane = Math.abs(column[0] * side.offsetZ()) + Math.abs(column[1] * side.offsetX());
+                assertTrue(along > MineStair.OUTER && along <= MinePlan.HALL_DISTANCE + half && lane <= half,
+                        side + ": coluna " + column[0] + ", " + column[1]);
+            }
+        }
+    }
 }

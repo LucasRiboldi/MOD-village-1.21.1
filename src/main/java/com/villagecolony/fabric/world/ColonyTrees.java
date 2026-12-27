@@ -37,6 +37,11 @@ public final class ColonyTrees {
         return PLANTED.contains(ground.asLong());
     }
 
+    /** A muda saiu deste chão. */
+    public static void forget(BlockPos ground) {
+        PLANTED.remove(ground.asLong());
+    }
+
     public static void clearAll() {
         PLANTED.clear();
     }

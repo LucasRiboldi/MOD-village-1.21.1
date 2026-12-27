@@ -9,7 +9,7 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.data.save.ColonySavedData;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -50,7 +50,7 @@ public final class MaeSites {
     private MaeSites() { }
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(MaeSites::tick);
+        TickCost.onServerTick(MaeSites.class, MaeSites::tick);
     }
 
     /** Obra com o piso pedido; recusa com o motivo da leitura ou da conferência do lote. */

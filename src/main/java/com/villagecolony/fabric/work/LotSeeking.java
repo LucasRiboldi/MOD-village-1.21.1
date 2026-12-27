@@ -211,30 +211,28 @@ final class LotSeeking {
         // A pergunta desceu para `LotClearance.isClearAbove`, que é
         // onde a varredura ainda pode seguir para o anel seguinte.
 
-        if (farming && needsTheFarmersReach(blueprint.id())
-                && !ConstructionDemand.withinTheFarmersReach(colony, site.get())) {
-            // Lote livre, mas longe demais: o fazendeiro procura lavoura
-            // a FarmerWork.reach() do centro, e roça que ele não vê é
-            // roça que ninguém planta — e que não fecha o pedido, então
-            // a colônia levantaria outra, e outra.
-            //
-            // <b>E a recusa não pode parar a vila</b> — 2026-09-09. Ela
-            // encerrava a passagem inteira, e como o lote de amanhã é o
-            // mesmo de hoje, a colônia repetia a recusa para sempre sem
-            // nunca tentar uma casa: uma hora de jogo, 108 passagens do
-            // planejador, nenhuma obra aberta, e o autor sem ver
-            // trabalhador nenhum trabalhando. A roça cede a vez por
-            // vinte ciclos e as casas passam — ver FarmPlans.postponed.
-            FarmPlans.postpone(colony.id(), world.getTime());
+        if (isBeyondTheFarmer(colony, blueprint, site.get())) {
+            // Lote livre, mas longe demais: roça que o fazendeiro não vê é roça que ninguém planta, e que não fecha o
+            // pedido. A recusa não gasta a passagem (Regra 760): a roça cede a vez, e a casa ou a oficina procura agora.
+            boolean again = !FarmPlans.postponed(colony.id(), world.getTime());
 
-            return ConstructionPlanner.silent(
-                    colony,
-                    IdleReason.NO_TARGET,
-                    "the only free lot is outside the farmer's reach"
-                            + " — the houses go first for now");
+            FarmPlans.postpone(colony.id(), world.getTime());
+            VillageColonyMod.LOGGER.info("VC_FARM_TURN colony={} lot={},{} result=out_of_reach next={} rule=760",
+                    colony.id().toString().substring(0, 8), site.get().origin().x(), site.get().origin().z(),
+                    again ? "same_pass" : "next_cycle");
+
+            return again ? seek(world, colony, builders)
+                    : ConstructionPlanner.silent(colony, IdleReason.NO_TARGET,
+                            "the only free lot is outside the farmer's reach — the houses go first for now");
         }
 
         return SiteOpening.open(world, colony, site.get(), plans, blueprint, builders);
+    }
+
+    /** Se este lote deixa a roça fora do alcance do fazendeiro ({@code FarmerWork.reach()} do centro). */
+    static boolean isBeyondTheFarmer(Colony colony, Blueprint plan, BuildSiteScanner.Site site) {
+        return FarmPlans.isFarm(plan.id()) && needsTheFarmersReach(plan.id())
+                && !ConstructionDemand.withinTheFarmersReach(colony, site);
     }
 
     /**

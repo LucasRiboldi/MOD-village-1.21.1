@@ -62,6 +62,12 @@ public final class PathLinks {
             return true;
         }
 
+        /** Se falta passo a até {@code reach} blocos deste lugar (Regra 741). */
+        boolean hasBeside(BlockPos at, int reach) {
+            return !done() && steps.subList(next, steps.size()).stream()
+                    .anyMatch(step -> Math.max(Math.abs(step.x() - at.getX()), Math.abs(step.z() - at.getZ())) <= reach);
+        }
+
         /** Os passos que faltam a até {@code reach} blocos deste vêm logo depois do passo em curso (Regra 546). */
         void gather(PathStep from, int reach) {
             steps.subList(next + 1, steps.size()).sort(java.util.Comparator.comparing(step -> !near(step, from, reach)));

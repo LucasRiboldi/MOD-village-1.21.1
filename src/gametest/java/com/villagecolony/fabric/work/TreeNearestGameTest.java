@@ -192,6 +192,51 @@ public class TreeNearestGameTest implements FabricGameTest {
     }
 
     /**
+     * Regra 667 (jogo da 0.4.306: 74 blocos, em média, entre uma árvore e a seguinte): a árvore de dentro da vila a mais de
+     * 40 blocos a mais que a árvore ao lado dele fica para depois, mesmo com a de perto fora da caixa.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "tree_beside_him", tickLimit = 20)
+    public void theTreeBesideHimWinsOverTheOneAcrossTheVillage(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos centre = context.getAbsolutePos(new BlockPos(1, 72, 1));
+        BlockPos across = centre.west(30);
+        BlockPos outside = centre.east(34);
+        com.villagecolony.core.colony.model.Colony colony = com.villagecolony.core.colony.model.Colony.create(
+                UUID.randomUUID(), com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toColonyPos(centre));
+        VillageBounds box = new VillageBounds(
+                centre.getX() - 32, centre.getY() - 5, centre.getZ() - 32,
+                centre.getX() + 32, centre.getY() + 5, centre.getZ() + 32);
+        VillagerEntity lumberjack = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 2, 2));
+        Task task = Task.create(colony.id(), TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION, ResourceType.OAK_LOG, 8);
+
+        lumberjack.setAiDisabled(true);
+        lumberjack.refreshPositionAndAngles(outside.getX() + 1.5, outside.getY(), outside.getZ() + 0.5, 0, 0);
+
+        try {
+            com.villagecolony.VillageColonyMod.COLONIES.register(colony);
+            world.setBlockState(across, Blocks.OAK_LOG.getDefaultState());
+            world.setBlockState(outside, Blocks.OAK_LOG.getDefaultState());
+            VillageTrees.rememberTree(colony.id(), across);
+            VillageTrees.rememberTree(colony.id(), outside);
+            ResourceSearches.Plan search = new ResourceSearches.Plan(centre, 64, pos -> true);
+            java.util.function.Predicate<BlockPos> ours = log -> log.equals(across) || log.equals(outside);
+
+            Optional<BlockPos> chosen = WantedTree.find(world, new LumberjackWork.Job(task, centre), lumberjack, search,
+                    Optional.of(box), ours, log -> true);
+
+            context.assertTrue(chosen.map(outside::equals).orElse(false),
+                    "Regra 667: o lenhador atravessou a vila com uma árvore ao lado dele: " + chosen);
+        } finally {
+            com.villagecolony.VillageColonyMod.COLONIES.remove(colony.id());
+            world.setBlockState(across, Blocks.AIR.getDefaultState());
+            world.setBlockState(outside, Blocks.AIR.getDefaultState());
+            lumberjack.discard();
+        }
+
+        context.complete();
+    }
+
+    /**
      * Regra 457 (G4 C do jogo da 0.4.209, nota T3: "o lenhador deve tirar primeiro as árvores de dentro da vila"): a
      * árvore natural dentro da vila vem antes do bosque da casa do lenhador, mesmo com ele ao lado do bosque.
      */
@@ -237,6 +282,51 @@ public class TreeNearestGameTest implements FabricGameTest {
             com.villagecolony.VillageColonyMod.COLONIES.remove(colony.id());
             world.setBlockState(inner, Blocks.AIR.getDefaultState());
             world.setBlockState(grove, Blocks.AIR.getDefaultState());
+            lumberjack.discard();
+        }
+
+        context.complete();
+    }
+
+    /**
+     * Regra 741 (jogo da 0.4.329: 60 blocos, em média, entre uma árvore e a seguinte, com outra a 14): a árvore ao lado dele
+     * vale mesmo que a vila ainda não a conheça.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "tree_seen_beside_him", tickLimit = 20)
+    public void theTreeBesideHimIsSeenBeforeTheVillageKnowsIt(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos centre = context.getAbsolutePos(new BlockPos(1, 78, 1));
+        BlockPos known = centre.west(30);
+        BlockPos seen = centre.east(28);
+        com.villagecolony.core.colony.model.Colony colony = com.villagecolony.core.colony.model.Colony.create(
+                UUID.randomUUID(), com.villagecolony.fabric.adapter.MinecraftTypeAdapter.toColonyPos(centre));
+        VillageBounds box = new VillageBounds(
+                centre.getX() - 40, centre.getY() - 5, centre.getZ() - 40,
+                centre.getX() + 40, centre.getY() + 5, centre.getZ() + 40);
+        VillagerEntity lumberjack = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 2, 2));
+        Task task = Task.create(colony.id(), TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION, ResourceType.OAK_LOG, 8);
+
+        lumberjack.setAiDisabled(true);
+        lumberjack.refreshPositionAndAngles(seen.getX() + 8.5, seen.getY(), seen.getZ() + 0.5, 0, 0);
+
+        try {
+            com.villagecolony.VillageColonyMod.COLONIES.register(colony);
+            world.setBlockState(known, Blocks.OAK_LOG.getDefaultState());
+            world.setBlockState(seen, Blocks.OAK_LOG.getDefaultState());
+            world.setBlockState(seen.up(), Blocks.OAK_LEAVES.getDefaultState());
+            VillageTrees.rememberTree(colony.id(), known);
+            java.util.function.Predicate<BlockPos> ours = log -> log.equals(known) || log.equals(seen);
+
+            Optional<BlockPos> chosen = WantedTree.find(world, new LumberjackWork.Job(task, known.west(200)), lumberjack,
+                    new ResourceSearches.Plan(centre, 64, pos -> true), Optional.of(box), ours, log -> true);
+
+            context.assertTrue(chosen.map(seen::equals).orElse(false),
+                    "Regra 741: o lenhador saiu para a árvore longe, com uma a 8 blocos dele: " + chosen);
+        } finally {
+            com.villagecolony.VillageColonyMod.COLONIES.remove(colony.id());
+            world.setBlockState(known, Blocks.AIR.getDefaultState());
+            world.setBlockState(seen.up(), Blocks.AIR.getDefaultState());
+            world.setBlockState(seen, Blocks.AIR.getDefaultState());
             lumberjack.discard();
         }
 

@@ -81,4 +81,75 @@ public class BuildReserveGameTest implements FabricGameTest {
             VillageColonyMod.COLONIES.remove(colony.id());
         }
     }
+
+    /** Regra 666: o baú de estoque sai de tábua, a tábua sai do tronco, e o tronco é da obra. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "build_reserve_logs_goods", tickLimit = 20)
+    public void aStockChestDoesNotEatTheLogsTheBuildNeeds(TestContext context) {
+        boolean[] tight = withLogs(context, 10, Items.ACACIA_LOG, 10);
+        boolean[] spare = withLogs(context, 10, Items.ACACIA_LOG, 20);
+
+        context.assertTrue(tight[0], "Regra 666: a obra pede 10 troncos, há 10, e o baú de estoque podia gastá-los");
+        context.assertTrue(tight[1], "Regra 666: a obra pede 10 troncos, há 10, e o defumador de estoque podia gastá-los");
+        context.assertTrue(!spare[0] && !spare[1], "com 20 troncos sobram 10 acima da obra: o estoque podia sair");
+        context.complete();
+    }
+
+    /** Regra 666: a tábua que a obra não usa só gasta o tronco que sobra acima do que ela vai pôr. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "build_reserve_logs_planks", tickLimit = 20)
+    public void planksForTheStockWaitForTheLogsOfTheBuild(TestContext context) {
+        boolean[] tight = withLogs(context, 10, Items.OAK_LOG, 10);
+        boolean[] spare = withLogs(context, 10, Items.OAK_LOG, 11);
+
+        context.assertFalse(tight[2], "Regra 666: a obra pede os 10 troncos, e a tábua de estoque podia gastá-los");
+        context.assertTrue(spare[2], "com um tronco acima da obra, a tábua podia sair");
+        context.complete();
+    }
+
+    /** Se o tronco fica para a obra, no lugar do baú e do defumador de estoque, e se a tábua de estoque pode sair. */
+    private static boolean[] withLogs(TestContext context, int needed, Item log, int logs) {
+        UUID worker = UUID.randomUUID();
+        ColonyPos chest = MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CHEST));
+        Colony colony = Colony.create(UUID.randomUUID(), chest);
+        List<BlueprintBlock> fence = new ArrayList<>();
+
+        for (int x = 0; x < needed; x++) {
+            fence.add(new BlueprintBlock(new ColonyPos(x, 0, 0), ResourceId.vanilla("oak_log")));
+        }
+
+        ConstructionProject project = ConstructionProject.plan(
+                colony.id(), Blueprint.of(ResourceId.vanilla("test_log_fence"), fence),
+                MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(4, 2, 4))));
+        project.moveTo(ConstructionState.PREPARING);
+        project.moveTo(ConstructionState.BUILDING);
+
+        context.setBlockState(CHEST, Blocks.AIR.getDefaultState());
+        context.setBlockState(CHEST, Blocks.CHEST.getDefaultState());
+        ChestDepositor.deposit(context.getWorld(), chest, log, logs);
+        ChestDepositor.deposit(context.getWorld(), chest, Items.FURNACE, 1);
+
+        try {
+            VillageColonyMod.COLONIES.register(colony);
+            VillageColonyMod.WORKERS.register(worker, colony.id());
+            VillageColonyMod.STORAGES.register(WorkerStorage.of(worker, chest));
+            VillageColonyMod.CONSTRUCTIONS.register(project);
+            CraftInput.clearAll();
+
+            List<ColonyPos> chests = ColonyChests.nearestFirst(context.getWorld(), colony.id(), chest);
+            var planks = com.villagecolony.core.task.model.Task.create(colony.id(),
+                    com.villagecolony.core.task.model.TaskType.CRAFT_WOOD_MATERIAL,
+                    com.villagecolony.core.task.model.TaskPriority.PRODUCTION,
+                    com.villagecolony.core.type.ResourceType.OAK_PLANKS, 4);
+
+            return new boolean[] {
+                    BuildReserve.takenFromTheBuild(context.getWorld(), colony, chests, Items.CHEST).isPresent(),
+                    BuildReserve.takenFromTheBuild(context.getWorld(), colony, chests, Items.SMOKER).isPresent(),
+                    CraftInput.ready(context.getWorld(), planks)};
+        } finally {
+            CraftInput.clearAll();
+            VillageColonyMod.CONSTRUCTIONS.removeOfColony(colony.id());
+            VillageColonyMod.STORAGES.remove(worker);
+            VillageColonyMod.WORKERS.remove(worker);
+            VillageColonyMod.COLONIES.remove(colony.id());
+        }
+    }
 }

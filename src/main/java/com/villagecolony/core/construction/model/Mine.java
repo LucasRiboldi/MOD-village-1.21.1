@@ -208,24 +208,13 @@ public final class Mine {
         return arms.get(index);
     }
 
-    /** Um ramal que ainda aceita picareta, se houver (quem fica com ele é o {@code MineClaims}). */
-    public Optional<Integer> firstArmStillOpen() {
-        for (int index = 0; index < arms.size(); index++) {
-            if (!arms.get(index).isDone()) {
-                return Optional.of(index);
-            }
-        }
-
-        return Optional.empty();
-    }
-
     /**
      * Quantos ramais podem ser repartidos agora: a escada ({@link MineShaft#CARVED}) é de um só; aberta ela, os outros
      * três entram pulando a sala, que fica com o ramal zero ({@link #skipTheSharedHall}, autor 2026-10-11). No nível
-     * do topo, só o ramal zero, que leva ao nível seguinte (Regra 348).
+     * do topo, só o ramal zero, que leva ao nível seguinte (Regra 348), salvo no primeiro com salões (Regra 702).
      */
     public int branchesOpenNow() {
-        if (shaft.isRamp() || oneDescent) {
+        if (shaft.isRamp() || ((oneDescent || isDescending()) && !isFirstWithHalls())) {
             return 1;
         }
 
@@ -236,6 +225,16 @@ public final class Mine {
                 .anyMatch(arm -> !arm.isDone() && arm.cut() > shaft.shared());
 
         return pastShared || othersStarted || (!zero.isDone() && zero.cut() >= shaft.carved()) ? ARMS : 1;
+    }
+
+    /** Se a mina circular ainda tem nível embaixo: passado o primeiro com salões, só se cava a escada (Regra 692). */
+    public boolean isDescending() {
+        return shaft.isCircle() && shaft.mayDeepen();
+    }
+
+    /** Se este é o primeiro nível com salões da escadaria circular: os quatro abrem antes de ela seguir (Regra 702). */
+    public boolean isFirstWithHalls() {
+        return MineGraph.hasHalls(shaft) && graph.previousStages().stream().noneMatch(MineGraph::hasHalls);
     }
 
     /** Com a escada aberta, os ramais 1 a 3 ainda no trecho comum pulam para a própria galeria. */
@@ -349,11 +348,6 @@ public final class Mine {
     /** Compatibilidade para as chamadas que só precisam saber se a mina desceu. */
     public boolean deepenIfEveryArmIsDone() {
         return advanceIfEveryArmIsDone() == LevelAdvance.DEEPENED;
-    }
-
-    /** Compatibilidade para as chamadas que só precisam saber se a mina desceu. */
-    public boolean deepenIfEveryOpenArmIsDone() {
-        return advanceIfEveryOpenArmIsDone() == LevelAdvance.DEEPENED;
     }
 
     /** Resultado explícito do fim de um nível. */

@@ -5,6 +5,7 @@ import com.villagecolony.fabric.integration.PublicChests;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.service.VillageDetector;
+import com.villagecolony.core.coordination.WorkSectors;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceGroup;
@@ -109,11 +110,22 @@ public final class TreeChoice {
      * registro.
      */
     static LumberjackWork.Outcome startNextTree(
-            ServerWorld world,
-            VillagerEntity villager,
-            LumberjackWork.Job job,
-            WorkerStorage storage,
-            boolean maySearch) {
+            ServerWorld world, VillagerEntity villager, LumberjackWork.Job job, WorkerStorage storage, boolean maySearch) {
+
+        LumberjackWork.Outcome outcome = search(world, villager, job, storage, maySearch && !job.rest.isResting(world.getTime()));
+
+        // A busca que acabou sem árvore na mão descansa antes da seguinte (Regra 742).
+        if (job.plan != null) {
+            job.rest.foundOne();
+        } else if (outcome == LumberjackWork.Outcome.SEARCHED) {
+            job.rest.foundNothing(world.getTime());
+        }
+
+        return outcome;
+    }
+
+    private static LumberjackWork.Outcome search(
+            ServerWorld world, VillagerEntity villager, LumberjackWork.Job job, WorkerStorage storage, boolean maySearch) {
 
         if (job.plan != null) {
             // A árvore anterior acabou de descer. Fechar antes de
@@ -145,18 +157,23 @@ public final class TreeChoice {
                 world, job.task.colonyId(), ProfessionType.LUMBERJACK, job.center,
                 LumberjackWork.searchRadius, LumberjackWork.searchRadius != LumberjackWork.SEARCH_RADIUS);
 
-        Predicate<BlockPos> usable = usableTrees(world, search);
+        Predicate<BlockPos> usable = usableTrees(world, job.task.colonyId(), search);
 
         Optional<com.villagecolony.core.colony.model.VillageBounds> zoned = ResourceSearches.zonedBox(
                 world, job.task.colonyId(), ProfessionType.LUMBERJACK,
                 LumberjackWork.searchRadius != LumberjackWork.SEARCH_RADIUS);
 
-        // A espécie que a obra pede primeiro (T1); sem ela no alcance, a árvore mais perto, como sempre.
+        // A espécie que a obra pede primeiro (T1); sem ela no alcance, a árvore mais perto. Em cada busca, um setor sem outro
+        // lenhador antes de um com (Regra 611).
         Predicate<BlockPos> species = WantedTree.species(world, job.task);
-        Optional<BlockPos> tree = WantedTree.find(world, job, villager, search, zoned, usable, species);
+        Optional<BlockPos> tree = Optional.empty();
 
-        if (tree.isEmpty()) {
-            tree = WantedTree.find(world, job, villager, search, zoned, usable, log -> true);
+        for (Predicate<BlockPos> wanted : List.<Predicate<BlockPos>>of(species, log -> true)) {
+            if (tree.isEmpty()) {
+                Predicate<BlockPos> place = TreeClaims.place(world, job.task.colonyId(), villager, usable.and(wanted));
+
+                tree = WantedTree.find(world, job, villager, search, zoned, usable.and(place), wanted.and(place));
+            }
         }
 
         ResourceSearches.advance(job.task.colonyId(), ProfessionType.LUMBERJACK);
@@ -228,7 +245,8 @@ public final class TreeChoice {
         }
 
         Optional<BlockPos> stand = TreeApproach.find(world, villager, plan.base());
-        if (stand.isEmpty()) {
+        boolean fromAfar = stand.isEmpty() && villager.isOnGround() && TreeApproach.failedEnough(world, plan.base());
+        if (stand.isEmpty() && !fromAfar) {
             WorkTargets.clear(villager.getUuid());
             if (villager.isOnGround()) {
                 TreeApproach.pause(world, plan.base(), trunkGroup);
@@ -243,6 +261,8 @@ public final class TreeChoice {
         }
 
         TreeClaims.claim(plan);
+        WorkSectors.claim(job.task.colonyId(), WorkSectors.Craft.TREES, villager.getUuid(), plan.base().getX(),
+                plan.base().getZ(), world.getTime());
 
         job.plan = plan;
         job.index = 0;
@@ -251,20 +271,26 @@ public final class TreeChoice {
         job.stalled = 0;
         job.closest = Double.MAX_VALUE;
         job.noCloser = 0;
-        job.alternateStand = stand.get();
+        job.alternateStand = stand.orElse(null);
+        job.fromAfar = false;
         job.triedAlternateStand = false;
 
         if (job.task.state() == TaskState.RESERVED) {
             job.task.start();
         }
 
-        TreeApproach.walkTo(world, villager, job);
+        if (fromAfar) {
+            TreeApproach.fellFromAfar(villager, job);
+        } else {
+            TreeApproach.walkTo(world, villager, job);
+        }
 
         return LumberjackWork.Outcome.SEARCHED;
     }
 
-    private static Predicate<BlockPos> usableTrees(ServerWorld world, ResourceSearches.Plan search) {
+    private static Predicate<BlockPos> usableTrees(ServerWorld world, java.util.UUID colonyId, ResourceSearches.Plan search) {
         return log -> search.inside().test(log)
+                && TreeOrders.fits(world, colonyId, log) // Regra 684
                 && !TreeClaims.isTaken(log)
                 && !TreeMarks.isRejected(world, log)
                 && !TreeMarks.isOutOfReach(world, log);
@@ -288,7 +314,7 @@ public final class TreeChoice {
         ResourceSearches.Plan search = ResourceSearches.current(
                 world, job.task.colonyId(), ProfessionType.LUMBERJACK, job.center,
                 LumberjackWork.searchRadius, LumberjackWork.searchRadius != LumberjackWork.SEARCH_RADIUS);
-        Predicate<BlockPos> usable = usableTrees(world, search);
+        Predicate<BlockPos> usable = usableTrees(world, job.task.colonyId(), search);
         Predicate<BlockPos> species = WantedTree.species(world, job.task);
         return nearbyKnownTree(world, villager, job, usable, species)
                 .map(tree -> tryTree(world, villager, job, storage, tree, usable, species, false))

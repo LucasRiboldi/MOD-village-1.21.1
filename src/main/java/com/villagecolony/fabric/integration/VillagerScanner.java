@@ -330,7 +330,7 @@ public final class VillagerScanner {
      * próprio jogo criou — e o PROJECT_CONSTITUTION §4 manda respeitar
      * o comportamento Vanilla do aldeão.
      */
-    static boolean canWork(VillagerEntity villager) {
+    public static boolean canWork(VillagerEntity villager) {
         return !villager.isBaby()
                 && villager.getVillagerData().getProfession() != VillagerProfession.NITWIT;
     }

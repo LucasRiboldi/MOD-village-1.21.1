@@ -19,7 +19,7 @@ public final class LotCommand {
 
     /** A ordem da legenda: o aceito primeiro, depois os motivos. */
     static final List<String> LEGEND = List.of("ACCEPTED", "OCCUPIED", "OFF_ROAD_LEVEL", "NO_GROUND",
-            "NOT_NATURAL_GROUND", "ROAD", "PROTECTED", "TOO_CLOSE", "BED", "NO_WAY");
+            "NOT_NATURAL_GROUND", "ROAD", "PROTECTED", "TOO_CLOSE", "BED", "NO_WAY", "STEEP");
 
     private LotCommand() {
     }

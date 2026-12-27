@@ -225,7 +225,8 @@ public final class ChestPlacer {
 
     /**
      * A parede em que o baú encosta: o primeiro vizinho horizontal que é bloco
-     * sólido inteiro — nem cama, nem baú, nem porta. Sem parede, sem baú: ele
+     * sólido inteiro de uma parede, e não de um móvel (Regra 640) — nem
+     * cama, nem baú, nem porta. Sem parede, sem baú: ele
      * não fica solto no meio do quarto.
      */
     private static Optional<Direction> wallBeside(ServerWorld world, BlockPos spot) {
@@ -239,7 +240,7 @@ public final class ChestPlacer {
                 continue;
             }
 
-            if (state.isSolidBlock(world, side)) {
+            if (state.isSolidBlock(world, side) && HouseWalls.isWall(world, side, direction)) {
                 return Optional.of(direction);
             }
         }

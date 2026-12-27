@@ -298,7 +298,7 @@ public final class MineTrouble {
     }
 
     /**
-     * A escada do topo fechou antes do salão — Regra 348: a mina não gira a escada nem abre outra; a cada
+     * A escada única fechou antes do salão — Regras 348 e 668: a mina não gira a escada nem abre outra; a cada
      * {@link MineBottomRetry#RETRY_TICKS} tiques os ramais recomeçam na mesma escada, que sai dos três blocos sob o
      * arco.
      */
@@ -308,6 +308,7 @@ public final class MineTrouble {
         }
 
         MineBottomRetry.defer(mine.id(), now);
+        MineStopped.retried(mine);
         mine.retryTheStair();
 
         VillageColonyMod.LOGGER.info("Mine {} closed its stair before the hall — it keeps its one stair under the arch"
@@ -409,6 +410,7 @@ public final class MineTrouble {
      * quem ia cavar nela.
      */
     public static void pickaxeTook(UUID colonyId, UUID workerId) {
+        MineWorkSites.forWorker(colonyId, workerId).ifPresent(MineReach::dug); // Regra 631
         // Quem alarga o nível não tem ramal: a pedra dele não prova que a escada se cava (Regra 193).
         if (MineClaims.armAlreadyHeld(MineWorkSites.idOf(colonyId, workerId), workerId).isEmpty()) {
             return;

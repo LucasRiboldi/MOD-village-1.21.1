@@ -56,6 +56,11 @@ final class LocateFallback {
             return false;
         }
 
+        // A lã só vem da ovelha: o rebanho cresce (EmptyFlock) e o pedido espera (Regra 769).
+        if (task.type() == TaskType.COLLECT_WOOL) {
+            return false;
+        }
+
         // A reserva de areia (StandingWork) é estoque, não obra: a areia só aparece
         // do nada quando a obra aberta espera vidro (regra do autor, 2026-10-11).
         if (task.targetResource() == ResourceType.SAND && !openBuildWantsGlass(task.colonyId())) {
@@ -105,7 +110,7 @@ final class LocateFallback {
 
     /**
      * Quem buscou e não achou: a profissão da tarefa — fundidor para areia e
-     * argila, fazendeiro para terra, pastor para lã. O material aparece no baú
+     * argila, fazendeiro para terra. O material aparece no baú
      * dela (ADR-036 item 6); quem consome tira de qualquer baú da colônia.
      */
     static ProfessionType gathererOf(Task task) {

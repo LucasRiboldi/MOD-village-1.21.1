@@ -185,13 +185,12 @@ public final class RoadPaving {
     public static boolean isAlreadyPaved(ServerWorld world, BlockPos at) {
         BlockState state = world.getBlockState(at);
 
-        return VillageRoad.isPathBlock(state) || VillageRoad.isNativeBiomeStreet(world, at, state)
-                || isLaidPaving(world, at, state);
+        return VillageRoad.isPathBlock(state) || VillageRoad.isNativeBiomeStreet(world, at, state);
     }
 
-    /** Piso assentado pelo Zelador, inclusive o cascalho da rua sobre o pátio (Regras 295 e 386). */
+    /** Caminho assentado pelo Zelador, também sobre a pedra do pátio da mina (Regra 386). Outro bloco ali não é rua (Regra 614). */
     public static boolean isLaidPaving(ServerWorld world, BlockPos at, BlockState state) {
-        return (VillageRoad.isPaving(world, state) || VillageRoad.isBiomePath(state))
+        return VillageRoad.isPathBlock(state)
                 && com.villagecolony.data.save.ColonySavedData.get(world.getServer()).roadGraphs()
                         .laidByAColony(at.getX(), at.getZ());
     }

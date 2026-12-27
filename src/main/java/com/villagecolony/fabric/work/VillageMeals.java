@@ -12,6 +12,7 @@ import com.villagecolony.fabric.integration.VillageFocus;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.ToolWear;
 
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
@@ -73,9 +74,12 @@ public final class VillageMeals {
     /** O que a vila come no dia, por adulto. */
     static final int DAILY_POINTS = 1;
 
-    /** Da mesa, o miúdo vai primeiro: o pão fica para quem vai procriar. */
-    private static final List<Item> TABLE = List.of(
-            Items.CARROT, Items.POTATO, Items.BEETROOT, Items.BREAD);
+    /** Da mesa, a carne assada vai primeiro (Regra 630), depois o miúdo: o pão fica para quem vai procriar. */
+    private static final List<Item> TABLE = java.util.stream.Stream.concat(MeatGoal.COOKED.stream(),
+            java.util.stream.Stream.of(Items.CARROT, Items.POTATO, Items.BEETROOT, Items.BREAD)).toList();
+
+    /** Quantos adultos uma carne assada serve na ceia (Regra 630). */
+    private static final int MEAT_POINTS = 4;
 
     private static final Map<UUID, Long> SERVED_ON = new HashMap<>();
 
@@ -89,7 +93,7 @@ public final class VillageMeals {
             return;
         }
 
-        long time = world.getTimeOfDay();
+        long time = ColonyDay.time(world);
         int hour = (int) Math.floorMod(time, (long) WorkClock.DAY);
 
         if (hour < WorkClock.DUSK || hour >= REST) {
@@ -180,7 +184,7 @@ public final class VillageMeals {
         int left = adults * DAILY_POINTS;
 
         for (Item food : TABLE) {
-            int value = VillagerEntity.ITEM_FOOD_VALUES.getOrDefault(food, 0);
+            int value = MeatGoal.COOKED.contains(food) ? MEAT_POINTS : VillagerEntity.ITEM_FOOD_VALUES.getOrDefault(food, 0);
             int spare = ColonyChests.countIn(world, chests, food) - keep.getOrDefault(food, 0);
             int eaten = value > 0 ? Math.min(spare, (left + value - 1) / value) : 0;
 

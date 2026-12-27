@@ -4,7 +4,7 @@ import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.type.ServerMemory;
 
 import java.util.Map;
-import java.util.Set;
+import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -16,6 +16,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * abrir o próximo, mesmo com a falta igual. Guardar a falta medida deixa quem
  * conclui abrir o pedido seguinte na hora; o ciclo seguinte continua sendo
  * quem cancela o que perdeu o motivo ({@code ColonyCycle.cancelSatisfied}).
+ *
+ * <p>Com a falta fica a meta que a pediu: a oficina compara o baú com ela antes de repetir um pedido (Regra 706).
  */
 public final class LastShortage {
 
@@ -23,24 +25,29 @@ public final class LastShortage {
         ServerMemory.register(LastShortage.class, LastShortage::clearAll);
     }
 
-    private static final Map<UUID, Set<ResourceType>> MISSING = new ConcurrentHashMap<>();
+    private static final Map<UUID, Map<ResourceType, Integer>> GOALS = new ConcurrentHashMap<>();
 
     private LastShortage() {
     }
 
-    /** A falta que o ciclo acabou de medir. Público para o teste da corrente. */
-    public static void measured(UUID colonyId, Set<ResourceType> missing) {
-        MISSING.put(colonyId, Set.copyOf(missing));
+    /** A meta de cada recurso que o ciclo achou em falta. */
+    public static void measured(UUID colonyId, Map<ResourceType, Integer> goals) {
+        GOALS.put(colonyId, Map.copyOf(goals));
     }
 
     /** Se este recurso faltava no último ciclo da colônia. */
     public static boolean stillMissing(UUID colonyId, ResourceType resource) {
-        Set<ResourceType> missing = MISSING.get(colonyId);
+        return goalOf(colonyId, resource).isPresent();
+    }
 
-        return missing != null && missing.contains(resource);
+    /** Quanto a vila quer ter deste recurso; vazio se ele não faltava no último ciclo. */
+    public static OptionalInt goalOf(UUID colonyId, ResourceType resource) {
+        Integer goal = GOALS.getOrDefault(colonyId, Map.of()).get(resource);
+
+        return goal == null ? OptionalInt.empty() : OptionalInt.of(goal);
     }
 
     public static void clearAll() {
-        MISSING.clear();
+        GOALS.clear();
     }
 }

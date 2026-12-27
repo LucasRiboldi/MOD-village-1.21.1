@@ -1,7 +1,8 @@
 # ADR-077 — O bunker da mina e as camas fora da vila
 
 **Estado:** aceita pelo autor em 2026-12-09 (M4, opção C) e 2026-12-10 (quarto escondido, cama vinculada fora das
-regras da vila). Regras 434 e 435. Feita em duas etapas; cada uma é candidata até o jogo.
+regras da vila). Regras 434 e 435. Feita em duas etapas; cada uma é candidata até o jogo. Emendada
+pela ADR-103 (Regra 738): o bunker é de todo nível com salões, e não de um em cada três.
 
 ## Contexto
 
@@ -38,8 +39,8 @@ mina; o mineiro dentro da mina se vincula à cama livre mais perto dele; essa ca
 5. **Fora das regras da vila.** A cama de bunker não é oferecida pela escolha de camas da vila (`BedChoice`, Regra 74)
    nem pela mudança de casa (`HomeMove`), e quem dorme nela não é reavaliado por elas. A contagem de camas da vila
    (`BoxBeds`) já não a vê: ela fica abaixo da faixa de camas da caixa.
-6. **A frente (Regra 435).** Vale o bunker mais fundo: quando um novo abre, as camas dos de cima saem e o mesmo
-   número aparece nele (ao menos uma); quem dormia nelas esquece a cama e se vincula ao novo na passagem seguinte.
+6. **A frente (Regra 608, 24-12; antes, Regra 435).** Cada bunker fica com as camas dele. O mineiro dentro da mina se
+   vincula à cama livre do bunker mais perto na altura, e só troca por outro ao menos 12 blocos mais perto.
 7. **A folga (Regra 435).** Um dia em sete, escalonado pela posição do mineiro entre os da colônia (ordem do id):
    `(dia + posição) mod 7 = 6`, nunca dois no mesmo dia enquanto forem até sete (`DayOff`). No dia de folga ele não
    tem expediente (`WorkHours.isWorkTime`; a amostra do tempo o conta fora do expediente), troca a cama do bunker por

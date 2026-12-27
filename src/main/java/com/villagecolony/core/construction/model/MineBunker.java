@@ -38,14 +38,6 @@ public record MineBunker(ColonyPos wall, Side side, Plan plan) {
     /** Camas que cabem: uma por ramal da mina. */
     public static final int BEDS = Mine.ARMS;
 
-    /** De quantos em quantos níveis há bunker: o primeiro, o quarto, o sétimo… (Regras 434 e 507). */
-    public static final int EVERY_LEVELS = 3;
-
-    /** Se o salão principal deste nível (0 é o primeiro) tem bunker. */
-    public static boolean atLevel(int levelsDown) {
-        return levelsDown >= 0 && levelsDown % EVERY_LEVELS == 0;
-    }
-
     /** A sala como galeria reta, para conferir a folga com o mesmo critério da rede. */
     public MineRound.Gallery asGallery() {
         return new MineRound.Gallery(side, plan.lastRow);

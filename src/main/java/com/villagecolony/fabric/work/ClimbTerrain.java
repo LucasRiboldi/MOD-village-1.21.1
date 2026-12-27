@@ -50,8 +50,8 @@ final class ClimbTerrain {
         for (Direction way : ways) {
             BlockPos ahead = feet.offset(way);
             BlockPos floor = ahead.down();
-            boolean cells = (isOpen(world, ahead) || mayBreak(world, ahead, pieces))
-                    && (isOpen(world, ahead.up()) || mayBreak(world, ahead.up(), pieces));
+            boolean cells = (isOpen(world, ahead) || mayBreak(world, ahead, pieces, feet))
+                    && (isOpen(world, ahead.up()) || mayBreak(world, ahead.up(), pieces, feet));
 
             if (cells && !world.getBlockState(floor).getCollisionShape(world, floor).isEmpty()) {
                 return Optional.of(way);
@@ -68,7 +68,7 @@ final class ClimbTerrain {
             for (Direction way : Direction.Type.HORIZONTAL) {
                 BlockPos wall = level.offset(way);
 
-                if (!isOpen(world, wall) && mayBreak(world, wall) && givesABlock(world, wall)) {
+                if (!isOpen(world, wall) && mayBreak(world, wall, false, feet) && givesABlock(world, wall)) {
                     return Optional.of(wall.toImmutable());
                 }
             }
@@ -82,18 +82,15 @@ final class ClimbTerrain {
                 .anyMatch(drop -> isBuildingBlock(drop.getItem()));
     }
 
-    // Terreno natural que a proteção deixa quebrar, sem lava encostada e sem
-    // areia ou cascalho em cima, que cairia na cabeça dele.
-    static boolean mayBreak(ServerWorld world, BlockPos at) {
-        return mayBreak(world, at, false);
-    }
-
     /**
-     * Com {@code pieces}, a peça da planta da colônia também pode sair — o
+     * Terreno natural que a proteção deixa quebrar, sem lava encostada e sem areia ou cascalho em cima, que cairia na
+     * cabeça dele. Quem está no seco ({@code feet}) também não abre bloco com água atrás (Regra 607).
+     *
+     * <p>Com {@code pieces}, a peça da planta da colônia também pode sair — o
      * reparo a reconstrói. Bloco com inventário ou fluido continua de fora,
      * como na regra comum.
      */
-    static boolean mayBreak(ServerWorld world, BlockPos at, boolean pieces) {
+    static boolean mayBreak(ServerWorld world, BlockPos at, boolean pieces, BlockPos feet) {
         BlockState state = world.getBlockState(at);
         boolean piece = pieces && state.getFluidState().isEmpty() && world.getBlockEntity(at) == null
                 && ColonyPieces.isPlannedPiece(world, at);
@@ -103,8 +100,12 @@ final class ClimbTerrain {
             return false;
         }
 
+        boolean dry = world.getFluidState(feet).isEmpty();
+
         for (Direction side : Direction.values()) {
-            if (world.getFluidState(at.offset(side)).isIn(FluidTags.LAVA)) {
+            FluidState beside = world.getFluidState(at.offset(side));
+
+            if (beside.isIn(FluidTags.LAVA) || (dry && !beside.isEmpty())) {
                 return false;
             }
         }

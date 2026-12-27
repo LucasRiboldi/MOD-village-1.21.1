@@ -421,8 +421,9 @@ public class ChestPlacerGameTest implements FabricGameTest {
         context.assertTrue(loose.chest().isEmpty(),
                 "pôs baú solto no meio do quarto: " + loose.chest().map(BlockPos::toShortString));
 
-        // Com uma parede colada ao leste do pé da cama, o baú encosta nela.
+        // Com uma parede de dois blocos colada ao leste do pé da cama, o baú encosta nela.
         context.getWorld().setBlockState(bed.east(2), Blocks.STONE.getDefaultState());
+        context.getWorld().setBlockState(bed.east(2).up(), Blocks.STONE.getDefaultState());
 
         ChestPlacer.Result leaning = ChestPlacer.placeForOriginalVillageBed(context.getWorld(), bed, wide);
 

@@ -18,7 +18,9 @@ import java.util.Set;
  *
  * <p>Não espera as quatro tentativas da peça sem rota: quando a receita do
  * artesão pede um destes e o baú não tem, a quantidade que falta aparece
- * no baú na hora e o artesão fabrica.
+ * no baú na hora e o artesão fabrica. Só surge o que está na lista dos itens da vila
+ * ({@link VillageGoods}, Regra 714): a concha do shulker, o prismarinho e a pólvora não entram. O favo da vela é o que o
+ * fazendeiro colhe, e não surge (Regra 715).
  */
 public final class DropIngredients {
 
@@ -30,7 +32,7 @@ public final class DropIngredients {
             Items.RABBIT_HIDE, Items.RABBIT_FOOT, Items.BLAZE_ROD, Items.GHAST_TEAR,
             Items.PHANTOM_MEMBRANE, Items.PRISMARINE_SHARD, Items.PRISMARINE_CRYSTALS,
             Items.SHULKER_SHELL, Items.TURTLE_SCUTE, Items.ARMADILLO_SCUTE,
-            Items.HONEYCOMB, Items.MAGMA_CREAM, Items.BREEZE_ROD,
+            Items.MAGMA_CREAM, Items.BREEZE_ROD,
             Items.BEEF, Items.PORKCHOP, Items.CHICKEN, Items.MUTTON, Items.RABBIT,
             Items.COD, Items.SALMON);
 
@@ -39,6 +41,6 @@ public final class DropIngredients {
 
     /** Se este ingrediente aparece sozinho no baú quando falta. */
     public static boolean isAutomatic(Item item) {
-        return item instanceof DyeItem || DROPS.contains(item);
+        return (item instanceof DyeItem || DROPS.contains(item)) && VillageGoods.mayCreate(item);
     }
 }

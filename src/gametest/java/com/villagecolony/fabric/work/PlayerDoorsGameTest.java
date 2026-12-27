@@ -60,4 +60,37 @@ public class PlayerDoorsGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /** Regra 635: a porta debaixo da terra (a do bunker da mina) não é entrada do grafo da vila. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "player_doors_buried", tickLimit = 5)
+    public void aBuriedDoorIsNotAnEntrance(TestContext context) {
+        BlockPos door = new BlockPos(3, 2, 3);
+
+        for (BlockPos at : BlockPos.iterate(new BlockPos(0, 1, 0), new BlockPos(6, 7, 6))) {
+            boolean room = at.getY() >= 2 && at.getY() <= 3 && at.getX() >= 2 && at.getX() <= 4 && at.getZ() >= 3 && at.getZ() <= 5;
+            context.setBlockState(at, (room ? Blocks.AIR : Blocks.STONE).getDefaultState());
+        }
+        BlockState lower = Blocks.OAK_DOOR.getDefaultState().with(DoorBlock.FACING, Direction.NORTH);
+        context.setBlockState(door, lower);
+        context.setBlockState(door.up(), lower.with(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+
+        BlockPos origin = context.getAbsolutePos(BlockPos.ORIGIN);
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(origin));
+        colony.restoreBounds(new VillageBounds(origin.getX() - 1, origin.getY(), origin.getZ() - 1,
+                origin.getX() + 8, origin.getY() + 6, origin.getZ() + 8));
+
+        try {
+            VillageColonyMod.COLONIES.register(colony);
+
+            Set<com.villagecolony.core.type.ColonyPos> fronts = PlayerDoors.fronts(context.getWorld(), colony,
+                    new WorldPathTerrain(context.getWorld(), colony.id()), java.util.List.of());
+            context.assertTrue(fronts.isEmpty(), "Regra 635: a porta enterrada virou entrada do grafo: " + fronts);
+        } finally {
+            VillageColonyMod.COLONIES.remove(colony.id());
+            BlockPos.iterate(new BlockPos(0, 2, 0), new BlockPos(6, 7, 6))
+                    .forEach(at -> context.setBlockState(at, Blocks.AIR.getDefaultState()));
+        }
+
+        context.complete();
+    }
 }

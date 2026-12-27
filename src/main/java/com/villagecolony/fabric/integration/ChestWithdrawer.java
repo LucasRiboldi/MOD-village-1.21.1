@@ -65,6 +65,7 @@ public final class ChestWithdrawer {
 
         if (taken > 0) {
             inventory.markDirty();
+            ChestCounts.forget();
             ItemFlow.out(item, taken); // o balanço do dia (Regra 344)
         }
 
@@ -103,6 +104,12 @@ public final class ChestWithdrawer {
      * dormir no mesmo ciclo.
      */
     public static int countIn(ServerWorld world, ColonyPos chest, Item item) {
+        java.util.Map<Item, Integer> counted = ChestCounts.of(world, chest);
+
+        if (counted != null) {
+            return counted.getOrDefault(item, 0);
+        }
+
         Inventory inventory = inventoryAt(world, chest);
 
         if (inventory == null) {
@@ -124,6 +131,13 @@ public final class ChestWithdrawer {
 
     /** Quantos itens deste grupo há no baú, seja qual for a espécie. */
     public static int countGroup(ServerWorld world, ColonyPos chest, ResourceGroup group) {
+        java.util.Map<Item, Integer> counted = ChestCounts.of(world, chest);
+
+        if (counted != null) {
+            return counted.entrySet().stream().filter(entry -> isOfGroup(entry.getKey(), group))
+                    .mapToInt(java.util.Map.Entry::getValue).sum();
+        }
+
         Inventory inventory = inventoryAt(world, chest);
 
         if (inventory == null) {
@@ -176,6 +190,7 @@ public final class ChestWithdrawer {
 
         if (count > 0) {
             inventory.markDirty();
+            ChestCounts.forget();
             taken.forEach(stack -> ItemFlow.out(stack.getItem(), stack.getCount())); // o balanço do dia (Regra 344)
         }
 
@@ -230,7 +245,11 @@ public final class ChestWithdrawer {
      * não tira. Um item do jogador guardado no mesmo baú fica onde está.
      */
     private static boolean isOfGroup(ItemStack stack, ResourceGroup group) {
-        return MinecraftTypeAdapter.toResourceType(stack.getItem())
+        return isOfGroup(stack.getItem(), group);
+    }
+
+    private static boolean isOfGroup(Item item, ResourceGroup group) {
+        return MinecraftTypeAdapter.toResourceType(item)
                 .filter(type -> type.group() == group)
                 .isPresent();
     }
@@ -275,6 +294,7 @@ public final class ChestWithdrawer {
             }
 
             inventory.markDirty();
+            ChestCounts.forget();
 
             return 1;
         }
@@ -317,6 +337,7 @@ public final class ChestWithdrawer {
             }
 
             inventory.markDirty();
+            ChestCounts.forget();
             ItemFlow.out(item, 1); // o balanço do dia (Regra 344)
 
             return 1;

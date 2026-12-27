@@ -139,6 +139,11 @@ public final class WorldPathTerrain implements PathTerrain {
                     || VillageRoad.isStreetPlank(world, at, state) || MineYard.isYard(at, state)
                     || VillageRoad.isNativeBiomeStreet(world, at, state);
 
+            // Regra 663: a rua não passa por cima da borda do poço ou da fonte.
+            if (!floor && WellRim.isRim(world, at)) {
+                return OptionalInt.empty();
+            }
+
             // O caminho de terra e o de areia já são rua (Regra 438: a rua do deserto nasce em caminho de areia).
             if (!VillageRoad.isPathBlock(state) && !floor && RoadPaving.refusalOfTheGround(world, at, state).isPresent()
                     && !(VillageRoad.takesDesertPath(world, at, state) && !insideABuilding(x, z))) {

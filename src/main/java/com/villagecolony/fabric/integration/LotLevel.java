@@ -113,9 +113,10 @@ public final class LotLevel {
             ServerWorld world, UUID colonyId, int originX, int originZ, int aroundY,
             int roadY, ColonyPos size) {
 
-        if (LotSpacing.tooClose(colonyId, originX, originZ, size)) {
+        boolean besideOriginal = LotSpacing.tooCloseToOriginal(world, originX, originZ, size);
+        if (besideOriginal || LotSpacing.tooClose(colonyId, originX, originZ, size)) {
             refuse(world, colonyId, LotRefusals.Reason.TOO_CLOSE, originX, originZ, size,
-                    new BlockPos(originX, aroundY, originZ), "spacing");
+                    new BlockPos(originX, aroundY, originZ), besideOriginal ? "original house" : "spacing");
 
             return Optional.empty();
         }
@@ -338,6 +339,22 @@ public final class LotLevel {
             refuse(world, colonyId, LotRefusals.Reason.OFF_ROAD_LEVEL, originX, originZ, size,
                     new BlockPos(originX, baseY, originZ), "fewer than 2 accessible sides");
             VolumeSample.offRoad("access");
+
+            return Optional.empty();
+        }
+
+        // O lote que fica em pedestal ou em buraco é da encosta, e não da vila (Regra 590).
+        if (LotAccess.isSteep(world, originX, originZ, size.x(), size.z(), baseY)) {
+            refuse(world, colonyId, LotRefusals.Reason.STEEP, originX, originZ, size,
+                    new BlockPos(originX, baseY, originZ), "more than a quarter of the sides in steps");
+
+            return Optional.empty();
+        }
+
+        // O lote cuja escada não chega ao morro pediria muro (Regra 746).
+        if (LotAccess.needsAWall(world, originX, originZ, size.x(), size.z(), baseY)) {
+            refuse(world, colonyId, LotRefusals.Reason.STEEP, originX, originZ, size,
+                    new BlockPos(originX, baseY, originZ), "a stair of one block per column does not reach the ground around");
 
             return Optional.empty();
         }

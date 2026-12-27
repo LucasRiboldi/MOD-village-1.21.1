@@ -12,6 +12,7 @@ import com.villagecolony.core.type.Side;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.VillageRoad;
 import com.villagecolony.fabric.integration.WorldPathTerrain;
+import com.villagecolony.fabric.world.ColonyDay;
 import com.villagecolony.fabric.world.GeneratedVillages;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
@@ -45,8 +46,6 @@ final class RoadShape {
 
     /** A ponta calçada que sai da caixa por esta distância leva a caixa até ela (Regra 230). */
     static final int CLAIM_AFTER = 7;
-
-    private static final long DAY = 24_000;
 
     private static final Map<UUID, Long> LAST_DAY = new HashMap<>();
 
@@ -219,7 +218,7 @@ final class RoadShape {
      * {@value #MAX_REACH} blocos além da vila gerada — Regras 185 e 229. O construtor calça.
      */
     static void growTips(ServerWorld world, Colony colony, RoadGraph graph, WorldPathTerrain terrain) {
-        long day = world.getTimeOfDay() / DAY;
+        long day = ColonyDay.of(world);
         Long last = LAST_DAY.put(colony.id(), day);
 
         if (last == null || last == day) {

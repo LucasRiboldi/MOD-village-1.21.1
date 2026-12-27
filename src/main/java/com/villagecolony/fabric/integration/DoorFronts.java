@@ -1,7 +1,8 @@
 package com.villagecolony.fabric.integration;
 
-import com.mojang.serialization.JsonOps;
 import com.villagecolony.core.construction.model.ColonyRoads;
+import com.villagecolony.fabric.world.OwnStairs;
+import com.villagecolony.fabric.world.PieceTemplates;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -13,8 +14,6 @@ import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.structure.StructureTemplateManager;
-import net.minecraft.structure.pool.StructurePoolElement;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.StructureWorldAccess;
@@ -58,7 +57,7 @@ final class DoorFronts {
     static Map<Long, Integer> of(PoolStructurePiece piece, StructureTemplateManager templates,
                                  DynamicRegistryManager registries) {
         Map<Long, Integer> fronts = new HashMap<>();
-        Optional<StructureTemplate> template = templateOf(piece.getPoolElement(), templates, registries);
+        Optional<StructureTemplate> template = PieceTemplates.templateOf(piece.getPoolElement(), templates, registries);
 
         if (template.isEmpty()) {
             return fronts;
@@ -91,6 +90,29 @@ final class DoorFronts {
                 entry.ifPresent(at -> fronts.put(ColonyRoads.column(at.getX(), at.getZ()),
                         isStep(names.get(at.offset(back).withY(floor))) ? floor - 1 : floor));
             }
+        }
+
+        return atTheStreet(fronts, OwnStairs.of(template.get(), placement, piece.getPos()));
+    }
+
+    /**
+     * As entradas na altura da rua da planta (Regra 731): a casa que traz a própria escada tem uma só, o pé dela; nas outras, a
+     * entrada não passa do chão do encaixe, um abaixo dele — o beiral sobre a soleira não a sobe. Com o encaixe na camada 0
+     * vale a porta, que dá o piso ou um abaixo dele (Regra 313).
+     */
+    private static Map<Long, Integer> atTheStreet(Map<Long, Integer> fronts, Optional<OwnStairs.Street> street) {
+        if (street.isEmpty()) {
+            return fronts;
+        }
+
+        BlockPos foot = street.get().foot();
+
+        if (street.get().hasOwnStairs()) {
+            return Map.of(ColonyRoads.column(foot.getX(), foot.getZ()), foot.getY());
+        }
+
+        if (street.get().connector() > 0) {
+            fronts.replaceAll((column, level) -> Math.min(level, foot.getY()));
         }
 
         return fronts;
@@ -150,21 +172,6 @@ final class DoorFronts {
         }
 
         return highest;
-    }
-
-    /** O molde da peça, pelo {@code location} que o codec público dela expõe. */
-    static Optional<StructureTemplate> templateOf(StructurePoolElement element, StructureTemplateManager templates,
-                                                          DynamicRegistryManager registries) {
-        return locationOf(element, registries).flatMap(templates::getTemplate);
-    }
-
-    /** O nome do molde da peça. */
-    static Optional<Identifier> locationOf(StructurePoolElement element, DynamicRegistryManager registries) {
-        return StructurePoolElement.CODEC.encodeStart(registries.getOps(JsonOps.INSTANCE), element).result()
-                .filter(json -> json.isJsonObject() && json.getAsJsonObject().has("location"))
-                .map(json -> json.getAsJsonObject().get("location"))
-                .filter(location -> location.isJsonPrimitive())
-                .map(location -> Identifier.tryParse(location.getAsString()));
     }
 
     /**

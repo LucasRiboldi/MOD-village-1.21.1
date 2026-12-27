@@ -36,30 +36,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * O fazendeiro: colhe a lavoura madura, replanta e guarda —
- * 2026-08-27.
- *
- * <p><b>Das sete profissões, era a única sem trabalho.</b> A colônia lhe
- * dava enxada, baú e placa com o nome, e nunca mais falava com ele:
- * lenhador, mineiro, pastor, fundidor, fabricante e construtor buscavam
- * e guardavam desde a Fase 10; ele ficava parado no meio deles. Faltava
- * a corrente inteira — recurso, produção, tarefa e meta —, e ela foi
- * ligada no mesmo ciclo que esta classe.
- *
- * <p><b>Replantar é a regra, e ela já existia.</b> É a Regra 7 do
- * lenhador aplicada onde ela nasceu: colher sem replantar transforma a
- * lavoura da vila num campo de terra arada vazia, e a colônia comeria
- * uma vez só. A semente sai da própria colheita — trigo dá semente,
- * cenoura e batata se replantam a si mesmas —, então não custa estoque.
- *
- * <p><b>Só o que está maduro.</b> Colher lavoura verde é o aldeão
- * trocando uma comida por nenhuma: o jogo devolve a semente e mais nada.
- * Quem sabe se está madura é o próprio bloco, e é a ele que se pergunta
- * — ver {@link CropPatch}.
- *
- * <p>Molde do {@code ShepherdWork}, e de propósito: procurar, andar,
- * agir com um guarda de travamento, guardar no baú. O que muda é o que
- * se procura.
+ * O fazendeiro: colhe a lavoura madura, replanta com a semente da própria colheita e guarda no baú. Só colhe o que o bloco
+ * diz estar maduro ({@link CropPatch}). Sem lavoura nem canteiro, colhe o mato em volta da vila ({@link WildHarvest},
+ * Regra 662), aduba e cuida do compostor.
  */
 public final class FarmerWork {
 
@@ -109,6 +88,9 @@ public final class FarmerWork {
         /** Canteiro arado e vazio: plantar semente do baú. */
         SOW,
 
+        /** Cacto, bambu, baga ou mel do mato ({@link WildHarvest}, Regra 662). */
+        WILD,
+
         /** Lavoura verde: uma aplicação de pó de osso na volta ({@link BoneMealRound}, Regra 310). */
         FERTILIZE
     }
@@ -138,7 +120,7 @@ public final class FarmerWork {
          */
         final WorkStall stall = new WorkStall();
 
-        private Job(Task task, BlockPos center) {
+        Job(Task task, BlockPos center) {
             this.task = task;
             this.center = center;
         }
@@ -303,9 +285,10 @@ public final class FarmerWork {
         if (job.target == null) {
             FarmerChores.findWork(world, workerId, job, storage.get());
 
-            // Sem colheita nem canteiro: aduba ou cuida do compostor (Regra 310).
+            // Sem colheita nem canteiro: colhe o mato, aduba ou cuida do compostor (Regras 662 e 310).
             // A plantação grande segue a fila de obras (Regras 31, 241 e 267).
-            if (job.target == null && !BoneMealRound.aim(world, villager, job)
+            if (job.target == null && !WildHarvest.aim(world, villager, job, storage.get())
+                    && !BoneMealRound.aim(world, villager, job)
                     && !FarmerCompost.tend(world, villager, job.task.colonyId(), storage.get())) {
                 LargeFarmPlans.nothingToDo(job.task.colonyId(), world.getTime());
                 FarmRound.nothingLeft(world, workerId);
@@ -314,6 +297,7 @@ public final class FarmerWork {
             return;
         }
 
+        FarmShares.hold(workerId, job.target, world.getTime()); // Regra 735
         if (!stillWorth(world, workerId, job, storage.get())) {
             // Alguém colheu entre planejar e chegar, ou o bloco mudou: ele fica de lado um tempo (Regra 315).
             FarmerSetAside.refuse(workerId, job.target, world.getTime());
@@ -343,10 +327,12 @@ public final class FarmerWork {
         // Chegou e vai colher — E36, 2026-09-04. Trabalhar é a prova de
         // que ele não está congelado; pegar alvo novo não é. Ver findWork.
         job.stall.reset();
+        FarmerSetAside.reached(job.target); // Regra 744
 
         switch (job.chore) {
             case HARVEST -> FarmerChores.harvest(world, villager, job, storage.get());
             case SOW -> FarmerChores.sow(world, villager, job, storage.get());
+            case WILD -> WildHarvest.harvest(world, villager, job, storage.get());
             case FERTILIZE -> BoneMealRound.apply(world, villager, job, storage.get());
         }
     }
@@ -357,6 +343,7 @@ public final class FarmerWork {
             case HARVEST -> StemFruit.canHarvest(world, job.task.colonyId(), job.target);
             case SOW -> (CropPatch.isEmptyPlot(world, job.target) || OwnFarm.isTillable(world, job.target))
                     && FarmerChores.seedChestFor(world, workerId, job, storage).isPresent();
+            case WILD -> WildHarvest.isRipe(world, job.target);
             case FERTILIZE -> BoneMealRound.isGreen(world.getBlockState(job.target));
         };
     }
@@ -369,12 +356,12 @@ public final class FarmerWork {
     /**
      * O alcance do jogador — escolha do autor, 2026-10-28 (jogo da 0.3.99: roça dois blocos acima, a três de
      * distância, e o fazendeiro desistia 9 vezes): a até 4,5 blocos do olho até o meio da planta, sem bloco
-     * sólido no caminho. No canteiro vazio a mira é o lugar da planta, um bloco acima da terra (Regra 287): o meio da
+     * sólido no caminho. No canteiro arado, vazio ou com mato, a mira é o lugar da planta, um bloco acima da terra (Regra 287): o meio da
      * terra arada fica abaixo do chão vizinho, e a linha batia nele.
      */
     static boolean seesWithinEyeReach(ServerWorld world, VillagerEntity villager, BlockPos target) {
         net.minecraft.util.math.Vec3d eye = villager.getEyePos();
-        BlockPos plant = CropPatch.isEmptyPlot(world, target) ? target.up() : target;
+        BlockPos plant = CropPatch.isFarmland(world.getBlockState(target)) ? target.up() : target;
         net.minecraft.util.math.Vec3d center = net.minecraft.util.math.Vec3d.ofCenter(plant);
 
         if (eye.squaredDistanceTo(center) > EYE_REACH * EYE_REACH) {
@@ -413,8 +400,13 @@ public final class FarmerWork {
      * Devolve a tarefa quando o fazendeiro não chega à lavoura; quem responde se ela pode ser devolvida é a própria
      * tarefa ({@link Task#isHeld()}). A ronda da roça não pune o fazendeiro (Regra 333).
      */
-    private static void giveUp(UUID workerId, Job job, VillagerEntity villager) {
-        FarmerSetAside.refuse(workerId, job.target, villager.getWorld().getTime());
+    static void giveUp(UUID workerId, Job job, VillagerEntity villager) {
+        if (job.chore == Chore.WILD) {
+            WildHarvest.leave(workerId, job);
+            return;
+        }
+
+        FarmerSetAside.outOfReach(workerId, job.target, villager.getWorld().getTime());
         String reason = job.stall.ticks() >= WorkStall.LIMIT ? "stationary" : "approach timeout";
         ActionJournal.action(workerId, "GAVE_UP", "crop", 0, job.target,
                 reason + "; farmer at " + villager.getBlockPos().toShortString());
@@ -439,7 +431,7 @@ public final class FarmerWork {
     static void setAsideStalledTarget(UUID workerId, Task task, long now) {
         Job job = JOBS.get(workerId);
         if (job != null && job.task.id().equals(task.id()) && job.target != null) {
-            FarmerSetAside.refuse(workerId, job.target, now);
+            FarmerSetAside.outOfReach(workerId, job.target, now);
         }
     }
 

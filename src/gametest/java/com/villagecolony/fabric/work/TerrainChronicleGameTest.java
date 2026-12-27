@@ -61,8 +61,8 @@ public class TerrainChronicleGameTest implements FabricGameTest {
 
             var folder = Files.createTempDirectory("vc-terrain-chronicle");
             try {
-                var full = TerrainChronicleFiles.frame("village", "overworld", 1, 0, 1, 2, true, layout, null, before);
-                var delta = TerrainChronicleFiles.frame("village", "overworld", 2, 1, 3, 4, true, layout, before, after);
+                var full = TerrainChronicleFiles.frame("village", "overworld", 1, 0, 1, 2, true, layout, null, before, null);
+                var delta = TerrainChronicleFiles.frame("village", "overworld", 2, 1, 3, 4, true, layout, before, after, null);
                 TerrainChronicleFiles.write(folder, full);
                 TerrainChronicleFiles.write(folder, delta);
                 context.assertTrue(full.changes().size() == 3 && delta.changes().equals(List.of(after[1])),
@@ -82,12 +82,26 @@ public class TerrainChronicleGameTest implements FabricGameTest {
                         Files.delete(file);
                     }
                 }
-                Files.delete(folder);
+                deleteEmptied(folder);
             }
         } finally {
             force(world, base, false);
         }
         context.complete();
+    }
+
+    /** O Windows pode segurar por instantes o arquivo recém-apagado, e a pasta ainda conta como cheia: tenta de novo. */
+    private static void deleteEmptied(Path folder) throws IOException {
+        for (int tries = 0; tries < 20; tries++) {
+            try {
+                Files.delete(folder);
+                return;
+            } catch (java.nio.file.DirectoryNotEmptyException held) {
+                java.util.concurrent.locks.LockSupport.parkNanos(50_000_000L);
+            }
+        }
+
+        Files.delete(folder);
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 40)
@@ -199,7 +213,7 @@ public class TerrainChronicleGameTest implements FabricGameTest {
         });
     }
 
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 180)
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 260)
     public void commandsEnableAndMeasureHistoryOnlyInTheSelectedSave(TestContext context) {
         var world = context.getWorld();
         var base = remote(context, 2_730_000);
@@ -228,6 +242,8 @@ public class TerrainChronicleGameTest implements FabricGameTest {
         var first = folder.resolve("0000000000000001.json.gz");
         var forced = folder.resolve("0000000000000002.json.gz");
         var leveled = folder.resolve("0000000000000003.json.gz");
+        var series = folder.resolve("0000000000000004.json.gz");
+        var house = java.util.UUID.randomUUID();
         int[] phase = {0};
         context.runAtEveryTick(() -> {
             if (!Files.isRegularFile(first)) {
@@ -249,14 +265,27 @@ public class TerrainChronicleGameTest implements FabricGameTest {
                                 && second.get("firstTick").getAsLong() >= baseline.get("lastTick").getAsLong()
                                 && second.getAsJsonArray("changes").isEmpty(),
                         "medir precisa gravar outra revisão mesmo sem alteração de terreno");
+                context.assertTrue(second.getAsJsonObject("summary").get("steps").getAsInt() >= 1,
+                        "Regra 618: o quadro não traz o resumo dos degraus");
                 if (phase[0] == 1) {
                     context.assertTrue(GroundSmoothing.column(world, low.getX(), low.getZ(), low.getY(), low.getY() + 1),
                             "o nivelamento deve repartir o degrau de dois blocos");
-                    commands.executeWithPrefix(source, "vc terreno_historico medir");
+                    commands.executeWithPrefix(source, "vc terreno_historico medir 2");
                     phase[0] = 2;
                     return;
                 }
                 if (!Files.isRegularFile(leveled)) {
+                    return;
+                }
+                // A obra nova aparece depois da leitura pedida: o segundo quadro da série sai do mesmo jeito.
+                if (phase[0] == 2) {
+                    com.villagecolony.VillageColonyMod.BUILDINGS.register(new com.villagecolony.core.construction.model.Building(
+                            house, colony.id(), com.villagecolony.core.type.ResourceId.vanilla("village/plains/houses/test"),
+                            pos(base.up()), pos(base.up(2))));
+                    phase[0] = 3;
+                    return;
+                }
+                if (!Files.isRegularFile(series)) {
                     return;
                 }
                 var third = readFrame(leveled);
@@ -274,7 +303,9 @@ public class TerrainChronicleGameTest implements FabricGameTest {
                 Files.delete(first);
                 Files.delete(forced);
                 Files.delete(leveled);
-                Files.delete(folder);
+                Files.delete(series);
+                com.villagecolony.VillageColonyMod.BUILDINGS.remove(house);
+                deleteEmptied(folder);
             } catch (IOException failure) {
                 throw new IllegalStateException(failure);
             }
@@ -282,6 +313,68 @@ public class TerrainChronicleGameTest implements FabricGameTest {
             force(world, base, false);
             context.complete();
         });
+    }
+
+    /**
+     * Regra 618 (autor 2026-12-24, jogo da 0.4.298: 8 quadros em duas horas): o resumo do quadro conta degraus, água e portas sem
+     * caminho, o quadro sai em intervalo fixo mesmo sem mudança, e a obra que muda no meio da leitura não o descarta.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 40)
+    public void theFrameCarriesItsSummaryAndIsNeverDropped(TestContext context) {
+        var world = context.getWorld();
+        var base = remote(context, 2_740_000);
+        force(world, base, true);
+        try {
+            var names = new HashMap<BlockState, String>();
+            // Rua em x 0 e 1; paredão de 3 em x 2; a porta fica no alto, em x 4; água em z 1.
+            for (int x = 0; x < 6; x++) {
+                int height = x < 2 ? 0 : 3;
+                for (int y = 0; y <= height; y++) {
+                    world.setBlockState(base.add(x, y, 0), Blocks.STONE.getDefaultState());
+                    world.setBlockState(base.add(x, y, 1), Blocks.STONE.getDefaultState());
+                }
+            }
+            world.setBlockState(base.south(), Blocks.WATER.getDefaultState());
+            var doorway = base.add(4, 4, 0);
+            var lower = Blocks.OAK_DOOR.getDefaultState().with(DoorBlock.FACING, Direction.EAST);
+            world.setBlockState(doorway, lower);
+            world.setBlockState(doorway.up(), lower.with(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+            var house = new Structure("house", "house", pos(doorway), pos(doorway.east().up(2)), true);
+            var plain = layout(base, 6, 2, List.of(house));
+            var layout = new Layout(plain.bounds(), plain.center(), plain.structures(), true, List.of(pos(base)), null);
+            var columns = new Column[(int) layout.size()];
+            for (int i = 0; i < columns.length; i++) {
+                columns[i] = TerrainChronicleCapture.read(world, layout, i, names);
+            }
+
+            var summary = TerrainChronicleSummary.of(layout, columns, null);
+
+            context.assertTrue(summary.water() == 1, "colunas de água: " + summary.water());
+            context.assertTrue(summary.steps() == 2, "degraus maiores que 1 no chão seco: " + summary.steps());
+            context.assertTrue(summary.closedDoors() == 1, "portas sem caminho: " + summary.closedDoors());
+
+            for (int z = 0; z < 2; z++) {
+                world.setBlockState(base.add(2, 3, z), Blocks.AIR.getDefaultState());
+                world.setBlockState(base.add(2, 2, z), Blocks.AIR.getDefaultState());
+                world.setBlockState(base.add(3, 3, z), Blocks.AIR.getDefaultState());
+            }
+            for (int i = 0; i < columns.length; i++) {
+                columns[i] = TerrainChronicleCapture.read(world, layout, i, names);
+            }
+            summary = TerrainChronicleSummary.of(layout, columns, null);
+            context.assertTrue(summary.closedDoors() == 0 && summary.steps() == 0,
+                    "com a escada: portas " + summary.closedDoors() + ", degraus " + summary.steps());
+
+            context.assertTrue(TerrainChronicleFiles.isDue(false, false, 6_000), "Regra 618: sem mudança o quadro não saiu");
+            context.assertTrue(!TerrainChronicleFiles.isDue(false, false, 5_999) && TerrainChronicleFiles.isDue(true, false, 1)
+                    && TerrainChronicleFiles.isDue(false, true, 1), "Regra 618: o quadro sai na mudança, no pedido e no intervalo");
+        } finally {
+            for (BlockPos at : BlockPos.iterate(base, base.add(6, 6, 1))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState());
+            }
+            force(world, base, false);
+        }
+        context.complete();
     }
 
     private static JsonObject readFrame(Path file) throws IOException {
@@ -313,5 +406,43 @@ public class TerrainChronicleGameTest implements FabricGameTest {
     private static void place(VillagerEntity villager, BlockPos at) {
         villager.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
         villager.setOnGround(true);
+    }
+
+    /** Regra 701: cada coluna do histórico diz quem mexeu nela, e a marca do jogador volta com o save. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 40)
+    public void theFrameSaysWhoChangedEachColumn(TestContext context) {
+        var world = context.getWorld();
+        var base = remote(context, 2_760_000);
+        var kept = com.villagecolony.fabric.integration.PlayerGround.snapshot();
+        force(world, base, true);
+        try {
+            var names = new HashMap<BlockState, String>();
+            var layout = layout(base, 4, 1, List.of());
+            for (int x = 0; x < 4; x++) {
+                world.setBlockState(base.east(x), Blocks.STONE.getDefaultState());
+            }
+            com.villagecolony.fabric.integration.TerrainEdits.record(base.east(), com.villagecolony.fabric.integration.TerrainEdits.PLAYER);
+            com.villagecolony.fabric.integration.TerrainEdits.record(base.east(2), com.villagecolony.fabric.integration.TerrainEdits.MOD);
+            // Depois de reabrir o save só esta marca existe: a dos outros vive na memória.
+            com.villagecolony.fabric.integration.PlayerGround.broke(base.east(3), Blocks.DIRT.getDefaultState());
+
+            var columns = new Column[4];
+            for (int i = 0; i < columns.length; i++) {
+                columns[i] = TerrainChronicleCapture.read(world, layout, i, names);
+            }
+
+            context.assertTrue(columns[0].by() == 0 && columns[1].by() == 1 && columns[2].by() == 2 && columns[3].by() == 1,
+                    "Regra 701: quem mexeu em cada coluna: " + java.util.Arrays.stream(columns).map(Column::by).toList());
+            var summary = TerrainChronicleSummary.of(layout, columns, null);
+            context.assertTrue(summary.player() == 2 && summary.mod() == 1,
+                    "Regra 701: o resumo conta 2 do jogador e 1 da vila: " + summary);
+        } finally {
+            for (int x = 0; x < 4; x++) {
+                world.setBlockState(base.east(x), Blocks.AIR.getDefaultState());
+            }
+            com.villagecolony.fabric.integration.PlayerGround.restore(kept);
+            force(world, base, false);
+        }
+        context.complete();
     }
 }

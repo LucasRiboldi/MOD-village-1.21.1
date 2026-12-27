@@ -291,26 +291,53 @@ public class LumberjackHomeGameTest implements FabricGameTest {
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
     public void anOldEmptyGroveRecoversWithoutMovingTheHouse(TestContext context) {
-        assertGroveRecovery(context, false);
+        assertGroveRecovery(context, false, (world, middle) -> { });
+    }
+
+    /** Regra 712: a terra enraizada que o bosque deixou na areia recebe árvore de novo depois do corte. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
+    public void theGroveGrowsAgainWhereItsTreesWereCut(TestContext context) {
+        assertGroveRecovery(context, false, (world, middle) -> BlockPos.iterate(middle.add(-HALF, 0, -HALF),
+                middle.add(HALF, 0, HALF)).forEach(at ->
+                world.setBlockState(at, Blocks.ROOTED_DIRT.getDefaultState(), Block.NOTIFY_LISTENERS)));
+    }
+
+    /** Regra 712: um degrau de 1 na volta do tronco não tira o lugar da árvore. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
+    public void theGroveGrowsBesideAStepOfOne(TestContext context) {
+        assertGroveRecovery(context, false, (world, middle) -> {
+            Building house = homeAt(UUID.randomUUID(), middle);
+            int canopy = LumberjackGrove.canopyOf(VillageBiomes.forestSpeciesAt(world,
+                    MinecraftTypeAdapter.toColonyPos(middle.up())).orElseThrow());
+            LumberjackHomeFoundation.grovePlaces(house, canopy).forEach(place -> world.setBlockState(
+                    new BlockPos(place.getX() + canopy, FLOOR + 1, place.getZ()), Blocks.GRASS_BLOCK.getDefaultState(),
+                    Block.NOTIFY_LISTENERS));
+        });
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumberjack_home", tickLimit = 40)
     public void aPartialGroveRecoversWithoutReplacingItsTree(TestContext context) {
-        assertGroveRecovery(context, true);
+        assertGroveRecovery(context, true, (world, middle) -> { });
     }
 
-    private static void assertGroveRecovery(TestContext context, boolean partial) {
+    private static Building homeAt(UUID colonyId, BlockPos middle) {
+        return new Building(UUID.randomUUID(), colonyId,
+                new ResourceId("villagecolony", "colony/plains/majest_lumberjack"),
+                new ColonyPos(middle.getX() - 3, FLOOR + 1, middle.getZ() - 3),
+                new ColonyPos(middle.getX() + 3, FLOOR + 6, middle.getZ() + 3), true);
+    }
+
+    private static void assertGroveRecovery(TestContext context, boolean partial,
+                                            java.util.function.BiConsumer<ServerWorld, BlockPos> ground) {
         ServerWorld world = context.getWorld();
         BlockPos middle = new BlockPos(2_001_000, FLOOR, 2_000_000);
         ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle.up());
         Colony colony = fixture.colony();
-        Building house = new Building(UUID.randomUUID(), colony.id(),
-                new ResourceId("villagecolony", "colony/plains/majest_lumberjack"),
-                new ColonyPos(middle.getX() - 3, FLOOR + 1, middle.getZ() - 3),
-                new ColonyPos(middle.getX() + 3, FLOOR + 6, middle.getZ() + 3), true);
+        Building house = homeAt(colony.id(), middle);
 
         try {
             platform(world, middle);
+            ground.accept(world, middle);
             world.setBlockState(middle.up(), Blocks.SANDSTONE.getDefaultState());
             VillageColonyMod.BUILDINGS.register(house);
             context.assertTrue(LumberjackGrove.treeFor(world, colony.id(), middle, log -> true).isEmpty(),

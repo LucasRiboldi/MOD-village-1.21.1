@@ -95,4 +95,33 @@ class SurfaceHitsTest {
         assertTrue(!SurfaceHits.isUnreachable(colony, dirt, 1_000 + SurfaceHits.UNREACHABLE_FOR),
                 "passado um dia, a coluna devia voltar");
     }
+
+    /** Regra 774: a mancha inteira no fundo do barranco sai das buscas em poucas tentativas, e não bloco por bloco. */
+    @Test
+    void eachFailureNearbyLeavesAWiderPatchOut() {
+        UUID colony = UUID.randomUUID();
+        BlockPos beside = new BlockPos(-2520, 0, 4620);
+
+        SurfaceHits.unreachable(colony, new BlockPos(-2532, 64, 4617), 1_000);
+        assertTrue(!SurfaceHits.isUnreachable(colony, beside, 1_100), "um fracasso só não condena a mancha inteira");
+
+        SurfaceHits.unreachable(colony, new BlockPos(-2529, 64, 4616), 1_200);
+        SurfaceHits.unreachable(colony, new BlockPos(-2524, 65, 4613), 1_400);
+        SurfaceHits.unreachable(colony, new BlockPos(-2532, 64, 4622), 1_600);
+        assertTrue(SurfaceHits.isUnreachable(colony, beside, 1_700), "a areia do mesmo barranco voltou às buscas");
+        assertTrue(!SurfaceHits.isUnreachable(colony, new BlockPos(-2470, 0, 4620), 1_700), "a areia longe dali não");
+        assertTrue(!SurfaceHits.isUnreachable(colony, beside, 1_600 + SurfaceHits.UNREACHABLE_FOR), "passado um dia, volta");
+    }
+
+    /** Fracassos espalhados não se somam: cada um fica com a mancha pequena da Regra 144. */
+    @Test
+    void failuresFarApartStaySmall() {
+        UUID colony = UUID.randomUUID();
+
+        for (int at = 0; at < 5; at++) {
+            SurfaceHits.unreachable(colony, new BlockPos(at * 40, 64, 0), 1_000);
+        }
+
+        assertTrue(!SurfaceHits.isUnreachable(colony, new BlockPos(5, 0, 0), 1_100), "um fracasso longe alargou a mancha");
+    }
 }

@@ -52,6 +52,7 @@ public class StripLotOpeningGameTest implements FabricGameTest {
         }
 
         Arena.clear(context, new BlockPos(-3, Y - 3, -3), new BlockPos(13, Y + 10, 24));
+        Arena.field(context, new BlockPos(-3, Y, -3), new BlockPos(13, Y, 24), Blocks.DIRT.getDefaultState());
 
         for (int x = 0; x <= 10; x++) {
             for (int z = 0; z <= 21; z++) {
@@ -118,6 +119,7 @@ public class StripLotOpeningGameTest implements FabricGameTest {
             VillageExpansion.lotFound(colony.id());
             VillageColonyMod.COLONIES.remove(colony.id());
             StripLot.clearAll();
+            Arena.field(context, new BlockPos(-3, Y, -3), new BlockPos(13, Y, 24), Blocks.AIR.getDefaultState());
         }
 
         context.complete();

@@ -72,3 +72,20 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [088](ADR-088-guarda-unica-de-travamento.md) | Uma guarda única contra travamento, para todas as profissões | Aceita, não implementada | |
 | [089](ADR-089-seguranca-na-troca-da-mina.md) | Interior seco e saída antiga na troca da entrada da mina | Aceita, candidata | |
 | [090](ADR-090-historico-e-simulacao-da-superficie.md) | Histórico e simulação da superfície por save | Aceita, candidata | |
+| [091](ADR-091-setores-de-trabalho-e-rede-de-estoque.md) | Um distribuidor de setores para o trabalho e uma rede para o estoque | Aceita, em etapas | |
+| [092](ADR-092-arenito-que-segura-a-areia.md) | Três camadas de arenito seguram a areia da vila e o piso das casas do deserto | Aceita, candidata | |
+| [093](ADR-093-chao-pronto-fica-e-porta-medida-no-mundo.md) | O chão pronto fica, e a porta é medida no mundo | Aceita, candidata | |
+| [094](ADR-094-onde-o-frio-nao-entra.md) | Onde o frio não entra: curral, plantação, tocha da colônia e casas | Aceita, candidata | |
+| [095](ADR-095-nivelar-por-lado-de-construcao.md) | Nivelar por lado de construção: base inteira, escada até a vizinha e nada além de 16 blocos | Aceita, candidata | |
+| [096](ADR-096-mina-ao-fundo-primeiro-e-margem-natural.md) | A mina vai ao fundo primeiro, cada pedido sai da altura do minério dele, e a margem da vila é natural | Aceita, candidata | |
+| [097](ADR-097-cama-do-filho-na-vila-inteira.md) | O filho pode ter a cama em qualquer lugar da vila a que se chegue a pé | Aceita, candidata | |
+| [098](ADR-098-primeiro-nivel-da-mina-inteiro.md) | O primeiro nível com salões da mina abre inteiro, com o bunker, antes de a escada seguir | Aceita, candidata | |
+| [099](ADR-099-a-vila-cria-so-o-que-usa.md) | A vila cria só os itens das vilas do jogo, das estruturas do mod e das receitas deles, e as variações de madeira, pedra e cor, por uma lista única com os nomes da 26.3 | Aceita, candidata | |
+| [100](ADR-100-folha-longe-das-construcoes.md) | Folha natural não encosta em construção da vila: sai no tique em que nasce, e a antiga sai por varredura | Aceita, candidata | |
+| [101](ADR-101-dono-da-mina-e-niveis-de-cima.md) | A mina nova tem dono contratado quando a obra começa, e os ajudantes abrem os níveis de cima para baixo | Aceita, candidata | |
+| [102](ADR-102-agua-com-parede-e-dia-da-colonia.md) | A água da vila tem parede, o dia da colônia vira com a hora posta por comando e o Zelador não tem cota | Aceita, candidata | |
+| [103](ADR-103-altura-da-rua-e-trabalho-perto.md) | A casa nasce e é nivelada na altura da rua da planta; roça dividida e trabalho perto | Aceita, candidata | |
+| [104](ADR-104-vila-em-patamares.md) | No morro, menos chão plano à força, e a vila nasce em patamares | Aceita | |
+| [105](ADR-105-guarda-da-mina-e-segunda-fonte.md) | Uma guarda só para a casca da mina, e a segunda mina quando a primeira para | Aceita, candidata até o próximo jogo (0.4.337, Regras 751 e 752) | |
+| [106](ADR-106-vila-plana-entre-construcoes.md) | O chão é plano de uma construção até a próxima, com escadaria no meio do vão | Aceita, candidata até o próximo jogo (0.4.340, Regras 765 e 766) | |
+| [107](ADR-107-rua-por-arrumar-abre-vaga-de-zelador.md) | A rua por arrumar abre vaga de Zelador, até três por vila | Aceita, candidata até o próximo jogo (0.4.341, Regra 768) | |

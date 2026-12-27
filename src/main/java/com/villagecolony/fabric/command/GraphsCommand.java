@@ -45,7 +45,8 @@ public final class GraphsCommand {
         MineGraphCommand.view(player.getUuid(), on);
         source.sendFeedback(() -> Text.literal(on
                 ? "Todos os grafos ligados: lotes e zonas livres, grafo da vila (linha amarela, nó rosa) e grafo da mina"
-                        + " (ciano planejado, verde aberto, laranja alvo, vermelho bloqueado)."
+                        + " (ciano planejado, verde aberto, laranja alvo, vermelho bloqueado). Quadrados ao lado das casas: lado"
+                        + " nivelado hoje (vermelho), ontem (laranja) e anteontem (branco)."
                 : "Todos os grafos desligados.").formatted(on ? Formatting.AQUA : Formatting.GRAY), false);
 
         return 1;

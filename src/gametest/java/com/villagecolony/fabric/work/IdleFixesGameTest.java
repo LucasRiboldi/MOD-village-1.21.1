@@ -32,7 +32,7 @@ public class IdleFixesGameTest implements FabricGameTest {
 
     private static final BlockPos CHEST = new BlockPos(1, 2, 1);
 
-    /** O pastor só pega tarefa de lã com ovelha lanuda no alcance e menos de 64 da lã no baú. */
+    /** O pastor só pega tarefa de lã com ovelha lanuda no alcance e menos de 256 da lã no baú (Regra 621). */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "idle_fixes", tickLimit = 40)
     public void woolIsTakenOnlyWithAWoollySheepAndRoomForIt(TestContext context) {
         Colony colony = colonyWithChest(context);
@@ -51,9 +51,9 @@ public class IdleFixesGameTest implements FabricGameTest {
             context.assertTrue(WoolGate.open(context.getWorld(), colony.id(), ResourceType.WHITE_WOOL),
                     "com ovelha lanuda e baú vazio a tarefa devia abrir");
 
-            ChestDepositor.deposit(context.getWorld(), chest(context), Items.WHITE_WOOL, WoolGate.CAP);
+            ChestDepositor.deposit(context.getWorld(), chest(context), Items.WHITE_WOOL, WoolGate.CAP, true);
             context.assertFalse(WoolGate.open(context.getWorld(), colony.id(), ResourceType.WHITE_WOOL),
-                    "com 64 lãs no baú não se tosquia mais");
+                    "com 256 lãs no baú não se tosquia mais");
         } finally {
             VillageColonyMod.STORAGES.remove(keeper);
             VillageColonyMod.WORKERS.remove(keeper);
@@ -140,10 +140,10 @@ public class IdleFixesGameTest implements FabricGameTest {
         ChestDepositor.deposit(context.getWorld(), chest(context), Items.STONE, ValueGoods.KEEP_RAW + ValueGoods.BATCH);
         var recipe = ValueGoods.recipeFor(context.getWorld(), chests, ProfessionType.MASON).orElseThrow();
 
-        // Regra 340: o tijolo de pedra é especial (reserva 1); abaixo dela sai uma receita, e não o lote inteiro.
+        // Regra 340: o tijolo de pedra é especial (reserva 2); o lote para nela.
         int made = ValueGoods.batch(context.getWorld(), chests, recipe);
 
-        context.assertTrue(made > 0 && made <= recipe.out(), "o lote não saiu como uma receita: " + made);
+        context.assertTrue(made == StockReserve.of(Items.STONE_BRICKS), "o lote não parou na reserva: " + made);
         context.assertTrue(com.villagecolony.fabric.integration.ColonyChests.countIn(context.getWorld(), chests,
                 Items.STONE_BRICKS) == made, "o tijolo de pedra feito não ficou no baú");
         context.complete();
@@ -163,8 +163,8 @@ public class IdleFixesGameTest implements FabricGameTest {
         var ore = ValueGoods.recipeFor(world, chests, ProfessionType.SMELTER).orElseThrow();
 
         context.assertTrue(ore.product() == Items.IRON_INGOT, "o fundidor devia fundir o ferro primeiro: " + ore);
-        context.assertTrue(ValueGoods.batch(world, chests, ore) == StockReserve.of(Items.IRON_INGOT),
-                "os ferros crus deviam virar lingotes até a reserva do lingote (Regra 340)");
+        context.assertTrue(ValueGoods.batch(world, chests, ore) == 5 && StockReserve.of(Items.IRON_INGOT) >= 5,
+                "abaixo da reserva do lingote, os cinco ferros crus deviam virar lingotes (Regra 340)");
 
         var stairs = ValueGoods.RECIPES.get(ProfessionType.MASON).stream()
                 .filter(recipe -> recipe.product() == Items.COBBLESTONE_STAIRS).findFirst().orElseThrow();

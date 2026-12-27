@@ -125,6 +125,8 @@ public class MineStoneLevelsGameTest implements FabricGameTest {
             order(colonyId, smelter, ResourceType.RAW_IRON);
             BlockPos first = MinecraftTypeAdapter.toBlockPos(top.positionAt(top.shared()));
 
+            // A escada é de outro mineiro (Regra 692): o pedido de pedregulho sobe ao nível de cima.
+            context.assertTrue(MineClaims.claimArm(mine.id(), smelter, 1).isPresent(), "a escada devia estar livre");
             Optional<BlockPos> stone = MineDigging.nextTarget(world, mason, colonyId, BlockPos.ORIGIN);
             context.assertTrue(stone.filter(at -> at.getY() >= 8 && at.isWithinDistance(first, 3)).isPresent(),
                     "Regra 564: o pedido de pedregulho devia sair do salão de rocha comum em " + first.toShortString()
@@ -238,7 +240,116 @@ public class MineStoneLevelsGameTest implements FabricGameTest {
 
     private static void closeAll(ServerWorld world, Mine mine) {
         for (int pass = 0; pass < 12; pass++) {
-            MineCeilings.close(world, mine);
+            MineGuard.pass(world, mine);
         }
+    }
+
+    /** Regra 659: a parede do salão que dá para uma caverna fecha; o que o mineiro alargou de propósito fica (Regra 193). */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stone_levels", tickLimit = 40)
+    public void theHallWallOverACaveCloses(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        MineShaft top = topLevel(context);
+        Mine mine = deepMine(colonyId, top);
+        List<BlockPos> box = rock(world, top, true);
+        List<BlockPos> hall = new ArrayList<>();
+        for (int index = top.shared(); index < top.armEnd(); index++) {
+            hall.add(MinecraftTypeAdapter.toBlockPos(top.positionAt(index)));
+        }
+
+        try {
+            // De cada lado do salão, um vão de pedra que não é passagem: um dá numa caverna sem chão, o outro só foi alargado.
+            List<BlockPos> gaps = new ArrayList<>();
+            for (Direction side : Direction.Type.HORIZONTAL) {
+                hall.stream().filter(cell -> cell.getY() == top.hallFloor().y() + 1).map(cell -> cell.offset(side))
+                        .filter(at -> !hall.contains(at) && !MineFlooding.isPassage(at) && !MineFlooding.isPassage(at.offset(side))
+                                && MineShell.wallFor(world, at, Blocks.AIR.getDefaultState()).isPresent()
+                                && world.getBlockState(at).isOf(Blocks.STONE)
+                                && world.getBlockState(at.offset(side)).isOf(Blocks.STONE)
+                                && gaps.stream().noneMatch(gap -> gap.isWithinDistance(at, 4)))
+                        .findFirst().ifPresent(at -> {
+                            gaps.add(at);
+                            world.setBlockState(at, Blocks.AIR.getDefaultState());
+                            world.setBlockState(at.offset(side), Blocks.AIR.getDefaultState());
+                            if (gaps.size() == 1) {
+                                world.setBlockState(at.offset(side).down(), Blocks.AIR.getDefaultState());
+                                world.setBlockState(at.offset(side).down(2), Blocks.AIR.getDefaultState());
+                            }
+                        });
+            }
+            context.assertTrue(gaps.size() >= 2, "a arena não tem dois lados do salão livres: " + gaps.size());
+            BlockPos gap = gaps.get(0);
+            BlockPos widened = gaps.get(1);
+
+            closeAll(world, mine);
+
+            context.assertTrue(world.getBlockState(widened).isAir(), "Regra 193: o alargamento do salão foi tapado");
+
+            context.assertTrue(!world.getBlockState(gap).isAir(), "Regra 659: a parede do salão em " + gap.toShortString()
+                    + " ficou aberta para a caverna");
+        } finally {
+            cleanUp(world, colonyId, box);
+        }
+        context.complete();
+    }
+
+    /** Regra 680: quem caiu numa caverna de onde não se volta a pé não segura o vão aberto para os outros caírem. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stone_levels", tickLimit = 40)
+    public void theHoleOverADeepCaveClosesAboveTheFallenMiner(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        MineShaft top = topLevel(context);
+        Mine mine = deepMine(colonyId, top);
+        List<BlockPos> box = new ArrayList<>(rock(world, top, true));
+        ColonyPos floor = top.hallFloor();
+        BlockPos hole = new BlockPos(floor.x(), floor.y(), floor.z());
+        // O poço: seis blocos abaixo do piso do salão, com um quarto no fundo e pedra em volta.
+        for (BlockPos at : BlockPos.iterate(hole.add(-3, -9, -3), hole.add(3, -1, 3))) {
+            box.add(at.toImmutable());
+            world.setBlockState(at, Blocks.STONE.getDefaultState(), 18);
+        }
+        for (int depth = 0; depth <= 6; depth++) {
+            world.setBlockState(hole.down(depth), Blocks.AIR.getDefaultState(), 18);
+        }
+        VillagerEntity miner = EntityType.VILLAGER.create(world);
+
+        try {
+            miner.setAiDisabled(true);
+            miner.refreshPositionAndAngles(hole.down(6), 0, 0);
+            world.spawnEntity(miner);
+            context.assertTrue(MineWalk.isLost(world, mine, hole.down(6)) && MineWalk.wayBack(world, mine, hole.down(6)).isEmpty(),
+                    "o fundo do poço devia estar fora da mina e sem volta a pé");
+
+            closeAll(world, mine);
+
+            context.assertTrue(!world.getBlockState(hole).isAir(),
+                    "Regra 680: o buraco no piso do salão ficou aberto por causa de quem já caiu nele");
+        } finally {
+            miner.discard();
+            cleanUp(world, colonyId, box);
+        }
+        context.complete();
+    }
+
+    /** Regra 683: quem está dentro da mina, longe do chão da vila, não entra no turno de nivelamento. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stone_levels", tickLimit = 40)
+    public void theMinerDownInTheMineIsNotCalledToLevelTheVillage(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        MineShaft top = topLevel(context);
+        Mine mine = deepMine(colonyId, top);
+        List<BlockPos> box = rock(world, top, true);
+        BlockPos hall = MinecraftTypeAdapter.toBlockPos(top.hallFloor()).up();
+
+        try {
+            context.assertTrue(MineWalk.inside(mine, hall) && LevelingShift.isDownTheMine(world, colonyId, hall),
+                    "Regra 683: o salão da mina, a " + (MOUTH_Y - hall.getY()) + " blocos da boca, contou como chão da vila");
+            context.assertFalse(LevelingShift.isDownTheMine(world, colonyId, world.getTopPosition(
+                    net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, context.getAbsolutePos(new BlockPos(3, 2, 3)))),
+                    "Regra 683: quem está no chão da vila ficou sem o turno");
+        } finally {
+            cleanUp(world, colonyId, box);
+        }
+        context.complete();
     }
 }

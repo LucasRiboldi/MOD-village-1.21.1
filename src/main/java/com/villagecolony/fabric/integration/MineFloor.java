@@ -64,7 +64,8 @@ public final class MineFloor {
             return false;
         }
 
-        if (BlockProtection.isVillageOriginal(world, below) || BlockProtection.isColonyBuilt(below)) {
+        if (BlockProtection.isVillageOriginal(world, below) || BlockProtection.isColonyBuilt(below)
+                || MineMouths.isArchway(below)) { // Regra 604: o vão do arco não é queda
             return false;
         }
 

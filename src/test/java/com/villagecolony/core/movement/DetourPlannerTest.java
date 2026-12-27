@@ -374,4 +374,30 @@ class DetourPlannerTest {
         assertTrue(miner.digDown() < miner.digLevel() && miner.digLevel() < miner.digUp());
         assertTrue(miner.place() > DetourMoves.Costs.DEFAULT.place());
     }
+
+    /** Regra 682: entre a ponte sobre o poço e a volta pela rocha, a volta. */
+    @Test
+    void aDeepPitIsWalkedAroundThroughTheRock() {
+        Grid grid = Grid.solid(Cell.ROCK).room(0, 1, 0).room(1, 1, 0).room(2, 1, 0).room(3, 1, 0).room(4, 1, 0);
+        for (int y = -8; y <= 0; y++) {
+            grid.set(2, y, 0, Cell.OPEN);
+        }
+
+        DetourPlanner.Detour detour = planTo(grid, new ColonyPos(4, 1, 0)).orElseThrow();
+
+        assertTrue(actionsOf(grid, detour).stream().allMatch(actions -> actions.place().isEmpty()),
+                "a rota pôs piso sobre um poço de nove blocos: " + detour.steps());
+    }
+
+    /** Regra 682: sem volta, a ponte sobre o poço continua valendo; e o vão raso não muda. */
+    @Test
+    void theBridgeStaysWhenNothingElseIsLeft() {
+        Grid grid = Grid.solid(Cell.BARRIER).room(0, 1, 0).room(1, 1, 0).room(2, 1, 0);
+        grid.set(0, 0, 0, Cell.FIRM).set(2, 0, 0, Cell.FIRM);
+        for (int y = -8; y <= 0; y++) {
+            grid.set(1, y, 0, Cell.OPEN);
+        }
+
+        assertTrue(planTo(grid, new ColonyPos(2, 1, 0)).isPresent(), "a única saída foi recusada");
+    }
 }

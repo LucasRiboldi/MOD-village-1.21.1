@@ -2,18 +2,25 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.construction.model.Blueprint;
 import com.villagecolony.core.construction.model.BlueprintBlock;
+import com.villagecolony.core.coordination.AdvanceStock;
+import com.villagecolony.core.coordination.MasonStock;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.core.type.ResourceType;
+import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /** As filas de adiantamento seguem as peças das plantas do bioma (ADR-039 item 4). */
 public class BiomePiecesGameTest implements FabricGameTest {
@@ -92,9 +99,28 @@ public class BiomePiecesGameTest implements FabricGameTest {
         context.assertTrue(smelter.containsAll(List.of(ResourceType.FURNACE, ResourceType.STONECUTTER,
                         ResourceType.BLAST_FURNACE)),
                 "Regra 462: a fila do fundidor devia ter fornalha, cortador de pedra e alto-forno: " + smelter);
-        context.assertTrue(com.villagecolony.core.coordination.StockCeiling.base(ResourceType.STONECUTTER) == 1
-                        && com.villagecolony.core.coordination.StockCeiling.base(ResourceType.TORCH) == 12,
+        context.assertTrue(com.villagecolony.core.coordination.StockCeiling.base(ResourceType.STONECUTTER) == 2
+                        && com.villagecolony.core.coordination.StockCeiling.base(ResourceType.TORCH) == 48,
                 "Regra 462: o teto da peça de ofício não é a reserva da Regra 340");
+        context.complete();
+    }
+
+    /**
+     * Regra 739: as plantas são lidas em pedaços, depois do primeiro ciclo; até lá não há teto publicado, e o ofício segue com
+     * as peças fixas em vez de ficar sem pedido.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "work_hours", tickLimit = 20)
+    public void beforeThePlansAreReadTheFixedPiecesAreStillAsked(TestContext context) {
+        Colony colony = Colony.create(UUID.randomUUID(), MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(BlockPos.ORIGIN)));
+        Map<ResourceType, Integer> goals = new HashMap<>();
+
+        BiomePieces.refresh(context.getWorld(), colony);
+
+        Optional<ResourceType> asked = AdvanceStock.addTo(goals, colony.id(), "mason",
+                MasonStock.piecesFor(ResourceType.COBBLESTONE), type -> 0);
+
+        context.assertTrue(asked.isPresent() && goals.getOrDefault(asked.get(), 0) > 0,
+                "sem as plantas lidas, o pedreiro ficou sem peça para adiantar: " + goals);
         context.complete();
     }
 

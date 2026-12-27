@@ -630,4 +630,37 @@ class ColonyCycleTest {
         assertTrue(com.villagecolony.core.worker.service.ProfessionDemand.of(COLONY).contains(ProfessionType.SMELTER),
                 "com areia no baú, a falta de vidro pede mão de fundidor");
     }
+
+    /** Regra 695: a obra que espera tábua, sem tora para fazê-la, espera o lenhador; com a tora ou a tábua no baú, não. */
+    @Test
+    void theBuildWithoutLogsForItsPlanksWaitsForTheLumberjack() {
+        lumberjack();
+        Map<ResourceType, Integer> goal = Map.of(ResourceType.OAK_LOG, 256, ResourceType.OAK_PLANKS, 64);
+        Map<ResourceType, Integer> project = Map.of(ResourceType.OAK_PLANKS, 32);
+
+        assertTrue(waitsForWood(ResourceTally.empty(), goal, project), "sem tora nem tábua, a obra não pediu o lenhador");
+        assertTrue(waitsForWood(ResourceTally.of(Map.of(ResourceType.OAK_LOG, 7)), goal, project), "faltava uma tora");
+        assertFalse(waitsForWood(ResourceTally.of(Map.of(ResourceType.OAK_LOG, 8)), goal, project), "8 toras dão as 32 tábuas");
+        assertFalse(waitsForWood(ResourceTally.of(Map.of(ResourceType.OAK_PLANKS, 32)), goal, project), "as tábuas já estão no baú");
+        assertFalse(waitsForWood(ResourceTally.empty(), goal, Map.of()), "sem obra, a madeira é só reserva");
+    }
+
+    /** Regra 695: a tora que a obra assenta bruta também é material dela, e o pedido de madeira ganha a vez da obra. */
+    @Test
+    void theLogsTheBuildLaysRawAreItsMaterial() {
+        lumberjack();
+        Map<ResourceType, Integer> project = new WorkDemand(0, ResourceType.COBBLESTONE, 0, 0, 0, 0, 0,
+                Map.of(), Map.of(), 12).constructionMaterials();
+        assertEquals(12, project.get(ResourceType.OAK_LOG), "a tora bruta ficou fora dos materiais da obra: " + project);
+
+        assertTrue(waitsForWood(ResourceTally.empty(), Map.of(ResourceType.OAK_LOG, 256), project), "a obra espera 12 toras");
+        assertEquals(com.villagecolony.core.task.model.TaskPriority.CONSTRUCTION_MATERIAL,
+                tasks.ofColony(COLONY).iterator().next().priority(), "a madeira da obra ficou na vez da reserva");
+    }
+
+    private boolean waitsForWood(ResourceTally owned, Map<ResourceType, Integer> goal, Map<ResourceType, Integer> project) {
+        ColonyCycle.run(COLONY, owned, goal, tasks, workers, worker -> true,
+                com.villagecolony.core.coordination.ProductionHands.IGNORED, project);
+        return com.villagecolony.core.worker.service.ProfessionDemand.of(COLONY).contains(ProfessionType.LUMBERJACK);
+    }
 }

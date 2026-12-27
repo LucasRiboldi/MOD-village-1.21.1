@@ -8,14 +8,18 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.CatEntity;
+import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -74,7 +78,7 @@ public final class PenGolemGameTest implements FabricGameTest {
         }
     }
 
-    private static boolean isInside(TestContext context, IronGolemEntity golem) {
+    private static boolean isInside(TestContext context, MobEntity golem) {
         BlockPos at = golem.getBlockPos();
         BlockPos low = context.getAbsolutePos(new BlockPos(LOW, 2, LOW));
         BlockPos high = context.getAbsolutePos(new BlockPos(HIGH, 2, HIGH));
@@ -89,11 +93,16 @@ public final class PenGolemGameTest implements FabricGameTest {
      * Com {@code gateMustStayShut}, a porteira simples não pode ser aberta.
      */
     private static void golemEscapes(TestContext context, String how, boolean gateMustStayShut) {
+        escapes(context, EntityType.IRON_GOLEM, how, gateMustStayShut);
+    }
+
+    private static void escapes(TestContext context, EntityType<? extends MobEntity> type, String how,
+            boolean gateMustStayShut) {
         Colony colony = Colony.create(UUID.randomUUID(),
                 MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(CENTER).add(-40, 0, 0)));
         VillageColonyMod.COLONIES.register(colony);
 
-        IronGolemEntity golem = context.spawnEntity(EntityType.IRON_GOLEM, CENTER);
+        MobEntity golem = context.spawnEntity(type, CENTER);
         UUID id = golem.getUuid();
 
         boolean[] done = {false};
@@ -148,7 +157,7 @@ public final class PenGolemGameTest implements FabricGameTest {
             String where = golem.getBlockPos().toShortString();
 
             cleanup.run();
-            context.assertTrue(false, "o golem não saiu do curral: está em " + where
+            context.assertTrue(false, "o bicho não saiu do curral: está em " + where
                     + ", saída começou=" + started[0] + ", " + how + " visto=" + sawHow[0]
                     + " — " + String.join(" | ", trace));
         });
@@ -172,5 +181,44 @@ public final class PenGolemGameTest implements FabricGameTest {
     public void aGolemDoesNotSqueezeThroughASingleGateItJumps(TestContext context) {
         pen(context, GATE);
         golemEscapes(context, "AIRBORNE", true);
+    }
+
+    /** Regra 645: o gato pula a cerca, mesmo com porteira, e não a abre. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_cat_jump", tickLimit = TICKS)
+    public void aCatInAPenJumpsTheFence(TestContext context) {
+        pen(context, GATE);
+        escapes(context, EntityType.CAT, "AIRBORNE", true);
+    }
+
+    /** Regra 645: o gato não é criação: não conta no curral nem ocupa lugar. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pen_cat_count", tickLimit = 40)
+    public void theCatIsNotPartOfTheFlock(TestContext context) {
+        pen(context, GATE);
+        Set<BlockPos> floor = new HashSet<>();
+        for (BlockPos at : BlockPos.iterate(new BlockPos(LOW + 1, 2, LOW + 1), new BlockPos(HIGH - 1, 2, HIGH - 1))) {
+            floor.add(context.getAbsolutePos(at));
+        }
+        ShepherdPens.Pen pen = new ShepherdPens.Pen(context.getAbsolutePos(GATE), context.getAbsolutePos(GATE.west()),
+                context.getAbsolutePos(GATE.east()), floor, false);
+        CatEntity cat = context.spawnEntity(EntityType.CAT, CENTER);
+        SheepEntity sheep = context.spawnEntity(EntityType.SHEEP, CENTER.south());
+        cat.setAiDisabled(true);
+        sheep.setAiDisabled(true);
+
+        context.waitAndRun(2, () -> {
+            try {
+                context.assertTrue(ShepherdPens.animalsIn(context.getWorld(), pen) == 1
+                                && ShepherdPens.speciesIn(context.getWorld(), pen).keySet().equals(Set.of(EntityType.SHEEP)),
+                        "Regra 645: o curral contou " + ShepherdPens.speciesIn(context.getWorld(), pen));
+                context.assertTrue(PenFlock.read(context.getWorld(), List.of(pen)).adults(EntityType.CAT).isEmpty(),
+                        "Regra 645: o gato entrou no rebanho");
+            } finally {
+                cat.discard();
+                sheep.discard();
+                forceChunks(context, false);
+            }
+
+            context.complete();
+        });
     }
 }

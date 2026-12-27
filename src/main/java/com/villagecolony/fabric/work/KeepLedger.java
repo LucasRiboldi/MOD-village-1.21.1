@@ -5,7 +5,8 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.integration.VillageFocus;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.ColonyDay;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.world.World;
 
 import java.util.ArrayList;
@@ -45,13 +46,13 @@ public final class KeepLedger {
     }
 
     public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(world -> {
+        TickCost.onWorldTick(KeepLedger.class, world -> {
             if (!world.getRegistryKey().equals(World.OVERWORLD) || world.getTime() % 100 != 0
                     || Math.floorMod(world.getTimeOfDay(), WorkClock.DAY) < WorkClock.WORK_END) {
                 return;
             }
 
-            long day = world.getTimeOfDay() / WorkClock.DAY;
+            long day = ColonyDay.of(world);
             boolean working = false;
 
             for (Colony colony : VillageColonyMod.COLONIES.all()) {

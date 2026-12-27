@@ -92,7 +92,7 @@ record VillageSoil(BlockState top, BlockState under) {
         fill(chunk, x, z, from, target, null);
     }
 
-    /** Praia seca ou rampa submersa (ADR-063, decisão 4). */
+    /** Margem seca ou rampa submersa (ADR-063, decisão 4), com a areia em manchas (Regra 694). */
     void fillShore(Chunk chunk, int x, int z, int from, int target, int offset) {
         BlockPos at = new BlockPos(x, from, z);
         if (chunk.getFluidState(at).isIn(FluidTags.WATER) || chunk.getFluidState(at.up()).isIn(FluidTags.WATER)) {
@@ -115,13 +115,15 @@ record VillageSoil(BlockState top, BlockState under) {
 
         int to = shoreOffset == null ? Math.max(target, surface)
                 : VillageShore.target(bed, surface, target, shoreOffset);
-        VillageSoil material = shoreOffset != null && to <= surface + 1 ? beach() : this;
+        VillageSoil material = shoreOffset != null && VillageShore.isSandy(x, z, shoreOffset) ? beach() : this;
+        // Debaixo d'água a grama vira terra: a rampa fora da mancha já nasce com o subsolo (Regra 694).
+        BlockState last = to < surface && material == this ? material.under() : material.top();
 
         for (int y = bed + 1; y <= to; y++) {
             BlockState state = chunk.getBlockState(at.setY(y));
 
             if (!state.getFluidState().isEmpty() || state.isAir() || state.isReplaceable()) {
-                chunk.setBlockState(at, y == to ? material.top() : material.under(), false);
+                chunk.setBlockState(at, y == to ? last : material.under(), false);
             }
         }
 

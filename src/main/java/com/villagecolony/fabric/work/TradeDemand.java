@@ -58,6 +58,11 @@ final class TradeDemand {
                 continue; // a areia que o pedreiro mói não espera ninguém: não é serviço do fundidor (Regra 512)
             }
 
+            if (task.type() == TaskType.COLLECT_WOOL && VillageColonyMod.COLONIES.find(colonyId)
+                    .filter(colony -> WoolGate.enough(world, colony, task.targetResource())).isPresent()) {
+                continue; // com 256 lãs guardadas o pedido não espera ninguém (Regra 621)
+            }
+
             boolean held = TaskLoopGuard.isHeld(task);
 
             if (!held && OrderGate.open(world, colonyId, task)) {

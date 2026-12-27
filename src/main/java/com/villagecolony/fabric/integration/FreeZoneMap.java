@@ -10,8 +10,8 @@ import com.villagecolony.core.construction.model.FreeGround;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.world.GeneratedVillages;
+import com.villagecolony.fabric.world.TickCost;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
@@ -35,7 +35,7 @@ import java.util.UUID;
  * O mapa de zonas livres de cada colônia — Regra 415 (ADR-071). Uma varredura em paralelo à busca de lotes lê a caixa
  * da vila coluna a coluna, {@value #COLUMNS_PER_PASS} por chamada, e marca o que não serve para lote: água, falta de
  * chão, chão que não é sólido, rua, o que a colônia construiu. Lida a caixa, as marcas de cima entram numa cópia — as
- * linhas do grafo, cada construção e a obra aberta com a folga da Regra 124, as peças da vila gerada — e a cópia é
+ * linhas do grafo, cada construção, a obra aberta e as casas originais com a folga das Regras 124 e 704 — e a cópia é
  * selada ({@link FreeGround}). Só memória: o mapa nunca é gravado, e o mundo continua a fonte da verdade
  * ({@link LotLevel#flatGroundAt} confere o lote escolhido).
  *
@@ -129,7 +129,7 @@ public final class FreeZoneMap {
     public static void register() {
         ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> chunkChanged(world, chunk.getPos()));
         ServerChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> chunkChanged(world, chunk.getPos()));
-        ServerTickEvents.END_WORLD_TICK.register(FreeZoneMap::tick);
+        TickCost.onWorldTick(FreeZoneMap.class, FreeZoneMap::tick);
     }
 
     private static void tick(ServerWorld world) {
@@ -451,7 +451,8 @@ public final class FreeZoneMap {
         }
 
         for (BlockBox piece : pieces) {
-            map.blockBox(piece.getMinX(), piece.getMinZ(), piece.getMaxX(), piece.getMaxZ(), FreeGround.STRUCTURE);
+            BlockBox kept = piece.expand(gap); // Regra 704
+            map.blockBox(kept.getMinX(), kept.getMinZ(), kept.getMaxX(), kept.getMaxZ(), FreeGround.STRUCTURE);
         }
 
         map.seal();
@@ -461,8 +462,9 @@ public final class FreeZoneMap {
     private static Set<BlockBox> piecesIn(ServerWorld world, VillageBounds box) {
         Set<BlockBox> pieces = new HashSet<>();
 
-        for (int x = box.minX() >> 4; x <= (box.maxX() >> 4); x++) {
-            for (int z = box.minZ() >> 4; z <= (box.maxZ() >> 4); z++) {
+        int gap = LotSpacing.GAP;
+        for (int x = (box.minX() - gap) >> 4; x <= ((box.maxX() + gap) >> 4); x++) {
+            for (int z = (box.minZ() - gap) >> 4; z <= ((box.maxZ() + gap) >> 4); z++) {
                 if (world.isChunkLoaded(x, z)) {
                     pieces.addAll(GeneratedVillages.structuresAt(world, x << 4, z << 4));
                 }

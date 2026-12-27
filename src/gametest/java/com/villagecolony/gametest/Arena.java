@@ -24,6 +24,9 @@ import net.minecraft.world.biome.Biome;
  */
 public final class Arena {
 
+    /** A largura do campo em volta do lote: até onde a escolha do lote olha. */
+    private static final int FIELD = 18;
+
     private Arena() {
     }
 
@@ -118,12 +121,27 @@ public final class Arena {
         }
     }
 
+    /**
+     * O campo em volta da plataforma do teste, só o anel de fora dos dois cantos relativos. A plataforma pequena no ar é, para a
+     * escolha do lote, um morro que nenhuma escada alcança (Regra 746).
+     */
+    public static void field(TestContext context, BlockPos lowCorner, BlockPos highCorner, BlockState block) {
+        for (BlockPos pos : BlockPos.iterate(lowCorner.add(-FIELD, 0, -FIELD), highCorner.add(FIELD, 0, FIELD))) {
+            if (pos.getX() < lowCorner.getX() || pos.getX() > highCorner.getX() || pos.getZ() < lowCorner.getZ()
+                    || pos.getZ() > highCorner.getZ()) {
+                context.getWorld().setBlockState(context.getAbsolutePos(pos), block, Block.NOTIFY_LISTENERS);
+            }
+        }
+    }
+
     /** Ajusta o bioma até quatro blocos de distância da posição absoluta. */
     public static void biomeAround(ServerWorld world, BlockPos at, RegistryKey<Biome> biome) {
         BlockPos from = at.add(-4, -4, -4);
         BlockPos to = at.add(4, 4, 4);
-        world.getChunk(from);
-        world.getChunk(to);
+        // Os quatro cantos: a caixa que cruza dois limites de chunk toca quatro, e o comando recusa o que não está carregado.
+        for (BlockPos corner : new BlockPos[] {from, to, new BlockPos(from.getX(), 0, to.getZ()), new BlockPos(to.getX(), 0, from.getZ())}) {
+            world.getChunk(corner);
+        }
         world.getServer().getCommandManager().executeWithPrefix(world.getServer().getCommandSource().withSilent(),
                 "fillbiome " + from.getX() + " " + from.getY() + " " + from.getZ() + " "
                         + to.getX() + " " + to.getY() + " " + to.getZ() + " " + biome.getValue());

@@ -190,6 +190,25 @@ public final class TreeScanner {
         return Optional.ofNullable(first);
     }
 
+    /**
+     * A árvore mais perto de {@code from}, a até {@code reach} colunas, vista agora — Regra 741: a lista da colônia aprende uma
+     * árvore por busca, a partir do centro, e a que está ao lado do lenhador podia não estar nela.
+     */
+    public static Optional<BlockPos> beside(
+            ServerWorld world, BlockPos from, int reach, java.util.function.Predicate<BlockPos> accepts) {
+
+        for (TreeScanCursor cursor = TreeScanCursor.start(); cursor.ring() <= reach; cursor = cursor.advance()) {
+            TreeScanCursor.Offset offset = cursor.offset();
+            Optional<BlockPos> log = logInColumn(world, from.getX() + offset.dx(), from.getZ() + offset.dz()).filter(accepts);
+
+            if (log.isPresent()) {
+                return log;
+            }
+        }
+
+        return Optional.empty();
+    }
+
     /** Se ainda há tronco aqui — a árvore do índice pode ter sido derrubada. */
     private static boolean isStillALog(ServerWorld world, BlockPos log) {
         WorldChunk chunk = world.getChunkManager().getWorldChunk(log.getX() >> 4, log.getZ() >> 4);

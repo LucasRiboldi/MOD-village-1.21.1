@@ -202,7 +202,7 @@ public class VillageColonyMod implements ModInitializer {
         ServerLifecycleHandler.register();
         com.villagecolony.fabric.work.ActionJournal.register();
         com.villagecolony.fabric.work.ReachMap.register();
-        com.villagecolony.fabric.world.DesertGround.register();
+        com.villagecolony.fabric.work.DesertGround.register();
         com.villagecolony.fabric.work.BuilderPaving.register();
         com.villagecolony.fabric.work.PathPaving.register();
         com.villagecolony.fabric.work.BenchPanel.register();
@@ -213,6 +213,8 @@ public class VillageColonyMod implements ModInitializer {
         com.villagecolony.fabric.work.VillageDiary.register();
         com.villagecolony.fabric.work.PenLog.register();
         com.villagecolony.fabric.work.VillageHelpers.register();
+        com.villagecolony.fabric.world.ColonyDay.register(); // Regra 724
+        com.villagecolony.fabric.integration.VillageWater.register(); // Regra 722
         com.villagecolony.fabric.work.GroundKeeper.register();
         com.villagecolony.fabric.work.HomeLeash.register();
         com.villagecolony.fabric.work.BuilderHome.register();
@@ -222,6 +224,7 @@ public class VillageColonyMod implements ModInitializer {
         // O diário dos lotes testados (Regra 407).
         com.villagecolony.fabric.integration.LotJournal.register();
         com.villagecolony.fabric.integration.FreeZoneMap.register();
+        com.villagecolony.fabric.integration.StructureLeaves.register();
         com.villagecolony.fabric.work.AnalyticsLog.register();
         com.villagecolony.fabric.work.IdleHelps.register();
         com.villagecolony.fabric.work.VillagerMoves.register();
@@ -233,10 +236,13 @@ public class VillageColonyMod implements ModInitializer {
         com.villagecolony.fabric.integration.ItemFlow.register();
         com.villagecolony.fabric.work.VillagerDay.register();
         com.villagecolony.fabric.integration.EditLedger.register();
+        com.villagecolony.fabric.integration.WarmGround.register();
         com.villagecolony.fabric.work.IdleRoutine.register();
         com.villagecolony.fabric.work.LeafPassage.register();
         com.villagecolony.fabric.work.ClericHealing.register(); // Regra 499
         com.villagecolony.fabric.work.GolemMoves.register(); // Regra 500
+        com.villagecolony.fabric.work.PenFoxes.register(); // Regra 679
+        com.villagecolony.fabric.work.ChildBeds.register(); // Regra 696
         com.villagecolony.fabric.brain.WorkFocus.register(); // Regra 501
         com.villagecolony.fabric.work.PathSupport.register();
         com.villagecolony.fabric.work.RoadGraphRefresh.register();

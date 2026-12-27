@@ -102,6 +102,39 @@ public class LargeFarmBedsGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 749 (jogo da 0.4.335: 74 de 576 canteiros arados da savana com mato em cima): o mato sai e a lavoura entra. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "large_farm_beds_weeds", tickLimit = 20)
+    public void theTilledBedUnderWeedsIsClearedAndSown(TestContext context) {
+        BlockBox box = farm(context);
+        ServerWorld world = context.getWorld();
+        BlockPos grown = new BlockPos(6, FLOOR + 1, 6);
+        BlockPos flower = new BlockPos(9, FLOOR + 1, 9);
+        context.setBlockState(grown, Blocks.SHORT_GRASS);
+        context.setBlockState(flower, Blocks.DANDELION);
+
+        try {
+            LargeFarmSeeds.sowAtCompletion(world, LargeFarmPlans.MODEL, box);
+            context.assertTrue(context.getBlockState(grown).isOf(Blocks.WHEAT) && context.getBlockState(flower).isOf(Blocks.BEETROOTS),
+                    "Regra 749: a obra fechou com mato no canteiro arado: " + context.getBlockState(grown) + " e "
+                            + context.getBlockState(flower));
+
+            // O mato que volta depois, com a fazenda pronta: é do fazendeiro.
+            context.setBlockState(grown, Blocks.SHORT_GRASS);
+            BlockPos bed = context.getAbsolutePos(grown).down();
+            Optional<OwnFarm.Found> found = OwnFarm.work(world, box, true);
+            context.assertTrue(found.filter(work -> work.chore() == FarmerWork.Chore.SOW && work.at().equals(bed)).isPresent(),
+                    "Regra 749: o fazendeiro não viu o canteiro arado com mato em cima: " + found);
+            OwnFarm.tillIfDirt(world, bed);
+            context.assertTrue(world.getBlockState(bed).isOf(Blocks.FARMLAND) && world.getBlockState(bed.up()).isAir(),
+                    "Regra 749: o mato ficou no canteiro");
+            context.assertTrue(!OwnFarm.isTillable(world, bed.east()), "o canteiro semeado não é de arar");
+        } finally {
+            LargeFarmBeds.clearAll();
+        }
+
+        context.complete();
+    }
+
     /** A plantação grande do molde, com a terra arada vazia, a borda de tora e a água; devolve a caixa da obra. */
     private static BlockBox farm(TestContext context) {
         for (int x = 0; x < SIDE; x++) {

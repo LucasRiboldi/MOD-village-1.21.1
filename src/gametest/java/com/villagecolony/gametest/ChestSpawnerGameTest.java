@@ -101,6 +101,7 @@ public class ChestSpawnerGameTest implements FabricGameTest {
         context.setBlockState(bed.north(), Blocks.RED_BED.getDefaultState()
                 .with(Properties.BED_PART, BedPart.HEAD).with(Properties.HORIZONTAL_FACING, Direction.NORTH));
         context.setBlockState(bed.east(2), Blocks.STONE.getDefaultState());
+        context.setBlockState(bed.east(2).up(), Blocks.STONE.getDefaultState());
 
         VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, new BlockPos(1, 2, 1));
         villager.getBrain().remember(MemoryModuleType.HOME,
@@ -137,6 +138,7 @@ public class ChestSpawnerGameTest implements FabricGameTest {
         context.setBlockState(bed.north(), Blocks.RED_BED.getDefaultState()
                 .with(Properties.BED_PART, BedPart.HEAD).with(Properties.HORIZONTAL_FACING, Direction.NORTH));
         context.setBlockState(bed.east(2), Blocks.STONE.getDefaultState());
+        context.setBlockState(bed.east(2).up(), Blocks.STONE.getDefaultState());
 
         BlockPos spawn = new BlockPos(3, 2, 1);
         for (int i = 0; i < 3; i++) {
@@ -231,6 +233,7 @@ public class ChestSpawnerGameTest implements FabricGameTest {
         context.setBlockState(bed.north(), Blocks.RED_BED.getDefaultState()
                 .with(Properties.BED_PART, BedPart.HEAD).with(Properties.HORIZONTAL_FACING, Direction.NORTH));
         context.setBlockState(bed.east(2), Blocks.STONE.getDefaultState());
+        context.setBlockState(bed.east(2).up(), Blocks.STONE.getDefaultState());
 
         VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, new BlockPos(1, 2, 1));
         villager.getBrain().remember(MemoryModuleType.HOME,
@@ -256,6 +259,7 @@ public class ChestSpawnerGameTest implements FabricGameTest {
         context.setBlockState(bed.north(), Blocks.RED_BED.getDefaultState()
                 .with(Properties.BED_PART, BedPart.HEAD).with(Properties.HORIZONTAL_FACING, Direction.NORTH));
         context.setBlockState(bed.east(2), Blocks.STONE.getDefaultState());
+        context.setBlockState(bed.east(2).up(), Blocks.STONE.getDefaultState());
 
         VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, new BlockPos(1, 2, 1));
         villager.getBrain().remember(MemoryModuleType.HOME,

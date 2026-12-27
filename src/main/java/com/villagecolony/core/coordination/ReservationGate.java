@@ -33,7 +33,7 @@ public enum ReservationGate {
     CRAFT_INPUT,
 
     /**
-     * Tosquiar só com ovelha lanuda no alcance do pastor e menos de 64 da lã pedida nos baús — escolha do
+     * Tosquiar só com ovelha lanuda no alcance do pastor e menos de 256 da lã pedida nos baús (Regra 621) — escolha do
      * autor, 2026-10-28 (jogo da 0.3.99: 28 tarefas de lã sem ovelha com lã, 102 lãs no baú). Também espera
      * o descanso da varredura, como {@link #EMPTY_SWEEP}.
      */

@@ -10,6 +10,7 @@ import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.TreeSpecies;
 import com.villagecolony.fabric.integration.VillageBiomes;
 import com.villagecolony.fabric.integration.VillageForest;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -38,8 +39,6 @@ public final class LumberjackGroveSapling {
     /** De quantos em quantos dias o lenhador planta. */
     static final int EVERY_DAYS = 7;
 
-    private static final long DAY = 24_000;
-
     /** Até que altura acima do chão a copa e os troncos vizinhos são procurados. */
     private static final int CANOPY_HEIGHT = 16;
 
@@ -59,7 +58,7 @@ public final class LumberjackGroveSapling {
 
     /** No dia de plantio, uma muda em volta da casa do lenhador, se a vila tem lenhador; verdadeiro quando plantou. */
     public static boolean plantWeekly(ServerWorld world, Colony colony) {
-        long day = world.getTimeOfDay() / DAY;
+        long day = ColonyDay.of(world);
 
         if (!isPlantingDay(day) || Long.valueOf(day).equals(PLANTED_ON.get(colony.id()))) {
             return false;

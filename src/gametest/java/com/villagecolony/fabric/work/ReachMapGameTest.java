@@ -205,4 +205,26 @@ public class ReachMapGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /** Regra 661: o baú do alto da pilha do armazém é alcançado por quem chega ao pé dela; o da ilha solta, não. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "reach_map")
+    public void theTopOfAChestStackIsReachedFromItsFoot(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos foot = context.getAbsolutePos(new BlockPos(3, 41, 3));
+        Set<BlockPos> seen = Set.of(foot.north());
+
+        try {
+            for (int level = 0; level < 5; level++) {
+                world.setBlockState(foot.up(level), Blocks.CHEST.getDefaultState());
+            }
+            context.assertTrue(ReachMap.chestReached(world, seen, foot.up(4)), "Regra 661: o quinto baú da pilha saiu fora de alcance");
+            world.setBlockState(foot.up(2), Blocks.AIR.getDefaultState());
+            context.assertTrue(!ReachMap.chestReached(world, seen, foot.up(4)), "o baú sem pilha até o chão contou como alcançado");
+        } finally {
+            for (int level = 0; level < 5; level++) {
+                world.setBlockState(foot.up(level), Blocks.AIR.getDefaultState());
+            }
+        }
+        context.complete();
+    }
 }

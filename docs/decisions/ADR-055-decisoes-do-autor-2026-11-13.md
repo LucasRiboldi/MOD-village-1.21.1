@@ -25,7 +25,7 @@ própria em `docs/RULES.md` quando é implementado, com o teste que a prova.
 | # | Decisão | Estado |
 |---|---|---|
 | 7 | (feito na 0.4.75, Regra 270) Aldeão sem ofício do mod fica **fora de toda análise** de profissão: tempo de ócio, bloqueio, encalhe, Regra 51, relatórios de tempo e de ações. Continua calçando o caminho e tirando neve (Regras 219 e 220 valem) | feito |
-| 8 | Com dois ou mais construtores, uma obra para cada. **Revisto no mesmo dia:** o mod supõe uma obra aberta por vila em 46 pontos; o autor escolheu o teto de **um construtor por vila** (Regra 273) e obras em paralelo depois da 1.0 | feito (0.4.78) |
+| 8 | Com dois ou mais construtores, uma obra para cada. **Revisto no mesmo dia:** o mod supõe uma obra aberta por vila em 46 pontos; o autor escolheu o teto de **um construtor por vila** (Regra 273) e obras em paralelo depois da 1.0. **Emenda de 24-12:** a partir de 40 moradores são dois construtores na mesma obra (Regra 620) | feito (0.4.78; emenda na 0.4.301) |
 | 9 | Biblioteca e outras casas com duas portas próximas: **uma entrada por porta**, como hoje | feito (sem mudança) |
 | 10 | Deserto: o bosque do lenhador recebe **mudas que surgem** (feito na 0.4.76, Regra 271) (exceção declarada de recurso sem origem física), plantadas em solo preparado para crescer | feito |
 | 11 | (feito na 0.4.77, Regra 272) Corante: o pastor, **no ócio do ofício**, colhe flores em volta da vila e faz corante; as cores cuja flor não existe no bioma **surgem**; se a colheita falhar ou demorar demais, o corante também surge | feito |

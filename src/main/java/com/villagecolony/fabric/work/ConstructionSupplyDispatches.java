@@ -58,10 +58,12 @@ public final class ConstructionSupplyDispatches {
      * @param cycleTick o tique do último ciclo contado, para o mesmo ciclo não contar duas vezes
      * @param progress negativo da quantidade em falta: sobe quando a obra assenta a peça
      * @param limit ciclos que a peça pode esperar pela rota já em execução
+     * @param cycles ciclos desde que a peça falta ou desde o último assentado
+     * @param stock quanto havia nos baús de cada material da rota no ciclo anterior
      */
-    private record Watch(int misses, long cycleTick, int progress, int limit) {
+    private record Watch(int misses, long cycleTick, int progress, int limit, int cycles, Map<Item, Integer> stock) {
         boolean due() {
-            return misses >= limit;
+            return misses >= limit || cycles >= SupplyArrivals.LONGEST_WAIT;
         }
     }
 
@@ -116,8 +118,9 @@ public final class ConstructionSupplyDispatches {
         }
 
         watches.put(material, previous == null
-                ? new Watch(1, cycleTick, Integer.MIN_VALUE, BiomeConstructionSupply.DISPATCHES_BEFORE_STOCKING)
-                : new Watch(previous.misses() + 1, cycleTick, previous.progress(), previous.limit()));
+                ? new Watch(1, cycleTick, Integer.MIN_VALUE, BiomeConstructionSupply.DISPATCHES_BEFORE_STOCKING, 1, Map.of())
+                : new Watch(previous.misses() + 1, cycleTick, previous.progress(), previous.limit(),
+                        previous.cycles() + 1, previous.stock()));
     }
 
     /** Torna urgentes, antes da distribuição, as tarefas disponíveis da rota da obra. */
@@ -210,18 +213,24 @@ public final class ConstructionSupplyDispatches {
         Watch previous = watches.get(material);
 
         if (previous != null && progress > previous.progress()) {
-            watches.put(material, new Watch(0, world.getTime(), progress, previous.limit())); // assentou
-            return;
-        }
-
-        recordCycleDispatch(watches, material, world.getTime());
-        Watch counted = watches.get(material);
-        if (!counted.due()) {
-            watches.put(material, new Watch(counted.misses(), counted.cycleTick(), progress, counted.limit()));
+            watches.put(material, new Watch(0, world.getTime(), progress, previous.limit(), 0, previous.stock())); // assentou
             return;
         }
 
         SupplyRoute route = BiomeConstructionSupply.preferredRouteInBiome(world, project.colonyId(), choices);
+        Map<Item, Integer> stock = SupplyArrivals.count(world, project, route);
+        boolean arriving = previous != null && SupplyArrivals.grew(previous.stock(), stock);
+
+        recordCycleDispatch(watches, material, world.getTime());
+        Watch counted = watches.get(material);
+        // O material ainda chega: a peça espera por ele, até o teto (Regra 624).
+        int misses = arriving ? 0 : counted.misses();
+        counted = new Watch(misses, counted.cycleTick(), progress, counted.limit(), counted.cycles(), stock);
+        if (!counted.due()) {
+            watches.put(material, counted);
+            return;
+        }
+
         Set<ResourceType> resources = new LinkedHashSet<>();
         collectResources(route, resources);
         List<Task> tasks = VillageColonyMod.TASKS.ofColony(project.colonyId()).stream()
@@ -231,7 +240,7 @@ public final class ConstructionSupplyDispatches {
                 && ((task.type() == TaskType.COLLECT_SOIL && task.targetResource() == ResourceType.SUGAR_CANE)
                 || (task.type() == TaskType.COLLECT_SURFACE_RESOURCE && task.targetResource() == ResourceType.SAND)));
         int limit = gathering ? GATHERING_DISPATCHES : counted.limit();
-        Watch updated = new Watch(counted.misses(), counted.cycleTick(), progress, limit);
+        Watch updated = new Watch(counted.misses(), counted.cycleTick(), progress, limit, counted.cycles(), stock);
         watches.put(material, updated);
         if (updated.due() && stockStalled(world, project, preferred, Math.max(1, remaining), route,
                 resources, tasks, updated.misses())) {

@@ -130,4 +130,41 @@ public class WaterRescueGameTest implements FabricGameTest {
             context.complete();
         });
     }
+
+    /** Regra 699: dois resgates no mesmo lugar em um minuto dizem que o destino dele fica além da água. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "water_rescue_again", tickLimit = 260)
+    public void theSecondFallInTheSamePlaceIsSeen(TestContext context) {
+        pool(context);
+        UUID colonyId = UUID.randomUUID();
+        VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, new BlockPos(4, 1, 4));
+        villager.setAiDisabled(true);
+        villager.setNoGravity(true);
+        UUID id = villager.getUuid();
+        UUID other = UUID.randomUUID();
+        VillageColonyMod.WORKERS.register(id, colonyId);
+
+        context.runAtTick(WaterRescue.STUCK_AFTER + 20, () -> {
+            try {
+                BlockPos at = villager.getBlockPos();
+                long now = context.getWorld().getTime();
+                context.assertFalse(WaterRescue.fallsAgain(id), "um resgate só não é laço");
+                WaterRescue.fell(id, at.add(2, 0, 1), now + 400);
+                context.assertTrue(WaterRescue.fallsAgain(id), "Regra 699: o segundo resgate no mesmo lugar não foi visto");
+                context.assertFalse(WaterRescue.fallsAgain(id), "a resposta vale uma vez: o destino novo começa limpo");
+
+                WaterRescue.fell(other, at, now);
+                WaterRescue.fell(other, at.add(20, 0, 0), now + 400);
+                context.assertFalse(WaterRescue.fallsAgain(other), "longe dali é outra queda");
+                WaterRescue.fell(other, at.add(20, 0, 0), now + 400 + WaterRescue.AGAIN_WITHIN + 1);
+                context.assertFalse(WaterRescue.fallsAgain(other), "muito depois é outra queda");
+            } finally {
+                WaterRescue.fallsAgain(id);
+                WaterRescue.fallsAgain(other);
+                VillageColonyMod.WORKERS.remove(id);
+                WaterRescue.forget(id);
+                villager.discard();
+            }
+            context.complete();
+        });
+    }
 }

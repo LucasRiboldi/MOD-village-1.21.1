@@ -11,7 +11,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -55,7 +55,7 @@ class CraftBarrierTest {
 
     @Test
     void aRequestStoppedForLackOfLogsIsNotChainedEvenWithOnePieceMade() {
-        LastShortage.measured(COLONY, Set.of(ResourceType.OAK_STAIRS));
+        LastShortage.measured(COLONY, Map.of(ResourceType.OAK_STAIRS, 64));
 
         CraftingWork.finish(stairs(1), UUID.randomUUID(), CraftBarrier.NO_LOGS);
 
@@ -64,7 +64,7 @@ class CraftBarrierTest {
 
     @Test
     void threeStopsByABarrierHoldTheRequest() {
-        LastShortage.measured(COLONY, Set.of(ResourceType.OAK_STAIRS));
+        LastShortage.measured(COLONY, Map.of(ResourceType.OAK_STAIRS, 64));
 
         for (int stop = 0; stop < 3; stop++) {
             CraftingWork.finish(stairs(1), UUID.randomUUID(), "no logs left in the colony chests");
@@ -78,7 +78,7 @@ class CraftBarrierTest {
 
     @Test
     void aRequestThatMadeWhatItWasAskedIsStillChained() {
-        LastShortage.measured(COLONY, Set.of(ResourceType.OAK_STAIRS));
+        LastShortage.measured(COLONY, Map.of(ResourceType.OAK_STAIRS, 64));
 
         CraftingWork.finish(stairs(16), UUID.randomUUID(), "made the oak_stairs it was asked");
 

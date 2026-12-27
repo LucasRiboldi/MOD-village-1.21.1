@@ -17,6 +17,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class BiomeSoil {
 
+    /** Quantas camadas de arenito seguram a areia da superfície e o piso de areia (Regras 638 e 639). */
+    public static final int FIRM_LAYERS = 3;
+
     private BiomeSoil() {
     }
 

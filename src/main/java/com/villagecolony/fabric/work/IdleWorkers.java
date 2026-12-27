@@ -29,7 +29,7 @@ final class IdleWorkers {
                 && VillageColonyMod.TASKS.assignedTo(id).isEmpty()
                 && WorkHours.isWorkTime(world, villager)
                 && (own == Help.LEVELING || !LevelingShift.isActive(world, villager))
-                && !StrandedWorkers.isStranded(id) && !PenEscape.isEscaping(id) && !ShepherdHerding.isHerding(id) && !ShepherdRound.isWalking(id) && !FarmRound.isOnRound(id)
+                && !StrandedWorkers.isStranded(id) && !PenEscape.isEscaping(id) && !ShepherdHerding.isHerding(id) && !ShepherdRound.isWalking(id) && !ShepherdCull.isWalking(id) && !FarmRound.isOnRound(id)
                 && (own == Help.GROVE || !IdleHelps.isHelping(id))
                 && (own == Help.SNOW || !SnowShovel.isShoveling(id))
                 && (own == Help.PATH || !PathPaving.isPaving(id))

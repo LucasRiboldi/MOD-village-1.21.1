@@ -23,13 +23,20 @@ import java.util.Set;
 /**
  * A porta do jogador é entrada do grafo — Regra 321 (autor, 2026-11-18, para todos os modos do grafo). Dentro da caixa da
  * vila, toda porta térrea que não é de construção registrada nem de peça da vila gerada ganha a entrada no primeiro chão em
- * frente a ela, primeiro do lado de fora, com 2 blocos livres em cima, a até {@value #REACH} blocos. Só as seções de chunk que têm porta são
+ * frente a ela, primeiro do lado de fora, com 2 blocos livres em cima, a até {@value #REACH} blocos. A porta
+ * debaixo da terra, como a do bunker da mina, não é entrada (Regra 635). Só as seções de chunk que têm porta são
  * lidas.
  */
 final class PlayerDoors {
 
     /** Até quantos blocos da porta se procura o chão do lado de fora. */
     static final int REACH = 3;
+
+    /** Com tantos blocos de chão natural por cima, a frente está debaixo da terra (Regra 635). */
+    static final int BURIED = 3;
+
+    /** Até quantos blocos acima da frente se procura esse chão. */
+    private static final int BURIED_REACH = 24;
 
     private PlayerDoors() {
     }
@@ -90,13 +97,26 @@ final class PlayerDoors {
 
                 if (ground.isPresent() && Math.abs(ground.getAsInt() - (door.getY() - 1)) <= 1
                         && world.getBlockState(stand).getCollisionShape(world, stand).isEmpty()
-                        && world.getBlockState(stand.up()).getCollisionShape(world, stand.up()).isEmpty()) {
+                        && world.getBlockState(stand.up()).getCollisionShape(world, stand.up()).isEmpty()
+                        && !isBuried(world, stand)) {
                     return java.util.Optional.of(new ColonyPos(column.getX(), ground.getAsInt(), column.getZ()));
                 }
             }
         }
 
         return java.util.Optional.empty();
+    }
+
+    /** Se há chão natural por cima desta frente: a porta do bunker da mina não é entrada da vila (Regra 635). */
+    private static boolean isBuried(ServerWorld world, BlockPos stand) {
+        int natural = 0;
+
+        for (int up = 2; up <= BURIED_REACH && natural < BURIED; up++) {
+            natural += com.villagecolony.fabric.integration.SiteSurroundings.isNaturalOrOre(world.getBlockState(stand.up(up)))
+                    ? 1 : 0;
+        }
+
+        return natural >= BURIED;
     }
 
     private static boolean inside(VillageBounds box, BlockPos at) {

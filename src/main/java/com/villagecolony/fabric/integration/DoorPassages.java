@@ -13,14 +13,14 @@ import net.minecraft.util.math.Direction;
 
 /**
  * Onde nenhum aldeão põe bloco — Regra 557: a sala e a porta do bunker da mina, a frente dela, e os dois lados de
- * qualquer porta, na altura do pé e da cabeça.
+ * qualquer porta, na altura do pé e da cabeça. O vão do arco da mina também (Regra 604).
  */
 public final class DoorPassages {
 
     private DoorPassages() {
     }
 
-    /** Se um bloco nesta posição taparia uma porta ou o bunker. */
+    /** Se um bloco nesta posição taparia uma porta, o bunker ou o arco da mina. */
     public static boolean keepsClear(ServerWorld world, BlockPos at) {
         for (Direction side : Direction.Type.HORIZONTAL) {
             BlockState state = world.getBlockState(at.offset(side));
@@ -28,6 +28,10 @@ public final class DoorPassages {
             if (state.getBlock() instanceof DoorBlock && state.get(DoorBlock.FACING).getAxis() == side.getAxis()) {
                 return true;
             }
+        }
+
+        if (MineMouths.isArchway(at)) {
+            return true;
         }
 
         ColonyPos cell = MinecraftTypeAdapter.toColonyPos(at);

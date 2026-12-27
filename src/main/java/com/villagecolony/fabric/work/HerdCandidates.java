@@ -83,6 +83,6 @@ final class HerdCandidates {
 
     /** Se o animal está no chão de dentro de algum curral conhecido da vila: guardado, com a porteira como estiver (Regra 327). */
     static boolean isInAnyPen(ServerWorld world, Colony colony, AnimalEntity animal) {
-        return ShepherdPens.pensOf(world, colony).stream().anyMatch(pen -> pen.reach().contains(animal.getBlockPos()));
+        return ShepherdPens.pensOf(world, colony).stream().anyMatch(pen -> pen.reach().contains(PenFeet.of(animal)));
     }
 }

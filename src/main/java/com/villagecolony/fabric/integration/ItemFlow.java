@@ -5,7 +5,8 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.villagecolony.fabric.world.ColonyDay;
+import com.villagecolony.fabric.world.TickCost;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
@@ -52,13 +53,13 @@ public final class ItemFlow {
     }
 
     public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(world -> {
+        TickCost.onWorldTick(ItemFlow.class, world -> {
             if (!world.getRegistryKey().equals(World.OVERWORLD) || world.getTime() % 100 != 0
                     || Math.floorMod(world.getTimeOfDay(), WorkClock.DAY) < WorkClock.WORK_END) {
                 return;
             }
 
-            long day = world.getTimeOfDay() / WorkClock.DAY;
+            long day = ColonyDay.of(world);
 
             if (day != reportedDay && VillageColonyMod.COLONIES.all().stream()
                     .anyMatch(colony -> VillageFocus.isWorking(world, colony.id()))) {

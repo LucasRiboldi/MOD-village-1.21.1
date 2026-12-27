@@ -16,9 +16,48 @@ class VillageShoreTest {
     private static final VillageBlend.Area EVERYWHERE = new VillageBlend.Area(0, 0, WIDTH - 1, DEPTH - 1);
     private static final VillageBlend.Area HOUSE = new VillageBlend.Area(20, 18, 26, 22);
 
-    /** A faixa seca em volta da peça, de 3 a 5,5 blocos, pelas coordenadas do mundo. */
+    /** A faixa seca em volta da peça, de 3 a 5,9 blocos, pelas coordenadas do mundo. */
     private static double dryRadius(int x, int z) {
-        return 4.25 + 0.8 * Math.sin(x * 0.13 + z * 0.09) + 0.45 * Math.cos(z * 0.17 - x * 0.08);
+        return 4.45 + 0.9 * Math.sin(x * 0.34 + z * 0.23) + 0.55 * Math.cos(z * 0.41 - x * 0.19);
+    }
+
+    /** Regra 694: a areia é mancha na beira, e não uma faixa em volta da vila inteira. */
+    @Test
+    void theSandLiesInPatchesAtTheEdgeOfTheWater() {
+        int edge = 0;
+        int inland = 0;
+        int longest = 0;
+        for (int z = 0; z < 200; z++) {
+            int run = 0;
+            for (int x = 0; x < 200; x++) {
+                edge += VillageShore.isSandy(x, z, 0) ? 1 : 0;
+                inland += VillageShore.isSandy(x, z, 1) ? 1 : 0;
+                assertFalse(VillageShore.isSandy(x, z, 2), "areia a 2 blocos da beira em " + x + "," + z);
+                assertEquals(VillageShore.isSandy(x, z, 0), VillageShore.isSandy(x, z, -3), "a mancha segue na água");
+                run = VillageShore.isSandy(x, z, 0) ? run + 1 : 0;
+                longest = Math.max(longest, run);
+            }
+        }
+        assertTrue(edge > 40_000 / 5 && edge < 40_000 * 2 / 5, "de cada 5 colunas da beira, 1 ou 2 são de areia: " + edge);
+        assertTrue(inland > 0 && inland < edge / 2, "a areia que entra na terra é a menor parte: " + inland);
+        assertTrue(longest <= 24, "mancha comprida demais: " + longest);
+    }
+
+    /** Regra 694: ao longo de um lado reto a largura da faixa seca muda. */
+    @Test
+    void theEdgeDoesNotFollowTheStraightSideOfAHouse() {
+        VillageBlend.Area house = new VillageBlend.Area(10, 20, 30, 24);
+        VillageShore shore = shore(0, 0, EVERYWHERE, house);
+        java.util.Set<Integer> widths = new java.util.HashSet<>();
+        for (int x = 10; x <= 30; x++) {
+            int width = 0;
+            while (shore.offset(x, 25 + width) >= 0) {
+                width++;
+            }
+            assertTrue(width >= 3, "faixa seca estreita demais em " + x + ": " + width);
+            widths.add(width);
+        }
+        assertTrue(widths.size() >= 3, "a beira repete o lado reto da casa: " + widths);
     }
 
     private static VillageShore shore(int minX, int minZ, VillageBlend.Area reach, VillageBlend.Area... pieces) {
@@ -60,14 +99,14 @@ class VillageShoreTest {
         assertTrue(shore.supportsPiece(27, 20));
     }
 
-    /** Na origem do mundo a faixa seca é 4,25 + 0,45 = 4,7. */
+    /** Na origem do mundo a faixa seca é 4,45 + 0,55 = 5. */
     @Test
     void theDryBandIsMeasuredInWorldCoordinates() {
         VillageBlend.Area post = new VillageBlend.Area(30, 25, 30, 25);
 
-        assertEquals(1, shore(-33, -25, EVERYWHERE, post).offset(33, 25), "a 3 blocos do poste: 4,7 - 3");
-        assertEquals(-1, shore(-35, -25, EVERYWHERE, post).offset(35, 25), "a 5 blocos do poste: 4,7 - 5");
-        assertEquals(-6, shore(-40, -25, EVERYWHERE, post).offset(40, 25), "a 10 blocos do poste: 4,7 - 10");
+        assertEquals(2, shore(-33, -25, EVERYWHERE, post).offset(33, 25), "a 3 blocos do poste: 5 - 3");
+        assertEquals(0, shore(-35, -25, EVERYWHERE, post).offset(35, 25), "a 5 blocos do poste: 5 - 5");
+        assertEquals(-5, shore(-40, -25, EVERYWHERE, post).offset(40, 25), "a 10 blocos do poste: 5 - 10");
     }
 
     @Test

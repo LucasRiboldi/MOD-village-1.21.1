@@ -1,9 +1,17 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.fabric.integration.BlockProtection;
+import com.villagecolony.fabric.integration.MineCamp;
+import com.villagecolony.fabric.world.MineFill;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.FallingBlock;
 import net.minecraft.entity.EntityType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+
+import java.util.Optional;
 
 /**
  * O mineiro espera a areia assentar antes de voltar a cavar — 2026-09-19.
@@ -27,9 +35,9 @@ import net.minecraft.util.math.Box;
  * olhar de novo</b>.
  *
  * <p><b>Escorar antes, esperar depois</b> — pedido do autor, 2026-10-20.
- * Antes de quebrar, o bloco que cai logo acima do alvo é compactado no
- * lugar ({@link #shoreUp}): a areia vira arenito, e a coluna inteira fica
- * apoiada. Não gasta bloco da colônia — é a mesma areia, endurecida —, e a
+ * Antes de quebrar, o primeiro bloco que cai acima do alvo, colado nele ou
+ * pendurado pelo ar (Regra 703), é compactado no lugar ({@link #shoreUp}):
+ * a areia vira arenito, e a coluna inteira fica apoiada. Não gasta bloco da colônia — é a mesma areia, endurecida —, e a
  * frente não se fecha atrás dele. Na coleta de areia não escora: ali a
  * areia que desce é o que ele quer. O que não se compacta (areia suspeita,
  * pó de concreto) segue caindo, e a espera abaixo continua valendo.
@@ -70,50 +78,71 @@ public final class MineSettling {
     private MineSettling() {
     }
 
+    /** Escora o teto do alvo, colado nele ou pendurado pelo ar. Devolve se escorou. */
+    public static boolean shoreUp(ServerWorld world, BlockPos target) {
+        return shoreUp(world, target, 1).isPresent();
+    }
+
     /**
-     * Compacta o bloco que cai logo acima do alvo, antes de o alvo sair — pedido do autor,
-     * 2026-10-20.
+     * Compacta o primeiro bloco que cai acima do alvo, pelo ar, antes de o alvo sair (Regra 703).
      *
      * <p>O bloco que cai só despenca no tique agendado depois de perder o apoio; trocado no mesmo
      * tique, ele nunca solta, e o resto da coluna fica em cima do arenito. Não toca o que é da
-     * vila gerada, da colônia ou do jogador ({@code BlockProtection.mayBreak}).
+     * vila gerada, da colônia ou do jogador ({@link #mayFirm}).
      *
-     * @return se escorou
+     * @param from a menor distância que conta: 1 escora também o bloco colado no alvo, 2 só o pendurado
+     * @return onde escorou
      */
-    public static boolean shoreUp(ServerWorld world, BlockPos target) {
-        BlockPos above = target.up();
-        net.minecraft.block.BlockState state = world.getBlockState(above);
-        java.util.Optional<net.minecraft.block.Block> firm = com.villagecolony.fabric.world.MineFill.compacted(state);
+    static Optional<BlockPos> shoreUp(ServerWorld world, BlockPos target, int from) {
+        for (int dy = 1; dy <= LOOSE_REACH; dy++) {
+            BlockPos at = target.up(dy);
+            BlockState state = world.getBlockState(at);
 
-        if (firm.isEmpty() || !com.villagecolony.fabric.integration.BlockProtection.mayBreak(world, above, state)) {
-            return false;
+            if (state.getBlock() instanceof FallingBlock) {
+                Optional<Block> firm = MineFill.compacted(state);
+                if (dy < from || firm.isEmpty() || !mayFirm(world, at, state)) {
+                    return Optional.empty();
+                }
+                world.setBlockState(at, firm.get().getDefaultState(), Block.NOTIFY_LISTENERS);
+                return Optional.of(at);
+            }
+
+            if (!state.getFluidState().isEmpty() || (!state.isAir() && !state.isReplaceable())) {
+                return Optional.empty();
+            }
         }
 
-        world.setBlockState(above, firm.get().getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS);
+        return Optional.empty();
+    }
 
-        return true;
+    /**
+     * Se o solo solto deste lugar pode endurecer: o do mundo, e também o de dentro da caixa do canteiro da mina. A caixa
+     * cobre o ar e a areia sob o arco, e nenhum molde leva bloco que cai (Regra 703).
+     */
+    private static boolean mayFirm(ServerWorld world, BlockPos at, BlockState state) {
+        return BlockProtection.mayBreak(world, at, state)
+                || (MineCamp.covers(at) && !BlockProtection.isVillageOriginal(world, at));
     }
 
     /** Quantos blocos acima do alvo o mineiro olha, pelo ar, procurando o que cairia nele. */
     static final int LOOSE_REACH = 8;
 
     /**
-     * Se o alvo segura, acima dele e pelo ar, um bloco que cai, água ou lava — o mineiro não o quebra
-     * (autor, 2026-10-29). O bloco que cai logo acima não conta: ele é escorado antes de o alvo sair
-     * ({@link #shoreUp}); o que não se compacta conta.
+     * Se o alvo segura, acima dele e pelo ar, água, lava ou um bloco que cai e não se endurece — o mineiro não o quebra
+     * (Regras 157 e 348). O que se endurece não conta, em qualquer altura: é escorado antes de o alvo sair ({@link #shoreUp},
+     * Regra 703).
      */
     public static boolean looseAbove(ServerWorld world, BlockPos target) {
         for (int dy = 1; dy <= LOOSE_REACH; dy++) {
             BlockPos at = target.up(dy);
-            net.minecraft.block.BlockState state = world.getBlockState(at);
+            BlockState state = world.getBlockState(at);
 
             if (!state.getFluidState().isEmpty()) {
                 return true;
             }
 
-            if (state.getBlock() instanceof net.minecraft.block.FallingBlock) {
-                return dy > 1 || com.villagecolony.fabric.world.MineFill.compacted(state).isEmpty()
-                        || !com.villagecolony.fabric.integration.BlockProtection.mayBreak(world, at, state);
+            if (state.getBlock() instanceof FallingBlock) {
+                return MineFill.compacted(state).isEmpty() || !mayFirm(world, at, state);
             }
 
             if (!state.isAir() && !state.isReplaceable()) {

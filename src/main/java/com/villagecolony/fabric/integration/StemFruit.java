@@ -46,7 +46,8 @@ public final class StemFruit {
             return false;
         }
         BlockState state = world.getBlockState(at);
-        return CropPatch.isRipe(state) || canHarvestFruit(world, colonyId, at, state);
+        return !ItemCeiling.stopsCrop(colonyId, state) // o que está no teto da vila fica no pé (Regra 432)
+                && (CropPatch.isRipe(state) || canHarvestFruit(world, colonyId, at, state));
     }
 
     private static boolean canHarvestFruit(ServerWorld world, UUID colonyId, BlockPos fruit, BlockState state) {

@@ -64,10 +64,16 @@ final class MineWorkSites {
     }
 
     static void update(ServerWorld world, Colony colony) {
+        MineOwners.update(world, colony);
         SecondMineCamp.activate(world, colony);
         List<Mine> mines = VillageColonyMod.MINES.inColony(colony.id());
-        // Cada arco de mina tem o mineiro dele (Regra 491).
-        ProfessionDemand.setFloor(colony.id(), ProfessionType.MINER, mines.size());
+        mines.forEach(mine -> MineGuard.check(world, mine)); // Regra 751: a mina parada também é cuidada
+        // Cada arco de mina tem o mineiro dele (Regra 491), e a mina em obra também (Regra 720).
+        int miningPosts = mines.size() + (MineOwners.isWanted(colony.id()) && mines.size() < 2 ? 1 : 0);
+        ProfessionDemand.setFloor(colony.id(), ProfessionType.MINER, miningPosts);
+        // Com todas as minas esgotadas, só ficam os que ela já pede (Regra 606).
+        ProfessionDemand.setCap(colony.id(), ProfessionType.MINER, !mines.isEmpty()
+                && mines.stream().allMatch(MineExtensions::isSpent) ? miningPosts : Integer.MAX_VALUE);
         if (mines.size() < 2) {
             assign(colony.id(), null, null);
             return;
@@ -90,6 +96,18 @@ final class MineWorkSites {
                 .filter(villager -> villager.isAlive() && !villager.isBaby())
                 .toList();
         Building home = house.get();
+        Optional<UUID> owner = MineOwners.idOf(colony.id());
+        if (owner.isPresent()) {
+            if (world.getEntity(owner.get()) instanceof VillagerEntity villager && villager.isAlive()
+                    && BedChoice.homeOf(world, villager).filter(at -> MineWalk.inRoom(mine, at)
+                            || home.contains(MinecraftTypeAdapter.toColonyPos(at))).isEmpty()
+                    && MineOwners.moveIn(world, colony.id(), home, villager, workers)) {
+                logResident(colony, mine, villager);
+            }
+            MineOwners.settled(colony.id(), owner.get());
+            assign(colony.id(), mine.id(), owner.get());
+            return;
+        }
         // O titular mantém o baú e a mina ao dormir no bunker (ADR-080), inclusive após recarga.
         Optional<VillagerEntity> resident = miners.stream()
                 .filter(villager -> BedChoice.homeOf(world, villager)
@@ -103,6 +121,7 @@ final class MineWorkSites {
         if (resident.isEmpty()) {
             resident = settle(world, colony, mine, home, miners, workers);
         }
+        resident.ifPresent(found -> MineOwners.settled(colony.id(), found.getUuid()));
         assign(colony.id(), mine.id(), resident.map(VillagerEntity::getUuid).orElse(null));
     }
 
@@ -136,9 +155,13 @@ final class MineWorkSites {
         if (!bringHome(world, colony.id(), home, miner, ProfessionType.MINER, workers)) {
             return Optional.empty();
         }
+        logResident(colony, mine, miner);
+        return candidate;
+    }
+
+    private static void logResident(Colony colony, Mine mine, VillagerEntity miner) {
         VillageColonyMod.LOGGER.info("VC_SECOND_MINE_RESIDENT colony={} mine={} miner={}",
                 colony.id(), mine.id(), miner.getUuid());
-        return candidate;
     }
 
     /** Dá a este aldeão a cama e o baú desta casa: os livres, ou os de quem dorme nela, que fica com os dele. */
@@ -206,7 +229,7 @@ final class MineWorkSites {
         return false;
     }
 
-    private static void setChest(ServerWorld world, UUID colonyId, VillagerEntity villager,
+    static void setChest(ServerWorld world, UUID colonyId, VillagerEntity villager,
                                  Optional<ProfessionType> profession, ColonyPos chest) {
         VillageColonyMod.STORAGES.register(WorkerStorage.of(villager.getUuid(), chest));
         profession.ifPresent(type -> ChestMarker.markHomeAt(world, MinecraftTypeAdapter.toBlockPos(chest), type,

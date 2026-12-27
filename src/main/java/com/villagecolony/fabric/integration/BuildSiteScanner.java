@@ -189,6 +189,11 @@ public final class BuildSiteScanner {
         return findForFootprints(world, colonyId, center, radius, footprintsForAnyRoadSide(plans));
     }
 
+    /** Um lote só pelo mapa de zonas livres (Regras 415 e 761): não anda a varredura nem conta como volta sem lote. */
+    public static Optional<Site> freeLot(ServerWorld world, UUID colonyId, ColonyPos center, List<Footprint> footprints) {
+        return FreeZoneSearch.find(world, colonyId, MinecraftTypeAdapter.toBlockPos(center), footprints);
+    }
+
     /**
      * Procura um lote usando a pegada que a planta realmente terá ao olhar a
      * rua. Usado pelo planejador de construções; a sobrecarga por tamanho fica
@@ -217,6 +222,10 @@ public final class BuildSiteScanner {
             SweepState.EXHAUSTED.remove(colonyId);
             RoadExtension.lotFound(colonyId);
             return free;
+        }
+
+        if (RefusedLots.isPaused(colonyId)) {
+            return Optional.empty(); // a rodada pelo mapa continua antes de a busca pela rua começar (Regra 772)
         }
 
         ColonyRoads roads = SweepState.ROADS.get(colonyId);
@@ -466,6 +475,7 @@ public final class BuildSiteScanner {
         SweepState.EXHAUSTED.remove(colonyId);
         SweepState.REPORTS.remove(colonyId);
         FreeZoneMap.forget(colonyId);
+        RefusedLots.forget(colonyId);
     }
 
 }

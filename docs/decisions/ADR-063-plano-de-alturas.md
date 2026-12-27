@@ -50,6 +50,8 @@ nem puxa o plano: a ribanceira ao lado da vila não a arrasta para baixo.
 
 Quando `L > U` numa coluna, duas âncoras estão mais longe em altura do que em passos.
 
+Emendado em 22-12-2026 (ver o fim deste documento): vale a rampa com a faixa que cede, sem escada.
+
 1. Primeiro, **rampa mais longa**: o caminho entre elas desvia em zigue-zague dentro da faixa livre até a distância
    caber na diferença de altura.
 2. Sem rampa possível, **escada de blocos de escada do bioma** no caminho, só na coluna do grafo.
@@ -83,7 +85,7 @@ sólida. Vale para terreno gerado depois da atualização.
 | 1 ✅ 0.4.138 | cálculo do plano no `core/` (sem Minecraft): âncoras, envelope, alvo, caminho plano, conflitos | teste de unidade e de propriedade (jqwik): nenhum vizinho com diferença > 1 fora dos conflitos, toda âncora na altura dela, coluna que cabe não se mexe |
 | 2 ✅ 0.4.138 | leitura do mundo para o plano (`fabric/`): alturas, âncoras, o que fica fora; `VC_GRADE` diário | GameTest: plano lido de uma arena com casa, curral, caminho e mina |
 | 3 ✅ 0.4.139 | o Zelador executa o plano, com o orçamento pelo atraso e o segundo Zelador; sai a fila de quadrados (Regra 323) e a Regra 297 na casa pronta (Regra 357) | GameTest de acesso: depois do plano, uma busca a pé (degrau ≤ 1) do centro alcança todas as portas |
-| 4 | rampa e escada nos conflitos | GameTest: duas portas a 4 de altura e 3 passos ficam ligadas por rampa ou escada |
+| 4 ✅ 0.4.295 | rampa nos conflitos (Regra 587); a escada saiu, ver a emenda de 22-12 | GameTest: duas casas a 1 passo e 5 de altura ficam sem degrau maior que 1, com as portas na altura delas |
 | 5 (candidata) | praia na margem da vila na geração, opção 2 | GameTests da casa e da rua Vanilla e dos degraus submersos; falta confirmação visual em jogo |
 
 Cada fase é um ciclo próprio: teste que falha antes, Sentinela, JAR, e confirmação em jogo. Nas fases do Zelador, a linha `VC_GRADE` acompanha degraus e portas. Para a fase 5,
@@ -125,3 +127,64 @@ Decisão do autor: opção B do jogo da 0.4.268 na taiga ("causa de todas as not
 - A cova fechada de até 64 colunas perto de uma estrutura é âncora na altura da saída mais baixa dela.
 - Na folga da boca da mina, a faixa de 1 bloco em volta da estrutura entra no plano só para o corte, até a base dela.
 - A ordem do plano vale dentro de 12 blocos do Zelador antes de valer para a vila inteira; a porta tapada e a linha que espera a calçada continuam na frente.
+
+## Emenda de 2026-12-22 (Regras 586 a 591): o alvo fecha em rampa
+
+Escolha C do autor no jogo da 0.4.294: "que todo terreno da vila seja acessível ao máximo por blocos de 1 de altura".
+
+- **O que falhava.** O limite de corte (Regra 556) roda depois do plano e segura colunas altas ao lado de colunas já
+  baixadas. O alvo gravado tinha de 36 a 1.256 degraus maiores que 1 por vila. O conflito entre âncoras só era contado.
+- **Fecho em rampa (`GradeRamps`).** Depois do limite, cada coluna sobe até ficar a no máximo 1 da vizinha mais alta. O
+  aterro resolve; nenhum corte fica mais fundo.
+- **A faixa cede (item 2 do §2).** Nos conflitos, a faixa em volta de cada estrutura vai ao meio entre o que as duas
+  pedem. A frente de porta e a faixa do curral não cedem.
+- **A escada de blocos de escada saiu.** Ela sobe 1 por bloco andado, o mesmo que o degrau de 1 do chão. Onde a rampa não
+  cabe, a escada também não cabe. O que sobra aparece em `VC_GRADE walls=`, no lugar da linha `VC_GRADE_CONFLICT`.
+- **Medida.** Com o código real sobre as fotos de seis vilas, os degraus do alvo caem para 0 em cinco e para 4 em uma, com
+  o mesmo volume de corte.
+- **O alvo fica (Regra 588, `KeptGrade`).** O patamar da Regra 526 sai da média do chão de hoje, então cada pedaço nivelado
+  mudava o alvo do resto. A coluna guarda o alvo entre leituras, e só o entorno de 12 blocos do que mudou de papel é
+  planejado de novo. O alvo não vai para o save: ele se recalcula do mundo.
+- **A árvore entra no fecho (Regra 589).** O tronco segue fora do plano, e o chão ao lado dele sobe até um bloco abaixo da
+  base. Na taiga do jogo, isso troca cerca de 1.900 blocos de corte por 3.800 de aterro.
+- **Lote e geração (Regras 590 e 591).** O lote que terminaria com mais de um quarto da volta em degrau é recusado, e a
+  altura das casas da vila gerada desconta os patamares em volta delas. As duas evitam o conflito que a faixa teria de
+  absorver depois.
+
+## Emenda de 2026-12-23 (Regras 592 e 593): patamares entre as estruturas
+
+Escolha B do autor no jogo da 0.4.295, com três notas sobre ruas e espaços entre casas: "retirar alturas" e "nivelar o
+espaço entre uma estrutura e outra". O plano só garantia degrau de 1, e uma encosta inteira em escadinha já contava como pronta.
+
+- **O patamar (Regra 592).** A coluna do vão de até 12 blocos entre duas estruturas vai à altura da entrada da mais
+  próxima. No encontro de dois patamares, a diferença vira uma escada curta no meio. É a conta do conflito da Regra 587,
+  com as colunas do vão no lugar da faixa.
+- **Contra cratera.** O patamar tira ou põe no máximo 3 blocos do chão de cada coluna. Ele entra só no alvo novo, antes
+  da Regra 588 conservar o já planejado: o limite conta do chão do dia do plano e não desce aos poucos.
+- **A rua.** O perfil liso (Regra 443) é refeito sobre os patamares. Sem isso, a simulação deu mais degraus na rua, de 49
+  para 58, porque ela passava de um patamar a outro.
+- **Simulação.** Em oito vilas gravadas, os degraus nos vãos caíram de 13% a 53% em relação ao mesmo plano sem patamar. A
+  menor queda foi na vila de encosta mais forte. O corte e o aterro crescem: na vila do jogo, de 533 e 2.004 blocos para
+  1.278 e 2.934.
+- **Alternativas descartadas.** A mediana do chão em volta quase não reduziu degraus. O patamar sem o limite de 3 reduziu um
+  pouco mais e cavou mais fundo na encosta.
+- **A ordem (Regra 593).** O vão entre estruturas entra depois da faixa delas, e a margem distante, a mais de 12 blocos de
+  estrutura e de 4 da rua, só quando não resta mais nada.
+
+## Emenda de 2026-12-24 (Regras 597 a 603): do centro para fora e em camadas
+
+Escolhas do autor sobre o jogo da 0.4.297. O plano era bom no papel, mas o trabalho espalhado, o vale distante e a
+ordem das colunas deixavam a vila com chão torto e paredes novas.
+
+- **A forma.** Depois do fecho em rampa entram três passos, nesta ordem: o vale longe das casas volta ao chão dele
+  (Regra 598, `GradeValleys`), as bordas vão para a grade de 4×4 (Regra 599, `GradeSquares`) e o chão do jogador muda só até
+  dar passagem (Regra 603, `GradePlayerColumns`). O resultado é o que a Regra 588 conserva: ler de novo dá o mesmo plano.
+- **A execução em camadas (Regra 600, `GradeSteps`).** Com um plano de degraus de 1, a coluna mais alta das que faltam
+  cortar nunca tem vizinha mais alta ainda por cortar, e o aterro é o espelho disso. Por isso sempre há uma coluna livre, e
+  esperar a vizinha não trava a fila. `GradeStepsTest` confere em 40 terrenos ao acaso.
+- **A fila (`GradeQueue`).** A coluna que espera continua na fila. Quando nenhuma anda e nenhum Zelador tem coluna, a fila
+  fecha até a leitura seguinte.
+- **Simulação na vila do jogo da 0.4.297.** O aterro cai de 23.615 para 1.491 blocos, com o corte igual, 4.324. O preço são
+  2.599 degraus de 2 ou mais no plano, em vez de 1.430: a beira dos vales distantes.
+- **Alternativa descartada.** Cortar a beira do vale em encosta, sem aterrar, deixaria 914 degraus, mas pediria 60.625
+  blocos de corte, até 36 de fundo.

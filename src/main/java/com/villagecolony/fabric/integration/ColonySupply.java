@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Uma peça de material, tirada ou feita — a Regra 10.
@@ -69,7 +70,7 @@ public final class ColonySupply {
             return true;
         }
 
-        if (!craft(world, chests, item)) {
+        if (!CoalReserve.making(colonyId, item, () -> craft(world, chests, item))) {
             return false;
         }
 
@@ -87,7 +88,8 @@ public final class ColonySupply {
     public static boolean stock(ServerWorld world, UUID colonyId, ColonyPos near, Item item) {
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colonyId, near);
 
-        return ColonyChests.countIn(world, chests, item) > 0 || craft(world, chests, item);
+        return ColonyChests.countIn(world, chests, item) > 0
+                || CoalReserve.making(colonyId, item, () -> craft(world, chests, item));
     }
 
     /**
@@ -105,7 +107,7 @@ public final class ColonySupply {
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colonyId, near);
 
         return ColonyChests.countIn(world, chests, item) >= target
-                || craft(world, chests, item);
+                || CoalReserve.making(colonyId, item, () -> craft(world, chests, item));
     }
 
     /**
@@ -142,7 +144,7 @@ public final class ColonySupply {
             return new StockResult(StockStatus.GOAL_MET, 0);
         }
 
-        return craftResult(world, chests, item, RECIPE_DEPTH);
+        return CoalReserve.making(colonyId, item, () -> craftResult(world, chests, item, RECIPE_DEPTH));
     }
 
     /**
@@ -157,7 +159,13 @@ public final class ColonySupply {
 
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colonyId, near);
 
-        return ColonyChests.countIn(world, chests, item) > 0 || enoughFor(world, chests, item);
+        return ColonyChests.countIn(world, chests, item) > 0
+                || CoalReserve.making(colonyId, item, () -> enoughFor(world, chests, item));
+    }
+
+    /** A tora ou a madeira de que este item sai descascado (Regra 674); vazio no que não se descasca. */
+    public static Optional<Item> strippedFrom(Item item) {
+        return SupplyRoutes.unstripped(item);
     }
 
     /** Se os baús pagam mais uma receita deste item, mesmo já havendo peça guardada (Regra 484). */
@@ -168,8 +176,8 @@ public final class ColonySupply {
     /**
      * Fabrica o item com o que os baús têm.
      *
-     * <p>O carvão da reserva não conta como material (Regra 584,
-     * {@link CoalReserve}).
+     * <p>O carvão da reserva só conta como material da peça que a obra
+     * aberta pede (Regras 584 e 624, {@link CoalReserve}).
      *
      * <p>Três conferências antes de gastar qualquer coisa, e cada uma
      * evita destruir material do jogador: a receita existe com todos os
@@ -190,6 +198,10 @@ public final class ColonySupply {
 
     private static StockResult craftResult(
             ServerWorld world, List<ColonyPos> chests, Item item, int depth) {
+        if (LogStripping.strip(world, chests, item, 1) > 0) {
+            return new StockResult(StockStatus.PRODUCED, 1); // Regra 674
+        }
+
         Optional<CraftingLookup.Bill> found = billFor(world, chests, item);
 
         if (missing(world, chests, found) && depth > 0 && makeWhatIsMissing(
@@ -242,8 +254,29 @@ public final class ColonySupply {
     private static Optional<CraftingLookup.Bill> billFor(
             ServerWorld world, List<ColonyPos> chests, Item item) {
 
-        return CraftingLookup.billFor(
-                world, item, ingredient -> CoalReserve.spare(world, chests, ingredient) > 0);
+        return CraftingLookup.billByStock(world, item, ingredient -> CoalReserve.spare(world, chests, ingredient));
+    }
+
+    /**
+     * A receita do que ainda falta: entre os ingredientes possíveis, o que os baús têm ou fazem num passo só (Regra 716);
+     * sem nenhum, o primeiro que o livro dá.
+     */
+    private static Optional<CraftingLookup.Bill> billWithinReach(
+            ServerWorld world, List<ColonyPos> chests, Item item, Predicate<Item> allowed) {
+        return CraftingLookup.billByStock(world, item, ingredient -> allowed.test(ingredient)
+                        ? withinReach(world, chests, ingredient) : 0)
+                .or(() -> CraftingLookup.billFor(world, item, allowed));
+    }
+
+    /** Quantos deste item há, contando os que saem de uma receita feita só com o que está nos baús. */
+    private static int withinReach(ServerWorld world, List<ColonyPos> chests, Item item) {
+        int rounds = billFor(world, chests, item)
+                .filter(bill -> !CraftingLookup.isStorageForm(world, item, bill.ingredients().keySet().iterator().next()))
+                .map(bill -> bill.resultCount() * bill.ingredients().entrySet().stream()
+                        .mapToInt(part -> CoalReserve.spare(world, chests, part.getKey()) / part.getValue()).min().orElse(0))
+                .orElse(0);
+
+        return CoalReserve.spare(world, chests, item) + rounds;
     }
 
     /**
@@ -267,7 +300,7 @@ public final class ColonySupply {
         // Fazer o que falta não passa pela forma guardada — E6: fazer o bloco de
         // ferro para desfazê-lo em lingote pedia os mesmos nove lingotes.
         Optional<CraftingLookup.Bill> recipe =
-                CraftingLookup.billFor(world, item, CraftingLookup.producing(world, item));
+                billWithinReach(world, chests, item, CraftingLookup.producing(world, item));
 
         if (recipe.isEmpty()) {
             return false;
@@ -292,7 +325,17 @@ public final class ColonySupply {
                 continue;
             }
 
-            if (craft(world, chests, part.getKey(), depth - 1)) {
+            // A peça pede a tora descascada toda de uma vez: uma por passagem nunca fechava a receita (Regra 674).
+            if (LogStripping.strip(world, chests, part.getKey(), part.getValue() - have) > 0) {
+                made = true;
+
+                continue;
+            }
+
+            // Todas as vezes que a peça pede, e não uma: feita uma só, o material virava um item que não fechava a
+            // receita, e a ordem de estoque desistia por uma hora (Regra 762).
+            while (CoalReserve.spare(world, chests, part.getKey()) < part.getValue()
+                    && craft(world, chests, part.getKey(), depth - 1)) {
                 VillageColonyMod.LOGGER.info(
                         "The colony made {} because {} needs it", part.getKey(), item);
 
@@ -350,7 +393,7 @@ public final class ColonySupply {
     private static boolean enoughFor(
             ServerWorld world, List<ColonyPos> chests, Item item, int depth) {
 
-        if (!missing(world, chests, billFor(world, chests, item))) {
+        if (LogStripping.canStrip(world, chests, item) || !missing(world, chests, billFor(world, chests, item))) {
             return true;
         }
 
@@ -359,7 +402,7 @@ public final class ColonySupply {
         }
 
         Optional<CraftingLookup.Bill> recipe =
-                CraftingLookup.billFor(world, item, anything -> true);
+                billWithinReach(world, chests, item, anything -> true);
 
         if (recipe.isEmpty()) {
             return false;

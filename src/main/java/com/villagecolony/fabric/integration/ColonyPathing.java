@@ -120,9 +120,11 @@ public final class ColonyPathing {
             return type;
         }
 
-        BlockState floor = world.getBlockState(new BlockPos(x, y - 1, z));
+        BlockPos under = new BlockPos(x, y - 1, z);
+        BlockState floor = world.getBlockState(under);
 
-        if (floor.isIn(BlockTags.LEAVES) || isUprightLog(floor)) {
+        if (floor.isIn(BlockTags.LEAVES)
+                || (isUprightLog(floor) && !(mob.getWorld() instanceof ServerWorld server && isHouseFloor(server, under)))) {
             return PathNodeType.BLOCKED;
         }
 
@@ -132,12 +134,17 @@ public final class ColonyPathing {
     }
 
     /**
-     * Regra 287: só a tora em pé (tronco de árvore) fica fora do caminho como chão. A tora deitada é borda de
+     * Regra 287: só a tora em pé (tronco de árvore) fica fora do caminho como chão, menos a do piso de casa (Regra 728). A tora deitada é borda de
      * plantação, viga ou piso de obra, e fechava o miolo da plantação grande ao fazendeiro.
      */
     static boolean isUprightLog(BlockState floor) {
         return floor.isIn(BlockTags.LOGS)
                 && floor.getOrEmpty(PillarBlock.AXIS).map(axis -> axis == Direction.Axis.Y).orElse(true);
+    }
+
+    /** Regra 728: se a tora em pé é piso de uma casa da vila gerada ou da colônia, e não o topo de um tronco. */
+    static boolean isHouseFloor(ServerWorld world, BlockPos floor) {
+        return BlockProtection.isColonyBuilt(floor) || BlockProtection.isVillageOriginal(world, floor);
     }
 
     /**
@@ -180,7 +187,8 @@ public final class ColonyPathing {
     /**
      * Para onde o aldeão anda agora quando o cérebro do jogo o manda a {@code target}: o próximo trecho pela rede de
      * ruas no trajeto longo ({@link StreetRoute}), de pé no chão da coluna; o próprio destino quando ele não é da
-     * colônia, o trajeto é curto, a rua não serve ou o chunk do trecho não está carregado. A cada trecho percorrido o
+     * colônia, o trajeto é curto, a rua não serve ou o chunk do trecho não está carregado. Sem trecho de rua e com água no
+     * meio, ele dá a volta por terra ({@link DryLegs}, Regra 698). A cada trecho percorrido o
      * cérebro pede de novo, e recebe o seguinte.
      */
     public static BlockPos legToward(MobEntity mob, BlockPos target) {
@@ -198,7 +206,7 @@ public final class ColonyPathing {
                         mob.getBlockX(), mob.getBlockZ(), target.getX(), target.getZ()));
 
         if (next.isEmpty()) {
-            return target;
+            return DryLegs.around(world, mob.getBlockPos(), target).orElse(target);
         }
 
         int x = ColonyRoads.xOf(next.get());

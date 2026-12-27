@@ -2,8 +2,8 @@ package com.villagecolony.fabric.integration;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.world.TickCost;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import org.jspecify.annotations.Nullable;
@@ -50,7 +50,7 @@ public final class BlockJournal {
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(BlockJournal::open);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> flush());
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        TickCost.onServerTick(BlockJournal.class, server -> {
             if (server.getOverworld().getTime() % FLUSH_EVERY == 0) {
                 flush();
             }

@@ -22,12 +22,12 @@ import java.util.UUID;
  * Quem espera ramal cava no próprio nível — Regra 193 (autor, 2026-11-05): cerca de um terço das amostras dos mineiros era
  * "waiting for a branch". Ele alarga o salão em volta, de dentro para fora, até {@value #RINGS} anéis, em duas alturas.
  *
- * <p>Não corta degrau nem o chão de degrau, e não encosta em fluido. O salão de referência é o do nível, quando já foi
+ * <p>Não corta degrau nem o chão de degrau, não encosta em fluido e não abre o salão para uma caverna (Regra 659). O salão de referência é o do nível, quando já foi
  * cavado; antes dele, o salão de cima, onde a entrada do nível fica. No primeiro nível, sem salão, ele espera.
  */
 final class MineSideWork {
 
-    private static final int RINGS = 6;
+    static final int RINGS = 6;
 
     private static final int FIRST_RING = MineShaft.HALL_SIDE / 2 + 1;
 
@@ -52,10 +52,9 @@ final class MineSideWork {
     private MineSideWork() {
     }
 
-    /** Sem ramal livre: o achado da mina (Regra 558), a pedra dos níveis de cima (Regra 564) e o alargamento do salão. */
+    /** Sem ramal livre: o achado da mina (Regra 558) e, depois, o trabalho de quem espera (Regra 669). */
     static Optional<BlockPos> whileBarred(ServerWorld world, UUID workerId, UUID colonyId, Mine mine) {
-        return MineSalvage.next(world, mine, workerId).or(() -> MineStoneLevels.next(world, mine, workerId))
-                .or(() -> nextCut(world, workerId, colonyId, mine));
+        return MineSalvage.next(world, mine, workerId).or(() -> MineWaiting.next(world, workerId, colonyId, mine));
     }
 
     static Optional<BlockPos> nextCut(ServerWorld world, UUID workerId, UUID colonyId, Mine mine) {
@@ -104,7 +103,7 @@ final class MineSideWork {
                 for (int height = 1; height <= 2; height++) {
                     BlockPos at = new BlockPos(floor.x() + dx, floor.y() + height, floor.z() + dz);
 
-                    if (mayCut(world, mine, at, stairs)) {
+                    if (mayCut(world, mine, at, stairs) && !MineHallWalls.opensCave(world, mine, at, floor)) {
                         return Optional.of(at);
                     }
                 }

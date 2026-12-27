@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.WallTorchBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.DisplayEntity.TextDisplayEntity;
@@ -23,9 +24,12 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -46,6 +50,10 @@ public final class HomeDisplays {
     private static final int ABOVE_DOOR = 4;
     /** A placa tem quase dois blocos de largura: ao lado, o meio dela fica a dois da porta. */
     private static final int BESIDE_DOOR = 2;
+    /** Do meio do bloco à parede: a placa encostada nela. */
+    private static final double ON_THE_WALL = -0.47;
+    /** Onde a chama da tocha de parede já ficou atrás. */
+    private static final double AHEAD_OF_THE_TORCH = 0.05;
 
     private HomeDisplays() {
     }
@@ -141,26 +149,23 @@ public final class HomeDisplays {
 
     /**
      * Onde vai a placa: acima da porta, sem nunca a tapar (Regra 552). O texto cresce para cima a partir do pé dela. Sem
-     * lugar ali em cima, ela vai para a parede ao lado, longe o bastante para o texto não entrar na frente da porta.
+     * lugar ali em cima, ela vai para a parede ao lado, longe o bastante para o texto não entrar na frente da porta. A tocha
+     * em cima da porta não a impede: a placa vai para a parede livre logo acima dela, rente (Regra 757), e só sem outra parede
+     * fica à frente da tocha (Regra 732). Vale a porta mais baixa que dá para fora.
      */
     private static Facade findFacade(ServerWorld world, BlockBox house) {
-        BlockPos min = new BlockPos(house.getMinX(), house.getMinY(), house.getMinZ());
-        BlockPos max = new BlockPos(house.getMaxX(), Math.min(house.getMaxY(), min.getY() + 3), house.getMaxZ());
-        for (BlockPos door : BlockPos.iterate(min, max)) {
-            var state = world.getBlockState(door);
-            if (!(state.getBlock() instanceof DoorBlock) || state.get(DoorBlock.HALF) != DoubleBlockHalf.LOWER) {
-                continue;
-            }
-            Direction front = state.get(DoorBlock.FACING).getOpposite();
+        for (BlockPos door : doorsOf(world, house)) {
+            Direction front = world.getBlockState(door).get(DoorBlock.FACING).getOpposite();
             if (!leadsOutside(world, house, door, front)) {
                 front = front.getOpposite();
                 if (!leadsOutside(world, house, door, front)) {
                     continue;
                 }
             }
-            for (boolean solid : new boolean[] {true, false}) {
+            for (int rank = 0; rank < 3; rank++) {
                 for (int up = 2; up <= ABOVE_DOOR; up++) {
-                    if (holdsTheSign(world, door.up(up), front, solid)) {
+                    // Primeiro a parede livre, depois a da tocha, e por fim o ar sem parede atrás (Regra 757).
+                    if (holdsTheSign(world, door.up(up), front, rank < 2) && (rank > 0 || !isTorch(world, door.up(up).offset(front)))) {
                         return new Facade(door.up(up).offset(front), front);
                     }
                 }
@@ -175,9 +180,27 @@ public final class HomeDisplays {
         return null;
     }
 
+    /** As portas da casa, da mais baixa para a mais alta: a da casa com a própria escada fica no alto (Regra 731). */
+    private static List<BlockPos> doorsOf(ServerWorld world, BlockBox house) {
+        List<BlockPos> doors = new ArrayList<>();
+        for (BlockPos at : BlockPos.iterate(house.getMinX(), house.getMinY(), house.getMinZ(), house.getMaxX(), house.getMaxY(),
+                house.getMaxZ())) {
+            var state = world.getBlockState(at);
+            if (state.getBlock() instanceof DoorBlock && state.get(DoorBlock.HALF) == DoubleBlockHalf.LOWER) {
+                doors.add(at.toImmutable());
+            }
+        }
+        doors.sort(Comparator.comparingInt(BlockPos::getY));
+        return doors;
+    }
+
+    private static boolean isTorch(ServerWorld world, BlockPos at) {
+        return world.getBlockState(at).getBlock() instanceof WallTorchBlock;
+    }
+
     /** Se a placa cabe na frente deste bloco; {@code solid} exige parede atrás dela. */
     private static boolean holdsTheSign(ServerWorld world, BlockPos wall, Direction front, boolean solid) {
-        return world.getBlockState(wall.offset(front)).isAir()
+        return (world.getBlockState(wall.offset(front)).isAir() || isTorch(world, wall.offset(front)))
                 && (!solid || world.getBlockState(wall).isSideSolidFullSquare(world, wall, front));
     }
 
@@ -206,7 +229,8 @@ public final class HomeDisplays {
         sign.setViewRange(0.4f);
         sign.setDisplayWidth(2.0f);
         sign.setDisplayHeight(2.0f);
-        var anchor = facade.position().toCenterPos().offset(facade.front().getOpposite(), 0.47);
+        var anchor = facade.position().toCenterPos().offset(facade.front(),
+                isTorch(world, facade.position()) ? AHEAD_OF_THE_TORCH : ON_THE_WALL);
         sign.refreshPositionAndAngles(anchor.x, anchor.y - 0.45, anchor.z, facade.front().asRotation(), 0);
         update(sign, residents);
         if (world.spawnEntity(sign)) {

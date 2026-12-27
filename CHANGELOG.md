@@ -18,6 +18,432 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.343] — candidata de 2026-12-27
+
+- [Registro da versão](docs/releases/v0.4.343.md), com evidências e o que olhar no próximo jogo.
+
+- O Construtor preso longe da obra vai ao centro da vila, e quem não chega solta a tarefa (Regra 775).
+
+## [0.4.342] — candidata de 2026-12-27
+
+- [Registro da versão](docs/releases/v0.4.342.md), com evidências e o que olhar no próximo jogo.
+
+- A lã branca só vem da ovelha (Regra 769).
+- O Zelador escolhe o trabalho mais perto e larga o canto fora de alcance até o dia seguinte (Regra 770).
+- O preparo do terreno respeita o bloco do jogador (Regra 771).
+- Ruas, lotes, baús e volta para casa são calculados em pedaços (Regra 772).
+- A peça sem corpo não espera quem está no lugar (Regra 773).
+- Fracassos vizinhos aumentam a área que o coletor deixa de fora (Regra 774).
+
+## [0.4.341] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.341.md), com evidências e o que olhar no próximo jogo.
+
+- A rua por arrumar abre vaga de Zelador, até três por vila (Regra 768, ADR-107).
+- A cama trocada entre dois moradores continua reservada (Regra 767).
+
+## [0.4.340] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.340.md), com evidências e o que olhar no próximo jogo.
+
+- O chão é plano de uma construção até a próxima, com escadaria no meio do vão (Regra 765, ADR-106).
+- O vão entre as casas já nasce plano, sem paredão em volta (Regra 766).
+
+## [0.4.339] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.339.md), com evidências e o que olhar no próximo jogo.
+
+- A roça que só cabe longe cede a vez à casa na mesma passagem (Regra 760).
+- O lenhador corta as árvores do lote seguinte durante a obra (Regra 761).
+- A oficina faz a peça inteira, e o estoque guarda areia para o vidro (Regra 762).
+- O pedido rápido não acaba com o turno de nivelamento, e a caminhada longa não para entre os trechos (Regras 763 e 764).
+
+## [0.4.338] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.338.md), com evidências e o que olhar no próximo jogo.
+
+- O terreno ao lado da praça e da boca da mina vai em degraus de 1, sem paredão (Regras 753 e 754).
+- A árvore que sai devolve o lado da casa à fila do nivelamento (Regra 755).
+- A folha encostada na casa sai também debaixo da caixa da rua, e a placa fica rente à parede livre (Regras 756 e 757).
+- A casa rebaixada da taiga nasce na altura certa e sem terra dentro (Regra 758).
+- O plano de alturas recusa o degrau de 3 ou mais que ele mesmo criaria (Regra 759).
+
+## [0.4.337] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.337.md), com evidências e o que olhar no próximo jogo.
+
+- Uma guarda só cuida da casca da mina inteira, com a mesma regra em escada, salão, galeria e bunker, mesmo sem mineiro (Regra 751, ADR-105).
+- A mina com a escada parada abre a segunda mina (Regra 752).
+- A nota de 0 a 100 mede o tempo com a escada da mina parada (régua 3).
+
+## [0.4.336] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.336.md), com evidências e o que olhar no próximo jogo.
+
+- A escada e o salão da mina ganham casca na caverna antes de o mineiro seguir, e a conferência vale para a escada recomeçada (Regra 748).
+- O canteiro já arado com mato em cima é limpo e semeado (Regra 749).
+- O chão da vila é medido em cada coluna: a mina debaixo do morro volta a ter casca (Regra 750).
+
+## [0.4.335] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.335.md), com evidências e o que olhar no próximo jogo.
+
+- A vila em morro nasce em patamares de 4 em 4 blocos, com degraus de 1 do próprio chão entre eles (Regra 747, ADR-104).
+
+## [0.4.334] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.334.md), com evidências e o que olhar no próximo jogo.
+
+- O nivelamento não cria degrau onde o chão não tem (Regra 745, ADR-104).
+- O lote que pediria muro é recusado (Regra 746).
+- O degrau perto das casas é medido nas quatro direções em que se anda, e as notas dos jogos foram refeitas.
+
+## [0.4.333] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.333.md), com evidências e o que olhar no próximo jogo.
+
+- O lenhador que não acha árvore descansa entre as buscas (Regra 742, ADR-104).
+- O chão colado à porta fica na altura do piso (Regra 743).
+- A planta a que ninguém chega sai da lista de todos os fazendeiros por um dia (Regra 744).
+
+## [0.4.332] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.332.md), com evidências e o que olhar no próximo jogo.
+
+- O plano de alturas, o relatório e a foto do terreno são lidos em pedaços, sem parar o servidor (Regra 739, ADR-103).
+- A linha `VC_COST_TICK` do log mostra o custo de cada ofício e rotina do mod (Regra 740).
+- Fazendeiro, lenhador e Zelador fazem primeiro o que está a até 16 blocos (Regra 741).
+
+## [0.4.331] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.331.md), com evidências e o que olhar no próximo jogo.
+
+- Cada dono fica com a sua parte da plantação, e a roça solta é de um fazendeiro por vez (Regras 734 e 735, ADR-103).
+- O pastor não vai aonde não há volta a pé (Regra 736).
+- A boca de caverna perto das casas é fechada, sem ninguém dentro (Regra 737).
+- Todo nível da mina com salões tem bunker (Regra 738).
+
+## [0.4.330] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.330.md), com evidências e o que olhar no próximo jogo.
+
+- A altura da casa é a da rua na planta dela; a casa com escada própria não nasce mais cercada (Regra 731, ADR-103).
+- A tocha acima da porta não manda mais a placa para o telhado (Regra 732).
+- O chão em volta do canteiro com água fica na altura da terra arada, até 3 blocos da fonte (Regra 733).
+
+## [0.4.329] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.329.md), com evidências e o que olhar no próximo jogo.
+
+- O chão em volta das casas nasce reto, até 8 blocos, na criação do mundo (Regra 730, emenda das Regras 305 e 347, ADR-102).
+- A flor sobre o chão não deixa mais um buraco na vila recém-criada (Regra 730).
+
+## [0.4.328] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.328.md), com evidências e o que olhar no próximo jogo.
+
+- O chão fica reto a até 8 blocos das casas também na encosta (Regra 727, emenda da Regra 708, ADR-102).
+- O piso de tora em pé das casas é chão do caminho: ninguém fica preso na casinha da savana (Regra 728, emenda da Regra 287).
+- O bloco colado em postes, poços, montes, canteiros de rua e na folga da mina fica reto (Regra 729).
+
+## [0.4.327] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.327.md), com evidências e o que olhar no próximo jogo.
+
+- Toda fonte de água das peças da vila tem parede, e a poça pequena perto das casas vira chão (Regras 722 e 723, ADR-102).
+- O dia da colônia vira quando a hora é posta de volta por comando (Regra 724).
+- O corte do chão não abre a água ao lado, e o Zelador nivela sem cota do dia (Regras 725 e 726).
+
+## [0.4.326] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.326.md), com evidências e o que olhar no próximo jogo.
+
+- A mina nova tem dono próprio, contratado quando a obra começa (Regra 720, ADR-101).
+- Do segundo mineiro em diante, os níveis são abertos por inteiro de cima para baixo (Regra 721, emenda da Regra 693).
+
+## [0.4.325] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.325.md), com evidências e o que olhar no próximo jogo.
+
+- Folha natural não encosta em construção da vila (Regra 718, ADR-100).
+- A receita usa a madeira que dá para a conta (Regra 716), e o morador sem cama pousa no chão ao lado do poço (Regra 717).
+- A busca de lugar para árvores é uma passada só (Regra 719).
+
+## [0.4.324] — candidata de 2026-12-26
+
+- [Registro da versão](docs/releases/v0.4.324.md), com evidências e o que olhar no próximo jogo.
+
+- A vila faz toda variação de madeira, pedra e cor que sai do que ela recolhe; a lista passa a 735 itens (Regra 715, ADR-099).
+- O pastor faz cama e estandarte, um de cada cor. O favo não surge mais sozinho.
+- A procura por receita usa um índice pelo produto.
+
+## [0.4.323] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.323.md), com evidências e o que olhar no próximo jogo.
+
+- A vila cria só os itens das vilas do jogo, das estruturas do mod e das receitas deles, por uma [lista única](docs/technical/Itens-da-vila.md) com os nomes do Minecraft 26.3 (Regra 714, ADR-099).
+- O minério não solta mais ferramenta, e o pastor usa só as cores das vilas.
+
+## [0.4.322] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.322.md), com evidências e o que olhar no próximo jogo.
+
+- O terreno ao lado do chão nivelado à mão desce em degraus de um bloco, sem vala (Regra 709).
+- O morador sem cama e sem caminho até o centro volta à noite, também de dentro da vila (Regra 711).
+- A obra pede os tijolos do vaso de flor (Regra 710), e o fundidor busca areia quando a pedra guardada não rende a que falta (Regra 713).
+- O bosque do lenhador replanta o lugar da árvore cortada na areia (Regra 712).
+
+## [0.4.321] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.321.md), com evidências e o que olhar no próximo jogo.
+
+- O chão fica reto, na altura da porta, a até 8 blocos de cada construção, e a 3 na encosta (Regra 708).
+- O leitor da evolução do terreno aceita o caminho do save e mede o chão a pé a partir de uma rua.
+
+## [0.4.320] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.320.md), com evidências e o que olhar no próximo jogo.
+
+- Todos os baús são contados em um minuto, e um baú novo não recomeça a contagem (Regra 705).
+- A oficina confere o baú e para na meta antes de repetir um pedido (Regra 706).
+- O estoque guarda só o que as construções da vila usam e as peças de madeira (Regra 707).
+
+## [0.4.319] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.319.md), com evidências e o que olhar no próximo jogo.
+
+- O primeiro nível da mina com salões abre inteiro, com o bunker, antes de a escada seguir (Regra 702, ADR-098).
+- A areia e o cascalho acima do corte viram pedra, também sob o acampamento da mina (Regra 703).
+- A casa nova fica a 3 blocos das casas originais da vila (Regra 704).
+
+## [0.4.318] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.318.md), com evidências e o que olhar no próximo jogo.
+
+- A escada da mina já aberta ganha a casca nas paredes e no teto (Regra 700).
+- O histórico do terreno diz quem mexeu em cada coluna: o jogador, a vila ou o mundo (Regra 701).
+
+## [0.4.317] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.317.md), com evidências e o que olhar no próximo jogo.
+
+- O filho pode ter a cama em qualquer lugar da vila (Regra 696, ADR-097).
+- O adulto sem ofício ajuda no nivelamento (Regra 697).
+- A caminhada longa contorna a água, e duas quedas na mesma água largam o destino (Regras 698 e 699).
+
+## [0.4.316] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.316.md), com evidências e o que olhar no próximo jogo.
+
+- A obra que espera madeira chama o segundo lenhador, e a madeira dela passa na frente do estoque (Regra 695).
+
+## [0.4.315] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.315.md), com evidências e o que olhar no próximo jogo.
+
+- A mina desce direto ao fundo, e os salões abrem depois (Regra 692, ADR-096).
+- Cada pedido é cavado na altura do minério dele, com dias de ouro e diamante (Regra 693).
+- A grama da vila chega à água, com a areia em manchas (Regra 694).
+
+## [0.4.314] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.314.md), com evidências e o que olhar no próximo jogo.
+
+- Quem nivela fica num lado de uma construção até terminar, um trabalhador por lado (Regra 689).
+- O lado pronto é guardado com o mundo e só é avaliado de novo no terceiro dia (Regra 690).
+- A obra nova reabre os lados em volta, e `/vc grafos ligar` mostra o dia de cada lado em vermelho, laranja e branco (Regra 691).
+
+## [0.4.313] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.313.md), com evidências e o que olhar no próximo jogo.
+
+- O nivelamento só trabalha a até 16 blocos de uma construção; mais longe, só a rua (Regra 685).
+- O chão colado na construção fica inteiro na altura da entrada, e uma obra ao lado não o cava (Regra 686).
+- Onde a escada entre duas construções não cabe, o degrau alto fica no meio do vão (Regra 687).
+- O plano e a limpeza da porta pedem a mesma altura (Regra 688).
+
+## [0.4.312] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.312.md), com evidências e o que olhar no próximo jogo.
+
+- O buraco entre a mina e uma caverna funda fecha mesmo com um mineiro caído nele (Regra 680).
+- O mineiro que boia na água de uma caverna sai pelo degrau vizinho (Regra 681).
+- A rota de fuga dá a volta em quedas de quatro blocos ou mais (Regra 682).
+- Quem está na mina não é chamado para nivelar o chão da vila (Regra 683).
+- O lenhador para de derrubar a espécie que já tem 640 troncos guardados (Regra 684).
+
+## [0.4.311] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.311.md), com evidências e o que olhar no próximo jogo.
+
+- O pastor abate de uma vez toda a sobra ao alcance, a começar pela espécie que mais sobra (Regra 676).
+- O pastor livre vai ao curral com sobra antes de buscar outro animal (Regra 677).
+- A lã que não cabe no baú do pastor vai para os baús da vila (Regra 678).
+- A raposa que pula a cerca do curral volta para fora (Regra 679).
+
+## [0.4.310] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.310.md), com evidências e o que olhar no próximo jogo.
+
+- O curral, a plantação e tudo o que a tocha da colônia ilumina não congelam nem recebem neve, e o que estava gelado derrete (Regra 671, ADR-094).
+- A casa pronta fica sem neve sob o telhado (Regra 672).
+- O fazendeiro recolhe a abóbora e a melancia soltas na vila (Regra 673).
+- A oficina descasca a tora também para o pedido e o estoque (Regra 674).
+- Resto de cru não abre reserva de fornalha (Regra 675).
+- A subida da mina velha à noite segue pela memória de destino do aldeão, e o passeio do jogo não a interrompe mais (Regra 670).
+
+## [0.4.309] — candidata de 2026-12-25
+
+- [Registro da versão](docs/releases/v0.4.309.md), com evidências e o que olhar no próximo jogo.
+
+- A escadaria circular que encontra um lago veda, seca e segue; barrada, não muda de boca (Regra 668).
+- Quem espera a escada cava os salões, as redes e as extensões dos níveis prontos (Regra 669).
+- O mineiro acha a saída da mina velha de qualquer galeria, também à noite, e não volta a dormir no bunker dela (Regra 670).
+
+## [0.4.308] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.308.md), com evidências e o que olhar no próximo jogo.
+
+- O Fazendeiro sem roça a cuidar colhe cacto, bambu, baga e mel do mato, e deixa a planta viva (Regra 662).
+- A rua contorna a borda do poço e não nasce nela (Regra 663).
+- Cada lado do centro ganha rua também em encosta, e o lado sem rua sai no log com o motivo (Regra 664).
+- O animal que o Pastor larga três vezes fica um dia fora da coleta, e o Pastor preso não recebe animal (Regra 665).
+- O tronco que a obra vai pôr não vira tábua, baú nem defumador de estoque (Regra 666).
+- O Lenhador corta a árvore ao lado dele antes da que custa uma volta longa (Regra 667).
+
+## [0.4.307] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.307.md), com evidências e o que olhar no próximo jogo.
+
+- Feno solto, vaso em buraco e planta sem apoio saem do chão da vila antes do nivelamento (Regra 655).
+- A muda da vila sobe ou desce com o chão (Regra 656).
+- O degrau da porta sai na pedra do bioma (Regra 657).
+- O bloco de fuga que virou piso da mina vira enchimento, e a escada é conferida em qualquer ramal (Regra 658).
+- Túnel e salão que dão em caverna ganham parede (Regra 659).
+- O baú armadilhado só é feito para a obra (Regra 660).
+- O baú do alto da pilha conta como alcançado do pé dela (Regra 661).
+
+## [0.4.306] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.306.md), com evidências e o que olhar no próximo jogo.
+
+- A altura de cada casa é decidida uma vez: cavar na frente da porta não baixa mais o chão em volta (Regra 650, ADR-093).
+- O chão que o Zelador já acabou não volta atrás quando uma obra abre ou fecha perto (Regra 651).
+- O chão da frente sobe até a porta quando está fundo demais para entrar (Regra 652).
+- O plano de alturas e a medição do terreno conferem as mesmas portas, com o chão debaixo do beiral (Regra 653).
+- O degrau de 2 ou mais na linha da rua é nivelado antes do resto (Regra 654).
+
+## [0.4.305] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.305.md), com evidências e o que olhar no próximo jogo.
+
+- O britador usa a ardósia e trabalha para a obra que pede arenito (Regra 641); no deserto, o pedido de arenito sai da superfície, a 12 blocos ou mais da vila (Regra 643).
+- A mina respeita o teto de 10 pilhas por item (Regra 642), e o estoque que gasta pedregulho espera o arenito da obra (Regra 644).
+- O gato não conta como criação e sai do curral pulando a cerca (Regra 645).
+- O arbusto seco não volta depois do nivelamento (Regra 646).
+- Reserva de 4 velas por cor (Regra 647).
+- Armazém pequeno com 7 de altura e pilhas de 5 baús, 50 no total (Regra 648).
+- A vila nasce com mais 16 árvores do lado de fora, 2 de cada espécie (Regra 649).
+
+## [0.4.304] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.304.md), com evidências e o que olhar no próximo jogo.
+
+- Três camadas de arenito sob a areia da vila, também sobre vão (Regra 638, ADR-092).
+- O piso de areia das casas do deserto volta quando cai, e o vão embaixo é enchido com bloco que não cai (Regra 639).
+- O baú encosta em parede, e não em móvel; o que já estava num móvel muda de lugar com o conteúdo (Regra 640).
+- O pepino-do-mar sai do molde das casas, e com ele a água (Regra 541).
+- A limpeza de tocos deixa a árvore que segue na diagonal para o Lenhador (Regra 636); a muda não volta onde ele não chega (Regra 637).
+- O desenho do grafo segue o chão de verdade (Regra 634), e a porta do bunker sai do grafo (Regra 635).
+- O barril não recebe mais a sobra dos baús de ofício, e o que não é comida sai dele (Regra 628).
+
+## [0.4.303] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.303.md), com evidências e o que olhar no próximo jogo.
+
+- O mineiro só escolhe pedra que alcança a pé, e larga na hora a que perde o caminho (Regra 631).
+- A galeria lateral espera o corredor chegar nela (Regra 632).
+- A galeria que cruza uma caverna ganha piso, teto e parede (Regra 633).
+
+## [0.4.302] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.302.md), com evidências e o que olhar no próximo jogo.
+
+- O baú de ofício só guarda o que é do ofício, e o mesmo item se junta num baú só (Regra 627).
+- O barril guarda só comida, e a colheita vai primeiro para ele (Regra 628).
+- Cada item para em 10 pilhas na vila inteira (Regra 432).
+- Armazém pequeno em corredor, com baús empilhados e quadro do item (Regra 433).
+- Meta de uma carne por morador e carne assada na ceia (Regras 629 e 630).
+
+## [0.4.301] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.301.md), com evidências e o que olhar no próximo jogo.
+
+- O construtor que se aproxima não larga a peça, e a vila com 40 moradores tem dois na mesma obra (Regras 619 e 620).
+- Tosquia até 256 de cada lã; a horta do curral conta como dentro dele (Regra 621).
+- Na terceira falha de caminho a árvore cai de longe (Regra 622).
+- O mineiro tenta um desvio curto antes de largar a tarefa (Regra 623).
+- A peça da obra só surge quando o material para de chegar; a tocha da obra usa o carvão guardado (Regra 624).
+- Reservas maiores dos artesãos e ajuda no nivelamento em 30 segundos (Regra 625).
+- Vaga nova só com fila de pedidos (Regra 626).
+
+## [0.4.300] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.300.md), com evidências e o que olhar no próximo jogo.
+
+- Cada Zelador e cada lenhador trabalha num setor próprio (Regra 611).
+- Curral grande com 3 blocos livres e rua no nível dele; 3 blocos planos em volta de cada estrutura (Regras 612 e 613).
+- Na linha da rua só entra bloco de caminho (Regra 614).
+- A obra leva a árvore inteira e deixa o chão na altura do plano do Zelador (Regras 615 e 616).
+- A porta sem caminho a pé passa para a frente da fila (Regra 617).
+- O histórico de terreno grava a cada 5 minutos, com resumo (Regra 618).
+
+## [0.4.299] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.299.md), com evidências e o que olhar no próximo jogo.
+
+- O vão do arco da mina fica livre, e a segunda mina procura lugar a partir do chão do centro (Regras 604 e 605).
+- A mina que chegou ao fundo alonga os corredores; esgotada, para de pedir mineiro e libera a segunda (Regra 606).
+- A fuga não abre passagem para a água, e o tampão fecha todos os furos (Regra 607).
+- Cada bunker fica com as camas dele, e a folga do mineiro acaba na hora de dormir (Regras 608 e 609).
+- A cama tem um dono só: corrige o laço que causou 97% das perdas de cama do jogo da 0.4.298 (Regra 610).
+
+## [0.4.298] — candidata de 2026-12-24
+
+- [Registro da versão](docs/releases/v0.4.298.md), com evidências e o que olhar no próximo jogo.
+
+- O Zelador nivela em anéis de 16 blocos do centro para fora, em camadas de 1 bloco, sem criar degrau de 2 (Regras 597 e 600).
+- O vale a mais de 12 blocos das casas não é aterrado, e as bordas do terreno seguem uma grade de 4×4 (Regras 598 e 599).
+- Flor, baga, cogumelo e muda solta saem e voltam na altura nova; antes travavam a coluna (Regra 601).
+- A limpeza da mina para de desfazer o nivelamento a mais de 8 blocos da boca (Regra 602).
+- O chão que o jogador mexeu muda só onde um degrau de 2 ou 3 impede a passagem (Regra 603).
+
+## [0.4.297] — candidata de 2026-12-23
+
+- [Registro da versão](docs/releases/v0.4.297.md), com evidências e o que olhar no próximo jogo.
+
+- Os lenhadores revezam a única busca de árvore do tique: quem não tem árvore por perto não deixa mais os outros parados (Regra 596).
+
+## [0.4.296] — candidata de 2026-12-23
+
+- [Registro da versão](docs/releases/v0.4.296.md), com evidências e o que olhar no próximo jogo.
+
+- Entre estruturas a até 12 blocos, o chão vira patamares na altura das entradas, com os degraus juntos no meio e até 3 blocos de corte ou aterro por coluna (Regra 592).
+- A rua do grafo passa lisa por cima dos patamares (Regra 592).
+- O Zelador faz ruas, volta das casas e vãos antes da margem distante (Regra 593).
+- O lenhador sem tarefa só trata como sobra o tronco sem copa (Regra 594) e larga em 20 segundos o tronco de que não chega mais perto (Regra 595).
+
+## [0.4.295] — candidata de 2026-12-22
+
+- [Registro da versão](docs/releases/v0.4.295.md), com evidências e o que olhar no próximo jogo.
+
+- O plano de alturas fecha em rampa de 1 em 1: o chão ao lado do corte travado sobe até ele (Regra 586), e a faixa da estrutura cede quando duas construções ficam em alturas diferentes (Regra 587).
+- O alvo de cada coluna fica de um dia para o outro; só o que mudou em volta é planejado de novo (Regra 588).
+- O chão ao lado do tronco fica no máximo 1 abaixo da base da árvore (Regra 589).
+- O lote em encosta forte é recusado com o motivo `STEEP`, visível no `/vc lotes` (Regra 590).
+- As casas da vila gerada nascem com espaço para a rampa entre elas; só em chunks novos (Regra 591).
+- `VC_GRADE` mostra `walls=`, os degraus maiores que 1 que o plano deixou.
+
 ## [0.4.294] — alpha de 2026-12-22
 
 - [Registro da versão](docs/releases/v0.4.294.md), com evidências e testes em jogo por fazer.

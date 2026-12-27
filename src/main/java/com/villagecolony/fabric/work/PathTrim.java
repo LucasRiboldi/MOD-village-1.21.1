@@ -76,11 +76,10 @@ final class PathTrim {
         }
 
         /** Mais uma passada andando: o tempo parado recomeça quando ele chega mais perto (Regra 561). */
-        Target walkedOnceMore(double distance) {
+        Target walkedOnceMore(double distance, int elapsed) {
             boolean closer = distance < closest;
 
-            return new Target(at, covered, walked + GroundKeeper.EVERY, closer ? distance : closest,
-                    closer ? 0 : stalled + GroundKeeper.EVERY);
+            return new Target(at, covered, walked + elapsed, closer ? distance : closest, closer ? 0 : stalled + elapsed);
         }
 
         boolean isOutOfReach() {
@@ -204,6 +203,18 @@ final class PathTrim {
         return target != null && beside(worker, target.at());
     }
 
+    /** Se ele chegou ao fim de um trecho da caminhada longa ({@link WalkLegs}) e a coluna ainda está à frente (Regra 770). */
+    static boolean endedTheLeg(UUID colonyId, VillagerEntity worker) {
+        return isWalking(colonyId, worker.getUuid()) && WorkTargets.of(worker.getUuid())
+                .filter(leg -> leg.isWithinDistance(worker.getPos(), 3)).isPresent();
+    }
+
+    /** Se há coluna a trocar agora a até {@code reach} blocos deste aldeão (Regra 770). */
+    static boolean hasPendingBeside(ServerWorld world, Colony colony, VillagerEntity worker, int reach) {
+        return next(world, colony, worker, false).filter(target -> Math.max(Math.abs(target.at().getX() - worker.getBlockX()),
+                Math.abs(target.at().getZ() - worker.getBlockZ())) <= reach).isPresent();
+    }
+
     /** A coluna em que este aldeão trabalha agora, para o teste. */
     static Optional<BlockPos> targetOf(UUID colonyId, UUID workerId) {
         return Optional.ofNullable(TARGET.getOrDefault(colonyId, Map.of()).get(workerId)).map(Target::at);
@@ -227,6 +238,11 @@ final class PathTrim {
      * -1 enquanto anda e 0 sem nada a fazer ou enquanto ele calça.
      */
     static int work(ServerWorld world, Colony colony, VillagerEntity keeper) {
+        return work(world, colony, keeper, GroundKeeper.EVERY);
+    }
+
+    /** O mesmo, com os tiques desde a passada anterior dele: é o que conta para largar a coluna longe. */
+    static int work(ServerWorld world, Colony colony, VillagerEntity keeper, int elapsed) {
         if (PathPaving.isPaving(keeper.getUuid())) {
             return 0;
         }
@@ -249,11 +265,12 @@ final class PathTrim {
             if (target.isOutOfReach()) {
                 release(colony.id(), keeper.getUuid());
                 giveUp(world, colony.id(), target.at());
+                GroundReach.leave(RoadGraphRefresh.dayOf(world), keeper.getUuid(), target.at().getX(), target.at().getZ());
                 KeeperLog.gaveUp(keeper.getUuid(), "trim_out_of_reach");
                 return 0;
             }
 
-            walkTo(world, colony, keeper, target.walkedOnceMore(keeper.getBlockPos().getSquaredDistance(target.at())));
+            walkTo(world, colony, keeper, target.walkedOnceMore(keeper.getBlockPos().getSquaredDistance(target.at()), elapsed));
             return -1;
         }
 
@@ -299,28 +316,16 @@ final class PathTrim {
     }
 
     /**
-     * A próxima coluna a trocar: o coberto primeiro, depois a sobra que já esperou os dias, a mais perto de quem limpa e
-     * que ninguém mais está limpando. Só quem vai trocar a coluna coberta a tira da fila ({@code take}).
+     * A próxima coluna a trocar: a mais perto de quem limpa, entre o caminho coberto e a sobra que já esperou os dias
+     * (Regra 770), fora da região a que ele não chegou hoje e que ninguém mais está limpando. Sem ninguém, o coberto primeiro.
+     * Só quem vai trocar a coluna coberta a tira da fila ({@code take}).
      */
     private static Optional<Target> next(ServerWorld world, Colony colony, @org.jspecify.annotations.Nullable VillagerEntity worker,
                                          boolean take) {
-        java.util.Iterator<BlockPos> covered = COVERED.getOrDefault(colony.id(), new java.util.LinkedHashSet<>()).iterator();
+        Optional<BlockPos> covered = nearestCovered(world, colony, worker, take);
 
-        while (covered.hasNext()) {
-            BlockPos at = covered.next();
-
-            if (!ActiveArea.covers(world, at)) {
-                continue; // Regra 567: ela espera na fila
-            }
-
-            if (take) {
-                covered.remove();
-            }
-
-            if (world.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) && VillageRoad.isPathBlock(world.getBlockState(at))
-                    && !gaveUp(world, colony.id(), at)) {
-                return Optional.of(new Target(at, true));
-            }
+        if (covered.isPresent() && worker == null) {
+            return covered.map(at -> new Target(at, true));
         }
 
         Set<BlockPos> left = SURPLUS.getOrDefault(colony.id(), new HashSet<>());
@@ -343,12 +348,56 @@ final class PathTrim {
         }
 
         for (BlockPos at : order) {
-            if (!taken.contains(at) && isDue(world, colony, at)) {
+            if (covered.isPresent() && worker != null
+                    && covered.get().getSquaredDistance(worker.getBlockPos()) <= at.getSquaredDistance(worker.getBlockPos())) {
+                break;
+            }
+            if (!taken.contains(at) && !isLeft(world, worker, at) && isDue(world, colony, at)) {
                 return Optional.of(new Target(at, false));
             }
         }
 
-        return Optional.empty();
+        if (take) {
+            covered.ifPresent(at -> COVERED.get(colony.id()).remove(at));
+        }
+
+        return covered.map(at -> new Target(at, true));
+    }
+
+    /** O caminho coberto mais perto de quem limpa; {@code clean} tira da fila o que não é mais caminho ou foi largado hoje. */
+    private static Optional<BlockPos> nearestCovered(ServerWorld world, Colony colony,
+                                                     @org.jspecify.annotations.Nullable VillagerEntity worker, boolean clean) {
+        java.util.Iterator<BlockPos> covered = COVERED.getOrDefault(colony.id(), new java.util.LinkedHashSet<>()).iterator();
+        BlockPos best = null;
+
+        while (covered.hasNext()) {
+            BlockPos at = covered.next();
+
+            if (!ActiveArea.covers(world, at)) {
+                continue; // Regra 567: ela espera na fila
+            }
+
+            if (!world.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) || !VillageRoad.isPathBlock(world.getBlockState(at))
+                    || gaveUp(world, colony.id(), at)) {
+                if (clean) {
+                    covered.remove();
+                }
+            } else if (worker == null) {
+                if (clean) {
+                    covered.remove();
+                }
+                return Optional.of(at);
+            } else if (!isLeft(world, worker, at) && (best == null
+                    || at.getSquaredDistance(worker.getBlockPos()) < best.getSquaredDistance(worker.getBlockPos()))) {
+                best = at;
+            }
+        }
+
+        return Optional.ofNullable(best);
+    }
+
+    private static boolean isLeft(ServerWorld world, @org.jspecify.annotations.Nullable VillagerEntity worker, BlockPos at) {
+        return worker != null && GroundReach.isLeft(RoadGraphRefresh.dayOf(world), worker.getUuid(), at.getX(), at.getZ());
     }
 
     /** O bloco de caminho e o material da rua da vila gerada (Regra 495). */

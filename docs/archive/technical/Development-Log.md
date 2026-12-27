@@ -2,6 +2,361 @@
 
 # Development-Log.md
 
+## 27-12-2026 — passagem para outro agente
+
+Sem mudança no jogo. Entram o índice `docs/testing/continuidade-0.4.343.md`, o topo novo do `HANDOFF.md` e dois medidores
+da simulação que só existiam na pasta de build: `scripts/sim_compare.py` e `scripts/pinned_report.py`, com testes em
+`tests/test_sim_tools.py`. As versões 0.4.295 a 0.4.343 vão para a `main` por PR, a pedido do autor.
+
+## 27-12-2026 — 0.4.343, o construtor não fica preso longe da obra
+
+Escolha B do autor para o Construtor preso (Regra 775). `UnreachablePieces.setAside` zerava os prazos de caminhada a cada 200 tiques. O resgate
+comum o levaria para a cama, a 5 blocos da armadilha; por isso o destino é o centro da vila.
+Sentinela `fast` `20261227T045246Z`: 2461 unitários, 7 testes de propriedades e 1901 GameTests, sem falha.
+
+## 27-12-2026 — 0.4.342, lã da ovelha, Zelador perto, bloco do jogador e ruas sem travada
+
+Fecha a opção C sobre os pontos abertos depois do jogo da 0.4.336 (Regras 769 a 774). As três versões previstas (0.4.342 a 0.4.344) saíram
+juntas, porque o código entrou num commit só e há um JAR por ciclo. Comparada com a 0.4.340 em vilas simuladas de 4 dias: travadas, Zelador e
+Fundidor melhores, obras e população iguais, Lenhador pior na savana e no deserto. Mutação do núcleo: 85,66%.
+Sentinela `fast` `20261227T033708Z`: 2461 unitários, 7 testes de propriedades e 1899 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.341, ofício e cama para os aldeões
+
+Primeira parte da opção C sobre os 18 pontos abertos depois do jogo da 0.4.336 (Regras 767 e 768, ADR-107). Antes do código, a 0.4.340 foi
+medida em quatro vilas simuladas de 4 dias (planície, savana, deserto e taiga), que servem de base para as quatro versões. O `biome_sim.py`
+aceita `VC_SIM_PORT`, para rodar duas simulações ao mesmo tempo em cópias separadas do projeto.
+Sentinela `fast` `20261227T014607Z`: 2453 unitários, 7 testes de propriedades e 1879 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.340, vila plana entre construções
+
+Terceira parte da opção C do [jogo da 0.4.336](../../testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md) (Regras 765 e 766, ADR-106). O plano foi medido antes do
+código sobre as fotos de terreno de três vilas, e o nascimento em quatro mundos simulados com e sem a regra. A simulação mostrou um defeito
+que os testes não viam: na planície o chão trocava de altura numa coluna só, entre as casas e uma roça. O `VillageBlend` agora faz a
+transição. O teste da Regra 651 aceita a coluna que vai à altura do vão novo. Classe nova: `GradeOwners`.
+Sentinela `fast` `20261227T003216Z`: 2449 unitários, 7 testes de propriedades e 1878 GameTests, sem falha. Mutação do núcleo: 85,58% (mínimo 85%).
+
+## 26-12-2026 — 0.4.339, obra sem parada e tarefa para quem não tem pedido
+
+Segunda parte da opção C do [jogo da 0.4.336](../../testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md) (Regras 760 a 764). Duas causas da auditoria estavam
+erradas. A busca de lote não parava por tempo: a roça recusada voltava antes da casa, e oito lotes esperaram o corte das árvores. A
+"tábua de carvalho" era só o nome da tarefa de obra no relatório. A primeira versão da Regra 762 dava todo empate ao cortador, e a
+oficina caiu de quatro para dois tipos de peça por ciclo; agora o cortador só entra quando a pedra não paga a bancada. Classe nova:
+`LotAhead`.
+Sentinela `fast` `20261226T234431Z`: 2430 unitários, 7 testes de propriedades e 1876 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.338, defeitos das notas e conferência do plano de alturas
+
+Primeira parte da opção C do [jogo da 0.4.336](../../testing/relatorios/jogo-20261226-1902-04336-taiga-auditoria.md) (Regras 753 a 759). A praça era lida como parede de
+casa porque `GradeGround` só dava como chão de andar o que o plano podia mexer. A folga da mina parava o corte na primeira coluna. A
+nota 19 tinha duas causas: a casa média 1 da taiga tem a porta abaixo do encaixe e era assentada pela porta, dois blocos alta demais,
+e o vão da planta nunca era cavado. A primeira bateria pegou a conferência final trocando um muro de 4 por um de 6 no vão da Regra 687;
+agora ela não aceita paredão mais alto. Classe nova: `SunkenRooms`.
+Sentinela `fast` `20261226T231755Z`: 2430 unitários, 7 testes de propriedades e 1870 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.337, guarda única da mina e segunda fonte de pedra
+
+Segunda parte da opção C do [jogo da 0.4.335](../../testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md)
+([ADR-105](../../decisions/ADR-105-guarda-da-mina-e-segunda-fonte.md), Regras 751 e 752). Classes novas: `MineCasing` (a regra da casca),
+`MineGuard` (quem percorre o mapa) e `MineStopped` (a escada parada). Saíram `MineCeilings`, `MineCaveCrossing`, `MineNetworkKeeper`,
+`MineStairCrossing` e `MineShell.finishStairWalls`. A régua da nota passou à 3, e as notas guardadas foram refeitas: a taiga da 0.4.335
+caiu de 68 para 63, com a mina parada em 49% do jogo. A mesma taiga foi refeita no servidor de teste com a 0.4.337, por dois dias. A escada chegou ao salão e abriu o bunker sem nenhuma retomada; no jogo foram 152. A casca fechou 390 vãos antes do passo do mineiro, e a guarda trocou 24 rochas naturais e não achou vão aberto. O custo do ciclo da vila ficou igual ao da bancada da 0.4.336: 8,7 contra 8,0 ms por ciclo.
+Sentinela `fast` `20261226T214325Z`: 2426 unitários, 7 testes de propriedades e 1863 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.336, casca da mina na caverna e debaixo do morro
+
+Primeira parte da opção C do [jogo da 0.4.335](../../testing/relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md) (Regras 748 a 750).
+Classe nova: `MineStairCrossing`, chamada por `MineCuts.nextCut`. `MineArm.opened()` guarda até onde o ramal já foi aberto. A primeira
+correção passou nos GameTests e não agiu na taiga refeita na bancada: `MineReturn.isVillageShell` media o chão pelo ponto mais baixo da
+vila (y 64 a 133), e toda rocha acima de y 59 recusava a casca. A auditoria não tinha visto essa causa. A medida passou a ser por coluna,
+e vale também para a fuga, o retorno e o bunker. A taiga daquele jogo foi refeita no servidor de teste, com a mesma semente e a mesma boca, por dois dias. A escada atravessou a caverna com 247 blocos de casca, chegou ao salão e abriu o bunker, sem nenhuma retomada. No jogo foram 152 retomadas e nenhum bloco de casca. O mineiro entregou 267 pedras; no jogo inteiro ele tinha tirado 185.
+Sentinela `fast` `20261226T212659Z`: 2406 unitários, 7 testes de propriedades e 1862 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.335, vila em patamares
+
+Última parte da opção C do jogo da 0.4.332 (Regra 747, ADR-104). Classe nova: `VillageTerraces`, usada em `VillageGround` antes de as peças
+assentarem e em `VillageBlend.settle` para o piso de cada uma. O primeiro desenho prendia a casa ao patamar mais perto que as vizinhas
+deixavam; o GameTest mostrou uma fila de casas inteira no patamar da primeira, e o alcance passou a ser de uma faixa. As duas vilas do jogo da 0.4.332 foram geradas de novo no servidor de teste, com a mesma semente. Na neve, as alturas de porta caíram de 8 para 5, e os pares de casas vizinhas na mesma altura passaram de 3 em 7 para 6 em 7. Na taiga, quase plana, o chão plano perto das casas passou de 62% para 76%, e as vizinhas ficaram como estavam (12 em 12 antes, 12 em 13 agora). Nas mesmas colunas da neve, os degraus de 2 ou mais foram de 443 para 425.
+Sentinela `fast` `20261226T183820Z`: 2405 unitários, 7 testes de propriedades e 1855 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.334, nenhum degrau novo no plano e lote sem muro
+
+Segunda parte da opção C do jogo da 0.4.332 (Regras 745 e 746, ADR-104). Classe nova: `GradeNewSteps`, último passo de `GradeSides`. A
+primeira versão voltava toda coluna ao chão de hoje e partia em dois o muro da Regra 687; agora cada trecho só muda se sobrar menos degrau.
+A Regra 746 recusou o lote de três GameTests montados em plataforma pequena no ar, onde a borda é um abismo de verdade: eles ganharam campo
+em volta (`Arena.field`), e a regra ficou como está. A medida do terreno contava a diagonal e fazia a ladeira parecer degrau; a régua da nota
+passou para a versão 2, e as quatro sessões guardadas foram medidas de novo pelas fotos.
+Sentinela `fast` `20261226T181004Z`: 2397 unitários, 7 testes de propriedades e 1854 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.333, busca com descanso, porta rente e planta fora de alcance
+
+Primeira parte da opção C do jogo da 0.4.332 (Regras 742 a 744, ADR-104). Classe nova: `TreeSearchRest`. O primeiro desenho dava 20 tiques
+de descanso desde a primeira busca vazia e derrubou dois GameTests do lenhador; o descanso passou a crescer um tique por vez. O teste
+`theHarvestTakesTimeAndEndsInTheChest` contava as toras exatas, e o lenhador colhe também a árvore ao lado (Regra 741): agora ele pede pelo
+menos as da árvore dele.
+Sentinela `fast` `20261226T174612Z`: 2391 unitários, 7 testes de propriedades e 1853 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.332, trabalho em pedaços, custo por ofício e alvo perto
+
+Terceira parte da opção C do jogo da 0.4.329 (Regras 739 a 741, ADR-103). Classes novas: `TickSlices`, `WorkCost`, `TickCost`, `TickWork`,
+`GradeReading`, `GradeRefresh` e `TerrainPhoto`. A auditoria culpou a busca de lote pela travada. O log mostrou outra causa: a escolha da obra
+pedia a releitura do plano de alturas inteiro. A medida por etapa achou dois custos: a fila de prioridade da onda de alturas, que saiu, e a
+busca das bocas de caverna, que percorria a mesma caverna uma vez por boca.
+A primeira bateria achou um defeito da mudança: com as plantas lidas em pedaços, o primeiro ciclo publicava teto zero, e os ofícios ficavam sem
+peça para adiantar. O teto agora só sai com as plantas lidas. O `BedChoiceGameTest` caía às vezes porque o aldeão pegava a cama sozinho antes
+do teste (2 em 100 com a IA ligada, 0 em 100 parado); os aldeões do teste ficaram parados.
+Sentinela `fast` `20261226T141822Z`: 2385 unitários, 7 testes de propriedades e 1850 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.331, roça dividida, volta a pé e bunker em todo nível
+
+Segunda parte da opção C do jogo da 0.4.329 (Regras 734 a 738, ADR-103). Classes novas: `FarmShares`, `WayBack` e `CaveMouths`. Saíram
+`FarmOwners.isSecondOwner`, `MineBunker.atLevel` e `MineStairFirst.passesTheHalls`. A primeira conta da volta subia só um bloco. O teste
+antigo da ovelha inacessível mostrou que o aldeão da colônia sobe dois, e a conta passou a separar o pastor sozinho do animal na corda.
+Sentinela `fast` `20261226T131216Z`: 2375 unitários, 7 testes de propriedades e 1843 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.330, a altura da casa é a da rua
+
+Primeira parte da opção C do jogo da 0.4.329 (Regras 731 a 733, ADR-103). `OwnStairs` lê o encaixe `building_entrance` da planta. O teste que
+ergue todas as casas de vila achou mais quatro casas nascendo um bloco altas por causa do beiral, além das sete com escada ou porão.
+A leitura do molde de uma peça saiu de `DoorFronts` para `PieceTemplates`.
+Sentinela `fast` `20261226T123400Z`: 2370 unitários, 7 testes de propriedades e 1835 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.329, o chão em volta das casas nasce reto
+
+Terceira parte da opção C do jogo da 0.4.326 (Regra 730, ADR-102). O patamar da criação do mundo passou de 2 para até 8 blocos. O efeito foi
+medido com `biome_sim.py --days 0 --snapshot` em savana, planície e taiga, antes e depois. A medição mostrou um buraco novo na savana: uma
+papoula impedia o aterro da coluna, defeito que já existia. A revisão achou outro: com a folga maior, a mistura acabava com degrau de 2 na
+borda da área calculada; o alcance agora é cortado por ela.
+Sentinela `fast` `20261226T075708Z`: 2369 unitários, 7 testes de propriedades e 1827 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.328, encosta reta, peças pequenas e piso de tora
+
+Segunda parte da opção C do jogo da 0.4.326 (Regras 727 a 729, ADR-102). A causa da casinha que prende saiu da planta: o piso dela é de tora em
+pé, e a Regra 287 recusa tora em pé como chão. O primeiro teste passou sem a correção porque a colônia dele não tinha limites, e a regra só
+vale dentro da vila. A boca da mina entrou pela beira da folga, na altura que ela já tem.
+Sentinela `fast` `20261226T073355Z`: 2363 unitários, 7 testes de propriedades e 1823 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.327, água com parede, dia da colônia e nivelamento sem cota
+
+Primeira parte da opção C do jogo da 0.4.326 (Regras 722 a 726, ADR-102). Os testes da água, da poça e do corte falharam antes. O teste da
+cota passou antes da correção, porque 300 colunas cabiam na cota de 356; o limite subiu para 370, e a cota já tinha saído quando ele rodou.
+A primeira bateria caiu em 7 testes: a suíte põe a hora para trás centenas de vezes, e os dias somados davam folga ao mineiro no meio dos
+cenários. O servidor de teste passou a seguir só o relógio (`ColonyDay.followOnlyTheClock`), menos no teste do próprio dia.
+Sentinela `fast` `20261226T071711Z`: 2357 unitários, 7 testes de propriedades e 1818 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.326, dono da mina e níveis de cima para baixo
+
+Segunda parte da opção B do jogo da 0.4.323 (Regras 720 e 721, ADR-101). O teste da casa ocupada mostrou que soltar a cama e o baú de quem
+estava lá não bastava: o quadro do baú é do ofício antigo e recusava o mineiro. O dono recebe a cama e o baú diretamente.
+Sentinela `fast` `20261226T061504Z`: 2352 unitários, 7 testes de propriedades e 1810 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.325, folhas longe das construções e três defeitos
+
+Primeira parte da opção B do jogo da 0.4.323 (Regras 716 a 719, ADR-100). A folha é conferida no mesmo tique em que nasce, pelo aviso de
+bloco mudado que já existia. A planta do `storage_majest` cita folha na paleta, mas não usa nenhuma; a única planta com folha é a praça
+`plains_meeting_point_3`. A busca de árvores olhava a borda inteira uma vez por árvore; agora olha uma vez só.
+Sentinela `fast` `20261226T055111Z`: 2352 unitários, 7 testes de propriedades e 1806 GameTests, sem falha.
+
+## 26-12-2026 — 0.4.324, variações de madeira, pedra e cor
+
+Pedido do autor: a lista permite toda variação de madeira, pedra e cor que sai do que a vila recolhe (Regra 715, emenda da ADR-099).
+O gerador fecha as famílias pelas receitas das duas versões do jogo. Duas coisas apareceram na medição: com 329 tipos no rodízio a
+varredura custava perto de 46 ms, e as 17 velas saíam de baú vazio, porque linha, corante e favo surgiam. O índice de receitas e o favo
+colhido resolveram as duas.
+Sentinela `fast` `20261226T034250Z`: 2352 unitários, 7 testes de propriedades e 1797 GameTests, sem falha.
+
+## 25-12-2026 — 0.4.323, lista única dos itens da vila
+
+Pedido do autor: rever o que o mod cria e deixar só o que as vilas, as estruturas e as receitas delas usam, com a lista de itens da 26.3 (Regra 714, ADR-099).
+`scripts/village_items.py` lê os arquivos do jogo nas duas versões e as estruturas do mod. O teste das plantas achou um item que o gerador tinha perdido, o estandarte branco: a obra troca as peças de cor por brancas (Regra 126).
+Dos 303 tipos guardados no jogo da 0.4.318, 179 ficaram fora da lista.
+Sentinela `fast` `20261226T030613Z`: 2350 unitários, 7 testes de propriedades e 1796 GameTests, sem falha.
+
+## 25-12-2026 — 0.4.322, vala, vale do rio e aldeões parados
+
+Última parte da opção C do autor sobre o [jogo da 0.4.318](../../testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md) (Regras 709 a 713, segunda emenda da ADR-095).
+A vala do cartógrafo foi reproduzida fora do jogo com os quadros do terreno: o chão do jogador isolava o terreno de trás da faixa da casa. `GradeSides.besideKept` passa a contar dele.
+Três causas eram outras que não as supostas na auditoria. O vaso não saía porque a conta da obra não pedia o tijolo, e não por falta de argila. O bosque não replantava porque a terra enraizada, posta pelo próprio plantio, não contava como chão. O fundidor não esperava peça de estoque: ninguém buscava areia enquanto houvesse 2 pedregulhos para o britador.
+Sentinela `fast` `20261226T000558Z`: 2346 unitários, 7 testes de propriedades e 1788 GameTests, sem falha.
+
+## 25-12-2026 — 0.4.321, chão reto em volta das casas
+
+Terceira parte da opção C do autor sobre o [jogo da 0.4.318](../../testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md) (Regra 708, emenda da ADR-095).
+`GradeSides.yard` marca a faixa plana de cada base, de 8 blocos, que encolhe na encosta até 3, e `GradeSides.stairs` só espalha os degraus de fora dela.
+Medido nos quadros do jogo: 1.460 colunas com degrau a 4 a 8 blocos das bases, contra 2.797. O trabalho do plano sobe de cerca de 1.160 para 4.900 blocos.
+Antes dela, `terrain_evolution.py` (P0.64) passou a aceitar o caminho do save e a medir o chão a pé a partir de uma rua.
+Sentinela `fast` `20261225T234410Z`: 2.344 unitários, 7 testes de propriedades e 1.781 GameTests, sem falha.
+
+## 25-12-2026 — 0.4.320, contagem dos baús, meta da oficina e estoque
+
+Segunda parte da opção C do autor sobre o [jogo da 0.4.318](../../testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md) (Regras 705 a 707).
+`ColonyChestSurvey` guarda uma leitura por baú, no lugar da volta que recomeçava. `LastShortage` guarda a meta de cada recurso, e `CraftingSteps.produceForGoal` para nela.
+`ItemStock.read` deixa de incluir todo bloco fabricável de pedra e metal e passa cada planta por `ConstructionPalette.forStock`, para o tijolo de pedra continuar no estoque da vila sem argila.
+Sentinela `fast` `20261225T233127Z`: 2.340 unitários, 7 testes de propriedades e 1.781 GameTests, sem falha.
+
+## 25-12-2026 — 0.4.319, primeiro nível da mina, areia na escada e folga das casas originais
+
+Primeira parte da opção C do autor sobre o [jogo da 0.4.318](../../testing/relatorios/jogo-20261225-1846-04318-deserto-auditoria.md) (Regras 702 a 704, ADR-098).
+`Mine.isFirstWithHalls` abre os quatro ramais no primeiro nível com salões, e `MineStairFirst.depthOf` deixa de contar o patamar sem salões.
+`MineSettling.shoreUp` procura o bloco que cai até 8 blocos acima, pelo ar, e `mayFirm` aceita a caixa do acampamento da mina.
+`LotSpacing.tooCloseToOriginal` e `FreeZoneMap` aplicam a folga às peças de casa de `GeneratedVillages`, que passaram a ficar guardadas por vila.
+A causa da nota 9 no relatório foi corrigida: a areia estava colada no alvo e protegida pela caixa do acampamento.
+Sentinela `fast` `20261225T231746Z`: 2.340 unitários, 7 testes de propriedades e 1.778 GameTests, sem falha.
+
+## 25-12-2026 — Leitor da evolução do terreno
+
+Pedido do autor: um jeito de o agente ler os registros de `/vc terreno_historico` e avaliar como o chão começou, evoluiu e mudou.
+`scripts/terrain_evolution.py` lê os quadros do save, ou as fotos diárias quando não há histórico, e escreve um resumo em Markdown.
+Três coisas mudaram na conferência com o jogo da savana (461 quadros): a área cresce durante o jogo, então o começo de cada coluna é a
+primeira leitura dela; as construções de hoje saem da conta nos dois lados; e as fotos contavam tronco de árvore como paredão.
+Resultado nesse jogo: colunas com desnível maior que 2 foram de 1.289 para 1.031, e perto das construções de 508 para 272.
+Testes: 11 em `tests/test_terrain_evolution.py`.
+
+## 25-12-2026 — 0.4.318, casca da escada e histórico com as edições
+
+Última parte da opção C do autor sobre o [segundo jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md) (Regras 700 e 701).
+`MineShell.wrap` só age no corte do mineiro. `MineStairKeeper.check` chama agora `MineShell.finishStairWalls`, que também troca a rocha natural, com teto de 64 blocos por conferência.
+`TerrainChronicleCapture.Column` ganha `by`, com os bits de `TerrainEdits` e a marca salva de `PlayerGround`; `scripts/terrain_chronicle.py` soma a marca entre os quadros e a mostra no mapa.
+Sentinela `fast` `20261225T210840Z`: 2.338 unitários, 7 testes de propriedades e 1.776 GameTests, sem falha.
+
+## 25-12-2026 — 0.4.317, população, sem ofício e água
+
+Terceira parte da opção C do autor sobre o [segundo jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md) (Regras 696 a 699, ADR-097).
+`VillagerBreedTask.getReachableHome` procura cama só a 48 blocos do casal; `VillagerBreedTaskMixin` completa a busca com `ChildBeds`, pela ponte `ChildBedSearch`.
+`LevelingShift.observe` recusava quem não tem ofício. `WalkLegs` e `ColonyPathing.legToward` marcavam a perna em linha reta, dentro ou além do lago; `DryLegs` marca a volta por terra que `DryRoute` mede.
+`WaterRescue` lembra o último resgate de cada um, e `SurfaceGatheringWork` larga o alvo na segunda queda.
+Sentinela `fast` `20261225T205545Z`: 2.338 unitários, 7 testes de propriedades e 1.774 GameTests, sem falha.
+
+## 25-12-2026 — 0.4.316, segundo lenhador para a obra
+
+Segunda parte da opção C do autor sobre o [segundo jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md) (Regra 695).
+A colônia abre um pedido de madeira por lenhador. Com um só, o pedido estava sempre na mão dele, e a fila da Regra 626 nunca via pedido em aberto.
+`HiringQueue` passa a olhar também a demanda da obra (`ProfessionDemand`), e `ColonyCycle.buildDeficit` conta a tora das tábuas que faltam.
+Sentinela `fast` `20261225T203806Z`: 2.330 unitários, 7 testes de propriedades e 1.769 GameTests, sem falha.
+
+## 25-12-2026 — 0.4.315, mina ao fundo primeiro e margem natural
+
+Primeira parte da opção C do autor sobre o [segundo jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md) (Regras 692 a 694, ADR-096).
+A mina parada tinha duas causas somadas: a rede inteira antes de descer e os pedidos de pedregulho mandando os mineiros para cima.
+`MineStairFirst` diz quem é da escada e quais patamares passam direto; `MineOreLevels` escolhe o nível de cada pedido. `VillageShore.isSandy` faz as manchas.
+Sentinela `fast` `20261225T202626Z`: 2.328 unitários, 7 testes de propriedades e 1.768 GameTests, sem falha.
+
+## 25-12-2026 — 0.4.314, registro dos lados nivelados
+
+Segunda parte da opção B do autor sobre o [jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1057-04312-auditoria.md) (Regras 689 a 691, ADR-095).
+`GradeSideJobs` diz quem está em cada lado e filtra a fila do dia; `LevelledSides` é o registro puro, e `LevelledSidesSavedData` o grava.
+`GradeSectors` escolhe por lado e deixa o setor de 16 blocos só para a rua longe das construções. `RoadMapPayload` ganhou os quadrados.
+Três coisas que os testes ensinaram: o teste de um trabalhador por lado passava sem a regra, porque os dois lados eram curtos, e ganhou um
+lado de 15 blocos; dois testes novos usavam o terreno distante de testes antigos e derrubaram um deles, então mudaram de lugar; e a lista de
+foco não aceita a mesma classe duas vezes.
+Sentinela `fast` `20261225T170224Z`: 2.319 unitários, 7 testes de propriedades e 1.762 GameTests, sem falha.
+
+## 25-12-2026 — 0.4.313, nivelar por lado de construção
+
+Primeira parte da opção B do autor sobre o [jogo da 0.4.312](../../testing/relatorios/jogo-20261225-1057-04312-auditoria.md) (Regras 685 a 688, ADR-095).
+O plano de sempre continua a propor a altura de cada coluna, e um passo final puro, `GradeSides`, decide o que vale pelo lado da
+construção mais perto. `GradeAnchors` passa a entregar cada construção com a faixa e as portas dela. A primeira bateria derrubou 18
+GameTests, por três motivos: vilas de teste sem construção nenhuma, a Regra 600 que proibia o muro planejado no meio do vão e o vale que
+começava a 12 blocos. Um teste antigo pedia rampa entre duas casas a duas colunas uma da outra, o que cavava as duas bases; ele foi
+reescrito para a regra nova. A mutação mostrou que a primeira versão do teste da frente da porta passava sem a correção; o cenário ganhou
+uma vizinha 4 blocos mais alta e agora falha sem ela.
+Sentinela `fast` `20261225T164145Z`: 2.311 unitários, 7 testes de propriedades e 1.758 GameTests, sem falha.
+
+## 25-12-2026 — 0.4.312, mina e madeira
+
+Segunda parte da opção B do autor sobre o [jogo da 0.4.310](../../testing/relatorios/jogo-20261225-0308-04310-auditoria.md) (Regras 680 a 684).
+Três mineiros ficaram no canto de uma caverna diante de um degrau livre. A caverna foi copiada do mundo salvo para um GameTest: no seco o
+mineiro sobe em 10 tiques; com água no pé do degrau, o desvio falha com a mensagem do jogo. Duas pistas no log apontam para a água: o
+encalhado ficou 25.000 tiques sem uma linha de subida, o que só acontece com quem não está no chão (`ClimbOut.pass`), e o preso se soltou
+dois segundos depois de a mina fechar 28 vãos. O mundo salvo já estava seco. O vão ficava aberto porque `MineCeilings` esperava quem estava
+perdido a até 16 blocos, mesmo sem volta a pé; agora `lostOf` só conta quem tem `MineWalk.wayBack`.
+`DetourMoves` cobra 60 a mais pelo piso sobre poço. `TreeOrders.fits` consulta `ItemCeiling` nas buscas de árvore, menos na do lote.
+Sentinela `fast` `20261225T072039Z`: 2.299 unitários, 7 testes de propriedades e 1.755 GameTests, sem falha.
+
+## 25-12-2026 — 0.4.311, rebanho
+
+Primeira parte da opção B do autor sobre o [jogo da 0.4.310](../../testing/relatorios/jogo-20261225-0308-04310-auditoria.md) (Regras 676 a 679).
+`FlockHarvest.surplusOf` ordena as sobras por espécie e por curral, e `step` abate todas as que um pastor alcança. `ShepherdCull` segue o
+modelo de `ShepherdRound`: entra em `ShepherdHerding.plan` depois da ronda e antes da coleta, e a tosquia espera. O destino é o próprio
+animal, como na tosquia. A cor e o depósito da lã saíram de `ShepherdWork` para `ShepherdWool`. A raposa pula a cerca pela caça do jogo
+base; em vez de mexer nos objetivos dela, `PenFoxes` guarda o último lugar firme fora do curral e a devolve para lá, sem mixin.
+Sentinela `fast` `20261225T070146Z`: 2.297 unitários, 7 testes de propriedades e 1.749 GameTests, sem falha.
+
+## 25-12-2026 — 0.4.310, frio e vila
+
+Segunda parte da opção B do autor sobre o [jogo da 0.4.308](../../testing/relatorios/jogo-20261225-0002-04308-auditoria.md) (Regras 671 a 675, ADR-094).
+`ServerWorldFrostMixin` muda o "sim" de `canSetIce` e `canSetSnow` no tique de gelo e neve, e `WarmGround` responde onde é aquecido e
+derrete o que ficou. A neve do molde sai de `BlueprintPlacement.resumedBlueprintOf`, que acha a orientação pelo que está de pé.
+A auditoria dizia que a madeira descascada nunca era feita. O log mostra 124 toras e 33 madeiras descascadas no caminho da obra
+(`CraftingSteps.strip`); o que faltava era o caminho do pedido e do estoque, `ColonySupply`, que só lê receitas (`LogStripping`).
+O arenito liso não vinha de um molde: `FurnaceGoals` abria a reserva de 16 com um arenito no baú, e o ciclo a dividia entre os fundidores;
+agora pede cru para metade dela, o que mantém o caso das 10 argilas de 30-09. A obra termina por duas portas, `BuildClosing.complete` e
+`BuilderWork.complete`, e a limpeza da neve está nas duas. Mudou de cenário o teste do ferro em `SmelterGameTest`: o fundidor ia à forja de outro
+teste, a 20 blocos. A bateria pegou um defeito da 0.4.309: `MineRelocation.climbAtRest` pedia o caminho direto à
+navegação, e o cérebro do jogo o trocava pelo passeio dele. O degrau passou a ser `WALK_TARGET`, reposto a cada tique.
+Sentinela `fast` `20261225T052305Z`: 2.297 unitários, 7 testes de propriedades e 1.745 GameTests, sem falha.
+
+## 25-12-2026 — 0.4.309, mina
+
+Primeira parte da opção B do autor sobre o [jogo da 0.4.308](../../testing/relatorios/jogo-20261225-0002-04308-auditoria.md) (Regras 668 a 670).
+`MineShaft.rerouted` devolve a mesma escada quando ela é circular, então as 20 tentativas de girar gastavam-se em um segundo e
+`MineTrouble` mudava a mina de boca. `MineDigging` trata a escada circular de qualquer nível como a do topo: veda, seca e tenta de novo.
+`MineWaiting` reúne o que faz quem espera: níveis de pedra, extensões dos níveis prontos e trabalho de lado. `MineCircleLegs` procura a
+subida na rede inteira (8.192 lugares; antes, 256), e `MineRelocation` leva para cima também quem descansa. `MineBunkers.leave` solta
+a casa do mineiro no bunker velho e mantém a cama, reservada, porque `MinePlaytestGameTest` exige que ela fique.
+Sentinela `fast` `20261225T043931Z`: 2.296 unitários, 7 testes de propriedades e 1.737 GameTests, sem falha.
+
+## 24-12-2026 — 0.4.308, vila
+
+- Segunda versão da opção B do jogo da 0.4.306 (Regras 662 a 667). Dois testes unitários e nove de jogo falharam antes da correção, pela causa esperada.
+- O lado do centro sem rua vinha da altura: a ponta da rua procurava chão só perto da altura do centro, e o deserto descia 28 blocos.
+- Tirar a borda do poço da partida da rua fez o centro da taiga subir na viga do telhado do poço; a viga também ficou de fora.
+- Duas baterias falharam antes da verde: a primeira porque testes novos dividiam lote com vizinhos; a segunda em `MinePlaytestGameTest`, que conferia o mineiro num tique fixo, antes de o pedaço do mapa voltar a atualizar. O teste agora espera o mineiro acordar; a falha não foi reproduzida isolada.
+- Sentinela `fast` `20261225T004149Z`: 2.296 unitários, 7 testes de propriedades e 1.731 GameTests, sem falha. JAR com SHA-256 `ee54f04f0debd12df5c028552f0984f61b374ff216af31bce5967713c4225471` nas três cópias.
+
+## 24-12-2026 — 0.4.307, chão e mina
+
+- Primeira versão da opção B do jogo da 0.4.306 (Regras 655 a 661). Onze testes de jogo falharam antes da correção, pela causa esperada.
+- O buraco da escada da mina vinha da própria limpeza: o pedregulho de fuga virava piso e era recolhido depois.
+- Sentinela `fast` `20261225T000808Z`: 2.294 unitários, 7 testes de propriedades e 1.722 GameTests, sem falha. JAR com SHA-256 `b7390b0de8e1b6b348b3e2fa9fbb1f77ff222ddde0ac6c36ca495602b62f90f3` nas três cópias.
+
+## 24-12-2026 — 0.4.302, estoque
+
+- Última versão da opção C (Regras 432, 433 e 627 a 630). Nove testes de jogo e o do molde do armazém falharam antes da correção.
+- A Regra 432 pedia a volta da produção com zero nos baús. As reservas dos ofícios nunca deixam zerar, então a volta é com menos de uma pilha.
+- Duas baterias falharam em um teste cada antes da verde. O dos patamares dependia da posição sorteada na grade de 4 em 4 e mostrou um defeito do terreno, aberto no TODO; o do balanço diário somava tábuas do baú de outro teste.
+- A semente é `AliasedBlockItem`: conta como bloco no Minecraft, e ficava no baú do construtor até o teste mostrar.
+- Sentinela `fast` `20261224T163215Z`: 2.290 unitários, 7 testes de propriedades e 1.677 GameTests, sem falha. JAR com SHA-256 `d730506a69ae8480202e0bcad8309254b1c60c075bd379b89ff98ee5b701e3ae` nas três cópias.
+
+## 24-12-2026 — 0.4.301, profissões
+
+- Terceira versão da opção C (Regras 619 a 626). Doze testes de jogo falharam antes da correção, pela causa esperada, e os unitários da contratação e das reservas também.
+- O baú comum abre só 3 espaços por item (ADR-036), então 256 lãs não cabem num baú: a falta de lugar passou a encerrar a espera do pastor junto com o teto.
+- Sentinela `fast` `20261224T160135Z`: 2.282 unitários, 7 testes de propriedades e 1.667 GameTests, sem falha. JAR com SHA-256 `ef443d2973572fbb0b23ee40ccb0ad05f1e0eda34b91dd8da73c81bf040f7866` nas três cópias.
+
+## 24-12-2026 — 0.4.300, terreno e ruas
+
+- Segunda versão da opção C (Regras 611 a 618). Dez dos 18 primeiros testes de terreno falharam antes da correção, pela causa esperada, e o do resumo do histórico também.
+- O vai e volta vinha da obra que abre: ela alisava o chão numa altura, e o plano do Zelador pedia outra. Agora a obra usa a altura do plano.
+- A primeira bateria completa achou uma regressão: com todas as árvores no mesmo setor, a busca repetida atrasava o segundo lenhador. O setor passou a valer só onde a colônia já conhece uma árvore.
+- Sentinela `fast` `20261224T152733Z`: 2.279 unitários, 7 testes de propriedades e 1.655 GameTests, sem falha. JAR com SHA-256 `D3B5A2647B34B91671D1DFE9747A0E4B3CF7E8DE3F2BDC075070DC9DC3F6C743` nas três cópias.
+
+## 24-12-2026 — 0.4.299, mina e sono
+
+- Primeira versão da opção C (Regras 604 a 610). A causa das perdas de cama foi provada no log: 7.059 de 7.257 com a cama ocupada, quase todas de noite. O jogo solta a reserva de quem dorme quando outro aldeão com a mesma cama chega, e o mod entregava essa cama a um terceiro.
+- O bunker já tinha a casca protegida. A água entrou por furos encostados nela, abertos na fuga, que o tampão deixava para trás.
+- Nove dos 16 primeiros testes falharam antes da correção, todos pela causa esperada. Os três da mina que cresce também.
+- O planalto do teste da segunda mina era oco sob o centro, e a busca descia ao fundo dele; o cenário ganhou chão.
+- Sentinela `fast` `20261224T145421Z`: 2.271 unitários, 7 testes de propriedades e 1.647 GameTests, sem falha. JAR com SHA-256 `B47220EDAC1F055D854406D7C2093FFC0A98E9F0226082D493FCA6A3CE8EB7A1` nas três cópias.
+
+## 24-12-2026 — 0.4.298, terreno do centro para fora e em camadas
+
+- Pontos 1 a 8 das escolhas do autor (Regras 597 a 603). O vale foi definido em número com ele: a mais de 12 blocos de toda casa, nenhuma coluna recebe mais de 1 bloco de aterro.
+- Cinco testes de `GradeLayersGameTest` falharam com as regras desligadas. O da mina e o da janela da obra falharam antes da correção. A janela criava degrau de 2 na primeira passada, defeito que o plano da vila já não tinha.
+- A borda de 4×4 encolhia o patamar da casa alta em uma coluna (`GradeTerraceGameTest`). O quadrado da borda passou a seguir o patamar da casa.
+- Duas arenas novas ocupavam o lugar de arenas já existentes e derrubavam os testes vizinhos; foram para coordenadas próprias.
+- Sentinela `fast` `20261224T035526Z`: 2.271 unitários, 7 testes de propriedades e 1.637 GameTests, sem falha. JAR com SHA-256 `E5AD227320FBEC2EB5CAD878167DA851FA9D48C5E33CD0673F6CC4C0C8DACFA7` nas três cópias.
+
 ## 22-12-2026 — 0.4.294, fornalha sem combustível e fechamento de quatro critérios da 1.0
 
 - Pedido do autor: fogo sempre automático e infinito na fornalha, carvão ainda recolhido e guardado, e só o excedente usado na fabricação. A fornalha da vila acende com um carvão criado e consumido no mesmo tique do jogo, sem mixin e sem tocar nos baús. `ColonySupply` só enxerga o carvão acima de 16, na consulta e na retirada.
@@ -13544,3 +13899,31 @@ Opção B do autor ("Causa de todas as notas") sobre os 22 achados da [auditoria
 ## 2026-12-19 — 0.4.275 e 0.4.276: bunker livre e mina que recolhe tudo (Regras 557 e 558, ADR-087)
 
 Opção B do autor sobre o [jogo da 0.4.274](../../testing/relatorios/jogo-20261219-0101-bunker-e-estruturas.md). 0.4.275: a porta fechada era parede para `MineWalk`, e o mineiro que dormia no bunker era dado como preso e tapava a sala; `MineBunkerFreeGameTest` falhava nos 4 casos. 0.4.276: a peça de estrutura encostada na passagem vira `MineAnnex`, e o mineiro a desmonta; `MineSalvageGameTest` falhava nos 3 casos com a absorção desligada, e o quarto tem o mineiro andando sozinho. Dois achados do caminho: o fim de um corredor com trilho ficava aberto para a caverna, porque só o ar contava como vão; a tocha da coleta passou a ser a da colônia.
+
+## 2026-12-22 — 0.4.295: terreno em degraus de 1 (Regras 586 a 591, ADR-063 fase 4)
+
+Opção C do autor sobre o [jogo da 0.4.294](../../testing/relatorios/jogo-20261222-2301.md): "que todo terreno da vila seja acessível ao máximo por blocos de 1 de altura". O limite de corte da Regra 556 travava a coluna alta sem fechar o chão ao lado, e o alvo de umas 2.000 colunas mudava a cada dia. `GradeRamps.close` sobe o chão até a coluna travada e cede a faixa das estruturas em conflito; `GradeMemory` conserva o alvo entre leituras; `GradeRamps.aroundTrees` segura a base das árvores; `LotAccess.isSteep` recusa o lote com mais de um quarto da volta em degrau; `VillageBlend.climb` desconta os patamares na altura das casas geradas. Simulação com os planos gravados: 4.121 degraus maiores que 1 caem para 4. Descartada a escada de blocos: sobe 1 por bloco, como o degrau. Testes: `GradeRampsTest`, `GradeRampGameTest`, `KeptGradeTest`, `HillLotGameTest`, `VillageBlendTest`.
+
+## 2026-12-23 — 0.4.296: patamares entre as casas e tronco sem copa (Regras 592 a 595, emenda da ADR-063)
+
+Opção B do autor sobre o [jogo da 0.4.295](../../testing/relatorios/jogo-20261223-0115-04295-auditoria.md). O plano só garantia degrau de 1, e a encosta entre casas contava como pronta. `GradeTerraces` leva o vão de até 12 blocos à altura da entrada mais próxima e junta os degraus no meio, com a conta do conflito da Regra 587. Simulado antes nas fotos de oito vilas: a mediana do chão em volta quase não reduziu degraus; o patamar sem refazer o perfil da rua piorou a rua (49 para 58 degraus), e por isso `GradeLine` a alisa de novo. A fila do Zelador passou a ficar ordenada quando ele tira uma coluna do meio. No lenhador, `standingRefusal` aceitava árvore com copa. Testes: `GradeTerracesTest`, `GradeTerraceGameTest`, `GradeOrderTest`, `GradePickTest`, `LeftTrunksGameTest`.
+
+## 2026-12-23 — 0.4.297: os lenhadores revezam a busca de árvore (Regra 596)
+
+Achado na bateria da 0.4.296: `theLumberjackPlantsWhereHeCut` caiu porque o lenhador de um teste encerrado gastava a única busca de árvore do tique. Em jogo aconteceria o mesmo com um lenhador sem árvore ao alcance, porque `TreeFelling.noTreeInReach` repete a busca em todo tique e o mapa dos trabalhos tinha ordem fixa. `JOBS` guarda agora a ordem da vez, e quem buscou vai para o fim. O mineiro não tem o problema: cada um faz a própria busca. Teste: `LumberjackTurnGameTest`.
+
+## 2026-12-24 — 0.4.303: o mineiro só escolhe pedra que alcança a pé (Regras 631 a 633, emenda da ADR-080)
+
+Primeira parte da opção B do autor sobre o [jogo da 0.4.302](../../testing/relatorios/jogo-20261224-1405-04302-auditoria.md), em que 25 pedidos de pedra foram pegos e 1 entregue. Três causas somadas: a pedra longe só passava pela geometria; a rota parava em 768 posições e o passo caía no corredor antigo, que alterna entre dois blocos; e a galeria lateral era cavada de longe, por dentro da rocha, quando o corredor parava sem piso numa caverna. `MineReach` guarda o mapa a pé do nível e serve à escolha e ao abandono do alvo; `MineRounds.isReached` segura a galeria até o corredor chegar; `MineCaveCrossing` fecha a fileira que a caverna abriu. O mapa só nega quando está completo e o mineiro está na parte que liga a um salão. Testes: `MineReachGameTest`, seis casos que falharam antes.
+
+## 2026-12-24 — 0.4.304: a areia que não cai e as notas da vila (Regras 634 a 640, ADR-092)
+
+Segunda parte da opção B do autor sobre o [jogo da 0.4.302](../../testing/relatorios/jogo-20261224-1405-04302-auditoria.md), notas 1 a 7. A auditoria dizia que não havia rotina para o vão sob as casas; havia (`UnderPieceFill`), e ela pulava a coluna sem piso. O piso das casas do deserto é areia no molde, então a casa que mais precisava era a única que ela não via. `UnderPieceFill` agora lê no molde quais colunas do piso são chão solto e as devolve em arenito. `DesertGround` passou de duas para três camadas e fecha o vão seco. `HouseWalls` diz o que é parede para os dois lugares que põem baú. O barril recebia pedra porque `relieveTightChests` não filtrava `foodOnly`, ao contrário de `relieve`. Treze casos de GameTest falharam antes; o cenário de `ChestPlacerGameTest.theChestLeansOnAWall` ganhou parede de dois blocos, porque a de um bloco é o móvel que a Regra 640 recusa. `DesertGround` foi do pacote `world` para o `work`, porque passou a depender de `integration` e criava um ciclo. `LumberjackGameTest.theCanopyComesDownWithTheTrunk` limpa a arena antes de montar: o bosque de outro teste do lote sobrava ali e segurava a folha (provado pondo a árvore alheia de propósito).
+
+## 2026-12-24 — 0.4.305: arenito para a obra e pedidos curtos (Regras 641 a 649)
+
+Primeira parte da opção B do autor sobre o [jogo da 0.4.304](../../testing/relatorios/jogo-20261224-1617-04304-auditoria.md), notas 1 a 4 e 7 e a falta de arenito. O arenito faltava por quatro causas somadas: o britador só conhecia o pedregulho, e a mina abaixo de y 0 só dá ardósia; a mina guardava pedra acima do teto da Regra 432; a pedreira do deserto só atendia pedido de areia; e a fornalha de estoque gastava o que a obra esperava. `Crusher` usa as duas pedras e responde se um material espera a obra; `MinerHaul` descarta o que passa do teto e ninguém pediu; `DesertQuarry` atende arenito a partir de 12 blocos das casas. `PenFlock.isLivestock` tira o gato da conta do curral, e `PenGolems` o deixa sair. `OuterTreeBelt` planta 16 árvores de 8 espécies na adoção da vila. Onze casos falharam antes da correção. A primeira rodada do Sentinela (`20261224T213728Z`) teve uma falha, do próprio teste novo, que abria duas obras na mesma vila.
+
+## 2026-12-24 — 0.4.306: portas e chão estável (Regras 650 a 654, ADR-093)
+
+Segunda parte da opção B do autor sobre o [jogo da 0.4.304](../../testing/relatorios/jogo-20261224-1617-04304-auditoria.md), notas 5 e 6. O diário de blocos mostrou o que a auditoria deixou em aberto: `GradeAnchors` tirava a altura da casa inteira do bloco na frente da porta, e o autor tinha cavado um bloco na frente do armazém. O resto do vai e volta vinha de `KeptGrade.over`, que refazia tudo a até 12 blocos de uma obra que abre ou fecha. `GradeMemory.Levels` guarda a altura da entrada, `KeptGrade.ready` segura a coluna pronta e `DoorFronts.Entrance.level` diz até onde a frente sobe. `DoorFeet` lê o chão debaixo do beiral só para a conta de portas, porque trocar a altura no plano faria o nivelamento cavar sob o telhado. A crônica recebe as entradas do plano no tique do servidor, antes de gravar em segundo plano. O teste da porta funda começou com 3 blocos e passou a 2: com 3, a Regra 335 já não conta a porta como térrea.

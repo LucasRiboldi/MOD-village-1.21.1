@@ -63,14 +63,34 @@ class GameReportTest(unittest.TestCase):
         self.assertIn("ab12cd34", section)
         self.assertRegex(section, r"ab12cd34\s+3\s+900\s+120\s+4\s+200\s+60\s+75\s+310\s+2\s+14")
 
+    def test_the_doors_without_a_way_of_the_last_day_are_a_finding(self):
+        """Regra 617: a linha diz quantas portas não têm caminho a pé e onde estão as primeiras."""
+        lines = LOG + [
+            "VC_GRADE version=1 colony=ab12cd34 day=4 columns=900 anchors=120 doors=4 out=200 path=60 steps=70 "
+            "pending=300 conflicts=2 ms=15 blocked=0 walls=1 rings=3/12/0/0/285 closed=2 at=[-3018,3388;10,20]",
+        ]
+        found = [text for _rank, text in game_report.findings(lines, [])]
+        self.assertIn("colônia ab12cd34: 2 porta(s) sem caminho a pé no dia 4, em -3018,3388;10,20", found)
+        section = game_report.build(lines, [], "2026-12-24 20:00").split("## Plano de alturas", 1)[1]
+        self.assertRegex(section, r"ab12cd34\s+4\s+900(\s+\d+){8}\s+0\s+1\s+2\s+3/12/0/0/285")
+
+    def test_the_walls_only_the_plan_makes_are_a_finding(self):
+        """Regra 759: o degrau de 3 ou mais que só o plano cria sai na linha; o do último dia é achado."""
+        lines = LOG + [
+            "VC_GRADE version=1 colony=ab12cd34 day=5 columns=900 anchors=120 doors=4 out=200 path=60 steps=70 "
+            "pending=300 conflicts=2 ms=15 blocked=0 walls=1 rings=3/12/0/0/285 closed=0 at=[] new_walls=7",
+        ]
+        found = [text for _rank, text in game_report.findings(lines, [])]
+        self.assertIn("colônia ab12cd34: o plano de alturas cria 7 paredão(ões) de 3 ou mais no dia 5", found)
+
     def test_the_blocked_doors_of_the_last_day_are_a_finding(self):
         """Regra 528: a linha nova traz as portas tapadas; a antiga, sem o campo, mostra um traço."""
         lines = LOG + [
             "VC_GRADE version=1 colony=ab12cd34 day=4 columns=900 anchors=120 doors=4 out=200 path=60 steps=70 "
-            "pending=300 conflicts=2 ms=15 blocked=2 keepers=1",
+            "pending=300 conflicts=2 ms=15 blocked=2 walls=4321 rings=3/12/0/0/285",
         ]
         section = game_report.build(lines, [], "2026-12-18 20:00").split("## Plano de alturas", 1)[1]
         self.assertRegex(section, r"ab12cd34\s+3\s+900(\s+\d+){8}\s+-")
-        self.assertRegex(section, r"ab12cd34\s+4\s+900(\s+\d+){8}\s+2")
+        self.assertRegex(section, r"ab12cd34\s+4\s+900(\s+\d+){8}\s+2\s+4321\s+-\s+3/12/0/0/285")
         found = [text for _rank, text in game_report.findings(lines, [])]
         self.assertIn("colônia ab12cd34: 2 porta(s) tapada(s) no dia 4", found)

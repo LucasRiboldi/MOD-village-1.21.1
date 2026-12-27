@@ -14,7 +14,7 @@ import java.util.UUID;
 /** A pedreira de superfície do deserto — Regra 236: fora da caixa, uma camada por vez, longe da água. */
 public class DesertQuarryGameTest implements FabricGameTest {
 
-    private static final int SIZE = 24;
+    private static final int SIZE = 30;
 
     private static void forceChunks(ServerWorld world, BlockPos origin, boolean force) {
         for (int x = origin.getX() >> 4; x <= (origin.getX() + SIZE) >> 4; x++) {
@@ -29,7 +29,7 @@ public class DesertQuarryGameTest implements FabricGameTest {
         ServerWorld world = context.getWorld();
         BlockPos origin = context.getAbsolutePos(new BlockPos(1, 102, 1));
         int y = origin.getY();
-        VillageBounds box = new VillageBounds(origin.getX() + 10, y, origin.getZ() + 10, origin.getX() + 12, y + 5, origin.getZ() + 12);
+        VillageBounds box = new VillageBounds(origin.getX() + 14, y, origin.getZ() + 14, origin.getX() + 16, y + 5, origin.getZ() + 16);
 
         forceChunks(world, origin, true);
 

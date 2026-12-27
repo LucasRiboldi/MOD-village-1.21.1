@@ -11,6 +11,7 @@ import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.storage.service.StorageRegistry;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import net.minecraft.block.entity.BarrelBlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -96,6 +97,19 @@ public final class ChestInventoryReader {
      */
     private static ChestContents inspectIn(
             WorldChunk chunk, BlockPos position, Set<ResourceGroup> capacityGroups) {
+        if (chunk.getBlockEntity(position) instanceof BarrelBlockEntity barrel) {
+            // O barril conta o que tem, e não promete lugar para grupo nenhum (Regra 628).
+            Map<ResourceType, Integer> food = new EnumMap<>(ResourceType.class);
+            Map<ResourceId, Integer> foodIds = new LinkedHashMap<>();
+
+            StockDepots.countOf(barrel).forEach((item, amount) -> {
+                foodIds.put(MinecraftTypeAdapter.toResourceId(item), amount);
+                MinecraftTypeAdapter.toResourceType(item).ifPresent(type -> food.merge(type, amount, Integer::sum));
+            });
+
+            return new ChestContents(ResourceTally.of(food, foodIds), emptyCapacityFor(capacityGroups));
+        }
+
         if (!(chunk.getBlockEntity(position) instanceof ChestBlockEntity chest)) {
             return ChestContents.empty(capacityGroups);
         }

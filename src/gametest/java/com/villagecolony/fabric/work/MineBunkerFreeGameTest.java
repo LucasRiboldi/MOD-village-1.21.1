@@ -110,6 +110,29 @@ public class MineBunkerFreeGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 607: a casca do bunker com furo ou água volta a ser parede na conferência da sala. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_bunker_free_shell", tickLimit = 20)
+    public void theHoleInTheShellIsClosed(TestContext context) {
+        ServerWorld world = context.getWorld();
+        withBunker(context, (mine, bunker) -> {
+            BlockPos hole = at(bunker, 3, 2);
+            BlockPos wet = at(bunker, 4, -2);
+            BlockPos seep = at(bunker, 4, -1);
+            world.setBlockState(hole, Blocks.AIR.getDefaultState());
+            world.setBlockState(wet, Blocks.WATER.getDefaultState(), Block.NOTIFY_LISTENERS);
+            world.setBlockState(seep, Blocks.WATER.getDefaultState(), Block.NOTIFY_LISTENERS);
+
+            MineBunkerCare.keep(world, mine, bunker);
+
+            for (BlockPos wall : new BlockPos[] {hole, wet}) {
+                context.assertTrue(world.getBlockState(wall).isOpaqueFullCube(world, wall),
+                        "Regra 607: a casca do bunker ficou aberta em " + wall.toShortString());
+            }
+            context.assertTrue(world.getFluidState(seep).isEmpty(), "Regra 607: a água ficou dentro do bunker");
+        });
+        context.complete();
+    }
+
     private static BlockPos at(MineBunker bunker, int row, int lane) {
         return MinecraftTypeAdapter.toBlockPos(bunker.asGallery().cell(bunker.wall(), row, lane, 0));
     }

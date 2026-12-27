@@ -58,6 +58,10 @@ conteudo ausente e nao o transforma em saldo ou reserva. A retirada no ponto
 de uso continua tentando os baus carregados e confirma o item antes de
 consumi-lo; uma falha local pausa somente o trabalho que realmente depende dele.
 
+**Emenda 2026-12-25 — a contagem fecha em um minuto (Regra 705).** O limite fixo de oito baus deixava a contagem de 82 baus com
+6.000 tiques de idade, e qualquer bau novo recomecava a volta. A fatia agora e a metade dos baus conhecidos, com o minimo de oito,
+e a leitura de cada bau vale por si ate a proxima dele. So a primeira volta da colonia e parcial.
+
 **Sem estoque virtual.** Todo recurso que o índice conhece veio de leitura
 física de baú reconhecido. A única exceção documentada é a **ADR-022**: uma
 peça final sintetizada quando nenhuma alternativa da família tem rota

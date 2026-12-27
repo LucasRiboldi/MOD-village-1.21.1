@@ -10,6 +10,7 @@ import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.fabric.integration.ColonyChests;
+import com.villagecolony.fabric.integration.CraftingLookup;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
@@ -29,6 +30,9 @@ import java.util.UUID;
  *
  * <p>Antes do pedregulho, a terra que sobra vira areia, também dois para um (Regra 400): o Zelador corta terra ao
  * nivelar, e {@value #DIRT_RESERVE} terras ficam sempre nos baús para ele aterrar.
+ *
+ * <p>O pedregulho de ardósia, que é o que a mina dá abaixo de y 0, mói igual e vai antes do comum; e o arenito que a obra
+ * ainda pede conta como areia que falta (Regra 641).
  */
 public final class Crusher {
 
@@ -44,6 +48,15 @@ public final class Crusher {
     /** O maior pedido de areia de uma vez, o de antes da obra pedir (Regra 311). */
     static final int MAX_ORDER = 64;
 
+    /** Quantas areias fazem um arenito. */
+    static final int SAND_PER_SANDSTONE = 4;
+
+    /** O pedregulho que o britador aceita, na ordem: o de ardósia serve a menos coisas (Regra 641). */
+    private static final List<Item> COBBLES = List.of(Items.COBBLED_DEEPSLATE, Items.COBBLESTONE);
+
+    private static final List<Item> SANDSTONES = List.of(
+            Items.SANDSTONE, Items.SMOOTH_SANDSTONE, Items.CUT_SANDSTONE, Items.CHISELED_SANDSTONE);
+
     /** A receita da vidraça: 6 vidros fazem 16. */
     private static final int PANE_GLASS = 6;
 
@@ -58,8 +71,9 @@ public final class Crusher {
      *
      * <p><b>O britador vem primeiro</b> — regra do autor, 2026-10-11: no
      * playtest da 0.3.26 o fundidor andava cem blocos por seis areias enquanto o
-     * pedreiro moía oito sem sair do lugar. A coleta de areia na natureza só
-     * fica para quando não há pedra a moer ({@link #covers}).
+     * pedreiro moía oito sem sair do lugar. A coleta de areia na natureza
+     * fica para quando a pedra guardada não rende o que falta ({@link #covers}),
+     * e aí os dois trabalham (Regra 713).
      */
     public static void askTheMason(ServerWorld world, Colony colony) {
         UUID colonyId = colony.id();
@@ -67,7 +81,7 @@ public final class Crusher {
         int ahead = sandShortAhead(world, colony);
 
         if (!(ahead > 0 || LastShortage.stillMissing(colonyId, ResourceType.SAND) || buildWaitsForGlass(world, colony))
-                || !covers(world, colony)) {
+                || !hasMasonAndStone(world, colony)) {
             return;
         }
 
@@ -90,7 +104,8 @@ public final class Crusher {
 
     /**
      * A areia que falta guardada para a obra aberta (Regra 311): a peça de areia e o vidro que ela ainda vai pôr, menos
-     * o vidro e a areia nos baús. Vidro e vidro tingido gastam uma areia cada; 16 vidraças, 6 vidros.
+     * o vidro e a areia nos baús. Vidro e vidro tingido gastam uma areia cada; 16 vidraças, 6 vidros; e cada arenito que
+     * ainda falta, liso, cortado ou em peça, quatro areias (Regra 641).
      */
     static int sandShortAhead(ServerWorld world, Colony colony) {
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
@@ -99,8 +114,30 @@ public final class Crusher {
                 + (panes * PANE_GLASS + PANES - 1) / PANES;
         int sand = ConstructionDemand.materialNeededBy(id -> id.path().equals("sand"), colony)
                 + Math.max(0, glass - ColonyChests.countIn(world, chests, Items.GLASS));
+        int sandstone = ConstructionDemand.materialNeededBy(
+                id -> id.path().contains("sandstone") && !id.path().contains("red_"), colony);
+
+        if (sandstone > 0) {
+            int stored = SANDSTONES.stream().mapToInt(item -> ColonyChests.countIn(world, chests, item)).sum();
+            sand += SAND_PER_SANDSTONE * Math.max(0, sandstone - stored);
+        }
 
         return sand - ColonyChests.countIn(world, chests, Items.SAND);
+    }
+
+    /**
+     * Regra 644: se esta peça de estoque gasta o pedregulho que ainda vai virar areia para a obra aberta. A fornalha de
+     * estoque gastou 824 pedregulhos no jogo da 0.4.304, com a obra parada por arenito.
+     */
+    static boolean needsTheCobbleOf(ServerWorld world, Colony colony, List<ColonyPos> chests, Item piece) {
+        return CraftingLookup.billByStock(world, piece, item -> ColonyChests.countIn(world, chests, item))
+                .filter(bill -> bill.ingredients().keySet().stream().anyMatch(COBBLES::contains))
+                .isPresent() && BuildReserve.buildNeedOf(colony, piece) == 0 && sandShortAhead(world, colony) > 0;
+    }
+
+    /** A mesma espera, para o lote que gasta o pedregulho direto; a peça que a obra pede não espera (Regra 644). */
+    static boolean isWaitingFor(ServerWorld world, Colony colony, Item raw, Item piece) {
+        return COBBLES.contains(raw) && BuildReserve.buildNeedOf(colony, piece) == 0 && sandShortAhead(world, colony) > 0;
     }
 
     /** A obra aberta espera vidro (bloco ou vidraça) e não há areia em baú nenhum da colônia. */
@@ -115,12 +152,28 @@ public final class Crusher {
     }
 
     /**
-     * Se o britador dá conta da areia: há pedreiro na colônia e pedra acima da
-     * reserva da obra para moer. Enquanto der, ninguém sai atrás de areia na
-     * natureza (trava EMPTY_SWEEP do ciclo) e o fundidor sem areia vai ajudar
-     * outro ofício ({@link SmelterGathers}).
+     * Se o britador dá conta da areia: há pedreiro na colônia, e a pedra acima da
+     * reserva da obra rende toda a areia que ainda falta a ela (Regra 713). Enquanto
+     * der, ninguém sai atrás de areia na natureza (trava EMPTY_SWEEP do ciclo) e o
+     * fundidor sem areia vai ajudar outro ofício ({@link SmelterGathers}).
      */
     public static boolean covers(ServerWorld world, Colony colony) {
+        return hasMasonAndStone(world, colony) && sandFromStone(world, colony) >= sandShortAhead(world, colony);
+    }
+
+    /** A areia que o cascalho, a terra de sobra e o pedregulho guardados ainda rendem no britador. */
+    private static int sandFromStone(ServerWorld world, Colony colony) {
+        List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
+        int gravel = ColonyChests.countIn(world, chests, Items.GRAVEL);
+
+        for (Item cobble : COBBLES) {
+            gravel += spareCobble(world, colony, chests, cobble) / RATIO;
+        }
+
+        return gravel / RATIO + Math.max(0, spareDirt(world, colony, chests)) / RATIO;
+    }
+
+    private static boolean hasMasonAndStone(ServerWorld world, Colony colony) {
         return WorkAssignment.countCapableOf(
                         colony.id(), TaskType.CRAFT_STONE_MATERIAL.required(), VillageColonyMod.WORKERS) > 0
                 && canCrush(world, colony);
@@ -131,7 +184,7 @@ public final class Crusher {
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
 
         return ColonyChests.countIn(world, chests, Items.GRAVEL) >= RATIO || spareDirt(world, colony, chests) >= RATIO
-                || spareCobblestone(world, colony, chests) >= RATIO;
+                || spareCobble(world, colony, chests).isPresent();
     }
 
     /**
@@ -151,11 +204,7 @@ public final class Crusher {
             return turn(world, chests, Items.DIRT, Items.SAND, into);
         }
 
-        if (spareCobblestone(world, colony, chests) >= RATIO) {
-            return turn(world, chests, Items.COBBLESTONE, Items.GRAVEL, into);
-        }
-
-        return Optional.empty();
+        return spareCobble(world, colony, chests).flatMap(cobble -> turn(world, chests, cobble, Items.GRAVEL, into));
     }
 
     /**
@@ -187,8 +236,15 @@ public final class Crusher {
         return ColonyChests.countIn(world, chests, Items.DIRT) - DIRT_RESERVE - BuildReserve.buildNeedOf(colony, Items.DIRT);
     }
 
-    private static int spareCobblestone(ServerWorld world, Colony colony, List<ColonyPos> chests) {
-        return ColonyChests.countIn(world, chests, Items.COBBLESTONE) - BuildReserve.buildNeedOf(colony, Items.COBBLESTONE);
+    /** O pedregulho com sobra acima do que a obra aberta ainda vai pôr (Regra 641). */
+    private static Optional<Item> spareCobble(ServerWorld world, Colony colony, List<ColonyPos> chests) {
+        return COBBLES.stream()
+                .filter(cobble -> spareCobble(world, colony, chests, cobble) >= RATIO)
+                .findFirst();
+    }
+
+    private static int spareCobble(ServerWorld world, Colony colony, List<ColonyPos> chests, Item cobble) {
+        return Math.max(0, ColonyChests.countIn(world, chests, cobble) - BuildReserve.buildNeedOf(colony, cobble));
     }
 
     private static Optional<Item> turn(

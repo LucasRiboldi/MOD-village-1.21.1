@@ -159,30 +159,36 @@ final class LotFelling {
         return true;
     }
 
-    /** O tronco do lote guardado mais perto do lenhador; vem antes de qualquer outra árvore. */
+    /**
+     * O tronco do lote guardado mais perto do lenhador, e depois o do lote seguinte ({@link LotAhead}, Regra 761); vem antes
+     * de qualquer outra árvore.
+     */
     static Optional<BlockPos> treeFor(ServerWorld world, UUID colonyId, BlockPos here) {
-        Hold hold = HOLDS.get(colonyId);
+        return Optional.ofNullable(HOLDS.get(colonyId)).flatMap(hold -> treeOf(world, hold, here))
+                .or(() -> LotAhead.of(colonyId).flatMap(hold -> treeOf(world, hold, here)));
+    }
 
-        if (hold == null) {
-            return Optional.empty();
-        }
-
+    private static Optional<BlockPos> treeOf(ServerWorld world, Hold hold, BlockPos here) {
         return hold.logs.stream()
                 .filter(log -> world.getBlockState(log).isIn(BlockTags.LOGS) && !TreeClaims.isTaken(log)
                         && !TreeMarks.isRejected(world, log) && !TreeMarks.isOutOfReach(world, log))
                 .min(Comparator.comparingDouble(log -> log.getSquaredDistance(here)));
     }
 
-    /** Se a árvore desta base é do lote guardado: a muda dela não volta para o chão da obra. */
+    /** Se a árvore desta base é do lote guardado ou do seguinte: a muda dela não volta para o chão da obra. */
     static boolean isOnTheLot(UUID colonyId, BlockPos base) {
         Hold hold = HOLDS.get(colonyId);
 
-        return hold != null && base.getX() >= hold.origin.x() - MARGIN && base.getX() < hold.origin.x() + hold.size.x() + MARGIN
+        return (hold != null && covers(hold, base)) || LotAhead.isOnTheLot(colonyId, base);
+    }
+
+    static boolean covers(Hold hold, BlockPos base) {
+        return base.getX() >= hold.origin.x() - MARGIN && base.getX() < hold.origin.x() + hold.size.x() + MARGIN
                 && base.getZ() >= hold.origin.z() - MARGIN && base.getZ() < hold.origin.z() + hold.size.z() + MARGIN;
     }
 
     /** Os troncos que o lenhador pode cortar na caixa da obra e na margem dela; um por árvore basta para escolher. */
-    private static List<BlockPos> logsOf(ServerWorld world, Hold hold) {
+    static List<BlockPos> logsOf(ServerWorld world, Hold hold) {
         List<BlockPos> found = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
         int through = hold.origin.y() + Math.max(hold.size.y(), BuildSiteScanner.VERTICAL_CLEARANCE);

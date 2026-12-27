@@ -79,6 +79,29 @@ class ProfessionDemandTest {
                 "Regra 491: com um mineiro por arco, a obra volta a decidir");
     }
 
+    /** Regra 626: a vaga a mais de quem vive de pedido só abre quando a fila pede mais um. */
+    @Test
+    void anExtraVacancyOpensOnlyWithAQueue() {
+        Worker candidate = Worker.register(UUID.randomUUID(), COLONY);
+        ProfessionDemand.set(COLONY, List.of(ProfessionType.MINER, ProfessionType.CARPENTER));
+        ProfessionDemand.setQueue(COLONY, java.util.Set.of());
+
+        assertEquals(Optional.of(ProfessionType.FARMER),
+                ProfessionAssigner.vacancyFor(candidate, colonyWith(candidate), 16),
+                "Regra 626: sem fila, o segundo mineiro ou carpinteiro ganhou vaga");
+
+        ProfessionDemand.setQueue(COLONY, java.util.Set.of(ProfessionType.CARPENTER));
+        assertEquals(Optional.of(ProfessionType.CARPENTER),
+                ProfessionAssigner.vacancyFor(candidate, colonyWith(candidate), 16),
+                "Regra 626: com fila, o segundo carpinteiro não ganhou vaga");
+
+        ProfessionDemand.setQueue(COLONY, java.util.Set.of());
+        ProfessionDemand.setFloor(COLONY, ProfessionType.MINER, 2);
+        assertEquals(Optional.of(ProfessionType.MINER),
+                ProfessionAssigner.vacancyFor(candidate, colonyWith(candidate), 16),
+                "Regra 491: o mineiro do segundo arco não espera fila");
+    }
+
     @Test
     void theFlockCapsTheShepherds() {
         Worker candidate = Worker.register(UUID.randomUUID(), COLONY);

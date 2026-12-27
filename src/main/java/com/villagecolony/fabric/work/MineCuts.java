@@ -44,13 +44,23 @@ public final class MineCuts {
      * a curva da galeria.
      */
     static Optional<BlockPos> nextCut(
-            ServerWorld world, UUID workerId, Mine mine, MineArm arm, boolean top) {
+            ServerWorld world, UUID workerId, Mine mine, MineArm arm, boolean oneStair) {
         MineFrontier.findTheFrontier(world, mine, arm);
 
         // De onde ele vem: a pedra só serve se tiver lugar de pé que ele alcance (E1).
         net.minecraft.entity.Entity body = world.getEntity(workerId);
         BlockPos miner = body != null ? body.getBlockPos() : null;
 
+        MineCasing casing = new MineCasing(world, mine, 0);
+        try {
+            return nextCut(world, workerId, mine, arm, oneStair, miner, casing);
+        } finally {
+            casing.log("step");
+        }
+    }
+
+    private static Optional<BlockPos> nextCut(ServerWorld world, UUID workerId, Mine mine, MineArm arm, boolean oneStair,
+            @org.jspecify.annotations.Nullable BlockPos miner, MineCasing casing) {
         boolean verifiedExit = mine.graph().rampSource().isPresent();
         for (int look = 0; look < MineDigging.CUTS_PER_SEARCH; look++) {
             // Regra 423: a escada vem antes de tudo — o conserto e o patamar da dobra que o lance já passou.
@@ -103,7 +113,7 @@ public final class MineCuts {
 
             BlockState state = world.getBlockState(at);
 
-            boolean floodedStair = top && MineGraph.isStairCut(arm.shaft(), cursor)
+            boolean floodedStair = oneStair && MineGraph.isStairCut(arm.shaft(), cursor)
                     && !state.getFluidState().isEmpty();
             if (!floodedStair && MineRock.isOpenSpace(world, at, state)) {
                 // Já aberto, ou água e lava. Nenhum dos dois se cava.
@@ -118,6 +128,9 @@ public final class MineCuts {
                 // A lista mora no isOpenSpace, que é a mesma que o
                 // isStillClosed usa: recuo do cursor e escolha do alvo
                 // não podem discordar.
+                //
+                // O vão que já era caverna ganha a casca antes de o mineiro seguir (Regra 748).
+                casing.around(arm.shaft(), cursor, at);
                 continue;
             }
 
@@ -139,7 +152,7 @@ public final class MineCuts {
                 // 2026-09-25: "não deixar o mineiro quebrar o bloco que tem
                 // líquido atrás". Conta para a curva como o bedrock: a
                 // galeria contorna a nascente em vez de abri-la.
-                if (top && (MineGraph.isStairCut(arm.shaft(), cursor)
+                if (oneStair && (MineGraph.isStairCut(arm.shaft(), cursor)
                         || arm.cut() <= arm.shaft().carved() + arm.shaft().landingBlocks())) {
                     // Regras 421 e 423: a escada única não desvia de lado; veda a nascente e segue, só espera o que
                     // não seca.
@@ -147,7 +160,7 @@ public final class MineCuts {
                 }
                 if (sealedStair) {
                     state = world.getBlockState(at);
-                } else if (top && (MineGraph.isStairCut(arm.shaft(), cursor)
+                } else if (oneStair && (MineGraph.isStairCut(arm.shaft(), cursor)
                         || arm.cut() <= arm.shaft().carved() + arm.shaft().landingBlocks())) {
                     arm.holdPosition();
                     MineStairBypass.waitAt(world, mine, arm.shaft(), cursor, at);

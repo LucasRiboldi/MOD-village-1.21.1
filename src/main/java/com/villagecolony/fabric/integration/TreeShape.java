@@ -248,7 +248,8 @@ final class TreeShape {
      * Por que este tronco não é o resto de uma árvore; {@code null} quando é: pendurado no ar ({@link #isHanging}) ou de
      * pé e sem copa (Regra 504). O de pé tem todas as toras na vertical, nasce de terra, não encosta em nada além de
      * terra, planta e folha do mundo (Regra 553), é mais alto que largo quando passa de
-     * {@link TreeHarvester#BARE_TRUNK_LIMIT}, e o jogador não mexeu na coluna dele.
+     * {@link TreeHarvester#BARE_TRUNK_LIMIT}, e o jogador não mexeu na coluna dele. O que tem folha do mundo em cima da
+     * tora mais alta tem copa: é árvore, e não resto (Regra 594).
      */
     static @Nullable String leftoverRefusal(ServerWorld world, BlockPos log) {
         return isHanging(world, log) ? null : standingRefusal(world, log);
@@ -266,6 +267,13 @@ final class TreeShape {
         if (trunk.size() >= TreeHarvester.CANOPY_SEARCH_LOGS
                 || (trunk.size() > TreeHarvester.BARE_TRUNK_LIMIT && !isTallerThanWide(trunk))) {
             return "wider than tall";
+        }
+
+        BlockPos top = trunk.stream().max(java.util.Comparator.comparingInt(BlockPos::getY)).orElse(log);
+        BlockState above = stateAt(world, top.up());
+
+        if (above != null && isAnyNaturalLeaf(above)) {
+            return "it has a canopy";
         }
 
         boolean rooted = false;

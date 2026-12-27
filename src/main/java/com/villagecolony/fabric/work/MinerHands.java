@@ -146,12 +146,12 @@ public final class MinerHands {
         // dez por segundo, e a mina nunca desceu. Ver ColonyEdits.
         ColonyEdits.remember(MinecraftTypeAdapter.toColonyPos(job.target));
 
-        // O teto que cairia vira arenito antes de o alvo sair — autor, 2026-10-20. Na coleta de
-        // areia, não: lá a areia que desce é o que ele quer (MineSettling).
-        if (!wantsWhatFalls(job) && MineSettling.shoreUp(world, job.target)) {
-            ColonyEdits.remember(MinecraftTypeAdapter.toColonyPos(job.target.up()));
-            ActionJournal.action(villager.getUuid(), "SHORED", "ceiling", 1, job.target.up(), "falling block above");
-        }
+        // O teto que cairia vira arenito antes de o alvo sair (Regra 703). Na coleta de areia, só o
+        // pendurado: lá a areia colada, que desce, é o que ele quer (MineSettling).
+        MineSettling.shoreUp(world, job.target, wantsWhatFalls(job) ? 2 : 1).ifPresent(firm -> {
+            ColonyEdits.remember(MinecraftTypeAdapter.toColonyPos(firm));
+            ActionJournal.action(villager.getUuid(), "SHORED", "ceiling", 1, firm, "falling block above");
+        });
 
         if (!world.removeBlock(job.target, false)) {
             VillageColonyMod.LOGGER.info(

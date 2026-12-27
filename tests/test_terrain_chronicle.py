@@ -130,6 +130,24 @@ class TerrainChronicleTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Base ausente"):
                 list(terrain.frames(folder))
 
+    def test_who_changed_the_ground_survives_a_reopened_save(self):
+        """Regra 701: a marca de quem mexeu soma entre quadros, mesmo com a foto inteira de um save reaberto."""
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            mine, village = column(1, 66), column(2, 64)
+            mine["by"], village["by"] = 1, 2
+            write(folder, frame([column(0, 64), mine, village]))
+            write(folder, frame([column(0, 64), column(1, 66), column(2, 64)], revision=2))
+            *_, last = terrain.frames(folder)
+            self.assertEqual([0, 1, 2], [item["by"] for item in last[1]])
+            view = terrain.view_data(*last, None)
+            self.assertEqual((1, 1), (view["player"], view["village"]))
+            self.assertEqual(1, view["playerSteps"])
+            self.assertEqual([0, 64, 128], [cell[2] & 192 for cell in view["cells"]])
+            output = folder / "map.html"
+            terrain.main([str(folder), "--saida", str(output)])
+            self.assertIn("Quem mexeu no solo", output.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()
