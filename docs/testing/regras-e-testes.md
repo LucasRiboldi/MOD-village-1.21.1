@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 661
+- **Cita a regra:** 662
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -784,3 +784,4 @@ classe prova menos ainda.
 | 772 | As contas das ruas e dos lotes não param o jogo (opção C do autor 26-12, pontos abertos d… | cita | FreeGroundSearchTest, FreeZoneRefusalsGameTest, ItemStockGameTest |
 | 773 | A peça sem corpo não espera ninguém sair (achado na bancada em 26-12: a ferraria ficou um… | cita | BuilderShoveGameTest |
 | 774 | O barranco sai inteiro das buscas, e não bloco por bloco (achado na bancada do deserto em… | cita | SurfaceHitsTest |
+| 775 | O construtor preso longe da obra vai ao centro da vila, e quem não chega a solta (escolha… | cita | BuildersGameTest |

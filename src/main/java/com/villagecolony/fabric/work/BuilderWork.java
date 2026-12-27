@@ -133,6 +133,9 @@ public final class BuilderWork {
         /** A peça que ele foi pôr (Regras 619 e 620). */
         final BuilderPiece piece = new BuilderPiece();
 
+        /** O caminho até a obra (Regra 775). */
+        final SiteWalk site = new SiteWalk();
+
         Job(Task task, UUID projectId) {
             this.task = task;
             this.projectId = projectId;
@@ -315,6 +318,13 @@ public final class BuilderWork {
 
             WorkTargets.set(workerId, MineApproachPath.legToward(world, villager, spot), BuilderApproach.ARRIVAL);
 
+            if (job.site.gaveUp(world, project, villager)) {
+                WorkerStrikes.gaveUp(workerId, job.task, target);
+                finish(job, workerId, "the builder got no closer to the site in " + STALL_LIMIT + " ticks");
+
+                return false;
+            }
+
             if (job.unreachable.gaveUp(world, villager, spot)) {
                 return HelperReach.gaveUp(job, workerId, spot, target);
             }
@@ -329,14 +339,9 @@ public final class BuilderWork {
                 // nunca na falta de material.
                 WorkerStrikes.gaveUp(workerId, job.task, target);
 
-                finish(
-                        job,
-                        workerId,
-                        "the builder has not moved a block in " + job.stall.ticks()
-                                + " ticks of work time on the way to "
-                                + target.toShortString() + " — "
-                                + BuilderApproach.whyNotReached(
-                                        world, project, villager, target));
+                finish(job, workerId, "the builder has not moved a block in " + job.stall.ticks()
+                        + " ticks of work time on the way to " + target.toShortString() + " — "
+                        + BuilderApproach.whyNotReached(world, project, villager, target));
 
                 return false;
             }
@@ -357,13 +362,8 @@ public final class BuilderWork {
                 // Andou dois minutos sem chegar ao bloco: a obra volta para a fila, sem este dono.
                 WorkerStrikes.gaveUp(workerId, job.task, target);
 
-                finish(
-                        job,
-                        workerId,
-                        "the builder could not reach " + target.toShortString()
-                                + " — "
-                                + BuilderApproach.whyNotReached(
-                                        world, project, villager, target));
+                finish(job, workerId, "the builder could not reach " + target.toShortString() + " — "
+                        + BuilderApproach.whyNotReached(world, project, villager, target));
 
                 return false;
             }

@@ -30,7 +30,7 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import java.util.List;
 
-/** O construtor que ainda se aproxima e o segundo construtor da vila grande — Regras 619 e 620. */
+/** O construtor que se aproxima, o segundo construtor da vila grande e o que não chega à obra — Regras 619, 620 e 775. */
 public final class BuildersGameTest implements FabricGameTest {
 
     private static final ResourceId PLANKS = ResourceId.vanilla("oak_planks");
@@ -98,8 +98,8 @@ public final class BuildersGameTest implements FabricGameTest {
             BuilderWork.Job second = site.job(1);
             VillagerEntity one = site.builders.get(0);
             VillagerEntity two = site.builders.get(1);
-            BlockPos far = MinecraftTypeAdapter.toBlockPos(site.project.worldPositionOf(site.far));
-            BlockPos near = MinecraftTypeAdapter.toBlockPos(site.project.worldPositionOf(site.near));
+            BlockPos far = MinecraftTypeAdapter.toBlockPos(site.project.worldPositionOf(Site.FAR));
+            BlockPos near = MinecraftTypeAdapter.toBlockPos(site.project.worldPositionOf(Site.NEAR));
 
             context.assertTrue(!BuilderZone.isInsideZone(site.project, two.getPos())
                             && !BuilderApproach.isWithinReach(two.getPos(), far) && BuilderApproach.isWithinReach(two.getPos(), near),
@@ -120,6 +120,74 @@ public final class BuildersGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 775: preso longe da obra, entre dois blocos, ele vai ao centro da vila e continua com a obra. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "builders_pinned", tickLimit = 40)
+    public void theBuilderPinnedFarFromTheSiteIsTakenToTheCenter(TestContext context) {
+        Site site = new Site(context, new BlockPos(28, FLOOR + 1, 2), 1, new BlockPos(16, FLOOR + 1, 4), manyPieces());
+
+        try {
+            BuilderWork.Job job = site.job(0);
+            VillagerEntity builder = site.builders.getFirst();
+            double x = builder.getX();
+            int step = 0;
+
+            while (builder.getX() < x + 3 && step <= 2 * SiteWalk.PINNED_AFTER) {
+                builder.refreshPositionAndAngles(x + (step / 40) % 2, builder.getY(), builder.getZ(), 0, 0);
+                context.assertTrue(BuilderWork.step(site.world, builder.getUuid(), job), "o construtor soltou a obra no passo " + step);
+                step++;
+            }
+
+            context.assertTrue(builder.getX() > x + 3,
+                    "Regra 775: o construtor trocou de peça sem parar e ficou preso em " + builder.getBlockPos().toShortString());
+            context.assertTrue(step >= SiteWalk.PINNED_AFTER, "o resgate veio cedo demais, no passo " + step);
+            context.assertTrue(job.task.isHeld(), "resgatado, ele continua com a obra");
+        } finally {
+            site.cleanUp();
+        }
+
+        context.complete();
+    }
+
+    /** Regra 775: quem anda pela vila sem chegar mais perto da obra a solta em um minuto, mesmo trocando de peça. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "builders_lost", tickLimit = 40)
+    public void theBuilderWhoNeverGetsToTheSiteLetsTheBuildGo(TestContext context) {
+        Site site = new Site(context, new BlockPos(28, FLOOR + 1, 2), 1, new BlockPos(4, FLOOR + 1, 4), manyPieces());
+
+        try {
+            BuilderWork.Job job = site.job(0);
+            VillagerEntity builder = site.builders.getFirst();
+            double x = builder.getX();
+            int step = 0;
+            boolean working = true;
+
+            while (working && step <= BuilderWork.STALL_LIMIT + BuilderWork.SET_ASIDE_AFTER) {
+                builder.refreshPositionAndAngles(x + 5 * ((step / 100) % 2), builder.getY(), builder.getZ(), 0, 0);
+                working = BuilderWork.step(site.world, builder.getUuid(), job);
+                step++;
+            }
+
+            context.assertFalse(working, "Regra 775: a troca de peça zerou o prazo, e ele nunca soltou a obra");
+            context.assertTrue(step > BuilderWork.STALL_LIMIT, "ele soltou a obra cedo demais, no passo " + step);
+        } finally {
+            site.cleanUp();
+        }
+
+        context.complete();
+    }
+
+    /** Peças de sobra para o construtor trocar de uma para outra durante todo o teste. */
+    private static List<BlueprintBlock> manyPieces() {
+        List<BlueprintBlock> pieces = new java.util.ArrayList<>();
+
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 4; z++) {
+                pieces.add(new BlueprintBlock(new ColonyPos(x, 0, z), PLANKS));
+            }
+        }
+
+        return pieces;
+    }
+
     /** Uma obra de duas peças sobre um chão plano, com os construtores parados na ponta oeste. */
     private static final class Site {
 
@@ -127,12 +195,16 @@ public final class BuildersGameTest implements FabricGameTest {
         final TestContext context;
         final ColonyFixture fixture;
         final ConstructionProject project;
-        final BlueprintBlock far = new BlueprintBlock(new ColonyPos(1, 0, 0), PLANKS);
-        final BlueprintBlock near = new BlueprintBlock(new ColonyPos(0, 0, 0), PLANKS);
+        static final BlueprintBlock FAR = new BlueprintBlock(new ColonyPos(1, 0, 0), PLANKS);
+        static final BlueprintBlock NEAR = new BlueprintBlock(new ColonyPos(0, 0, 0), PLANKS);
         final List<VillagerEntity> builders = new java.util.ArrayList<>();
         final BlockPos origin;
 
         Site(TestContext context, BlockPos at, int hands) {
+            this(context, at, hands, new BlockPos(4, FLOOR + 1, 4), List.of(FAR, NEAR));
+        }
+
+        Site(TestContext context, BlockPos at, int hands, BlockPos center, List<BlueprintBlock> pieces) {
             this.context = context;
             world = context.getWorld();
             origin = context.getAbsolutePos(at);
@@ -151,7 +223,7 @@ public final class BuildersGameTest implements FabricGameTest {
             BlockPos chest = start.west(2);
             world.setBlockState(chest, Blocks.CHEST.getDefaultState());
             ((ChestBlockEntity) world.getBlockEntity(chest)).setStack(0, new ItemStack(Items.OAK_PLANKS, 8));
-            fixture = ColonyFixture.colonyAtWorld(start);
+            fixture = ColonyFixture.colonyAtWorld(context.getAbsolutePos(center));
 
             for (int hand = 0; hand < hands; hand++) {
                 VillagerEntity villager = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, start);
@@ -164,7 +236,7 @@ public final class BuildersGameTest implements FabricGameTest {
             }
 
             project = ConstructionProject.plan(fixture.colony().id(), Blueprint.of(
-                    ResourceId.vanilla("village/plains/houses/builders"), List.of(far, near)),
+                    ResourceId.vanilla("village/plains/houses/builders"), pieces),
                     MinecraftTypeAdapter.toColonyPos(origin));
             project.moveTo(ConstructionState.PREPARING);
             project.moveTo(ConstructionState.BUILDING);

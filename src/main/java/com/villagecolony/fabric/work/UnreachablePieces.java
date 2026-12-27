@@ -67,7 +67,9 @@ final class UnreachablePieces {
             WorkTargets.clear(worker);
             ActionJournal.action(worker, "SET_ASIDE", piece.block().path(), 0, target, why);
         });
-        job.stall.reset();
+        if (!job.site.isOnTheWay()) {
+            job.stall.reset(); // longe da obra, trocar de peça não prova que ele anda (Regra 775)
+        }
         VillageColonyMod.LOGGER.info("Project {} sets {} at {} aside — {}; it goes on with the next piece",
                 project.id(), piece.block(), target.toShortString(), why);
         job.stalled = 0;
