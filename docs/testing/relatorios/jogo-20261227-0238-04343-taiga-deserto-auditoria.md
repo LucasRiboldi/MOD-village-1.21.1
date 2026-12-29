@@ -132,16 +132,19 @@ Perdido soma parado e bloqueado. O tempo sem pedido aparece à parte.
    - O registro `mspt` do mod é uma média de 100 tiques e esconde essas travadas.
 3. 🔴 **P0. 16 mortes na mesma cama enterrada (taiga).**
    - Todas por sufocamento, uma por dia entre os dias 15 e 39, com aldeões sem ofício, em -423 95 255.
-   - Há duas camas roxas, um baú e degraus em -424..-422, 94, 255..257, com terra ao lado e relva em cima.
+   - Há uma casa inteira debaixo da terra em -424..-422, 94..96, 255..259: camas, baú, degraus e porta. Só a chaminé e a cerca aparecem.
    - O diário de blocos não tem nenhuma mudança do mod nesse ponto. **Quem enterrou não foi provado:** pode ter nascido assim ou sido
      coberto no nascimento da vila, antes de o diário começar.
-   - **Causa das mortes:** `BedTeleport` aceita a cama sem conferir se há lugar livre para ficar de pé e sair. O primeiro aldeão foi
-     levado para lá já no dia 1, várias vezes por noite.
+   - **Causa das mortes (corrigida em 29-12):** `BedTeleport` mede o corpo de agora. A criança cabe no vão de um bloco, não sai, cresce e
+     sufoca; a cama vaga e outra criança a recebe. O adulto não cabe e vai parar na superfície.
 4. 🔴 **P1. Mineiros presos na mina do deserto.**
    - A produção caiu de cerca de 2.000 blocos por dia (dias 9 a 20) para cerca de 130 (dia 39 em diante).
    - Os pontos se repetem: 153 14 499, 153 38 499, 153 -10 499 e 150 66 484, este na boca da mina. Nos três pontos do poço, a maior
      parte das paradas é sem alvo escolhido.
-   - O alvo costuma ficar 60 a 90 blocos abaixo ou do outro lado da rede. **Qual passo da escada falha não foi provado.**
+   - O alvo costuma ficar 60 a 90 blocos abaixo ou do outro lado da rede. **Causa muito provável (29-12):** a mina
+     está inteira a pé no mundo salvo, mas a busca do próximo lance na descida para em 256 posições, e com os salões abertos ela precisa de
+     525 a 2.392 (`MineCircleLegs.SEARCH_LIMIT`). Falta o teste que reproduza a parada.
+   - Outras 234 travas são pedidos de arenito na superfície, a 100 a 170 blocos.
 5. 🟠 **P1. Falta arenito liso no deserto.** 1.889 peças postas de lado, 1.743 delas de arenito liso. O Fundidor largou 1.569 tarefas.
    Os Mineiros tinham 22 pedidos de ferro concluídos contra 16 de arenito, e a mina quase parada agravou.
 6. 🟠 **P1. O pedido de ferro consome a mina.** Cerca de 48 mil blocos na taiga e 38 mil no deserto foram tirados atrás de ferro. O estoque
@@ -150,7 +153,8 @@ Perdido soma parado e bloqueado. O tempo sem pedido aparece à parte.
    64 (Regra 432). As seis fazendas ficaram maduras, e os Fazendeiros, parados. **É a regra funcionando**, e a mudança é decisão do autor.
 8. 🟠 **P1. Mais da metade dos aldeões sem ofício.** 48 de 77 e 43 de 78. As vagas não acompanham a população.
 9. 🟠 **P1. Degraus na taiga.** Perto das casas, os maiores que 2 caíram de 4,5% para 3,3%, e os de 2, de 7,3% para 3,8%. Contando a
-   diagonal, os de 2 subiram de 17,4% para 26,4%. 4.514 colunas subiram e desceram. Sete portas ficaram sem caminho. No deserto o terreno
+   diagonal, os de 2 subiram de 17,4% para 26,4%. 4.514 colunas subiram e desceram. O registro dá sete portas sem caminho, mas quatro das
+   cinco que ele mostra têm caminho a pé no mundo salvo, e a quinta é a da casa enterrada (corrigido em 29-12). No deserto o terreno
    ficou bom: 99,5% a pé perto das casas e uma porta sem caminho.
 10. 🟠 **P1. Lã branca.** Na taiga acabou no dia 36, com 549 lãs cinza guardadas. Vem da regra que tirou a lã surgida (Regra 769).
     O jogo sem mods tinge lã de outra cor com corante branco.
@@ -192,6 +196,8 @@ Corantes também surgiram nos dois mundos.
 | Causa por provar, abertos | 8 | 4, 5, 6, 8, 9, 11, 12 e 13 |
 
 ## Opções
+
+As três alternativas de cada ponto, com as contas: [Alternativas para os dez pontos](../../technical/Alternativas-0.4.343-dez-pontos.md).
 
 - 🅰️ **Só a lentidão (0.4.344).** Achados 1 e 2. Risco baixo. Opus, esforço alto.
 - 🅱️ ⭐ **A causa do que é grave (0.4.344 e 0.4.345).** A opção A, mais a cama enterrada, os Mineiros presos, o ferro que segura o arenito e

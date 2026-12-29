@@ -8,15 +8,15 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **Dois jogos da 0.4.343 (27-12), taiga 61 e deserto 59; espera a escolha do autor entre três opções** — [Auditoria](docs/testing/relatorios/jogo-20261227-0238-04343-taiga-deserto-auditoria.md).
+- [ ] 🔴 **Dois jogos da 0.4.343 (27-12), taiga 61 e deserto 59; espera a escolha do autor em cada ponto** — [Alternativas](docs/technical/Alternativas-0.4.343-dez-pontos.md), [Auditoria](docs/testing/relatorios/jogo-20261227-0238-04343-taiga-deserto-auditoria.md).
   - [ ] 🔴 Mineiro procurando pedra trava o jogo: a busca numa mina velha não guarda o que já achou esgotado (achado 1).
   - [ ] 🔴 Nivelamento trava por até 13 s: todo aldeão sem pedido percorre a fila inteira (achado 2).
   - [ ] 🔴 Cama enterrada na taiga: 16 mortes. Cama sem lugar de pé e saída não deve valer (achado 3).
-  - [ ] 🔴 Mineiros presos na mina do deserto; falta provar qual passo da escada falha (achado 4).
+  - [ ] 🔴 Mineiros presos na mina do deserto; causa muito provável: a busca do próximo lance na descida para em 256 posições (achado 4).
   - [ ] 🟠 Falta arenito liso no deserto, e o pedido de ferro consome a mina (achados 5 e 6).
   - [ ] 🟠 Decisão do autor: a colheita só volta abaixo de 64 (Regra 432), e os Fazendeiros param (achado 7).
   - [ ] 🟠 Mais da metade dos aldeões sem ofício: 48 de 77 e 43 de 78 (achado 8).
-  - [ ] 🟠 Degraus de 2 na diagonal e sete portas sem caminho na taiga (achado 9).
+  - [ ] 🟠 Degraus de 2 na diagonal na taiga; a medida de portas sem caminho erra em quatro de cinco (achado 9).
   - [ ] 🟠 Decisão do autor: tingir lã de outra cor com corante branco (achado 10).
   - [ ] 🟡 Desvio repetido do Mineiro, Zelador parado com rua por calçar e log grande demais (achados 11 a 13).
   - [ ] 🟡 Blocos surgidos sem fabricação: farinha de osso (30.656 e 11.152), terra arada, lavoura, relva, arenito liso (215), tora de carvalho (60), corantes, bambu e ferro cru (21).
