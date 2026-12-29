@@ -24,6 +24,9 @@ public final class StockCeiling {
     /** Bloco cru: colhido, minerado, cortado, tosquiado. */
     public static final int RAW = BlockReserve.RAW_CEILING;
 
+    /** Quanto arenito liso guarda a vila de arenito, onde a maioria das peças das casas é dele (Regra 783). */
+    static final int DESERT_SMOOTH_SANDSTONE = 128;
+
     /** O recurso declarado empilha 64; o teto da vila (Regra 432) vale também para a obra. */
     private static final int FULL_STACK = 64;
 
@@ -49,8 +52,14 @@ public final class StockCeiling {
 
         goals.forEach((type, goal) -> capped.put(type,
                 Math.min(Math.min(goal, VillageItemCap.of(FULL_STACK)),
-                        Math.max(base(type), buildNeeds.getOrDefault(type, 0)))));
+                        Math.max(reserveOf(type, goals), buildNeeds.getOrDefault(type, 0)))));
 
         return Collections.unmodifiableMap(capped);
+    }
+
+    /** A vila que tem meta de arenito cru é a que constrói com ele. */
+    private static int reserveOf(ResourceType type, Map<ResourceType, Integer> goals) {
+        return type == ResourceType.SMOOTH_SANDSTONE && goals.containsKey(ResourceType.SANDSTONE)
+                ? DESERT_SMOOTH_SANDSTONE : base(type);
     }
 }

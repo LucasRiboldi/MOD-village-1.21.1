@@ -5,11 +5,13 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.VillageRoad;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -62,6 +64,23 @@ final class DesertQuarry {
 
     static Optional<BlockPos> forOrder(ServerWorld world, UUID colonyId, ResourceType wanted) {
         return VillageColonyMod.COLONIES.find(colonyId).flatMap(colony -> forOrder(world, colony, wanted));
+    }
+
+    /**
+     * Regra 780: até a pedreira, longe da vila, o mineiro anda por trechos ({@link MineApproachPath#legToward}). A navegação do
+     * jogo não traça o caminho inteiro.
+     *
+     * @return se este trecho é da superfície e o destino dele foi dado
+     */
+    static boolean walk(ServerWorld world, VillagerEntity miner, MinerWork.Job job) {
+        BlockPos here = miner.getBlockPos();
+        if (here.isWithinDistance(job.approach, MineApproachPath.FAR) || !serves(world, job.task.colonyId(), job.wanted)
+                || MinerWork.mineOf(job).filter(mine -> MineWalk.inside(mine, here) || MineWalk.inside(mine, job.target)
+                        || MineWalk.isLost(world, mine, here)).isPresent()) {
+            return false;
+        }
+        WorkTargets.set(miner.getUuid(), MineApproachPath.legToward(world, miner, job.approach), MinerReach.ARRIVAL);
+        return true;
     }
 
     /** Regra 643: o pedido de arenito é cavado na superfície do deserto, e não na mina, que não o dá. */

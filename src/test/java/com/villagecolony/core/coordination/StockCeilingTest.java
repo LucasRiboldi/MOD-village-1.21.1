@@ -38,6 +38,15 @@ class StockCeilingTest {
         assertEquals(300, capped.get(ResourceType.COBBLESTONE));
     }
 
+    /** Regra 783: a vila de arenito guarda 128 do liso; a dos outros biomas, a reserva da classe. */
+    @Test
+    void theDesertKeepsMoreSmoothSandstone() {
+        assertEquals(128, StockCeiling.cap(Map.of(ResourceType.SMOOTH_SANDSTONE, 128, ResourceType.SANDSTONE, 64), Map.of())
+                .get(ResourceType.SMOOTH_SANDSTONE));
+        assertEquals(48, StockCeiling.cap(Map.of(ResourceType.SMOOTH_SANDSTONE, 128, ResourceType.COBBLESTONE, 64), Map.of())
+                .get(ResourceType.SMOOTH_SANDSTONE));
+    }
+
     /** Regra 432: nem a obra pede mais que os 10 espaços do item na vila. */
     @Test
     void theOpenBuildStopsAtTheVillageCap() {

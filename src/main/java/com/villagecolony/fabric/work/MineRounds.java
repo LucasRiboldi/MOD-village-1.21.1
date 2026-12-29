@@ -4,6 +4,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineArm;
 import com.villagecolony.core.construction.model.MineBunker;
+import com.villagecolony.core.construction.model.MinePlan;
 import com.villagecolony.core.construction.model.MineRound;
 import com.villagecolony.core.construction.model.MineSpine;
 import com.villagecolony.core.construction.model.MineShaft;
@@ -16,6 +17,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.Heightmap;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -238,17 +240,39 @@ final class MineRounds {
         return MineSpine.plan(atWall(center, side), side, freeRows(mine));
     }
 
-    private record Reservations(Set<ColonyPos> cuts, Set<ColonyPos> clearance) { }
+    private record Reservations(Set<ColonyPos> cuts, Set<ColonyPos> floors, Set<ColonyPos> clearance) { }
 
     /** A planta inteira do bunker respeita os cortes e apoios deste nível e do seguinte (Regra 434). */
     static boolean fits(Mine mine, MineBunker bunker) {
         Reservations space = reservations(mine);
-        return bunker.volume().stream().noneMatch(cell -> space.cuts.contains(cell) || space.clearance.contains(cell));
+        return bunker.volume().stream().noneMatch(cell -> space.cuts.contains(cell) || space.floors.contains(cell)
+                || space.clearance.contains(cell));
+    }
+
+    /**
+     * As fileiras da sala que sai da própria escada (Regra 782): as primeiras do corredor cruzam a folga dela, e todas têm
+     * {@value MinePlan#COVER} blocos de chão por cima da altura livre.
+     */
+    static MineSpine.RowCheck rowsBesideTheStair(ServerWorld world, Mine mine) {
+        Reservations space = reservations(mine);
+        Set<ColonyPos> stair = MineStairZone.stairCells(mine);
+        return (feet, gallery, row) -> isCovered(world, feet, gallery, row) && rowIsFree(feet, gallery, row, space.floors,
+                stair.contains(feet) && row <= MineStairZone.CLEARANCE ? Set.of() : space.clearance, space.cuts);
+    }
+
+    private static boolean isCovered(ServerWorld world, ColonyPos feet, MineRound.Gallery gallery, int row) {
+        for (int lane = -1; lane <= 1; lane++) {
+            ColonyPos cell = gallery.cell(feet, row, lane, MineShaft.HEADROOM + MinePlan.COVER - 1);
+            if (world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, cell.x(), cell.z()) - 1 < cell.y()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static MineSpine.RowCheck freeRows(Mine mine) {
         Reservations space = reservations(mine);
-        return (feet, gallery, row) -> rowIsFree(feet, gallery, row, space.clearance, space.cuts);
+        return (feet, gallery, row) -> rowIsFree(feet, gallery, row, space.floors, space.clearance, space.cuts);
     }
 
     private static Reservations reservations(Mine mine) {
@@ -259,17 +283,16 @@ final class MineRounds {
             reservedCuts.addAll(next.plannedCells());
             next = next.turned();
         }
-        Set<ColonyPos> keepOut = protectedFloors(mine, reservedCuts);
-        keepOut.addAll(MineStairZone.around(mine));
+        Set<ColonyPos> keepOut = MineStairZone.around(mine);
         // A rede passa a um bloco do bunker, nunca encostada (Regra 434): a casca dela não fecha a sala.
         for (MineBunker bunker : mine.graph().bunkers()) {
             keepOut.addAll(bunker.volume());
         }
-        return new Reservations(reservedCuts, keepOut);
+        return new Reservations(reservedCuts, protectedFloors(mine, reservedCuts), keepOut);
     }
 
-    private static boolean rowIsFree(ColonyPos feet, MineRound.Gallery gallery, int row, Set<ColonyPos> keepOut,
-            Set<ColonyPos> reservedCuts) {
+    private static boolean rowIsFree(ColonyPos feet, MineRound.Gallery gallery, int row, Set<ColonyPos> floors,
+            Set<ColonyPos> keepOut, Set<ColonyPos> reservedCuts) {
         for (int lane = -1; lane <= 1; lane++) {
             if (reservedCuts.contains(gallery.cell(feet, row, lane, -1))
                     || reservedCuts.contains(gallery.cell(feet, row, lane, MineShaft.HEADROOM))) {
@@ -277,7 +300,7 @@ final class MineRounds {
             }
             for (int height = 0; height < MineShaft.HEADROOM; height++) {
                 ColonyPos cell = gallery.cell(feet, row, lane, height);
-                if (keepOut.contains(cell) || (row > 1 && reservedCuts.contains(cell))) {
+                if (floors.contains(cell) || keepOut.contains(cell) || (row > 1 && reservedCuts.contains(cell))) {
                     return false;
                 }
             }

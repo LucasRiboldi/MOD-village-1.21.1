@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 662
+- **Cita a regra:** 666
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -116,7 +116,7 @@ classe prova menos ainda.
 | 103 | Grama ao pé do poste da ovelha amarrada, e o golem sai do curral pela porteira | classe | DesertFixesGameTest, PostGrassGameTest |
 | 104 | O que o jogador tirou não volta: árvore, muda ou flor quebrada pelo jogador não é replant… | classe | ConstructionZoneGameTest |
 | 105 | Duas colônias da mesma vila viram uma, e a identidade é a vila gerada, não o centro | classe | ColonyIdentityTest, ColonyMergeTriggerGameTest |
-| 106 | A vila é uma caixa medida pela vila gerada, e não um raio | classe | BedChoiceGameTest, BedReservationGameTest, BigHouseEntranceGameTest |
+| 106 | A vila é uma caixa medida pela vila gerada, e não um raio | classe | BedChoiceGameTest, BedReservationGameTest, BedTeleportGameTest |
 | 107 | Marcas no mundo: contorno de chamas no lote, área da vila, dono de cada baú, nome do alde… | classe | BuildSiteGameTest, ChestMarkerGameTest, CraftingLookupGameTest |
 | 108 | A Tocha das Almas cancela a obra: uma tocha das almas (também a de parede) posta pelo jog… | cita | LotLightDecorGameTest, MaeSitesGameTest |
 | 109 | A casa fundadora BigHouseMOD: toda vila adotada a recebe uma única vez — cópia editada da… | classe | BedChoiceGameTest, BedReservationGameTest, BigHouseFoundationGameTest |
@@ -785,3 +785,7 @@ classe prova menos ainda.
 | 773 | A peça sem corpo não espera ninguém sair (achado na bancada em 26-12: a ferraria ficou um… | cita | BuilderShoveGameTest |
 | 774 | O barranco sai inteiro das buscas, e não bloco por bloco (achado na bancada do deserto em… | cita | SurfaceHitsTest |
 | 775 | O construtor preso longe da obra vai ao centro da vila, e quem não chega a solta (escolha… | cita | BuildersGameTest |
+| 776 | A busca do Mineiro usa listas prontas (opção C do autor 29-12, ponto 1 dos jogos da 0.4.3… | cita | MineGraphTest, MineStoneLevelsGameTest |
+| 777 | Os ofícios dividem um limite de 15 ms por tique (opção C do autor 29-12; ADR-108; complet… | cita | GameTestWorkerTickBridge, TickBudgetTest |
+| 778 | A fila do nivelamento é lida uma vez para todos, com no máximo quatro ajudantes (opção B… | cita | GradeReadingsTest, GradeWorkGameTest |
+| 779 | A cama de que um adulto não sai a pé não vale (opção B do autor 29-12, ponto 5 dos jogos… | cita | BedTeleportGameTest |

@@ -4,6 +4,7 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.BedExit;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BedBlock;
@@ -53,6 +54,15 @@ public class BedTeleportGameTest implements FabricGameTest {
         }
     }
 
+    /** Vidro em volta de quem está em {@link #STAND}: é ele que não tem saída, e não a cama (Regra 779). */
+    private static void shutIn(TestContext context) {
+        for (Direction side : Direction.Type.HORIZONTAL) {
+            context.setBlockState(STAND.offset(side), Blocks.GLASS.getDefaultState());
+            context.setBlockState(STAND.offset(side).up(), Blocks.GLASS.getDefaultState());
+        }
+        context.setBlockState(STAND.up(2), Blocks.GLASS.getDefaultState());
+    }
+
     /** Chão de pedra sob o cenário: o vazio da arena não dá caminho. */
     private static void floor(TestContext context) {
         for (int x = 0; x <= 8; x++) {
@@ -79,7 +89,7 @@ public class BedTeleportGameTest implements FabricGameTest {
     public void withNoPathHomeTheVillagerGoesToBed(TestContext context) {
         BlockPos bed = placeBed(context, BED);
         VillagerEntity villager = villagerHomedAt(context, bed);
-        enclose(context, BED);
+        shutIn(context);
 
         context.waitAndRun(20, () -> {
             // Regra 142: a primeira conferência sem caminho só anota onde ele está; parado na segunda, vai.
@@ -89,12 +99,57 @@ public class BedTeleportGameTest implements FabricGameTest {
 
             boolean went = NightHome.check(context.getWorld(), villager, villager.getUuid());
 
-            // O teto de vidro fica a dois blocos da cama: de pé no colchão, a cabeça entra nele (Regra 114).
-            context.assertTrue(went, "a cama está fechada em vidro e o aldeão não foi para ela");
+            context.assertTrue(went, "o aldeão está fechado em vidro e não foi para a cama");
             context.assertTrue(villager.getBlockPos().isWithinDistance(bed, 3),
                     "o aldeão ficou em " + villager.getBlockPos().toShortString() + ", longe da cama");
             context.assertTrue(SafeLanding.fits(context.getWorld(), villager, villager.getPos()),
                     "o aldeão foi posto com o corpo dentro de bloco em " + villager.getPos());
+            context.complete();
+        });
+    }
+
+    /**
+     * Regra 779 (jogo da 0.4.343, deserto): a casa inteira soterrada. A cama de que um adulto não sai a pé não recebe ninguém,
+     * perde o dono e sai da conta de camas; com a porta livre de novo, volta a valer.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "bed_teleport_sealed", tickLimit = 100)
+    public void theBedNobodyWalksOutOfLosesItsOwner(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos bed = placeBed(context, BED);
+        VillagerEntity child = villagerHomedAt(context, bed);
+        child.setBaby(true);
+        enclose(context, BED);
+        BedExit.clearAll();
+        UUID colonyId = UUID.randomUUID();
+        Colony colony = Colony.create(colonyId, MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(STAND)));
+        VillageColonyMod.WORKERS.register(child.getUuid(), colonyId);
+
+        context.waitAndRun(10, () -> {
+            try {
+                var box = new com.villagecolony.core.colony.model.VillageBounds(bed.getX() - 1, bed.getY() - 2, bed.getZ() - 1,
+                        bed.getX() + 1, bed.getY() + 2, bed.getZ() + 1);
+
+                context.assertFalse(BedTeleport.toBed(world, child, child.getUuid(), "test"),
+                        "Regra 779: a criança foi levada para a cama de uma casa fechada");
+                context.assertTrue(BoxBeds.count(world, box).orElse(-1) == 0, "Regra 779: a cama sem saída entrou na conta");
+                context.assertTrue(BedChoice.freeBeds(world, box).isEmpty(), "Regra 779: a cama sem saída foi oferecida");
+                context.assertTrue(SealedBeds.release(world, colony) == 1 && BedTeleport.bedOf(world, child).isEmpty(),
+                        "Regra 779: a cama sem saída continua com dono");
+
+                // Uma porta no lugar do vidro ao pé da cama abre a saída.
+                BlockPos door = context.getAbsolutePos(BED.south());
+                BlockState oak = Blocks.OAK_DOOR.getDefaultState();
+                world.setBlockState(door, oak.with(net.minecraft.block.DoorBlock.HALF, net.minecraft.block.enums.DoubleBlockHalf.LOWER), 18);
+                world.setBlockState(door.up(), oak.with(net.minecraft.block.DoorBlock.HALF, net.minecraft.block.enums.DoubleBlockHalf.UPPER), 18);
+                world.setBlockState(context.getAbsolutePos(BED.up(2)), Blocks.AIR.getDefaultState(), 18);
+                world.setBlockState(context.getAbsolutePos(BED.south().up(2)), Blocks.AIR.getDefaultState(), 18);
+                BedExit.clearAll();
+                context.assertTrue(BoxBeds.count(world, box).orElse(-1) == 1, "com a porta, a cama volta a contar");
+            } finally {
+                VillageColonyMod.WORKERS.remove(child.getUuid());
+                BedExit.clearAll();
+                child.discard();
+            }
             context.complete();
         });
     }
@@ -293,7 +348,7 @@ public class BedTeleportGameTest implements FabricGameTest {
     public void theShepherdLeadingAnAnimalIsNotTakenToBed(TestContext context) {
         BlockPos bed = placeBed(context, BED);
         VillagerEntity shepherd = villagerHomedAt(context, bed);
-        enclose(context, BED);
+        shutIn(context);
         BlockPos stand = shepherd.getBlockPos();
 
         context.waitAndRun(20, () -> {
@@ -311,7 +366,7 @@ public class BedTeleportGameTest implements FabricGameTest {
                 NightHome.check(context.getWorld(), shepherd, shepherd.getUuid());
 
                 context.assertTrue(NightHome.check(context.getWorld(), shepherd, shepherd.getUuid()),
-                        "sem o animal, a cama fechada devia levar o pastor como leva qualquer aldeão");
+                        "sem o animal, a falta de caminho devia levar o pastor como leva qualquer aldeão");
             } finally {
                 com.villagecolony.fabric.brain.WorkTargets.clear(shepherd.getUuid());
             }

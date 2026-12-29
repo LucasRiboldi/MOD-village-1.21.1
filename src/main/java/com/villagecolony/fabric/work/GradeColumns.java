@@ -90,6 +90,8 @@ final class GradeColumns {
     static boolean step(ServerWorld world, GradeSurvey.Survey survey, int[] item) {
         int top = topOf(world, item[0], item[1]);
 
+        GradeReadings.changed(item[0], item[1]);
+
         return GroundSmoothing.column(world, item[0], item[1], top, reach(world, survey, item), "plano_alturas", onLine(item),
                 survey.opensPassage(item[0], item[1]));
     }

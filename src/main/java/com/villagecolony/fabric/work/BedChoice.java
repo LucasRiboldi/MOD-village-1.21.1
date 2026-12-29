@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.fabric.integration.BedExit;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.colony.model.VillageBounds;
@@ -344,7 +345,7 @@ final class BedChoice {
         return done.size();
     }
 
-    /** As camas da vila sem dono. */
+    /** As camas da vila sem dono de que um adulto sai a pé (Regra 779). */
     static List<ColonyPos> freeBeds(ServerWorld world, VillageBounds box) {
         BlockPos middle = new BlockPos((box.minX() + box.maxX()) / 2, (box.minY() + box.maxY()) / 2,
                 (box.minZ() + box.maxZ()) / 2);
@@ -356,7 +357,7 @@ final class BedChoice {
                         PointOfInterestStorage.OccupationStatus.HAS_SPACE)
                 .map(PointOfInterest::getPos)
                 .filter(pos -> inside(box, pos))
-                .filter(pos -> !MineBunkers.isBunkerBed(pos))
+                .filter(pos -> !MineBunkers.isBunkerBed(pos) && BedExit.isOpen(world, pos))
                 .map(MinecraftTypeAdapter::toColonyPos)
                 .toList();
     }

@@ -20,6 +20,7 @@ import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.BlockBreakTime;
 import com.villagecolony.fabric.integration.ChestDepositor;
+import com.villagecolony.fabric.integration.IronRest;
 import com.villagecolony.fabric.integration.MineFlooding;
 import com.villagecolony.fabric.integration.MineFloor;
 import com.villagecolony.fabric.integration.OreVein;
@@ -168,6 +169,7 @@ public final class MinerHands {
         // recusa velha continuaria contando contra a pedra que veio
         // depois no mesmo lugar, quando a mina descer um nível.
         MineMarks.dug(job.target);
+        job.dug++;
         TaskProgressWatch.progressed(job.task);
 
         // E a curva do ramal recomeça — 2026-09-11. Aqui, e não onde o
@@ -216,6 +218,12 @@ public final class MinerHands {
         if (job.toward >= job.task.amount()) {
             finishTask(villager.getUuid(), job);
 
+            return;
+        }
+
+        if (IronRest.tooDear(job.task.colonyId(), job.wanted, job.toward, job.dug, world.getTime())) {
+            job.task.cancel("iron rests: " + job.dug + " blocks for " + job.toward); // Regra 781: o ciclo pede outro depois
+            release(villager.getUuid(), job);
             return;
         }
 

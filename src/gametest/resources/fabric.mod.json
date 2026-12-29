@@ -210,6 +210,7 @@
       "com.villagecolony.fabric.work.LeafPassageGameTest",
       "com.villagecolony.fabric.work.RoadRulesGameTest",
       "com.villagecolony.fabric.work.DesertQuarryGameTest",
+      "com.villagecolony.fabric.work.SandstoneRoomsGameTest",
       "com.villagecolony.gametest.FlockSurplusGameTest",
       "com.villagecolony.fabric.work.ShepherdWoolGoodsGameTest",
       "com.villagecolony.fabric.work.VillageItemsGameTest",

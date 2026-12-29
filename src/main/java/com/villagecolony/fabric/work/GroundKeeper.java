@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.coordination.WorkCost;
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.coordination.TickBudget;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
@@ -48,6 +49,8 @@ public final class GroundKeeper {
     /** Colônia → [trechos a calçar, caminho fora da linha], da última leitura do grafo. */
     private static final Map<UUID, long[]> GRAPH = new HashMap<>();
 
+    /** Se a passada inteira ainda não coube em tique nenhum. */
+    private static boolean wholePassDue;
 
     static {
         ServerMemory.register(GroundKeeper.class, GroundKeeper::clearAll);
@@ -63,16 +66,28 @@ public final class GroundKeeper {
 
             boolean full = now % EVERY == EVERY / 2;
 
-            if (!full && now % ARRIVAL != 0) {
+            if (full) {
+                wholePassDue = true; // sem tempo neste tique, a passada inteira fica para o seguinte (Regra 777)
+            }
+
+            if (!wholePassDue && now % ARRIVAL != 0) {
                 return;
             }
 
-            for (Colony colony : List.copyOf(VillageColonyMod.COLONIES.all())) {
-                if (colony.isActive() && colony.isAttended(now)) {
-                    pass(world, colony, full);
-                }
+            boolean whole = wholePassDue;
+
+            if (TickBudget.run(now, "GroundKeeper", System::nanoTime, () -> passAll(world, now, whole))) {
+                wholePassDue = false;
             }
         });
+    }
+
+    private static void passAll(ServerWorld world, long now, boolean full) {
+        for (Colony colony : List.copyOf(VillageColonyMod.COLONIES.all())) {
+            if (colony.isActive() && colony.isAttended(now)) {
+                pass(world, colony, full);
+            }
+        }
     }
 
     /** Se este trabalhador é o Zelador. */

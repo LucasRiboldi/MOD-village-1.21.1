@@ -1,38 +1,18 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.construction.model.Mine;
-import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.MineYard;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.WeakHashMap;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 /** Regras 119 e 468, ADR-080. Os marcos dão o rumo e as faixas abertas da escada dão o próximo passo. */
 final class MineCircleLegs {
     private static final int SAME_FLOOR = 3;
-    /** O lance seguinte costuma estar perto. Do fim de uma galeria até o degrau vale a rede inteira (Regra 670). */
-    private static final int SEARCH_LIMIT = 256;
-    private static final int RECHECK_TICKS = 10;
-    private static final Map<Mine, Searches> SEARCHES = new WeakHashMap<>();
-
-    static {
-        ServerMemory.register(MineCircleLegs.class, SEARCHES::clear);
-    }
-
-    private record Leg(BlockPos start, BlockPos marker, int direction) {
-    }
-
-    private record Searches(long until, Map<Leg, Optional<BlockPos>> results) {
-    }
 
     private MineCircleLegs() {
     }
@@ -42,8 +22,7 @@ final class MineCircleLegs {
                                    BlockPos target, boolean nearShaft) {
         // Regra 565. Quem saiu da mina debaixo da terra volta a ela pela caverna; a boca lá em cima o fazia escalar a fenda.
         if (MineWalk.isLost(world, mine, here)) {
-            Optional<BlockPos> back = cached(world, mine, new Leg(here, here, 0),
-                    () -> MineWalk.wayBack(world, mine, here));
+            Optional<BlockPos> back = MineWays.back(world, mine, here);
             if (back.isPresent()) {
                 return back;
             }
@@ -87,36 +66,14 @@ final class MineCircleLegs {
             }
         }
         BlockPos mouth = route.getFirst();
-        return cached(world, mine, new Leg(here, mouth, 1),
-                () -> MineWalk.toward(world, mine, here, mouth).map(MineWalk.Leg::waypoint));
+        return MineWays.next(world, mine, here, mouth, 0, mouth::equals);
     }
 
-    /** Busca só no vão previsto, aceita a faixa alcançável e reconfere o próximo passo enquanto o mineiro anda. */
+    /** Busca só no vão previsto e aceita a faixa alcançável. */
     private static Optional<BlockPos> through(
             ServerWorld world, Mine mine, BlockPos here, BlockPos marker, int direction) {
-        Predicate<BlockPos> nextLeg = feet -> direction * (feet.getY() - here.getY()) > 0
-                && Math.abs(feet.getY() - marker.getY()) <= 1
+        return MineWays.next(world, mine, here, marker, direction, feet -> Math.abs(feet.getY() - marker.getY()) <= 1
                 && Math.abs(feet.getX() - marker.getX()) <= 2
-                && Math.abs(feet.getZ() - marker.getZ()) <= 2;
-        int limit = direction > 0 ? MineWalk.ROUTE_LIMIT : SEARCH_LIMIT;
-        return cached(world, mine, new Leg(here, marker, direction),
-                () -> MineWalk.toward(world, mine, here, nextLeg, limit).map(MineWalk.Leg::waypoint));
-    }
-
-    /** O passo já achado vale por {@value #RECHECK_TICKS} tiques, enquanto continua aberto. */
-    private static Optional<BlockPos> cached(
-            ServerWorld world, Mine mine, Leg leg, Supplier<Optional<BlockPos>> search) {
-        Searches searches = SEARCHES.get(mine);
-        if (searches == null || world.getTime() >= searches.until()) {
-            searches = new Searches(world.getTime() + RECHECK_TICKS, new HashMap<>());
-            SEARCHES.put(mine, searches);
-        }
-        Optional<BlockPos> known = searches.results().get(leg);
-        if (known != null && (known.isEmpty() || MineWalk.open(world, known.get()))) {
-            return known;
-        }
-        Optional<BlockPos> next = search.get();
-        searches.results().put(leg, next);
-        return next;
+                && Math.abs(feet.getZ() - marker.getZ()) <= 2);
     }
 }

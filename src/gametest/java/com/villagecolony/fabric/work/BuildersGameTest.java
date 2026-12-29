@@ -161,7 +161,8 @@ public final class BuildersGameTest implements FabricGameTest {
             boolean working = true;
 
             while (working && step <= BuilderWork.STALL_LIMIT + BuilderWork.SET_ASIDE_AFTER) {
-                builder.refreshPositionAndAngles(x + 5 * ((step / 100) % 2), builder.getY(), builder.getZ(), 0, 0);
+                // Para dentro da estrutura do teste: fora dela o pedaço pode não estar na simulação, e aí o prazo não corre.
+                builder.refreshPositionAndAngles(x - 4 * ((step / 100) % 2), builder.getY(), builder.getZ(), 0, 0);
                 working = BuilderWork.step(site.world, builder.getUuid(), job);
                 step++;
             }

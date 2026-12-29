@@ -187,7 +187,7 @@ public final class MinerWork {
         int progress;
 
         int required;
-
+        int dug; // blocos quebrados neste pedido, com ou sem lugar no baú (Regra 781)
         int collected;
 
         /**

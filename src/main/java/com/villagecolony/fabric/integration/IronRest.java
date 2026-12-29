@@ -18,6 +18,8 @@ import java.util.UUID;
  * a tarefa de ferro depois de cavar {@link #DUG_WITHOUT_IRON} blocos sem achar ferro, o ferro descansa
  * na colônia por {@link #REST_TICKS}: a meta de ferro cru sai e a tarefa de ferro não é reservada, e a
  * mina cava o que existe (carvão, arenito, pedra). Obra que pede ferro continua pedindo.
+ *
+ * <p>O pedido que já custou {@value #DUG_FOR_ONE_ORDER} blocos também o faz descansar, com ou sem ferro achado (Regra 781).
  */
 public final class IronRest {
 
@@ -27,6 +29,9 @@ public final class IronRest {
 
     /** Blocos cavados sem um ferro antes de o ferro descansar. */
     public static final int DUG_WITHOUT_IRON = 32;
+
+    /** Quantos blocos um pedido de ferro pode custar (Regra 781). */
+    public static final int DUG_FOR_ONE_ORDER = 2_000;
 
     /** Quanto o ferro descansa: um dia de jogo. */
     public static final long REST_TICKS = 24_000;
@@ -45,6 +50,20 @@ public final class IronRest {
         UNTIL.put(colonyId, now + REST_TICKS);
         VillageColonyMod.LOGGER.info("Colony {} lets iron rest for a day — the mine dug {} blocks and found none",
                 colonyId.toString().substring(0, 8), dug);
+    }
+
+    /**
+     * Se este pedido de ferro já custou demais: o ferro descansa por um dia, e quem o cava deve encerrá-lo (Regra 781).
+     */
+    public static boolean tooDear(UUID colonyId, ResourceType wanted, int ironFound, int dug, long now) {
+        if (wanted != ResourceType.RAW_IRON || dug < DUG_FOR_ONE_ORDER) {
+            return false;
+        }
+
+        UNTIL.put(colonyId, now + REST_TICKS);
+        VillageColonyMod.LOGGER.info("VC_IRON_REST colony={} dug={} found={} rule=781",
+                colonyId.toString().substring(0, 8), dug, ironFound);
+        return true;
     }
 
     /** Se o ferro descansa agora nesta colônia. */

@@ -82,6 +82,38 @@ public class FurnaceFeedGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 783: o pedido grande do Mineiro e o de oito do Pedreiro andam juntos, com ou sem mineiro na mina. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "furnace_feed_both", tickLimit = 20)
+    public void theBigMinerOrderStaysBesideTheMasonOne(TestContext context) {
+        UUID mason = UUID.randomUUID();
+        ColonyPos chest = chestWithSand(context, 8);
+        Colony colony = colonyWith(chest, mason);
+        VillageColonyMod.TASKS.create(
+                colony.id(), TaskType.SMELT_MATERIAL, TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.SMOOTH_SANDSTONE, 6);
+        Task waiting = VillageColonyMod.TASKS.create(
+                colony.id(), TaskType.COLLECT_STONE, TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.SANDSTONE, 64);
+        Task held = VillageColonyMod.TASKS.create(
+                colony.id(), TaskType.COLLECT_STONE, TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.SANDSTONE, 64);
+
+        try {
+            VillageColonyMod.WORKERS.find(mason).orElseThrow().assign(ProfessionType.MASON);
+            held.reserveFor(UUID.randomUUID());
+
+            FurnaceFeed.orderForWaitingSmelts(context.getWorld(), colony);
+
+            context.assertTrue(VillageColonyMod.TASKS.ofColony(colony.id()).stream()
+                            .filter(task -> task.isOpen() && FurnaceFeed.isOrder(task)).count() == 1,
+                    "Regra 783: com areia no baú, o pedreiro esperou o mineiro");
+            context.assertTrue(waiting.state() == TaskState.AVAILABLE,
+                    "Regra 783: o pedido de 64 do mineiro foi cancelado: " + waiting.state());
+        } finally {
+            VillageColonyMod.TASKS.ofColony(colony.id()).forEach(task -> VillageColonyMod.TASKS.remove(task.id()));
+            forget(colony, mason);
+        }
+
+        context.complete();
+    }
+
     /**
      * A tarefa de fundir que ninguém pega por falta de cru chama o pedreiro sozinha (Regra 249): no jogo da 0.4.53 a
      * trava SMELT_INPUT deixou o arenito liso aberto 78 minutos, porque o pedido ao pedreiro só saía da mão do fundidor.

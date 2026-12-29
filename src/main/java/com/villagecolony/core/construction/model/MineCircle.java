@@ -186,7 +186,7 @@ public final class MineCircle {
     }
 
     /** Os pés do degrau {@code step} (1 é o primeiro) da descida reta, na pista {@code lane} (-1, 0 ou 1). */
-    private static ColonyPos runFeet(MineShaft shaft, int step, int lane) {
+    static ColonyPos runFeet(MineShaft shaft, int step, int lane) {
         Side descent = shaft.descent();
         Side across = descent.clockwise();
         return new ColonyPos(shaft.entry().x() + descent.offsetX() * step + across.offsetX() * lane,

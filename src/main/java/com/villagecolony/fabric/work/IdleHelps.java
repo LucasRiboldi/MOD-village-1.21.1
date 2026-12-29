@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.coordination.TickBudget;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
@@ -98,7 +99,7 @@ public final class IdleHelps {
             ServerWorld world = server.getOverworld();
 
             if (world.getTime() % 10 == 5) {
-                tick(world);
+                TickBudget.run(world.getTime(), "IdleHelps", System::nanoTime, () -> tick(world)); // Regra 777
             }
         });
     }

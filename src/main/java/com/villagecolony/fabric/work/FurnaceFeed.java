@@ -66,13 +66,14 @@ public final class FurnaceFeed {
                     .filter(task -> task.isOpen() && task.targetResource() == resource)
                     .toList();
             if (orders.stream().anyMatch(task -> isOrder(task)
-                    || (task.type() == TaskType.COLLECT_STONE && task.isHeld()))) {
+                    || (isSmallMining(task) && task.isHeld()))) {
                 return true;
             }
 
-            // Uma rota por insumo. O mineiro que já assumiu a coleta mantém a frente (Regra 29).
+            // Uma rota por insumo quando o pedido é pequeno, e o mineiro que já o assumiu mantém a frente (Regra 29). O
+            // pedido de 64 fica ao lado do de oito do pedreiro (Regra 783).
             orders.stream()
-                    .filter(task -> task.type() == TaskType.COLLECT_STONE && task.state() == TaskState.AVAILABLE)
+                    .filter(task -> isSmallMining(task) && task.state() == TaskState.AVAILABLE)
                     .forEach(Task::cancel);
             VillageColonyMod.TASKS.create(
                     colony.id(), TaskType.CRAFT_STONE_MATERIAL, TaskPriority.CONSTRUCTION_MATERIAL, resource, ORDER);
@@ -84,6 +85,10 @@ public final class FurnaceFeed {
         }
 
         return false;
+    }
+
+    private static boolean isSmallMining(Task task) {
+        return task.type() == TaskType.COLLECT_STONE && task.amount() <= ORDER;
     }
 
     /**

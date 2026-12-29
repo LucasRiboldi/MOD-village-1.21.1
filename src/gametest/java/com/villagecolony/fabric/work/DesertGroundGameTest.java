@@ -144,6 +144,14 @@ public class DesertGroundGameTest implements FabricGameTest {
             context.assertFalse(IronRest.blocks(empty, coal, now), "o descanso do ferro barrou o carvão");
             context.assertFalse(IronRest.isResting(found, now), "controle: a mina achou ferro e ele descansou");
             context.assertFalse(IronRest.isResting(empty, now + IronRest.REST_TICKS), "o descanso não acabou no prazo");
+
+            // Regra 781: o pedido que custou 2.000 blocos faz o ferro descansar, mesmo com ferro achado.
+            int dear = IronRest.DUG_FOR_ONE_ORDER;
+            context.assertFalse(IronRest.tooDear(found, ResourceType.RAW_IRON, 9, dear - 1, now)
+                    || IronRest.tooDear(found, ResourceType.COAL, 9, dear, now) || IronRest.isResting(found, now),
+                    "Regra 781: abaixo do limite, ou com outro pedido, o ferro não descansa");
+            context.assertTrue(IronRest.tooDear(found, ResourceType.RAW_IRON, 9, dear, now) && IronRest.isResting(found, now),
+                    "Regra 781: o pedido de ferro caro não fez o ferro descansar");
         } finally {
             VillageColonyMod.TASKS.remove(iron.id());
             VillageColonyMod.TASKS.remove(coal.id());
