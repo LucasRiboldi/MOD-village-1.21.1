@@ -7,6 +7,26 @@ Pesquisa de 27 a 29-12 sobre os dois jogos da 0.4.343 (taiga e deserto). A numer
 **Fontes:** registros e diários dos dois jogos, os dois perfis do Spark, os dois mundos salvos (somente leitura), o código da 0.4.343 e as
 receitas do JAR do Minecraft 1.21.1.
 
+## Escolhas do autor (29-12)
+
+| Ponto | Escolha | O que vale |
+|---|---|---|
+| 1 Mineiro | 🅲 | lista pronta, anotação de nível esgotado e limite de tempo por tique para todos os ofícios (ADR-108) |
+| 2 Nivelamento | 🅱️ | quatro ajudantes, descanso e leitura partilhada |
+| 3 Ferro | 🅱️ | lotes de 16, alturas 0 a 24, descanso depois de 2.000 blocos |
+| 4 Sem ofício | 🅰️ | são moradores: fora das buscas de trabalho e da conta de ócio, sem vaga nova |
+| 5 Cama | 🅱️ | cama sem saída não vale |
+| 6 Colheita | 🅱️ e cozinha | ver abaixo |
+| 7 Lã branca | 🅱️ | tinge a lã em falta e pinta ovelhas até metade do rebanho |
+| 8 Degraus | 🅱️ | medida certa e coluna pronta parada por três dias |
+| 9 Presos | 🅱️ | limite da subida na descida, próximo lance guardado, superfície por trechos |
+| 10 Arenito | 🅲 | pedidos de 64, na frente do ferro, reserva de 128 e nível só de arenito na mina do deserto (ADR) |
+
+**Pedido a mais no ponto 6, nas palavras do autor:** "tambem fazer os fazendeiros produzirem mais comida como: pao biscoito bolo todos
+ensopados cenorura dourada e maça dourada. os ingredientes podem entrar em fila de procura e fabricação, se nao conseguir o item aparece e
+registra tudo isso. criar um registro que salva tudo de comida colhida e fabricada do mod , tempo e quantidade, para poder medir no futuro,
+tempo do fazendeiro fazendo comida, o que faltou e por que faltou, indentificando gargalos de quantidades e demais erros nesse tramite."
+
 ## 1. O Mineiro trava o jogo (achado 1)
 
 - **Medido:** 8.903 s nos dois mundos, pico de 4,4 s. É 59,7% do tique no deserto e 63,1% na taiga. A pergunta "este bloco é protegido?"
@@ -108,10 +128,11 @@ receitas do JAR do Minecraft 1.21.1.
 - 🅱️ ⭐ A opção A, mais tirar o arenito junto da boca da mina, de y 51 a 66, e reserva de 128 lisos no deserto. Emenda a Regra 643.
 - 🅲 A opção B, com um nível só de arenito na mina do deserto. É o mais farto, e muda o desenho da mina (ADR).
 
-## Ordem sugerida, com a opção B em todos
+## Ordem das versões
 
 | Versão | Pontos | Por quê |
 |---|---|---|
 | 0.4.344 | 1, 2 e 5 | tira as travadas e as mortes |
 | 0.4.345 | 9, 3 e 10 | Mineiro anda, ferro na altura certa, arenito para as obras |
-| 0.4.346 | 6, 7, 4 e 8 | colheita, lã, vagas e terreno |
+| 0.4.346 | 6 | colheita, cozinha do Fazendeiro e registro de comida |
+| 0.4.347 | 7, 4 e 8 | lã, moradores e terreno |
