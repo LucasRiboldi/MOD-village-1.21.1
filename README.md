@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.347%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.352%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.347 alpha**, candidata de 29-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.347](docs/releases/v0.4.347.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.352 alpha**, de 30-12, publicada no GitHub com JAR e SHA-256. Ela ainda espera o primeiro jogo do autor.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.352](docs/releases/v0.4.352.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,19 +79,19 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Jogue a **0.4.347 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
+Jogue a **0.4.352 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
 conferir:
 
 | Onde | O que olhar |
 | --- | --- |
+| Pastor | Se ele ainda fica parado dentro de casa ou embaixo de um telhado. |
+| Obra | Se a obra nova abre onde o Lenhador acabou de limpar. No deserto, se ela para por falta de arenito. |
+| Caminho | Se alguém ainda dá meia-volta, no trabalho ou no caminho de casa. |
+| Casas e plantação | Se a entrada das casas e a volta da plantação ficam em degraus de um bloco. |
+| Telhado | Se algum morador ainda fica parado em cima de casa. |
+| Filhotes | Se algum ainda morre em arbusto de fruta doce. |
+| Estoque | Se alguma obra espera por baú, barril ou fornalha, agora que a reserva é de quatro. |
 | Travadas | Se o jogo ainda engasga com a vila velha, depois do dia 20. |
-| Mina | Se os Mineiros sobem e descem sem parar nos patamares. No deserto, salas de arenito dos dois lados da descida. |
-| Portas | Se alguém fica pulando na própria porta à noite. |
-| Nivelamento | Se ele continua andando sem a ajuda dos moradores sem ofício. |
-| Cozinha | Pratos no baú do Fazendeiro e na ceia. `python scripts/food_report.py` mostra o que faltou e por quê. |
-| Lã | Ovelhas pintadas de branco, e se a obra ainda espera lã branca. |
-| Moradores | Quem não tem ofício aparece como "morador" e passeia. |
-| Camas | Se alguém ainda morre dormindo. |
 
 Anote cada ponto com `/vc bioma nota`. Antes de sair, use `/vc salvar`. [Lista completa](TODO.md) ·
 [Provas e notas dos jogos](docs/testing/continuidade-0.4.343.md)

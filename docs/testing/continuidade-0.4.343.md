@@ -14,7 +14,9 @@ até a 0.4.293 estão no [índice anterior](continuidade-0.4.293.md).
 | 0.4.333–0.4.336 | Busca de árvore com descanso, vila em patamares, casca da mina na caverna | Jogadas a [0.4.335](relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md) e a [0.4.336](relatorios/jogo-20261226-1902-04336-taiga-auditoria.md). ADR-104 |
 | 0.4.337–0.4.340 | Guarda única da mina, terreno sem paredão, obra sem parada, vila plana | [Jogada com a 0.4.343](relatorios/jogo-20261227-0238-04343-taiga-deserto-auditoria.md). Regras 751 a 766, ADR-105 e ADR-106 |
 | 0.4.341–0.4.343 | Ofício e cama, lã da ovelha, ruas sem travada, Construtor preso | [Jogada na 0.4.343](relatorios/jogo-20261227-0238-04343-taiga-deserto-auditoria.md). Regras 767 a 775, ADR-107. [Simulação](relatorios/simulacao-20261227-04342-contra-04340.md) |
-| 0.4.344–0.4.347 | Os dez pontos da 0.4.343: travadas, mina, comida, moradores, lã e terreno | Sem jogo. Regras 776 a 791, ADR-108 a ADR-111. [Registro](../releases/v0.4.347.md) |
+| 0.4.344–0.4.347 | Os dez pontos da 0.4.343: travadas, mina, comida, moradores, lã e terreno | [Jogada na 0.4.347](relatorios/jogo-20261229-2149-04347-taiga-auditoria.md). Regras 776 a 791, ADR-108 a ADR-111. [Registro](../releases/v0.4.347.md) |
+| 0.4.348–0.4.351 | Opção C do jogo da 0.4.347: arbusto, telhado, plantação, altura das casas, estoque e ofícios mais ativos | Sem jogo. Regras 792 a 804, ADR-112. [Registro](../releases/v0.4.351.md) |
+| 0.4.352 | Pastor preso, lote já limpo e pergunta de caminho | Sem jogo. Regras 804 a 808, ADR-113. [Registro](../releases/v0.4.352.md) |
 
 O detalhe de cada versão está no [CHANGELOG](../../CHANGELOG.md) e em `docs/releases/`. As rodadas do Sentinela e os
 SHA-256 estão no HANDOFF.
@@ -31,6 +33,7 @@ Notas na régua em vigor no dia, de 0 a 100. A régua atual é a 4, e o `playtes
 | 0.4.335 | savana / taiga | 78 / 63 |
 | 0.4.336 | taiga | 67 |
 | 0.4.343 | taiga / deserto | 61 / 59 |
+| 0.4.347 | taiga | 66 |
 
 Compare o próximo jogo com o último do mesmo bioma. Biomas diferentes têm notas diferentes no mesmo código.
 

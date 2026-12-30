@@ -1,13 +1,20 @@
 # AUDIT-STATE — Operação Road to 1.0
 
-> Continuidade atualizada em 2026-12-27. Avaliação formal dos 35 critérios registrada na 0.4.287.
+> Continuidade atualizada em 2026-12-30. Avaliação formal dos 35 critérios registrada na 0.4.287.
+
+## Continuidade na 0.4.352
+
+- Sentinela `fast` `20261230T115252Z`: 2.482 unitários, 7 testes de propriedades e 1.947 GameTests, sem falha.
+- Mutação do núcleo: 85,71%, medida na 0.4.351. O `core/` não mudou na 0.4.352. O critério T3 pede 86%.
+- Último jogo: 0.4.347 na taiga, nota 66. As versões 0.4.348 a 0.4.352 têm testes, sem jogo.
+- Os 35 critérios não foram reavaliados depois da 0.4.287. A contagem abaixo é daquela versão.
+- Provas e notas no [índice de continuidade](../../testing/continuidade-0.4.343.md).
 
 ## Continuidade na 0.4.343
 
 - Sentinela `fast` `20261227T045246Z`: 2.461 unitários, 7 testes de propriedades e 1.901 GameTests, sem falha.
 - Mutação do núcleo: 85,66%, medida na 0.4.342. O `core/` não mudou na 0.4.343. O critério T3 pede 86%.
-- Último jogo: 0.4.343 na taiga e no deserto, notas 61 e 59. As versões 0.4.344 a 0.4.347 têm testes, sem jogo.
-- Os 35 critérios não foram reavaliados depois da 0.4.287. A contagem abaixo é daquela versão.
+- Jogo da versão: taiga e deserto, notas 61 e 59.
 - Provas e notas no [índice da 0.4.343](../../testing/continuidade-0.4.343.md).
 
 ## Continuidade na 0.4.293
@@ -49,6 +56,6 @@ disponível para a 0.4.287 e exige nova triagem de gravidade para fechar Q1.
 
 ## Próximo passo
 
-1. Jogar a 0.4.347 em mundo novo e dar a nota. O autor começa um mundo a cada versão.
+1. Jogar a 0.4.352 em mundo novo e dar a nota. O autor começa um mundo a cada versão.
 2. Fechar os bloqueios de obra, curral, trabalho e registro em F0–F1b, uma causa por ciclo no fluxo do `CLAUDE.md` §0.2.2.
 3. Rodar os roteiros de salvamento, desempenho e cliente para os marcos seguintes.

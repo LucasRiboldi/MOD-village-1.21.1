@@ -3,11 +3,12 @@
 ## ⭐ Retomada — comece aqui (2026-12-30, Claude Opus 5.6)
 
 **Onde parou.** A opção C do autor para o jogo da 0.4.347 (taiga, nota 66,
-[auditoria](docs/testing/relatorios/jogo-20261229-2149-04347-taiga-auditoria.md)) está pronta: 0.4.348 a 0.4.351, commits P0.95 a P0.98, na branch
-`feat/0.4.344-dez-pontos`, sem push. Depois dela o autor escolheu a opção C das melhorias, pronta na 0.4.352 (commit P0.99, ADR-113). O JAR da
+[auditoria](docs/testing/relatorios/jogo-20261229-2149-04347-taiga-auditoria.md)) está pronta: 0.4.348 a 0.4.351, commits P0.95 a P0.98.
+Depois dela o autor escolheu a opção C das melhorias, pronta na 0.4.352 (commit P0.99, ADR-113). O JAR da
 0.4.352 está instalado e espera o jogo do autor. O que olhar está nos registros da [0.4.352](docs/releases/v0.4.352.md) e da
-[0.4.351](docs/releases/v0.4.351.md). A 0.4.343 é a última na `main` (PR 172), e a última publicada no GitHub é a 0.4.294.
-Não envie, não abra PR e não publique release sem pedido.
+[0.4.351](docs/releases/v0.4.351.md). A pedido do autor, em 30-12, a branch
+`feat/0.4.344-dez-pontos` (0.4.344 a 0.4.352) foi enviada para a `main` por PR e publicada como `v0.4.352-alpha`. A publicada antes era a 0.4.294.
+Trabalho novo: não envie, não abra PR e não publique release sem pedido.
 
 **Leia nesta ordem.**
 1. [Como trabalhar com o autor](docs/agentes/Como-trabalhar-com-o-autor.md), se você é novo aqui.
