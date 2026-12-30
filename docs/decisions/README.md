@@ -94,3 +94,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [110](ADR-110-cozinha-do-fazendeiro.md) | A cozinha do Fazendeiro, a procura do ingrediente e o registro de comida | Aceita, candidata até o próximo jogo (0.4.346, Regras 784 a 787) | |
 | [111](ADR-111-moradores-e-coluna-pronta.md) | O adulto sem ofício é morador, e a coluna pronta descansa | Aceita, candidata até o próximo jogo (0.4.347, Regras 788 a 790) | |
 | [112](ADR-112-altura-da-casa-pelo-molde.md) | A altura da casa da vila gerada vem do molde, em uma conta só | Aceita, candidata até o próximo jogo (0.4.351, Regra 797) | |
+| [113](ADR-113-pergunta-de-caminho-e-lote-guardado.md) | Pergunta de caminho em navegação própria, e o lote limpo guardado para a obra seguinte | Aceita, candidata até o próximo jogo (0.4.352, Regras 804, 807 e 808) | |

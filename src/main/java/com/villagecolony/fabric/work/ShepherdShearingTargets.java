@@ -1,7 +1,7 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.type.ServerMemory;
-import net.minecraft.entity.ai.pathing.Path;
+import com.villagecolony.fabric.brain.PathQuestion;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -96,14 +96,14 @@ final class ShepherdShearingTargets {
     }
 
     /**
-     * Se nenhuma ovelha com lã da última procura servia, sem volta à vila ou na espera longa: para a tosquia, é como não
+     * Se nenhuma ovelha com lã da última procura servia, sem ida ou volta a pé, ou na espera longa: para a tosquia, é como não
      * haver nenhuma.
      */
     boolean areAllLost() {
         return allLost;
     }
 
-    /** A ovelha mais perto de onde se volta a pé (Regra 736); vazio quando não há, ou quando as outras esperam. */
+    /** A ovelha mais perto aonde se chega e de onde se volta a pé (Regras 736 e 806); vazio quando não há, ou quando as outras esperam. */
     SheepEntity nearest(ServerWorld world, VillagerEntity villager, List<SheepEntity> flock) {
         List<SheepEntity> left = new ArrayList<>(flock);
         left.removeIf(sheep -> isOutOfReach(world.getTime(), sheep));
@@ -113,7 +113,8 @@ final class ShepherdShearingTargets {
             SheepEntity sheep = choose(world, villager, left);
 
             // Do curral se sai pelo portão ou pelo salto (Regra 452), com cerca em volta ou não.
-            if (sheep == null || ShepherdFlock.isPenned(world, sheep) || WayBack.exists(world, villager, PenFeet.of(sheep))) {
+            if (sheep == null || ShepherdFlock.isPenned(world, sheep) || (WayBack.exists(world, villager, PenFeet.of(sheep))
+                    && WayBack.isReached(world, villager, PenFeet.of(sheep)))) {
                 return sheep;
             }
 
@@ -146,11 +147,7 @@ final class ShepherdShearingTargets {
         return alternative;
     }
 
-    private static boolean canReach(VillagerEntity villager, SheepEntity sheep) {
-        if (ShepherdWork.isWithinReach(villager, sheep)) {
-            return true;
-        }
-        Path path = villager.getNavigation().findPathTo(sheep.getBlockPos(), 0);
-        return path != null && path.reachesTarget();
+    static boolean canReach(VillagerEntity villager, SheepEntity sheep) {
+        return ShepherdWork.isWithinReach(villager, sheep) || PathQuestion.reaches(villager, sheep.getBlockPos(), 0);
     }
 }

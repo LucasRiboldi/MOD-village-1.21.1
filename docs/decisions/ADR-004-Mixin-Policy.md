@@ -554,3 +554,9 @@ procura para `canBeSought` comparar o povo. Nenhum mixin novo.
 
 O `@Inject` do `VillagerEntityMixin` no começo do `mobTick` (ADR-080) passa a chamar também `WorkFocus.beforeBrain`, que
 larga o que aponta para outro aldeão no expediente. Não cancela nada e nenhum mixin é novo.
+
+## Emenda de 2026-12-30 — o caminho da caminhada comum (Regra 804, ADR-113)
+
+O `MoveToTargetTaskMixin`, que já existia, ganha um `@Inject` no começo do `keepRunning`, com `@Shadow` do caminho que a
+tarefa seguia. Ele chama `PathKeeper.keep`, que devolve o morador da colônia ao caminho em que ia quando uma pergunta do
+próprio jogo trocou o destino guardado. Não cancela nada e nenhum mixin é novo.

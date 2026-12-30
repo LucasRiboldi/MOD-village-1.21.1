@@ -87,6 +87,61 @@ public class LotAheadGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 807: a obra seguinte abre no lote que o lenhador limpou, e a vez dela já conta a obra em curso. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lot_ahead_kept", tickLimit = 60)
+    public void theNextWorkOpensOnTheLotThatWasCleared(TestContext context) {
+        village(context, 2, (world, colony, center) -> {
+            colony.countBeds(40); // Com cama de sobra a vez não é de casa: quem a muda é a obra em curso, contada como pronta.
+            Blueprint first = HousePlans.plansForNext(world, colony).getFirst();
+            ConstructionProject project = ConstructionProject.plan(colony.id(), first,
+                    MinecraftTypeAdapter.toColonyPos(center.add(200, 0, 200)));
+            VillageColonyMod.CONSTRUCTIONS.register(project);
+
+            List<ResourceId> next = NextTurn.after(world, colony, project).stream().map(Blueprint::id).toList();
+            context.assertFalse(next.contains(first.id()), "Regra 807: a escolha adiantada repete a obra em curso, " + first.id());
+
+            // O melhor lugar está tomado durante a obra e vaga depois: a busca nova iria para ele.
+            LotFelling.Hold best = ahead(world, colony).orElseThrow(() -> new net.minecraft.test.GameTestException("o cenário: nenhum lote"));
+            BlockPos corner = MinecraftTypeAdapter.toBlockPos(best.origin);
+            List<BlockPos> taken = BlockPos.stream(corner, corner.add(best.size.x() - 1, 0, best.size.z() - 1))
+                    .filter(at -> world.getBlockState(at).isAir()).map(BlockPos::toImmutable).toList();
+            taken.forEach(at -> world.setBlockState(at, Blocks.COBBLESTONE.getDefaultState()));
+            LotAhead.clearAll();
+
+            Optional<LotFelling.Hold> kept = ahead(world, colony);
+            context.assertTrue(kept.filter(lot -> !lot.origin.equals(best.origin)).isPresent(),
+                    "o cenário: nenhum outro lote durante a obra de " + first.id());
+
+            taken.forEach(at -> world.setBlockState(at, Blocks.AIR.getDefaultState()));
+            FreeZoneTestHooks.readAll(world, colony);
+            FreeZoneTestHooks.forgetRefusals();
+            VillageColonyMod.CONSTRUCTIONS.removeOfColony(colony.id());
+            VillageColonyMod.BUILDINGS.register(Building.of(project, true));
+            Optional<ColonyPos> anew = BuildSiteScanner.freeLot(world, colony.id(), colony.center(),
+                    SiteOpening.footprintsFor(HousePlans.plansForNext(world, colony))).map(BuildSiteScanner.Site::origin);
+            context.assertFalse(anew.equals(kept.map(lot -> lot.origin)), "o cenário: a busca nova daria no mesmo lote, " + anew
+                    + "; o melhor era " + best.origin + " de " + best.size + ", guardado de " + kept.get().size);
+            colony.countBeds(colony.observedBeds() + NextTurn.bedsOf(first));
+            context.assertEquals(HousePlans.plansForNext(world, colony).stream().map(Blueprint::id).toList(), next, "Regra 807: a vez seguinte");
+            Optional<ConstructionProject> opened = LotSeeking.seek(world, colony, 1);
+            ColonyPos origin = opened.map(ConstructionProject::origin)
+                    .or(() -> Optional.ofNullable(LotFelling.HOLDS.get(colony.id())).map(hold -> hold.origin)).orElse(null);
+
+            context.assertTrue(origin != null && LotFelling.covers(kept.get(), MinecraftTypeAdapter.toBlockPos(origin)),
+                    "Regra 807: o lenhador limpou " + kept.get().origin + " de " + kept.get().size + ", e a obra seguinte foi para " + origin);
+        });
+        context.complete();
+    }
+
+    /** O lote adiantado durante a obra, com o mapa de zonas livres relido. */
+    private static Optional<LotFelling.Hold> ahead(ServerWorld world, Colony colony) {
+        FreeZoneTestHooks.readAll(world, colony);
+        for (int pass = 0; pass < LotAhead.PASSES && LotAhead.of(colony.id()).isEmpty(); pass++) {
+            SweepCadence.passFor(world, colony);
+        }
+        return LotAhead.of(colony.id());
+    }
+
     private interface Body {
         void run(ServerWorld world, Colony colony, BlockPos center);
     }

@@ -12,4 +12,9 @@ public final class FreeZoneTestHooks {
     public static void readAll(ServerWorld world, Colony colony) {
         FreeZoneMap.scanNow(world, colony).orElseThrow();
     }
+
+    /** Esquece os lotes que o mundo recusou há menos de um minuto (Regra 772). */
+    public static void forgetRefusals() {
+        RefusedLots.clearAll();
+    }
 }

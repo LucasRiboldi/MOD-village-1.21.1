@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 689
+- **Cita a regra:** 693
 - **Só usa a classe indicada:** 93
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -87,12 +87,12 @@ classe prova menos ainda.
 | 74 | A cama mais perto do trabalho: cada aldeão dorme na cama da vila mais perto de onde traba… | cita | BedChoiceGameTest, BedPlanTest, WalksTest |
 | 75 | Movimentação natural: só o mineiro remodela o terreno para subir (degrau, túnel); ninguém… | classe | ClimbReshapeTest |
 | 76 | O encalhado nunca desiste: larga o ofício e sobe até a superfície; a escada da fuga é tam… | classe | ClimbOutGameTest, ClimbOutwardGameTest, ClimbReshapeTest |
-| 77 | Cama como último recurso: preso 5 vezes no mesmo lugar, ou sem caminho para casa à noite,… | classe | BedTeleportGameTest, ClimbOutwardGameTest, MinerBedLossGameTest |
+| 77 | Cama como último recurso: preso 5 vezes no mesmo lugar, ou sem caminho para casa à noite,… | classe | ArchitectureRulesTest, BedTeleportGameTest, ClimbOutwardGameTest |
 | 78 | Caminhada longa por etapas: um trajeto de 50 a 130 blocos vira etapas na superfície | classe | DryLegsGameTest, WalkLegsGameTest |
 | 79 | A pedra é emprestada: o alvo do mineiro vale por um prazo curto, e só o progresso renova | classe | MineDescentLeaseGameTest, MineLeaseGameTest, MineLeaseTest |
 | 80 | Só vira alvo o bloco com posição de trabalho válida e alcançável | classe | MineReachGameTest, MineSalvageGameTest, MinerPicksTest |
 | 81 | Ramal com dono: cada ramal da mina é reservado a um mineiro, com o estado dito pelo nome | classe | MineBranchTest, MineCaveStairGameTest, MineDescentTest |
-| 82 | O mineiro memoriza a entrada da mina e chega por ela, por etapas, até o nível de agora | classe | IdleFixesGameTest, MineAccessGameTest, MineApproachProgressTest |
+| 82 | O mineiro memoriza a entrada da mina e chega por ela, por etapas, até o nível de agora | classe | ArchitectureRulesTest, IdleFixesGameTest, MineAccessGameTest |
 | 83 | Espera a areia assentar antes de voltar a cavar | classe | MineGravityGameTest, MineLooseGameTest, MineSettlingGameTest |
 | 84 | Tapa e escora com o bloco do bioma (arenito no deserto) | classe | BiomeCoverageGameTest, MineGravityGameTest |
 | 85 | O ferro descansa onde a mina não o tem: o piso de ferro cru não força busca sem veio | classe | DesertGroundGameTest |
@@ -781,7 +781,7 @@ classe prova menos ainda.
 | 769 | A lã só vem da ovelha (opção C do autor 26-12, pontos abertos depois da 0.4.336: "do item… | cita | LocateFallbackGameTest, WoolSupplyGameTest |
 | 770 | O Zelador faz o serviço que está mais perto (opção C do autor 26-12, pontos abertos depoi… | cita | KeeperReachGameTest |
 | 771 | O preparo do lote não mexe no que o jogador fez (opção C do autor 26-12, pontos abertos d… | cita | LotTerraformGameTest |
-| 772 | As contas das ruas e dos lotes não param o jogo (opção C do autor 26-12, pontos abertos d… | cita | FreeGroundSearchTest, FreeZoneRefusalsGameTest, ItemStockGameTest |
+| 772 | As contas das ruas e dos lotes não param o jogo (opção C do autor 26-12, pontos abertos d… | cita | FreeGroundSearchTest, FreeZoneRefusalsGameTest, FreeZoneTestHooks |
 | 773 | A peça sem corpo não espera ninguém sair (achado na bancada em 26-12: a ferraria ficou um… | cita | BuilderShoveGameTest |
 | 774 | O barranco sai inteiro das buscas, e não bloco por bloco (achado na bancada do deserto em… | cita | SurfaceHitsTest |
 | 775 | O construtor preso longe da obra vai ao centro da vila, e quem não chega a solta (escolha… | cita | BuildersGameTest |
@@ -813,4 +813,8 @@ classe prova menos ainda.
 | 801 | O Lenhador sem pedido poda a rua (opção C do autor 29-12, jogo da 0.4.347: 41% do expedie… | cita | LeftTrunksGameTest |
 | 802 | O Zelador não espera pela rua de outro (opção C do autor 29-12, jogo da 0.4.347: 29 parad… | cita | KeeperReachGameTest |
 | 803 | A pedreira do deserto continua onde parou (opção C do autor 29-12; completa a Regra 643).… | cita | DesertQuarryGameTest |
-| 804 | A pergunta "há caminho até lá?" não muda para onde o trabalhador anda (correção de 30-12,… | cita | PathKeeperGameTest |
+| 804 | A pergunta "há caminho até lá?" não muda para onde o morador da colônia anda, de dia nem… | cita | PathKeeperGameTest |
+| 805 | Teto baixo não é passagem (opção C do autor 30-12; o Pastor da taiga preso na própria cas… | cita | LowCeilingPathGameTest |
+| 806 | O Pastor não vai aonde não se chega a pé (opção C do autor 30-12; completa a Regra 736, q… | cita | ShepherdGameTest, WayBackGameTest |
+| 807 | A obra seguinte abre no lote que o Lenhador já limpou (opção C do autor 30-12, ADR-113; e… | cita | LotAheadGameTest |
+| 808 | Pergunta de caminho do mod não usa a navegação de quem anda (opção C do autor 30-12, ADR-… | cita | ArchitectureRulesTest, PathQuestionGameTest |

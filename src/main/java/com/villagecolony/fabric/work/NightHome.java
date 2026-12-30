@@ -5,8 +5,10 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.coordination.WorkClock;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.Worker;
+import com.villagecolony.fabric.brain.PathQuestion;
 import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.VillageFocus;
+import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -208,33 +210,35 @@ final class NightHome {
      * O caminho até {@code target}, buscado até {@link #HOME_RANGE} blocos; o atributo e os nós voltam ao normal. Com
      * {@code walk} o aldeão segue por ele — Regra 513: a busca do jogo visita 768 nós, e a escada da mina pede mais de mil,
      * então sozinho ele só acha meio caminho. Com meio caminho em curso, {@code findPathTo} devolve o próprio meio caminho;
-     * por isso ele para antes.
+     * por isso ele para antes. Sem {@code walk} é só pergunta, e o caminho em uso não muda ({@link PathQuestion}, Regra 808).
      */
     private static boolean pathTo(VillagerEntity villager, BlockPos target, boolean walk) {
         EntityAttributeInstance follow = villager.getAttributeInstance(EntityAttributes.GENERIC_FOLLOW_RANGE);
         double usual = follow == null ? 0 : follow.getBaseValue();
-        Path before = villager.getNavigation().getCurrentPath();
+        EntityNavigation navigation = walk ? villager.getNavigation() : PathQuestion.probe(villager);
+        Path before = navigation.getCurrentPath();
 
-        villager.getNavigation().stop();
+        navigation.stop();
 
         try {
             if (follow != null) {
                 follow.setBaseValue(Math.max(usual, HOME_RANGE));
             }
-            villager.getNavigation().setRangeMultiplier(NODE_MULTIPLIER);
+            navigation.setRangeMultiplier(NODE_MULTIPLIER);
 
-            Path path = villager.getNavigation().findPathTo(target, 1);
-
+            Path path = navigation.findPathTo(target, 1);
             boolean reaches = path != null && path.reachesTarget();
 
-            villager.getNavigation().startMovingAlong(walk && reaches ? path : before, WALK_SPEED);
+            if (walk) {
+                navigation.startMovingAlong(reaches ? path : before, WALK_SPEED);
+            }
 
             return reaches;
         } finally {
             if (follow != null) {
                 follow.setBaseValue(usual);
             }
-            villager.getNavigation().resetRangeMultiplier();
+            navigation.resetRangeMultiplier();
         }
     }
 }

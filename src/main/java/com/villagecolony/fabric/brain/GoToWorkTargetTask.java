@@ -49,9 +49,6 @@ public final class GoToWorkTargetTask extends MultiTickTask<VillagerEntity> {
      */
     private static final int MAX_RUN_TIME = 24_000;
 
-    /** O caminho refeito pelo jogo não troca o destino do trabalho (Regra 804). */
-    private final PathKeeper path = new PathKeeper();
-
     public GoToWorkTargetTask() {
         super(Map.of(), MAX_RUN_TIME, MAX_RUN_TIME);
     }
@@ -65,7 +62,6 @@ public final class GoToWorkTargetTask extends MultiTickTask<VillagerEntity> {
 
     @Override
     protected void run(ServerWorld world, VillagerEntity villager, long time) {
-        path.forget();
         aim(villager);
     }
 
@@ -125,15 +121,9 @@ public final class GoToWorkTargetTask extends MultiTickTask<VillagerEntity> {
     private void aim(VillagerEntity villager) {
         Optional<BlockPos> target = WorkTargets.of(villager.getUuid());
 
-        if (target.isEmpty()) {
+        if (target.isEmpty() || isAlreadyAimedAt(villager, target.get())) {
             return;
         }
-        if (isAlreadyAimedAt(villager, target.get())) {
-            path.keep(villager, target.get(), SPEED, WorkTargets.arrivalOf(villager.getUuid()));
-            return;
-        }
-
-        path.forget();
 
         BlockPosLookTarget look = new BlockPosLookTarget(target.get());
 

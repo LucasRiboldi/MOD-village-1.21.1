@@ -1,8 +1,8 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.brain.PathQuestion;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
-import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -138,7 +138,7 @@ final class MineApproachPath {
             return known.waypoint == null ? mouth : known.waypoint;
         }
 
-        EntityNavigation navigation = onMineRoad ? roadProbe(world, villager) : villager.getNavigation();
+        EntityNavigation navigation = PathQuestion.probe(villager); // só pergunta (Regra 808)
         Path path = navigation.findPathTo(mouth, NEAR);
         double toMouth = dist(origin, mouth);
         BlockPos end = path == null || path.getEnd() == null ? null : path.getEnd().getBlockPos();
@@ -182,14 +182,6 @@ final class MineApproachPath {
         APPROACHES.put(id, new Approach(mouth.toImmutable(), origin.toImmutable(), null, best, now));
 
         return mouth;
-    }
-
-    private static EntityNavigation roadProbe(ServerWorld world, VillagerEntity villager) {
-        // A busca troca o alvo interno da navegação. A sondagem não deve mexer no caminho em uso (Regra 574).
-        MobNavigation navigation = new MobNavigation(villager, world);
-        navigation.setCanPathThroughDoors(true);
-        navigation.setCanSwim(true);
-        return navigation;
     }
 
     /** Daqui para longe, o fazendeiro e o construtor também andam por etapas. */

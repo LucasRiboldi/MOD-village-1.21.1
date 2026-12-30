@@ -40,9 +40,8 @@ public class ArenaClearGameTest implements FabricGameTest {
         BlockPos low = context.getAbsolutePos(new BlockPos(-2, Y - 2, -2));
         BlockPos high = context.getAbsolutePos(new BlockPos(10, Y + 5, 10));
         Box around = new Box(low.getX(), low.getY(), low.getZ(), high.getX(), high.getY(), high.getZ());
-        context.assertTrue(context.getWorld().getEntitiesByClass(Entity.class, around,
-                entity -> !(entity instanceof PlayerEntity)).isEmpty(),
-                "sobrou entidade na arena (item do chão ou o conteúdo do baú derramado)");
+        var left = context.getWorld().getEntitiesByClass(Entity.class, around, entity -> !(entity instanceof PlayerEntity));
+        context.assertTrue(left.isEmpty(), "sobrou entidade na arena (item do chão ou o conteúdo do baú derramado): " + left);
         context.complete();
     }
 }

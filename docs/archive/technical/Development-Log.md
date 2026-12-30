@@ -2,6 +2,18 @@
 
 # Development-Log.md
 
+## 30-12-2026 — 0.4.352, o caminho que não muda de rumo e o lote já limpo
+
+Opção C do autor sobre as melhorias que ficaram da 0.4.351 (Regras 804 a 808, ADR-113). O Pastor parava na casa dele porque o tapete o ergue 1/16
+de bloco e a cabeça bate na viga; o rastro da simulação mostrou o corpo encostado nela. O segundo ponto em que ele encalhava era uma ovelha no telhado
+de outra casa. O lote adiantado nunca era usado porque a escolha não contava a obra em curso. As perguntas de caminho do mod saíram da navegação de
+quem anda (`PathQuestion`), e `PathKeeper` passou para a tarefa de andar do jogo, a qualquer hora.
+O teste do lote passava com a correção desligada em duas versões do cenário: primeiro o lote livre era o mesmo, depois o lote recusado há menos de um
+minuto ficava de fora da busca. O teste antigo da ovelha sem acesso usava um degrau que a Regra 806 agora recusa; passou a usar um arbusto de espinho.
+Simulação de quatro dias contra a 0.4.351: na taiga, encalhes de 9 para 0, tempo perdido do Pastor de 36% para 9% e lã de 89 para 150. No deserto, em
+três rodadas, encalhes 0, 0 e 2 contra 1 e 2, e obras paradas sem arenito 12, 4 e 3 contra 3 e 1. Lotes limpos usados: 15 de 20, contra nenhum.
+Sentinela `fast` `20261230T115252Z`: 2.482 unitários, 7 testes de propriedades e 1.947 GameTests, sem falha.
+
 ## 30-12-2026 — 0.4.351, a altura das casas numa leitura só e ofícios mais ativos
 
 Última parte da opção C do [jogo da 0.4.347](../../testing/relatorios/jogo-20261229-2149-04347-taiga-auditoria.md) (Regras 797 a 803, ADR-112).

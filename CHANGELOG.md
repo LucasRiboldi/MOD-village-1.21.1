@@ -18,6 +18,12 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.352] — candidata de 2026-12-30
+
+- **Pastor.** O caminho não passa mais embaixo de uma viga onde o tapete ergue a cabeça até ela (Regra 805): ele ficava preso na casa do pastor da taiga. E ele não tenta mais ir à ovelha que subiu num telhado, aonde não se chega a pé (Regra 806).
+- **Obra.** A obra seguinte abre no lote que o Lenhador já limpou durante a anterior (Regra 807, ADR-113).
+- **Todos os moradores.** Perguntar "há caminho até lá?" não mexe mais no caminho de quem anda, e a proteção que existia no expediente vale também na folga e à noite (Regras 804 e 808, ADR-113).
+
 ## [0.4.351] — candidata de 2026-12-29
 
 - **Altura das casas.** O nascimento do mundo e o nivelamento usam a mesma conta, lida do molde da casa (Regra 797, ADR-112).

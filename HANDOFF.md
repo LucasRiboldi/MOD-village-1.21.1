@@ -4,8 +4,9 @@
 
 **Onde parou.** A opção C do autor para o jogo da 0.4.347 (taiga, nota 66,
 [auditoria](docs/testing/relatorios/jogo-20261229-2149-04347-taiga-auditoria.md)) está pronta: 0.4.348 a 0.4.351, commits P0.95 a P0.98, na branch
-`feat/0.4.344-dez-pontos`, sem push. O JAR da 0.4.351 está instalado e espera o jogo do autor. O que olhar está no
-[registro da versão](docs/releases/v0.4.351.md). A 0.4.343 é a última na `main` (PR 172), e a última publicada no GitHub é a 0.4.294.
+`feat/0.4.344-dez-pontos`, sem push. Depois dela o autor escolheu a opção C das melhorias, pronta na 0.4.352 (commit P0.99, ADR-113). O JAR da
+0.4.352 está instalado e espera o jogo do autor. O que olhar está nos registros da [0.4.352](docs/releases/v0.4.352.md) e da
+[0.4.351](docs/releases/v0.4.351.md). A 0.4.343 é a última na `main` (PR 172), e a última publicada no GitHub é a 0.4.294.
 Não envie, não abra PR e não publique release sem pedido.
 
 **Leia nesta ordem.**
@@ -14,16 +15,16 @@ Não envie, não abra PR e não publique release sem pedido.
 3. O topo do [TODO](TODO.md): os pontos abertos e as decisões do autor.
 
 **Antes de editar.** Crie a branch a partir da `main` atualizada. A pasta raiz do autor está em
-`codex/0.4.288-mina-segura`, com alterações do Codex sem commit: não mexa nelas. Próximos números livres: Regra 805,
-ADR-113, commit P0.99, versão 0.4.352.
+`codex/0.4.288-mina-segura`, com alterações do Codex sem commit: não mexa nelas. Próximos números livres: Regra 809,
+ADR-114, commit P0.100, versão 0.4.353.
 
 **Abertos que mais pesam.**
-1. O lote limpo durante a obra não é o que a obra seguinte usa (Regra 761): 20% do expediente do Construtor na taiga simulada. Espera a escolha do autor.
-2. O Pastor trava dentro da casa do pastor da taiga, com ovelha no quintal murado.
+1. O deserto fica sem arenito e arenito liso para a obra: 12, 4 e 3 obras paradas em três simulações da 0.4.352, contra 3 e 1 em duas da 0.4.351.
+2. Na taiga, 3 dos 6 lotes limpos não serviram à obra que veio; no deserto, 2 de 14.
 3. Com a reserva de quatro peças (Regra 799), o Fundidor ficou mais ocioso no deserto simulado: conferir em jogo.
 4. Provar em jogo, com vila de mais de 20 dias, que as travadas acabaram.
 
-**Armadilhas desta rodada.** `findPathTo` muda o destino da navegação mesmo quando só pergunta (Regra 804). Teste de aldeão andando se prova com 24
+**Armadilhas desta rodada.** `findPathTo` muda o destino da navegação mesmo quando só pergunta: use `PathQuestion` (Regra 808). Teste de aldeão andando se prova com 24
 repetições, com e sem a regra. Não rode a prova do núcleo junto com a bateria: a luz e as entidades atrasam, e testes caem ao acaso.
 
 ### Registro por versão

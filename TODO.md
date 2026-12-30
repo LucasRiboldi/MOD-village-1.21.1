@@ -21,15 +21,14 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   - [x] Reserva de 48 para baú e fornalha gastava o pedregulho: 74 fornalhas e 109 baús feitos. Agora são quatro: 0.4.351, Regra 799.
   - [x] Pastor, Lenhador e Zelador parados ou andando demais: 0.4.351, Regras 800 a 802.
   - [x] Trabalhador que dá meia-volta no meio do caminho, em todos os ofícios: 0.4.350, Regra 804.
-  - [ ] 🟡 A mesma troca de destino à noite, no caminho de casa (`NightHome`), não foi medida.
-  - [ ] 🟠 **O Pastor trava dentro da casa do pastor da taiga** (`taiga_shepherds_house_1`), em 265,73,263 e 265,73,265, com ovelha no quintal murado
-    (`VC_SHEEP_WAIT reason=stationary`). Repetiu nas três simulações da 0.4.350 e da 0.4.351; na última, quatro resgates para o mesmo Pastor.
+  - [x] A mesma troca de destino à noite e na folga (200 e 151 vezes em dois dias na taiga simulada): 0.4.352, Regras 804 e 808, ADR-113.
+  - [x] O Pastor travava dentro da casa do pastor da taiga: o tapete o erguia até a viga da porta interna. E encalhava embaixo de uma ovelha em
+    cima de um telhado: 0.4.352, Regras 805 e 806.
   - [ ] 🟡 Fundidor mais ocioso no deserto simulado (14% para 26% do expediente) com a reserva de quatro peças (Regra 799). Uma rodada só: conferir em jogo.
-  - [ ] 🟡 Deserto simulado (0.4.351): três obras esperaram arenito, arenito liso e tora de carvalho até a peça surgir.
-  - [ ] 🟠 **O lote limpo durante a obra não é o que a obra seguinte usa (Regra 761).** Na taiga simulada (0.4.350, quatro dias), nenhum dos sete
-    lotes adiantados foi o escolhido, e quatro obras esperaram 374 s pelo corte das árvores, 20% do expediente do Construtor. No jogo da 0.4.347, sete
-    esperas somaram 220 s de relógio. Causa: `LotAhead` procura no mapa de zonas livres (`BuildSiteScanner.freeLot`) e no começo da obra; `LotSeeking` procura
-    por `findForFootprints`, com a fila já mudada pela obra pronta.
+  - [ ] 🟠 Deserto simulado: a obra para por falta de arenito, arenito liso e tora de carvalho até a peça surgir. Obras paradas: 3 e 1 em duas rodadas da
+    0.4.351; 12, 4 e 3 em três da 0.4.352. Conferir em jogo e ver a rota do arenito (Mineiro, Fundidor e Britador).
+  - [ ] 🟡 Taiga simulada (0.4.352): 3 dos 6 lotes limpos não serviram à obra que veio (`VC_LOT_KEPT … does_not_fit`); no deserto, 2 de 14.
+  - [x] O lote limpo durante a obra não era o que a obra seguinte usava (0 de 7 na taiga simulada): 0.4.352, Regra 807, ADR-113.
   - [ ] 🟡 Blocos surgidos sem fabricação: farinha de osso 880, chão moldado 828, chão de fundação 79, corantes 77, ingredientes de cozinha 12, baú 3.
 - [ ] 🔴 **Jogar a 0.4.347 (29-12): os dez pontos da 0.4.343 estão feitos (Regras 776 a 791)** — [o que olhar](docs/releases/v0.4.347.md) · [Alternativas e escolhas](docs/technical/Alternativas-0.4.343-dez-pontos.md) · [Auditoria](docs/testing/relatorios/jogo-20261227-0238-04343-taiga-deserto-auditoria.md)
   - [ ] 🔴 Confirmar em vila de mais de 20 dias que o Mineiro e o nivelamento não travam mais (Regras 776 a 778).

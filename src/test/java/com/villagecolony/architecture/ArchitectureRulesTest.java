@@ -15,11 +15,13 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -132,6 +134,25 @@ class ArchitectureRulesTest {
                 .because("estado estático sobrevive à troca de mundo (ServerMemory)");
 
         FreezingArchRule.freeze(rule).check(mod);
+    }
+
+    /**
+     * Quem só pergunta se há caminho não usa a navegação do bicho: ela guarda a pergunta como destino — Regra 808, ADR-113.
+     * Ficam de fora quem anda pelo caminho que buscou ({@code PathKeeper}, {@code NightHome}, {@code MinerDayOff},
+     * {@code ShepherdLead}) e quem recebe a sondagem pronta ({@code MineApproachPath}, {@code MineRoadWalk}).
+     */
+    @Test
+    void onlyWhoWalksSearchesOnTheMobNavigation() {
+        Set<String> allowed = Set.of("PathQuestion", "PathKeeper", "NightHome", "MinerDayOff", "ShepherdLead",
+                "MineApproachPath", "MineRoadWalk");
+        List<String> others = mod.stream()
+                .flatMap(type -> type.getMethodCallsFromSelf().stream()
+                        .filter(call -> call.getName().equals("findPathTo"))
+                        .map(call -> type.getSimpleName()))
+                .filter(name -> !allowed.contains(name))
+                .distinct().sorted().toList();
+
+        assertEquals(List.of(), others, "Regra 808: a pergunta de caminho passa por PathQuestion");
     }
 
     private static final Set<String> MUTABLE_COLLECTIONS = Set.of(

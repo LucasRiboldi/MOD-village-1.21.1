@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.brain.PathQuestion;
 import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.DoorPassages;
 import com.villagecolony.fabric.integration.ColonyChests;
@@ -178,8 +179,7 @@ final class ShepherdPens {
                     access.outside());
         }
 
-        var path = shepherd.getNavigation().findPathTo(access.outside(), 0);
-        return path != null && path.reachesTarget();
+        return PathQuestion.reaches(shepherd, access.outside(), 0);
     }
 
     private static Optional<Pen> forSpecies(ServerWorld world, Colony colony, EntityType<?> species, BlockPos from,
