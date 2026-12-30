@@ -9,6 +9,7 @@ import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.ActiveArea;
 import com.villagecolony.fabric.integration.BlockProtection;
+import com.villagecolony.fabric.world.ColonyDay;
 import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.EditLedger;
@@ -44,7 +45,8 @@ import java.util.UUID;
  * da base, baga madura e colmeia cheia, dentro da vila e a até {@value #MARGIN} blocos dela, até {@value #KEEP} de cada
  * nos baús; o cogumelo, a cana e a flor que a cozinha procura (Regra 786); e a abóbora e a melancia soltas dentro da vila, inteiras (Regra 673). A base, o arbusto e a colmeia ficam, e as abelhas não se irritam. Só a colmeia
  * que nasceu no mundo conta: a feita na bancada é do jogador. Da colheita sai uma muda para um lugar livre
- * perto, só fora da vila, até {@value #PATCH} plantas no mesmo canto.
+ * perto, só fora da vila, até {@value #PATCH} plantas no mesmo canto. A mais de {@value #KITCHEN_NEAR} blocos dele, o
+ * mato espera a ronda do dia, que colhe tudo de uma vez (Regra 818).
  */
 final class WildHarvest {
 
@@ -58,7 +60,7 @@ final class WildHarvest {
     /** Quanto a vila guarda do cogumelo, da cana e da flor enquanto a cozinha os procura (Regra 786). */
     private static final int KITCHEN_KEEP = 8;
 
-    /** Até quantos blocos dele o ingrediente da cozinha passa na frente do adubo (Regra 786). */
+    /** Até quantos blocos dele o ingrediente da cozinha passa na frente do adubo (Regra 786) e o mato não espera a ronda (Regra 818). */
     static final int KITCHEN_NEAR = 16;
 
     /** Quanto de cada colheita os baús guardam. */
@@ -86,6 +88,11 @@ final class WildHarvest {
 
     private static final Map<UUID, Long> NEXT_SWEEP = new HashMap<>();
 
+    /** O dia da última ronda ao mato longe de cada fazendeiro, e quem está nela (Regra 818). */
+    private static final Map<UUID, Long> ROUND_DAY = new HashMap<>();
+
+    private static final Set<UUID> ON_ROUND = new HashSet<>();
+
     private static UUID sweepOf(UUID colonyId) {
         return new UUID(colonyId.getMostSignificantBits() ^ 662L, colonyId.getLeastSignificantBits());
     }
@@ -96,6 +103,8 @@ final class WildHarvest {
     static void clearAll() {
         KNOWN.clear();
         NEXT_SWEEP.clear();
+        ROUND_DAY.clear();
+        ON_ROUND.clear();
     }
 
     /**
@@ -110,6 +119,27 @@ final class WildHarvest {
     /** Sem nada para colher, semear ou adubar, ele busca também o ingrediente longe (Regra 786). */
     static boolean aimFarther(ServerWorld world, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage) {
         return aim(world, farmer, job, storage, Integer.MAX_VALUE);
+    }
+
+    /** Em ronda, ele colhe todo o mato maduro antes de voltar à roça (Regra 818). */
+    static boolean onRound(ServerWorld world, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage) {
+        if (!ON_ROUND.contains(farmer.getUuid())) {
+            return false;
+        }
+
+        if (aim(world, farmer, job, storage)) {
+            return true;
+        }
+
+        ON_ROUND.remove(farmer.getUuid());
+
+        return false;
+    }
+
+    /** Longe dele, só a ronda do dia: a ida por uma planta só não paga a caminhada (Regra 818). */
+    private static boolean mayWalkTo(ServerWorld world, VillagerEntity farmer, BlockPos at) {
+        return at.isWithinDistance(farmer.getBlockPos(), KITCHEN_NEAR) || ON_ROUND.contains(farmer.getUuid())
+                || ROUND_DAY.getOrDefault(farmer.getUuid(), -1L) != ColonyDay.of(world);
     }
 
     private static boolean aim(ServerWorld world, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage,
@@ -141,12 +171,18 @@ final class WildHarvest {
                         && ActiveArea.covers(world, at))
                 .filter(at -> kitchenReach == Integer.MAX_VALUE || !isForTheKitchen(yieldOf(world.getBlockState(at)))
                         || at.isWithinDistance(farmer.getBlockPos(), kitchenReach))
+                .filter(at -> isForTheKitchen(yieldOf(world.getBlockState(at))) || mayWalkTo(world, farmer, at))
                 .filter(at -> !full.computeIfAbsent(yieldOf(world.getBlockState(at)),
                         item -> ColonyChests.countIn(world, chests, item) >= (!isForTheKitchen(item) ? KEEP
                                 : PantrySearch.wants(colonyId, item) ? KITCHEN_KEEP : 0)))
                 .min(Comparator.comparingDouble(at -> at.getSquaredDistance(farmer.getBlockPos())));
 
         target.ifPresent(at -> {
+            if (!isForTheKitchen(yieldOf(world.getBlockState(at))) && !at.isWithinDistance(farmer.getBlockPos(), KITCHEN_NEAR)) {
+                ROUND_DAY.put(id, ColonyDay.of(world));
+                ON_ROUND.add(id);
+            }
+
             job.target = at;
             job.chore = FarmerWork.Chore.WILD;
             job.stalled = 0;

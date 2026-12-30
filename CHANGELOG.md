@@ -18,6 +18,16 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.353] — candidata de 2026-12-30
+
+- **Baús do jogador.** A vila não mexe mais no baú que você pôs. Para emprestá-lo, encoste nele uma placa com a palavra "vila" (Regra 809).
+- **Aldeões do jogador.** A vila não adota o aldeão com nome, o que já fez troca com você nem o preso num cercado seu (Regra 810).
+- **Mundo salvo.** Os arquivos da vila ganham cópia de segurança ao abrir o mundo, e o estragado volta dela (Regra 812). As tochas são lidas sem risco pela geração de terreno (Regra 811).
+- **Deserto.** O Mineiro esgota o trecho de areia em que está, em vez de dar a volta na vila a cada camada (Regra 813).
+- **Construtor.** Não perde mais a tarefa no meio da obra, e o material que falta sai da vez de uma só vez (Regras 814 e 815).
+- **Fundidor.** Desiste da areia de que não se aproxima e trabalha na forja também nas peças da reserva (Regras 816 e 817).
+- **Fazendeiro e Lenhador.** O mato longe da roça espera uma ronda por dia (Regra 818). O Lenhador deixa a árvore sem acesso e segue com o mesmo pedido (Regra 819).
+
 ## [0.4.352] — candidata de 2026-12-30
 
 - **Pastor.** O caminho não passa mais embaixo de uma viga onde o tapete ergue a cabeça até ela (Regra 805): ele ficava preso na casa do pastor da taiga. E ele não tenta mais ir à ovelha que subiu num telhado, aonde não se chega a pé (Regra 806).

@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Registra como trabalhadores os aldeões vivos de uma colônia.
@@ -77,7 +78,7 @@ public final class VillagerScanner {
         return world.getEntitiesByClass(
                         VillagerEntity.class,
                         area,
-                        villager -> villager.isAlive() && !villager.isBaby())
+                        villager -> villager.isAlive() && !villager.isBaby() && !PlayerVillagers.isOutside(villager))
                 .size();
     }
 
@@ -105,6 +106,17 @@ public final class VillagerScanner {
             ColonyPos around,
             WorkerService workers,
             StorageRegistry storages) {
+        return scan(world, colony, around, workers, storages, villager -> false);
+    }
+
+    /** O mesmo, sem adotar quem {@code penned} aponta como preso num cercado do jogador (Regra 810). */
+    public static ScanResult scan(
+            ServerWorld world,
+            Colony colony,
+            ColonyPos around,
+            WorkerService workers,
+            StorageRegistry storages,
+            Predicate<VillagerEntity> penned) {
         BlockPos center = MinecraftTypeAdapter.toBlockPos(around);
 
         Box area = Box.of(
@@ -138,7 +150,13 @@ public final class VillagerScanner {
         // aberta, ou quando alguém está ocupando uma sem baú — e nesse
         // caso a resposta decide se ele perde a vaga para quem consegue.
         List<VillagerEntity> villagers = world.getEntitiesByClass(
-                VillagerEntity.class, area, VillagerEntity::isAlive);
+                VillagerEntity.class, area, villager -> villager.isAlive()
+                        && !PlayerVillagers.isOutside(villager)
+                        && (workers.isRegistered(villager.getUuid()) || !penned.test(villager)));
+
+        // O morador sem ofício que o jogador tomou para si depois sai da colônia (Regra 810).
+        world.getEntitiesByClass(VillagerEntity.class, area, PlayerVillagers::isOutside)
+                .forEach(villager -> workers.remove(villager.getUuid()));
 
         // A população que paga as vagas é a de quem pode ter ofício: o nitwit não abre vaga nem o Zelador (Regra 396).
         for (VillagerEntity villager : villagers) {

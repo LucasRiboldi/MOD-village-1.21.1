@@ -31,6 +31,16 @@ class WorkMarksSavedDataTest {
         assertTrue(WorkMarksSavedData.readNbt(new NbtCompound(), null).mineRefusals().isEmpty());
     }
 
+    /** O baú do jogador continua dele depois de reabrir o mundo (Regra 809). */
+    @Test
+    void thePlayersChestsRoundTrip() {
+        WorkMarksSavedData data = new WorkMarksSavedData();
+        data.syncPlayerChests(List.of(42L, -7L));
+
+        assertEquals(List.of(42L, -7L),
+                WorkMarksSavedData.readNbt(data.writeNbt(new NbtCompound(), null), null).playerChests());
+    }
+
     /** As tentativas de peças sem profissão voltam iguais. */
     @Test
     void supplyAttemptsRoundTrip() {

@@ -12,7 +12,6 @@ import com.villagecolony.core.task.model.TaskType;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
-import com.villagecolony.fabric.brain.WorkHours;
 import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.VillageFocus;
 import com.villagecolony.fabric.integration.BlockProtection;
@@ -55,7 +54,6 @@ public final class SurfaceGatheringWork {
     private static final int SWING_INTERVAL = 5;
     private static final int SEARCH_RADIUS = 48;
     private static final int REACH = 4;
-    private static final int STILL_LIMIT = 300;
     private static final Map<UUID, Job> JOBS = new LinkedHashMap<>();
     private static UUID lastSearchWorker;
 
@@ -67,8 +65,7 @@ public final class SurfaceGatheringWork {
         private int progress;
         private int required;
         private int collected;
-        private int still;
-        private BlockPos lastPosition;
+        private final WalkProgress walk = new WalkProgress();
 
         private Job(Task task, BlockPos center, Direction surfaceSector) {
             this.task = task;
@@ -190,15 +187,7 @@ public final class SurfaceGatheringWork {
 
         if (villager.squaredDistanceTo(
                 job.target.getX() + 0.5, job.target.getY() + 0.5, job.target.getZ() + 0.5) > REACH * REACH) {
-            if (WorkHours.isWorkTime(world, villager)) {
-                if (job.lastPosition != null && job.lastPosition.equals(villager.getBlockPos())) {
-                    job.still++;
-                } else {
-                    job.still = 0;
-                    job.lastPosition = villager.getBlockPos().toImmutable();
-                }
-            }
-            if (job.still >= STILL_LIMIT || WaterRescue.fallsAgain(workerId)) { // Regra 699
+            if (job.walk.gaveUp(world, villager, job.target) || WaterRescue.fallsAgain(workerId)) { // Regras 816 e 699
                 SurfaceHits.unreachable(job.task.colonyId(), job.target, world.getTime()); // Regra 144
                 finish(job, workerId, "unable to reach " + job.target.toShortString());
             } else {
@@ -208,8 +197,7 @@ public final class SurfaceGatheringWork {
         }
 
         WorkTargets.clear(workerId);
-        job.still = 0;
-        job.lastPosition = villager.getBlockPos().toImmutable();
+        job.walk.reset();
         mine(world, workerId, villager, storage.get(), job, state);
         return false;
     }
@@ -325,7 +313,6 @@ public final class SurfaceGatheringWork {
         job.target = found.get();
         job.progress = 0;
         job.required = 0;
-        job.still = 0;
         WorkTargets.set(workerId, job.target, 1, WorkTargets.Purpose.PRODUCTIVE);
         return true;
     }
@@ -410,7 +397,6 @@ public final class SurfaceGatheringWork {
         job.target = null;
         job.progress = 0;
         job.required = 0;
-        job.still = 0;
         WorkTargets.clear(workerId);
     }
 

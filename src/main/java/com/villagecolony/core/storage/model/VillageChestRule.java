@@ -1,5 +1,6 @@
 package com.villagecolony.core.storage.model;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -16,6 +17,9 @@ import java.util.Set;
  * que o jogador pusesse na vila, cheio do material que a obra espera, era
  * invisível, e a obra ficava em {@code WAITING_RESOURCES} do lado dele. O
  * log de 01:19 mostrou isso com a biblioteca esperando {@code lectern}.
+ *
+ * <p>O baú que o jogador pôs já é dele sem nome nenhum (Regra 809, {@code PlayerChests}); o nome protege também o
+ * que era da vila.
  *
  * <p><b>O baú privado é o que o jogador NOMEIA.</b> Nomear exige bigorna
  * e é ato deliberado — ninguém nomeia um baú por acidente —, e é simétrico
@@ -45,7 +49,17 @@ public final class VillageChestRule {
             "trapped chest", "baú armadilhado", "bau armadilhado",
             "barrel", "barril");
 
+    /** As palavras que, numa placa encostada no baú do jogador, o entregam à vila (Regra 809). */
+    private static final Set<String> SHARING_WORDS = Set.of("vila", "village", "colônia", "colonia", "colony");
+
     private VillageChestRule() {
+    }
+
+    /** Se as linhas desta placa liberam para a vila o baú do jogador: basta uma das palavras, inteira. */
+    public static boolean sharedBy(List<String> lines) {
+        return lines.stream()
+                .flatMap(line -> java.util.Arrays.stream(line.toLowerCase(Locale.ROOT).split("[^\\p{L}]+", -1)))
+                .anyMatch(SHARING_WORDS::contains);
     }
 
     /**

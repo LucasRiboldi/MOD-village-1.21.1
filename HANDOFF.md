@@ -2,13 +2,10 @@
 
 ## ⭐ Retomada — comece aqui (2026-12-30, Claude Opus 5.6)
 
-**Onde parou.** A opção C do autor para o jogo da 0.4.347 (taiga, nota 66,
-[auditoria](docs/testing/relatorios/jogo-20261229-2149-04347-taiga-auditoria.md)) está pronta: 0.4.348 a 0.4.351, commits P0.95 a P0.98.
-Depois dela o autor escolheu a opção C das melhorias, pronta na 0.4.352 (commit P0.99, ADR-113). O JAR da
-0.4.352 está instalado e espera o jogo do autor. O que olhar está nos registros da [0.4.352](docs/releases/v0.4.352.md) e da
-[0.4.351](docs/releases/v0.4.351.md). A pedido do autor, em 30-12, a branch
-`feat/0.4.344-dez-pontos` (0.4.344 a 0.4.352) foi enviada para a `main` por PR e publicada como `v0.4.352-alpha`. A publicada antes era a 0.4.294.
-Trabalho novo: não envie, não abra PR e não publique release sem pedido.
+**Onde parou.** O autor pediu a lista do que faltava corrigir e escolheu a opção C, pronta na 0.4.353 (Regras 809 a 819, commit P0.100,
+branch `feat/0.4.353-protecao-e-ritmo`, criada da `main`). O JAR da 0.4.353 está instalado e espera o jogo do autor. O que olhar está nos
+registros da [0.4.353](docs/releases/v0.4.353.md), da [0.4.352](docs/releases/v0.4.352.md) e da [0.4.351](docs/releases/v0.4.351.md). Nada
+da 0.4.348 em diante foi jogado. A publicada é a `v0.4.352-alpha`. Não envie, não abra PR e não publique release sem pedido.
 
 **Leia nesta ordem.**
 1. [Como trabalhar com o autor](docs/agentes/Como-trabalhar-com-o-autor.md), se você é novo aqui.
@@ -16,17 +13,18 @@ Trabalho novo: não envie, não abra PR e não publique release sem pedido.
 3. O topo do [TODO](TODO.md): os pontos abertos e as decisões do autor.
 
 **Antes de editar.** Crie a branch a partir da `main` atualizada. A pasta raiz do autor está em
-`codex/0.4.288-mina-segura`, com alterações do Codex sem commit: não mexa nelas. Próximos números livres: Regra 809,
-ADR-114, commit P0.100, versão 0.4.353.
+`codex/0.4.288-mina-segura`, com alterações do Codex sem commit: não mexa nelas. Próximos números livres: Regra 820,
+ADR-114, commit P0.101, versão 0.4.354.
 
 **Abertos que mais pesam.**
-1. O deserto fica sem arenito e arenito liso para a obra: 12, 4 e 3 obras paradas em três simulações da 0.4.352, contra 3 e 1 em duas da 0.4.351.
-2. Na taiga, 3 dos 6 lotes limpos não serviram à obra que veio; no deserto, 2 de 14.
-3. Com a reserva de quatro peças (Regra 799), o Fundidor ficou mais ocioso no deserto simulado: conferir em jogo.
-4. Provar em jogo, com vila de mais de 20 dias, que as travadas acabaram.
+1. Provar em jogo o tempo perdido. No deserto simulado, o Construtor caiu de 42–51% para 15–16% e o Fundidor de 48–61% para 31–34%; a meta é 15%.
+2. Pastor em vila de morro: cada animal solto custa uma viagem longa até o curral.
+3. Provar em jogo, com vila de mais de 20 dias, que as travadas acabaram.
+4. O que falta para a 1.0 está no [TODO](TODO.md), refeito em 30-12.
 
 **Armadilhas desta rodada.** `findPathTo` muda o destino da navegação mesmo quando só pergunta: use `PathQuestion` (Regra 808). Teste de aldeão andando se prova com 24
-repetições, com e sem a regra. Não rode a prova do núcleo junto com a bateria: a luz e as entidades atrasam, e testes caem ao acaso.
+repetições, com e sem a regra. Não rode a prova do núcleo junto com a bateria: a luz e as entidades atrasam, e testes caem ao acaso. Pôr peça ou trabalhar sem golpe
+de braço conta como parado: confira o `VC_TIME` depois de criar um trabalho novo (Regras 814 e 817).
 
 ### Registro por versão
 

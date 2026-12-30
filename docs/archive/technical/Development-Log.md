@@ -2,6 +2,17 @@
 
 # Development-Log.md
 
+## 30-12-2026 — 0.4.353, o que é do jogador e o tempo parado das oficinas
+
+Opção C do autor sobre a lista do que faltava corrigir (Regras 809 a 819). Baú e aldeão do jogador ficaram fora da vila (DEC-106 e DEC-107), e o
+que a vila grava ganhou cópia de segurança. As outras sete regras saíram das simulações da 0.4.352, medidas janela por janela no diário de ações:
+o Mineiro dava a volta na vila a cada camada de areia; o Construtor perdia a tarefa no meio da obra, porque pôr peça não zerava o prazo dela, e
+gastava um segundo por peça só para adiar a que não tinha material; o Fundidor pulava entre dois blocos por cinco minutos, porque o guarda contava só
+quem não se mexe; a fornada da reserva saía num instante e ele ficava parado; o Fazendeiro andava cerca de 500 tiques por um cacto; o Lenhador
+devolvia o pedido na primeira árvore sem acesso.
+O Pastor do deserto não foi mudado: o curral fica no alto do morro, e levar mais de um animal por viagem mexe em toda a travessia da porteira.
+A lista de pendências foi refeita; a antiga, com 441 itens abertos, está em `docs/archive/technical/TODO-ate-2026-12-30.md`.
+
 ## 30-12-2026 — 0.4.352, o caminho que não muda de rumo e o lote já limpo
 
 Opção C do autor sobre as melhorias que ficaram da 0.4.351 (Regras 804 a 808, ADR-113). O Pastor parava na casa dele porque o tapete o ergue 1/16

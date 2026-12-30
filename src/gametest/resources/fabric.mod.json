@@ -228,6 +228,8 @@
       "com.villagecolony.fabric.work.GroundKeeperGameTest",
       "com.villagecolony.fabric.work.FarmRoundGameTest",
       "com.villagecolony.fabric.work.PlayerGroundGameTest",
+      "com.villagecolony.fabric.event.PlayerChestsGameTest",
+      "com.villagecolony.fabric.event.PlayerVillagersGameTest",
       "com.villagecolony.fabric.work.BigHouseEntranceGameTest",
       "com.villagecolony.fabric.work.PathTreeClearingGameTest",
       "com.villagecolony.fabric.work.StructureEntrancesGameTest",

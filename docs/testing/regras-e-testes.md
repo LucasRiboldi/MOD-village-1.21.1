@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 693
+- **Cita a regra:** 704
 - **Só usa a classe indicada:** 93
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -139,7 +139,7 @@ classe prova menos ainda.
 | 126 | Peça colorida sai branca (autor 10-27, item 5; jogo da 0.3.93: 64 "cama sem lã" e lã pret… | classe | BigHouseEntranceGameTest, BigHouseFoundationGameTest, BigHouseModBlueprintGameTest |
 | 127 | Ajudas de quem está sem tarefa do ofício, cada uma com um ofício fixo (autor 10-27, item… | cita | ColonyTorchesGameTest, MineLightRingGameTest |
 | 128 | Nenhuma profissão espera mais de 5 minutos por nada (autor 10-27, emenda 11-02): 300 s se… | cita | IdleWatchGameTest, WoolSupplyGameTest |
-| 129 | O nome sobre a cabeça tem a cor do estado (autor 10-27): laranja no ofício, azul em ajuda… | classe | ActionJournalGameTest, GradeWorkGameTest, IdleRoutineGameTest |
+| 129 | O nome sobre a cabeça tem a cor do estado (autor 10-27): laranja no ofício, azul em ajuda… | classe | ActionJournalGameTest, BuildersGameTest, GradeWorkGameTest |
 | 130 | Cinco animais no mesmo poste pedem curral, com prioridade (autor 10-27): o curral do esti… | cita | CrowdedPostGameTest |
 | 131 | O chão em volta da obra nova fica na altura da rua (autor 10-27; o anel e a rampa viraram… | cita | DuneCutGameTest |
 | 132 | As bancadas do mod têm painel e passivas (autor 10-27): shift+clique mostra titulares, es… | cita | BenchPassivesGameTest |
@@ -631,7 +631,7 @@ classe prova menos ainda.
 | 619 | O construtor que se aproxima não larga a peça (escolha do autor 23-12, jogo da 0.4.297: "… | cita | BuildersGameTest |
 | 620 | O segundo construtor a partir de 40 moradores (escolha do autor 24-12, opção C; emenda a… | cita | BuildersGameTest, ConstructionProjectTest, ProfessionGrowthTest |
 | 621 | O pastor segue tosquiando até 256 lãs (escolha do autor 23-12, jogo da 0.4.297: "corrigir… | cita | IdleFixesGameTest, TradeFlowGameTest |
-| 622 | Na terceira falha a árvore cai de longe (escolha do autor 23-12, jogo da 0.4.297: "depois… | cita | TradeFlowGameTest |
+| 622 | Na terceira falha a árvore cai de longe (escolha do autor 23-12, jogo da 0.4.297: "depois… | cita | LumberjackDetoursGameTest, TradeFlowGameTest |
 | 623 | O mineiro tenta um desvio curto antes de soltar a tarefa (escolha do autor 23-12, jogo da… | cita | MineDescentLeaseGameTest, TradeFlowGameTest |
 | 624 | A peça da obra só surge quando o material para de chegar (escolha do autor 23-12, jogo da… | cita | TradeFlowGameTest |
 | 625 | Estoque maior, e ajuda no chão em 30 segundos (escolha do autor 23-12, jogo da 0.4.297: "… | cita | ColonyCycleRunnerGameTest, IdleSupportGameTest, ItemStockGameTest |
@@ -818,3 +818,14 @@ classe prova menos ainda.
 | 806 | O Pastor não vai aonde não se chega a pé (opção C do autor 30-12; completa a Regra 736, q… | cita | ShepherdGameTest, WayBackGameTest |
 | 807 | A obra seguinte abre no lote que o Lenhador já limpou (opção C do autor 30-12, ADR-113; e… | cita | LotAheadGameTest |
 | 808 | Pergunta de caminho do mod não usa a navegação de quem anda (opção C do autor 30-12, ADR-… | cita | ArchitectureRulesTest, PathQuestionGameTest |
+| 809 | O baú do jogador é dele (DEC-106, escolha do autor de 02-12; opção C de 30-12; emenda as… | cita | PlayerChestsGameTest, VillageChestRuleTest, WorkMarksSavedDataTest |
+| 810 | O aldeão do jogador não é da vila (DEC-107, escolha do autor de 02-12; opção C de 30-12).… | cita | PlayerVillagersGameTest |
+| 811 | As tochas da vila são lidas por uma cópia (opção C do autor 30-12; completa a proteção co… | cita | ColonyTorchesGameTest |
+| 812 | O que a vila grava tem cópia de segurança (opção C do autor 30-12; critério de publicação… | cita | SaveBackupTest, SaveDuringPlayGameTest |
+| 813 | O Mineiro esgota o trecho de areia em que está (opção C do autor 30-12; completa a Regra… | cita | DesertQuarryGameTest |
+| 814 | Peça posta é trabalho (opção C do autor 30-12; completa a Regra 50). A peça que o Constru… | cita | BuildersGameTest |
+| 815 | O material que falta sai da vez de uma só vez (opção C do autor 30-12). Sem o material de… | cita | BuildersGameTest, ConstructionProjectMaterialWaitTest |
+| 816 | Quem coleta desiste do que não se aproxima (opção C do autor 30-12). O Fundidor, ou outro… | cita | SurfaceGatheringGameTest |
+| 817 | A fornada da reserva toma o tempo dela (opção C do autor 30-12; completa as Regras 50 e 5… | cita | SmelterAdvanceGameTest |
+| 818 | O mato longe espera a ronda do dia (opção C do autor 30-12; emenda a Regra 662). A mais d… | cita | WildHarvestGameTest |
+| 819 | O Lenhador deixa a árvore e fica com o pedido (opção C do autor 30-12; completa a Regra 5… | cita | LumberjackDetoursGameTest, LumberjackGameTest |

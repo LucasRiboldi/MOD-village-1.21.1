@@ -398,6 +398,7 @@ public final class ChestPlacer {
     private static boolean isCompliantChest(ServerWorld world, BlockPos spot, Direction opening) {
         BlockState state = world.getBlockState(spot);
         return state.isOf(Blocks.CHEST)
+                && !PlayerChests.isPlayers(world, spot) // Regra 809
                 && state.contains(Properties.HORIZONTAL_FACING)
                 && state.get(Properties.HORIZONTAL_FACING) == opening
                 && world.getBlockState(spot.up()).isAir()

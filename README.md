@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.352%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.353%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.352 alpha**, de 30-12, publicada no GitHub com JAR e SHA-256. Ela ainda espera o primeiro jogo do autor.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.352](docs/releases/v0.4.352.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.353 alpha**, de 30-12, que ainda espera o primeiro jogo do autor. A publicada no GitHub, com JAR e SHA-256, é a 0.4.352.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.353](docs/releases/v0.4.353.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,11 +79,13 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Jogue a **0.4.352 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
+Jogue a **0.4.353 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
 conferir:
 
 | Onde | O que olhar |
 | --- | --- |
+| Seus baús e aldeões | Se a vila deixa em paz o baú que você põe e usa o que tem uma placa com "vila"; se o aldeão com nome ou preso no seu cercado fica fora dela. |
+| Oficinas | Se o Fundidor e o Construtor passam menos tempo parados. |
 | Pastor | Se ele ainda fica parado dentro de casa ou embaixo de um telhado. |
 | Obra | Se a obra nova abre onde o Lenhador acabou de limpar. No deserto, se ela para por falta de arenito. |
 | Caminho | Se alguém ainda dá meia-volta, no trabalho ou no caminho de casa. |
@@ -1242,6 +1244,17 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 806 | **O Pastor não vai aonde não se chega a pé** (opção C do autor 30-12; completa a Regra 736, que só conferia a volta). Do telhado a ovelha desce e se volta à vila, mas a ele não se sobe. Antes da tosquia e da coleta, o mod confere também a ida, do centro até o animal: sobe até 2 blocos e desce até 3 por vez. Sem ida, o animal fica de lado como na Regra 328. O log diz `VC_NO_WAY_BACK … rule=806`. Candidata | `WayBackGameTest` |
 | 807 | **A obra seguinte abre no lote que o Lenhador já limpou** (opção C do autor 30-12, ADR-113; emenda a Regra 761). Nenhum dos lotes limpos antes da hora era usado: a escolha não contava a obra em curso e separava lugar para outra planta. Agora ela conta essa obra como pronta, com as camas dela, e a vila pergunta primeiro pelo lote guardado. Se a planta da vez não couber ou o lugar não servir mais, a busca segue como sempre. O log diz `VC_LOT_KEPT`. Candidata | `LotAheadGameTest` |
 | 808 | **Pergunta de caminho do mod não usa a navegação de quem anda** (opção C do autor 30-12, ADR-113; completa a Regra 804). Mina, curral, tosquia, árvore, rua e cama perguntam por `PathQuestion`, numa navegação só de sondagem. Só quem vai andar pelo caminho achado busca na navegação do morador, e um teste de arquitetura guarda a lista. Candidata | `PathQuestionGameTest`, `ArchitectureRulesTest` |
+| 809 | **O baú do jogador é dele** (DEC-106, escolha do autor de 02-12; opção C de 30-12; emenda as Regras 45 e 243). A vila não tira, não guarda, não dá a um trabalhador nem recolhe o baú ou o barril que o jogador pôs. Para emprestá-lo à vila, ele encosta nele uma placa com a palavra "vila". O baú duplo só é dele com as duas metades postas por ele. A marca vai ao save e sai quando o baú some. Candidata | `PlayerChestsGameTest`, `VillageChestRuleTest`, `WorkMarksSavedDataTest` |
+| 810 | **O aldeão do jogador não é da vila** (DEC-107, escolha do autor de 02-12; opção C de 30-12). A vila não adota o aldeão com nome dado pelo jogador, o que já fez troca com ele nem o preso num cercado dele, e solta o que ainda não tinha ofício. O trabalhador da vila que ganha nome continua trabalhando. Candidata | `PlayerVillagersGameTest` |
+| 811 | **As tochas da vila são lidas por uma cópia** (opção C do autor 30-12; completa a proteção contra monstros). A geração de terreno pergunta pelas tochas fora da linha do servidor, então a lista é trocada inteira a cada mudança, e nunca alterada no lugar. Candidata | `ColonyTorchesGameTest` |
+| 812 | **O que a vila grava tem cópia de segurança** (opção C do autor 30-12; critério de publicação). Ao abrir o mundo, cada arquivo do mod que se lê bem ganha uma cópia, e o que não se lê volta dela antes de o jogo olhar; o estragado fica guardado ao lado. Só toca nos arquivos do mod. Candidata | `SaveBackupTest`, `SaveDuringPlayGameTest` |
+| 813 | **O Mineiro esgota o trecho de areia em que está** (opção C do autor 30-12; completa a Regra 803). A pedreira do deserto procura primeiro a até oito blocos da última coluna cavada, na faixa de 12 a 32 blocos da vila, e só depois segue adiante. Antes, cada camada pedia uma volta na vila. Candidata | `DesertQuarryGameTest` |
+| 814 | **Peça posta é trabalho** (opção C do autor 30-12; completa a Regra 50). A peça que o Construtor põe, a que surge, o canteiro moldado e o piso do curral dão golpe de braço, vão ao diário e zeram o prazo da tarefa. Antes a tarefa caía no meio da obra, e moldar canteiro contava como parado. Candidata | `BuildersGameTest` |
+| 815 | **O material que falta sai da vez de uma só vez** (opção C do autor 30-12). Sem o material de uma peça, todas as peças dele ficam para depois juntas, e o Construtor passa à primeira que tem material. Antes ele gastava um segundo por peça só para adiá-la. Candidata | `BuildersGameTest`, `ConstructionProjectMaterialWaitTest` |
+| 816 | **Quem coleta desiste do que não se aproxima** (opção C do autor 30-12). O Fundidor, ou outro que busca areia, argila ou terra na superfície, larga o alvo depois de 15 segundos parado ou de 30 segundos sem chegar mais perto, mesmo andando. Antes, pular entre dois blocos zerava a conta. Candidata | `SurfaceGatheringGameTest` |
+| 817 | **A fornada da reserva toma o tempo dela** (opção C do autor 30-12; completa as Regras 50 e 532). O Fundidor sem pedido guarda até oito peças por vez e trabalha nelas na forja, um segundo por peça, como nas pedidas. Um pedido novo o tira dali. Antes a fornada saía num instante, e ele ficava parado. Candidata | `SmelterAdvanceGameTest` |
+| 818 | **O mato longe espera a ronda do dia** (opção C do autor 30-12; emenda a Regra 662). A mais de 16 blocos dele, o Fazendeiro só vai ao cacto, ao bambu, à baga e ao mel uma vez por dia, e então colhe tudo o que está maduro antes de voltar à roça. O que está perto segue a qualquer hora, e o ingrediente que a cozinha procura não espera (Regra 786). Candidata | `WildHarvestGameTest` |
+| 819 | **O Lenhador deixa a árvore e fica com o pedido** (opção C do autor 30-12; completa a Regra 576). Quando não chega à árvore e não há outra ao lado, ele a deixa de lado e procura mais longe com o mesmo pedido, até três árvores seguidas; na quarta, devolve o pedido. Antes ele devolvia na primeira e ficava até um minuto parado. Candidata | `LumberjackDetoursGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1541,6 +1554,10 @@ precisam **concordar**.
 | 498 | Emenda de 29-12 (Regra 801) | Depois do tronco pendurado e antes do bosque, o Lenhador sem tarefa poda a folha baixa da rua |
 | 650 | Emenda de 29-12 (Regra 797) | Na casa da vila gerada a altura vem do molde; a medida vale nas construções da colônia |
 | 770 | Emenda de 29-12 (Regra 802) | Dez segundos sem serviço ao lado, e o Zelador vai à coluna longe mesmo com rua por calçar |
+| 45 | Emenda de 30-12 (Regra 809) | O baú posto pelo jogador fica fora, a não ser com a placa "vila" encostada nele |
+| 243 | Emenda de 30-12 (Regra 809) | O baú posto pelo jogador não se abre, em nenhum lugar |
+| 662 | Emenda de 30-12 (Regra 818) | O mato a mais de 16 blocos do Fazendeiro espera uma ronda por dia |
+| 576 | Emenda de 30-12 (Regra 819) | Sem outra árvore ao lado, ele procura mais longe com o mesmo pedido, até três vezes |
 
 ---
 

@@ -188,11 +188,11 @@ public final class ChestSpawner {
     private record BedInStructure(BlockPos foot, BlockBox structure) {
     }
 
-    /** O baú registrado ainda é um baú? Quebrado pelo jogador, deixa de valer. */
+    /** O baú registrado ainda é um baú da vila? Quebrado, ou trocado por um do jogador (Regra 809), deixa de valer. */
     public static boolean stillStands(ServerWorld world, ColonyPos chest) {
         BlockPos at = MinecraftTypeAdapter.toBlockPos(chest);
 
         return !world.getChunkManager().isChunkLoaded(at.getX() >> 4, at.getZ() >> 4)
-                || world.getBlockState(at).isOf(Blocks.CHEST);
+                || (world.getBlockState(at).isOf(Blocks.CHEST) && !PlayerChests.isPlayers(world, at));
     }
 }

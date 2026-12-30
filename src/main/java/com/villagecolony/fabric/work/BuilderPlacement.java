@@ -116,6 +116,7 @@ public final class BuilderPlacement {
 
         if (BuriedPieces.shapePenFloor(world, project, block, target)) {
             project.markPlaced(block);
+            laid(world, job, workerId, block, target, "pen floor");
             return true;
         }
 
@@ -141,6 +142,7 @@ public final class BuilderPlacement {
             project.markPlaced(block);
             com.villagecolony.fabric.integration.Supplies.record(com.villagecolony.core.coordination.SupplyException.SHAPED_GROUND, project.colonyId(),
                     block.block().path(), 1);
+            laid(world, job, workerId, block, target, "shaped from the ground");
 
             return true;
         }
@@ -242,12 +244,7 @@ public final class BuilderPlacement {
             project.markPlaced(block);
             com.villagecolony.fabric.integration.Supplies.record(com.villagecolony.core.coordination.SupplyException.APPEARING_PIECE, project.colonyId(),
                     block.block().path(), 1);
-            ActionJournal.action(workerId, "PLACED", block.block().path(), 1, target, "appeared");
-            job.placed++;
-
-            if (world.getEntity(workerId) instanceof VillagerEntity builder) {
-                builder.swingHand(Hand.MAIN_HAND);
-            }
+            laid(world, job, workerId, block, target, "appeared");
 
             return true;
         }
@@ -256,14 +253,15 @@ public final class BuilderPlacement {
             // Falta de material: a peça espera de lado e a obra segue pelas
             // outras (autor, 2026-10-08 — o celeiro parou 817 blocos por um
             // funil). Volta quando o material chega (reconsiderDeferredPieces).
-            if (project.hasAnotherPieceThan(block)) {
-                project.deferForMaterial(block);
-                ActionJournal.action(workerId, "SET_ASIDE", block.block().path(), 1, target, "no material");
+            // As outras do mesmo material vão junto, sem ele ir a cada uma para nada (Regra 815).
+            if (project.hasOtherMaterialThan(block)) {
+                int aside = project.deferMaterial(block.block());
+                ActionJournal.action(workerId, "SET_ASIDE", block.block().path(), aside, target, "no material");
 
                 VillageColonyMod.LOGGER.info(
-                        "Project {} sets {} at {} aside — not in the colony chests yet; it goes on"
+                        "Project {} sets {} of {} aside, first at {} — not in the colony chests yet; it goes on"
                                 + " with the next piece",
-                        project.id(), block.block(), target.toShortString());
+                        project.id(), aside, block.block(), target.toShortString());
 
                 return true;
             }
@@ -290,13 +288,7 @@ public final class BuilderPlacement {
         BuriedPieces.placeSecondHalf(world, project.blueprint(), block, target, placed);
 
         project.markPlaced(block);
-        ActionJournal.action(workerId, "PLACED", block.block().path(), 1, target, "");
-        job.placed++;
-
-        // O gesto de assentar — e o sinal de "trabalhando" do WorkTime (Regra 50).
-        if (world.getEntity(workerId) instanceof VillagerEntity builder) {
-            builder.swingHand(Hand.MAIN_HAND);
-        }
+        laid(world, job, workerId, block, target, "");
 
         // A única passagem em que uma peça de verdade encosta no mundo,
         // e é por isso que a conta da barreira sai daqui: as outras
@@ -304,6 +296,17 @@ public final class BuilderPlacement {
         // assentado. Sem este número o relatório da sessão absolvia a
         // Regra 28 sem ter tido o que medir — o E31.
         return true;
+    }
+
+    /** Peça resolvida pelas mãos dele, posta ou moldada: é o sinal de trabalho e zera o prazo da tarefa (Regras 50 e 814). */
+    private static void laid(ServerWorld world, Job job, UUID workerId, BlueprintBlock block, BlockPos target, String how) {
+        ActionJournal.action(workerId, "PLACED", block.block().path(), 1, target, how);
+        job.placed++;
+        TaskProgressWatch.progressed(job.task);
+
+        if (world.getEntity(workerId) instanceof VillagerEntity builder) {
+            builder.swingHand(Hand.MAIN_HAND);
+        }
     }
 
     /** Dá baixa na peça presente, inclusive madeira equivalente (Regra 262). */

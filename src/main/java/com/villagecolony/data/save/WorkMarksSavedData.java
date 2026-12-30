@@ -45,9 +45,11 @@ public final class WorkMarksSavedData extends PersistentState {
     /** As colunas em que o jogador tirou planta — regra do autor, 2026-10-11. */
     static final String PLAYER_CLEARED = "playerClearedPlants";
     static final String PLAYER_GROUND = "playerGround";
+    static final String PLAYER_CHESTS = "playerChests";
 
     private final List<Long> playerCleared = new ArrayList<>();
     private final List<Long> playerGround = new ArrayList<>();
+    private final List<Long> playerChests = new ArrayList<>();
 
     /**
      * O caminho da boca da mina até onde ele estava, em posições compactadas
@@ -166,6 +168,18 @@ public final class WorkMarksSavedData extends PersistentState {
         return List.copyOf(playerGround);
     }
 
+    /** Os baús e barris que o jogador pôs (Regra 809). */
+    public void syncPlayerChests(Collection<Long> current) {
+        playerChests.clear();
+        playerChests.addAll(current);
+
+        markDirty();
+    }
+
+    public List<Long> playerChests() {
+        return List.copyOf(playerChests);
+    }
+
     @Override
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         NbtList list = new NbtList();
@@ -211,6 +225,7 @@ public final class WorkMarksSavedData extends PersistentState {
         nbt.put(MINE_TRAILS, trails);
         nbt.putLongArray(PLAYER_CLEARED, playerCleared.stream().mapToLong(Long::longValue).toArray());
         nbt.putLongArray(PLAYER_GROUND, playerGround.stream().mapToLong(Long::longValue).toArray());
+        nbt.putLongArray(PLAYER_CHESTS, playerChests.stream().mapToLong(Long::longValue).toArray());
 
         return nbt;
     }
@@ -265,6 +280,10 @@ public final class WorkMarksSavedData extends PersistentState {
 
         for (long column : nbt.getLongArray(PLAYER_GROUND)) {
             data.playerGround.add(column);
+        }
+
+        for (long chest : nbt.getLongArray(PLAYER_CHESTS)) {
+            data.playerChests.add(chest);
         }
 
         NbtCompound attempts = nbt.getCompound(SUPPLY_ATTEMPTS);

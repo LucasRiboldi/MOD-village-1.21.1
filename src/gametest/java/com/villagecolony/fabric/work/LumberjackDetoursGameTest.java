@@ -106,6 +106,58 @@ public class LumberjackDetoursGameTest implements FabricGameTest {
     }
 
     /** Regra 576: perder a passagem com o pedido em andamento dá vez a uma árvore alcançável. */
+    /** Regra 819: sem outra árvore ao lado, ele fica com o pedido e procura mais longe; só depois de três é que o devolve. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumber_keeps_request", tickLimit = 40)
+    public void aLumberjackKeepsTheRequestWhenHeLeavesATree(TestContext context) {
+        var world = context.getWorld();
+        // Uma árvore por vez: na terceira falha da mesma árvore vale a Regra 622, que a corta de longe.
+        List<BlockPos> trees = List.of(new BlockPos(2, 6, 2), new BlockPos(6, 6, 2), new BlockPos(2, 6, 6), new BlockPos(6, 6, 6));
+        BlockPos chest = new BlockPos(1, 2, 1);
+
+        context.setBlockState(chest, Blocks.CHEST.getDefaultState());
+        for (BlockPos tree : trees) {
+            context.setBlockState(tree.down(), Blocks.DIRT.getDefaultState());
+            for (int y = 0; y < 4; y++) {
+                context.setBlockState(tree.up(y), Blocks.OAK_LOG.getDefaultState());
+            }
+            context.setBlockState(tree.up(3).north(), Blocks.OAK_LEAVES.getDefaultState());
+        }
+
+        VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, new BlockPos(4, 2, 4));
+        villager.setAiDisabled(true);
+        UUID workerId = villager.getUuid();
+        Task task = VillageColonyMod.TASKS.create(
+                UUID.randomUUID(), TaskType.COLLECT_WOOD, TaskPriority.PRODUCTION, ResourceType.OAK_LOG, 4);
+        task.reserveFor(workerId);
+        task.start();
+        var storage = WorkerStorage.of(workerId, MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(chest)));
+        var job = new LumberjackWork.Job(task, villager.getBlockPos());
+
+        try {
+            for (int left = 1; left <= TreeSearchRest.TREES_LEFT; left++) {
+                BlockPos tree = context.getAbsolutePos(trees.get(left - 1));
+                job.plan = TreeHarvester.plan(world, tree);
+                var outcome = LumberjackDetours.recoverOrGiveUp(world, villager, job, storage, "teste");
+                context.assertTrue(outcome == LumberjackWork.Outcome.WORKED && task.isHeld() && job.plan == null,
+                        "Regra 819: na árvore " + left + " ele devolveu o pedido");
+                context.assertTrue(TreeMarks.isOutOfReach(world, tree),
+                        "a árvore sem acesso não ficou de lado");
+            }
+
+            job.plan = TreeHarvester.plan(world, context.getAbsolutePos(trees.getLast()));
+            context.assertTrue(LumberjackDetours.recoverOrGiveUp(world, villager, job, storage, "teste")
+                    == LumberjackWork.Outcome.DONE && !task.isHeld(), "depois de três árvores ele devia devolver o pedido");
+        } finally {
+            if (job.plan != null) {
+                TreeClaims.unclaim(job.plan);
+            }
+            WorkTargets.clear(workerId);
+            VillageColonyMod.TASKS.remove(task.id());
+            villager.discard();
+        }
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumber_route_lost", tickLimit = 880)
     public void aLumberjackFellsAnotherTreeWhenItsRouteCloses(TestContext context) {
         BlockPos first = new BlockPos(13, 2, 4);

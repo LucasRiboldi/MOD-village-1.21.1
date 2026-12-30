@@ -68,6 +68,51 @@ public class DesertQuarryGameTest implements FabricGameTest {
     }
 
     /**
+     * Regra 813: o mineiro esgota o trecho em que está, camada por camada, antes de dar a volta na vila. Aqui há areia dos
+     * dois lados da caixa, e a coluna seguinte do anel fica sempre mais longe.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "desert_quarry", tickLimit = 20)
+    public void theMinerEmptiesThePatchBeforeWalkingAroundTheVillage(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 102, 1));
+        int y = origin.getY();
+        UUID colony = UUID.randomUUID();
+        VillageBounds box = new VillageBounds(origin.getX() + 14, y, origin.getZ() + 14,
+                origin.getX() + 16, y + 5, origin.getZ() + 16);
+
+        forceChunks(world, origin, true);
+
+        try {
+            for (BlockPos at : BlockPos.iterate(origin.down(2), origin.add(4, 0, 4))) {
+                world.setBlockState(at, Blocks.SAND.getDefaultState(), 18);
+                world.setBlockState(at.add(SIZE - 4, 0, 0), Blocks.SAND.getDefaultState(), 18);
+            }
+
+            BlockPos last = null;
+            int farthest = 0;
+
+            for (int dug = 0; dug < 30; dug++) {
+                BlockPos at = DesertQuarry.pick(world, colony, box, y).orElseThrow();
+                if (last != null) {
+                    farthest = Math.max(farthest, Math.max(Math.abs(at.getX() - last.getX()), Math.abs(at.getZ() - last.getZ())));
+                }
+                last = at;
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), 18);
+            }
+
+            context.assertTrue(farthest <= 5, "Regra 813: com areia ao lado, a pedreira mandou o mineiro a " + farthest + " blocos");
+        } finally {
+            for (BlockPos at : BlockPos.iterate(origin.down(6), origin.add(SIZE, 2, SIZE))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), 18);
+            }
+
+            forceChunks(world, origin, false);
+        }
+
+        context.complete();
+    }
+
+    /**
      * Regra 803: a caixa da vila cresce durante o jogo, e a pedreira continua onde estava. O número da coluna muda com a caixa,
      * e o mineiro atravessava a vila para começar do outro lado.
      */

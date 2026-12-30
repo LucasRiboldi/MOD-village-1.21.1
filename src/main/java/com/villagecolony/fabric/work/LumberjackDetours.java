@@ -71,7 +71,7 @@ final class LumberjackDetours {
         return true;
     }
 
-    /** Regras 576 e 622: sem caminho, tenta outra árvore sem devolver o pedido; na terceira falha, corta esta de longe. */
+    /** Regras 576, 622 e 819: sem caminho, tenta outra árvore sem devolver o pedido; na terceira falha, corta esta de longe. */
     static LumberjackWork.Outcome recoverOrGiveUp(ServerWorld world, VillagerEntity villager,
             LumberjackWork.Job job, WorkerStorage storage, String why) {
         if (TreeChoice.shouldMarkUnreachable(job) && !job.fromAfar && TreeApproach.failedEnough(world, job.plan.base())) {
@@ -90,8 +90,27 @@ final class LumberjackDetours {
                 job.stall.reset();
                 return result;
             }
+            if (job.rest.leavesTree()) {
+                leaveForAnother(world, villager, job, why);
+                return LumberjackWork.Outcome.WORKED;
+            }
         }
         return giveUp(world, villager, job, why);
+    }
+
+    /** Sem outra árvore ao lado, ele deixa esta de lado e procura mais longe com o mesmo pedido (Regra 819). */
+    private static void leaveForAnother(ServerWorld world, VillagerEntity villager, LumberjackWork.Job job, String why) {
+        BlockPos tree = job.plan.base();
+
+        TreeMarks.markUnreachable(world, tree);
+        leaveIntactTree(world, villager, job.plan);
+        job.plan = null;
+        job.stall.reset();
+        job.stalled = 0;
+        WorkTargets.clear(villager.getUuid());
+        ActionJournal.action(villager.getUuid(), "SET_ASIDE", "tree", 0, tree, why);
+        VillageColonyMod.LOGGER.info("Lumberjack {} {} on the tree at {} — it looks for another one rule=819",
+                LumberjackReport.shortId(villager.getUuid()), why, tree.toShortString());
     }
 
     /** Um plano intacto sai sem acionar a finalização reservada ao corte em andamento. */

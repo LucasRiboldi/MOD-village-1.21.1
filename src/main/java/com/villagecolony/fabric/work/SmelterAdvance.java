@@ -33,7 +33,7 @@ import java.util.UUID;
  */
 public final class SmelterAdvance {
 
-    /** Quantos cada fundidor ocioso funde por ciclo. */
+    /** Quantos cada fundidor ocioso funde por ciclo; ele trabalha neles na forja ({@link ReserveShift}, Regra 817). */
     static final int PER_SMELTER = 8;
 
     /** Quanto do cru fica nos baús além do que a obra pede (Regra 349). */
@@ -74,6 +74,7 @@ public final class SmelterAdvance {
                 stockLog.stockResult(world, colony, worker, "smelter_advance", chests.isEmpty(), made);
                 if (made > 0) {
                     WorkTime.produced(worker.villagerId(), world.getTime());
+                    ReserveShift.begin(worker.villagerId(), made);
                     smelted += made;
                 }
             }

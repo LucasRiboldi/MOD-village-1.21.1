@@ -9,6 +9,7 @@ import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.BlockBreakTime;
 import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.EditLedger;
+import com.villagecolony.fabric.integration.PlayerChests;
 import com.villagecolony.fabric.integration.MineFlooding;
 import com.villagecolony.fabric.integration.MineLighting;
 import net.minecraft.block.Block;
@@ -179,7 +180,7 @@ final class MineSalvage {
         BlockState state = world.getBlockState(at);
         return MineFinds.isFind(world, at, state)
                 && !mine.graph().protectsBunker(MinecraftTypeAdapter.toColonyPos(at))
-                && !EditLedger.isPlayers(at) && BlockProtection.mayBreak(world, at, state);
+                && !EditLedger.isPlayers(at) && !PlayerChests.isPlayers(world, at) && BlockProtection.mayBreak(world, at, state);
     }
 
     /** Uma tocha por passagem no primeiro ponto escuro do trecho: monstro não nasce onde eles trabalham (Regra 353). */

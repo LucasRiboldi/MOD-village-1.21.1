@@ -303,7 +303,7 @@ public final class WorkTime {
         walker.still = moved ? 0 : walker.still + 1;
         walker.last = here;
         walker.hasTask = !VillageColonyMod.TASKS.assignedTo(id).isEmpty() || GroundPickup.isHelping(id)
-                || BuilderPaving.isPaving(id) || PathPaving.isPaving(id) || IdleHelps.isHelping(id)
+                || ReserveShift.isWorking(id) || BuilderPaving.isPaving(id) || PathPaving.isPaving(id) || IdleHelps.isHelping(id)
                 || ShepherdHerding.isHerding(id) || ShepherdRound.isWalking(id) || ShepherdCull.isWalking(id) || FarmRound.isOnRound(id)
                 || BuildingUpkeep.isVisiting(id) || ShepherdPenGrace.isLeaving(id);
         boolean swinging = swungSinceLastSample(villager);

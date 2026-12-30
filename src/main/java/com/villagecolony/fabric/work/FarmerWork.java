@@ -270,6 +270,9 @@ public final class FarmerWork {
             if (FarmerKitchen.aim(world, villager, job, storage.get())) {
                 return;
             }
+            if (WildHarvest.onRound(world, villager, job, storage.get())) { // Regra 818
+                return;
+            }
             FarmerChores.findWork(world, workerId, job, storage.get());
 
             // Sem colheita nem canteiro: colhe o mato, aduba ou cuida do compostor (Regras 662 e 310).

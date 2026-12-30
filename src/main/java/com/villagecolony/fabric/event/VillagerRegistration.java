@@ -115,7 +115,8 @@ final class VillagerRegistration {
         }
 
         VillagerScanner.ScanResult result = VillagerScanner.scan(
-                world, colony, around, VillageColonyMod.WORKERS, VillageColonyMod.STORAGES);
+                world, colony, around, VillageColonyMod.WORKERS, VillageColonyMod.STORAGES,
+                com.villagecolony.fabric.work.PlayerPen::holds);
 
         result.housingNeeded().forEach(workerId -> WorkerHousingNeeds.mark(colony.id(), workerId));
         result.housingResolved().forEach(workerId -> WorkerHousingNeeds.resolve(colony.id(), workerId));

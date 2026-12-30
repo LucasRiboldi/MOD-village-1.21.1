@@ -210,7 +210,8 @@ public final class MineMouth {
                 for (Direction side : Direction.Type.HORIZONTAL) {
                     BlockPos at = mouth.offset(side, out).down(drop);
 
-                    if (world.getBlockState(at).isOf(Blocks.CHEST)) {
+                    // O baú que o jogador pôs ali é dele (Regra 809).
+                    if (world.getBlockState(at).isOf(Blocks.CHEST) && !PlayerChests.isPlayers(world, at)) {
                         return Optional.of(at);
                     }
                 }

@@ -77,6 +77,44 @@ public class WildHarvestGameTest implements FabricGameTest {
         });
     }
 
+    /** Regra 818: o mato longe se colhe todo numa ronda por dia; perto dele, a qualquer hora. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wild_harvest_round", tickLimit = 20)
+    public void theFarPlantsWaitForOneRoundADay(TestContext context) {
+        run(context, new BlockPos(2_485_000, FLOOR, 2_000_000), (world, middle, farmer, job, storage) -> {
+            BlockPos first = middle.add(10, 1, 0);
+            BlockPos second = middle.add(10, 1, 9);
+            long hour = world.getTimeOfDay();
+
+            for (BlockPos foot : List.of(first, second)) {
+                world.setBlockState(foot.down(), Blocks.SAND.getDefaultState());
+                stack(world, foot, Blocks.CACTUS, 2);
+            }
+
+            try {
+                farmer.setPosition(middle.add(-11, 1, 0).toCenterPos());
+                context.assertFalse(WildHarvest.onRound(world, farmer, job, storage), "ele começou o dia já em ronda");
+                context.assertTrue(WildHarvest.aim(world, farmer, job, storage), "Regra 818: a primeira ronda do dia não saiu");
+                WildHarvest.harvest(world, farmer, job, storage);
+                context.assertTrue(WildHarvest.onRound(world, farmer, job, storage),
+                        "Regra 818: com outro cacto maduro, ele voltou à roça no meio da ronda");
+                WildHarvest.harvest(world, farmer, job, storage);
+                context.assertFalse(WildHarvest.onRound(world, farmer, job, storage), "a ronda não acabou");
+
+                stack(world, first, Blocks.CACTUS, 2);
+                context.assertFalse(WildHarvest.aim(world, farmer, job, storage),
+                        "Regra 818: ele saiu de novo no mesmo dia por um cacto só");
+                farmer.setPosition(middle.add(0, 1, 0).toCenterPos());
+                context.assertTrue(WildHarvest.aim(world, farmer, job, storage), "o cacto perto dele ficou sem colheita");
+                FarmerWork.release(farmer.getUuid(), job);
+                farmer.setPosition(middle.add(-11, 1, 0).toCenterPos());
+                world.setTimeOfDay(hour + 24_000L);
+                context.assertTrue(WildHarvest.aim(world, farmer, job, storage), "Regra 818: no dia seguinte não houve ronda");
+            } finally {
+                world.setTimeOfDay(hour);
+            }
+        });
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wild_harvest_reserve", tickLimit = 20)
     public void theFarmerLeavesTheYoungPlantAndStopsAtTheReserve(TestContext context) {
         run(context, new BlockPos(2_481_000, FLOOR, 2_000_000), (world, middle, farmer, job, storage) -> {

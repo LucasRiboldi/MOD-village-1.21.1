@@ -63,6 +63,50 @@ public class SmelterAdvanceGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 817: o fundidor trabalha na fornada da reserva, uma peça por vez, e para quando ela acaba. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "smelter_advance_shift", tickLimit = 40)
+    public void theReserveBatchTakesItsTime(TestContext context) {
+        ServerWorld world = context.getWorld();
+        com.villagecolony.gametest.Arena.holdWorkTime(context, net.minecraft.entity.ai.brain.Schedule.WORK_TIME);
+        BlockPos chestAt = context.getAbsolutePos(new BlockPos(1, 2, 1));
+        ColonyPos chest = MinecraftTypeAdapter.toColonyPos(chestAt);
+        Colony colony = Colony.create(UUID.randomUUID(), chest);
+        var villager = ColonyFixture.spawnAtWorld(context, net.minecraft.entity.EntityType.VILLAGER, chestAt.east(2));
+        villager.setBreedingAge(0);
+        villager.setAiDisabled(true);
+        UUID smelter = villager.getUuid();
+        VillageColonyMod.COLONIES.register(colony);
+        VillageColonyMod.WORKERS.register(smelter, colony.id()).assign(ProfessionType.SMELTER);
+        ColonyFixture owned = ColonyFixture.create().owning(colony).owning(smelter);
+        VillageColonyMod.STORAGES.register(WorkerStorage.of(smelter, chest));
+        world.setBlockState(chestAt, Blocks.CHEST.getDefaultState());
+        var inventory = (Inventory) world.getBlockEntity(chestAt);
+        inventory.setStack(0, new ItemStack(Items.SANDSTONE, 16));
+        try {
+            int made = SmelterAdvance.smeltForIdleSmelters(world, colony);
+            WorkTime.swungSinceLastSample(villager);
+            int blows = 0;
+            int busy = 0;
+
+            for (int tick = 0; tick < 2 * made * SmelterWork.TICKS_PER_PIECE; tick++) {
+                ReserveShift.tick(world);
+                busy += ReserveShift.isWorking(smelter) ? 1 : 0;
+                blows += WorkTime.swungSinceLastSample(villager) ? 1 : 0;
+            }
+
+            context.assertTrue(made == 8 && blows == made,
+                    "Regra 817: a fornada de " + made + " peças pedia um golpe por peça, houve " + blows);
+            context.assertTrue(busy == made * SmelterWork.TICKS_PER_PIECE - 1, "a fornada durou " + busy + " tiques");
+        } finally {
+            inventory.clear();
+            world.setBlockState(chestAt, Blocks.AIR.getDefaultState());
+            villager.discard();
+            owned.cleanUp();
+        }
+
+        context.complete();
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "smelter_advance_catalog", tickLimit = 20)
     public void anIdleSmelterStocksTerracottaAndReplenishesIt(TestContext context) {
         ServerWorld world = context.getWorld();

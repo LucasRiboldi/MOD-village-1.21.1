@@ -120,7 +120,7 @@ public final class WorkerNameplate {
      * <p>Compara o <b>texto</b>, e não o estilo: é o mesmo nome com ou
      * sem cor, e é isso que permite pintar o que já estava escrito.
      */
-    private static boolean isColonyLabel(Text name) {
+    static boolean isColonyLabel(Text name) {
         String written = name.getString();
 
         // <b>A placa da obra passou por aqui</b>, entre 09-15 e 09-16. Ela

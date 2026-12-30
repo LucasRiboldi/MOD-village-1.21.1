@@ -2,6 +2,7 @@ package com.villagecolony.core.storage.model;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -75,6 +76,15 @@ class VillageChestRuleTest {
         assertTrue(VillageChestRule.mayTake(Optional.of("Chest")));
         assertTrue(VillageChestRule.mayTake(Optional.of("Baú")));
         assertTrue(VillageChestRule.mayTake(Optional.of("Large Chest")));
+    }
+
+    /** A placa libera o baú do jogador com a palavra inteira, em qualquer linha e caixa (Regra 809). */
+    @Test
+    void theSignSharesTheChestOnlyWithTheWholeWord() {
+        assertTrue(VillageChestRule.sharedBy(List.of("", "Baú da VILA", "", "")));
+        assertTrue(VillageChestRule.sharedBy(List.of("colônia")));
+        assertFalse(VillageChestRule.sharedBy(List.of("", "", "", "")));
+        assertFalse(VillageChestRule.sharedBy(List.of("vilarejo", "privado")));
     }
 
     /** Nome só de espaços é nome vazio, e não tranca o baú. */

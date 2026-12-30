@@ -63,7 +63,7 @@ public final class SmelterWork {
     }
 
     /** Quantos tiques uma peça leva para fundir. */
-    private static final int TICKS_PER_PIECE = 20;
+    static final int TICKS_PER_PIECE = 20;
 
     private static final Map<UUID, Job> JOBS = new HashMap<>();
 
@@ -143,6 +143,7 @@ public final class SmelterWork {
     /** Um tique de fundição para cada fundidor com trabalho aberto. */
     public static void tick(ServerWorld world) {
         SmelterForge.dim(world);
+        ReserveShift.tick(world); // Regra 817
 
         if (JOBS.isEmpty()) {
             return;

@@ -142,7 +142,7 @@ public final class VillageChests {
      * centro enquanto ela não foi medida.
      *
      * <p>Livre quer dizer: não é de trabalhador nenhum, desta colônia ou de
-     * outra, e não foi nomeado pelo jogador.
+     * outra, e não foi posto (Regra 809) nem nomeado pelo jogador.
      *
      * <p>A varredura cara sai de {@link #CACHE_TICKS}; o que é barato e
      * pode mudar a qualquer momento é conferido de novo aqui, baú por baú.
@@ -185,8 +185,8 @@ public final class VillageChests {
                 continue;
             }
 
-            if (!VillageChestRule.mayTake(nameOf(chest))) {
-                // Nomeado pelo jogador: é dele, e a colônia passa longe.
+            if (PlayerChests.isPlayers(world, pos) || !VillageChestRule.mayTake(nameOf(chest))) {
+                // Posto (Regra 809) ou nomeado pelo jogador: é dele, e a colônia passa longe.
                 continue;
             }
 
@@ -204,6 +204,7 @@ public final class VillageChests {
             WorldChunk chunk = world.getChunkManager().getWorldChunk(pos.getX() >> 4, pos.getZ() >> 4);
 
             if (chunk != null && chunk.getBlockEntities().get(pos) instanceof BarrelBlockEntity barrel
+                    && !PlayerChests.isPlayers(world, pos)
                     && VillageChestRule.mayTake(Optional.ofNullable(barrel.getCustomName()).map(name -> name.getString()))) {
                 found.add(MinecraftTypeAdapter.toColonyPos(pos));
             }

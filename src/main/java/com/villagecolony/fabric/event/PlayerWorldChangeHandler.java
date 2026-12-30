@@ -115,6 +115,9 @@ public final class PlayerWorldChangeHandler {
             // O chão natural que o jogador pôs também fica (Regra 334).
             com.villagecolony.fabric.integration.PlayerGround.placed(pos, entry.getValue(), world.getBlockState(pos));
 
+            // O baú que o jogador pôs é dele (Regra 809).
+            com.villagecolony.fabric.integration.PlayerChests.placed(world, pos, entry.getValue(), world.getBlockState(pos));
+
             // O conflito com o mod (Regra 345): o que o jogador pôs ou trocou na vila.
             if (com.villagecolony.fabric.integration.EditLedger.inAnyVillage(pos)) {
                 com.villagecolony.fabric.integration.EditLedger.player(world, pos, entry.getValue(), world.getBlockState(pos));

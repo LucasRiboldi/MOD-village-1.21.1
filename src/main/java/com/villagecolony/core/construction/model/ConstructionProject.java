@@ -323,9 +323,17 @@ public final class ConstructionProject {
         deferred.put(position, new DeferredPiece(position, block.block(), SkipReason.WAITING_MATERIAL, "material"));
     }
 
-    /** Se há outra peça a pôr além desta, fora as que esperam de lado. */
-    public boolean hasAnotherPieceThan(BlueprintBlock block) {
-        return remaining.stream().anyMatch(other -> !other.equals(block)
+    /** Regra 815: esta e todas as outras do mesmo material esperam de lado juntas. Devolve quantas. */
+    public int deferMaterial(ResourceId material) {
+        List<BlueprintBlock> missing = remaining.stream()
+                .filter(piece -> piece.block().equals(material) && !deferred.containsKey(worldPositionOf(piece))).toList();
+        missing.forEach(this::deferForMaterial);
+        return missing.size();
+    }
+
+    /** Se há peça de outro material a pôr, fora as que esperam de lado. */
+    public boolean hasOtherMaterialThan(BlueprintBlock block) {
+        return remaining.stream().anyMatch(other -> !other.block().equals(block.block())
                 && !deferred.containsKey(worldPositionOf(other)));
     }
 

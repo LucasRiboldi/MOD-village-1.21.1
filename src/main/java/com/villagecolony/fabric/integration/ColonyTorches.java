@@ -91,6 +91,11 @@ public final class ColonyTorches {
 
         ServerWorld world = access.toServerWorld();
 
+        // Regra 811: a geração do mundo pergunta de outra linha de execução, e nada daqui pode ser lido fora da do servidor.
+        if (!world.getServer().isOnThread()) {
+            return false;
+        }
+
         if (inASafeMine(world, pos)) {
             return true;
         }

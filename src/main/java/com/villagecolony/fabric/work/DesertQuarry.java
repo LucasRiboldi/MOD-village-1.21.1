@@ -47,7 +47,10 @@ final class DesertQuarry {
 
     private static final Set<Block> SAND = Set.of(Blocks.SAND, Blocks.SANDSTONE, Blocks.RED_SAND, Blocks.RED_SANDSTONE);
 
-    /** Onde a busca parou, por colônia: a coluna, e não o número dela, que muda quando a caixa da vila cresce (Regra 803). */
+    /** Até quantos blocos da última coluna cavada o mineiro procura antes de seguir o anel em volta da vila (Regra 813). */
+    static final int NEAR = 8;
+
+    /** A última coluna dada, por colônia: a posição, e não o número dela, que muda quando a caixa da vila cresce (Regra 803). */
     private static final Map<UUID, BlockPos> CURSOR = new HashMap<>();
 
     static {
@@ -98,15 +101,27 @@ final class DesertQuarry {
         return pick(world, colony.id(), colony.bounds().get(), colony.center().y());
     }
 
-    /** A busca em anéis em volta da caixa, de dentro para fora, retomando do cursor da colônia. */
+    /**
+     * O próximo bloco da pedreira: primeiro perto do último, para o mineiro esgotar o trecho, camada por camada, em vez de dar a
+     * volta na vila (Regra 813); depois em anéis em volta da caixa, de dentro para fora, de onde a colônia parou.
+     */
     static Optional<BlockPos> pick(ServerWorld world, UUID colonyId, VillageBounds box, int centerY) {
+        BlockPos last = CURSOR.get(colonyId);
+        Optional<BlockPos> near = last == null ? Optional.empty() : nearby(world, box, last, centerY);
+
+        if (near.isPresent()) {
+            CURSOR.put(colonyId, new BlockPos(near.get().getX(), 0, near.get().getZ()));
+
+            return near;
+        }
+
         int total = 0;
 
         for (int ring = FIRST_RING; ring <= BAND; ring++) {
             total += perimeter(box, ring);
         }
 
-        int start = startAt(box, total, CURSOR.get(colonyId));
+        int start = startAt(box, total, last);
 
         for (int step = 0; step < Math.min(BUDGET, total); step++) {
             int index = (start + step) % total;
@@ -115,7 +130,7 @@ final class DesertQuarry {
                     .filter(at -> !MineMarks.isOutOfReach(world, at));
 
             if (found.isPresent()) {
-                CURSOR.put(colonyId, columnAt(box, (index + 1) % total)); // o mineiro seguinte pega a coluna ao lado
+                CURSOR.put(colonyId, column);
 
                 return found;
             }
@@ -124,6 +139,38 @@ final class DesertQuarry {
         CURSOR.put(colonyId, columnAt(box, (start + BUDGET) % total));
 
         return Optional.empty();
+    }
+
+    /** O bloco que serve mais perto da última coluna, menos ela: outro mineiro pode ainda estar a cavá-la (Regra 813). */
+    private static Optional<BlockPos> nearby(ServerWorld world, VillageBounds box, BlockPos last, int centerY) {
+        for (int radius = 1; radius <= NEAR; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    BlockPos column = new BlockPos(last.getX() + dx, 0, last.getZ() + dz);
+
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != radius || !isInBand(box, column)) {
+                        continue;
+                    }
+
+                    Optional<BlockPos> found = shavable(world, column, centerY).filter(at -> !MineMarks.isOutOfReach(world, at));
+
+                    if (found.isPresent()) {
+                        return found;
+                    }
+                }
+            }
+        }
+
+        return Optional.empty();
+    }
+
+    /** Se esta coluna fica entre {@value #FIRST_RING} e {@value #BAND} blocos da caixa da vila. */
+    private static boolean isInBand(VillageBounds box, BlockPos column) {
+        int outX = Math.max(box.minX() - column.getX(), column.getX() - box.maxX());
+        int outZ = Math.max(box.minZ() - column.getZ(), column.getZ() - box.maxZ());
+        int ring = Math.max(outX, outZ);
+
+        return ring >= FIRST_RING && ring <= BAND;
     }
 
     /** O número, nesta caixa, da coluna mais perto de onde a busca parou; a primeira, se ela ainda não começou. */

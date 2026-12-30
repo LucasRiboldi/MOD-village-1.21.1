@@ -38,6 +38,9 @@ public class ColonyTorchesGameTest implements FabricGameTest {
                     "o nascimento natural perto devia ser barrado");
             context.assertFalse(ColonyTorches.suppresses(world, SpawnReason.SPAWNER, torch.add(5, 0, 5)),
                     "o criador de monstro não é barrado");
+            context.assertFalse(java.util.concurrent.CompletableFuture.supplyAsync(
+                            () -> ColonyTorches.suppresses(world, SpawnReason.NATURAL, torch.add(5, 0, 5))).join(),
+                    "Regra 811: a geração do mundo leu as tochas da vila de outra linha de execução");
 
             world.breakBlock(torch, false);
 

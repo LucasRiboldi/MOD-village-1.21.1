@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.integration;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.storage.model.VillageChestRule;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.storage.service.StorageRegistry;
 import com.villagecolony.core.worker.model.ProfessionType;
@@ -11,6 +12,7 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.util.hit.BlockHitResult;
@@ -248,7 +250,7 @@ public final class ChestScanner {
                 for (Map.Entry<BlockPos, BlockEntity> entry
                         : chunk.getBlockEntities().entrySet()) {
 
-                    if (!(entry.getValue() instanceof ChestBlockEntity)) {
+                    if (!(entry.getValue() instanceof ChestBlockEntity box)) {
                         continue;
                     }
 
@@ -269,6 +271,12 @@ public final class ChestScanner {
                     }
 
                     if (BigHouseFoundation.belongsToDifferentHouse(bed, pos)) {
+                        continue;
+                    }
+
+                    // O baú que o jogador pôs ou nomeou não vira baú de trabalhador (Regra 809).
+                    if (PlayerChests.isPlayers(world, pos)
+                            || !VillageChestRule.mayTake(Optional.ofNullable(box.getCustomName()).map(Text::getString))) {
                         continue;
                     }
 

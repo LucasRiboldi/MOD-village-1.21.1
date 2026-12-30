@@ -61,6 +61,21 @@ public final class SaveDuringPlayGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Salvar o mundo põe a cópia de segurança do arquivo das colônias em dia (Regra 812). */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "save_during_play")
+    public void savingTheWorldAlsoKeepsACopyOfTheColonies(TestContext context) throws java.io.IOException {
+        MinecraftServer server = context.getWorld().getServer();
+        java.nio.file.Path copy = ServerLifecycleHandler.backupOf(server).resolve(ColonySavedData.KEY + ".dat");
+        java.nio.file.Files.deleteIfExists(copy);
+        ColonySavedData.get(server).markDirty();
+        context.getWorld().getPersistentStateManager().save();
+
+        ServerLifecycleEvents.AFTER_SAVE.invoker().onAfterSave(server, false, false);
+
+        context.assertTrue(java.nio.file.Files.exists(copy), "Regra 812: o salvamento não guardou a cópia das colônias");
+        context.complete();
+    }
+
     private static boolean isSaved(MinecraftServer server, UUID colonyId) {
         return ColonySavedData.get(server).colonies().stream().anyMatch(saved -> saved.id().equals(colonyId));
     }

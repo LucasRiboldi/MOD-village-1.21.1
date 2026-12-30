@@ -38,7 +38,7 @@ class ConstructionProjectMaterialWaitTest {
 
     @Test
     void aPieceWaitingForMaterialLetsTheNextOneThrough() {
-        assertTrue(project.hasAnotherPieceThan(hopper));
+        assertTrue(project.hasOtherMaterialThan(hopper));
 
         project.deferForMaterial(hopper);
 
@@ -47,11 +47,33 @@ class ConstructionProjectMaterialWaitTest {
         assertEquals(2, project.remainingCount(), "a peça de lado deixou de contar como pendente");
     }
 
+    /** Regra 815: a falta é do material, e não da peça. */
+    @Test
+    void everyPieceOfTheMissingMaterialWaitsTogether() {
+        BlueprintBlock second = new BlueprintBlock(new ColonyPos(2, 0, 0), HOPPER);
+        project = ConstructionProject.plan(UUID.randomUUID(),
+                Blueprint.of(HOUSE, List.of(hopper, second, cobble)), new ColonyPos(10, 64, 10));
+
+        assertEquals(2, project.deferMaterial(HOPPER));
+        assertEquals(cobble, project.nextBlock().orElseThrow());
+        assertEquals(0, project.deferMaterial(HOPPER), "a peça já de lado contou de novo");
+        assertFalse(project.hasOtherMaterialThan(cobble));
+    }
+
+    /** Regra 815: só com peças do mesmo material a obra espera por ele, em vez de pôr todas de lado. */
+    @Test
+    void piecesOfTheSameMaterialAreNotSomethingElseToDo() {
+        project = ConstructionProject.plan(UUID.randomUUID(),
+                Blueprint.of(HOUSE, List.of(hopper, new BlueprintBlock(new ColonyPos(2, 0, 0), HOPPER))), new ColonyPos(10, 64, 10));
+
+        assertFalse(project.hasOtherMaterialThan(hopper));
+    }
+
     @Test
     void theLastPieceHasNothingToGoOnWith() {
         project.deferForMaterial(hopper);
 
-        assertFalse(project.hasAnotherPieceThan(cobble), "a última peça achou outra para seguir");
+        assertFalse(project.hasOtherMaterialThan(cobble), "a última peça achou outra para seguir");
     }
 
     @Test

@@ -176,6 +176,86 @@ public final class BuildersGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 814: pôr peça é progresso; o prazo de cinco minutos não tira a tarefa de quem constrói. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "builders_progress", tickLimit = 40)
+    public void theBuilderWhoKeepsPlacingKeepsTheTask(TestContext context) {
+        assertThatThePieceIsWork(context, new BlueprintBlock(new ColonyPos(0, 0, 0), PLANKS), Blocks.OAK_PLANKS);
+    }
+
+    /** Regra 814: o canteiro moldado no lugar também é trabalho, e aparece como tal. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "builders_shaping", tickLimit = 40)
+    public void shapingTheFieldIsWork(TestContext context) {
+        assertThatThePieceIsWork(context, new BlueprintBlock(new ColonyPos(0, 0, 0), ResourceId.vanilla("farmland")), Blocks.FARMLAND);
+    }
+
+    private static void assertThatThePieceIsWork(TestContext context, BlueprintBlock piece, net.minecraft.block.Block expected) {
+        BlueprintBlock far = new BlueprintBlock(new ColonyPos(20, 0, 0), PLANKS);
+        Site site = new Site(context, new BlockPos(7, FLOOR + 1, 4), 1, new BlockPos(4, FLOOR + 1, 4), List.of(piece, far));
+
+        try {
+            VillagerEntity builder = site.builders.getFirst();
+            Task task = VillageColonyMod.TASKS.create(site.fixture.colony().id(), TaskType.BUILD, TaskPriority.CONSTRUCTION,
+                    ResourceType.OAK_PLANKS, 2);
+            task.reserveFor(builder.getUuid());
+            BuilderWork.Job job = new BuilderWork.Job(task, site.project.id());
+            BuilderWork.JOBS.put(builder.getUuid(), job);
+            BlockPos target = MinecraftTypeAdapter.toBlockPos(site.project.worldPositionOf(piece));
+
+            for (long second = 1; second < TaskProgressWatch.LIMIT_SECONDS; second++) {
+                TaskProgressWatch.sample(site.world, builder.getUuid(), WorkTime.State.WORK);
+            }
+            WorkTime.swungSinceLastSample(builder);
+
+            for (int step = 0; step <= BuilderWork.TICKS_PER_BLOCK && !site.world.getBlockState(target).isOf(expected); step++) {
+                BuilderWork.step(site.world, builder.getUuid(), job);
+            }
+
+            context.assertTrue(site.world.getBlockState(target).isOf(expected), "o cenário pede a peça posta, há " + site.world.getBlockState(target));
+            context.assertTrue(WorkTime.swungSinceLastSample(builder), "Regra 814: ele pôs a peça e o relógio o contou como parado");
+            TaskProgressWatch.sample(site.world, builder.getUuid(), WorkTime.State.WORK);
+            context.assertTrue(job.task.isHeld(), "Regra 814: ele acabou de pôr uma peça e perdeu a tarefa por falta de progresso");
+        } finally {
+            site.cleanUp();
+        }
+
+        context.complete();
+    }
+
+    /** Regra 815: faltou o material de uma peça, todas as do mesmo material saem da frente juntas. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "builders_missing", tickLimit = 40)
+    public void theMissingMaterialIsSetAsideAtOnce(TestContext context) {
+        List<BlueprintBlock> pieces = new java.util.ArrayList<>();
+        for (int x = 0; x < 3; x++) {
+            for (int z = 0; z < 4; z++) {
+                pieces.add(new BlueprintBlock(new ColonyPos(x, 0, z), ResourceId.vanilla("smooth_sandstone")));
+            }
+        }
+        BlueprintBlock planks = new BlueprintBlock(new ColonyPos(0, 1, 0), PLANKS);
+        pieces.add(planks);
+        Site site = new Site(context, new BlockPos(6, FLOOR + 1, 3), 1, new BlockPos(4, FLOOR + 1, 4), pieces);
+
+        try {
+            BuilderWork.Job job = site.job(0);
+            VillagerEntity builder = site.builders.getFirst();
+            BlockPos target = MinecraftTypeAdapter.toBlockPos(site.project.worldPositionOf(planks));
+            int step = 0;
+
+            while (!site.world.getBlockState(target).isOf(Blocks.OAK_PLANKS) && step < 20 * BuilderWork.TICKS_PER_BLOCK) {
+                BuilderWork.step(site.world, builder.getUuid(), job);
+                step++;
+            }
+
+            context.assertTrue(step <= 3 * BuilderWork.TICKS_PER_BLOCK,
+                    "Regra 815: ele gastou " + step + " tiques com peças do arenito que não há antes de pôr a tábua que há");
+            context.assertTrue(site.project.deferredPieces().size() == 12,
+                    "as doze peças de arenito deviam esperar de lado, esperam " + site.project.deferredPieces().size());
+        } finally {
+            site.cleanUp();
+        }
+
+        context.complete();
+    }
+
     /** Peças de sobra para o construtor trocar de uma para outra durante todo o teste. */
     private static List<BlueprintBlock> manyPieces() {
         List<BlueprintBlock> pieces = new java.util.ArrayList<>();

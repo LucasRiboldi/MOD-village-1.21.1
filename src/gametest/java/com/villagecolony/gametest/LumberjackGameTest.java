@@ -1287,18 +1287,16 @@ public class LumberjackGameTest implements FabricGameTest {
      * cinco segundos. O autor autorizou encurtar o limite em 2026-08-15,
      * e é isso que este teste faz.
      *
-     * <p>Prova as duas coisas que o guarda faz, e a segunda entrou com a
-     * Regra 9: a tarefa volta para a fila, <b>e</b> a árvore é esquecida.
-     * Sem a segunda, a busca reescolhe a mesma árvore no ciclo seguinte —
-     * ela é a mais próxima, e a busca é determinística — e o lenhador
-     * seguinte trava no mesmo lugar.
+     * <p>Prova as duas coisas que o guarda faz: a árvore é esquecida
+     * (Regra 9), senão a busca, que é determinística, reescolhe a mesma; e
+     * o pedido fica com ele, que procura outra árvore (Regra 819).
      *
      * <p>O lenhador começa ao lado da árvore, no alto de uma torre.
      * Depois de reservar o tronco, ele perde o acesso antes de cortar.
      */
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumber_stall_guard_the_stall_guard_returns_the_task_and_forgets_the_tree",
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lumber_stall_guard_forgets_the_tree",
             tickLimit = 400)
-    public void theStallGuardReturnsTheTaskAndForgetsTheTree(TestContext context) {
+    public void theStallGuardForgetsTheTreeAndKeepsTheRequest(TestContext context) {
         // Alta o bastante para o pulo de 2 (Regra 159) não pôr o tronco ao alcance (LumberjackWork.REACH) do chão.
         BlockPos marooned = new BlockPos(4, 8, 4);
         BlockPos chest = new BlockPos(2, 2, 2);
@@ -1427,27 +1425,13 @@ public class LumberjackGameTest implements FabricGameTest {
             try {
                 context.assertTrue(lostAccess[0], "o lenhador não reservou a árvore antes de perder o acesso");
                 context.assertTrue(
-                        task.state() == TaskState.AVAILABLE,
-                        "o guarda não devolveu a tarefa à fila — ela está em " + task.state());
+                        task.isHeld() && task.executor().filter(villager.getUuid()::equals).isPresent(),
+                        "Regra 819: na primeira árvore sem acesso ele devolveu o pedido — ele está em " + task.state());
 
-                context.assertTrue(
-                        task.executor().isEmpty(),
-                        "a tarefa voltou à fila e continua com dono");
-
-                // A segunda metade da Regra 9, que o javadoc acima
-                // prometia desde sempre e ninguém conferia — 2026-08-26.
-                //
-                // Sem ela, a tarefa volta para a fila e a busca reescolhe
-                // esta mesma árvore: ela é a mais próxima e a busca é
-                // determinística. Trocaria de trabalhador, e não de
-                // problema. Quem prova o filtro é
-                // theTreeMarkedOutOfReachIsSkipped, que marca à mão; o
-                // que faltava provar é que o guarda MARCA.
                 context.assertTrue(
                         TreeMarks.isOutOfReach(world, context.getAbsolutePos(marooned)),
-                        "o guarda devolveu a tarefa e não esqueceu a árvore de "
-                                + marooned.toShortString()
-                                + " — o substituto vai travar no mesmo lugar");
+                        "o guarda falou e não esqueceu a árvore de " + marooned.toShortString()
+                                + " — ele vai travar no mesmo lugar");
                 // <b>Procurado pelo trabalhador, e não pelo sufixo da
                 // frase</b> — achado do gauntlet-verifier na iteração 2.
                 // Os lotes de gametest rodam concorrentes, e uma busca por
@@ -1504,7 +1488,7 @@ public class LumberjackGameTest implements FabricGameTest {
      * da colônia ia embora tora por tora, e o construtor parava por falta
      * de {@code oak_log}.
      *
-     * <p><b>O espelho de {@link #theStallGuardReturnsTheTaskAndForgetsTheTree}</b>,
+     * <p><b>O espelho de {@link #theStallGuardForgetsTheTreeAndKeepsTheRequest}</b>,
      * e os dois precisam existir: aquele prova que o guarda pega quem está
      * travado, este que ele solta quem está trabalhando. Um guarda que
      * nunca fala e um que fala sempre erram de formas diferentes.
@@ -1679,7 +1663,8 @@ public class LumberjackGameTest implements FabricGameTest {
             String who = LumberjackReport.shortId(workerId);
 
             for (String line : lines) {
-                if (line.contains(who) && line.contains("wood task returned to the queue")) {
+                if (line.contains(who)
+                        && (line.contains("wood task returned to the queue") || line.contains("rule=819"))) {
                     return line;
                 }
             }

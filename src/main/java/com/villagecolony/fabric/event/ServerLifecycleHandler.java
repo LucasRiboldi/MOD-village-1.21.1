@@ -6,6 +6,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.telemetry.model.ActivityTrace;
 import com.villagecolony.core.worker.model.Worker;
 import com.villagecolony.fabric.world.ColonyDay;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,6 +17,7 @@ import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.service.ConstructionService;
 import com.villagecolony.data.save.ColonySavedData;
+import com.villagecolony.data.save.SaveBackup;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.data.save.WorkMarksSavedData;
@@ -28,6 +30,7 @@ import com.villagecolony.fabric.integration.SweepPersistence;
 import com.villagecolony.fabric.integration.SweepLog;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.WorldSavePath;
 
 /**
  * Registra os eventos de ciclo de vida do servidor.
@@ -48,9 +51,27 @@ public final class ServerLifecycleHandler {
     }
 
     public static void register() {
+        ServerLifecycleEvents.SERVER_STARTING.register(ServerLifecycleHandler::secureSaves);
         ServerLifecycleEvents.SERVER_STARTED.register(ServerLifecycleHandler::onServerStarted);
+        ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> SaveBackup.protect(dataOf(server), backupOf(server)));
         ServerLifecycleEvents.BEFORE_SAVE.register(ServerLifecycleHandler::onBeforeSave);
         ServerLifecycleEvents.SERVER_STOPPING.register(ServerLifecycleHandler::onServerStopping);
+    }
+
+    /** Antes de o jogo ler o mundo: devolve o arquivo da vila que se estragou e guarda a cópia dos bons (Regra 812). */
+    static void secureSaves(MinecraftServer server) {
+        int recovered = SaveBackup.recover(dataOf(server), backupOf(server)).size();
+        SaveBackup.rotate(backupOf(server));
+        VillageColonyMod.LOGGER.info("VC_SAVE_BACKUP result=ready recovered={} copied={}",
+                recovered, SaveBackup.protect(dataOf(server), backupOf(server)));
+    }
+
+    static Path dataOf(MinecraftServer server) {
+        return server.getSavePath(WorldSavePath.ROOT).resolve("data");
+    }
+
+    static Path backupOf(MinecraftServer server) {
+        return server.getSavePath(WorldSavePath.ROOT).resolve("villagecolony").resolve("backup");
     }
 
     /** Só para o GameTest da proteção do fechamento. */
@@ -97,6 +118,7 @@ public final class ServerLifecycleHandler {
         com.villagecolony.fabric.integration.PlayerClearedPlants.restore(
                 WorkMarksSavedData.get(server).playerCleared());
         com.villagecolony.fabric.integration.PlayerGround.restore(WorkMarksSavedData.get(server).playerGround());
+        com.villagecolony.fabric.integration.PlayerChests.restore(WorkMarksSavedData.get(server).playerChests());
 
         // O caminho de volta de quem estava debaixo da terra — F-3, 2026-10-02.
         MineReturn.restore(WorkMarksSavedData.get(server).mineTrails().stream()
@@ -306,6 +328,7 @@ public final class ServerLifecycleHandler {
         WorkMarksSavedData.get(server).syncPlayerCleared(
                 com.villagecolony.fabric.integration.PlayerClearedPlants.snapshot());
         WorkMarksSavedData.get(server).syncPlayerGround(com.villagecolony.fabric.integration.PlayerGround.snapshot());
+        WorkMarksSavedData.get(server).syncPlayerChests(com.villagecolony.fabric.integration.PlayerChests.snapshot());
         WorkMarksSavedData.get(server).syncMineTrails(MineReturn.snapshot().entrySet().stream()
                 .map(trail -> new WorkMarksSavedData.WorkerTrail(trail.getKey(),
                         java.util.Arrays.stream(trail.getValue()).boxed().toList()))

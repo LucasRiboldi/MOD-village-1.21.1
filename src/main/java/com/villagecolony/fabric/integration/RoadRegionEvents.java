@@ -108,6 +108,7 @@ public final class RoadRegionEvents {
 
         FreeZoneMap.treeChanged(pos, before, after);
         StructureLeaves.changed(pos, before, after);
+        PlayerChests.changed(pos, before, after);
         boolean markerChange = (before.getBlock() instanceof RoadMarkerBlock) != (after.getBlock() instanceof RoadMarkerBlock);
         boolean roadChange = markerChange || matters(world, pos, before, after);
         // Dois blocos sólidos podem ter apoio e proteção diferentes, sem alterar a presença de colisão.

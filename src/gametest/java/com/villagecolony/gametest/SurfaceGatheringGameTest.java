@@ -480,6 +480,64 @@ public class SurfaceGatheringGameTest implements FabricGameTest {
         });
     }
 
+    /** Regra 816: quem pula entre dois blocos sem chegar mais perto da areia a larga em trinta segundos. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "surface_no_nearer", tickLimit = 100)
+    public void theGathererLeavesTheSandHeNeverGetsNearerTo(TestContext context) {
+        var world = context.getWorld();
+        Colony colony = surfaceColony(context, 5L, FarthestVillageSector.PROTECTED_RADIUS);
+        ColonyFixture owned = ColonyFixture.create().owning(colony);
+        BlockPos sand = context.getAbsolutePos(TARGET);
+        BlockPos stand = sand.offset(FIXTURE_SECTOR.rotateYClockwise(), 2);
+
+        world.setBlockState(sand.down(), Blocks.SANDSTONE.getDefaultState());
+        world.setBlockState(sand, Blocks.SAND.getDefaultState());
+        world.setBlockState(sand.up(), Blocks.AIR.getDefaultState());
+        world.setBlockState(stand.down(), Blocks.SANDSTONE.getDefaultState());
+        VillagerEntity villager = EntityType.VILLAGER.create(world);
+        villager.setBreedingAge(0);
+        villager.setNoGravity(true);
+        // Fora do alcance da pá: ele ainda anda até a areia.
+        villager.refreshPositionAndAngles(stand.getX() + 0.5, stand.getY() + 9, stand.getZ() + 0.5, 0.0f, 0.0f);
+        context.assertTrue(world.spawnEntity(villager), "não foi possível criar o fundidor no setor de coleta");
+        context.runAtTick(1, () -> {
+            UUID id = villager.getUuid();
+            try {
+                Worker worker = VillageColonyMod.WORKERS.register(id, colony.id());
+                worker.assign(ProfessionType.SMELTER);
+                VillageColonyMod.STORAGES.register(WorkerStorage.of(id, colony.center()));
+                owned.owning(id);
+                WorkerEquipment.equip(world, List.of(worker));
+                Task task = VillageColonyMod.TASKS.create(colony.id(), TaskType.COLLECT_SURFACE_RESOURCE,
+                        TaskPriority.PRODUCTION, ResourceType.SAND, 1);
+                task.reserveFor(id);
+                context.assertTrue(SurfaceGatheringWork.run(world, colony) == 1, "o coletor não abriu a tarefa: " + task.state());
+
+                for (int tick = 0; tick < 80 && com.villagecolony.fabric.brain.WorkTargets.of(id).isEmpty(); tick++) {
+                    SurfaceGatheringWork.tick(world);
+                }
+                context.assertTrue(com.villagecolony.fabric.brain.WorkTargets.of(id).filter(sand::equals).isPresent(),
+                        "o cenário precisa do fundidor a caminho da areia");
+
+                double x = villager.getX();
+                int step = 0;
+
+                while (task.state() != TaskState.AVAILABLE && step < 2_000) {
+                    villager.refreshPositionAndAngles(x + (step / 40) % 2, villager.getY(), villager.getZ(), 0.0f, 0.0f);
+                    SurfaceGatheringWork.tick(world);
+                    step++;
+                }
+
+                context.assertTrue(task.state() == TaskState.AVAILABLE,
+                        "Regra 816: ele pulou entre dois blocos por " + step + " tiques e seguiu atrás da mesma areia");
+                context.assertTrue(step > 300, "ele largou a areia cedo demais, no passo " + step);
+            } finally {
+                owned.cleanUp();
+                villager.discard();
+            }
+            context.complete();
+        });
+    }
+
     /** Regra 699: o coletor resgatado duas vezes da mesma água larga aquela areia, e não volta a cair por ela. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "surface_water_loop", tickLimit = 100)
     public void theGathererLeavesTheSandThatKeepsDroppingHimInTheWater(TestContext context) {

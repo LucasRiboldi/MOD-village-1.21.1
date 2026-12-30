@@ -15,7 +15,11 @@ final class TreeSearchRest {
     /** Depois da área inteira sem árvore, em tiques: o ritmo do ciclo da colônia. */
     static final int LONG = 600;
 
+    /** Quantas árvores a que não chegou ele deixa de lado, em seguida, sem devolver o pedido (Regra 819). */
+    static final int TREES_LEFT = 3;
+
     private int empty;
+    private int left;
     private long until;
 
     /** Se ainda não é hora de buscar de novo. */
@@ -33,6 +37,15 @@ final class TreeSearchRest {
     void foundOne() {
         empty = 0;
         until = 0;
+    }
+
+    /** Se ele deixa esta árvore e busca outra com o mesmo pedido; a conta recomeça na árvore cortada (Regra 819). */
+    boolean leavesTree() {
+        return ++left <= TREES_LEFT;
+    }
+
+    void felledOne() {
+        left = 0;
     }
 
     /** Quantas buscas seguidas não deram em nada. */
