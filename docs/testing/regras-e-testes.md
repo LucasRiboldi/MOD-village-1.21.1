@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 704
+- **Cita a regra:** 705
 - **Só usa a classe indicada:** 93
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -829,3 +829,4 @@ classe prova menos ainda.
 | 817 | A fornada da reserva toma o tempo dela (opção C do autor 30-12; completa as Regras 50 e 5… | cita | SmelterAdvanceGameTest |
 | 818 | O mato longe espera a ronda do dia (opção C do autor 30-12; emenda a Regra 662). A mais d… | cita | WildHarvestGameTest |
 | 819 | O Lenhador deixa a árvore e fica com o pedido (opção C do autor 30-12; completa a Regra 5… | cita | LumberjackDetoursGameTest, LumberjackGameTest |
+| 820 | Quem dorme no bunker e trabalha mais fundo também sai pela porta (opção C do autor 30-12,… | cita | MineBunkerFreeGameTest |

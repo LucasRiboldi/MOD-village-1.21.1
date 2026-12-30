@@ -23,8 +23,6 @@ Só o que está aberto, por ordem de importância para a versão 1.0. O que foi 
 
 - [ ] 🔴 Tempo perdido acima de 15% (Regra 51). As Regras 814 a 819 atacam Construtor, Fundidor e Lenhador; o efeito
   se prova no próximo jogo (`time_ledger.py`).
-- [ ] 🟡 **Fazendeiro da taiga colheu menos na 0.4.354 simulada** (427 e 461 colheitas contra 589 na 0.4.353, sem mudança no trabalho dele). Repetir a
-  simulação e, se cair de novo, achar a causa.
 - [ ] 🟠 Pastor em vila de morro: na simulação do deserto o curral fica a 70 blocos das casas e 27 acima, e cada animal
   solto custa uma viagem de cerca de 1.700 tiques. Levar mais de um por viagem mexe em toda a travessia da porteira (M).
 - [ ] 🟠 Plantação grande longe da pequena: o Fazendeiro anda entre as duas. Falta o autor escolher se o lote da
