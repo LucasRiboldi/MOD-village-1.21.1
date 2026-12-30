@@ -18,6 +18,15 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.351] — candidata de 2026-12-29
+
+- **Altura das casas.** O nascimento do mundo e o nivelamento usam a mesma conta, lida do molde da casa (Regra 797, ADR-112).
+- **Estoque.** O baú que um trabalhador deixou cheio ao lado de uma cama volta a contar (Regra 798), e a vila guarda quatro de cada peça de oficina, em vez de 48 (Regra 799).
+- **Pastor.** Traz para o curral a ovelha solta que acabou de tosquiar (Regra 800).
+- **Lenhador.** Sem pedido, poda a folha baixa em cima da rua (Regra 801).
+- **Zelador.** Não fica parado esperando pela rua que outro vai calçar (Regra 802).
+- **Pedreira do deserto.** Continua onde parou quando a vila cresce (Regra 803).
+
 ## [0.4.350] — candidata de 2026-12-29
 
 - **Todos os ofícios.** Uma pergunta "há caminho até lá?" não muda mais para onde o trabalhador anda: ele dava meia-volta quando uma porta abria ou um bloco mudava perto (Regra 804).

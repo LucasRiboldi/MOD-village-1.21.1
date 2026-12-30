@@ -7,6 +7,7 @@ import com.villagecolony.core.construction.model.GradeCorridors;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.core.construction.model.GradeSides;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.integration.PieceLevels;
 import com.villagecolony.fabric.world.GeneratedVillages;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 import java.util.function.IntSupplier;
 
@@ -33,12 +35,13 @@ final class GradeAnchors {
 
     /**
      * Uma estrutura do plano: a caixa, se é da colônia, se é o curral grande, se é obra aberta, se é curral e, na plantação da
-     * vila gerada, a altura do chão dela (Regra 794).
+     * vila gerada, a altura do chão dela (Regra 794); na casa da vila gerada, a altura da rua que o molde dá (Regra 797).
      */
-    record Structure(BlockBox box, boolean colonyBuilt, boolean largePen, boolean open, boolean pen, OptionalInt farmFloor) {
+    record Structure(BlockBox box, boolean colonyBuilt, boolean largePen, boolean open, boolean pen, OptionalInt farmFloor,
+                     OptionalInt street) {
 
         Structure(BlockBox box, boolean colonyBuilt, boolean largePen, boolean open, boolean pen) {
-            this(box, colonyBuilt, largePen, open, pen, OptionalInt.empty());
+            this(box, colonyBuilt, largePen, open, pen, OptionalInt.empty(), OptionalInt.empty());
         }
 
         Structure(BlockBox box, boolean colonyBuilt, boolean largePen) {
@@ -70,12 +73,16 @@ final class GradeAnchors {
                         open.blueprint().size().y() - 1, open.blueprint().size().z() - 1)), true, false, true,
                 PenPlans.isPen(open.blueprint().id()))));
 
+        Map<BlockBox, Integer> streets = PieceLevels.streetsAt(world, hub.getX(), hub.getZ());
+
         for (BlockBox piece : GeneratedVillages.structuresAt(world, hub.getX(), hub.getZ())) {
-            structures.add(new Structure(piece, false, false));
+            Integer street = streets.get(piece);
+            structures.add(new Structure(piece, false, false, false, false, OptionalInt.empty(),
+                    street == null ? OptionalInt.empty() : OptionalInt.of(street)));
         }
 
         for (GeneratedVillages.Ground farm : GeneratedVillages.farmGroundsAt(world, hub.getX(), hub.getZ())) {
-            structures.add(new Structure(farm.box(), false, false, false, false, OptionalInt.of(farm.floor())));
+            structures.add(new Structure(farm.box(), false, false, false, false, OptionalInt.of(farm.floor()), OptionalInt.empty()));
         }
 
         return structures;
@@ -83,7 +90,7 @@ final class GradeAnchors {
 
     /**
      * A faixa em volta da estrutura, na altura da entrada dela, e a frente de cada porta. A entrada é o piso mais baixo
-     * das portas, rente à soleira, e fica o mesmo depois de decidido (Regras 650 e 743); sem porta, a base da construção da colônia pronta, ou a mediana do chão da faixa na peça da vila gerada
+     * das portas, rente à soleira, e fica o mesmo depois de decidido (Regras 650 e 743); na casa da vila gerada, a rua do molde (Regra 797); sem porta, a base da construção da colônia pronta, ou a mediana do chão da faixa na peça da vila gerada
      * e na obra aberta, cuja base fica abaixo do chão com a fundação (Regra 368). A plantação da vila gerada tem a altura do chão
      * dela, um degrau abaixo da terra arada, e o chão solto dentro da caixa vai junto (Regra 794).
      *
@@ -170,11 +177,21 @@ final class GradeAnchors {
         }
     }
 
-    /** A altura medida em cima de um objeto, e não no chão, só vale enquanto ele está ali: não fica guardada (Regra 795). */
+    /**
+     * A altura da rua desta construção. Na casa da vila gerada é a do molde (Regra 797, ADR-112). Nas outras é a medida, e a que
+     * foi medida em cima de um objeto só vale enquanto ele está ali: não fica guardada (Regra 795).
+     */
     private static int levelOf(ServerWorld world, Structure structure, List<DoorFronts.Entrance> entrances, IntSupplier ground,
                                GradeMemory.Levels levels) {
         if (structure.farm()) {
             return structure.farmFloor().getAsInt();
+        }
+
+        if (structure.street().isPresent()) {
+            int street = structure.street().getAsInt();
+
+            // Um abaixo da rua do molde é degrau, e fica; o que foi medido acima dela é coisa ou terra na frente da porta.
+            return entrances.stream().mapToInt(DoorFronts.Entrance::level).min().orElse(street) == street - 1 ? street - 1 : street;
         }
 
         if (entrances.isEmpty()) {

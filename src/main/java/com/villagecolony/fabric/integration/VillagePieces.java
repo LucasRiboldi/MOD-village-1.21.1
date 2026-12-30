@@ -114,11 +114,10 @@ final class VillagePieces {
             if (piece instanceof PoolStructurePiece pool
                     && pool.getPoolElement().getProjection() == StructurePool.Projection.RIGID) {
                 BlockBox box = piece.getBoundingBox();
-                int floor = floorOf(pool);
+                int floor = com.villagecolony.fabric.world.GeneratedVillages.floorOf(pool);
                 java.util.Map<Long, Integer> doors = templates == null ? java.util.Map.of()
                         : DoorFronts.of(pool, templates, registries);
-                // Com degrau na porta, a rua fica um abaixo do piso, com a entrada (Regra 313); mais do que isso é porão.
-                int street = Math.max(floor - 1, doors.values().stream().mapToInt(Integer::intValue).min().orElse(floor));
+                int street = PieceLevels.streetOf(floor, doors);
                 rigid.add(new Rigid(pool, new VillageBlend.Area(box.getMinX() - minX, box.getMinZ() - minZ,
                         box.getMaxX() - minX, box.getMaxZ() - minZ), floor, street - floor, !doors.isEmpty()));
             }
@@ -239,11 +238,6 @@ final class VillagePieces {
                 }
             }
         }
-    }
-
-    /** O piso da peça: o bloco de baixo do nível de chão dela. */
-    private static int floorOf(PoolStructurePiece piece) {
-        return piece.getBoundingBox().getMinY() + piece.getGroundLevelDelta() - 1;
     }
 
     private static int cells(VillageBlend.Area area) {

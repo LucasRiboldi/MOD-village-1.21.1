@@ -93,3 +93,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [109](ADR-109-salas-de-arenito.md) | As salas de arenito saem da descida reta da mina do deserto | Aceita, candidata até o próximo jogo (0.4.345, Regra 782) | |
 | [110](ADR-110-cozinha-do-fazendeiro.md) | A cozinha do Fazendeiro, a procura do ingrediente e o registro de comida | Aceita, candidata até o próximo jogo (0.4.346, Regras 784 a 787) | |
 | [111](ADR-111-moradores-e-coluna-pronta.md) | O adulto sem ofício é morador, e a coluna pronta descansa | Aceita, candidata até o próximo jogo (0.4.347, Regras 788 a 790) | |
+| [112](ADR-112-altura-da-casa-pelo-molde.md) | A altura da casa da vila gerada vem do molde, em uma conta só | Aceita, candidata até o próximo jogo (0.4.351, Regra 797) | |

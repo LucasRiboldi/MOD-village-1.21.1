@@ -66,4 +66,48 @@ public class DesertQuarryGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /**
+     * Regra 803: a caixa da vila cresce durante o jogo, e a pedreira continua onde estava. O número da coluna muda com a caixa,
+     * e o mineiro atravessava a vila para começar do outro lado.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "desert_quarry", tickLimit = 20)
+    public void theQuarryStaysWhereItWasWhenTheVillageGrows(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 102, 1));
+        int y = origin.getY();
+        int x = origin.getX();
+        int z = origin.getZ();
+        UUID colony = UUID.randomUUID();
+
+        forceChunks(world, origin, true);
+
+        try {
+            for (BlockPos at : BlockPos.iterate(origin, origin.add(SIZE, 0, SIZE))) {
+                world.setBlockState(at, Blocks.SAND.getDefaultState(), 18);
+            }
+
+            VillageBounds box = new VillageBounds(x + 14, y, z + 14, x + 16, y + 5, z + 16);
+            BlockPos last = BlockPos.ORIGIN;
+
+            for (int dug = 0; dug < 40; dug++) {
+                last = DesertQuarry.pick(world, colony, box, y).orElseThrow();
+                world.setBlockState(last, Blocks.AIR.getDefaultState(), 18);
+            }
+
+            VillageBounds grown = new VillageBounds(x + 13, y, z + 13, x + 17, y + 5, z + 17);
+            BlockPos next = DesertQuarry.pick(world, colony, grown, y).orElseThrow();
+
+            context.assertTrue(Math.max(Math.abs(next.getX() - last.getX()), Math.abs(next.getZ() - last.getZ())) <= 4,
+                    "Regra 803: a vila cresceu um bloco e a pedreira pulou de " + last.toShortString() + " para " + next.toShortString());
+        } finally {
+            for (BlockPos at : BlockPos.iterate(origin.down(6), origin.add(SIZE, 2, SIZE))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState(), 18);
+            }
+
+            forceChunks(world, origin, false);
+        }
+
+        context.complete();
+    }
 }

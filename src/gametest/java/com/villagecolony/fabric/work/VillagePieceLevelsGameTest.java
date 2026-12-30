@@ -14,8 +14,12 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.StructurePlacementData;
+import net.minecraft.structure.StructureTemplate;
+import net.minecraft.structure.processor.JigsawReplacementStructureProcessor;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -106,6 +110,50 @@ public class VillagePieceLevelsGameTest implements FabricGameTest {
         }, house);
     }
 
+    /** Regra 797: a casa da vila gerada tem a altura da rua do molde, e o que está na frente da porta não a muda. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_template_street", tickLimit = 60)
+    public void theVillageHouseKeepsTheStreetOfItsTemplate(TestContext context) {
+        GradeSettledGameTest.Scene scene = new GradeSettledGameTest.Scene(context, 4_130_000, 10);
+        ServerWorld world = scene.world;
+        String name = "village/savanna/houses/savanna_small_house_7";
+        BlockPos corner = scene.base.add(11, 10, 11);
+        StructureTemplate template = world.getStructureTemplateManager().getTemplateOrBlank(Identifier.ofVanilla(name));
+        BlockPos far = corner.add(template.getSize()).add(-1, -1, -1);
+
+        template.place(world, corner, corner, new StructurePlacementData().addProcessor(JigsawReplacementStructureProcessor.INSTANCE),
+                world.getRandom(), Block.NOTIFY_LISTENERS);
+
+        GeneratedPiece house = new GeneratedPiece(world, name, BlockBox.create(corner, far));
+
+        scene.run(() -> {
+            try {
+                BlockPos side = new BlockPos(corner.getX() - 1, corner.getY(), corner.getZ() + 2);
+                int street = lowestEntrance(world, corner, far);
+
+                // A terra entra antes da primeira leitura: a altura já lida fica guardada, e esconderia o erro.
+                for (BlockPos at : BlockPos.iterate(corner.add(-2, 0, -2), far.add(2, 0, 2))) {
+                    boolean around = at.getX() < corner.getX() || at.getX() > far.getX() || at.getZ() < corner.getZ()
+                            || at.getZ() > far.getZ();
+
+                    if (around && at.getY() == corner.getY()) {
+                        world.setBlockState(at.withY(street + 1), Blocks.DIRT.getDefaultState());
+                    }
+                }
+
+                context.assertTrue(lowestEntrance(world, corner, far) > street,
+                        "o cenário: a terra em volta não enganou a medida, que deu " + lowestEntrance(world, corner, far)
+                                + " com a rua em " + street);
+
+                int planned = scene.read().anchor(side.getX(), side.getZ());
+
+                context.assertTrue(planned == street,
+                        "Regra 797: com um bloco de terra em volta, a casa foi de " + street + " para " + planned);
+            } finally {
+                house.close();
+            }
+        }, scene.house(2, 2, 10));
+    }
+
     /** Regra 796: o enfeite de alçapão da taiga sai e o chão dele é nivelado; o alçapão do jogador fica. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_trapdoor_ornament", tickLimit = 80)
     public void theTrapdoorOrnamentLeavesAndItsGroundIsLevelled(TestContext context) {
@@ -144,6 +192,10 @@ public class VillagePieceLevelsGameTest implements FabricGameTest {
     }
 
     /** Uma casa com o piso um acima do chão, a porta para o sul e uma escada dela no lado de fora. */
+    private static int lowestEntrance(ServerWorld world, BlockPos corner, BlockPos far) {
+        return DoorFronts.entrances(world, corner, far).stream().mapToInt(DoorFronts.Entrance::level).min().orElse(-99);
+    }
+
     private static UUID steppedHouse(GradeSettledGameTest.Scene scene) {
         BlockPos base = scene.base;
 

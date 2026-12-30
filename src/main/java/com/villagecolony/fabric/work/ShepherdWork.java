@@ -379,6 +379,7 @@ public final class ShepherdWork {
         EmptySweeps.found(job.task.colonyId(), job.task.targetResource()); // a espera entre buscas volta a um minuto
 
         release(villager.getUuid(), job);
+        ShepherdBringBack.afterShearing(world, job.task.colonyId(), villager, sheep);
     }
 
     private static boolean isWoolly(SheepEntity sheep) {

@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 676
+- **Cita a regra:** 689
 - **Só usa a classe indicada:** 93
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -207,7 +207,7 @@ classe prova menos ainda.
 | 194 | Coleta no expediente (autor 11-05): abate do pastor e item do chão só no expediente; emen… | classe | FlockHarvestGameTest, FlockHarvestTest, FlockSurplusGameTest |
 | 195 | Reunião do fim do dia (autor 11-05): o expediente acaba em 10000 tiques; até 11000 os ald… | cita | ShepherdGameTest, WorkClockTest |
 | 196 | Curral antes do poste (autor 11-05): o pastor leva o animal solto ou amarrado ao curral c… | cita | PenAccessGameTest, ShepherdGameTest |
-| 197 | Folha no caminho se corta (autor 11-05): todo aldeão da vila com destino, parado ao lado… | cita | LeafPassageGameTest |
+| 197 | Folha no caminho se corta (autor 11-05): todo aldeão da vila com destino, parado ao lado… | cita | LeafPassageGameTest, LeftTrunksGameTest |
 | 198 | Lenhador no interior da vila (autor 11-05): a árvore do centro da vila vem primeiro (até… | cita | TreeNearestGameTest |
 | 199 | Sem muda perto de estrutura (autor 11-05): árvore a até 3 blocos de casa, obra ou peça da… | cita | TreeReplantingGameTest |
 | 200 | A obra pedida limpa o próprio lote (autor 11-05): árvore natural, folha e mato alto não r… | cita | MaeSitesGameTest |
@@ -801,3 +801,16 @@ classe prova menos ainda.
 | 789 | A frente calçada da porta continua rente ao piso (opção B do autor 29-12, ponto 8 do jogo… | classe | GradeSidesTest |
 | 790 | A coluna pronta descansa três dias (opção B do autor 29-12, ponto 8 do jogo da taiga da 0… | cita | GradeSideRestGameTest |
 | 791 | A lã de cor vira branca quando a branca falta (opção B do autor 29-12, ponto 7 do jogo da… | cita | ShepherdWhiteningGameTest |
+| 792 | O arbusto que fere sai de perto das casas e das ruas (opção C do autor 29-12, achado 1 do… | cita | ThornBushesGameTest |
+| 793 | O morador desce do telhado (opção C do autor 29-12, achado 2 do jogo da 0.4.347: moradore… | cita | RoofDescentGameTest |
+| 794 | A plantação da vila tem altura própria (opção C do autor 29-12, achado 3 do jogo da 0.4.3… | cita | VillagePieceLevelsGameTest |
+| 795 | Coisa posta no chão não é o chão da porta (opção C do autor 29-12, achado 4 do jogo da 0.… | cita | VillagePieceLevelsGameTest |
+| 796 | O enfeite de alçapão da taiga sai para nivelar (pedido do autor 29-12, nota do jogo da 0.… | cita | VillagePieceLevelsGameTest |
+| 797 | A casa da vila gerada tem a altura do molde dela (opção C do autor 29-12, jogo da 0.4.347… | cita | VillagePieceLevelsGameTest |
+| 798 | O baú que um trabalhador deixou cheio é da vila (opção C do autor 29-12, jogo da 0.4.347:… | cita | ChestPlacerGameTest |
+| 799 | De peça de oficina a vila guarda quatro (opção C do autor 29-12, jogo da 0.4.347: 74 forn… | cita | BlockReserveTest |
+| 800 | A ovelha solta volta com o Pastor que a tosquiou (opção C do autor 29-12, jogo da 0.4.347… | cita | ShepherdRoundGameTest |
+| 801 | O Lenhador sem pedido poda a rua (opção C do autor 29-12, jogo da 0.4.347: 41% do expedie… | cita | LeftTrunksGameTest |
+| 802 | O Zelador não espera pela rua de outro (opção C do autor 29-12, jogo da 0.4.347: 29 parad… | cita | KeeperReachGameTest |
+| 803 | A pedreira do deserto continua onde parou (opção C do autor 29-12; completa a Regra 643).… | cita | DesertQuarryGameTest |
+| 804 | A pergunta "há caminho até lá?" não muda para onde o trabalhador anda (correção de 30-12,… | cita | PathKeeperGameTest |

@@ -22,7 +22,8 @@ import java.util.regex.Pattern;
  *   <li>{@link StockClass#VILLAGE}: fabricado com {@value #VILLAGE_MIN} ou mais blocos nas vilas geradas,
  *       {@value #VILLAGE};</li>
  *   <li>{@link StockClass#SPECIAL}: fabricado com menos de {@value #VILLAGE_MIN} nas vilas, {@value #SPECIAL};</li>
- *   <li>{@link StockClass#FEW}: as velas, {@value #FEW} de cada cor (Regra 647);</li>
+ *   <li>{@link StockClass#FEW}: as velas, {@value #FEW} de cada cor (Regra 647), e as peças de oficina que as vilas usam às
+ *       dezenas (Regra 799);</li>
  *   <li>{@link StockClass#ONE}: cama, estandarte e barco, {@value #ONE} de cada cor ou madeira (Regra 715);</li>
  *   <li>{@link StockClass#NEVER}: as bancadas do mod, fora da fabricação das profissões.</li>
  * </ul>
@@ -52,6 +53,10 @@ public final class BlockReserve {
     /** O que quase não empilha: um de cada enche menos o baú. */
     private static final Set<String> BARELY_STACKS = Set.of("_bed", "_banner", "_boat", "_raft");
 
+    /** Peças de oficina: a vila usa uma por casa, e cada uma gasta material que a obra pede (Regra 799). */
+    private static final Set<String> WORKSHOP = Set.of("minecraft:chest", "minecraft:barrel", "minecraft:furnace",
+            "minecraft:composter", "minecraft:grindstone", "minecraft:cauldron");
+
     private static final String VILLAGE_BLOCKS = "/data/villagecolony/stock/village_blocks.json";
 
     private static final String NATURAL_BLOCKS = "/data/villagecolony/stock/natural_blocks.json";
@@ -77,7 +82,7 @@ public final class BlockReserve {
             return StockClass.NEVER;
         }
 
-        if (id.endsWith("candle")) {
+        if (id.endsWith("candle") || WORKSHOP.contains(id)) {
             return StockClass.FEW;
         }
 

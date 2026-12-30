@@ -2,6 +2,34 @@
 
 # Development-Log.md
 
+## 30-12-2026 — 0.4.351, a altura das casas numa leitura só e ofícios mais ativos
+
+Última parte da opção C do [jogo da 0.4.347](../../testing/relatorios/jogo-20261229-2149-04347-taiga-auditoria.md) (Regras 797 a 803, ADR-112).
+O nascimento do mundo e o nivelamento usam a altura do molde. O estoque de oficina cai de 48 para 4 de cada peça. O Pastor traz a ovelha solta
+que tosquiou, o Lenhador poda a rua sem pedido, e o Zelador não espera pela rua de outro. A pedreira do deserto continua onde parou.
+O teste da Regra 797 passava com a regra desligada, porque a leitura já estava guardada; o cenário foi refeito. Cada teste novo falha com a regra
+dele desligada. Mutação do núcleo: 85,71% (mínimo 85%; a anterior é 85,86%).
+Simulação de quatro dias contra a 0.4.350: na taiga, Zelador de 25% para 35% e Lenhador de 16% para 30% trabalhando; Fundidor de 45% para 34% e
+Pedreiro de 62% para 50%. No deserto, Mineiro de 54% para 47% e Carpinteiro de 62% para 40%. É uma rodada por versão.
+Sentinela `fast` `20261230T072052Z`: 2.481 unitários, 7 testes de propriedades e 1.938 GameTests, sem falha.
+
+## 30-12-2026 — 0.4.350, plantações, frente da porta e a meia-volta no caminho
+
+Regras 794 a 796 e 804. A bateria caiu no teste do Mineiro no bunker, e a investigação mostrou que a 0.4.348 não tinha corrigido a causa: em 24
+repetições, 5 mineiros não saíam com a Regra 780 e 4 não saíam sem ela. `EntityNavigation.findPathTo` guarda o destino mesmo quando só pergunta,
+e o jogo refaz o caminho até lá quando um bloco muda perto. `PathKeeper` devolve o trabalhador ao caminho do trabalho (Regra 804). Com ela, os 24 saem
+em até 101 tiques. A Regra 780 fica: sem ela o Mineiro muda de destino de 4 a 8 vezes, e com ela, 2.
+Quatro testes caíam ao acaso, e a causa era o teste: `StructureLeavesGameTest` plantava carvalho, que uma vez em dez nasce grande;
+`MineCaveStairGameTest` esperava um tempo fixo pela entidade; `RoofDescentGameTest` registrava o aldeão antes de contar, e a amostra do próprio jogo,
+uma por segundo, contava junto; `ShepherdHerdingGameTest` perguntava pela luz do céu
+antes de o jogo recalcular a sombra do telhado novo.
+Sentinela `fast` `20261230T071319Z`: 2.480 unitários e de propriedades e 1.932 GameTests, sem falha.
+
+## 29-12-2026 — 0.4.349, arbustos que ferem e moradores no telhado
+
+Regras 792 e 793. O arbusto de fruta doce sai de perto das casas e das ruas, e o que prende um aldeão sai na hora. O morador sem ofício não segue a
+vaga de emprego do jogo (Regra 550) e desce do telhado depois de dez segundos. Testes: `ThornBushesGameTest` e `RoofDescentGameTest`.
+
 ## 29-12-2026 — 0.4.348, o Fazendeiro fica na roça e o Mineiro sai do bunker
 
 Achado 6 do [jogo da 0.4.347](../../testing/relatorios/jogo-20261229-2149-04347-taiga-auditoria.md). O Fazendeiro andava até 100 blocos por uma
@@ -51,7 +79,8 @@ Terceira parte da opção C do [jogo da 0.4.336](../../testing/relatorios/jogo-2
 código sobre as fotos de terreno de três vilas, e o nascimento em quatro mundos simulados com e sem a regra. A simulação mostrou um defeito
 que os testes não viam: na planície o chão trocava de altura numa coluna só, entre as casas e uma roça. O `VillageBlend` agora faz a
 transição. O teste da Regra 651 aceita a coluna que vai à altura do vão novo. Classe nova: `GradeOwners`.
-Sentinela `fast` `20261227T003216Z`: 2449 unitários, 7 testes de propriedades e 1878 GameTests, sem falha. Mutação do núcleo: 85,58% (mínimo 85%).
+Sentinela `fast` `20261227T003216Z`: 2449 unitários, 7 testes de propriedades e 1878
+ GameTests, sem falha. Mutação do núcleo: 85,58% (mínimo 85%).
 
 ## 26-12-2026 — 0.4.339, obra sem parada e tarefa para quem não tem pedido
 
@@ -202,7 +231,8 @@ Terceira parte da opção C do autor sobre o [jogo da 0.4.318](../../testing/rel
 `GradeSides.yard` marca a faixa plana de cada base, de 8 blocos, que encolhe na encosta até 3, e `GradeSides.stairs` só espalha os degraus de fora dela.
 Medido nos quadros do jogo: 1.460 colunas com degrau a 4 a 8 blocos das bases, contra 2.797. O trabalho do plano sobe de cerca de 1.160 para 4.900 blocos.
 Antes dela, `terrain_evolution.py` (P0.64) passou a aceitar o caminho do save e a medir o chão a pé a partir de uma rua.
-Sentinela `fast` `20261225T234410Z`: 2.344 unitários, 7 testes de propriedades e 1.781 GameTests, sem falha.
+Sentinela `fast` `20261225T234410Z`: 2.344 unitários, 7 testes de propriedades e 1.781
+ GameTests, sem falha.
 
 ## 25-12-2026 — 0.4.320, contagem dos baús, meta da oficina e estoque
 

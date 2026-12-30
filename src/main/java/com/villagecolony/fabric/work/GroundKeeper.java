@@ -260,12 +260,15 @@ public final class GroundKeeper {
         }
 
         if (PathPaving.isPaving(keeper.getUuid())) {
+            GroundReach.busy(keeper.getUuid());
             return 0;
         }
 
         int cleared = WorkCost.count("GroundKeeper_stray", () -> StrayBlocks.workGround(world, colony, keeper));
         if (cleared > 0) {
             count(world, colony.id(), 3, cleared);
+        } else if (cleared == 0) {
+            GroundReach.nothingToDo(keeper.getUuid(), world.getTime());
         }
         return Math.max(0, cleared);
     }

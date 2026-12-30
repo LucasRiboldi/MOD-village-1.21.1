@@ -17,7 +17,8 @@ import java.util.UUID;
  * Até onde quem cuida do chão vai buscar serviço — Regra 770: com rua por arrumar, o Zelador só nivela o que está a até
  * {@value KeeperShift#BESIDE} blocos dele, e o resto do plano fica para quem está sem pedido (Regra 481). Quem não consegue
  * chegar a uma coluna larga também as que estão a até {@value #REGION} blocos dela, até o dia seguinte; os outros
- * continuam a poder pegá-las.
+ * continuam a poder pegá-las. Sem serviço nenhum por {@value #WAIT} tiques, ele deixa a rua de outro e vai nivelar longe
+ * (Regra 802).
  */
 final class GroundReach {
 
@@ -29,8 +30,41 @@ final class GroundReach {
 
     private static final Map<UUID, List<Left>> LEFT = new HashMap<>();
 
+    /** Desde quando cada Zelador não acha serviço. */
+    private static final Map<UUID, Long> IDLE = new HashMap<>();
+
     static {
-        ServerMemory.register(GroundReach.class, LEFT::clear);
+        ServerMemory.register(GroundReach.class, () -> {
+            LEFT.clear();
+            IDLE.clear();
+        });
+    }
+
+    /** Quantos tiques sem serviço ao lado antes de o Zelador deixar a rua de outro e ir nivelar longe (Regra 802). */
+    static final long WAIT = 200;
+
+    /** Por quantos tiques ele procura longe antes de voltar a esperar pela rua. */
+    static final long FAR = 400;
+
+    /** A passada deste Zelador terminou sem serviço nenhum. */
+    static void nothingToDo(UUID worker, long now) {
+        IDLE.merge(worker, now, (since, tick) -> tick - since > WAIT + FAR ? tick : since);
+    }
+
+    /** Ele tem serviço: a espera recomeça do zero na próxima passada vazia. */
+    static void busy(UUID worker) {
+        IDLE.remove(worker);
+    }
+
+    private static boolean hasWaited(UUID worker, long now) {
+        long idle = now - IDLE.getOrDefault(worker, now);
+
+        return idle >= WAIT && idle <= WAIT + FAR;
+    }
+
+    /** Para o teste: há quanto tempo ele está sem serviço. */
+    static void idleSince(UUID worker, long tick) {
+        IDLE.put(worker, tick);
     }
 
     private GroundReach() {
@@ -50,9 +84,9 @@ final class GroundReach {
                 && within(region.x(), region.z(), x, z, REGION));
     }
 
-    /** Se este aldeão é Zelador e há rua a calçar ou caminho a trocar: ele não atravessa a vila para nivelar. */
+    /** Se este aldeão é Zelador e há rua a calçar ou caminho a trocar: ele não atravessa a vila para nivelar, salvo parado. */
     static boolean staysByTheStreet(ServerWorld world, UUID colonyId, VillagerEntity worker) {
-        return VillageColonyMod.WORKERS.find(worker.getUuid()).filter(GroundKeeper::isKeeper).isPresent()
+        return !hasWaited(worker.getUuid(), world.getTime()) && VillageColonyMod.WORKERS.find(worker.getUuid()).filter(GroundKeeper::isKeeper).isPresent()
                 && VillageColonyMod.COLONIES.find(colonyId).filter(colony -> hasStreetWork(world, colony)).isPresent();
     }
 

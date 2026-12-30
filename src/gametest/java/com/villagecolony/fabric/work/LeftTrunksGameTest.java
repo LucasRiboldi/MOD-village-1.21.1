@@ -24,6 +24,8 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 
+import java.util.List;
+
 /**
  * Regra 498 (autor, jogo da 0.4.244: "foi visto troncos de árvores soltos não cortados"; no mundo salvo, 12 toras de selva
  * no ar, sem folha, com as 3 de baixo cortadas): a árvore cortada pela metade não fica, e o tronco que sobrou no ar cai.
@@ -97,6 +99,76 @@ public class LeftTrunksGameTest implements FabricGameTest {
         } finally {
             world.setTimeOfDay(clock);
             world.removeBlock(chest, false);
+            fixture.cleanUp();
+            platform(world, origin, false);
+        }
+    }
+
+    /**
+     * Regra 801 (jogo da 0.4.347: com 573 toras no baú, o lenhador ficou 41% do expediente parado, e os outros ofícios cortaram
+     * 217 folhas do próprio caminho): sem tronco pendurado, ele poda a folha natural baixa em cima da rua.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "left_trunks_branches", tickLimit = 1200)
+    public void theIdleLumberjackPrunesTheLowBranchesOverTheStreet(TestContext context) {
+        BlockPos origin = context.getAbsolutePos(new BlockPos(1, 100, 1)).add(2_900_000, 0, 2_850_300);
+
+        platform(context.getWorld(), origin, true);
+        context.createTimedTaskRunner()
+                .createAndAdd(() -> {
+                    hold(context.getWorld(), origin);
+                    context.assertTrue(context.getWorld().shouldTickEntity(origin.add(11, 1, 10)),
+                            "o pedaço do cenário não passou a rastrear o aldeão");
+                })
+                .createAndAddReported(() -> prunesTheStreet(context, origin))
+                .completeIfSuccessful();
+    }
+
+    private static void prunesTheStreet(TestContext context, BlockPos origin) {
+        ServerWorld world = context.getWorld();
+        BlockPos street = origin.add(10, 0, 10);
+        BlockPos low = street.up(2);
+        BlockPos high = street.up(6);
+        BlockPos planted = street.east().up(2);
+        BlockPos garden = street.south(3).up(2);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(origin.add(8, 1, 8));
+        Colony colony = fixture.colony();
+        Worker worker = fixture.emptyHandedWorker(context, ProfessionType.LUMBERJACK, new BlockPos(1, 2, 1));
+        long clock = world.getTimeOfDay();
+        net.minecraft.block.BlockState leaf = Blocks.OAK_LEAVES.getDefaultState();
+
+        try {
+            colony.restoreBounds(new VillageBounds(origin.getX(), origin.getY(), origin.getZ(), origin.getX() + SIZE,
+                    origin.getY() + 20, origin.getZ() + SIZE));
+            world.setBlockState(street, Blocks.DIRT_PATH.getDefaultState(), 18);
+            world.setBlockState(street.east(), Blocks.DIRT_PATH.getDefaultState(), 18);
+            world.setBlockState(low, leaf, 18);
+            world.setBlockState(high, leaf, 18);
+            world.setBlockState(garden, leaf, 18);
+            world.setBlockState(planted, leaf.with(net.minecraft.block.LeavesBlock.PERSISTENT, true), 18);
+            com.villagecolony.fabric.integration.RoadIndexSeed.seed(colony.id(), MinecraftTypeAdapter.toColonyPos(street), List.of(
+                    com.villagecolony.core.construction.model.ColonyRoads.column(street.getX(), street.getZ()),
+                    com.villagecolony.core.construction.model.ColonyRoads.column(street.getX() + 1, street.getZ())));
+
+            VillagerEntity lumberjack = (VillagerEntity) world.getEntity(worker.villagerId());
+
+            if (lumberjack == null) {
+                throw new AssertionError("o lenhador do teste não existe");
+            }
+
+            lumberjack.setAiDisabled(true);
+            lumberjack.refreshPositionAndAngles(street.add(-1, 1, 0), 0, 0);
+            world.setTimeOfDay(Math.floorDiv(clock, 24_000L) * 24_000L + 3_000L);
+            IdleHelps.idleSince(lumberjack.getUuid(), world.getTime() - IdleHelps.HELP_AFTER_IDLE);
+            IdleHelps.lumberjackInTheGrove(world, colony);
+
+            context.assertTrue(world.isAir(low), "Regra 801: a folha a dois blocos do chão da rua ficou");
+            context.assertTrue(world.getBlockState(high).isIn(BlockTags.LEAVES), "Regra 801: ele podou a copa alta, que não atrapalha");
+            context.assertTrue(world.getBlockState(garden).isIn(BlockTags.LEAVES), "Regra 801: ele podou fora da rua");
+            context.assertTrue(world.getBlockState(planted).isIn(BlockTags.LEAVES), "Regra 197: ele podou a folha posta à mão");
+        } finally {
+            world.setTimeOfDay(clock);
+            IdleHelps.clearAll();
+            com.villagecolony.fabric.integration.RoadIndexSeed.clear(colony.id());
             fixture.cleanUp();
             platform(world, origin, false);
         }

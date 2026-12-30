@@ -246,8 +246,12 @@ public final class GeneratedVillages {
 
     private static List<Ground> groundsAt(ServerWorld world, int x, int z, Predicate<String> wanted) {
         return poolPiecesAt(world, x, z).stream().filter(piece -> wanted.test(piece.getPoolElement().toString()))
-                .map(piece -> new Ground(piece.getBoundingBox(),
-                        piece.getBoundingBox().getMinY() + piece.getGroundLevelDelta() - 1)).toList();
+                .map(piece -> new Ground(piece.getBoundingBox(), floorOf(piece))).toList();
+    }
+
+    /** O piso da peça: o bloco de baixo do nível de chão dela (ADR-112). */
+    public static int floorOf(PoolStructurePiece piece) {
+        return piece.getBoundingBox().getMinY() + piece.getGroundLevelDelta() - 1;
     }
 
     /** O enfeite de alçapão da taiga, que o autor manda desmontar para nivelar (Regra 796). */
