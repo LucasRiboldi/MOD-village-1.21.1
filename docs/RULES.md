@@ -836,6 +836,8 @@ regra que foi emendada. O corpo de cada regra vive em
 | 789 | **A frente calçada da porta continua rente ao piso** (opção B do autor 29-12, ponto 8 do jogo da taiga da 0.4.343: três casas com o morador preso na própria porta quase toda noite; ADR-111; emenda as Regras 686 e 743). A folga de um bloco da rua que encosta na casa não vale para a coluna em frente da porta. Candidata | `GradeSidesTest` |
 | 790 | **A coluna pronta descansa três dias** (opção B do autor 29-12, ponto 8 do jogo da taiga da 0.4.343: 4.514 colunas subiram e desceram; ADR-111; emenda a Regra 690). A coluna que chegou à altura do plano não é mexida de novo por três dias, mesmo que o plano mude. Não descansam a frente de porta, o degrau que corta a rua, a coluna que outro mexeu e a que fica a até 16 blocos de uma obra nova. A conta é da sessão. Candidata | `GradeSideRestGameTest` |
 | 791 | **A lã de cor vira branca quando a branca falta** (opção B do autor 29-12, ponto 7 do jogo da taiga da 0.4.343: 549 lãs cinza guardadas e nenhuma branca depois do dia 30; emenda as Regras 240 e 769). Com pedido de lã branca aberto, o Pastor no expediente tinge até quatro lãs a cada 5 segundos, da cor mais guardada, com um corante branco ou uma farinha de osso por lã, sem gastar a cor que a obra pede. Ele também pinta de branco a ovelha a até 4 blocos dele, uma farinha cada, até metade do rebanho ser branca; a ovelha com nome fica como está. `VC_WHITE_WOOL`. Candidata | `ShepherdWhiteningGameTest` |
+| 792 | **O arbusto que fere sai de perto das casas e das ruas** (opção C do autor 29-12, achado 1 do jogo da 0.4.347: sete filhotes mortos em arbustos de fruta doce colados na parede de uma casa). O Zelador tira o arbusto encostado em construção ou em rua, numa volta pela vila a cada 5 minutos. O arbusto em que um aldeão, filhote ou adulto, está preso sai na hora, em qualquer lugar da vila. O arbusto que o jogador plantou fica. `VC_THORN_BUSH`. Candidata | `ThornBushesGameTest` |
+| 793 | **O morador desce do telhado** (opção C do autor 29-12, achado 2 do jogo da 0.4.347: moradores parados em cima da casa do armeiro). O adulto sem ofício que fica dez segundos seguidos no alto de uma construção, a céu aberto e sem dormir, desce ao chão como o trabalhador encalhado (Regras 160 e 362). Candidata | `RoofDescentGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1128,6 +1130,7 @@ precisam **concordar**.
 | 686, 743 | Emenda de 29-12 (Regra 789) | A folga da rua ao lado da casa não vale na frente da porta |
 | 690 | Emenda de 29-12 (Regra 790) | Além do lado, cada coluna pronta descansa três dias |
 | 240, 769 | Emenda de 29-12 (Regra 791) | Com a branca em falta, o Pastor não faz tapete nem tinge de cor; a lã branca vem também da lã de cor tingida |
+| 550 | Emenda de 29-12 (opção C, jogo da 0.4.347) | A vaga do jogo sai também do morador sem ofício: era ela que o levava ao alto-forno e ao telhado |
 
 ---
 

@@ -18,6 +18,11 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.349] — candidata de 2026-12-29
+
+- **Arbustos de fruta doce.** Saem de perto das casas e das ruas, e o que prende um aldeão sai na hora (Regra 792).
+- **Moradores no telhado.** O morador sem ofício não segue mais a vaga de emprego do jogo (Regra 550) e desce do telhado depois de dez segundos (Regra 793).
+
 ## [0.4.348] — candidata de 2026-12-29
 
 - **Fazendeiro.** A roça vem antes da cozinha: longe do baú ou do ingrediente, ele só vai sem nada para colher, semear ou adubar (Regras 785 e 786).

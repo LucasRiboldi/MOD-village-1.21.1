@@ -49,6 +49,33 @@ public class VanillaTradeAfterHireGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 550: o morador sem ofício também não anda até o alto-forno da casa do ferreiro. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vanilla_job_offer_resident", tickLimit = 20)
+    public void theResidentDropsTheJobOfferToo(TestContext context) {
+        ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(1, 2, 1));
+        VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 2, 3));
+        BlockPos furnace = context.getAbsolutePos(new BlockPos(6, 2, 6));
+        var brain = villager.getBrain();
+
+        try {
+            villager.setAiDisabled(true);
+            VillageColonyMod.WORKERS.register(villager.getUuid(), fixture.colony().id());
+            fixture.owning(villager.getUuid());
+            brain.remember(MemoryModuleType.POTENTIAL_JOB_SITE,
+                    GlobalPos.create(context.getWorld().getRegistryKey(), furnace));
+            brain.remember(MemoryModuleType.WALK_TARGET, new WalkTarget(furnace, 0.5F, 1));
+            VanillaProfessionGuard.tick(context.getWorld());
+
+            context.assertFalse(brain.hasMemoryModule(MemoryModuleType.POTENTIAL_JOB_SITE)
+                    || brain.hasMemoryModule(MemoryModuleType.WALK_TARGET), "Regra 550: o morador segue até o alto-forno");
+        } finally {
+            villager.discard();
+            fixture.cleanUp();
+        }
+
+        context.complete();
+    }
+
     /** Regra 550: a vaga do jogo e a caminhada até ela saem do trabalhador; o destino do trabalho dele fica. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vanilla_job_offer", tickLimit = 20)
     public void theJobOfferOfTheGameIsDropped(TestContext context) {

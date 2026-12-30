@@ -24,7 +24,8 @@ import java.util.UUID;
  *
  * <p>O dia dele, na ordem do que mais atrapalha quem anda:
  * <ol>
- *   <li>a frente da porta e a escada da mina tapadas ({@link DoorClearing}, {@link MineStairClearing}, Regra 356);</li>
+ *   <li>a frente da porta e a escada da mina tapadas ({@link DoorClearing}, {@link MineStairClearing}, Regra 356)
+ *       e o arbusto que fere encostado em casa ou rua ({@link ThornBushes}, Regra 792);</li>
  *   <li>a linha do grafo a calçar, com o fardo de feno no caminho tirado para os baús ({@link PathPaving}, que tem a
  *       vez enquanto há trecho a calçar, sem parar o resto desta lista — Regra 358);</li>
  *   <li>o caminho sem o grafo por cima vira relva, ou arenito no deserto ({@link PathTrim}, só ele, Regra 514);</li>
@@ -328,7 +329,8 @@ public final class GroundKeeper {
 
     /** A limpeza de porta e de escada: entra na linha do dia e fica fora da janela do chão (Regra 521). */
     static java.util.function.ToIntBiFunction<ServerWorld, Colony> clearings =
-            (world, colony) -> DoorClearing.pass(world, colony) + MineStairClearing.pass(world, colony);
+            (world, colony) -> DoorClearing.pass(world, colony) + MineStairClearing.pass(world, colony)
+                    + ThornBushes.pass(world, colony);
 
     private static void tally(ServerWorld world, UUID colonyId, int slot, int amount) {
         long today = ColonyDay.of(world);

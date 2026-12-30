@@ -9,8 +9,8 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
 - [ ] 🔴 **Jogo da 0.4.347 (29-12, taiga), nota 66 contra 59: o autor escolheu a opção C (0.4.349 a 0.4.351, com ADR-112)** — [Auditoria](docs/testing/relatorios/jogo-20261229-2149-04347-taiga-auditoria.md)
-  - [ ] 🔴 Sete filhotes mortos em arbustos de fruta doce colados numa casa (achado 1).
-  - [ ] 🔴 Moradores sem ofício presos no telhado, em cima dos altos-fornos da casa do armeiro (achado 2).
+  - [x] Sete filhotes mortos em arbustos de fruta doce colados numa casa (achado 1): 0.4.349, Regra 792.
+  - [x] Moradores sem ofício presos no telhado, em cima dos altos-fornos da casa do armeiro (achado 2): 0.4.349, Regras 550 e 793.
   - [ ] 🔴 A plantação da vila ficou num paredão de cinco blocos: o nivelamento não a trata como construção (achado 3).
   - [ ] 🔴 A altura da porta foi medida em cima da abóbora de enfeite, e o chão subiu um bloco (achado 4).
   - [ ] 🟠 Pedido novo: o enfeite de alçapão da taiga pode ser destruído para nivelar (achado 5).

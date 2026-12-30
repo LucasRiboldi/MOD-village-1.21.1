@@ -95,6 +95,8 @@ public final class StrandedEscape {
         late(world, "lots", () -> SweepCadence.pass(world)); // a busca de lote não espera o ciclo com jogador na vila
         late(world, "home", () -> HomeMove.pass(world)); // quem desistiu abaixo do trabalho muda de casa
         late(world, "beds", () -> BedChoice.pass(world)); // ao amanhecer, cada um vai para a cama mais perto do trabalho (Regra 74)
+        part("thorns", () -> VillageColonyMod.COLONIES.all().stream().filter(colony -> VillageFocus.isWorking(world, colony.id()))
+                .forEach(colony -> ThornBushes.freeTheCaught(world, colony))); // Regra 792
         part("out", () -> StrandedWorkers.all().forEach(workerId -> pass(world, workerId)));
         late(world, "night", () -> NightHome.pass(world)); // quem não acha caminho até a cama vai para ela (ADR-036 15)
         late(world, "backfill", () -> EscapeBackfill.tick(world)); // quem já saiu tampa a escada, um bloco por passagem (N10)

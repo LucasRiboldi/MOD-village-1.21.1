@@ -1,5 +1,7 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.gametest.ColonyFixture;
+import com.villagecolony.VillageColonyMod;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -33,6 +35,34 @@ public class RoofDescentGameTest implements FabricGameTest {
                         "o destino anterior continua ativo depois do resgate");
             } finally {
                 villager.discard();
+                clear(context);
+                RoofDescent.clearAll();
+            }
+            context.complete();
+        });
+    }
+
+    /** Regra 793: os moradores ficavam no telhado da casa do ferreiro; o trabalhador tem a guarda do ofício dele. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "roof_resident", tickLimit = 40, skyAccess = true)
+    public void theResidentLeavesTheRoofAfterTenSeconds(TestContext context) {
+        scene(context, Blocks.OAK_PLANKS);
+        ServerWorld world = context.getWorld();
+        ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(1, 2, 1));
+        VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, new BlockPos(5, ROOF + 1, 5));
+        villager.setAiDisabled(true);
+        var worker = VillageColonyMod.WORKERS.register(villager.getUuid(), fixture.colony().id());
+        fixture.owning(villager.getUuid());
+        context.waitAndRun(5, () -> {
+            try {
+                for (int second = 1; second < VillagerStuck.ROOF_SAMPLES; second++) {
+                    VillagerStuck.sample(world, worker, villager);
+                }
+                context.assertTrue(villager.getVelocity().y <= 0.0, "ele saiu do telhado antes dos dez segundos");
+                VillagerStuck.sample(world, worker, villager);
+                context.assertTrue(villager.getVelocity().y > 0.0, "Regra 793: o morador ficou no telhado");
+            } finally {
+                villager.discard();
+                fixture.cleanUp();
                 clear(context);
                 RoofDescent.clearAll();
             }

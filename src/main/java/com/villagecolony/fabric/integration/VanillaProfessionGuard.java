@@ -26,7 +26,7 @@ import java.util.Optional;
  *   <li>{@link #strip}, chamado pela varredura da colônia: o aldeão que já
  *       tinha ofício do jogo antes de ser contratado perde o ofício e solta
  *       a estação de trabalho;</li>
- *   <li>{@link #tick}, a cada tique: o trabalhador não guarda a estação que o jogo lhe reservou nem anda até ela
+ *   <li>{@link #tick}, a cada tique: o trabalhador e o morador não guardam a estação que o jogo lhes reservou nem andam até ela
  *       (Regra 550). Sem isso ele ia ao alto-forno da casa do ferreiro e acabava no telhado.</li>
  * </ul>
  *
@@ -95,11 +95,10 @@ public final class VanillaProfessionGuard {
         return changed;
     }
 
-    /** Regra 550: a vaga de emprego do jogo sai do trabalhador da colônia no tique em que aparece, com a caminhada até ela. */
+    /** Regra 550: a vaga de emprego do jogo sai do trabalhador e do morador da colônia no tique em que aparece, com a caminhada até ela. */
     public static void tick(net.minecraft.server.world.ServerWorld world) {
         for (Worker worker : java.util.List.copyOf(VillageColonyMod.WORKERS.all())) {
-            if (worker.profession().isPresent()
-                    && world.getEntity(worker.villagerId()) instanceof VillagerEntity villager) {
+            if (world.getEntity(worker.villagerId()) instanceof VillagerEntity villager) {
                 dropJobOffer(villager);
             }
         }
