@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.353%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.354%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.353 alpha**, de 30-12, que ainda espera o primeiro jogo do autor. A publicada no GitHub, com JAR e SHA-256, é a 0.4.352.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.353](docs/releases/v0.4.353.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.354 alpha**, de 30-12, que ainda espera o primeiro jogo do autor. A publicada no GitHub, com JAR e SHA-256, é a 0.4.352.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.354](docs/releases/v0.4.354.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Jogue a **0.4.353 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
+Jogue a **0.4.354 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
 conferir:
 
 | Onde | O que olhar |
@@ -1255,6 +1255,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 817 | **A fornada da reserva toma o tempo dela** (opção C do autor 30-12; completa as Regras 50 e 532). O Fundidor sem pedido guarda até oito peças por vez e trabalha nelas na forja, um segundo por peça, como nas pedidas. Um pedido novo o tira dali. Antes a fornada saía num instante, e ele ficava parado. Candidata | `SmelterAdvanceGameTest` |
 | 818 | **O mato longe espera a ronda do dia** (opção C do autor 30-12; emenda a Regra 662). A mais de 16 blocos dele, o Fazendeiro só vai ao cacto, ao bambu, à baga e ao mel uma vez por dia, e então colhe tudo o que está maduro antes de voltar à roça. O que está perto segue a qualquer hora, e o ingrediente que a cozinha procura não espera (Regra 786). Candidata | `WildHarvestGameTest` |
 | 819 | **O Lenhador deixa a árvore e fica com o pedido** (opção C do autor 30-12; completa a Regra 576). Quando não chega à árvore e não há outra ao lado, ele a deixa de lado e procura mais longe com o mesmo pedido, até três árvores seguidas; na quarta, devolve o pedido. Antes ele devolvia na primeira e ficava até um minuto parado. Candidata | `LumberjackDetoursGameTest` |
+| 820 | **Quem dorme no bunker e trabalha mais fundo também sai pela porta** (opção C do autor 30-12, tempo perdido; completa a Regra 780). Dentro do bunker, o Mineiro que vai descer segura cada ponto do caminho até chegar nele, como já fazia quem sobe. Antes o destino mudava a cada bloco, e o caminho refeito na beira da cama o levava de volta a ela: na taiga simulada ele passou um dia inteiro ali. Na escada nada muda. Candidata | `MineBunkerFreeGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 

@@ -143,24 +143,43 @@ public class MineBunkerFreeGameTest implements FabricGameTest {
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_bunker_leave", tickLimit = 320)
     public void theMinerLeavesTheBunkerFromTheEdgeOfTheBed(TestContext context) {
+        leaves(context, "Regra 780", Side.NORTH, ClimbPoint::of);
+    }
+
+    /** Regra 820: o mesmo para quem dormiu no bunker e trabalha num nível mais fundo. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_bunker_leave_down", tickLimit = 320)
+    public void theMinerWhoWorksDeeperLeavesTheBunkerToo(TestContext context) {
+        leaves(context, "Regra 820", Side.SOUTH, ClimbPoint::outOfTheBunker);
+    }
+
+    /** Quem escolhe o ponto para onde ele anda agora. */
+    private interface Point {
+        java.util.Optional<BlockPos> of(ServerWorld world, UUID miner, BlockPos here, BlockPos goal,
+                                        java.util.function.Supplier<java.util.Optional<BlockPos>> next);
+    }
+
+    private static void leaves(TestContext context, String rule, Side side, Point held) {
+        boolean south = side == Side.SOUTH;
+        int hall = south ? 1 : 8; // a sala fica do outro lado do corredor
         ServerWorld world = context.getWorld();
         BlockPos base = context.getAbsolutePos(new BlockPos(0, 1, 0));
         BlockPos far = base.add(7, 5, 9);
         UUID colony = UUID.randomUUID();
-        MineBunker bunker = new MineBunker(MinecraftTypeAdapter.toColonyPos(base.add(3, 1, 8)), Side.NORTH);
+        MineBunker bunker = new MineBunker(MinecraftTypeAdapter.toColonyPos(base.add(3, 1, hall)), side);
         world.setTimeOfDay(1_000);
         BlockPos.iterate(base, far).forEach(cell -> world.setBlockState(cell, Blocks.STONE.getDefaultState()));
-        BlockPos.iterate(base.add(0, 1, 8), base.add(6, 3, 8)).forEach(cell ->
+        BlockPos.iterate(base.add(0, 1, hall), base.add(6, 3, hall)).forEach(cell ->
                 world.setBlockState(cell, Blocks.AIR.getDefaultState()));
         Mine mine = VillageColonyMod.MINES.open(colony, MineShaft.from(
                 MinecraftTypeAdapter.toColonyPos(base.add(-48, 4, 0)), Side.SOUTH));
         context.assertTrue(MineBunkers.open(world, bunker), "a sala devia caber");
         mine.graph().recordBunker(bunker);
-        mine.graph().recordRound(new MineRound(MinecraftTypeAdapter.toColonyPos(base.add(0, 1, 8)),
+        mine.graph().recordRound(new MineRound(MinecraftTypeAdapter.toColonyPos(base.add(0, 1, hall)),
                 List.of(new MineRound.Gallery(Side.EAST, 6)), true));
-        BlockPos goal = base.add(6, 1, 8);
+        BlockPos goal = base.add(6, 1, hall);
         var miner = EntityType.VILLAGER.create(world);
-        miner.refreshPositionAndAngles(base.getX() + 2.5, base.getY() + 1.5625, base.getZ() + 1.5, 0, 0);
+        miner.refreshPositionAndAngles(
+                base.getX() + (south ? 4.5 : 2.5), base.getY() + 1.5625, base.getZ() + (south ? 7.5 : 1.5), 0, 0);
         world.spawnEntity(miner);
         StringBuilder trace = new StringBuilder();
         List<BlockPos> goals = new java.util.ArrayList<>();
@@ -180,14 +199,14 @@ public class MineBunkerFreeGameTest implements FabricGameTest {
                 BlockPos here = miner.getBlockPos();
                 if (here.getX() >= goal.getX() - 1) {
                     clean.run();
-                    context.assertTrue(goals.size() <= 3, "Regra 780: o destino mudou " + goals.size()
+                    context.assertTrue(goals.size() <= 3, rule + ": o destino mudou " + goals.size()
                             + " vezes entre a cama e o corredor: " + trace);
                     context.complete();
                     return;
                 }
-                BlockPos point = ClimbPoint.of(world, miner.getUuid(), here, goal, () ->
+                BlockPos point = held.of(world, miner.getUuid(), here, goal, () ->
                         // Em cima da cama o mapa da mina não acha caminho, e o destino vai para o outro lado da porta.
-                        MineWays.next(world, mine, here, goal, 1, goal::equals).or(() -> java.util.Optional.of(base.add(2, 1, 8))))
+                        MineWays.next(world, mine, here, goal, 1, goal::equals).or(() -> java.util.Optional.of(base.add(south ? 0 : 2, 1, hall))))
                         .orElseThrow();
                 WorkTargets.set(miner.getUuid(), point, MinerReach.ARRIVAL);
                 if (goals.isEmpty() || !goals.getLast().equals(point)) {
@@ -199,7 +218,7 @@ public class MineBunkerFreeGameTest implements FabricGameTest {
                 }
                 if (now == 300) {
                     clean.run();
-                    context.assertTrue(false, "Regra 780: o mineiro não saiu do bunker: " + trace);
+                    context.assertTrue(false, rule + ": o mineiro não saiu do bunker: " + trace);
                 }
             });
         }

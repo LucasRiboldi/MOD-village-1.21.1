@@ -196,11 +196,11 @@ final class MinerSteps {
             }
 
             // Fora da mina, primeiro a boca de superfície e a descida nível por
-            // nível; só no nível da pedra vale a perna de sempre (MineEntrance).
-            // Regra 573. A boca tem outra régua de distância, mas trocar de ordem não renova o prazo.
+            // nível; só no nível da pedra vale a perna de sempre (MineEntrance). Trocar de ordem não renova o prazo (Regra 573).
             UUID mineId = MineWorkSites.idOf(job.task.colonyId(), workerId);
             BlockPos here = villager.getBlockPos();
-            Optional<BlockPos> down = MineEntrance.legDown(world, mineId, here, job.target);
+            Optional<BlockPos> down = ClimbPoint.outOfTheBunker(
+                    world, workerId, here, job.target, () -> MineEntrance.legDown(world, mineId, here, job.target));
             boolean approachingMine = down.isPresent() && MineEntrance.outsideTheShaft(world, mineId, here);
 
             // A entrada no alto não se alcança a pé: o acesso cavado desde a vila (MineAccess, 2026-10-22).

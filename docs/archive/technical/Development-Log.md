@@ -11,6 +11,8 @@ gastava um segundo por peça só para adiar a que não tinha material; o Fundido
 quem não se mexe; a fornada da reserva saía num instante e ele ficava parado; o Fazendeiro andava cerca de 500 tiques por um cacto; o Lenhador
 devolvia o pedido na primeira árvore sem acesso.
 O Pastor do deserto não foi mudado: o curral fica no alto do morro, e levar mais de um animal por viagem mexe em toda a travessia da porteira.
+A simulação da taiga achou um defeito antigo: um Mineiro passou o dia 4 na beira da cama do bunker. A Regra 780 já segurava o ponto de quem sobe,
+mas quem desce usa outra perna do código. A Regra 820 faz o mesmo para ele, na 0.4.354.
 A lista de pendências foi refeita; a antiga, com 441 itens abertos, está em `docs/archive/technical/TODO-ate-2026-12-30.md`.
 
 ## 30-12-2026 — 0.4.352, o caminho que não muda de rumo e o lote já limpo

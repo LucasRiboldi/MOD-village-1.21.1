@@ -11,8 +11,9 @@ Só o que está aberto, por ordem de importância para a versão 1.0. O que foi 
 
 ## Falta jogar
 
-- [ ] 🔴 **Jogar a 0.4.353 num mundo novo** — nada da 0.4.348 em diante foi jogado. O que olhar:
-  [0.4.351](docs/releases/v0.4.351.md), [0.4.352](docs/releases/v0.4.352.md) e [0.4.353](docs/releases/v0.4.353.md).
+- [ ] 🔴 **Jogar a 0.4.354 num mundo novo** — nada da 0.4.348 em diante foi jogado. O que olhar:
+  [0.4.351](docs/releases/v0.4.351.md), [0.4.352](docs/releases/v0.4.352.md), [0.4.353](docs/releases/v0.4.353.md) e
+  [0.4.354](docs/releases/v0.4.354.md).
 - [ ] 🔴 Jogar com uma vila de mais de 20 dias: o Mineiro e o nivelamento não podem travar (Regras 776 a 778).
 - [ ] 🔴 Dois jogos limpos seguidos da candidata, em três biomas, com até 15% de tempo perdido em todo ofício (G1) (G)
 - [ ] 🟠 Primeira obra pedida em jogo por `/vc mae obra <modelo>`.
@@ -22,6 +23,8 @@ Só o que está aberto, por ordem de importância para a versão 1.0. O que foi 
 
 - [ ] 🔴 Tempo perdido acima de 15% (Regra 51). As Regras 814 a 819 atacam Construtor, Fundidor e Lenhador; o efeito
   se prova no próximo jogo (`time_ledger.py`).
+- [ ] 🟡 **Fazendeiro da taiga colheu menos na 0.4.354 simulada** (427 e 461 colheitas contra 589 na 0.4.353, sem mudança no trabalho dele). Repetir a
+  simulação e, se cair de novo, achar a causa.
 - [ ] 🟠 Pastor em vila de morro: na simulação do deserto o curral fica a 70 blocos das casas e 27 acima, e cada animal
   solto custa uma viagem de cerca de 1.700 tiques. Levar mais de um por viagem mexe em toda a travessia da porteira (M).
 - [ ] 🟠 Plantação grande longe da pequena: o Fazendeiro anda entre as duas. Falta o autor escolher se o lote da

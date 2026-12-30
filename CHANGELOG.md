@@ -18,6 +18,10 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.354] — candidata de 2026-12-30
+
+- **Mineiro no bunker.** Quem dorme no bunker e trabalha mais fundo sai pela porta ao acordar, em vez de voltar à beira da cama (Regra 820).
+
 ## [0.4.353] — candidata de 2026-12-30
 
 - **Baús do jogador.** A vila não mexe mais no baú que você pôs. Para emprestá-lo, encoste nele uma placa com a palavra "vila" (Regra 809).
