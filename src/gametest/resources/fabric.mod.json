@@ -480,6 +480,7 @@
       "com.villagecolony.fabric.work.GradeSettledGameTest",
       "com.villagecolony.fabric.work.GroundClutterGameTest",
       "com.villagecolony.fabric.work.ShepherdSetAsideGameTest",
+      "com.villagecolony.fabric.work.FarmerKitchenGameTest",
       "com.villagecolony.fabric.work.WildHarvestGameTest",
       "com.villagecolony.fabric.work.GradeKeptGroundGameTest",
       "com.villagecolony.fabric.work.SunkenHouseGameTest"

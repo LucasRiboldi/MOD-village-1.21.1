@@ -2,7 +2,7 @@
 
 > Arquivo gerado por `scripts/village_items.py`. Não editar à mão.
 
-São 735 itens, com os nomes do Minecraft 26.3. O mod roda na 1.21.1: o item
+São 755 itens, com os nomes do Minecraft 26.3. O mod roda na 1.21.1: o item
 marcado como novo ainda não existe nela e fica pronto para a atualização. O que não está aqui a vila não
 fabrica, não funde, não tinge e não faz surgir. Ela ainda pode recolher do mundo e guardar.
 Regras 714 e 715, [ADR-099](../decisions/ADR-099-a-vila-cria-so-o-que-usa.md).
@@ -321,28 +321,48 @@ Regras 714 e 715, [ADR-099](../decisions/ADR-099-a-vila-cria-so-o-que-usa.md).
 | Vidro Branco | `minecraft:white_stained_glass` |  |
 | Vidro Laranja | `minecraft:orange_stained_glass` |  |
 
-## Comida, adubo, ferramentas e mudas (18)
+## Comida, adubo, ferramentas e mudas (38)
 
 | Item | Id | Observação |
 |---|---|---|
+| Açúcar | `minecraft:sugar` |  |
+| Balde | `minecraft:bucket` |  |
+| Balde de Leite | `minecraft:milk_bucket` |  |
+| Batata Assada | `minecraft:baked_potato` |  |
+| Biscoito | `minecraft:cookie` |  |
+| Bolo | `minecraft:cake` |  |
 | Carne de Carneiro Assada | `minecraft:cooked_mutton` |  |
+| Cenoura Dourada | `minecraft:golden_carrot` |  |
 | Coelho Assado | `minecraft:cooked_rabbit` |  |
+| Coelho Cru | `minecraft:rabbit` |  |
+| Cogumelo Marrom | `minecraft:brown_mushroom` |  |
+| Cogumelo Vermelho | `minecraft:red_mushroom` |  |
 | Costeleta de Porco Assada | `minecraft:cooked_porkchop` |  |
+| Ensopado Suspeito | `minecraft:suspicious_stew` |  |
+| Ensopado de Coelho | `minecraft:rabbit_stew` |  |
+| Ensopado de Cogumelos | `minecraft:mushroom_stew` |  |
 | Enxada de Ferro | `minecraft:iron_hoe` |  |
 | Farinha de Osso | `minecraft:bone_meal` |  |
 | Filé | `minecraft:cooked_beef` |  |
 | Frango Assado | `minecraft:cooked_chicken` |  |
+| Grãos de Cacau | `minecraft:cocoa_beans` |  |
 | Machado de Ferro | `minecraft:iron_axe` |  |
+| Maçã | `minecraft:apple` |  |
+| Maçã Dourada | `minecraft:golden_apple` |  |
 | Muda da Selva | `minecraft:jungle_sapling` |  |
 | Muda de Bétula | `minecraft:birch_sapling` |  |
 | Muda de Carvalho | `minecraft:oak_sapling` |  |
 | Muda de Carvalho Escuro | `minecraft:dark_oak_sapling` |  |
 | Muda de Cerejeira | `minecraft:cherry_sapling` |  |
+| Ovo | `minecraft:egg` |  |
+| Pepita de Ouro | `minecraft:gold_nugget` |  |
 | Picareta de Ferro | `minecraft:iron_pickaxe` |  |
 | Propágulo de Mangue | `minecraft:mangrove_propagule` |  |
 | Pá de Ferro | `minecraft:iron_shovel` |  |
 | Pão | `minecraft:bread` |  |
+| Sopa de Beterraba | `minecraft:beetroot_soup` |  |
 | Tesoura | `minecraft:shears` |  |
+| Tigela | `minecraft:bowl` |  |
 
 ## Variações de madeira, pedra e cor (418)
 

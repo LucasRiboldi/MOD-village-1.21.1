@@ -105,6 +105,27 @@ public class VillageMealsGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 785: o prato da cozinha vai à mesa antes da carne, e a tigela volta ao baú. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_meals")
+    public void supperServesTheCookedDishBeforeTheMeat(TestContext context) {
+        Scene scene = scene(context, 500);
+        scene.chest().setStack(1, new ItemStack(Items.COOKED_BEEF, 3));
+        scene.chest().setStack(2, new ItemStack(Items.MUSHROOM_STEW));
+
+        try {
+            VillageMeals.serve(context.getWorld(), scene.colony());
+
+            context.assertTrue(scene.chest().count(Items.MUSHROOM_STEW) == 0 && scene.chest().count(Items.BOWL) == 1
+                            && scene.chest().count(Items.COOKED_BEEF) == 3,
+                    "Regra 785: ensopados " + scene.chest().count(Items.MUSHROOM_STEW) + ", tigelas "
+                            + scene.chest().count(Items.BOWL) + ", carnes " + scene.chest().count(Items.COOKED_BEEF));
+        } finally {
+            scene.fixture().cleanUp();
+        }
+
+        context.complete();
+    }
+
     /**
      * A ceia deixa no baú um par da comida do rebanho — D2, decisão do autor de 2026-10-21.
      *

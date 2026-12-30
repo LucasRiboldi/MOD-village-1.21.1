@@ -21,14 +21,18 @@ import java.util.UUID;
 
 /**
  * Os itens no teto da vila — Regra 432: com 10 espaços somando todos os baús, ninguém colhe nem guarda mais do item até
- * sobrar menos de uma pilha ({@link VillageItemCap}). O que sobra na mão fica no chão. O baú nomeado pelo jogador fica fora da conta. A leitura é do ciclo e se
- * refaz do mundo.
+ * sobrar menos de uma pilha ({@link VillageItemCap}); o que sai da roça volta com metade do teto (Regra 784). O que sobra na mão
+ * fica no chão. O baú nomeado pelo jogador fica fora da conta. A leitura é do ciclo e se refaz do mundo.
  */
 public final class ItemCeiling {
 
     static {
         ServerMemory.register(ItemCeiling.class, ItemCeiling::clearAll);
     }
+
+    /** O que sai da roça: volta a ser colhido com metade do teto (Regra 784). */
+    private static final Set<Item> CROPS = Set.of(Items.WHEAT, Items.CARROT, Items.POTATO, Items.BEETROOT, Items.MELON_SLICE,
+            Items.PUMPKIN);
 
     private static final Map<UUID, Set<Item>> STOPPED = new HashMap<>();
 
@@ -38,6 +42,11 @@ public final class ItemCeiling {
     /** Se este item está no teto da vila e ninguém guarda mais dele. */
     public static boolean stops(UUID colonyId, Item item) {
         return STOPPED.getOrDefault(colonyId, Set.of()).contains(item);
+    }
+
+    /** Se alguma lavoura está no teto da vila. */
+    public static boolean stopsAnyCrop(UUID colonyId) {
+        return STOPPED.getOrDefault(colonyId, Set.of()).stream().anyMatch(CROPS::contains);
     }
 
     /** Se a planta madura rende um item que está no teto. */
@@ -70,7 +79,10 @@ public final class ItemCeiling {
         Set<Item> now = new HashSet<>();
 
         stored.forEach((item, amount) -> {
-            if (VillageItemCap.stops(before.contains(item), amount, item.getMaxCount())) {
+            boolean stopped = before.contains(item);
+
+            if (CROPS.contains(item) ? VillageItemCap.stopsCrop(stopped, amount, item.getMaxCount())
+                    : VillageItemCap.stops(stopped, amount, item.getMaxCount())) {
                 now.add(item);
             }
         });

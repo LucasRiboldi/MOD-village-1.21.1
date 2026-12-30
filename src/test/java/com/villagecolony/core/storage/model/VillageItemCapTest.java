@@ -24,4 +24,13 @@ class VillageItemCapTest {
         assertTrue(VillageItemCap.stops(true, 16, 16));
         assertFalse(VillageItemCap.stops(true, 0, 1));
     }
+
+    /** Regra 784: a lavoura volta a ser colhida com metade do teto, e não quando a última pilha acaba. */
+    @Test
+    void theCropComesBackAtHalfTheCap() {
+        assertFalse(VillageItemCap.stopsCrop(false, 639, 64));
+        assertTrue(VillageItemCap.stopsCrop(false, 640, 64));
+        assertTrue(VillageItemCap.stopsCrop(true, 320, 64));
+        assertFalse(VillageItemCap.stopsCrop(true, 319, 64));
+    }
 }

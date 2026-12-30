@@ -34,7 +34,9 @@ public enum SupplyException {
             + " e os baús da vila não têm mais que 16"),
     BONE_MEAL_FOR_THE_GROVE(354, "o pó de osso que o lenhador usa no bosque, sem excedente nos baús da vila"),
     SURFACE_ON_REQUEST(381, "a areia e o cacto que o ofício pede para a obra, no baú dele, na hora do pedido,"
-            + " quando nenhum baú da vila tem");
+            + " quando nenhum baú da vila tem"),
+    KITCHEN_INGREDIENT(786, "o ingrediente que a cozinha procura há um dia sem ninguém trazer, no baú do fazendeiro; a lavoura"
+            + " e a tábua não");
 
     private final int rule;
 

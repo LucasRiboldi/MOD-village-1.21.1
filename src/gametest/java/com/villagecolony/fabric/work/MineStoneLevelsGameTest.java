@@ -259,10 +259,12 @@ public class MineStoneLevelsGameTest implements FabricGameTest {
 
         try {
             BlockPos center = MinecraftTypeAdapter.toBlockPos(top.hallFloor()).up();
-            BlockPos start = open.stream().filter(at -> at.getY() == landing && MineWalk.open(world, at)
-                            && at.isWithinDistance(center, 6))
+            BlockPos start = open.stream().filter(at -> at.getY() == landing && MineWalk.open(world, at))
                     .max(java.util.Comparator.comparingInt(at -> at.getManhattanDistance(
                             MinecraftTypeAdapter.toBlockPos(top.deepened().entry())))).orElseThrow();
+            context.assertTrue(MineWalk.reachable(world, mine, start, null, 256).keySet().stream()
+                            .allMatch(at -> at.getY() >= landing),
+                    "controle: a 256 lugares do fundo do salão, a busca já chega ao lance de baixo");
             BlockPos target = MinecraftTypeAdapter.toBlockPos(top.deepened().positionAt(top.deepened().carved() - 1));
             BlockPos leg = MineEntrance.legDown(world, colonyId, start, target).orElseThrow();
             Optional<MineWalk.Leg> way = MineWalk.toward(world, mine, start, leg);

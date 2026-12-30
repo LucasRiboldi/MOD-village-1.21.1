@@ -4,6 +4,7 @@ import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.coordination.WorkClock;
+import com.villagecolony.core.telemetry.model.FoodBook.Kind;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
@@ -152,20 +153,21 @@ public final class VillageMeals {
 
         // O fazendeiro assa o trigo guardado antes da ceia — ADR-037 C7 c, Regra 217.
         if (farmer) {
-            FarmerBakery.bakeForSupper(world, chests,
+            int loaves = FarmerBakery.bakeForSupper(world, chests,
                     (hungry.size() * BREEDING_FOOD + adults * DAILY_POINTS) / LOAF_POINTS
                             - ColonyChests.countIn(world, chests, Items.BREAD));
+            FoodLog.add(colony.id(), Kind.COOKED, Items.BREAD, "supper", loaves, 0);
         }
 
         int fed = 0;
 
         for (VillagerEntity villager : hungry) {
-            if (feed(world, chests, villager, keep) > 0) {
+            if (feed(world, colony.id(), chests, villager, keep) > 0) {
                 fed++;
             }
         }
 
-        eat(world, chests, adults, keep);
+        eat(world, colony.id(), chests, adults, keep);
 
         if (fed > 0) {
             VillageColonyMod.LOGGER.info(
@@ -180,22 +182,39 @@ public final class VillageMeals {
      * O que a vila come no dia: {@value #DAILY_POINTS} ponto por adulto, do que sobrou da ceia, para a procriação vir primeiro
      * e a colheita não saturar o estoque — Regra 221. Sem comida ninguém sofre: só não sai nada do baú.
      */
-    private static void eat(ServerWorld world, List<ColonyPos> chests, int adults, Map<Item, Integer> keep) {
+    private static void eat(ServerWorld world, UUID colonyId, List<ColonyPos> chests, int adults, Map<Item, Integer> keep) {
         int left = adults * DAILY_POINTS;
+
+        // O prato da cozinha vai antes da carne, e a tigela volta ao baú (Regra 785).
+        for (Map.Entry<Item, Integer> dish : FarmerKitchen.supper().entrySet()) {
+            int served = left <= 0 ? 0 : ColonyChests.withdraw(world, chests, dish.getKey(),
+                    (left + dish.getValue() - 1) / dish.getValue());
+
+            if (served > 0) {
+                left -= dish.getValue() * served;
+                FoodLog.add(colonyId, Kind.EATEN, dish.getKey(), "supper", served, 0);
+
+                if (FarmerKitchen.leavesABowl(dish.getKey())) {
+                    ColonyChests.deposit(world, chests, Items.BOWL, served);
+                }
+            }
+        }
 
         for (Item food : TABLE) {
             int value = MeatGoal.COOKED.contains(food) ? MEAT_POINTS : VillagerEntity.ITEM_FOOD_VALUES.getOrDefault(food, 0);
             int spare = ColonyChests.countIn(world, chests, food) - keep.getOrDefault(food, 0);
-            int eaten = value > 0 ? Math.min(spare, (left + value - 1) / value) : 0;
+            int eaten = value > 0 && left > 0 ? Math.min(spare, (left + value - 1) / value) : 0;
 
             if (eaten > 0) {
-                left -= value * ColonyChests.withdraw(world, chests, food, eaten);
+                int taken = ColonyChests.withdraw(world, chests, food, eaten);
+                left -= value * taken;
+                FoodLog.add(colonyId, Kind.EATEN, food, "supper", taken, 0);
             }
         }
     }
 
     /** Tira do baú até doze pontos de comida, acima do que fica para o rebanho, e põe no inventário dele. */
-    private static int feed(ServerWorld world, List<ColonyPos> chests, VillagerEntity villager, Map<Item, Integer> keep) {
+    private static int feed(ServerWorld world, UUID colonyId, List<ColonyPos> chests, VillagerEntity villager, Map<Item, Integer> keep) {
         SimpleInventory pocket = villager.getInventory();
         int points = 0;
 
@@ -213,6 +232,7 @@ public final class VillageMeals {
                 }
 
                 pocket.addStack(one);
+                FoodLog.add(colonyId, Kind.EATEN, food, "breeding", 1, 0);
                 points += value;
             }
         }

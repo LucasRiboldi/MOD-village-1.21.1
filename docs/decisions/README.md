@@ -91,3 +91,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [107](ADR-107-rua-por-arrumar-abre-vaga-de-zelador.md) | A rua por arrumar abre vaga de Zelador, até três por vila | Aceita, candidata até o próximo jogo (0.4.341, Regra 768) | |
 | [108](ADR-108-limite-de-tempo-dos-oficios.md) | Os ofícios dividem um limite de 15 ms por tique | Aceita, candidata até o próximo jogo (0.4.344, Regra 777) | |
 | [109](ADR-109-salas-de-arenito.md) | As salas de arenito saem da descida reta da mina do deserto | Aceita, candidata até o próximo jogo (0.4.345, Regra 782) | |
+| [110](ADR-110-cozinha-do-fazendeiro.md) | A cozinha do Fazendeiro, a procura do ingrediente e o registro de comida | Aceita, candidata até o próximo jogo (0.4.346, Regras 784 a 787) | |

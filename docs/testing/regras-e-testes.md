@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 666
+- **Cita a regra:** 670
 - **Só usa a classe indicada:** 91
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -789,3 +789,7 @@ classe prova menos ainda.
 | 777 | Os ofícios dividem um limite de 15 ms por tique (opção C do autor 29-12; ADR-108; complet… | cita | GameTestWorkerTickBridge, TickBudgetTest |
 | 778 | A fila do nivelamento é lida uma vez para todos, com no máximo quatro ajudantes (opção B… | cita | GradeReadingsTest, GradeWorkGameTest |
 | 779 | A cama de que um adulto não sai a pé não vale (opção B do autor 29-12, ponto 5 dos jogos… | cita | BedTeleportGameTest |
+| 780 | O caminho da escadaria é achado inteiro e guardado (opção B do autor 29-12, ponto 9 dos j… | cita | MineStoneLevelsGameTest |
+| 781 | O pedido de ferro é pequeno e vai à altura certa (opção B do autor 29-12, ponto 3 dos jog… | cita | ColonyCycleTest, DesertGroundGameTest, MineStairFirstGameTest |
+| 782 | A mina do deserto tem salas de arenito (opção C do autor 29-12, ponto 10 do jogo do deser… | cita | SandstoneRoomsGameTest |
+| 783 | O arenito vem de 64 em 64 e na frente do ferro (opção C do autor 29-12, ponto 10 do jogo… | cita | ColonyCycleTest, ColonyGoalsTest, FurnaceFeedGameTest |

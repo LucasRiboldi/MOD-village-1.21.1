@@ -91,6 +91,12 @@ public final class FarmerWork {
         /** Cacto, bambu, baga ou mel do mato ({@link WildHarvest}, Regra 662). */
         WILD,
 
+        /** Lavoura madura de item cheio: trocar pela que a vila tem menos ({@link CropSwap}, Regra 784). */
+        SWAP,
+
+        /** Um prato, no baú dele ({@link FarmerKitchen}, Regra 785). */
+        COOK,
+
         /** Lavoura verde: uma aplicação de pó de osso na volta ({@link BoneMealRound}, Regra 310). */
         FERTILIZE
     }
@@ -219,31 +225,8 @@ public final class FarmerWork {
     }
 
     /**
-     * Um passo de cada fazendeiro, a cada tique do servidor.
-     *
-     * <p><b>Tarefa que já voltou para a fila não se trabalha</b> —
-     * 2026-09-05, e a falta desta linha derrubou o servidor:
-     *
-     * <pre>
-     * java.lang.IllegalStateException: Cannot release a task that is AVAILABLE
-     *   at Task.release(Task.java:201)
-     *   at FarmerWork.giveUp(FarmerWork.java:360)
-     * </pre>
-     *
-     * <p>O laço é o do {@code giveUp}: o guarda de imobilidade dispara,
-     * a tarefa volta para a fila, o {@link #release} zera o alvo — e
-     * <b>não</b> o contador de imobilidade, que é o E36 de 2026-09-04 e
-     * está certo. Na passagem seguinte o fazendeiro escolhe outra
-     * lavoura, continua sem andar, e o guarda dispara de novo: segundo
-     * {@code release} numa tarefa que já está AVAILABLE.
-     *
-     * <p>O {@code dropClosedJobs} tiraria o trabalho da lista, só que ele
-     * roda uma vez por ciclo da colônia — seiscentos tiques — e o guarda
-     * dispara em trezentos. Cabem dois na janela.
-     *
-     * <p><b>As outras seis profissões já tinham esta linha</b>, e é a
-     * única razão de ter sido o fazendeiro a cair. Ver
-     * {@code MinerWork.tick}, de onde a forma foi copiada.
+     * Um passo de cada fazendeiro, a cada tique do servidor. A tarefa que já voltou para a fila não se trabalha: largá-la de
+     * novo derrubaria o servidor, e o {@code dropClosedJobs} só passa uma vez por ciclo.
      */
     public static void tick(ServerWorld world) {
         for (Iterator<Map.Entry<UUID, Job>> entries = JOBS.entrySet().iterator();
@@ -283,11 +266,16 @@ public final class FarmerWork {
 
         FarmIrrigation.checkOnFirstRound(world, job.task.colonyId(), villager);
         if (job.target == null) {
+            // Um prato por vez, entre as colheitas (Regra 785).
+            if (FarmerKitchen.aim(world, villager, job, storage.get())) {
+                return;
+            }
             FarmerChores.findWork(world, workerId, job, storage.get());
 
             // Sem colheita nem canteiro: colhe o mato, aduba ou cuida do compostor (Regras 662 e 310).
             // A plantação grande segue a fila de obras (Regras 31, 241 e 267).
-            if (job.target == null && !WildHarvest.aim(world, villager, job, storage.get())
+            if (job.target == null && !CropSwap.aim(world, villager, job, storage.get())
+                    && !WildHarvest.aim(world, villager, job, storage.get())
                     && !BoneMealRound.aim(world, villager, job)
                     && !FarmerCompost.tend(world, villager, job.task.colonyId(), storage.get())) {
                 LargeFarmPlans.nothingToDo(job.task.colonyId(), world.getTime());
@@ -333,6 +321,8 @@ public final class FarmerWork {
             case HARVEST -> FarmerChores.harvest(world, villager, job, storage.get());
             case SOW -> FarmerChores.sow(world, villager, job, storage.get());
             case WILD -> WildHarvest.harvest(world, villager, job, storage.get());
+            case SWAP -> CropSwap.swap(world, villager, job, storage.get());
+            case COOK -> FarmerKitchen.cook(world, villager, job, storage.get());
             case FERTILIZE -> BoneMealRound.apply(world, villager, job, storage.get());
         }
     }
@@ -344,6 +334,8 @@ public final class FarmerWork {
             case SOW -> (CropPatch.isEmptyPlot(world, job.target) || OwnFarm.isTillable(world, job.target))
                     && FarmerChores.seedChestFor(world, workerId, job, storage).isPresent();
             case WILD -> WildHarvest.isRipe(world, job.target);
+            case SWAP -> CropSwap.stillWorth(world, job.task.colonyId(), job.target, storage.chestPosition());
+            case COOK -> FarmerKitchen.isCooking(workerId);
             case FERTILIZE -> BoneMealRound.isGreen(world.getBlockState(job.target));
         };
     }
@@ -388,6 +380,7 @@ public final class FarmerWork {
         if (job.chore == Chore.FERTILIZE && job.target != null) {
             BoneMealRound.release(job.task.colonyId(), workerId, job.target);
         }
+        FarmerKitchen.drop(workerId);
         job.target = null;
         job.stalled = 0;
         MineApproachPath.forget(workerId);
@@ -403,6 +396,11 @@ public final class FarmerWork {
     static void giveUp(UUID workerId, Job job, VillagerEntity villager) {
         if (job.chore == Chore.WILD) {
             WildHarvest.leave(workerId, job);
+            return;
+        }
+        if (job.chore == Chore.COOK) {
+            job.stall.reset(); // Sem chegar ao baú, o prato fica para a próxima olhada (Regra 785).
+            release(workerId, job);
             return;
         }
 
