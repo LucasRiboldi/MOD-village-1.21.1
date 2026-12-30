@@ -120,6 +120,8 @@ public final class BenchPassives {
 
         if (now % 100 == 0) {
             gatherDrops(world, colony);
+            ShepherdMilk.milk(world, colony);
+            ShepherdWhitening.pass(world, colony);
         }
 
         if (now % 40 == 0) {

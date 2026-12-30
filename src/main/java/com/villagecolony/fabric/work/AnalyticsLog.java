@@ -73,9 +73,14 @@ public final class AnalyticsLog {
     }
 
     static Optional<Path> append(ServerWorld world, JsonObject record) {
+        return append(world, "analytics", record);
+    }
+
+    /** Uma linha no arquivo do dia, em {@code <mundo>/villagecolony/<name>/}. */
+    static Optional<Path> append(ServerWorld world, String name, JsonObject record) {
         // O instante real, para cruzar com o Spark e com o log do jogo.
         record.addProperty("at", java.time.Instant.now().toString());
-        Path folder = world.getServer().getSavePath(WorldSavePath.ROOT).resolve("villagecolony").resolve("analytics");
+        Path folder = world.getServer().getSavePath(WorldSavePath.ROOT).resolve("villagecolony").resolve(name);
         Path file = folder.resolve(LocalDate.now(java.time.ZoneId.systemDefault()) + ".jsonl");
 
         try {
@@ -90,7 +95,7 @@ public final class AnalyticsLog {
 
             return Optional.of(file);
         } catch (IOException failed) {
-            VillageColonyMod.LOGGER.warn("Village Colony could not write the analytics record to {}: {}", file,
+            VillageColonyMod.LOGGER.warn("Village Colony could not write the record to {}: {}", file,
                     failed.getMessage());
 
             return Optional.empty();

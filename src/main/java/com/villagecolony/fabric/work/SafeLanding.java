@@ -3,6 +3,8 @@ package com.villagecolony.fabric.work;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityPose;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -69,9 +71,10 @@ final class SafeLanding {
         return fits(world, mob, feet) ? Optional.of(feet) : Optional.empty();
     }
 
-    /** O corpo de pé em {@code feet} não encosta em bloco nem em líquido. */
+    /** O corpo de pé em {@code feet} não encosta em bloco nem em líquido; o do aldeão é medido adulto (Regra 779). */
     static boolean fits(ServerWorld world, Entity mob, Vec3d feet) {
-        Box body = mob.getDimensions(EntityPose.STANDING).getBoxAt(feet);
+        Box body = (mob instanceof VillagerEntity ? EntityType.VILLAGER.getDimensions() : mob.getDimensions(EntityPose.STANDING))
+                .getBoxAt(feet);
 
         return world.isSpaceEmpty(mob, body) && !world.containsFluid(body);
     }

@@ -54,8 +54,15 @@ public final class VanillaBedChests {
         }
     }
 
-    /** Baús privados de cama não entram no estoque público da vila. */
+    /**
+     * O baú vazio ao lado da cama é de quem dorme nela e não entra no estoque da vila. Com itens e sem dono, é o que um
+     * trabalhador deixou ao mudar de baú, e a vila o usa (Regra 798); o baú com dono já saiu da conta por ele.
+     */
     public static boolean isPrivateBedChest(ServerWorld world, BlockPos chest) {
+        if (world.getBlockEntity(chest) instanceof net.minecraft.inventory.Inventory goods && !goods.isEmpty()) {
+            return false;
+        }
+
         for (Direction direction : Direction.Type.HORIZONTAL) {
             Optional<BlockBox> piece = originalVillagePiece(world, chest.offset(direction));
             if (piece.isPresent()

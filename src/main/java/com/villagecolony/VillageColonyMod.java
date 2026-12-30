@@ -226,6 +226,7 @@ public class VillageColonyMod implements ModInitializer {
         com.villagecolony.fabric.integration.FreeZoneMap.register();
         com.villagecolony.fabric.integration.StructureLeaves.register();
         com.villagecolony.fabric.work.AnalyticsLog.register();
+        com.villagecolony.fabric.work.FoodLog.register();
         com.villagecolony.fabric.work.IdleHelps.register();
         com.villagecolony.fabric.work.VillagerMoves.register();
         com.villagecolony.fabric.work.EveningGathering.register();

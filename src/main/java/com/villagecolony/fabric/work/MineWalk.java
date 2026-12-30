@@ -14,7 +14,9 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -23,7 +25,7 @@ import java.util.function.Predicate;
 /** ADR-080. Só a geometria fica em memória. Cada busca confirma piso, vão e carga no mundo. */
 final class MineWalk {
     private static final int[] HEIGHTS = {0, 1, -1};
-    private static final int LEG = 6;
+    static final int LEG = 6;
     private static final int BELOW_THE_MOUTH = 4;
     private static final int WAY_BACK = 768;
     private static final int ANOTHER_LEVEL = 4;
@@ -169,7 +171,7 @@ final class MineWalk {
     /** ADR-080. O trabalho de superfície começa pela saída acessível da própria mina. */
     private static Optional<BlockPos> ascentToWork(ServerWorld world, MinerWork.Job job, BlockPos here) {
         boolean sand = job.wanted.group() == ResourceGroup.SAND;
-        if (!sand && job.target.getY() <= here.getY()) {
+        if (!sand && job.target.getY() <= here.getY() && !seesTheSky(world, job.target)) {
             return Optional.empty();
         }
         return MinerWork.mineOf(job).filter(mine -> mine.shaft().isCircle()
@@ -181,14 +183,26 @@ final class MineWalk {
                                 ? MineCircleLegs.up(world, mine, route, here) : Optional.empty();
                     }
                     int surfaceY = route.getFirst().getY();
-                    boolean surfaceWork = sand || job.target.getY() >= surfaceY;
+                    // Regra 780: a pedreira da superfície pode ficar mais baixa que a boca da mina.
+                    boolean surfaceWork = sand || job.target.getY() >= surfaceY || seesTheSky(world, job.target);
                     return here.getY() < surfaceY && surfaceWork
                             ? MineCircleLegs.up(world, mine, route, here) : Optional.empty();
                 });
     }
 
+    /** Se este bloco é o topo da coluna dele: trabalho da superfície, e não da mina. */
+    static boolean seesTheSky(ServerWorld world, BlockPos at) {
+        return at.getY() >= world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 1;
+    }
+
+    /** Se ele está na mina, abaixo da boca dela: antes de andar pela superfície, sai pela escada. */
+    static boolean hasToClimbOut(ServerWorld world, Mine mine, BlockPos here) {
+        return inside(mine, here) && here.getY() < MineEntrance.route(world, mine.colonyId(), mine).getFirst().getY();
+    }
+
     static boolean followAscent(ServerWorld world, VillagerEntity miner, MinerWork.Job job) {
-        Optional<BlockPos> up = ascentToWork(world, job, miner.getBlockPos());
+        Optional<BlockPos> up = ClimbPoint.of(world, miner.getUuid(), miner.getBlockPos(), job.target,
+                () -> ascentToWork(world, job, miner.getBlockPos()));
         if (up.isEmpty()) {
             return false;
         }
@@ -236,17 +250,28 @@ final class MineWalk {
         return parent.containsKey(goal) ? Optional.of(leg(start, goal, parent)) : Optional.empty();
     }
 
-    static Optional<Leg> toward(ServerWorld world, Mine mine, BlockPos start, Predicate<BlockPos> goal, int limit) {
-        Map<BlockPos, BlockPos> parent = reachable(world, mine, start, goal, limit);
-        return parent.keySet().stream().filter(at -> !at.equals(start) && goal.test(at)).findFirst()
-                .map(end -> leg(start, end, parent));
+    /** O caminho inteiro, com a partida, até o primeiro lugar que serve; vazio sem caminho. */
+    static List<BlockPos> path(ServerWorld world, Mine mine, BlockPos start, Predicate<BlockPos> goal) {
+        Map<BlockPos, BlockPos> parent = reachable(world, mine, start, goal, ROUTE_LIMIT);
+        Optional<BlockPos> end = parent.keySet().stream().filter(at -> !at.equals(start) && goal.test(at)).findFirst();
+        if (end.isEmpty()) {
+            return List.of();
+        }
+        List<BlockPos> path = new ArrayList<>(List.of(start));
+        path.addAll(steps(start, end.get(), parent));
+        return path;
     }
 
-    private static Leg leg(BlockPos start, BlockPos goal, Map<BlockPos, BlockPos> parent) {
+    private static ArrayDeque<BlockPos> steps(BlockPos start, BlockPos goal, Map<BlockPos, BlockPos> parent) {
         ArrayDeque<BlockPos> route = new ArrayDeque<>();
         for (BlockPos at = goal; !at.equals(start); at = parent.get(at)) {
             route.addFirst(at);
         }
+        return route;
+    }
+
+    private static Leg leg(BlockPos start, BlockPos goal, Map<BlockPos, BlockPos> parent) {
+        ArrayDeque<BlockPos> route = steps(start, goal, parent);
         int remaining = route.size();
         while (route.size() > LEG) {
             route.removeLast();

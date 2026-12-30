@@ -79,6 +79,55 @@ class ColonyCycleTest {
         assertEquals(54, created.get(0).amount(), "pede o que falta, não a meta inteira");
     }
 
+    /** Regra 781: o pedido de ferro é de 16, por maior que seja a falta; o dos outros minérios não muda. */
+    @Test
+    void theIronOrderIsSmall() {
+        miner();
+
+        ColonyCycle.run(COLONY, ResourceTally.empty(), Map.of(ResourceType.RAW_IRON, 64), tasks, workers);
+        assertEquals(List.of(16), tasks.ofColony(COLONY).stream().map(Task::amount).toList(), "Regra 781: 64 de ferro num pedido só");
+
+        ColonyCycle.run(COLONY, ResourceTally.of(Map.of(ResourceType.RAW_IRON, 60)),
+                Map.of(ResourceType.COAL, 64, ResourceType.RAW_IRON, 64), tasks, workers);
+        assertTrue(tasks.ofColony(COLONY).stream().anyMatch(task -> task.targetResource() == ResourceType.COAL && task.amount() == 64),
+                "o carvão continua num pedido só");
+        assertEquals(4, OrderSize.of(ResourceType.RAW_IRON, 4), "a falta menor que 16 é pedida inteira");
+    }
+
+    /** Regra 783: o arenito é pedido de 64 em 64 e, com a obra à espera dele, sai antes do ferro. */
+    @Test
+    void sandstoneComesBeforeIronWhileTheBuildWaitsForIt() {
+        miner();
+        Map<ResourceType, Integer> goal = Map.of(ResourceType.SANDSTONE, 200, ResourceType.RAW_IRON, 32);
+        Map<ResourceType, Integer> both = Map.of(ResourceType.SANDSTONE, 200, ResourceType.RAW_IRON, 32);
+
+        ColonyCycle.run(COLONY, ResourceTally.empty(), goal, tasks, workers,
+                worker -> false, ProductionHands.IGNORED, both);
+        assertEquals(Map.of(ResourceType.SANDSTONE, TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.RAW_IRON, TaskPriority.PRODUCTION),
+                tasks.ofColony(COLONY).stream().collect(java.util.stream.Collectors.toMap(Task::targetResource, Task::priority)));
+        assertEquals(64, tasks.availableFor(COLONY).getFirst().amount(), "Regra 783: o pedido de arenito é de 64");
+
+        ColonyCycle.run(COLONY, ResourceTally.of(Map.of(ResourceType.SANDSTONE, 200)), goal, tasks, workers,
+                worker -> false, ProductionHands.IGNORED, both);
+        assertEquals(TaskPriority.CONSTRUCTION_MATERIAL, tasks.availableFor(COLONY).getFirst().priority(),
+                "com o arenito no baú, o ferro da obra volta à frente");
+        assertEquals(64, OrderSize.of(ResourceType.SMOOTH_SANDSTONE, 300), "Regra 783: o arenito liso também é pedido de 64 em 64");
+    }
+
+    /** Regra 783: o pedido de arenito ao Pedreiro não ocupa o lugar do pedido ao Mineiro. */
+    @Test
+    void theMasonOrderDoesNotTakeThePlaceOfTheMinerOne() {
+        miner();
+        tasks.create(COLONY, com.villagecolony.core.task.model.TaskType.CRAFT_STONE_MATERIAL,
+                TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.SANDSTONE, 8);
+
+        ColonyCycle.run(COLONY, ResourceTally.empty(), Map.of(ResourceType.SANDSTONE, 200), tasks, workers,
+                worker -> false, ProductionHands.IGNORED, Map.of(ResourceType.SANDSTONE, 200));
+
+        assertEquals(List.of(64), tasks.ofColony(COLONY).stream()
+                .filter(task -> task.type() == com.villagecolony.core.task.model.TaskType.COLLECT_STONE).map(Task::amount).toList());
+    }
+
     @Test
     void constructionMaterialsTakeOneWorkerBeforeSurplusStockpiles() {
         workers.register(UUID.randomUUID(), COLONY).assign(ProfessionType.MASON);

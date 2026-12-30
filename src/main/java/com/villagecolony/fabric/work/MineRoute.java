@@ -63,7 +63,7 @@ final class MineRoute {
         ColonyPos cell = MinecraftTypeAdapter.toColonyPos(at);
         return mine.graph().protectsBunker(cell) || mine.graph().stairFloors().contains(cell)
                 || layout(mine).floors().containsKey(cell)
-                || mine.graph().rounds().stream().anyMatch(round -> round.supports(cell))
+                || mine.graph().holdsARound(cell)
                 || mine.graph().rampSource().map(source -> layoutOf(source).floors().containsKey(cell)).orElse(false);
     }
 

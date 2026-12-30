@@ -10,6 +10,7 @@ import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.task.model.Task;
 import com.villagecolony.core.task.model.TaskState;
 import com.villagecolony.core.task.model.TaskType;
+import com.villagecolony.core.telemetry.model.FoodBook;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkHours;
@@ -18,6 +19,7 @@ import com.villagecolony.fabric.integration.ChestDepositor;
 import com.villagecolony.fabric.integration.ChestWithdrawer;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.CropPatch;
+import com.villagecolony.fabric.integration.ItemCeiling;
 import com.villagecolony.fabric.integration.StemFruit;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -335,7 +337,8 @@ final class FarmerChores {
         Optional<ColonyPos> chest = seedChest(world, job.task.colonyId(), storage.chestPosition(), allowStem);
         Optional<Item> seed = chest.flatMap(at -> scarcestSeed(world, job.task.colonyId(), at, allowStem));
         // Regra 496: na plantação grande, cada quarto volta a receber a lavoura dele, do baú mais perto que a tem.
-        Optional<Item> planned = LargeFarmSeeds.plannedSeed(job.target);
+        Optional<Item> planned = LargeFarmSeeds.plannedSeed(job.target)
+                .filter(item -> !ItemCeiling.stops(job.task.colonyId(), cropOf(item))); // Regra 784
         Optional<ColonyPos> plannedChest = planned.flatMap(item -> ColonyChests.ownFirst(world, job.task.colonyId(),
                 storage.chestPosition()).stream().filter(at -> ColonyChests.countIn(world, List.of(at), item) > 0).findFirst());
 
@@ -409,7 +412,8 @@ final class FarmerChores {
         job.collected += took;
 
         // O trigo que passa da reserva vira pão — 2026-09-30.
-        FarmerBakery.bakeSurplus(world, storage.chestPosition());
+        FoodLog.add(colonyId, FoodBook.Kind.COOKED, Items.BREAD, "after the harvest",
+                FarmerBakery.bakeSurplus(world, storage.chestPosition()), 0);
 
         VillageColonyMod.LOGGER.info(
                 "Farmer {} harvested {} at {} — {} this task, {}",
@@ -418,6 +422,8 @@ final class FarmerChores {
                 job.target.toShortString(),
                 job.collected,
                 replacement.isAir() ? "nothing left to replant" : "replanted");
+        drops.stream().filter(drop -> !drop.isEmpty()).forEach(drop ->
+                FoodLog.add(colonyId, FoodBook.Kind.HARVESTED, drop.getItem(), "farm", drop.getCount(), 0));
         String harvest = StemFruit.isFruit(state) ? Registries.BLOCK.getId(state.getBlock()).toString() : "crop";
         ActionJournal.action(villager.getUuid(), "HARVESTED", harvest, took, job.target, "");
         WorkerStrikes.worked(villager.getUuid(), job.task);

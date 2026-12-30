@@ -1,6 +1,7 @@
 package com.villagecolony.gametest;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.storage.service.StorageRegistry;
@@ -10,6 +11,7 @@ import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.ChestPlacer;
 import com.villagecolony.fabric.integration.HomeChestMoves;
 import com.villagecolony.fabric.integration.VanillaBedChests;
+import com.villagecolony.fabric.integration.VillageChests;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -632,6 +634,39 @@ public class ChestPlacerGameTest implements FabricGameTest {
             context.assertTrue(placed, "a cama da casa construída ficou sem baú");
         } finally {
             VillageColonyMod.BUILDINGS.removeOfColony(house.colonyId());
+        }
+
+        context.complete();
+    }
+
+    /**
+     * Regra 798 (jogo da 0.4.347: o fundidor trocou de baú, e o antigo, ao lado de uma cama, sumiu do estoque com 37
+     * fornalhas e 200 vidros, que a vila refez): sem dono, o baú de cama com itens é estoque da vila; vazio, é da cama.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "placer_left_chest")
+    public void aBedChestLeftWithGoodsIsVillageStock(TestContext context) {
+        layBed(context);
+
+        BlockBox room = room(context);
+        BlockPos chest = ChestPlacer.placeForOriginalVillageBed(context.getWorld(), context.getAbsolutePos(BED), room)
+                .chest().orElseThrow();
+        ColonyPos at = MinecraftTypeAdapter.toColonyPos(chest);
+        ColonyFixture fixture = ColonyFixture.colonyAt(context, BED);
+
+        try (GeneratedPiece house = new GeneratedPiece(context.getWorld(), "village/savanna/houses/savanna_small_house_7", room)) {
+            fixture.colony().measure(new VillageBounds(room.getMinX(), room.getMinY(), room.getMinZ(),
+                    room.getMaxX(), room.getMaxY(), room.getMaxZ()));
+            VillageChests.clearAll();
+            context.assertFalse(VillageChests.around(context.getWorld(), fixture.colony(), List.of()).contains(at),
+                    "controle: o baú vazio ao lado da cama entrou no estoque da vila");
+
+            ((ChestBlockEntity) context.getWorld().getBlockEntity(chest)).setStack(0, new ItemStack(Items.FURNACE, 37));
+            VillageChests.clearAll();
+            context.assertTrue(VillageChests.around(context.getWorld(), fixture.colony(), List.of()).contains(at),
+                    "Regra 798: o baú de cama sem dono, com 37 fornalhas, sumiu do estoque da vila");
+        } finally {
+            VillageChests.clearAll();
+            fixture.cleanUp();
         }
 
         context.complete();

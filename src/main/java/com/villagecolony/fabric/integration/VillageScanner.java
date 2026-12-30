@@ -194,7 +194,8 @@ public final class VillageScanner {
      * Trial Chamber no subsolo, duas embaixo de vilas.
      *
      * <p>{@code ANY} inclui camas livres: uma vila que perdeu aldeões
-     * continua sendo uma vila, e é a validação que decide isso.
+     * continua sendo uma vila, e é a validação que decide isso. A cama
+     * de que um adulto não sai a pé fica fora (Regra 779).
      */
     private static List<ColonyPos> collectBeds(ServerWorld world, BlockPos trigger, int[] window) {
         long radiusSquared = (long) VillageDetector.SEARCH_RADIUS * VillageDetector.SEARCH_RADIUS;
@@ -212,7 +213,7 @@ public final class VillageScanner {
             long dz = (long) pos.getZ() - trigger.getZ();
 
             if (pos.getY() >= window[0] && pos.getY() <= window[1]
-                    && dx * dx + dz * dz <= radiusSquared) {
+                    && dx * dx + dz * dz <= radiusSquared && BedExit.isOpen(world, pos)) {
                 beds.add(MinecraftTypeAdapter.toColonyPos(pos));
             }
         }

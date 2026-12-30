@@ -264,9 +264,7 @@ final class MinerSteps {
             job.approach = null;
 
             job.progress = 0;
-
             job.required = 0;
-
             return false;
         }
 
@@ -332,6 +330,9 @@ final class MinerSteps {
             }
         }
 
+        if (!approachingMine && DesertQuarry.walk(world, villager, job)) {
+            return; // Regra 780: a pedreira da superfície fica longe, e se vai a ela por trechos
+        }
         // O jogo já acha o caminho até a pedra: direto, sem perna (MinerDirectPath). Guardado, não
         // recalculado — a busca custa ~600 leituras e isto roda todo tique enquanto ele caminha.
         if (!approachingMine && MinerDirectPath.reaches(world, villager, job.approach)) {
@@ -418,7 +419,7 @@ final class MinerSteps {
         // Alvo só com posição de trabalho válida e alcançável — E1, ver MiningTarget. A alta demais ou sem caminho
         // sai antes de virar alvo e a próxima é pedida na mesma passagem (T4, MinerPicks).
         Optional<BlockPos> found = pick.isPresent() ? Optional.of(pick.get().ore()) : MinerPicks.firstAccepted(
-                () -> DesertQuarry.forOrder(world, colonyId, job.wanted).or(() -> barred
+                () -> SandstoneRooms.forOrder(world, workerId, colonyId, job.wanted).or(() -> barred
                         ? site.flatMap(mine -> MineSideWork.whileBarred(world, workerId, colonyId, mine))
                         : sand ? SandGathering.nextTarget(world, workerId, colonyId, job.center)
                         : MineDigging.nextTarget(world, workerId, colonyId, job.center)),

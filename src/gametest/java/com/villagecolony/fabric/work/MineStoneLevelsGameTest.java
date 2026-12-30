@@ -143,6 +143,49 @@ public class MineStoneLevelsGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 776: o salão em que não se achou pedra não é relido a cada busca; depois do descanso ele volta. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stone_levels", tickLimit = 40)
+    public void theHallWithoutStoneRestsBeforeTheNextReading(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        UUID worker = UUID.randomUUID();
+        MineShaft top = topLevel(context);
+        Mine mine = deepMine(colonyId, top);
+        // Os outros três salões ficam no ar: outra mina de teste pode ter deixado pedra neles.
+        MineShaft arm = top;
+        for (int side = 0; side < Mine.ARMS; side++, arm = arm.turned()) {
+            List<BlockPos> hall = new ArrayList<>();
+            for (int index = arm.shared(); index < arm.armEnd(); index++) {
+                hall.add(MinecraftTypeAdapter.toBlockPos(arm.positionAt(index)));
+            }
+            boxOf(hall, 1).forEach(at -> world.setBlockState(at, Blocks.AIR.getDefaultState(), 18));
+        }
+        List<BlockPos> box = rock(world, top, true);
+        // Em volta do salão aberto, só rocha que não se cava: nem ele nem as peças da rede dele têm pedra.
+        box.stream().filter(at -> world.getBlockState(at).isOf(Blocks.STONE))
+                .forEach(at -> world.setBlockState(at, Blocks.BEDROCK.getDefaultState(), 18));
+
+        try {
+            order(colonyId, worker, ResourceType.COBBLESTONE);
+            context.assertTrue(MineStoneLevels.rooms(world, mine, worker, List.of(top)).isEmpty(), "o salão aberto não tem pedra");
+
+            rock(world, top, false);
+            context.assertTrue(MineStoneLevels.rooms(world, mine, worker, List.of(top)).isEmpty(),
+                    "Regra 776: o salão que acabou de ser lido foi lido de novo na busca seguinte");
+            context.assertTrue(MineStoneLevels.rooms(world, deepMine(colonyId, top), worker, List.of(top)).isPresent(),
+                    "a pedra posta de volta é cavável: só o descanso a segura");
+
+            long until = 10_000;
+            context.assertTrue(MineStoneLevels.rests(until, until - 1) && MineStoneLevels.rests(until, until - MineStoneLevels.REST_TICKS),
+                    "Regra 776: o descanso vale até o fim do prazo");
+            context.assertFalse(MineStoneLevels.rests(until, until), "acabado o prazo, o salão volta à busca");
+            context.assertFalse(MineStoneLevels.rests(until, 5), "o relógio que voltou não segura o salão");
+        } finally {
+            cleanUp(world, colonyId, box, worker);
+        }
+        context.complete();
+    }
+
     /** Regra 564: do fundo, o mineiro sobe a escadaria até a pedra do nível de cima, em vez de ficar sem trecho. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stone_levels", tickLimit = 40)
     public void theMinerClimbsTheStairToTheStoneLevel(TestContext context) {
@@ -159,6 +202,7 @@ public class MineStoneLevelsGameTest implements FabricGameTest {
         stair.forEach(at -> world.setBlockState(at, Blocks.AIR.getDefaultState(), 18));
         VillagerEntity miner = EntityType.VILLAGER.create(world);
         UUID worker = miner.getUuid();
+        BlockPos quarry = MinecraftTypeAdapter.toBlockPos(top.deepened().entry()).add(70, -30, 0);
 
         try {
             MinerWork.Job job = order(colonyId, worker, ResourceType.COBBLESTONE);
@@ -175,10 +219,84 @@ public class MineStoneLevelsGameTest implements FabricGameTest {
             BlockPos next = com.villagecolony.fabric.brain.WorkTargets.of(worker).orElseThrow();
             context.assertTrue(next.getY() > start.getY() && MineWalk.toward(world, mine, start, next).isPresent(),
                     "Regra 564: o trecho da subida devia ser alcançável: " + next.toShortString());
+
+            // Regra 780: a pedreira da superfície fica fora da mina e mais baixa que ele. Também se sobe para ela.
+            job.target = quarry;
+            job.approach = quarry.up();
+            world.setBlockState(quarry, Blocks.SANDSTONE.getDefaultState(), 18);
+            com.villagecolony.fabric.brain.WorkTargets.clear(worker);
+            context.assertTrue(MineWalk.followAscent(world, miner, job)
+                            && com.villagecolony.fabric.brain.WorkTargets.of(worker).orElseThrow().getY() > start.getY(),
+                    "Regra 780: com o alvo na superfície em " + quarry.toShortString() + ", ele não subiu de " + start.toShortString());
+            context.assertTrue(MineEntrance.legDown(world, colonyId, start, quarry).isEmpty(),
+                    "Regra 780: o alvo na superfície o mandou descer a escadaria");
         } finally {
+            world.setBlockState(quarry, Blocks.AIR.getDefaultState(), 18);
             com.villagecolony.fabric.brain.WorkTargets.clear(worker);
             miner.discard();
             cleanUp(world, colonyId, box, worker);
+        }
+        context.complete();
+    }
+
+    /**
+     * Regra 780: do fundo de um salão, com os quatro abertos, o lance de baixo só aparece depois de centenas de lugares. O
+     * mineiro recebe um passo de verdade, e não o marco cru; o caminho achado vale até o mapa da mina mudar.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_stone_levels", tickLimit = 40)
+    public void theNextFlightIsFoundBeyondTheOpenHalls(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        MineShaft top = topLevel(context);
+        Mine mine = deepMine(colonyId, top);
+        List<BlockPos> open = new ArrayList<>();
+        MineShaft arm = top;
+        for (int side = 0; side < Mine.ARMS; side++, arm = arm.turned()) {
+            for (int index = arm.shared(); index < arm.armEnd(); index++) {
+                open.add(MinecraftTypeAdapter.toBlockPos(arm.positionAt(index)));
+            }
+        }
+        for (int index = 0; index < top.deepened().carved(); index++) {
+            open.add(MinecraftTypeAdapter.toBlockPos(top.deepened().positionAt(index)));
+        }
+        int landing = top.hallFloor().y() + 1;
+        for (int index = 0; index < top.carved(); index++) {
+            BlockPos at = MinecraftTypeAdapter.toBlockPos(top.positionAt(index));
+            if (at.getY() < landing + 6) {
+                open.add(at);
+            }
+        }
+        List<BlockPos> box = boxOf(open, 2);
+        box.forEach(at -> world.setBlockState(at, Blocks.STONE.getDefaultState(), 18));
+        open.forEach(at -> world.setBlockState(at, Blocks.AIR.getDefaultState(), 18));
+
+        try {
+            BlockPos center = MinecraftTypeAdapter.toBlockPos(top.hallFloor()).up();
+            BlockPos start = open.stream().filter(at -> at.getY() == landing && MineWalk.open(world, at))
+                    .max(java.util.Comparator.comparingInt(at -> at.getManhattanDistance(
+                            MinecraftTypeAdapter.toBlockPos(top.deepened().entry())))).orElseThrow();
+            context.assertTrue(MineWalk.reachable(world, mine, start, null, 256).keySet().stream()
+                            .allMatch(at -> at.getY() >= landing),
+                    "controle: a 256 lugares do fundo do salão, a busca já chega ao lance de baixo");
+            BlockPos target = MinecraftTypeAdapter.toBlockPos(top.deepened().positionAt(top.deepened().carved() - 1));
+            BlockPos leg = MineEntrance.legDown(world, colonyId, start, target).orElseThrow();
+            Optional<MineWalk.Leg> way = MineWalk.toward(world, mine, start, leg);
+            context.assertTrue(way.filter(found -> found.remaining() <= MineWalk.LEG).isPresent(),
+                    "Regra 780: de " + start.toShortString() + " o mineiro devia receber um passo perto; veio o marco "
+                            + leg.toShortString());
+
+            // Com o lance fechado lá na frente, quem já está no caminho segue nele; o mapa que muda refaz a busca.
+            List<BlockPos> stair = open.stream().filter(at -> at.getY() < landing).toList();
+            stair.forEach(at -> world.setBlockState(at, Blocks.STONE.getDefaultState(), 18));
+            BlockPos onward = MineEntrance.legDown(world, colonyId, leg, target).orElseThrow();
+            context.assertTrue(onward.getY() == landing && onward.isWithinDistance(leg, MineWalk.LEG + 1),
+                    "Regra 780: o caminho achado devia valer para quem está nele; veio " + onward.toShortString());
+            mine.graph().recordRound(new com.villagecolony.core.construction.model.MineRound(
+                    MinecraftTypeAdapter.toColonyPos(center), List.of(), true));
+            context.assertTrue(MineEntrance.legDown(world, colonyId, leg, target).orElseThrow().getY() < landing,
+                    "Regra 780: com o mapa mudado e o lance fechado, resta o marco, e o guarda de descida espera");
+        } finally {
+            cleanUp(world, colonyId, box);
         }
         context.complete();
     }

@@ -48,7 +48,7 @@ final class MinerHaul {
     static final int TYPE_CAP = ChestSlotCap.MAX_SLOTS_PER_ITEM * 64;
 
     // Só vale para a mesma encomenda viva. Duas tarefas do mesmo tipo têm saldos independentes.
-    private record Delivery(int stored, int wanted) {
+    private record Delivery(int stored, int wanted, int dug) {
     }
 
     private static final Map<Task, Delivery> DELIVERED = new java.util.WeakHashMap<>();
@@ -61,8 +61,8 @@ final class MinerHaul {
         job.collected += haul.stored();
         if (haul.stored() > 0) {
             job.toward += haul.wanted();
-            DELIVERED.put(job.task, new Delivery(job.collected, job.toward));
         }
+        DELIVERED.put(job.task, new Delivery(job.collected, job.toward, job.dug));
     }
 
     static void resume(MinerWork.Job job) {
@@ -70,6 +70,7 @@ final class MinerHaul {
         if (prior != null) {
             job.toward = prior.wanted();
             job.collected = prior.stored();
+            job.dug = prior.dug();
         }
     }
 

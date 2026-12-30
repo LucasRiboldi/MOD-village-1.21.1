@@ -169,7 +169,7 @@ public final class LeafPassage {
         return isCuttable(world, at.up(2)) ? Optional.of(at.up(2)) : Optional.empty();
     }
 
-    private static boolean isCuttable(ServerWorld world, BlockPos pos) {
+    static boolean isCuttable(ServerWorld world, BlockPos pos) {
         if (!world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)) {
             return false;
         }

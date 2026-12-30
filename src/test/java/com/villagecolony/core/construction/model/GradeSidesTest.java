@@ -364,6 +364,29 @@ class GradeSidesTest {
         assertEquals(80, settle(wall(0, 4, 80))[5][10]);
     }
 
+    /** Regra 743: a frente da porta é rente ao piso dela também depois de calçada; a rua ao lado ainda pode ficar um abaixo. */
+    @Test
+    void thePavedFrontOfTheDoorStaysAtTheHeightOfTheDoor() {
+        GradeCorridors.Room room = wall(0, 4, 80).room();
+
+        for (int z = 0; z < DEPTH; z++) {
+            street[5][z] = true;
+            target[5][z] = 79;
+            natural[5][z] = 79;
+        }
+        // O chão mantido mais baixo ao lado puxa a rua para um abaixo da base.
+        for (int z : new int[] {10, 14}) {
+            kinds[6][z] = GradePlan.Kind.OUT;
+            walked[6][z] = true;
+            natural[6][z] = 78;
+        }
+
+        int[][] settled = settle(new GradeSides.Base(room, 1, false, List.of(new int[] {5, 10, 80})));
+
+        assertEquals(80, settled[5][10]);
+        assertEquals(79, settled[5][14]);
+    }
+
     /** Longe das casas só a rua ainda perde o degrau, um bloco por coluna. */
     @Test
     void farFromTheHousesOnlyTheStreetLosesItsStep() {

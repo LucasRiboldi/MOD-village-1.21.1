@@ -12,11 +12,12 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
  * Regras 481 e 625: quem ficou trinta segundos sem pedido assume o nivelamento por até doze minutos; o pedido do ofício dele
- * vem antes, e o turno continua quando ele termina (Regra 763). O adulto sem ofício entra também (Regra 697). O caminho sem o grafo por cima
+ * vem antes, e o turno continua quando ele termina (Regra 763). O adulto sem ofício é morador, e não entra (Regra 788). O caminho sem o grafo por cima
  * não entra no turno: só o Zelador o troca (Regra 514).
  */
 public final class LevelingShift {
@@ -24,11 +25,19 @@ public final class LevelingShift {
     static final int MINIMUM_SHIFT = 12 * 60 * 20;
     /** O pedido que acaba neste tempo não zera a espera de {@value #IDLE_BEFORE_SHIFT} tiques (Regra 763). */
     static final int SHORT_ORDER = 200;
+    /** Quantos ajudam no chão ao mesmo tempo, por vila, além do Zelador (Regra 778). */
+    static final int MOST_HELPERS = 4;
+    /** Por quanto tempo descansa quem perguntou e não tinha coluna para ele, em tiques (Regra 778). */
+    static final int REST = 600;
+    private static final Map<UUID, Long> RESTING = new HashMap<>();
     private static final String SHIFT_TAG = "vc_leveling_until_";
     private static final Map<UUID, Idle> IDLE = new HashMap<>();
 
     static {
-        ServerMemory.register(LevelingShift.class, IDLE::clear);
+        ServerMemory.register(LevelingShift.class, () -> {
+            IDLE.clear();
+            RESTING.clear();
+        });
     }
 
     /** Quanto tempo ele já ficou parado, e quando foi visto parado pela última vez. */
@@ -50,7 +59,7 @@ public final class LevelingShift {
     static void observe(ServerWorld world, Worker worker, VillagerEntity villager, WorkTime.State state) {
         UUID id = villager.getUuid();
         if ((state != WorkTime.State.IDLE && state != WorkTime.State.WAIT) || villager.isBaby()
-                || GroundKeeper.isKeeper(worker) || !IdleWorkers.isFree(world, villager, null)
+                || GroundKeeper.isKeeper(worker) || worker.profession().isEmpty() || !IdleWorkers.isFree(world, villager, null)
                 || WorkTargets.of(id).isPresent()) {
             return; // o que dura mais que o pedido rápido recomeça a espera em idleAt
         }
@@ -98,13 +107,19 @@ public final class LevelingShift {
             }
             Idle idle = IDLE.get(id);
             if (!full || idle == null || now - idle.last() > 20 || idle.waited() < IDLE_BEFORE_SHIFT
-                    || WorkTargets.of(id).isPresent() || !GradeWork.hasPending(world, colony.id())) return;
+                    || WorkTargets.of(id).isPresent() || rests(id, now) || !GradeWork.hasPending(world, colony.id())
+                    || helpers(world, colony.id(), now) >= MOST_HELPERS) return;
         } else if (!full && !GradeWork.arrived(world, colony.id(), villager) && !GradeWork.endedTheLeg(colony.id(), villager)) {
             return;
         }
 
+        boolean had = GradeWork.targetOf(colony.id(), id).isPresent();
+        if (!had && rests(id, now)) return;
         int result = GradeWork.walk(world, colony, villager, full ? GroundKeeper.EVERY : GroundKeeper.ARRIVAL);
-        if (result == 0) return;
+        if (result == 0) {
+            if (!had) RESTING.put(id, now + REST);
+            return;
+        }
         if (tag == null) {
             long until = begin(villager, now);
             IDLE.remove(id);
@@ -115,6 +130,20 @@ public final class LevelingShift {
             villager.swingHand(Hand.MAIN_HAND);
             WorkTime.groundWork(id, now);
         }
+    }
+
+    /** Se ele perguntou há pouco e não havia coluna para ele; o relógio que voltou não segura ninguém. */
+    static boolean rests(UUID id, long now) {
+        long until = RESTING.getOrDefault(id, Long.MIN_VALUE);
+        return now < until && until <= now + REST;
+    }
+
+    /** Quantos desta vila estão no turno agora, mesmo os que largaram o chão por um pedido e voltam a ele. */
+    private static long helpers(ServerWorld world, UUID colonyId, long now) {
+        return VillageColonyMod.WORKERS.ofColony(colonyId).stream()
+                .filter(worker -> world.getEntity(worker.villagerId()) instanceof VillagerEntity villager
+                        && Optional.ofNullable(shiftTag(villager)).filter(tag -> now < deadline(tag)).isPresent())
+                .count();
     }
 
     /** Se este lugar fica dentro de uma mina da colônia, ou na caverna embaixo dela (Regra 683). */

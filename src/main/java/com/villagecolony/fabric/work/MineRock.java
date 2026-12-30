@@ -108,13 +108,14 @@ public final class MineRock {
 
     /** Rocha que a picareta abre: nem espaço aberto, nem o que a Regra 3 protege. */
     public static boolean isDiggableRock(ServerWorld world, BlockPos at) {
-        return canDig(world, at) && !isOpenSpace(world, at, world.getBlockState(at));
+        return !isOpenSpace(world, at, world.getBlockState(at)) && canDig(world, at);
     }
 
     /** Rocha cavável sem retirar apoio da passagem ou infraestrutura aquática — Regra 119. */
     public static boolean isDiggableRock(ServerWorld world, Mine mine, BlockPos at) {
-        return !MineRoute.protects(mine, at)
-                && !WaterMineAccess.protects(world, mine, at) && isDiggableRock(world, at);
+        // O que já está aberto sai primeiro: é quase tudo o que a busca olha numa mina velha (Regra 776).
+        return isDiggableRock(world, at) && !MineRoute.protects(mine, at)
+                && !WaterMineAccess.protects(world, mine, at);
     }
 
     /**
@@ -125,7 +126,7 @@ public final class MineRock {
      * descer. Bedrock, lava e o que é da vila respondem não.
      */
     public static boolean canDig(ServerWorld world, BlockPos at) {
-        if (!world.isInBuildLimit(at) || MineRoute.protects(at)) {
+        if (!world.isInBuildLimit(at)) {
             return false;
         }
 
@@ -143,6 +144,7 @@ public final class MineRock {
         }
 
         return state.getHardness(world, at) >= 0
+                && !MineRoute.protects(at)
                 && !BlockProtection.isVillageOriginal(world, at)
                 && !BlockProtection.isColonyBuilt(at);
     }

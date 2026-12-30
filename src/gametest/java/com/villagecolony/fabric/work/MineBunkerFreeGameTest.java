@@ -3,21 +3,25 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineBunker;
+import com.villagecolony.core.construction.model.MineRound;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Side;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.brain.WorkTargets;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.entity.EntityType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 
@@ -131,6 +135,74 @@ public class MineBunkerFreeGameTest implements FabricGameTest {
             context.assertTrue(world.getFluidState(seep).isEmpty(), "Regra 607: a água ficou dentro do bunker");
         });
         context.complete();
+    }
+
+    /**
+     * Regra 780: na beira da cama do bunker o destino muda a cada bloco, e o caminho refeito começa no meio da cama. Com o
+     * ponto seguro até chegar nele, o mineiro sai pela porta.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_bunker_leave", tickLimit = 320)
+    public void theMinerLeavesTheBunkerFromTheEdgeOfTheBed(TestContext context) {
+        ServerWorld world = context.getWorld();
+        BlockPos base = context.getAbsolutePos(new BlockPos(0, 1, 0));
+        BlockPos far = base.add(7, 5, 9);
+        UUID colony = UUID.randomUUID();
+        MineBunker bunker = new MineBunker(MinecraftTypeAdapter.toColonyPos(base.add(3, 1, 8)), Side.NORTH);
+        world.setTimeOfDay(1_000);
+        BlockPos.iterate(base, far).forEach(cell -> world.setBlockState(cell, Blocks.STONE.getDefaultState()));
+        BlockPos.iterate(base.add(0, 1, 8), base.add(6, 3, 8)).forEach(cell ->
+                world.setBlockState(cell, Blocks.AIR.getDefaultState()));
+        Mine mine = VillageColonyMod.MINES.open(colony, MineShaft.from(
+                MinecraftTypeAdapter.toColonyPos(base.add(-48, 4, 0)), Side.SOUTH));
+        context.assertTrue(MineBunkers.open(world, bunker), "a sala devia caber");
+        mine.graph().recordBunker(bunker);
+        mine.graph().recordRound(new MineRound(MinecraftTypeAdapter.toColonyPos(base.add(0, 1, 8)),
+                List.of(new MineRound.Gallery(Side.EAST, 6)), true));
+        BlockPos goal = base.add(6, 1, 8);
+        var miner = EntityType.VILLAGER.create(world);
+        miner.refreshPositionAndAngles(base.getX() + 2.5, base.getY() + 1.5625, base.getZ() + 1.5, 0, 0);
+        world.spawnEntity(miner);
+        StringBuilder trace = new StringBuilder();
+        List<BlockPos> goals = new java.util.ArrayList<>();
+        Runnable clean = () -> {
+            WorkTargets.clear(miner.getUuid());
+            miner.discard();
+            VillageColonyMod.MINES.removeOfColony(colony);
+            BlockPos.iterate(base, far).forEach(cell -> world.setBlockState(cell, Blocks.AIR.getDefaultState(),
+                    Block.FORCE_STATE | Block.NOTIFY_LISTENERS));
+        };
+        for (int tick = 1; tick <= 300; tick++) {
+            int now = tick;
+            context.runAtTick(tick, () -> {
+                if (miner.isRemoved()) {
+                    return;
+                }
+                BlockPos here = miner.getBlockPos();
+                if (here.getX() >= goal.getX() - 1) {
+                    clean.run();
+                    context.assertTrue(goals.size() <= 3, "Regra 780: o destino mudou " + goals.size()
+                            + " vezes entre a cama e o corredor: " + trace);
+                    context.complete();
+                    return;
+                }
+                BlockPos point = ClimbPoint.of(world, miner.getUuid(), here, goal, () ->
+                        // Em cima da cama o mapa da mina não acha caminho, e o destino vai para o outro lado da porta.
+                        MineWays.next(world, mine, here, goal, 1, goal::equals).or(() -> java.util.Optional.of(base.add(2, 1, 8))))
+                        .orElseThrow();
+                WorkTargets.set(miner.getUuid(), point, MinerReach.ARRIVAL);
+                if (goals.isEmpty() || !goals.getLast().equals(point)) {
+                    goals.add(point);
+                }
+                if (now % 10 == 0) {
+                    trace.append(here.subtract(base).toShortString()).append(" > ")
+                            .append(point.subtract(base).toShortString()).append(" | ");
+                }
+                if (now == 300) {
+                    clean.run();
+                    context.assertTrue(false, "Regra 780: o mineiro não saiu do bunker: " + trace);
+                }
+            });
+        }
     }
 
     private static BlockPos at(MineBunker bunker, int row, int lane) {

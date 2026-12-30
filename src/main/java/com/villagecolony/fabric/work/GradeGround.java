@@ -98,6 +98,11 @@ final class GradeGround {
         boolean[][] covered = new boolean[width][depth];
 
         for (GradeAnchors.Structure structure : structures) {
+            // Na plantação da vila gerada só a peça fica fora: o chão solto dentro da caixa é nivelado (Regra 794).
+            if (structure.farm()) {
+                continue;
+            }
+
             BlockBox box = structure.box();
 
             for (int x = Math.max(box.getMinX(), minX); x <= Math.min(box.getMaxX(), minX + width - 1); x++) {
@@ -117,7 +122,7 @@ final class GradeGround {
     }
 
     /** Se a superfície é de andar: chão natural, caminho ou calçamento, também o que é protegido. */
-    private static boolean isSoil(BlockState state) {
+    static boolean isSoil(BlockState state) {
         return state.getFluidState().isEmpty() && (SiteSurroundings.isNaturalGround(state) || VillageRoad.isPathBlock(state)
                 || StreetSurface.isStreetMaterial(state));
     }

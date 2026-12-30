@@ -21,6 +21,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.WeakHashMap;
 
 /**
@@ -219,7 +220,8 @@ public final class GeneratedVillages {
 
         for (StructureStart start : villagesReaching(world, x >> 4, z >> 4)) {
             for (var piece : start.getChildren()) {
-                if (piece instanceof PoolStructurePiece pool && isOrnament(pool.getPoolElement().toString())) {
+                if (piece instanceof PoolStructurePiece pool && isOrnament(pool.getPoolElement().toString())
+                        && !isTrapdoorOrnament(pool.getPoolElement().toString())) {
                     ornaments.add(piece.getBoundingBox());
                 }
             }
@@ -234,9 +236,27 @@ public final class GeneratedVillages {
 
     /** Os enfeites da vila gerada que alcança esta coluna, com a altura do chão de cada um (Regra 729); chunk carregado. */
     public static List<Ground> ornamentGroundsAt(ServerWorld world, int x, int z) {
-        return poolPiecesAt(world, x, z).stream().filter(piece -> isOrnament(piece.getPoolElement().toString()))
-                .map(piece -> new Ground(piece.getBoundingBox(),
-                        piece.getBoundingBox().getMinY() + piece.getGroundLevelDelta() - 1)).toList();
+        return groundsAt(world, x, z, element -> isOrnament(element) && !isTrapdoorOrnament(element));
+    }
+
+    /** As plantações da vila gerada que alcança esta coluna, com a altura do chão de cada uma (Regra 794); chunk carregado. */
+    public static List<Ground> farmGroundsAt(ServerWorld world, int x, int z) {
+        return groundsAt(world, x, z, element -> element.contains("village/") && element.contains("_farm_"));
+    }
+
+    private static List<Ground> groundsAt(ServerWorld world, int x, int z, Predicate<String> wanted) {
+        return poolPiecesAt(world, x, z).stream().filter(piece -> wanted.test(piece.getPoolElement().toString()))
+                .map(piece -> new Ground(piece.getBoundingBox(), floorOf(piece))).toList();
+    }
+
+    /** O piso da peça: o bloco de baixo do nível de chão dela (ADR-112). */
+    public static int floorOf(PoolStructurePiece piece) {
+        return piece.getBoundingBox().getMinY() + piece.getGroundLevelDelta() - 1;
+    }
+
+    /** O enfeite de alçapão da taiga, que o autor manda desmontar para nivelar (Regra 796). */
+    public static boolean isTrapdoorOrnament(String element) {
+        return element.contains("taiga_decoration_1") || element.contains("taiga_decoration_6");
     }
 
     /** De onde saem os montes que o jogo espalha na vila gerada (feno, melão, abóbora) e as árvores dela; chunk carregado. */

@@ -86,11 +86,12 @@ public final class IdleRoutine {
             if (world.getEntity(id) instanceof VillagerEntity villager
                     && !villager.isBaby()
                     && NEXT_AT.getOrDefault(id, Long.MIN_VALUE) <= now
-                    && IdleWorkers.isFree(world, villager, null)
+                    && IdleWorkers.isIdle(world, villager, null)
                     && IdleHelps.isFree(world, villager, null)
                     && !villager.getBrain().hasMemoryModule(MemoryModuleType.WALK_TARGET)) {
-                // Regra 294: o toco vem antes do passeio. O Zelador cuida dos blocos soltos no expediente (Regra 364).
-                if (StrayBlocks.tend(world, colony, villager)) {
+                // Regra 294: o toco vem antes do passeio, menos para o morador (Regra 788). O Zelador cuida dos blocos soltos no
+                // expediente (Regra 364).
+                if (!IdleWorkers.isResident(id) && StrayBlocks.tend(world, colony, villager)) {
                     NEXT_AT.put(id, now + EVERY);
                     continue;
                 }

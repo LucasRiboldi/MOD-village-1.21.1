@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
+import com.villagecolony.fabric.integration.BedExit;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
@@ -117,6 +118,14 @@ final class BedTeleport {
         Optional<BlockPos> bed = bedOf(world, villager);
 
         if (bed.isEmpty()) {
+            return false;
+        }
+
+        // Quem é posto numa casa soterrada fica preso nela, e a criança cresce e sufoca (Regra 779).
+        if (!BedExit.isOpen(world, bed.get())) {
+            VillageColonyMod.LOGGER.info("Worker {} stays put — nobody walks out of its bed at {} ({})", shortId(workerId),
+                    bed.get().toShortString(), why);
+
             return false;
         }
 

@@ -28,7 +28,9 @@ final class FurnaceGoals {
                     .orElse(true);
 
             if (chained) {
-                goals.put(made, Math.max(ColonyGoals.SMELTED_FLOOR, asked));
+                int floor = made == ResourceType.SMOOTH_SANDSTONE && work.stone() == ResourceType.SANDSTONE
+                        ? StockCeiling.DESERT_SMOOTH_SANDSTONE : ColonyGoals.SMELTED_FLOOR; // Regra 783
+                goals.put(made, Math.max(floor, asked));
             } else if (asked > 0) {
                 goals.put(made, asked);
             }

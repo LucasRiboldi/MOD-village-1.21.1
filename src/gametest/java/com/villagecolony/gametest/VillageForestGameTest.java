@@ -271,10 +271,11 @@ public class VillageForestGameTest {
         for (int x = -46; x <= 46; x++) {
             for (int z = -46; z <= 46; z++) {
                 net.minecraft.block.BlockState foot = world.getBlockState(center.add(x, 1, z));
-                // O mangue nasce sobre raízes: o tronco dele começa alguns blocos acima.
+                // O mangue nasce sobre raízes: o tronco dele começa alguns blocos acima, com raiz embaixo. O galho não conta.
                 for (int y = 2; y <= 10 && foot.isAir(); y++) {
                     net.minecraft.block.BlockState higher = world.getBlockState(center.add(x, y, z));
-                    foot = higher.isOf(Blocks.MANGROVE_LOG) ? higher : foot;
+                    foot = higher.isOf(Blocks.MANGROVE_LOG)
+                            && world.getBlockState(center.add(x, y - 1, z)).isOf(Blocks.MANGROVE_ROOTS) ? higher : foot;
                 }
                 net.minecraft.block.BlockState trunk = foot;
                 if (trunk.isIn(net.minecraft.registry.tag.BlockTags.LOGS)) {

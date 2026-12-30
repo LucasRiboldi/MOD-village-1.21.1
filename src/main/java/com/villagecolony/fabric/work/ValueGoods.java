@@ -146,7 +146,9 @@ public final class ValueGoods {
                     continue;
                 }
 
-                Optional<ShepherdWoolGoods.Made> lot = ShepherdWoolGoods.step(world, chests, world.getRandom());
+                // Com lã branca em falta, a guardada espera para ser tingida (Regra 791).
+                Optional<ShepherdWoolGoods.Made> lot = ShepherdWhitening.isWanted(colony.id()) ? Optional.empty()
+                        : ShepherdWoolGoods.step(world, chests, world.getRandom());
 
                 lot.ifPresent(goods -> {
                     villager.swingHand(Hand.MAIN_HAND);

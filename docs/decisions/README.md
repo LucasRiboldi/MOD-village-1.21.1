@@ -89,3 +89,9 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [105](ADR-105-guarda-da-mina-e-segunda-fonte.md) | Uma guarda só para a casca da mina, e a segunda mina quando a primeira para | Aceita, candidata até o próximo jogo (0.4.337, Regras 751 e 752) | |
 | [106](ADR-106-vila-plana-entre-construcoes.md) | O chão é plano de uma construção até a próxima, com escadaria no meio do vão | Aceita, candidata até o próximo jogo (0.4.340, Regras 765 e 766) | |
 | [107](ADR-107-rua-por-arrumar-abre-vaga-de-zelador.md) | A rua por arrumar abre vaga de Zelador, até três por vila | Aceita, candidata até o próximo jogo (0.4.341, Regra 768) | |
+| [108](ADR-108-limite-de-tempo-dos-oficios.md) | Os ofícios dividem um limite de 15 ms por tique | Aceita, candidata até o próximo jogo (0.4.344, Regra 777) | |
+| [109](ADR-109-salas-de-arenito.md) | As salas de arenito saem da descida reta da mina do deserto | Aceita, candidata até o próximo jogo (0.4.345, Regra 782) | |
+| [110](ADR-110-cozinha-do-fazendeiro.md) | A cozinha do Fazendeiro, a procura do ingrediente e o registro de comida | Aceita, candidata até o próximo jogo (0.4.346, Regras 784 a 787) | |
+| [111](ADR-111-moradores-e-coluna-pronta.md) | O adulto sem ofício é morador, e a coluna pronta descansa | Aceita, candidata até o próximo jogo (0.4.347, Regras 788 a 790) | |
+| [112](ADR-112-altura-da-casa-pelo-molde.md) | A altura da casa da vila gerada vem do molde, em uma conta só | Aceita, candidata até o próximo jogo (0.4.351, Regra 797) | |
+| [113](ADR-113-pergunta-de-caminho-e-lote-guardado.md) | Pergunta de caminho em navegação própria, e o lote limpo guardado para a obra seguinte | Aceita, candidata até o próximo jogo (0.4.352, Regras 804, 807 e 808) | |

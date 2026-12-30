@@ -4,7 +4,9 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Side;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Uma peça da rede da mina: galerias que saem de um mesmo ponto, longe da escada (ADR-042, Regras 423 e 425). A rede de
@@ -109,6 +111,21 @@ public record MineRound(ColonyPos feet, List<Gallery> galleries, boolean closed)
     public boolean supports(ColonyPos cell) {
         return !contains(cell) && galleries.stream().anyMatch(gallery -> gallery.includes(feet, cell, -1, -1)
                 || gallery.includes(feet, cell, MineShaft.HEADROOM, MineShaft.HEADROOM));
+    }
+
+    /** O piso e o teto que seguram a peça: as mesmas células de {@link #supports} (Regra 776). */
+    Set<ColonyPos> supportCells() {
+        Set<ColonyPos> cells = new HashSet<>();
+        for (Gallery gallery : galleries) {
+            for (int row = 1; row <= gallery.length(); row++) {
+                for (int lane = -1; lane <= 1; lane++) {
+                    cells.add(gallery.cell(feet, row, lane, -1));
+                    cells.add(gallery.cell(feet, row, lane, MineShaft.HEADROOM));
+                }
+            }
+        }
+        cells.removeIf(this::contains);
+        return cells;
     }
 
     /**

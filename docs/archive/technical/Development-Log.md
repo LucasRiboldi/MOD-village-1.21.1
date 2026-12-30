@@ -2,6 +2,63 @@
 
 # Development-Log.md
 
+## 30-12-2026 — 0.4.352, o caminho que não muda de rumo e o lote já limpo
+
+Opção C do autor sobre as melhorias que ficaram da 0.4.351 (Regras 804 a 808, ADR-113). O Pastor parava na casa dele porque o tapete o ergue 1/16
+de bloco e a cabeça bate na viga; o rastro da simulação mostrou o corpo encostado nela. O segundo ponto em que ele encalhava era uma ovelha no telhado
+de outra casa. O lote adiantado nunca era usado porque a escolha não contava a obra em curso. As perguntas de caminho do mod saíram da navegação de
+quem anda (`PathQuestion`), e `PathKeeper` passou para a tarefa de andar do jogo, a qualquer hora.
+O teste do lote passava com a correção desligada em duas versões do cenário: primeiro o lote livre era o mesmo, depois o lote recusado há menos de um
+minuto ficava de fora da busca. O teste antigo da ovelha sem acesso usava um degrau que a Regra 806 agora recusa; passou a usar um arbusto de espinho.
+Simulação de quatro dias contra a 0.4.351: na taiga, encalhes de 9 para 0, tempo perdido do Pastor de 36% para 9% e lã de 89 para 150. No deserto, em
+três rodadas, encalhes 0, 0 e 2 contra 1 e 2, e obras paradas sem arenito 12, 4 e 3 contra 3 e 1. Lotes limpos usados: 15 de 20, contra nenhum.
+Sentinela `fast` `20261230T115252Z`: 2.482 unitários, 7 testes de propriedades e 1.947 GameTests, sem falha.
+
+## 30-12-2026 — 0.4.351, a altura das casas numa leitura só e ofícios mais ativos
+
+Última parte da opção C do [jogo da 0.4.347](../../testing/relatorios/jogo-20261229-2149-04347-taiga-auditoria.md) (Regras 797 a 803, ADR-112).
+O nascimento do mundo e o nivelamento usam a altura do molde. O estoque de oficina cai de 48 para 4 de cada peça. O Pastor traz a ovelha solta
+que tosquiou, o Lenhador poda a rua sem pedido, e o Zelador não espera pela rua de outro. A pedreira do deserto continua onde parou.
+O teste da Regra 797 passava com a regra desligada, porque a leitura já estava guardada; o cenário foi refeito. Cada teste novo falha com a regra
+dele desligada. Mutação do núcleo: 85,71% (mínimo 85%; a anterior é 85,86%).
+Simulação de quatro dias contra a 0.4.350: na taiga, Zelador de 25% para 35% e Lenhador de 16% para 30% trabalhando; Fundidor de 45% para 34% e
+Pedreiro de 62% para 50%. No deserto, Mineiro de 54% para 47% e Carpinteiro de 62% para 40%. É uma rodada por versão.
+Sentinela `fast` `20261230T072052Z`: 2.481 unitários, 7 testes de propriedades e 1.938 GameTests, sem falha.
+
+## 30-12-2026 — 0.4.350, plantações, frente da porta e a meia-volta no caminho
+
+Regras 794 a 796 e 804. A bateria caiu no teste do Mineiro no bunker, e a investigação mostrou que a 0.4.348 não tinha corrigido a causa: em 24
+repetições, 5 mineiros não saíam com a Regra 780 e 4 não saíam sem ela. `EntityNavigation.findPathTo` guarda o destino mesmo quando só pergunta,
+e o jogo refaz o caminho até lá quando um bloco muda perto. `PathKeeper` devolve o trabalhador ao caminho do trabalho (Regra 804). Com ela, os 24 saem
+em até 101 tiques. A Regra 780 fica: sem ela o Mineiro muda de destino de 4 a 8 vezes, e com ela, 2.
+Quatro testes caíam ao acaso, e a causa era o teste: `StructureLeavesGameTest` plantava carvalho, que uma vez em dez nasce grande;
+`MineCaveStairGameTest` esperava um tempo fixo pela entidade; `RoofDescentGameTest` registrava o aldeão antes de contar, e a amostra do próprio jogo,
+uma por segundo, contava junto; `ShepherdHerdingGameTest` perguntava pela luz do céu
+antes de o jogo recalcular a sombra do telhado novo.
+Sentinela `fast` `20261230T071319Z`: 2.480 unitários e de propriedades e 1.932 GameTests, sem falha.
+
+## 29-12-2026 — 0.4.349, arbustos que ferem e moradores no telhado
+
+Regras 792 e 793. O arbusto de fruta doce sai de perto das casas e das ruas, e o que prende um aldeão sai na hora. O morador sem ofício não segue a
+vaga de emprego do jogo (Regra 550) e desce do telhado depois de dez segundos. Testes: `ThornBushesGameTest` e `RoofDescentGameTest`.
+
+## 29-12-2026 — 0.4.348, o Fazendeiro fica na roça e o Mineiro sai do bunker
+
+Achado 6 do [jogo da 0.4.347](../../testing/relatorios/jogo-20261229-2149-04347-taiga-auditoria.md). O Fazendeiro andava até 100 blocos por uma
+flor (`FarmerKitchen.NEAR`, `WildHarvest.aimFarther`). O Mineiro do deserto passava os dias 3 e 4 no bunker: na beira da cama, `ascentToWork`
+dava um destino novo a cada bloco, e o jogo refazia o caminho desde o meio dela. Duas hipóteses caíram antes, o destino que desliza sozinho e a fuga
+de monstro; um rastreio a cada 4 tiques mostrou a causa. `ClimbPoint` segura o ponto. Teste: `MineBunkerFreeGameTest`, vermelho sem ele.
+Simulação de quatro dias: Mineiro do deserto parado de 28% para 5% do tempo, com 49% andando, porque a pedreira fica a mais de 70 blocos;
+Fazendeiro da taiga trabalhando 57%, contra 62% e 49% nas duas bases. Sentinela `fast` `20261230T020558Z`: unitários e propriedades sem falha,
+1.919 de 1.920 GameTests. A que caiu, `VillageForestGameTest`, contava o galho do manguezal como tronco; corrigida, passou em duas rodadas focadas.
+
+## 29-12-2026 — 0.4.344 a 0.4.347, os dez pontos dos jogos da 0.4.343
+
+O autor escolheu ponto a ponto entre três alternativas (docs/technical/Alternativas-0.4.343-dez-pontos.md). Regras 776 a 791, ADR-108 a
+ADR-111, commits P0.92 a P0.94. A causa das portas mudou ao implementar: a medida estava certa, e o plano de alturas é que deixava a frente
+calçada um bloco abaixo do piso. A Regra 697, de 25-12, foi substituída: o adulto sem ofício não nivela mais.
+Sentinela `fast` `20261230T002953Z`: 2.495 unitários, os testes de propriedades e 1.918 GameTests, sem falha. A mutação do núcleo desta versão ainda não foi medida; a última é 85,66%, da 0.4.342 (mínimo 85%). A simulação de quatro dias ainda não rodou nesta versão.
+
 ## 27-12-2026 — passagem para outro agente
 
 Sem mudança no jogo. Entram o índice `docs/testing/continuidade-0.4.343.md`, o topo novo do `HANDOFF.md` e dois medidores
@@ -34,7 +91,8 @@ Terceira parte da opção C do [jogo da 0.4.336](../../testing/relatorios/jogo-2
 código sobre as fotos de terreno de três vilas, e o nascimento em quatro mundos simulados com e sem a regra. A simulação mostrou um defeito
 que os testes não viam: na planície o chão trocava de altura numa coluna só, entre as casas e uma roça. O `VillageBlend` agora faz a
 transição. O teste da Regra 651 aceita a coluna que vai à altura do vão novo. Classe nova: `GradeOwners`.
-Sentinela `fast` `20261227T003216Z`: 2449 unitários, 7 testes de propriedades e 1878 GameTests, sem falha. Mutação do núcleo: 85,58% (mínimo 85%).
+Sentinela `fast` `20261227T003216Z`: 2449 unitários, 7 testes de propriedades e 1878
+ GameTests, sem falha. Mutação do núcleo: 85,58% (mínimo 85%).
 
 ## 26-12-2026 — 0.4.339, obra sem parada e tarefa para quem não tem pedido
 
@@ -185,7 +243,8 @@ Terceira parte da opção C do autor sobre o [jogo da 0.4.318](../../testing/rel
 `GradeSides.yard` marca a faixa plana de cada base, de 8 blocos, que encolhe na encosta até 3, e `GradeSides.stairs` só espalha os degraus de fora dela.
 Medido nos quadros do jogo: 1.460 colunas com degrau a 4 a 8 blocos das bases, contra 2.797. O trabalho do plano sobe de cerca de 1.160 para 4.900 blocos.
 Antes dela, `terrain_evolution.py` (P0.64) passou a aceitar o caminho do save e a medir o chão a pé a partir de uma rua.
-Sentinela `fast` `20261225T234410Z`: 2.344 unitários, 7 testes de propriedades e 1.781 GameTests, sem falha.
+Sentinela `fast` `20261225T234410Z`: 2.344 unitários, 7 testes de propriedades e 1.781
+ GameTests, sem falha.
 
 ## 25-12-2026 — 0.4.320, contagem dos baús, meta da oficina e estoque
 

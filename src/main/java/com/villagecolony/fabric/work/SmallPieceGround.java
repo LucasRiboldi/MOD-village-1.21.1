@@ -157,7 +157,7 @@ final class SmallPieceGround {
         return y == top.getY() ? NONE : y;
     }
 
-    private static boolean isPile(BlockState state) {
+    static boolean isPile(BlockState state) {
         return state.isOf(Blocks.HAY_BLOCK) || state.isOf(Blocks.MELON) || state.isOf(Blocks.PUMPKIN)
                 || state.isOf(Blocks.JACK_O_LANTERN) || state.isOf(Blocks.PACKED_ICE) || state.isOf(Blocks.BLUE_ICE);
     }

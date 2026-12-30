@@ -45,13 +45,20 @@ WOOD, STONE, COLOUR = "wood", "stone", "colour"
 RENAMED = {"minecraft:chain": "minecraft:iron_chain"}
 
 #: A comida que a reunião da vila reparte, o adubo da plantação, a ferramenta do ofício e a muda do bosque
-#: (Regras 132, 217, 271, 310 e 537).
+#: (Regras 132, 217, 271, 310, 537, 785 e 786).
 UPKEEP_ITEMS = ["minecraft:bread", "minecraft:bone_meal", "minecraft:cooked_beef", "minecraft:cooked_porkchop",
                 "minecraft:cooked_mutton", "minecraft:cooked_chicken", "minecraft:cooked_rabbit",
                 "minecraft:iron_axe", "minecraft:iron_pickaxe", "minecraft:iron_hoe", "minecraft:iron_shovel",
                 "minecraft:shears", "minecraft:oak_sapling", "minecraft:spruce_sapling", "minecraft:birch_sapling",
                 "minecraft:jungle_sapling", "minecraft:acacia_sapling", "minecraft:cherry_sapling",
-                "minecraft:dark_oak_sapling", "minecraft:mangrove_propagule"]
+                "minecraft:dark_oak_sapling", "minecraft:mangrove_propagule",
+                # Os pratos do Fazendeiro e o que eles pedem (Regras 785 e 786).
+                "minecraft:baked_potato", "minecraft:beetroot_soup", "minecraft:mushroom_stew", "minecraft:rabbit_stew",
+                "minecraft:suspicious_stew", "minecraft:cookie", "minecraft:cake", "minecraft:golden_carrot",
+                "minecraft:golden_apple", "minecraft:bowl", "minecraft:sugar", "minecraft:sugar_cane", "minecraft:egg",
+                "minecraft:milk_bucket", "minecraft:bucket", "minecraft:cocoa_beans", "minecraft:brown_mushroom",
+                "minecraft:red_mushroom", "minecraft:gold_nugget", "minecraft:gold_ingot", "minecraft:apple", "minecraft:rabbit",
+                "minecraft:dandelion"]
 
 #: A bancada de ofício nasce com a casa e só o jogador a fabrica; o marcador de entrada é do jogador.
 NEVER_MADE = ("_bench", "_forge", "_cutter")

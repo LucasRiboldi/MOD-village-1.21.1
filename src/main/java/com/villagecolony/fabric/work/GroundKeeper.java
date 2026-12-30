@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.coordination.WorkCost;
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.coordination.TickBudget;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
@@ -23,7 +24,8 @@ import java.util.UUID;
  *
  * <p>O dia dele, na ordem do que mais atrapalha quem anda:
  * <ol>
- *   <li>a frente da porta e a escada da mina tapadas ({@link DoorClearing}, {@link MineStairClearing}, Regra 356);</li>
+ *   <li>a frente da porta e a escada da mina tapadas ({@link DoorClearing}, {@link MineStairClearing}, Regra 356)
+ *       e o arbusto que fere encostado em casa ou rua ({@link ThornBushes}, Regra 792);</li>
  *   <li>a linha do grafo a calçar, com o fardo de feno no caminho tirado para os baús ({@link PathPaving}, que tem a
  *       vez enquanto há trecho a calçar, sem parar o resto desta lista — Regra 358);</li>
  *   <li>o caminho sem o grafo por cima vira relva, ou arenito no deserto ({@link PathTrim}, só ele, Regra 514);</li>
@@ -48,6 +50,8 @@ public final class GroundKeeper {
     /** Colônia → [trechos a calçar, caminho fora da linha], da última leitura do grafo. */
     private static final Map<UUID, long[]> GRAPH = new HashMap<>();
 
+    /** Se a passada inteira ainda não coube em tique nenhum. */
+    private static boolean wholePassDue;
 
     static {
         ServerMemory.register(GroundKeeper.class, GroundKeeper::clearAll);
@@ -63,16 +67,28 @@ public final class GroundKeeper {
 
             boolean full = now % EVERY == EVERY / 2;
 
-            if (!full && now % ARRIVAL != 0) {
+            if (full) {
+                wholePassDue = true; // sem tempo neste tique, a passada inteira fica para o seguinte (Regra 777)
+            }
+
+            if (!wholePassDue && now % ARRIVAL != 0) {
                 return;
             }
 
-            for (Colony colony : List.copyOf(VillageColonyMod.COLONIES.all())) {
-                if (colony.isActive() && colony.isAttended(now)) {
-                    pass(world, colony, full);
-                }
+            boolean whole = wholePassDue;
+
+            if (TickBudget.run(now, "GroundKeeper", System::nanoTime, () -> passAll(world, now, whole))) {
+                wholePassDue = false;
             }
         });
+    }
+
+    private static void passAll(ServerWorld world, long now, boolean full) {
+        for (Colony colony : List.copyOf(VillageColonyMod.COLONIES.all())) {
+            if (colony.isActive() && colony.isAttended(now)) {
+                pass(world, colony, full);
+            }
+        }
     }
 
     /** Se este trabalhador é o Zelador. */
@@ -244,12 +260,15 @@ public final class GroundKeeper {
         }
 
         if (PathPaving.isPaving(keeper.getUuid())) {
+            GroundReach.busy(keeper.getUuid());
             return 0;
         }
 
         int cleared = WorkCost.count("GroundKeeper_stray", () -> StrayBlocks.workGround(world, colony, keeper));
         if (cleared > 0) {
             count(world, colony.id(), 3, cleared);
+        } else if (cleared == 0) {
+            GroundReach.nothingToDo(keeper.getUuid(), world.getTime());
         }
         return Math.max(0, cleared);
     }
@@ -313,7 +332,8 @@ public final class GroundKeeper {
 
     /** A limpeza de porta e de escada: entra na linha do dia e fica fora da janela do chão (Regra 521). */
     static java.util.function.ToIntBiFunction<ServerWorld, Colony> clearings =
-            (world, colony) -> DoorClearing.pass(world, colony) + MineStairClearing.pass(world, colony);
+            (world, colony) -> DoorClearing.pass(world, colony) + MineStairClearing.pass(world, colony)
+                    + ThornBushes.pass(world, colony);
 
     private static void tally(ServerWorld world, UUID colonyId, int slot, int amount) {
         long today = ColonyDay.of(world);

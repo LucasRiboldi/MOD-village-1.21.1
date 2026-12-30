@@ -28,6 +28,21 @@ class BlockReserveTest {
         assertEquals(16, BlockReserve.reserveOf("minecraft:polished_andesite", true));
     }
 
+    /**
+     * Regra 799 (jogo da 0.4.347: 74 fornalhas e 109 baús feitos para a reserva, e o fundidor parado sem pedregulho): peça de
+     * oficina não é tijolo, e quatro bastam.
+     */
+    @Test
+    void aWorkshopPieceKeepsFour() {
+        for (String piece : new String[] {"minecraft:furnace", "minecraft:chest", "minecraft:barrel", "minecraft:composter",
+                "minecraft:grindstone", "minecraft:cauldron"}) {
+            assertEquals(StockClass.FEW, BlockReserve.classOf(piece, true), piece);
+            assertEquals(4, BlockReserve.reserveOf(piece, true), piece);
+        }
+
+        assertEquals(2, BlockReserve.reserveOf("minecraft:blast_furnace", true), "a que já guardava menos continua");
+    }
+
     /** Regra 647: quatro velas de cada cor. */
     @Test
     void eachColourOfCandleKeepsFour() {

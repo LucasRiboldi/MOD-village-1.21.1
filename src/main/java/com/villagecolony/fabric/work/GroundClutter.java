@@ -10,10 +10,12 @@ import com.villagecolony.fabric.integration.EditLedger;
 import com.villagecolony.fabric.integration.PathObstacles;
 import com.villagecolony.fabric.integration.PlayerGround;
 import com.villagecolony.fabric.integration.SiteSurroundings;
+import com.villagecolony.fabric.world.GeneratedVillages;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerPotBlock;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
@@ -26,7 +28,7 @@ import java.util.List;
  * O que está solto no chão da vila sai antes de cada leitura do plano de alturas — Regra 655: o fardo de feno fora das
  * estruturas segura a coluna como se fosse chão, o vaso caído num buraco impede o aterro, e a planta sem apoio fica no ar.
  * O feno e o vaso vão para os baús, e o buraco do vaso vira o chão da vizinha. Ficam a coluna do jogador (Regra 334), o que a
- * colônia construiu e o vaso no nível do chão.
+ * colônia construiu e o vaso no nível do chão. O enfeite de alçapão da taiga também sai (Regra 796).
  */
 final class GroundClutter {
 
@@ -56,6 +58,7 @@ final class GroundClutter {
         int hay = 0;
         int pots = 0;
         int plants = 0;
+        int ornaments = clearOrnaments(world, colony, box, chests);
 
         for (int x = box.minX(); x <= box.maxX(); x++) {
             for (int z = box.minZ(); z <= box.maxZ(); z++) {
@@ -69,12 +72,38 @@ final class GroundClutter {
             }
         }
 
-        if (hay + pots + plants > 0) {
-            VillageColonyMod.LOGGER.info("VC_GROUND_CLUTTER colony={} hay={} pots={} plants={} rule=655",
-                    colony.id().toString().substring(0, 8), hay, pots, plants);
+        if (hay + pots + plants + ornaments > 0) {
+            VillageColonyMod.LOGGER.info("VC_GROUND_CLUTTER colony={} hay={} pots={} plants={} ornaments={} rule=655",
+                    colony.id().toString().substring(0, 8), hay, pots, plants, ornaments);
         }
 
-        return hay + pots + plants;
+        return hay + pots + plants + ornaments;
+    }
+
+    /** O enfeite de alçapão da taiga é desmontado, e os blocos dele vão para os baús (Regra 796). */
+    private static int clearOrnaments(ServerWorld world, Colony colony, VillageBounds strip, List<ColonyPos> chests) {
+        int cleared = 0;
+
+        for (BlockBox box : GeneratedVillages.piecesAt(world, colony.center().x(), colony.center().z(), "taiga_decoration")) {
+            for (BlockPos at : BlockPos.iterate(box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ())) {
+                if (at.getX() >= strip.minX() && at.getX() <= strip.maxX() && world.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4)
+                        && isOrnamentBlock(world.getBlockState(at)) && BlockProtection.isTrapdoorOrnament(world, at)
+                        && !PlayerGround.isMarked(at.getX(), at.getZ()) && !EditLedger.isPlayers(at) && !BlockProtection.isColonyBuilt(at)) {
+                    BlockPos gone = at.toImmutable();
+
+                    PathObstacles.take(world, gone, chests);
+                    EditLedger.mod(world, gone, Blocks.AIR.getDefaultState(), SYSTEM); // Regra 345
+                    cleared++;
+                }
+            }
+        }
+
+        return cleared;
+    }
+
+    private static boolean isOrnamentBlock(BlockState state) {
+        return state.isIn(BlockTags.TRAPDOORS) || state.isIn(BlockTags.PLANKS) || state.isIn(BlockTags.CAMPFIRES)
+                || state.isOf(Blocks.HAY_BLOCK);
     }
 
     private static int clearHay(ServerWorld world, int x, int z, List<BlockBox> structures, List<ColonyPos> chests) {

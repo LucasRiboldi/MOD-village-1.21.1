@@ -122,6 +122,44 @@ public class WayBackGameTest implements FabricGameTest {
         });
     }
 
+    /** Regra 806: do telhado se desce, mas não se sobe até ele. A ovelha de lá é a mais perto e fica; a do chão é a tosquiada. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "way_back_roof", tickLimit = 40)
+    public void theShepherdLeavesTheSheepOnTheRoof(TestContext context) {
+        for (BlockPos at : BlockPos.iterate(new BlockPos(0, 0, 0), new BlockPos(7, 1, 7))) {
+            context.setBlockState(at, Blocks.STONE);
+        }
+        BlockPos roof = new BlockPos(5, 5, 5);
+        BlockPos.iterate(new BlockPos(4, 2, 4), new BlockPos(6, 4, 6)).forEach(at -> context.setBlockState(at, Blocks.STONE));
+
+        ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(1, 2, 1));
+        var world = context.getWorld();
+        VillagerEntity shepherd = context.spawnEntity(EntityType.VILLAGER, new BlockPos(5, 2, 2));
+        SheepEntity high = context.spawnEntity(EntityType.SHEEP, roof);
+        SheepEntity low = context.spawnEntity(EntityType.SHEEP, new BlockPos(1, 2, 6));
+        List.of(shepherd, high, low).forEach(entity -> entity.setAiDisabled(true));
+        fixture.owning(shepherd.getUuid());
+        VillageColonyMod.WORKERS.register(shepherd.getUuid(), fixture.colony().id()).assign(ProfessionType.SHEPHERD);
+
+        context.waitAndRun(5, () -> {
+            try {
+                context.assertTrue(WayBack.exists(world, shepherd, PenFeet.of(high)), "o exemplo perdeu a força: do telhado não se descia");
+                context.assertTrue(low.equals(new ShepherdShearingTargets().nearest(world, shepherd, List.of(high, low))),
+                        "Regra 806: o pastor foi tosquiar a ovelha do telhado, aonde não se sobe a pé");
+                context.setBlockState(new BlockPos(5, 2, 3), Blocks.STONE); // o degrau: dali faltam dois blocos
+                WayBack.clearAll();
+                context.assertTrue(high.equals(new ShepherdShearingTargets().nearest(world, shepherd, List.of(high, low))),
+                        "Regra 806: com o degrau se chega ao telhado");
+            } finally {
+                WayBack.clearAll();
+                List.of(shepherd, high, low).forEach(entity -> entity.discard());
+                BlockPos.iterate(new BlockPos(0, 0, 0), new BlockPos(7, 5, 7)).forEach(at -> context.setBlockState(at, Blocks.AIR));
+                fixture.cleanUp();
+            }
+
+            context.complete();
+        });
+    }
+
     /** Chão de pedra de {@value #TOP} de altura com um buraco de 2 por 2 e três de fundo. */
     private static void ground(TestContext context) {
         for (BlockPos at : BlockPos.iterate(new BlockPos(0, 0, 0), new BlockPos(7, TOP - 1, 7))) {

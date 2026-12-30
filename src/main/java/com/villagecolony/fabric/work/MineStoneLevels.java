@@ -33,8 +33,17 @@ final class MineStoneLevels {
     /** O salão de cada mineiro, pelo piso do meio dele. Vale enquanto a tarefa dele está aberta. */
     private static final Map<Mine, Map<UUID, ColonyPos>> HALLS = new WeakHashMap<>();
 
+    /** Por quanto tempo o salão em que não se achou pedra fica fora da busca (Regra 776). */
+    static final int REST_TICKS = 1_200;
+
+    /** Até quando cada salão sem pedra descansa, pelo piso do meio dele. */
+    private static final Map<Mine, Map<ColonyPos, Long>> RESTING = new WeakHashMap<>();
+
     static {
-        ServerMemory.register(MineStoneLevels.class, HALLS::clear);
+        ServerMemory.register(MineStoneLevels.class, () -> {
+            HALLS.clear();
+            RESTING.clear();
+        });
     }
 
     private MineStoneLevels() {
@@ -76,6 +85,7 @@ final class MineStoneLevels {
     static Optional<BlockPos> rooms(ServerWorld world, Mine mine, UUID workerId, List<MineShaft> stages) {
         Map<UUID, ColonyPos> held = HALLS.computeIfAbsent(mine, key -> new HashMap<>());
         held.keySet().removeIf(worker -> !isWorking(worker));
+        Map<ColonyPos, Long> resting = RESTING.computeIfAbsent(mine, key -> new HashMap<>());
 
         for (MineShaft stage : stages) {
             MineShaft arm = stage;
@@ -83,6 +93,9 @@ final class MineStoneLevels {
                 ColonyPos hall = arm.hallFloor();
                 if (held.entrySet().stream().anyMatch(
                         entry -> !entry.getKey().equals(workerId) && entry.getValue().equals(hall))) {
+                    continue;
+                }
+                if (rests(resting.getOrDefault(hall, Long.MIN_VALUE), world.getTime())) {
                     continue;
                 }
                 Optional<BlockPos> stone = inHall(world, mine, arm);
@@ -96,11 +109,32 @@ final class MineStoneLevels {
                     MineGuard.check(world, mine);
                     return stone;
                 }
+                if (isLoaded(world, arm)) {
+                    resting.put(hall, world.getTime() + REST_TICKS);
+                }
             }
         }
 
         held.remove(workerId);
         return Optional.empty();
+    }
+
+    /**
+     * Regra 776: o salão sem pedra não é relido a cada busca. A pedra que volta a servir, porque o prazo dela acabou ou porque
+     * o chão assentou, é achada quando o descanso acaba.
+     */
+    static boolean rests(long until, long now) {
+        return now < until && until <= now + REST_TICKS;
+    }
+
+    /** O salão com um pedaço descarregado não foi lido inteiro: não achar pedra nele não diz nada. */
+    private static boolean isLoaded(ServerWorld world, MineShaft arm) {
+        for (int index = arm.shared(); index < arm.armEnd(); index++) {
+            if (!world.isChunkLoaded(MinecraftTypeAdapter.toBlockPos(arm.positionAt(index)))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** O ramal do nível de agora fica livre para quem tem pedido de minério. */

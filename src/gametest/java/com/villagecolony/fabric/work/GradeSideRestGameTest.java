@@ -136,6 +136,58 @@ public class GradeSideRestGameTest implements FabricGameTest {
         });
     }
 
+    /** Regra 790: a coluna pronta há menos de três dias fica como está; a mexida por outro e a da volta da obra nova, não. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_column_rest", tickLimit = 60)
+    public void aFinishedColumnIsNotMovedAgainForThreeDays(TestContext context) {
+        ServerWorld world = context.getWorld();
+        UUID colonyId = UUID.randomUUID();
+        BlockPos base = GradeRampGameTest.arena(context, 1_570_000, (x, z) -> x == 7 && z == 13 ? 12 : 10);
+        Colony colony = GradeRampGameTest.colony(colonyId, base);
+        List<UUID> houses = new ArrayList<>(List.of(GradeRampGameTest.house(world, colonyId, base, 1, 11, 10)));
+        int x = base.getX() + 7;
+        int z = base.getZ() + 13;
+        int height = base.getY() + 12;
+
+        context.waitAndRun(2, () -> {
+            try {
+                GradeSurvey.Survey survey = GradeSurvey.read(world, colony).orElseThrow();
+                long today = today(world);
+
+                context.assertTrue(isInTheQueue(world, colonyId, survey, null, x, z), "controle: o calombo não está na fila");
+                GradeNotes.settled(colonyId, x, z, height, today - 2);
+                context.assertFalse(isInTheQueue(world, colonyId, survey, survey, x, z),
+                        "Regra 790: a coluna pronta há dois dias voltou à fila");
+                GradeNotes.settled(colonyId, x, z, height, today - LevelledSides.REST_DAYS);
+                context.assertTrue(isInTheQueue(world, colonyId, survey, survey, x, z), "Regra 790: a coluna não voltou no terceiro dia");
+                GradeNotes.settled(colonyId, x, z, height - 1, today);
+                context.assertTrue(isInTheQueue(world, colonyId, survey, survey, x, z),
+                        "Regra 790: a coluna que outro mexeu ficou de fora da fila");
+
+                GradeNotes.settled(colonyId, x, z, height, today);
+                houses.add(GradeRampGameTest.house(world, colonyId, base, 16, 12, 10));
+                context.assertTrue(isInTheQueue(world, colonyId, GradeSurvey.read(world, colony).orElseThrow(), survey, x, z),
+                        "Regra 790: a obra nova ao lado não acordou a coluna");
+
+                GradeWork.clearAll();
+                GradeNotes.forget(colonyId);
+                GradeWork.apply(world, colony, 1_000);
+                context.assertTrue(GradeNotes.isSettled(colonyId, x, z, base.getY() + height(world, base, 7, 13), today)
+                        && height(world, base, 7, 13) == 10, "Regra 790: a coluna nivelada não entrou no descanso");
+            } finally {
+                forget(world, colonyId, base, houses);
+            }
+
+            context.complete();
+        });
+    }
+
+    private static boolean isInTheQueue(ServerWorld world, UUID colonyId, GradeSurvey.Survey survey, GradeSurvey.Survey before, int x,
+                                        int z) {
+        registry(world).forget(colonyId);
+
+        return GradeSideJobs.open(world, colonyId, survey, before, null).stream().anyMatch(item -> item[0] == x && item[1] == z);
+    }
+
     private static LevelledSides.Side side(BlockPos base, int minX, int minZ, int level, GradeSides.Face face) {
         return new LevelledSides.Side(base.getX() + minX, base.getZ() + minZ, base.getX() + minX + 4, base.getZ() + minZ + 4,
                 base.getY() + level, face);

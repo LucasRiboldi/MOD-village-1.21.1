@@ -37,6 +37,7 @@ sys.path.insert(0, HERE)
 
 import action_report  # noqa: E402
 import flow_report  # noqa: E402
+import food_report  # noqa: E402
 import lot_report  # noqa: E402
 import player_report  # noqa: E402
 import stock_report  # noqa: E402
@@ -153,6 +154,8 @@ def build(log_lines, records, when, terrain_logs=None, log_paths=(), lots_journa
     out.append(section("Diário de ações", lambda: print(action_report.render(*action_report.summarize(records))
                                                         + action_report.render_items(action_report.by_item(records)))))
     out.append(section("Balanço dos itens", lambda: print(flow_report.render(flow_report.collect(log_lines)))))
+    out.append(section("Comida (Regra 787)",
+                       lambda: print(food_report.render(food_report.summarize(food_report.from_log(log_lines))))))
     out.append(section("Blocos e travas", lambda: stock_print(log_lines)))
     out.append(section("Interferência do jogador",
                        lambda: print(player_report.render(player_report.collect(log_lines)))))

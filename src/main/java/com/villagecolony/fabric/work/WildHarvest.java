@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
+import com.villagecolony.core.telemetry.model.FoodBook.Kind;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
@@ -41,7 +42,7 @@ import java.util.UUID;
 /**
  * A colheita do mato pelo fazendeiro — Regra 662: sem lavoura madura nem canteiro a semear, ele colhe cacto e bambu acima
  * da base, baga madura e colmeia cheia, dentro da vila e a até {@value #MARGIN} blocos dela, até {@value #KEEP} de cada
- * nos baús; e a abóbora e a melancia soltas dentro da vila, inteiras (Regra 673). A base, o arbusto e a colmeia ficam, e as abelhas não se irritam. Só a colmeia
+ * nos baús; o cogumelo, a cana e a flor que a cozinha procura (Regra 786); e a abóbora e a melancia soltas dentro da vila, inteiras (Regra 673). A base, o arbusto e a colmeia ficam, e as abelhas não se irritam. Só a colmeia
  * que nasceu no mundo conta: a feita na bancada é do jogador. Da colheita sai uma muda para um lugar livre
  * perto, só fora da vila, até {@value #PATCH} plantas no mesmo canto.
  */
@@ -53,6 +54,12 @@ final class WildHarvest {
 
     /** Até onde da caixa da vila ele procura. */
     static final int MARGIN = 16;
+
+    /** Quanto a vila guarda do cogumelo, da cana e da flor enquanto a cozinha os procura (Regra 786). */
+    private static final int KITCHEN_KEEP = 8;
+
+    /** Até quantos blocos dele o ingrediente da cozinha passa na frente do adubo (Regra 786). */
+    static final int KITCHEN_NEAR = 16;
 
     /** Quanto de cada colheita os baús guardam. */
     static final int KEEP = 64;
@@ -97,6 +104,16 @@ final class WildHarvest {
      * @return se ele tem o que colher
      */
     static boolean aim(ServerWorld world, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage) {
+        return aim(world, farmer, job, storage, KITCHEN_NEAR);
+    }
+
+    /** Sem nada para colher, semear ou adubar, ele busca também o ingrediente longe (Regra 786). */
+    static boolean aimFarther(ServerWorld world, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage) {
+        return aim(world, farmer, job, storage, Integer.MAX_VALUE);
+    }
+
+    private static boolean aim(ServerWorld world, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage,
+                               int kitchenReach) {
         Optional<Colony> colony = VillageColonyMod.COLONIES.find(job.task.colonyId());
 
         if (colony.isEmpty() || colony.get().bounds().isEmpty()) {
@@ -115,14 +132,18 @@ final class WildHarvest {
         long now = world.getTime();
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.get().id(), storage.chestPosition());
         Map<Item, Boolean> full = new HashMap<>();
+        UUID colonyId = colony.get().id();
         Optional<BlockPos> target = known.stream()
                 .map(foot -> ripeAt(world, foot))
                 .flatMap(Optional::stream)
                 .filter(at -> !isGourd(world.getBlockState(at)) || colony.get().bounds().get().containsColumn(at.getX(), at.getZ()))
                 .filter(at -> !FarmerSetAside.isSetAside(id, at, now) && HomeLeash.within(world, id, at)
                         && ActiveArea.covers(world, at))
+                .filter(at -> kitchenReach == Integer.MAX_VALUE || !isForTheKitchen(yieldOf(world.getBlockState(at)))
+                        || at.isWithinDistance(farmer.getBlockPos(), kitchenReach))
                 .filter(at -> !full.computeIfAbsent(yieldOf(world.getBlockState(at)),
-                        item -> ColonyChests.countIn(world, chests, item) >= KEEP))
+                        item -> ColonyChests.countIn(world, chests, item) >= (!isForTheKitchen(item) ? KEEP
+                                : PantrySearch.wants(colonyId, item) ? KITCHEN_KEEP : 0)))
                 .min(Comparator.comparingDouble(at -> at.getSquaredDistance(farmer.getBlockPos())));
 
         target.ifPresent(at -> {
@@ -155,7 +176,10 @@ final class WildHarvest {
         Set<BlockPos> known = KNOWN.computeIfAbsent(colony.id(), ignored -> new HashSet<>());
 
         VillageSpiralSweep.next(sweepOf(colony.id()), bounds, colony.center().y(), MARGIN, column -> true, column -> {
-            footIn(world, column).ifPresent(known::add);
+            footIn(world, column).filter(foot -> {
+                Item item = yieldOf(world.getBlockState(foot));
+                return !isForTheKitchen(item) || (PantrySearch.wants(colony.id(), item) && !isOfAStructure(world, foot));
+            }).ifPresent(known::add);
 
             return Optional.empty();
         });
@@ -206,7 +230,7 @@ final class WildHarvest {
     }
 
     private static boolean growsUp(BlockState state) {
-        return state.isOf(Blocks.CACTUS) || state.isOf(Blocks.BAMBOO);
+        return state.isOf(Blocks.CACTUS) || state.isOf(Blocks.BAMBOO) || state.isOf(Blocks.SUGAR_CANE);
     }
 
     /** O que se colhe deste bloco; ar, se nada. */
@@ -228,7 +252,20 @@ final class WildHarvest {
             return Items.MELON_SLICE;
         }
 
-        return state.isOf(Blocks.BEE_NEST) ? Items.HONEYCOMB : Items.AIR;
+        return state.isOf(Blocks.BEE_NEST) ? Items.HONEYCOMB
+                : isForTheKitchen(state.getBlock().asItem()) ? state.getBlock().asItem() : Items.AIR;
+    }
+
+    /** O que só se colhe quando a cozinha procura (Regra 786). */
+    private static boolean isForTheKitchen(Item item) {
+        return item == Items.BROWN_MUSHROOM || item == Items.RED_MUSHROOM || item == Items.SUGAR_CANE
+                || PantrySearch.isPotFlower(item);
+    }
+
+    /** A cozinha passou a procurar outra coisa: a varredura recomeça já, porque a que ia no meio não anotou o que ela quer. */
+    static void lookAgain(UUID colonyId) {
+        NEXT_SWEEP.remove(colonyId);
+        VillageSpiralSweep.forget(sweepOf(colonyId));
     }
 
     private static boolean isGourd(BlockState state) {
@@ -289,6 +326,10 @@ final class WildHarvest {
             return isLoose(world, at, state);
         }
 
+        if (isForTheKitchen(yieldOf(state))) {
+            return !BlockProtection.isColonyBuilt(at) && !EditLedger.isPlayers(at) && BlockProtection.mayBreak(world, at, state);
+        }
+
         return state.isOf(Blocks.BEE_NEST) && state.get(BeehiveBlock.HONEY_LEVEL) == BeehiveBlock.FULL_HONEY_LEVEL;
     }
 
@@ -299,7 +340,7 @@ final class WildHarvest {
         Item item = yieldOf(state);
         List<BlockPos> stalk = growsUp(state) ? stalkFrom(world, at) : List.of();
         int amount = growsUp(state) ? stalk.size()
-                : item == Items.HONEYCOMB ? HONEYCOMBS : item == Items.PUMPKIN ? 1
+                : item == Items.HONEYCOMB ? HONEYCOMBS : item == Items.PUMPKIN || isForTheKitchen(item) ? 1
                 : item == Items.MELON_SLICE ? 3 + world.getRandom().nextInt(5) : 2 + world.getRandom().nextInt(2);
         Optional<BlockPos> spot = item == Items.HONEYCOMB || isGourd(state) || amount < 2 ? Optional.empty()
                 : placeFor(world, job.task.colonyId(), at, seedling(item));
@@ -316,7 +357,7 @@ final class WildHarvest {
 
         if (growsUp(state)) {
             stalk.forEach(block -> world.setBlockState(block, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL));
-        } else if (isGourd(state)) {
+        } else if (isGourd(state) || isForTheKitchen(item)) {
             world.setBlockState(at, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
         } else if (item == Items.HONEYCOMB) {
             world.setBlockState(at, state.with(BeehiveBlock.HONEY_LEVEL, 0), Block.NOTIFY_ALL);
@@ -332,6 +373,7 @@ final class WildHarvest {
                 farmer.getUuid().toString().substring(0, 8), stored, name, at.toShortString(),
                 spot.map(place -> ", planted one at " + place.toShortString()).orElse(""));
         ActionJournal.action(farmer.getUuid(), "HARVESTED", name, stored, at, "wild");
+        FoodLog.add(job.task.colonyId(), Kind.HARVESTED, item, "wild", stored, 0);
         WorkerStrikes.worked(farmer.getUuid(), job.task);
         FarmerWork.release(farmer.getUuid(), job);
     }
@@ -349,6 +391,7 @@ final class WildHarvest {
 
     private static BlockState seedling(Item item) {
         return item == Items.CACTUS ? Blocks.CACTUS.getDefaultState()
+                : item == Items.SUGAR_CANE ? Blocks.SUGAR_CANE.getDefaultState()
                 : item == Items.BAMBOO ? Blocks.BAMBOO_SAPLING.getDefaultState() : Blocks.SWEET_BERRY_BUSH.getDefaultState();
     }
 

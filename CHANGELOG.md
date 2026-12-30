@@ -18,6 +18,53 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.352] — candidata de 2026-12-30
+
+- **Pastor.** O caminho não passa mais embaixo de uma viga onde o tapete ergue a cabeça até ela (Regra 805): ele ficava preso na casa do pastor da taiga. E ele não tenta mais ir à ovelha que subiu num telhado, aonde não se chega a pé (Regra 806).
+- **Obra.** A obra seguinte abre no lote que o Lenhador já limpou durante a anterior (Regra 807, ADR-113).
+- **Todos os moradores.** Perguntar "há caminho até lá?" não mexe mais no caminho de quem anda, e a proteção que existia no expediente vale também na folga e à noite (Regras 804 e 808, ADR-113).
+
+## [0.4.351] — candidata de 2026-12-29
+
+- **Altura das casas.** O nascimento do mundo e o nivelamento usam a mesma conta, lida do molde da casa (Regra 797, ADR-112).
+- **Estoque.** O baú que um trabalhador deixou cheio ao lado de uma cama volta a contar (Regra 798), e a vila guarda quatro de cada peça de oficina, em vez de 48 (Regra 799).
+- **Pastor.** Traz para o curral a ovelha solta que acabou de tosquiar (Regra 800).
+- **Lenhador.** Sem pedido, poda a folha baixa em cima da rua (Regra 801).
+- **Zelador.** Não fica parado esperando pela rua que outro vai calçar (Regra 802).
+- **Pedreira do deserto.** Continua onde parou quando a vila cresce (Regra 803).
+
+## [0.4.350] — candidata de 2026-12-29
+
+- **Todos os ofícios.** Uma pergunta "há caminho até lá?" não muda mais para onde o trabalhador anda: ele dava meia-volta quando uma porta abria ou um bloco mudava perto (Regra 804).
+- **Plantações da vila.** O nivelamento trata a plantação como construção, na altura do chão dela, e o paredão em volta some (Regra 794).
+- **Frente da porta.** Abóbora, feno, alçapão, fogueira e vaso não contam como chão da entrada, e a altura medida em cima de um objeto é refeita quando ele sai (Regra 795).
+- **Enfeite de alçapão da taiga.** É desmontado e o chão dele é nivelado; o do jogador fica (Regra 796).
+
+## [0.4.349] — candidata de 2026-12-29
+
+- **Arbustos de fruta doce.** Saem de perto das casas e das ruas, e o que prende um aldeão sai na hora (Regra 792).
+- **Moradores no telhado.** O morador sem ofício não segue mais a vaga de emprego do jogo (Regra 550) e desce do telhado depois de dez segundos (Regra 793).
+
+## [0.4.348] — candidata de 2026-12-29
+
+- **Fazendeiro.** A roça vem antes da cozinha: longe do baú ou do ingrediente, ele só vai sem nada para colher, semear ou adubar (Regras 785 e 786).
+- **Mineiro do deserto.** Sai pela escada antes de ir à pedreira da superfície e segura cada ponto da subida até chegar nele. Antes, trocava de destino a cada bloco e não saía do bunker (Regra 780).
+
+## [0.4.347] — candidata de 2026-12-29
+
+- [Registro da versão](docs/releases/v0.4.347.md), com evidências e o que olhar no próximo jogo. Inclui a 0.4.344, a 0.4.345 e a 0.4.346, que não tiveram JAR.
+
+- **Travadas (pontos 1 e 2).** O Mineiro e o nivelamento usam listas prontas, e os ofícios dividem um limite de 15 ms por tique (Regras 776 a 778, ADR-108).
+- **Ferro (ponto 3).** Pedido de 16, cavado entre y 0 e 24, que descansa um dia depois de 2.000 blocos (Regra 781).
+- **Moradores (ponto 4).** O adulto sem ofício sai das buscas de trabalho e da conta de ócio, e aparece como "morador" (Regra 788, ADR-111).
+- **Cama (ponto 5).** Cama de que um adulto não sai a pé não vale (Regra 779).
+- **Cozinha (ponto 6).** O Fazendeiro faz batata assada, ensopados, biscoito, bolo, cenoura e maçã douradas, além do pão. A lavoura cheia volta em 320 e dá lugar à que falta. O ingrediente que falta entra numa procura e, em um dia, aparece (Regras 784 a 786, ADR-110).
+- **Registro de comida (ponto 6).** Colhido, feito, comido, faltou, chegou e apareceu, com quantidade, tempo e motivo. Resumo em `scripts/food_report.py` (Regra 787).
+- **Lã branca (ponto 7).** Faltando branca, o Pastor tinge a lã guardada e pinta ovelhas até metade do rebanho (Regra 791).
+- **Terreno (ponto 8).** A frente calçada da porta fica rente ao piso, e a coluna pronta descansa três dias (Regras 789 e 790). A nota do jogo passa à régua 4, que conta também o degrau na diagonal.
+- **Mina (ponto 9).** O Mineiro procura o próximo lance da escada até 8.192 posições e guarda o caminho (Regra 780).
+- **Arenito (ponto 10).** A mina do deserto ganha salas de arenito perto da superfície, com pedido de 64 e reserva de 128 do liso (Regras 782 e 783, ADR-109).
+
 ## [0.4.343] — candidata de 2026-12-27
 
 - [Registro da versão](docs/releases/v0.4.343.md), com evidências e o que olhar no próximo jogo.

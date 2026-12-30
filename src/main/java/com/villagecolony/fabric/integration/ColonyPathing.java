@@ -6,6 +6,7 @@ import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.construction.model.ColonyRoads;
 import com.villagecolony.core.construction.model.StreetRoute;
 import com.villagecolony.core.worker.model.Worker;
+import com.villagecolony.fabric.brain.PathQuestion;
 import com.villagecolony.fabric.brain.WorkTargets;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.PillarBlock;
@@ -19,6 +20,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 
 import java.util.HashSet;
@@ -34,6 +36,7 @@ import java.util.Set;
  *   na água, e só atravessa quando não acha rota seca ao alcance dela.</li>
  *   <li><b>Alçapão em pé ou na altura da cabeça:</b> o nó fica fora do caminho ({@link #uprightTrapdoor}, Regras 276 e
  *   551).</li>
+ *   <li><b>Teto baixo sobre tapete ou neve:</b> o nó fica fora do caminho ({@link #hitsTheCeiling}, Regra 805).</li>
  *   <li><b>Folha natural:</b> o nó de folha custa {@link #LEAF_COST} e o aldeão a quebra ao chegar
  *   ({@code LeafPassage}); folha posta ou de obra continua fora do caminho ({@link #naturalLeaves}, Regra 290).</li>
  *   <li><b>Rua:</b> dentro da caixa da vila, o nó andável sem chão de rua embaixo vira {@link #OFF_STREET}, que
@@ -108,6 +111,10 @@ public final class ColonyPathing {
 
         prepare(mob);
 
+        if ((type == PathNodeType.WALKABLE || type == PathNodeType.TRAPDOOR) && hitsTheCeiling(world, new BlockPos(x, y, z), mob.getHeight())) {
+            return PathNodeType.BLOCKED;
+        }
+
         if (type == PathNodeType.TRAPDOOR) {
             return uprightTrapdoor(world, x, y, z);
         }
@@ -145,6 +152,33 @@ public final class ColonyPathing {
     /** Regra 728: se a tora em pé é piso de uma casa da vila gerada ou da colônia, e não o topo de um tronco. */
     static boolean isHouseFloor(ServerWorld world, BlockPos floor) {
         return BlockProtection.isColonyBuilt(floor) || BlockProtection.isVillageOriginal(world, floor);
+    }
+
+    /** Até que altura a peça é chão em que se pisa; a mais alta, como a escada de mão, fica ao lado de quem passa. */
+    private static final double UNDERFOOT = 0.5;
+
+    /**
+     * Regra 805: se a peça baixa em que ele pisa — tapete, neve, alçapão fechado — ergue a cabeça até o teto. O jogo mede o
+     * lugar em blocos inteiros, dava a passagem por livre, e o aldeão parava encostado nela.
+     */
+    static boolean hitsTheCeiling(BlockView world, BlockPos feet, float height) {
+        BlockState state = world.getBlockState(feet);
+
+        if (state.isAir()) {
+            return false;
+        }
+
+        VoxelShape low = state.getCollisionShape(world, feet);
+
+        if (low.isEmpty() || low.getMax(Direction.Axis.Y) > UNDERFOOT) {
+            return false;
+        }
+
+        BlockPos over = feet.up(2);
+        VoxelShape ceiling = world.getBlockState(over).getCollisionShape(world, over);
+
+        // Sem teto, o mínimo da forma vazia é infinito.
+        return low.getMax(Direction.Axis.Y) + height > 2 + ceiling.getMin(Direction.Axis.Y);
     }
 
     /**
@@ -220,8 +254,7 @@ public final class ColonyPathing {
         if (feet.isEmpty()) {
             return target;
         }
-        var path = mob.getNavigation().findPathTo(feet.get(), 0);
-        return path != null && path.reachesTarget() ? feet.get() : target;
+        return PathQuestion.reaches(mob, feet.get(), 0) ? feet.get() : target;
     }
 
     /**

@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.brain.PathQuestion;
 import com.villagecolony.fabric.brain.WorkTargets;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -90,8 +91,7 @@ final class TreeApproach {
         BlockPos preferred = TreeChoice.approachTo(world, tree);
         Optional<BlockPos> leg = WalkLegs.towards(world, here, preferred);
         if (leg.isPresent() && !preferred.equals(tree) && TreeChoice.touches(world, preferred, tree)) {
-            var path = villager.getNavigation().findPathTo(leg.get(), 2);
-            if (leg.get().isWithinDistance(here, 2) || (path != null && path.reachesTarget())) {
+            if (leg.get().isWithinDistance(here, 2) || PathQuestion.reaches(villager, leg.get(), 2)) {
                 return Optional.of(preferred);
             }
         }
@@ -115,7 +115,7 @@ final class TreeApproach {
             return Optional.of(villager.getBlockPos());
         }
 
-        Path path = alternatives.isEmpty() ? null : villager.getNavigation().findPathTo(alternatives, 0);
+        Path path = alternatives.isEmpty() ? null : PathQuestion.to(villager, alternatives, 0);
         return path != null && path.reachesTarget() ? Optional.of(path.getTarget()) : Optional.empty();
     }
 
@@ -124,7 +124,7 @@ final class TreeApproach {
         if (stand.isWithinDistance(villager.getBlockPos(), LumberjackWork.REACH)) {
             return true;
         }
-        var path = villager.getNavigation().findPathTo(stand, 2);
+        var path = PathQuestion.to(villager, stand, 2);
         return path != null && path.reachesTarget() && path.getEnd() != null
                 && stand.isWithinDistance(path.getEnd().getBlockPos(), LumberjackWork.REACH);
     }

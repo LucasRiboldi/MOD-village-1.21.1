@@ -5,15 +5,18 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
 import com.villagecolony.core.type.ResourceType;
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.brain.WorkTargets;
 import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.VillageRoad;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -44,8 +47,8 @@ final class DesertQuarry {
 
     private static final Set<Block> SAND = Set.of(Blocks.SAND, Blocks.SANDSTONE, Blocks.RED_SAND, Blocks.RED_SANDSTONE);
 
-    /** Onde a busca parou, por colônia: a seguinte continua dali. */
-    private static final Map<UUID, Integer> CURSOR = new HashMap<>();
+    /** Onde a busca parou, por colônia: a coluna, e não o número dela, que muda quando a caixa da vila cresce (Regra 803). */
+    private static final Map<UUID, BlockPos> CURSOR = new HashMap<>();
 
     static {
         ServerMemory.register(DesertQuarry.class, CURSOR::clear);
@@ -62,6 +65,23 @@ final class DesertQuarry {
 
     static Optional<BlockPos> forOrder(ServerWorld world, UUID colonyId, ResourceType wanted) {
         return VillageColonyMod.COLONIES.find(colonyId).flatMap(colony -> forOrder(world, colony, wanted));
+    }
+
+    /**
+     * Regra 780: até a pedreira, longe da vila, o mineiro anda por trechos ({@link MineApproachPath#legToward}). A navegação do
+     * jogo não traça o caminho inteiro.
+     *
+     * @return se este trecho é da superfície e o destino dele foi dado
+     */
+    static boolean walk(ServerWorld world, VillagerEntity miner, MinerWork.Job job) {
+        BlockPos here = miner.getBlockPos();
+        if (here.isWithinDistance(job.approach, MineApproachPath.FAR) || !serves(world, job.task.colonyId(), job.wanted)
+                || MinerWork.mineOf(job).filter(mine -> MineWalk.hasToClimbOut(world, mine, here) || MineWalk.inside(mine, job.target)
+                        || MineWalk.isLost(world, mine, here)).isPresent()) {
+            return false;
+        }
+        WorkTargets.set(miner.getUuid(), MineApproachPath.legToward(world, miner, job.approach), MinerReach.ARRIVAL);
+        return true;
     }
 
     /** Regra 643: o pedido de arenito é cavado na superfície do deserto, e não na mina, que não o dá. */
@@ -86,7 +106,7 @@ final class DesertQuarry {
             total += perimeter(box, ring);
         }
 
-        int start = CURSOR.getOrDefault(colonyId, 0) % total;
+        int start = startAt(box, total, CURSOR.get(colonyId));
 
         for (int step = 0; step < Math.min(BUDGET, total); step++) {
             int index = (start + step) % total;
@@ -95,15 +115,36 @@ final class DesertQuarry {
                     .filter(at -> !MineMarks.isOutOfReach(world, at));
 
             if (found.isPresent()) {
-                CURSOR.put(colonyId, index + 1); // o mineiro seguinte pega a coluna ao lado
+                CURSOR.put(colonyId, columnAt(box, (index + 1) % total)); // o mineiro seguinte pega a coluna ao lado
 
                 return found;
             }
         }
 
-        CURSOR.put(colonyId, (start + BUDGET) % total);
+        CURSOR.put(colonyId, columnAt(box, (start + BUDGET) % total));
 
         return Optional.empty();
+    }
+
+    /** O número, nesta caixa, da coluna mais perto de onde a busca parou; a primeira, se ela ainda não começou. */
+    private static int startAt(VillageBounds box, int total, @Nullable BlockPos last) {
+        if (last == null) {
+            return 0;
+        }
+
+        int best = 0;
+        double nearest = Double.MAX_VALUE;
+
+        for (int index = 0; index < total && nearest > 0; index++) {
+            double distance = columnAt(box, index).getSquaredDistance(last);
+
+            if (distance < nearest) {
+                nearest = distance;
+                best = index;
+            }
+        }
+
+        return best;
     }
 
     /** O bloco do topo desta coluna, se ele pode sair sem deixar buraco nem tocar o que é da vila. */

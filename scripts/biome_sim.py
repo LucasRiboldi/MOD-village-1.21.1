@@ -99,7 +99,7 @@ SIGNALS = {
     "obra concluída": r"Colony \S+ finished \S+ at",
     "sem lote numa varredura": r"found no lot for a",
     "estoque fabricado": r"The colony stocked",
-    "encalhado": r"Stranded worker",
+    "encalhado": r"is stranded at",
     "teleporte pela cama": r"was teleported from .* to its bed",
     "peça surgida (G2)": r"VC_SUPPLY_ERROR",
     "obra travada (G2)": r"stalled the construction for",

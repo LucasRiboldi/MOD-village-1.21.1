@@ -4,12 +4,12 @@ import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineBunker;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.brain.PathQuestion;
 import com.villagecolony.fabric.brain.WorkHours;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
-import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -88,8 +88,7 @@ final class MineRefuge {
                 return true;
             }
         }
-        Path path = miner.getNavigation().findPathTo(safe, 0);
-        if (path != null && path.reachesTarget()) {
+        if (PathQuestion.reaches(miner, safe, 0)) {
             walk(miner, safe);
             return true;
         }

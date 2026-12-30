@@ -38,13 +38,15 @@ final class GradeWork {
         private final GradeSurvey.Survey survey;
         private final long readAt;
         private final GradeRefresh.Seen seen;
+        private final UUID colonyId;
         private int ring;
         private long day = -1;
         private int doneToday;
         private boolean crowded;
 
-        State(List<int[]> queue, GradeSurvey.Survey survey, long readAt, GradeRefresh.Seen seen) {
-            this.queue = new GradeQueue(queue);
+        State(UUID colonyId, List<int[]> queue, GradeSurvey.Survey survey, long readAt, GradeRefresh.Seen seen) {
+            this.colonyId = colonyId;
+            this.queue = new GradeQueue(colonyId, queue);
             this.survey = survey;
             this.readAt = readAt;
             this.seen = seen;
@@ -104,6 +106,7 @@ final class GradeWork {
         int[] target = mine.get(keeper.getUuid());
 
         if (target != null && (!matchesPlan(state.survey, target) || !GradeColumns.doable(world, state.survey, planned(target)))) {
+            GradeReadings.changed(target[0], target[1]);
             release(colony.id(), keeper.getUuid());
             target = null;
         }
@@ -246,7 +249,8 @@ final class GradeWork {
     }
 
     private static boolean canTake(ServerWorld world, State state, int[] item, Set<Long> skipped) {
-        return !skipped.contains(GradeNotes.column(item[0], item[1])) && GradeColumns.doable(world, state.survey, item);
+        return !skipped.contains(GradeNotes.column(item[0], item[1])) && GradeReadings.doable(state.colonyId, world.getTime(), item,
+                () -> GradeColumns.doable(world, state.survey, item));
     }
 
     /**
@@ -469,7 +473,7 @@ final class GradeWork {
         State known = STATES.get(colony.id());
         ColonyPos before = known == null || java.util.Objects.equals(known.seen.open(), seen.open()) ? null : known.seen.open();
         List<int[]> work = GradeSideJobs.open(world, colony.id(), survey, known == null ? null : known.survey, before);
-        State fresh = new State(work, survey, world.getTime(), seen);
+        State fresh = new State(colony.id(), work, survey, world.getTime(), seen);
 
         GradeMemory.keep(colony.id(), survey);
         fresh.day = ColonyDay.of(world);
@@ -479,6 +483,7 @@ final class GradeWork {
         }
 
         STATES.put(colony.id(), fresh);
+        GradeReadings.forget(colony.id());
 
         // A obra que abriu durante a leitura não está neste plano: a volta dela espera a seguinte.
         if (seen.equals(GradeRefresh.Seen.of(colony.id()))) {

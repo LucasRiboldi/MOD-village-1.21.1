@@ -29,7 +29,7 @@ from scripts import cost_ledger, supply_report, terrain_evolution, time_ledger
 
 ROOT = Path(__file__).resolve().parent.parent
 HISTORY = ROOT / "docs" / "testing" / "notas-playtest.json"
-RULER_VERSION = 3
+RULER_VERSION = 4
 TICKS_PER_MINUTE = 1_200
 MINUTES_PER_DAY = 20
 RECORD = re.compile(r"VC_(?:STATE|EVENT) (\{.*\})")
@@ -52,8 +52,11 @@ RULER = (
     Item("a_pe", "Terreno", "Chão da vila a que se chega a pé", 5, 100, 80, "%"),
     Item("a_pe_perto", "Terreno", "Chão perto das casas a que se chega a pé", 5, 100, 95, "%"),
     # Nas quatro direções em que se anda: a ladeira de 1 em 1 em diagonal não é degrau.
-    Item("anda_maior2", "Terreno", "Degrau maior que 2 perto das casas", 7, 0, 3, "%"),
-    Item("anda_de2", "Terreno", "Degrau de 2 perto das casas", 6, 0, 5, "%"),
+    Item("anda_maior2", "Terreno", "Degrau maior que 2 perto das casas", 5, 0, 3, "%"),
+    Item("anda_de2", "Terreno", "Degrau de 2 perto das casas", 4, 0, 5, "%"),
+    # Contando a diagonal, com pouco peso: a ladeira de 1 em 1 dá 2 na diagonal, e um pouco dela é normal.
+    Item("perto_maior2", "Terreno", "Degrau maior que 2, contando a diagonal", 2, 0, 6, "%"),
+    Item("perto_de2", "Terreno", "Degrau de 2, contando a diagonal", 2, 5, 30, "%"),
     Item("perdido", "Aldeões", "Tempo perdido (ócio, bloqueio e falha)", 10, 15, 60, "%"),
     Item("andando", "Aldeões", "Tempo andando", 5, 15, 75, "%"),
     Item("oficios_fora", "Aldeões", "Ofícios acima de 15% de tempo perdido", 6, 0, 100, "%"),
@@ -102,7 +105,7 @@ def average_villagers(states, begin, end):
 
 
 def ground_of(moment):
-    """As medidas do chão num momento do registro do terreno; as duas `perto_`, com a diagonal, saíram da nota na régua 2."""
+    """As medidas do chão num momento do registro do terreno; as duas `perto_`, com a diagonal, voltaram à nota na régua 4."""
     near = moment["near"]
     return dict(a_pe=share(moment["reached"], moment["dry"]), a_pe_perto=share(near["reached"], near["dry"]),
                 anda_maior2=share(near["walk_over2"], near["dry"]), anda_de2=share(near["walk_two"], near["dry"]),

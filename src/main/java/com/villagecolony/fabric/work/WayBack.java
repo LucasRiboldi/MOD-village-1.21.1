@@ -24,8 +24,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Se de um lugar se volta a pé à vila — Regra 736, ADR-103. O caminho de ida desce até três blocos de uma vez, e a volta sobe
- * menos que isso: o pastor chegava à ovelha no fundo da caverna e não saía mais.
+ * Se de um lugar se volta a pé à vila (Regra 736, ADR-103), e se a pé se chega a ele (Regra 806). O caminho de ida desce até
+ * três blocos de uma vez, e a volta sobe menos que isso: o pastor chegava à ovelha no fundo da caverna e não saía mais; e, ao
+ * contrário, ia encalhar embaixo da ovelha do telhado.
  *
  * <p>A busca parte do lugar e anda para o centro a pé ({@link WalkCenter}), descendo até {@value #DROP} e subindo
  * {@value #ANIMAL} com o bicho na corda ou {@value #ALONE} sozinho ({@code ColonyPathing.STEP}), com a água como passagem. O
@@ -55,7 +56,8 @@ final class WayBack {
     /** A quantos blocos do centro a pé já se está nele. */
     private static final int HOME = 1;
 
-    private record Walk(UUID colony, int climb) {
+    /** Uma busca: quanto se sobe e quanto se desce de uma vez, no sentido do lugar para o centro. */
+    private record Walk(UUID colony, int climb, int drop) {
     }
 
     private record Lost(Set<BlockPos> cells, long until) {
@@ -73,13 +75,30 @@ final class WayBack {
                 .map(colony -> exists(world, colony, from, ALONE)).orElse(true);
     }
 
-    /** Se o pastor pode ir buscar este animal; sem volta a pé, o animal fica de lado (Regra 328). */
+    /**
+     * Se este aldeão, sozinho, chega da vila a este lugar — Regra 806: a ida é a mesma busca do lugar para o centro, com a
+     * subida e a descida trocadas. Do telhado se desce, e a ele não se sobe.
+     */
+    static boolean isReached(ServerWorld world, VillagerEntity villager, BlockPos place) {
+        return VillageColonyMod.WORKERS.find(villager.getUuid())
+                .flatMap(worker -> VillageColonyMod.COLONIES.find(worker.colonyId()))
+                .map(colony -> isReached(world, colony, place)).orElse(true);
+    }
+
+    private static boolean isReached(ServerWorld world, Colony colony, BlockPos place) {
+        return leads(world, new Walk(colony.id(), DROP, ALONE), colony, place);
+    }
+
+    /** Se o pastor pode ir buscar este animal; sem ida ou sem volta a pé, o animal fica de lado (Regras 328, 736 e 806). */
     static boolean orSetAside(ServerWorld world, Colony colony, VillagerEntity shepherd, AnimalEntity animal) {
-        if (exists(world, colony, PenFeet.of(animal), ANIMAL)) {
+        boolean back = exists(world, colony, PenFeet.of(animal), ANIMAL);
+
+        if (back && isReached(world, colony, PenFeet.of(animal))) {
             return true;
         }
 
-        HerdPatience.setAside(world, shepherd.getUuid(), animal.getUuid(), "no way back to the village on foot (Regra 736)");
+        HerdPatience.setAside(world, shepherd.getUuid(), animal.getUuid(), back ? "no way to it on foot (Regra 806)"
+                : "no way back to the village on foot (Regra 736)");
 
         return false;
     }
@@ -89,7 +108,10 @@ final class WayBack {
      * No teto de {@value #LIMIT} lugares vale onde a busca andou: quase toda debaixo da terra, é caverna.
      */
     static boolean exists(ServerWorld world, Colony colony, BlockPos from, int climb) {
-        Walk walk = new Walk(colony.id(), climb);
+        return leads(world, new Walk(colony.id(), climb, DROP), colony, from);
+    }
+
+    private static boolean leads(ServerWorld world, Walk walk, Colony colony, BlockPos from) {
         Lost lost = LOST.get(walk);
 
         if (lost != null && world.getTime() < lost.until() && lost.cells().contains(from)) {
@@ -122,7 +144,7 @@ final class WayBack {
                     return true;
                 }
 
-                step(world, at, way, climb).filter(seen::add).ifPresent(open::add);
+                step(world, at, way, walk.climb(), walk.drop()).filter(seen::add).ifPresent(open::add);
             }
 
             // Na água se sobe nadando.
@@ -136,14 +158,19 @@ final class WayBack {
         }
 
         LOST.put(walk, new Lost(seen, world.getTime() + KEEP));
-        VillageColonyMod.LOGGER.info("VC_NO_WAY_BACK colony={} from={} cells={} climb={} rule=736",
-                colony.id().toString().substring(0, 8), from.toShortString(), seen.size(), climb);
+        VillageColonyMod.LOGGER.info("VC_NO_WAY_BACK colony={} from={} cells={} climb={} drop={} rule={}",
+                colony.id().toString().substring(0, 8), from.toShortString(), seen.size(), walk.climb(), walk.drop(),
+                walk.climb() > ALONE ? 806 : 736);
 
         return false;
     }
 
     /** Onde se pisa andando de {@code at} para este lado; vazio com parede, vão fundo ou lava. */
     static Optional<BlockPos> step(ServerWorld world, BlockPos at, Direction way, int climb) {
+        return step(world, at, way, climb, DROP);
+    }
+
+    private static Optional<BlockPos> step(ServerWorld world, BlockPos at, Direction way, int climb, int drop) {
         BlockPos beside = at.offset(way);
 
         for (int up = 1; up <= climb && isFree(world, at.up(up + 1)); up++) {
@@ -154,7 +181,7 @@ final class WayBack {
             }
         }
 
-        for (int down = 0; down <= DROP && isFree(world, beside.up()) && isFree(world, beside.down(down)); down++) {
+        for (int down = 0; down <= drop && isFree(world, beside.up()) && isFree(world, beside.down(down)); down++) {
             BlockPos feet = beside.down(down);
 
             if (isFloor(world, feet.down(), climb) || world.getFluidState(feet).isIn(FluidTags.WATER)) {

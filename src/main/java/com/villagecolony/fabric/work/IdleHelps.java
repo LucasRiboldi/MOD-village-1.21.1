@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.coordination.TickBudget;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.core.worker.model.ProfessionType;
 import com.villagecolony.core.worker.model.Worker;
@@ -26,7 +27,7 @@ import java.util.UUID;
  * <ul>
  *   <li><b>o lenhador cuida do bosque</b>: vai até ele e repõe a muda que falta e põe farinha de osso,
  *       sem esperar o relógio do bosque, no máximo uma vez a cada {@link #GROVE_EVERY}; antes disso, derruba o tronco
- *       que ficou pendurado no ar ({@link LeftTrunks}).</li>
+ *       que ficou pendurado no ar ({@link LeftTrunks}) e poda a folha baixa em cima da rua ({@link LowBranches}).</li>
  * </ul>
  */
 public final class IdleHelps {
@@ -70,13 +71,16 @@ public final class IdleHelps {
         final BlockPos target;
         /** O tronco pendurado que ele vai derrubar, ou nulo quando a ajuda é o bosque. */
         final @Nullable BlockPos trunk;
+        /** Se a ajuda é podar a rua (Regra 801). */
+        final boolean branches;
         final Approach approach = new Approach();
         int walked;
 
-        Help(UUID worker, BlockPos target, @Nullable BlockPos trunk) {
+        Help(UUID worker, BlockPos target, @Nullable BlockPos trunk, boolean branches) {
             this.worker = worker;
             this.target = target;
             this.trunk = trunk;
+            this.branches = branches;
         }
     }
 
@@ -98,7 +102,7 @@ public final class IdleHelps {
             ServerWorld world = server.getOverworld();
 
             if (world.getTime() % 10 == 5) {
-                tick(world);
+                TickBudget.run(world.getTime(), "IdleHelps", System::nanoTime, () -> tick(world)); // Regra 777
             }
         });
     }
@@ -176,6 +180,12 @@ public final class IdleHelps {
             return; // sem esperar meio minuto: o tronco seguinte, se houver
         }
 
+        if (help.branches) {
+            LowBranches.prune(world, colony, lumberjack, help.target);
+            stopGrove(colony.id());
+            return; // sem esperar meio minuto: o trecho de rua seguinte, se houver
+        }
+
         int planted = VillageGrove.tendNow(world, colony);
 
         VillageColonyMod.LOGGER.info("Lumberjack {} tended the grove — {} sapling(s) planted, bone meal on the rest",
@@ -184,7 +194,7 @@ public final class IdleHelps {
         GROVE_DONE.put(colony.id(), now);
     }
 
-    /** O tronco pendurado primeiro, com o chão embaixo dele como destino; sem nenhum, o bosque. */
+    /** O tronco pendurado primeiro, com o chão embaixo dele como destino; depois a folha baixa na rua; sem nada, o bosque. */
     private static Help newHelp(ServerWorld world, Colony colony, VillagerEntity lumberjack) {
         Optional<BlockPos> trunk = LeftTrunks.find(world, colony);
 
@@ -195,13 +205,19 @@ public final class IdleHelps {
                 ground = ground.down();
             }
 
-            return new Help(lumberjack.getUuid(), ground, trunk.get());
+            return new Help(lumberjack.getUuid(), ground, trunk.get(), false);
+        }
+
+        Optional<BlockPos> branches = LowBranches.nearest(world, colony, lumberjack);
+
+        if (branches.isPresent()) {
+            return new Help(lumberjack.getUuid(), branches.get(), null, true);
         }
 
         List<BlockPos> grove = VillageGrove.of(colony.id());
 
         return new Help(lumberjack.getUuid(),
-                grove.isEmpty() ? MinecraftTypeAdapter.toBlockPos(colony.center()) : grove.getFirst(), null);
+                grove.isEmpty() ? MinecraftTypeAdapter.toBlockPos(colony.center()) : grove.getFirst(), null, false);
     }
 
     private static void stopGrove(UUID colonyId) {
@@ -215,7 +231,7 @@ public final class IdleHelps {
     static boolean isFree(ServerWorld world, VillagerEntity villager, IdleWorkers.Help own) {
         UUID id = villager.getUuid();
 
-        if (!IdleWorkers.isFree(world, villager, own)) {
+        if (!IdleWorkers.isIdle(world, villager, own)) {
             IDLE_SINCE.remove(id);
             return false;
         }

@@ -6,6 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -30,6 +31,8 @@ public final class MineGraph {
     }
 
     private final Map<ColonyPos, MineRound> rounds = new LinkedHashMap<>();
+    /** O piso e o teto das peças da rede, com quantas peças usam cada bloco. */
+    private final Map<ColonyPos, Integer> roundRock = new HashMap<>();
     private final Map<ColonyPos, MineShaft> stepsTo = new LinkedHashMap<>();
     private final Set<ColonyPos> stairFloors = new HashSet<>();
     private final Map<ColonyPos, StairShift> stairShifts = new LinkedHashMap<>();
@@ -184,7 +187,22 @@ public final class MineGraph {
 
     public void recordRound(MineRound round) {
         revision++;
-        rounds.put(round.feet(), round);
+        MineRound before = rounds.put(round.feet(), round);
+        if (before != null && before.galleries().equals(round.galleries())) {
+            return;
+        }
+        round.supportCells().forEach(cell -> roundRock.merge(cell, 1, Integer::sum));
+        if (before != null) {
+            before.supportCells().forEach(cell -> roundRock.computeIfPresent(cell, (at, uses) -> uses > 1 ? uses - 1 : null));
+        }
+    }
+
+    /**
+     * Se este bloco é piso ou teto de alguma peça da rede. A lista fica pronta: a busca do mineiro pergunta por milhares de
+     * blocos, e a mina velha tem centenas de peças (Regra 776).
+     */
+    public boolean holdsARound(ColonyPos cell) {
+        return roundRock.containsKey(cell);
     }
 
     public Optional<MineShaft> rampSource() {

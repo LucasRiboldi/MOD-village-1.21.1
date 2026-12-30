@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.core.coordination.TickBudget;
 import com.villagecolony.core.coordination.WorkCost;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.VillageColonyMod;
@@ -90,14 +91,21 @@ public final class StrandedEscape {
         part("trail", () -> MineReturn.record(world)); // o caminho de volta de quem anda solto, se ele encalhar
         part("time", () -> WorkTime.sample(world)); // Regra 50
         part("pickup", () -> GroundPickup.pass(world)); // quem está à toa recolhe do chão o que a obra espera (Regra 48)
-        part("leaves", () -> LeafPaths.pass(world));
-        part("lots", () -> SweepCadence.pass(world)); // a busca de lote não espera o ciclo com jogador na vila
-        part("home", () -> HomeMove.pass(world)); // quem desistiu abaixo do trabalho muda de casa
-        part("beds", () -> BedChoice.pass(world)); // ao amanhecer, cada um vai para a cama mais perto do trabalho (Regra 74)
+        late(world, "leaves", () -> LeafPaths.pass(world));
+        late(world, "lots", () -> SweepCadence.pass(world)); // a busca de lote não espera o ciclo com jogador na vila
+        late(world, "home", () -> HomeMove.pass(world)); // quem desistiu abaixo do trabalho muda de casa
+        late(world, "beds", () -> BedChoice.pass(world)); // ao amanhecer, cada um vai para a cama mais perto do trabalho (Regra 74)
+        part("thorns", () -> VillageColonyMod.COLONIES.all().stream().filter(colony -> VillageFocus.isWorking(world, colony.id()))
+                .forEach(colony -> ThornBushes.freeTheCaught(world, colony))); // Regra 792
         part("out", () -> StrandedWorkers.all().forEach(workerId -> pass(world, workerId)));
-        part("night", () -> NightHome.pass(world)); // quem não acha caminho até a cama vai para ela (ADR-036 15)
-        part("backfill", () -> EscapeBackfill.tick(world)); // quem já saiu tampa a escada, um bloco por passagem (N10)
+        late(world, "night", () -> NightHome.pass(world)); // quem não acha caminho até a cama vai para ela (ADR-036 15)
+        late(world, "backfill", () -> EscapeBackfill.tick(world)); // quem já saiu tampa a escada, um bloco por passagem (N10)
         part("gates", () -> FencedIn.tick(world)); // o portão aberto para sair do cercado fecha de novo (E52)
+    }
+
+    /** O que pode esperar o tique com tempo (Regra 777); a saída de quem está preso ou se afogando não espera. */
+    private static void late(ServerWorld world, String name, Runnable body) {
+        TickBudget.run(world.getTime(), "StrandedEscape_" + name, System::nanoTime, () -> part(name, body));
     }
 
     /** Cada parte da passagem tem o custo dela na {@code VC_COST_TICK}, já contado no total da classe (Regras 740 e 772). */

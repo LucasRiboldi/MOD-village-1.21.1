@@ -359,13 +359,19 @@ final class DoorFronts {
         return true;
     }
 
-    /** O primeiro bloco com corpo, de cima para baixo; tapete não conta. */
+    /** Se o bloco é coisa posta no chão, e não o chão: monte de abóbora, melão ou feno, alçapão, fogueira e vaso (Regra 795). */
+    private static boolean isThing(BlockState state) {
+        return state.isIn(BlockTags.WOOL_CARPETS) || SmallPieceGround.isPile(state) || state.isIn(BlockTags.TRAPDOORS)
+                || state.isIn(BlockTags.CAMPFIRES) || state.isIn(BlockTags.FLOWER_POTS);
+    }
+
+    /** O primeiro bloco com corpo, de cima para baixo; tapete e coisa posta no chão não contam (Regra 795). */
     private static Optional<BlockPos> floorAt(ServerWorld world, BlockPos from) {
         for (int down = 0; down <= MAX_DROP + 1; down++) {
             BlockPos at = from.down(down);
             BlockState state = world.getBlockState(at);
 
-            if (!state.getCollisionShape(world, at).isEmpty() && !state.isIn(BlockTags.WOOL_CARPETS)) {
+            if (!state.getCollisionShape(world, at).isEmpty() && !isThing(state)) {
                 return Optional.of(at.toImmutable());
             }
         }

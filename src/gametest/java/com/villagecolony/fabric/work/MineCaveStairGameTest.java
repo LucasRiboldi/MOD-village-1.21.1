@@ -113,7 +113,7 @@ public class MineCaveStairGameTest implements FabricGameTest {
     }
 
     /** O jogo da 0.4.335, refeito: o mineiro parou num degrau de rocha ao lado da escada, e a caverna inteira esperava ele voltar. */
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_cave_stair", tickLimit = 40)
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_cave_stair", tickLimit = 200)
     public void theFloorDoesNotWaitForWhoStandsInTheCave(TestContext context) {
         ServerWorld world = context.getWorld();
         Mine mine = mineAt(context, 2_850_000, CAVE_FROM);
@@ -127,9 +127,16 @@ public class MineCaveStairGameTest implements FabricGameTest {
         miner.setAiDisabled(true);
         miner.refreshPositionAndAngles(ledge, 0, 0);
 
-        // O chunk forçado só mostra as entidades uns tiques depois.
+        // O chunk forçado só mostra as entidades uns tiques depois, e quantos depende da máquina.
         context.runAtTick(10, () -> world.spawnEntity(miner));
-        context.runAtTick(20, () -> {
+        int[] ticks = {0};
+        context.forEachRemainingTick(() -> {
+            ticks[0]++;
+
+            if (miner.isRemoved() || ticks[0] < 20 || (ticks[0] < 180 && !MineCasing.lostOf(world, mine).contains(miner))) {
+                return;
+            }
+
             try {
                 context.assertTrue(MineCasing.lostOf(world, mine).contains(miner),
                         "cenário: o mineiro devia estar fora da mina, com volta a pé");

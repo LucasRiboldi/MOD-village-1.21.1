@@ -201,6 +201,11 @@ public record MineShaft(ColonyPos entry, Side descent, Side gallery, int ascent,
         return new MineShaft(mouth, descent, descent.clockwise().clockwise(), 0, true, true);
     }
 
+    /** Os pés da pista de fora do degrau {@code step} da descida reta, do lado {@code side}: a sala de arenito sai dali (Regra 782). */
+    public ColonyPos besideStep(int step, Side side) {
+        return MineCircle.runFeet(this, step, side == descent.clockwise() ? 1 : -1);
+    }
+
     /** Se o nível é da escadaria circular. */
     public boolean isCircle() {
         return form != Form.HELIX;

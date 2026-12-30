@@ -241,6 +241,51 @@ class MineGraphTest {
         assertEquals(2, graph.revision());
     }
 
+    /** Regra 776: a rocha que segura a rede sai de uma lista pronta, igual à pergunta feita peça por peça. */
+    @Test
+    void theRockThatHoldsTheRoundsIsKnownWithoutAskingEachRound() {
+        MineGraph graph = new MineGraph();
+        List<MineRound> rounds = new java.util.ArrayList<>();
+        int away = 0;
+
+        for (MineRound.Shape shape : MineRound.Shape.values()) {
+            ColonyPos feet = new ColonyPos(ENTRY.x() + away++ * 3, ENTRY.y(), ENTRY.z());
+
+            rounds.add(new MineRound(feet, List.of(new MineRound.Gallery(Side.EAST, 18, shape),
+                    new MineRound.Gallery(Side.NORTH, 18, shape)), false));
+            graph.recordRound(rounds.getLast());
+        }
+
+        for (int x = -24; x <= 36; x++) {
+            for (int y = -22; y <= 5; y++) {
+                for (int z = -24; z <= 24; z++) {
+                    ColonyPos cell = new ColonyPos(ENTRY.x() + x, ENTRY.y() + y, ENTRY.z() + z);
+
+                    assertEquals(rounds.stream().anyMatch(round -> round.supports(cell)), graph.holdsARound(cell), cell.toString());
+                }
+            }
+        }
+    }
+
+    /** Regra 776: a peça trocada por outra leva a rocha dela da lista, e a rocha dividida com a vizinha fica. */
+    @Test
+    void aReplacedRoundTakesItsRockOffTheList() {
+        MineGraph graph = new MineGraph();
+        MineRound first = new MineRound(ENTRY, List.of(new MineRound.Gallery(Side.EAST, 5)), false);
+        ColonyPos next = new ColonyPos(ENTRY.x() + 3, ENTRY.y(), ENTRY.z());
+        ColonyPos own = new ColonyPos(ENTRY.x() + 1, ENTRY.y() - 1, ENTRY.z());
+        ColonyPos shared = new ColonyPos(ENTRY.x() + 5, ENTRY.y() - 1, ENTRY.z());
+
+        graph.recordRound(first);
+        graph.recordRound(new MineRound(next, List.of(new MineRound.Gallery(Side.EAST, 5)), false));
+        graph.recordRound(first.finish());
+        assertTrue(graph.holdsARound(own));
+
+        graph.recordRound(new MineRound(ENTRY, List.of(), true));
+        assertFalse(graph.holdsARound(own));
+        assertTrue(graph.holdsARound(shared));
+    }
+
     @Test
     void everyBunkerOfTheMineIsProtected() {
         MineGraph graph = new MineGraph();

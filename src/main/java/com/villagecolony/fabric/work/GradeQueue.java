@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.work;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
@@ -9,11 +10,17 @@ import java.util.function.Predicate;
  */
 final class GradeQueue {
 
+    private final UUID colonyId;
     private final List<int[]> items;
     private int next;
 
-    GradeQueue(List<int[]> items) {
+    GradeQueue(UUID colonyId, List<int[]> items) {
+        this.colonyId = colonyId;
         this.items = items;
+    }
+
+    UUID colonyId() {
+        return colonyId;
     }
 
     List<int[]> items() {

@@ -278,4 +278,73 @@ public class ShepherdRoundGameTest implements FabricGameTest {
 
         context.complete();
     }
+
+    /**
+     * Regra 800 (jogo da 0.4.347: o pastor tosquiou ovelha solta a 110 blocos e voltou sem ela, dia após dia, e passou 76% do
+     * expediente andando): a ovelha solta que ele acabou de tosquiar vem com ele para o curral, antes da próxima.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_brings_the_shorn_sheep", tickLimit = 60)
+    public void theLooseSheepHeJustShearedComesBackWithHim(TestContext context) {
+        ServerWorld world = context.getWorld();
+        int y = 230;
+        BlockPos gate = pen(context, y, 5, false);
+        List<Entity> spawned = new ArrayList<>();
+        BlockPos chest = context.getAbsolutePos(new BlockPos(6, y + 1, -1)).toImmutable();
+        BlockPos beside = gate.offset(net.minecraft.util.math.Direction.getFacing(gate.getX() - context.getAbsolutePos(new BlockPos(4, y + 1, 4)).getX(),
+                0, gate.getZ() - context.getAbsolutePos(new BlockPos(4, y + 1, 4)).getZ()));
+        com.villagecolony.gametest.ColonyFixture fixture = com.villagecolony.gametest.ColonyFixture.colonyAtWorld(gate);
+        Colony colony = fixture.colony();
+        com.villagecolony.gametest.Arena.holdWorkTime(context, 1_000);
+        BlockPos low = context.getAbsolutePos(new BlockPos(0, y - 2, 0));
+        BlockPos high = context.getAbsolutePos(new BlockPos(FLOOR, y + 4, FLOOR));
+        colony.measure(new VillageBounds(Math.min(low.getX(), high.getX()) - 2, low.getY(), Math.min(low.getZ(), high.getZ()) - 2,
+                Math.max(low.getX(), high.getX()) + 2, high.getY(), Math.max(low.getZ(), high.getZ()) + 2));
+
+        VillagerEntity shepherd = spawn(world, EntityType.VILLAGER, beside, spawned);
+        SheepEntity shorn = spawn(world, EntityType.SHEEP, beside, spawned);
+        shorn.setColor(net.minecraft.util.DyeColor.WHITE);
+
+        com.villagecolony.VillageColonyMod.WORKERS.register(shepherd.getUuid(), colony.id())
+                .assign(com.villagecolony.core.worker.model.ProfessionType.SHEPHERD);
+        world.setBlockState(chest, Blocks.CHEST.getDefaultState());
+        com.villagecolony.VillageColonyMod.STORAGES.register(com.villagecolony.core.storage.model.WorkerStorage.of(
+                shepherd.getUuid(), MinecraftTypeAdapter.toColonyPos(chest)));
+        fixture.owning(shepherd.getUuid());
+
+        com.villagecolony.core.task.model.Task task = com.villagecolony.VillageColonyMod.TASKS.create(colony.id(),
+                com.villagecolony.core.task.model.TaskType.COLLECT_WOOL, com.villagecolony.core.task.model.TaskPriority.PRODUCTION,
+                com.villagecolony.core.type.ResourceType.WHITE_WOOL, 64);
+        task.reserveFor(shepherd.getUuid());
+
+        context.runAtTick(40, () -> {
+            boolean brings = false;
+
+            try {
+                shepherd.setOnGround(true); // sem IA ele não pousa, e a navegação não traça caminho no ar
+                context.assertTrue(HerdCandidates.isCandidate(world, colony, shorn), "o cenário: a ovelha não conta como solta");
+                context.assertTrue(ShepherdPens.forLooseAnimal(world, colony, shorn, shepherd).isPresent(),
+                        "o cenário: não há curral ao alcance: " + ShepherdPens.pensOf(world, colony).size() + " curral(is)");
+                ShepherdWork.shortenSearchTo(4);
+                ShepherdWork.run(world, colony);
+                ShepherdHerding.clearAll(); // a coleta e a ronda do ciclo saem: mede-se a coleta que a tosquia começa
+                ShepherdRound.ROUNDS.remove(shepherd.getUuid());
+
+                for (int tick = 0; tick < 5 && !shorn.isSheared(); tick++) {
+                    ShepherdWork.tick(world);
+                }
+
+                context.assertTrue(shorn.isSheared(), "o cenário: a ovelha ao lado dele não foi tosquiada");
+                brings = ShepherdHerding.isHerded(shorn.getUuid()) && ShepherdHerding.isHerding(shepherd.getUuid());
+            } finally {
+                ShepherdWork.restoreSearch();
+                ShepherdHerding.clearAll();
+                fixture.cleanUp();
+                world.setBlockState(chest, Blocks.AIR.getDefaultState());
+                clean(context, y, spawned);
+            }
+
+            context.assertTrue(brings, "Regra 800: ele tosquiou a ovelha solta e a deixou onde estava, com o curral livre");
+            context.complete();
+        });
+    }
 }

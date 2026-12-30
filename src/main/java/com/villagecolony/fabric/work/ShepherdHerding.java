@@ -71,6 +71,11 @@ final class ShepherdHerding {
             this.fence = fence;
             this.since = since;
         }
+
+        Herd(UUID animal, ShepherdPens.Pen pen, long since) {
+            this(animal, pen.gate(), since);
+            this.pen = pen;
+        }
     }
 
     private static final Map<UUID, Herd> HERDS = new HashMap<>();
@@ -185,23 +190,22 @@ final class ShepherdHerding {
                 continue;
             }
 
-            Optional<Herd> herd = start(world, colony, shepherd);
-
-            if (herd.isPresent()) {
-                HERDS.put(id, herd.get());
-                PenLog.herdEvent(world, id, herd.get().animal, herd.get().fence, "FETCH", "assigned");
-            } else {
-                NEXT_TRY.put(id, now + COOLDOWN);
-            }
+            start(world, colony, shepherd).ifPresentOrElse(herd -> begin(world, id, herd, "assigned"),
+                    () -> NEXT_TRY.put(id, now + COOLDOWN));
         }
+    }
+
+    /** Manda este pastor nesta coleta. */
+    static void begin(ServerWorld world, UUID shepherd, Herd herd, String why) {
+        HERDS.put(shepherd, herd);
+        PenLog.herdEvent(world, shepherd, herd.animal, herd.fence, "FETCH", why);
     }
 
     /**
      * A coleta deste pastor: o animal solto (ou amarrado em poste) mais perto, para o cercado da espécie
-     * dele (Regra 72, {@link ShepherdPens#forSpecies}). Sem curral na vila, o solto vai para o poste externo
-     * mais perto ou para um poste novo ao lado da casa (Regras 196 e 255). Sem
-     * nada a recolher, separa um curral misto. Só recolhe dentro da caixa da vila; a vila sem caixa usa 48 blocos em
-     * volta do centro (Regra 283).
+     * dele (Regra 72, {@link ShepherdPens#forSpecies}). Sem curral na vila, o solto vai para o poste externo mais perto ou para um
+     * poste novo ao lado da casa (Regras 196 e 255). Sem nada a recolher, separa um curral misto. Só recolhe dentro da caixa da
+     * vila; a vila sem caixa usa 48 blocos em volta do centro (Regra 283).
      */
     static Optional<Herd> start(ServerWorld world, Colony colony, VillagerEntity shepherd) {
         BlockPos home = BedTeleport.bedOf(world, shepherd)
@@ -220,10 +224,7 @@ final class ShepherdHerding {
             Optional<ShepherdPens.Pen> pen = ShepherdPens.forLooseAnimal(world, colony, animal, shepherd);
 
             if (pen.isPresent() && WayBack.orSetAside(world, colony, shepherd, animal)) {
-                Herd herd = new Herd(animal.getUuid(), pen.get().gate(), world.getTime());
-                herd.pen = pen.get();
-
-                return Optional.of(herd);
+                return Optional.of(new Herd(animal.getUuid(), pen.get(), world.getTime()));
             }
 
             // Com curral na vila, nunca amarra: o animal espera a próxima tentativa, e o log diz por que o curral não
@@ -258,6 +259,7 @@ final class ShepherdHerding {
         }
         return PenRegroup.separate(world, colony, shepherd);
     }
+
     /** Condução a cada cinco tiques e travessia a cada tique para acompanhar a física do salto. */
     static void tick(ServerWorld world) {
         if (HERDS.isEmpty()) {
@@ -267,12 +269,10 @@ final class ShepherdHerding {
         HERDS.entrySet().removeIf(entry -> {
             if (!atGate(entry.getValue().phase) && world.getTime() % 5 != 0) return false;
             boolean goesOn = step(world, entry.getKey(), entry.getValue());
-
             if (!goesOn) {
                 HerdPatience.forget(entry.getKey());
                 PenJump.forget(entry.getValue().animal);
             }
-
             return !goesOn;
         });
     }

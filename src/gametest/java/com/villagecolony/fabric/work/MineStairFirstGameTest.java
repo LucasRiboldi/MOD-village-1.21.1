@@ -232,8 +232,9 @@ public class MineStairFirstGameTest implements FabricGameTest {
         try {
             for (UUID miner : List.of(first, second)) {
                 VillageColonyMod.WORKERS.register(miner, colony).assign(ProfessionType.MINER);
-                order(colony, miner, ResourceType.RAW_IRON);
             }
+            order(colony, first, ResourceType.RAW_IRON);
+            order(colony, second, ResourceType.COBBLESTONE);
             for (long day : new long[] {10, 11}) {
                 world.setTimeOfDay(24_000L * day);
                 Optional<BlockPos> stone = MineOreLevels.next(world, mine, second);
@@ -244,6 +245,17 @@ public class MineStairFirstGameTest implements FabricGameTest {
             Optional<BlockPos> stone = MineOreLevels.next(world, mine, first);
             context.assertTrue(stone.filter(at -> at.getY() >= 8 && at.getY() < 12).isPresent(),
                     "Regra 693: o primeiro mineiro segue no nível do ferro; veio " + stone);
+
+            // Regra 781: com pedido de ferro, o ajudante também vai à faixa dele, e não ao nível mais alto.
+            VillageColonyMod.TASKS.remove(MinerWork.JOBS.remove(first).task.id());
+            VillageColonyMod.TASKS.remove(MinerWork.JOBS.remove(second).task.id());
+            order(colony, second, ResourceType.RAW_IRON);
+            stone = MineOreLevels.next(world, mine, second);
+            context.assertTrue(stone.filter(at -> at.getY() >= 8 && at.getY() < 12).isPresent(),
+                    "Regra 781: o pedido de ferro do ajudante devia sair de y 8; veio " + stone);
+            order(colony, first, ResourceType.RAW_IRON);
+            VillageColonyMod.TASKS.remove(MinerWork.JOBS.remove(second).task.id());
+            order(colony, second, ResourceType.COBBLESTONE);
 
             clear(world, box);
             stone = MineOreLevels.next(world, mine, second);

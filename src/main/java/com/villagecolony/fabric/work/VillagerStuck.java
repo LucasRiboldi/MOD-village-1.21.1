@@ -13,6 +13,7 @@ import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Heightmap;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -27,12 +28,18 @@ final class VillagerStuck {
     private static final long REROUTE_AFTER = 240;
     private static final long RETRY_FOR = 120;
     private static final int RADIUS = 2;
+
+    /** Quantas amostras seguidas no telhado antes de o morador descer (Regra 793). */
+    static final int ROOF_SAMPLES = 10;
+
+    private static final Map<UUID, Integer> ROOFED = new HashMap<>();
     private static final Map<UUID, Watch> WATCHES = new HashMap<>();
     private static final Set<UUID> PROGRESS = new HashSet<>();
 
     static {
         ServerMemory.register(VillagerStuck.class, () -> {
             WATCHES.clear();
+            ROOFED.clear();
             PROGRESS.clear();
         });
     }
@@ -81,6 +88,10 @@ final class VillagerStuck {
         BlockPos here = villager.getBlockPos();
         long now = world.getTime();
         boolean worked = PROGRESS.contains(id);
+        if (leavesTheRoof(world, worker, villager)) {
+            WATCHES.remove(id);
+            return;
+        }
         if (villager.isSleeping() || !ActiveArea.covers(world, here) || !VillageFocus.isWorking(world, worker.colonyId())
                 || EveningGathering.isAtMeeting(world, villager, worker) || MineClaims.waitingForAdvancingBranch(id, now)) {
             WATCHES.remove(id);
@@ -117,6 +128,21 @@ final class VillagerStuck {
                 && worker.profession().orElse(null) == ProfessionType.MINER) {
             recoverMiner(world, worker, villager, here, watch, now);
         }
+    }
+
+    /** O morador sem ofício que fica no alto de uma construção, a céu aberto, desce ao chão (Regra 793). */
+    private static boolean leavesTheRoof(ServerWorld world, Worker worker, VillagerEntity villager) {
+        UUID id = worker.villagerId();
+        BlockPos here = villager.getBlockPos();
+
+        if (worker.profession().isPresent() || villager.isSleeping()
+                || world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, here.getX(), here.getZ()) > here.getY()
+                || !RoofDescent.onARoof(world, here)) {
+            ROOFED.remove(id);
+            return false;
+        }
+
+        return ROOFED.merge(id, 1, Integer::sum) >= ROOF_SAMPLES && RoofDescent.check(world, villager);
     }
 
     private static void recoverMiner(ServerWorld world, Worker worker, VillagerEntity miner,

@@ -1,6 +1,7 @@
 package com.villagecolony.fabric.work;
 
 import com.villagecolony.core.type.ServerMemory;
+import com.villagecolony.fabric.brain.PathQuestion;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -59,7 +60,7 @@ final class MinerDirectPath {
         // com o fim dezenas de blocos acima no Y — o que fazia o mineiro andar para a
         // superfície sobre a pedra e nunca descer (playtest 0.3.58, 14-10). Vale o lugar onde
         // o caminho termina de verdade, nos três eixos.
-        Path path = villager.getNavigation().findPathTo(approach, 0);
+        Path path = PathQuestion.to(villager, approach, 0);
         boolean reaches = path != null
                 && endReachesApproach(path.getEnd() == null ? null : path.getEnd().getBlockPos(), approach);
 

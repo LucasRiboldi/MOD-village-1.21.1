@@ -777,9 +777,9 @@ class ColonyGoalsTest {
                 0,
                 new WorkDemand(
                         0, ResourceType.SANDSTONE, 93, 0, 0, 0, 0,
-                        Map.of(ResourceType.SMOOTH_SANDSTONE, 60)));
+                        Map.of(ResourceType.SMOOTH_SANDSTONE, 160)));
 
-        assertEquals(60, goal.get(ResourceType.SMOOTH_SANDSTONE));
+        assertEquals(160, goal.get(ResourceType.SMOOTH_SANDSTONE));
 
         // E o cru continua vindo da meta de pedra: é dele que o mineiro
         // tira o que a fornalha vai assar.
@@ -865,6 +865,15 @@ class ColonyGoalsTest {
     }
 
     // --- valores exatos da meta, 2026-09-25 (sobreviventes do PIT) ---
+
+    /** Regra 783: na vila de arenito a meta do liso é 128, sem obra nenhuma aberta. */
+    @Test
+    void theDesertAsksForAReserveOfSmoothSandstone() {
+        WorkDemand desert = new WorkDemand(0, ResourceType.SANDSTONE, 0, 0, 0, 0, 0, Map.of(), Map.of());
+
+        assertEquals(128, goalFor(desert).get(ResourceType.SMOOTH_SANDSTONE));
+        assertFalse(goalFor(work(0, 0, Map.of(), Map.of())).containsKey(ResourceType.SMOOTH_SANDSTONE));
+    }
 
     private static WorkDemand work(int wool, int iron,
             Map<ResourceType, Integer> smelted, Map<ResourceType, Integer> gathered) {

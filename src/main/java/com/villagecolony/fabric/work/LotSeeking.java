@@ -131,6 +131,16 @@ final class LotSeeking {
         boolean farming = FarmPlans.isFarm(blueprint.id());
         boolean extraPen = PenPlans.isAdditional(colony, blueprint);
 
+        List<BuildSiteScanner.Footprint> footprints = extraPen ? PenPlans.footprints(world, colony, plans)
+                : SiteOpening.footprintsFor(plans);
+
+        // O lote que o lenhador limpou durante a obra anterior vem antes de qualquer outro (Regra 807).
+        Optional<BuildSiteScanner.Site> cleared = LotAhead.takeForTheNextWork(world, colony, blueprint, footprints);
+
+        if (cleared.isPresent()) {
+            return SiteOpening.open(world, colony, cleared.get(), plans, blueprint, builders);
+        }
+
         // A ponta que já rendeu continua rendendo, e isso vem antes da
         // varredura — 2026-08-26. Sem isto a colônia pagava dezessete
         // ciclos por bloco de rua, e a sessão das 03:11 mediu o custo:
@@ -157,8 +167,7 @@ final class LotSeeking {
         SweepLog.asked(colony.id());
 
         Optional<BuildSiteScanner.Site> site = BuildSiteScanner.findForFootprints(
-                world, colony.id(), colony.center(), ConstructionPlanner.searchRadius(colony),
-                extraPen ? PenPlans.footprints(world, colony, plans) : SiteOpening.footprintsFor(plans));
+                world, colony.id(), colony.center(), ConstructionPlanner.searchRadius(colony), footprints);
 
         if (site.isEmpty()) {
             // Duas respostas, e a diferença importa: uma diz que não há

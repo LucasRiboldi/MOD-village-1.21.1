@@ -11,7 +11,7 @@ import java.util.UUID;
 
 /**
  * Quem está livre para uma ajuda — uma lista só: toda ajuda nova entra aqui, e o aldeão nunca fica com dois alvos ao mesmo tempo.
- * Quem já faz uma ajuda continua livre para ela mesma.
+ * Quem já faz uma ajuda continua livre para ela mesma. O adulto sem ofício é morador, e não entra (Regra 788).
  */
 final class IdleWorkers {
 
@@ -21,8 +21,18 @@ final class IdleWorkers {
     private IdleWorkers() {
     }
 
-    /** No expediente, acordado, sem tarefa do ofício, solto, e sem outra ajuda em curso além de {@code own}. */
+    /** Se ele é morador da colônia, sem ofício: nenhuma busca de trabalho conta com ele (Regra 788). */
+    static boolean isResident(UUID id) {
+        return VillageColonyMod.WORKERS.find(id).filter(worker -> worker.profession().isEmpty()).isPresent();
+    }
+
+    /** No expediente, com ofício, acordado, sem tarefa dele, solto, e sem outra ajuda em curso além de {@code own}. */
     static boolean isFree(ServerWorld world, VillagerEntity villager, @Nullable Help own) {
+        return !isResident(villager.getUuid()) && isIdle(world, villager, own);
+    }
+
+    /** O mesmo, contando também o morador: para o passeio, que não é trabalho. */
+    static boolean isIdle(ServerWorld world, VillagerEntity villager, @Nullable Help own) {
         UUID id = villager.getUuid();
 
         return villager.isAlive() && !villager.isSleeping()

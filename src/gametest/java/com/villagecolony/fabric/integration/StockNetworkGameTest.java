@@ -195,7 +195,7 @@ public final class StockNetworkGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** Regra 432: com 10 espaços do item na vila, ninguém guarda mais dele até sobrar menos de uma pilha. */
+    /** Regras 432 e 784: com 10 espaços da lavoura na vila, ninguém guarda mais dela até sobrar menos de metade do teto. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "stock_network_cap", tickLimit = 20)
     public void theItemAtTheVillageCapStopsUntilItRunsOut(TestContext context) {
         Village village = new Village(context, ProfessionType.FARMER);
@@ -224,16 +224,18 @@ public final class StockNetworkGameTest implements FabricGameTest {
                     "Regra 432: a busca da roça ainda oferece a batata que está no teto");
 
             village.chest(FIRST).clear();
-            village.put(FIRST, 0, Items.POTATO, 64);
+            for (int slot = 0; slot < 5; slot++) {
+                village.put(FIRST, slot, Items.POTATO, 64);
+            }
             village.cycle();
             context.assertFalse(StemFruit.canHarvest(village.world, village.colony.id(), at),
-                    "Regra 432: a produção só volta com menos de uma pilha guardada");
+                    "Regra 784: com 320 guardadas, metade do teto, a batata ainda não devia voltar");
 
             village.chest(FIRST).setStack(0, new ItemStack(Items.POTATO, 63));
             village.cycle();
             context.assertTrue(StemFruit.canHarvest(village.world, village.colony.id(), at)
                             && PublicChests.store(village.world, village.colony.id(), at, Items.POTATO, 5) == 0,
-                    "Regra 432: com menos de uma pilha a produção devia voltar");
+                    "Regra 784: abaixo de 320 a batata devia voltar a ser colhida");
         } finally {
             village.cleanUp();
         }

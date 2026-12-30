@@ -32,10 +32,17 @@ import java.util.UUID;
  *
  * <p>Isso é do primeiro mineiro da mina. Do segundo em diante, qualquer que seja o pedido, os níveis prontos são revistos e
  * abertos por inteiro de cima para baixo (Regra 721, ADR-101); acabados eles, o ajudante segue a ordem do primeiro.
+ *
+ * <p>O pedido de ferro fica fora disso (Regra 781): todo mineiro o cava primeiro nos níveis prontos de y
+ * {@value #IRON_LOW} a {@value #IRON_HIGH}, onde há de quatro a seis ferros por mil blocos. De cima para baixo eram de um a dois.
  */
 final class MineOreLevels {
 
     static final int IRON_FEET = 16;
+
+    /** A faixa em que o ferro é mais comum abaixo da montanha (Regra 781). */
+    static final int IRON_LOW = 0;
+    static final int IRON_HIGH = 24;
 
     static final int COAL_FEET = 96;
 
@@ -65,7 +72,14 @@ final class MineOreLevels {
             return MineStoneLevels.next(world, mine, workerId);
         }
 
+        ResourceType wanted = MinerWork.JOBS.get(workerId).wanted;
         if (isHelper(mine, workerId)) {
+            if (wanted == ResourceType.RAW_IRON) {
+                Optional<BlockPos> iron = MineStoneLevels.rooms(world, mine, workerId, ironLevels(mine));
+                if (iron.isPresent()) {
+                    return iron;
+                }
+            }
             Optional<BlockPos> stone = MineStoneLevels.rooms(world, mine, workerId, fromTheTop(mine));
             if (stone.isPresent()) {
                 return stone;
@@ -78,12 +92,24 @@ final class MineOreLevels {
             return MineStoneLevels.rooms(world, mine, workerId, nearerThanNow(mine, treasure.getAsInt()));
         }
 
-        ResourceType wanted = MinerWork.JOBS.get(workerId).wanted;
+        if (wanted == ResourceType.RAW_IRON) {
+            Optional<BlockPos> iron = MineStoneLevels.rooms(world, mine, workerId, ironLevels(mine));
+            if (iron.isPresent()) {
+                return iron;
+            }
+        }
         if (wanted == ResourceType.RAW_IRON || wanted == ResourceType.COAL) {
             return MineStoneLevels.rooms(world, mine, workerId,
                     nearerThanNow(mine, wanted == ResourceType.COAL ? COAL_FEET : IRON_FEET));
         }
         return MineStoneLevels.next(world, mine, workerId);
+    }
+
+    /** Os níveis prontos na faixa do ferro, do mais perto de y {@value #IRON_FEET} ao mais longe (Regra 781). */
+    static List<MineShaft> ironLevels(Mine mine) {
+        return mine.graph().previousStages().stream().filter(MineGraph::hasHalls)
+                .filter(stage -> stage.hallFloor().y() + 1 >= IRON_LOW && stage.hallFloor().y() + 1 <= IRON_HIGH)
+                .sorted(Comparator.comparingInt(stage -> distance(stage, IRON_FEET))).toList();
     }
 
     /** Os níveis prontos com salões, do mais alto ao mais fundo (Regra 721). */

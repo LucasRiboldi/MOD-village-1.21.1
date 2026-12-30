@@ -340,7 +340,7 @@ public final class ColonyCycle {
             }
 
             int open = countOpenRequestsFor(colonyId, resource, tasks);
-            int share = Math.max(1, (entry.getValue() + hands - 1) / hands);
+            int share = OrderSize.of(resource, Math.max(1, (entry.getValue() + hands - 1) / hands));
             int constructionHands = Math.min(hands, (deficit + share - 1) / share);
 
             prioritizeOpenRequests(colonyId, resource, constructionHands, tasks);
@@ -372,6 +372,11 @@ public final class ColonyCycle {
     private static int buildDeficit(
             ResourceType resource, Map<ResourceType, Integer> constructionMaterials, ResourceTally owned) {
         int needed = constructionMaterials.getOrDefault(resource, 0);
+
+        // Com a obra à espera de arenito, o ferro dela vem depois: os dois são do Mineiro (Regra 783).
+        if (resource == ResourceType.RAW_IRON && buildDeficit(ResourceType.SANDSTONE, constructionMaterials, owned) > 0) {
+            return 0;
+        }
 
         if (resource == ResourceType.OAK_LOG) {
             int planks = constructionMaterials.getOrDefault(ResourceType.OAK_PLANKS, 0) - owned.amountOf(ResourceType.OAK_PLANKS);
@@ -409,6 +414,11 @@ public final class ColonyCycle {
             if (!task.type().isResourceRequest()) {
                 // Idem: a de obra não é pedido, e contá-la aqui faria a
                 // colônia deixar de fabricar a tábua que a obra consome.
+                continue;
+            }
+
+            if (resource == ResourceType.SANDSTONE && task.type() != typeFor(resource)) {
+                // O pedido de arenito ao Pedreiro é outra rota, e não ocupa o lugar do Mineiro (Regra 783).
                 continue;
             }
 

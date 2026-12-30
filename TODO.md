@@ -8,6 +8,34 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **Jogo da 0.4.347 (29-12, taiga), nota 66 contra 59: o autor escolheu a opção C (0.4.349 a 0.4.351, com ADR-112)** — [Auditoria](docs/testing/relatorios/jogo-20261229-2149-04347-taiga-auditoria.md)
+  - [x] Sete filhotes mortos em arbustos de fruta doce colados numa casa (achado 1): 0.4.349, Regra 792.
+  - [x] Moradores sem ofício presos no telhado, em cima dos altos-fornos da casa do armeiro (achado 2): 0.4.349, Regras 550 e 793.
+  - [x] A plantação da vila ficou num paredão de cinco blocos: o nivelamento não a tratava como construção (achado 3): 0.4.350, Regra 794.
+  - [x] A altura da porta foi medida em cima da abóbora de enfeite, e o chão subiu um bloco (achado 4): 0.4.350, Regra 795.
+  - [x] Pedido novo: o enfeite de alçapão da taiga pode ser destruído para nivelar (achado 5): 0.4.350, Regra 796.
+  - [x] O Fazendeiro larga a roça para cozinhar e o Mineiro do deserto não sai do bunker (achado 6): 0.4.348, Regras 780, 785 e 786.
+  - [x] A pedreira do deserto trocava de lado da vila quando a caixa crescia, e o Mineiro andava 134 blocos: 0.4.351, Regra 803.
+  - [x] Altura das casas lida do molde, a mesma conta no nascimento e no nivelamento: 0.4.351, Regra 797, ADR-112.
+  - [x] O baú antigo do Fundidor, ao lado de uma cama, sumiu do estoque com 37 fornalhas e 200 vidros: 0.4.351, Regra 798.
+  - [x] Reserva de 48 para baú e fornalha gastava o pedregulho: 74 fornalhas e 109 baús feitos. Agora são quatro: 0.4.351, Regra 799.
+  - [x] Pastor, Lenhador e Zelador parados ou andando demais: 0.4.351, Regras 800 a 802.
+  - [x] Trabalhador que dá meia-volta no meio do caminho, em todos os ofícios: 0.4.350, Regra 804.
+  - [x] A mesma troca de destino à noite e na folga (200 e 151 vezes em dois dias na taiga simulada): 0.4.352, Regras 804 e 808, ADR-113.
+  - [x] O Pastor travava dentro da casa do pastor da taiga: o tapete o erguia até a viga da porta interna. E encalhava embaixo de uma ovelha em
+    cima de um telhado: 0.4.352, Regras 805 e 806.
+  - [ ] 🟡 Fundidor mais ocioso no deserto simulado (14% para 26% do expediente) com a reserva de quatro peças (Regra 799). Uma rodada só: conferir em jogo.
+  - [ ] 🟠 Deserto simulado: a obra para por falta de arenito, arenito liso e tora de carvalho até a peça surgir. Obras paradas: 3 e 1 em duas rodadas da
+    0.4.351; 12, 4 e 3 em três da 0.4.352. Conferir em jogo e ver a rota do arenito (Mineiro, Fundidor e Britador).
+  - [ ] 🟡 Taiga simulada (0.4.352): 3 dos 6 lotes limpos não serviram à obra que veio (`VC_LOT_KEPT … does_not_fit`); no deserto, 2 de 14.
+  - [x] O lote limpo durante a obra não era o que a obra seguinte usava (0 de 7 na taiga simulada): 0.4.352, Regra 807, ADR-113.
+  - [ ] 🟡 Blocos surgidos sem fabricação: farinha de osso 880, chão moldado 828, chão de fundação 79, corantes 77, ingredientes de cozinha 12, baú 3.
+- [ ] 🔴 **Jogar a 0.4.347 (29-12): os dez pontos da 0.4.343 estão feitos (Regras 776 a 791)** — [o que olhar](docs/releases/v0.4.347.md) · [Alternativas e escolhas](docs/technical/Alternativas-0.4.343-dez-pontos.md) · [Auditoria](docs/testing/relatorios/jogo-20261227-0238-04343-taiga-deserto-auditoria.md)
+  - [ ] 🔴 Confirmar em vila de mais de 20 dias que o Mineiro e o nivelamento não travam mais (Regras 776 a 778).
+  - [ ] 🟠 Conferir se o nivelamento anda sem os moradores sem ofício (Regra 788, no lugar da 697).
+  - [ ] 🟡 O trecho a pé do Mineiro até a pedreira da superfície (Regra 780) não tem teste próprio.
+  - [ ] 🟡 Desvio repetido do Mineiro, Zelador parado com rua por calçar e log grande demais (achados 11 a 13).
+  - [ ] 🟡 Blocos surgidos sem fabricação: farinha de osso (30.656 e 11.152), terra arada, lavoura, relva, arenito liso (215), tora de carvalho (60), corantes, bambu e ferro cru (21).
 - [ ] 🔴 **Pontos abertos depois da 0.4.336, opção C do autor (26-12): 0.4.341 a 0.4.343 prontas, esperam jogo.** Base: a 0.4.340 em quatro vilas simuladas de 4 dias ([comparação](docs/testing/relatorios/simulacao-20261227-04342-contra-04340.md)).
   - [x] Aldeões sem ofício: 16 de 33. A rua por arrumar abre vaga de Zelador (Regra 768, ADR-107).
   - [x] Fazendeiro sem cama: a troca de cama deixava uma livre para outro morador (Regra 767).

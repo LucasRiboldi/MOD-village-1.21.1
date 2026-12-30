@@ -105,16 +105,14 @@ public final class HousePlans {
      * planície, e a Regra 20 manda a cabana ser da madeira do bioma.
      */
     static List<Blueprint> plansFor(ServerWorld world, Colony colony) {
+        return plansFor(world, colony, VillageColonyMod.BUILDINGS.ofColony(colony.id()));
+    }
+
+    private static List<Blueprint> plansFor(ServerWorld world, Colony colony, List<Building> buildings) {
         List<Blueprint> plans = HouseCatalog.catalogPlans(
                 world, paletteOf(world, colony.center()).style(), seedFor(colony));
 
-        // <b>Fora as que esta colônia já tentou e não conseguiu</b> —
-        // 2026-09-12: a lista não reoferece a casa que morreu esperando
-        // material.
-        //
-        // A marca é por condição e não por prazo: a planta volta sozinha
-        // quando a colônia passar a alcançar o que faltou. Ver
-        // PlanRefusals.
+        // Fora as que esta colônia já tentou e não conseguiu, até ela alcançar o que faltou (PlanRefusals).
         Set<ResourceId> skipped = new HashSet<>();
 
         for (Blueprint plan : plans) {
@@ -123,13 +121,10 @@ public final class HousePlans {
             }
         }
 
-        // <b>E a primeira casa da colônia é a menor</b> — decisão do autor,
-        // 2026-09-15. A pergunta é feita ao registro de construções, que é
-        // quem sabe o que já está de pé; obra em curso não conta, senão a
-        // casa grande que travou a vila contaria como casa levantada.
+        // A primeira casa da colônia é a menor; obra em curso não conta como casa de pé.
         return PlanOrdering.smallestFirst(
                 PlanOrdering.without(plans, skipped),
-                hasNoHouseYet(VillageColonyMod.BUILDINGS.ofColony(colony.id())));
+                hasNoHouseYet(buildings));
     }
 
     /**
@@ -256,10 +251,14 @@ public final class HousePlans {
 
     /** A próxima família de plantas da colônia, com a regra de alternância (Regras 49, 67, 1A). */
     static List<Blueprint> plansForNext(ServerWorld world, Colony colony) {
-        List<Building> buildings = VillageColonyMod.BUILDINGS.ofColony(colony.id());
+        return plansForNext(world, colony, VillageColonyMod.BUILDINGS.ofColony(colony.id()), colony.observedBeds());
+    }
+
+    /** O mesmo, com estas construções e camas: {@link NextTurn} pergunta pela vez depois da obra em curso (Regra 807). */
+    static List<Blueprint> plansForNext(ServerWorld world, Colony colony, List<Building> buildings, int observedBeds) {
         int adults = VillageColonyMod.WORKERS.countOfColony(colony.id());
 
-        int beds = effectiveBedsForPriority(colony.id(), adults, colony.observedBeds());
+        int beds = effectiveBedsForPriority(colony.id(), adults, observedBeds);
         String previous = lastNonHouseType(buildings).orElse("");
 
         // O armazém (ADR-036 9) e o curral novo (autor, 2026-10-22) furam a fila — ver UrgentPlans.
@@ -296,7 +295,7 @@ public final class HousePlans {
         List<Blueprint> others = house ? List.of() : nonHousePlansFor(world, colony, previous, buildings);
         // Regra 164: o tipo sem lote não abre vaga para casa acima do teto de camas.
         return others.isEmpty() && ConstructionPriority.fallsBackToAHouse(house, adults, beds)
-                ? plansFor(world, colony) : others;
+                ? plansFor(world, colony, buildings) : others;
     }
 
     /** O tipo semântico de uma planta, usado para o rodízio A/B. */

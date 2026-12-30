@@ -83,6 +83,24 @@ public class KeeperReachGameTest implements FabricGameTest {
         });
     }
 
+    /** Regra 802 (jogo da 0.4.347: 29 paradas com rua por calçar e nada a nivelar ao lado): sem serviço, ele vai à coluna longe. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "keeper_reach", tickLimit = 20)
+    public void withNothingBesideHimHeStopsWaitingForTheStreet(TestContext context) {
+        onStrip(context, strip -> {
+            strip.bump(36, 6);
+            PathLinks.offerRepair(strip.colony.id(), List.of(new PathStep(strip.at(5, 6).getX(), strip.origin.getY(),
+                    strip.at(5, 6).getZ(), Side.EAST, 0, 0)));
+            KeeperShift.open(strip.colony.id(), false);
+            GroundKeeper.day(strip.world, strip.colony, strip.keeper);
+            context.assertTrue(strip.level().equals("nenhuma"), "controle, Regra 770: ele largou a rua na primeira passada");
+
+            GroundReach.idleSince(strip.keeper.getUuid(), strip.world.getTime() - GroundReach.WAIT);
+            GroundKeeper.day(strip.world, strip.colony, strip.keeper);
+            context.assertTrue(strip.level().equals("36,6"),
+                    "Regra 802: dez segundos sem serviço ao lado, e ele continuou parado: " + strip.level());
+        });
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "keeper_reach", tickLimit = 20)
     public void heLevelsBesideHimBeforeAFarPath(TestContext context) {
         onStrip(context, strip -> {
