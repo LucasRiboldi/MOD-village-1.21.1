@@ -47,7 +47,7 @@ final class ShepherdMilk {
 
         for (var worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
             if (worker.profession().filter(ProfessionType.SHEPHERD::equals).isEmpty()
-                    || !(world.getEntity(worker.villagerId()) instanceof VillagerEntity shepherd) || !shepherd.isAlive()
+                    || !(world.getEntity(worker.villagerId()) instanceof VillagerEntity shepherd) || !shepherd.isAlive() || shepherd.isSleeping()
                     || world.getEntitiesByClass(CowEntity.class, shepherd.getBoundingBox().expand(REACH),
                             cow -> cow.isAlive() && !cow.isBaby()).isEmpty()) {
                 continue;

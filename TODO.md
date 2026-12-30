@@ -8,16 +8,10 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
-- [ ] 🔴 **Dois jogos da 0.4.343 (27-12), taiga 61 e deserto 59; autor escolheu ponto a ponto em 29-12 (1C, 2B, 3B, 4A, 5B, 6B com cozinha e registro de comida, 7B, 8B, 9B, 10C); em andamento, 0.4.344 a 0.4.347** — [Alternativas](docs/technical/Alternativas-0.4.343-dez-pontos.md), [Auditoria](docs/testing/relatorios/jogo-20261227-0238-04343-taiga-deserto-auditoria.md).
-  - [ ] 🔴 Mineiro procurando pedra trava o jogo: a busca numa mina velha não guarda o que já achou esgotado (achado 1).
-  - [ ] 🔴 Nivelamento trava por até 13 s: todo aldeão sem pedido percorre a fila inteira (achado 2).
-  - [ ] 🔴 Cama enterrada na taiga: 16 mortes. Cama sem lugar de pé e saída não deve valer (achado 3).
-  - [ ] 🔴 Mineiros presos na mina do deserto; causa muito provável: a busca do próximo lance na descida para em 256 posições (achado 4).
-  - [ ] 🟠 Falta arenito liso no deserto, e o pedido de ferro consome a mina (achados 5 e 6).
-  - [ ] 🟠 Decisão do autor: a colheita só volta abaixo de 64 (Regra 432), e os Fazendeiros param (achado 7).
-  - [ ] 🟠 Mais da metade dos aldeões sem ofício: 48 de 77 e 43 de 78 (achado 8).
-  - [ ] 🟠 Degraus de 2 na diagonal na taiga; a medida de portas sem caminho erra em quatro de cinco (achado 9).
-  - [ ] 🟠 Decisão do autor: tingir lã de outra cor com corante branco (achado 10).
+- [ ] 🔴 **Jogar a 0.4.347 (29-12): os dez pontos da 0.4.343 estão feitos (Regras 776 a 791)** — [o que olhar](docs/releases/v0.4.347.md) · [Alternativas e escolhas](docs/technical/Alternativas-0.4.343-dez-pontos.md) · [Auditoria](docs/testing/relatorios/jogo-20261227-0238-04343-taiga-deserto-auditoria.md)
+  - [ ] 🔴 Confirmar em vila de mais de 20 dias que o Mineiro e o nivelamento não travam mais (Regras 776 a 778).
+  - [ ] 🟠 Conferir se o nivelamento anda sem os moradores sem ofício (Regra 788, no lugar da 697).
+  - [ ] 🟡 O trecho a pé do Mineiro até a pedreira da superfície (Regra 780) não tem teste próprio.
   - [ ] 🟡 Desvio repetido do Mineiro, Zelador parado com rua por calçar e log grande demais (achados 11 a 13).
   - [ ] 🟡 Blocos surgidos sem fabricação: farinha de osso (30.656 e 11.152), terra arada, lavoura, relva, arenito liso (215), tora de carvalho (60), corantes, bambu e ferro cru (21).
 - [ ] 🔴 **Pontos abertos depois da 0.4.336, opção C do autor (26-12): 0.4.341 a 0.4.343 prontas, esperam jogo.** Base: a 0.4.340 em quatro vilas simuladas de 4 dias ([comparação](docs/testing/relatorios/simulacao-20261227-04342-contra-04340.md)).

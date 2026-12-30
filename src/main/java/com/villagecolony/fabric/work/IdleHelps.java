@@ -216,7 +216,7 @@ public final class IdleHelps {
     static boolean isFree(ServerWorld world, VillagerEntity villager, IdleWorkers.Help own) {
         UUID id = villager.getUuid();
 
-        if (!IdleWorkers.isFree(world, villager, own)) {
+        if (!IdleWorkers.isIdle(world, villager, own)) {
             IDLE_SINCE.remove(id);
             return false;
         }

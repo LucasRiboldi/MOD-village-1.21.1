@@ -402,6 +402,7 @@ public class GradeWorkGameTest implements FabricGameTest {
         }
         net.minecraft.entity.passive.VillagerEntity fifth = people.getLast();
         var worker = com.villagecolony.core.worker.model.Worker.register(fifth.getUuid(), colonyId);
+        worker.assign(com.villagecolony.core.worker.model.ProfessionType.BUILDER);
 
         for (int tick = 10; tick <= LevelingShift.IDLE_BEFORE_SHIFT + 20; tick += 10) {
             context.runAtTick(tick, () -> atWork(world, () -> LevelingShift.observe(world, worker, fifth, WorkTime.State.IDLE)));
@@ -410,7 +411,8 @@ public class GradeWorkGameTest implements FabricGameTest {
         context.runAtTick(LevelingShift.IDLE_BEFORE_SHIFT + 25, () -> {
             try {
                 com.villagecolony.VillageColonyMod.COLONIES.register(colony);
-                people.forEach(one -> com.villagecolony.VillageColonyMod.WORKERS.register(one.getUuid(), colonyId));
+                people.forEach(one -> com.villagecolony.VillageColonyMod.WORKERS.register(one.getUuid(), colonyId)
+                        .assign(com.villagecolony.core.worker.model.ProfessionType.BUILDER));
                 people.subList(0, LevelingShift.MOST_HELPERS).forEach(one -> LevelingShift.begin(one, world.getTime()));
 
                 atWork(world, () -> LevelingShift.pass(world, colony, fifth, true));
@@ -436,9 +438,9 @@ public class GradeWorkGameTest implements FabricGameTest {
         });
     }
 
-    /** Regra 697: o adulto sem ofício também assume o turno de nivelamento depois de 30 segundos parado; a criança, não. */
+    /** Regras 481 e 788: o adulto com ofício assume o turno de nivelamento depois de 30 segundos parado; o morador e a criança, não. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "grade_work_no_trade", tickLimit = 700)
-    public void theAdultWithoutATradeTakesTheLevelingShift(TestContext context) {
+    public void theResidentWithoutATradeNeverTakesTheLevelingShift(TestContext context) {
         ServerWorld world = context.getWorld();
         BlockPos base = new BlockPos(2_800_000, 120, 2_800_000);
 
@@ -459,14 +461,19 @@ public class GradeWorkGameTest implements FabricGameTest {
         colony.restoreBounds(new VillageBounds(base.getX() + 2, base.getY(), base.getZ() + 2,
                 base.getX() + 21, base.getY() + 4, base.getZ() + 21));
         net.minecraft.entity.passive.VillagerEntity adult = idler(world, base.add(5, 2, 5), false);
+        net.minecraft.entity.passive.VillagerEntity resident = idler(world, base.add(9, 2, 5), false);
         net.minecraft.entity.passive.VillagerEntity child = idler(world, base.add(7, 2, 5), true);
         // Fora do registro: a contratação da vila não pode dar um ofício a eles no meio do teste.
         var adultWorker = com.villagecolony.core.worker.model.Worker.register(adult.getUuid(), colonyId);
+        var residentWorker = com.villagecolony.core.worker.model.Worker.register(resident.getUuid(), colonyId);
         var childWorker = com.villagecolony.core.worker.model.Worker.register(child.getUuid(), colonyId);
+        adultWorker.assign(com.villagecolony.core.worker.model.ProfessionType.BUILDER);
+        childWorker.assign(com.villagecolony.core.worker.model.ProfessionType.BUILDER);
 
         for (int tick = 10; tick <= LevelingShift.IDLE_BEFORE_SHIFT + 20; tick += 10) {
             context.runAtTick(tick, () -> atWork(world, () -> {
                 LevelingShift.observe(world, adultWorker, adult, WorkTime.State.IDLE);
+                LevelingShift.observe(world, residentWorker, resident, WorkTime.State.IDLE);
                 LevelingShift.observe(world, childWorker, child, WorkTime.State.IDLE);
             }));
         }
@@ -476,11 +483,13 @@ public class GradeWorkGameTest implements FabricGameTest {
                 com.villagecolony.VillageColonyMod.COLONIES.register(colony);
                 atWork(world, () -> {
                     LevelingShift.pass(world, colony, adult, true);
+                    LevelingShift.pass(world, colony, resident, true);
                     LevelingShift.pass(world, colony, child, true);
                 });
                 context.assertTrue(GradeWork.hasPending(world, colonyId), "o cenário precisa de chão por nivelar");
                 context.assertTrue(LevelingShift.isActive(adult, world.getTime()),
-                        "Regra 697: o adulto sem ofício ficou parado com chão por nivelar");
+                        "Regra 481: o adulto com ofício ficou parado com chão por nivelar");
+                context.assertFalse(LevelingShift.isActive(resident, world.getTime()), "Regra 788: o morador sem ofício foi nivelar");
                 context.assertFalse(LevelingShift.isActive(child, world.getTime()), "a criança não trabalha");
                 context.assertFalse(LevelingShift.rests(adult.getUuid(), world.getTime()), "quem recebeu coluna não descansa");
 
@@ -495,6 +504,7 @@ public class GradeWorkGameTest implements FabricGameTest {
                 com.villagecolony.fabric.brain.WorkTargets.clear(adult.getUuid());
                 com.villagecolony.fabric.brain.WorkTargets.clear(child.getUuid());
                 adult.discard();
+                resident.discard();
                 child.discard();
                 GradeWork.forget(colonyId);
                 force(world, base, false);

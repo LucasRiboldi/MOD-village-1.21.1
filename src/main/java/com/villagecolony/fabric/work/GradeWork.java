@@ -46,7 +46,7 @@ final class GradeWork {
 
         State(UUID colonyId, List<int[]> queue, GradeSurvey.Survey survey, long readAt, GradeRefresh.Seen seen) {
             this.colonyId = colonyId;
-            this.queue = new GradeQueue(queue);
+            this.queue = new GradeQueue(colonyId, queue);
             this.survey = survey;
             this.readAt = readAt;
             this.seen = seen;

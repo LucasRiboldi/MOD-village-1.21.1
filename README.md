@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.343%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.347%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.343 alpha**, candidata de 27-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.343](docs/releases/v0.4.343.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.347 alpha**, candidata de 29-12 que espera o próximo jogo. A versão publicada no GitHub, com JAR e SHA-256, é a 0.4.294.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.347](docs/releases/v0.4.347.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,19 +79,19 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Jogue a **0.4.343 alpha** em um mundo novo, de preferência em morro, com comandos liberados. As versões 0.4.337 a
-0.4.343 ainda não foram jogadas. O que conferir:
+Jogue a **0.4.347 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
+conferir:
 
 | Onde | O que olhar |
 | --- | --- |
-| Construtor | Se ele para longe da obra. Preso por 30 segundos, deve aparecer no centro da vila. |
-| Terreno | Chão plano de uma casa até a próxima, sem paredão na praça. `/vc grafos ligar` mostra os lados já nivelados. |
-| Seu bloco | Um bloco que você colocou no caminho de uma obra deve ficar onde está. |
-| Ruas | Se o jogo ainda trava por um instante quando uma obra abre ou termina. |
-| Mina | Escada com piso e paredes também dentro de caverna, e segunda mina quando a primeira para. |
-| Ovelhas | Lã branca vinda só da tosquia. Veja se o Pastor fica parado num canto. |
-| Lenhador | Quanto tempo ele para depois de desistir de uma árvore. |
-| Moradores | Se todos têm ofício e cama, e se dormem à noite. |
+| Travadas | Se o jogo ainda engasga com a vila velha, depois do dia 20. |
+| Mina | Se os Mineiros sobem e descem sem parar nos patamares. No deserto, salas de arenito dos dois lados da descida. |
+| Portas | Se alguém fica pulando na própria porta à noite. |
+| Nivelamento | Se ele continua andando sem a ajuda dos moradores sem ofício. |
+| Cozinha | Pratos no baú do Fazendeiro e na ceia. `python scripts/food_report.py` mostra o que faltou e por quê. |
+| Lã | Ovelhas pintadas de branco, e se a obra ainda espera lã branca. |
+| Moradores | Quem não tem ofício aparece como "morador" e passeia. |
+| Camas | Se alguém ainda morre dormindo. |
 
 Anote cada ponto com `/vc bioma nota`. Antes de sair, use `/vc salvar`. [Lista completa](TODO.md) ·
 [Provas e notas dos jogos](docs/testing/continuidade-0.4.343.md)
@@ -1221,6 +1221,10 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 785 | **O Fazendeiro cozinha** (pedido do autor 29-12: "fazer os fazendeiros produzirem mais comida como: pão, biscoito, bolo, todos ensopados, cenoura dourada e maçã dourada"; ADR-110). Uma vez por minuto a vila olha o cardápio, e o Fazendeiro prepara no baú dele, em 100 tiques, o prato mais longe da meta que o estoque paga. As metas vão de 1 a 16. Ficam crus oito trigos, dezesseis de cada outra lavoura, o par do rebanho e o que a obra pede. A ceia serve o prato antes da carne, e a tigela volta ao baú. Candidata | `KitchenMenuTest`, `FarmerKitchenGameTest`, `VillageMealsGameTest` |
 | 786 | **O ingrediente que falta é procurado e, em um dia, aparece** (pedido do autor 29-12: "os ingredientes podem entrar em fila de procura e fabricação, se não conseguir o item aparece"; ADR-110). O Fazendeiro colhe do mato o cogumelo, a cana e a flor. O Pastor ordenha a vaca a até quatro blocos dele, com um balde guardado ou três barras de ferro que a obra não pede. Depois de 24.000 tiques sem chegar, o ingrediente aparece no baú do Fazendeiro e conta na lista da Regra 111. Lavoura e tábua não aparecem. Candidata | `KitchenMenuTest`, `FarmerKitchenGameTest` |
 | 787 | **Tudo que a vila colhe, cozinha e come fica registrado** (pedido do autor 29-12: "criar um registro que salva tudo de comida colhida e fabricada do mod, tempo e quantidade"; ADR-110). A cada cinco minutos e ao fechar o mundo saem as linhas `VC_FOOD` e o arquivo do dia em `villagecolony/food/`, com colhido, feito, comido, faltou, chegou e apareceu, a quantidade, o tempo e o motivo. `scripts/food_report.py` resume. Candidata | `FoodBookTest`, `FarmerKitchenGameTest`, `test_food_report.py` |
+| 788 | **O adulto sem ofício é morador** (opção A do autor 29-12, ponto 4 dos jogos da 0.4.343: 48 de 77 adultos da taiga sem ofício; ADR-111; substitui a Regra 697). Ele não entra em nenhuma busca de trabalho — nivelar, carregar, recolher do chão, arrancar toco — nem na conta de ócio, e aparece como "morador". Continua passeando, e recebe ofício quando abre vaga. O baú da boca da mina vai para os baús públicos uma vez por minuto, sem ocupar ninguém. `VC_HAUL`. Candidata | `ResidentsGameTest`, `GradeWorkGameTest`, `VillageHelpersGameTest` |
+| 789 | **A frente calçada da porta continua rente ao piso** (opção B do autor 29-12, ponto 8 do jogo da taiga da 0.4.343: três casas com o morador preso na própria porta quase toda noite; ADR-111; emenda as Regras 686 e 743). A folga de um bloco da rua que encosta na casa não vale para a coluna em frente da porta. Candidata | `GradeSidesTest` |
+| 790 | **A coluna pronta descansa três dias** (opção B do autor 29-12, ponto 8 do jogo da taiga da 0.4.343: 4.514 colunas subiram e desceram; ADR-111; emenda a Regra 690). A coluna que chegou à altura do plano não é mexida de novo por três dias, mesmo que o plano mude. Não descansam a frente de porta, o degrau que corta a rua, a coluna que outro mexeu e a que fica a até 16 blocos de uma obra nova. A conta é da sessão. Candidata | `GradeSideRestGameTest` |
+| 791 | **A lã de cor vira branca quando a branca falta** (opção B do autor 29-12, ponto 7 do jogo da taiga da 0.4.343: 549 lãs cinza guardadas e nenhuma branca depois do dia 30; emenda as Regras 240 e 769). Com pedido de lã branca aberto, o Pastor no expediente tinge até quatro lãs a cada 5 segundos, da cor mais guardada, com um corante branco ou uma farinha de osso por lã, sem gastar a cor que a obra pede. Ele também pinta de branco a ovelha a até 4 blocos dele, uma farinha cada, até metade do rebanho ser branca; a ovelha com nome fica como está. `VC_WHITE_WOOL`. Candidata | `ShepherdWhiteningGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1508,6 +1512,11 @@ precisam **concordar**.
 | 630 | Emenda de 29-12 (Regra 785) | O prato da cozinha vai à ceia antes da carne assada |
 | 111 | Emenda de 29-12 (Regra 786) | A lista de exceções ganha o ingrediente que a cozinha procura há um dia |
 | 714 | Emenda de 29-12 (Regras 785 e 786) | A lista passa de 735 a 755 itens, com os pratos e os ingredientes deles |
+| 697 | Emenda de 29-12 (Regra 788) | Substituída: o adulto sem ofício não nivela mais |
+| 153, 220, 481, 625 | Emenda de 29-12 (Regra 788) | O adulto sem ofício não carrega, não recolhe nem entra no turno de nivelamento |
+| 686, 743 | Emenda de 29-12 (Regra 789) | A folga da rua ao lado da casa não vale na frente da porta |
+| 690 | Emenda de 29-12 (Regra 790) | Além do lado, cada coluna pronta descansa três dias |
+| 240, 769 | Emenda de 29-12 (Regra 791) | Com a branca em falta, o Pastor não faz tapete nem tinge de cor; a lã branca vem também da lã de cor tingida |
 
 ---
 

@@ -2,6 +2,13 @@
 
 # Development-Log.md
 
+## 29-12-2026 — 0.4.344 a 0.4.347, os dez pontos dos jogos da 0.4.343
+
+O autor escolheu ponto a ponto entre três alternativas (docs/technical/Alternativas-0.4.343-dez-pontos.md). Regras 776 a 791, ADR-108 a
+ADR-111, commits P0.92 a P0.94. A causa das portas mudou ao implementar: a medida estava certa, e o plano de alturas é que deixava a frente
+calçada um bloco abaixo do piso. A Regra 697, de 25-12, foi substituída: o adulto sem ofício não nivela mais.
+Sentinela `fast` `20261230T002953Z`: 2.495 unitários, os testes de propriedades e 1.918 GameTests, sem falha. A mutação do núcleo desta versão ainda não foi medida; a última é 85,66%, da 0.4.342 (mínimo 85%). A simulação de quatro dias ainda não rodou nesta versão.
+
 ## 27-12-2026 — passagem para outro agente
 
 Sem mudança no jogo. Entram o índice `docs/testing/continuidade-0.4.343.md`, o topo novo do `HANDOFF.md` e dois medidores

@@ -25,16 +25,15 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * O fundidor ajudante leva o minério da boca da mina para os baús públicos — Regra 149, PROJECT_AUDIT.md T5.
+ * O carreto da boca da mina para os baús públicos (Regra 788) e as ajudas de quem está sem tarefa (Regra 149).
  */
 public class VillageHelpersGameTest implements FabricGameTest {
 
     /**
-     * O adulto sem profissão vira carregador — O8 (autor, 2026-10-28 e 10-29): leva o que está no baú da boca da mina
-     * para os baús públicos.
+     * A vila leva o que está no baú da boca da mina para os baús públicos, e o morador sem ofício não trabalha — Regra 788.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "village_helpers_hauler", tickLimit = 40)
-    public void theUnemployedAdultHaulsTheMineMouth(TestContext context) {
+    public void theVillageHaulsTheMineMouthWithoutAResident(TestContext context) {
         BlockPos mouth = new BlockPos(6, 1, 6);
         BlockPos mouthChest = mouth.east();
         BlockPos publicChest = new BlockPos(1, 1, 1);
@@ -48,15 +47,17 @@ public class VillageHelpersGameTest implements FabricGameTest {
         VillageColonyMod.COLONIES.register(colony);
         VillageColonyMod.MINES.restore(Mine.restore(colonyId, MineShaft.from(at(context, mouth), Side.EAST), 0));
 
-        ChestDepositor.deposit(context.getWorld(), at(context, mouthChest), Items.COBBLESTONE, 20);
+        ChestDepositor.deposit(context.getWorld(), at(context, mouthChest), Items.COBBLESTONE, 100);
         VillagerEntity idle = context.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 2, 2));
 
         try {
-            int done = VillageHelpers.helps(context.getWorld(), colony, java.util.Optional.empty(), idle);
+            context.assertTrue(VillageHelpers.helps(context.getWorld(), colony, java.util.Optional.empty(), idle) == 0,
+                    "Regra 788: o morador sem ofício foi carregar");
+            int done = VillageHelpers.haul(context.getWorld(), colony);
             int inThePublic = ColonyChests.countIn(context.getWorld(), List.of(at(context, publicChest)), Items.COBBLESTONE);
 
-            context.assertTrue(done > 0 && inThePublic == 20,
-                    "o sem profissão devia levar a pedra da boca ao baú público: levou " + done + ", público " + inThePublic);
+            context.assertTrue(done == 100 && inThePublic == 100,
+                    "Regra 788: a pedra da boca devia ir toda ao baú público: levou " + done + ", público " + inThePublic);
         } finally {
             VillageColonyMod.MINES.removeOfColony(colonyId);
             VillageColonyMod.COLONIES.remove(colonyId);

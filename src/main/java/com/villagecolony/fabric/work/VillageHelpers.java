@@ -28,14 +28,13 @@ import java.util.Optional;
  * <ul>
  *   <li><b>pastor</b>: alimenta o rebanho;</li>
  *   <li><b>carpinteiro e pedreiro</b>: mantêm as construções (Regra 221);</li>
- *   <li><b>adulto sem profissão</b>: transporta itens e alivia os baús cheios.</li>
+ *   <li><b>a vila</b>: esvazia o baú da boca da mina, sem ocupar ninguém (Regra 788).</li>
  * </ul>
+ * O adulto sem ofício é morador e não ajuda.
  * Calçar, nivelar e tirar neve são do Zelador (Regra 330, {@link GroundKeeper}).
  * As demais ajudas cruzadas da Regra 149 ficam suspensas.
  */
 public final class VillageHelpers {
-
-    static final int HAUL = 64;
 
     private static final int UPKEEP_EVERY = 40;
 
@@ -66,6 +65,8 @@ public final class VillageHelpers {
     }
 
     static void pass(ServerWorld world, Colony colony) {
+        haul(world, colony);
+
         for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
             Optional<ProfessionType> trade = worker.profession();
 
@@ -84,13 +85,13 @@ public final class VillageHelpers {
 
     /**
      * Alternativas sem troca de ofício: pastor cuida do rebanho (O3), pedreiro e carpinteiro mantêm as construções
-     * (Regra 221), adulto sem profissão carrega (O8). O chão é só do Zelador (Regra 330, {@link GroundKeeper}).
+     * (Regra 221). O morador sem ofício não ajuda (Regra 788). O chão é só do Zelador (Regra 330, {@link GroundKeeper}).
      *
      * @return quanto ele fez
      */
     static int helps(ServerWorld world, Colony colony, Optional<ProfessionType> trade, VillagerEntity villager) {
         if (trade.isEmpty()) {
-            return haulerHelps(world, colony, villager);
+            return 0;
         }
 
         return switch (trade.get()) {
@@ -102,21 +103,12 @@ public final class VillageHelpers {
     }
 
     /**
-     * O adulto sem profissão é o carregador da vila — O8 (autor, 2026-10-28): leva o baú da boca da mina para os baús
-     * públicos e alivia os baús de profissão quase cheios.
+     * O carreto da vila — O8 e Regra 788: leva o baú da boca da mina para os baús públicos. O alívio dos baús de profissão cheios
+     * é do ciclo da colônia ({@code ProfessionChestOverflow}).
+     *
+     * @return quantos itens mudaram de baú
      */
-    static int haulerHelps(ServerWorld world, Colony colony, VillagerEntity hauler) {
-        int carried = haulFromTheMine(world, colony, hauler);
-        int spread = com.villagecolony.fabric.integration.ProfessionChestOverflow.spread(world, colony);
-
-        if (spread > 0) {
-            ActionJournal.action(hauler.getUuid(), "HAULED", "minecraft:chest", spread, null, "full chests to the village");
-        }
-
-        return carried + spread;
-    }
-
-    private static int haulFromTheMine(ServerWorld world, Colony colony, VillagerEntity carrier) {
+    static int haul(ServerWorld world, Colony colony) {
         Optional<BlockPos> chest = VillageColonyMod.MINES.of(colony.id())
                 .map(mine -> MinecraftTypeAdapter.toBlockPos(mine.shaft().entry()))
                 .flatMap(mouth -> MineMouth.chestAt(world, mouth));
@@ -127,14 +119,14 @@ public final class VillageHelpers {
 
         int moved = 0;
 
-        for (int slot = 0; slot < box.size() && moved < HAUL; slot++) {
+        for (int slot = 0; slot < box.size(); slot++) {
             ItemStack stack = box.getStack(slot);
 
             if (stack.isEmpty()) {
                 continue;
             }
 
-            int take = Math.min(stack.getCount(), HAUL - moved);
+            int take = stack.getCount();
             int left = PublicChests.store(world, colony.id(), chest.get(), stack.getItem(), take);
             int stored = take - left;
 
@@ -146,7 +138,7 @@ public final class VillageHelpers {
 
         if (moved > 0) {
             box.markDirty();
-            ActionJournal.action(carrier.getUuid(), "HAULED", "minecraft:chest", moved, null, "mine mouth to the village");
+            VillageColonyMod.LOGGER.info("VC_HAUL colony={} items={} rule=788", colony.id().toString().substring(0, 8), moved);
         }
 
         return moved;

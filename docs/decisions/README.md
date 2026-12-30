@@ -92,3 +92,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [108](ADR-108-limite-de-tempo-dos-oficios.md) | Os ofícios dividem um limite de 15 ms por tique | Aceita, candidata até o próximo jogo (0.4.344, Regra 777) | |
 | [109](ADR-109-salas-de-arenito.md) | As salas de arenito saem da descida reta da mina do deserto | Aceita, candidata até o próximo jogo (0.4.345, Regra 782) | |
 | [110](ADR-110-cozinha-do-fazendeiro.md) | A cozinha do Fazendeiro, a procura do ingrediente e o registro de comida | Aceita, candidata até o próximo jogo (0.4.346, Regras 784 a 787) | |
+| [111](ADR-111-moradores-e-coluna-pronta.md) | O adulto sem ofício é morador, e a coluna pronta descansa | Aceita, candidata até o próximo jogo (0.4.347, Regras 788 a 790) | |

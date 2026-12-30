@@ -13,7 +13,8 @@ import java.util.List;
  *   <li><b>Até onde (Regras 685 e 765):</b> a até {@value #REACH} blocos de uma construção, e no vão inteiro entre duas
  *   ({@link GradeOwners}). Mais longe só a rua muda, um bloco por coluna. O corte e o aterro terminam rentes ao chão de fora.</li>
  *   <li><b>A base inteira (Regra 686):</b> a faixa colada fica na altura da entrada, nos quatro lados, e dali o chão sobe ou desce
- *   no máximo um bloco por coluna. A rua na faixa fica a no máximo um bloco da base.</li>
+ *   no máximo um bloco por coluna. A rua na faixa fica a no máximo um bloco da base, menos na frente de porta, que é rente ao
+ *   piso dela também calçada (Regra 789).</li>
  *   <li><b>O chão plano (Regra 708):</b> até {@value #FLAT} blocos dela o chão fica na mesma altura, e só depois faz degraus. Na
  *   encosta ela só encolhe o que a escada precisa para caber até {@value #REACH}, e nunca abaixo de {@value #LEAST_FLAT} (Regra 727).
  *   </li>
@@ -261,7 +262,7 @@ public final class GradeSides {
                         : Math.max(stairs[x][z], Math.min(ground, Math.max(lowOutside[x][z], lowKept[x][z])));
 
                 if (rings[x][z] != CutLimit.NONE) {
-                    int loose = street[x][z] && !bases.get(owner[x][z]).strict() ? 1 : 0;
+                    int loose = street[x][z] && !bases.get(owner[x][z]).strict() && !isFront(x, z) ? 1 : 0;
 
                     settled[x][z] = Math.clamp(wanted, rings[x][z] - loose, rings[x][z] + loose);
                 } else if (low[x][z] > high[x][z]) {
@@ -374,6 +375,10 @@ public final class GradeSides {
         }
 
         return cut;
+    }
+
+    private boolean isFront(int x, int z) {
+        return bases.stream().anyMatch(base -> base.fronts().stream().anyMatch(front -> front[0] == x && front[1] == z));
     }
 
     /** A altura {@code middle} até onde a escada da construção dona chega nesta coluna. */

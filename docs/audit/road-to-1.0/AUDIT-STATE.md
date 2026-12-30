@@ -6,7 +6,7 @@
 
 - Sentinela `fast` `20261227T045246Z`: 2.461 unitários, 7 testes de propriedades e 1.901 GameTests, sem falha.
 - Mutação do núcleo: 85,66%, medida na 0.4.342. O `core/` não mudou na 0.4.343. O critério T3 pede 86%.
-- Último jogo: 0.4.336 na taiga, nota 67. As versões 0.4.337 a 0.4.343 têm testes e simulação, sem jogo.
+- Último jogo: 0.4.343 na taiga e no deserto, notas 61 e 59. As versões 0.4.344 a 0.4.347 têm testes, sem jogo.
 - Os 35 critérios não foram reavaliados depois da 0.4.287. A contagem abaixo é daquela versão.
 - Provas e notas no [índice da 0.4.343](../../testing/continuidade-0.4.343.md).
 
@@ -49,6 +49,6 @@ disponível para a 0.4.287 e exige nova triagem de gravidade para fechar Q1.
 
 ## Próximo passo
 
-1. Jogar a 0.4.343 em mundo novo e dar a nota. O autor começa um mundo a cada versão.
+1. Jogar a 0.4.347 em mundo novo e dar a nota. O autor começa um mundo a cada versão.
 2. Fechar os bloqueios de obra, curral, trabalho e registro em F0–F1b, uma causa por ciclo no fluxo do `CLAUDE.md` §0.2.2.
 3. Rodar os roteiros de salvamento, desempenho e cliente para os marcos seguintes.

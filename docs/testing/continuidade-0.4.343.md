@@ -14,13 +14,14 @@ até a 0.4.293 estão no [índice anterior](continuidade-0.4.293.md).
 | 0.4.333–0.4.336 | Busca de árvore com descanso, vila em patamares, casca da mina na caverna | Jogadas a [0.4.335](relatorios/jogo-20261226-1558-04335-savana-taiga-auditoria.md) e a [0.4.336](relatorios/jogo-20261226-1902-04336-taiga-auditoria.md). ADR-104 |
 | 0.4.337–0.4.340 | Guarda única da mina, terreno sem paredão, obra sem parada, vila plana | [Jogada com a 0.4.343](relatorios/jogo-20261227-0238-04343-taiga-deserto-auditoria.md). Regras 751 a 766, ADR-105 e ADR-106 |
 | 0.4.341–0.4.343 | Ofício e cama, lã da ovelha, ruas sem travada, Construtor preso | [Jogada na 0.4.343](relatorios/jogo-20261227-0238-04343-taiga-deserto-auditoria.md). Regras 767 a 775, ADR-107. [Simulação](relatorios/simulacao-20261227-04342-contra-04340.md) |
+| 0.4.344–0.4.347 | Os dez pontos da 0.4.343: travadas, mina, comida, moradores, lã e terreno | Sem jogo. Regras 776 a 791, ADR-108 a ADR-111. [Registro](../releases/v0.4.347.md) |
 
 O detalhe de cada versão está no [CHANGELOG](../../CHANGELOG.md) e em `docs/releases/`. As rodadas do Sentinela e os
 SHA-256 estão no HANDOFF.
 
 ## Notas dos jogos
 
-Régua 3, de 0 a 100, em [notas-playtest.json](notas-playtest.json) (`python scripts/playtest_score.py`).
+Notas na régua em vigor no dia, de 0 a 100. A régua atual é a 4, e o `playtest_score.py` refaz a anterior ao comparar. Medidas em [notas-playtest.json](notas-playtest.json) (`python scripts/playtest_score.py`).
 
 | Versão | Bioma | Nota |
 | --- | --- | --- |

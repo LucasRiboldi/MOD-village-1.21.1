@@ -18,6 +18,21 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.347] — candidata de 2026-12-29
+
+- [Registro da versão](docs/releases/v0.4.347.md), com evidências e o que olhar no próximo jogo. Inclui a 0.4.344, a 0.4.345 e a 0.4.346, que não tiveram JAR.
+
+- **Travadas (pontos 1 e 2).** O Mineiro e o nivelamento usam listas prontas, e os ofícios dividem um limite de 15 ms por tique (Regras 776 a 778, ADR-108).
+- **Ferro (ponto 3).** Pedido de 16, cavado entre y 0 e 24, que descansa um dia depois de 2.000 blocos (Regra 781).
+- **Moradores (ponto 4).** O adulto sem ofício sai das buscas de trabalho e da conta de ócio, e aparece como "morador" (Regra 788, ADR-111).
+- **Cama (ponto 5).** Cama de que um adulto não sai a pé não vale (Regra 779).
+- **Cozinha (ponto 6).** O Fazendeiro faz batata assada, ensopados, biscoito, bolo, cenoura e maçã douradas, além do pão. A lavoura cheia volta em 320 e dá lugar à que falta. O ingrediente que falta entra numa procura e, em um dia, aparece (Regras 784 a 786, ADR-110).
+- **Registro de comida (ponto 6).** Colhido, feito, comido, faltou, chegou e apareceu, com quantidade, tempo e motivo. Resumo em `scripts/food_report.py` (Regra 787).
+- **Lã branca (ponto 7).** Faltando branca, o Pastor tinge a lã guardada e pinta ovelhas até metade do rebanho (Regra 791).
+- **Terreno (ponto 8).** A frente calçada da porta fica rente ao piso, e a coluna pronta descansa três dias (Regras 789 e 790). A nota do jogo passa à régua 4, que conta também o degrau na diagonal.
+- **Mina (ponto 9).** O Mineiro procura o próximo lance da escada até 8.192 posições e guarda o caminho (Regra 780).
+- **Arenito (ponto 10).** A mina do deserto ganha salas de arenito perto da superfície, com pedido de 64 e reserva de 128 do liso (Regras 782 e 783, ADR-109).
+
 ## [0.4.343] — candidata de 2026-12-27
 
 - [Registro da versão](docs/releases/v0.4.343.md), com evidências e o que olhar no próximo jogo.

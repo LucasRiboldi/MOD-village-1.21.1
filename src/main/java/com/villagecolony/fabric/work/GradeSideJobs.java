@@ -2,6 +2,7 @@ package com.villagecolony.fabric.work;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.construction.model.GradePlan;
+import com.villagecolony.core.construction.model.GradeSides;
 import com.villagecolony.core.construction.model.LevelledSides;
 import com.villagecolony.core.coordination.WorkSectors;
 import com.villagecolony.core.type.ColonyPos;
@@ -43,7 +44,8 @@ final class GradeSideJobs {
     /**
      * A fila da leitura nova sem os lados que descansam. O lado sem nada a fazer já entra no registro, e a construção que
      * apareceu ou mudou desde a leitura anterior reabre os lados em volta dela (Regra 691). A coluna que uma árvore ou outro
-     * obstáculo deixou, fora da altura do plano, reabre o lado dela (Regra 755).
+     * obstáculo deixou, fora da altura do plano, reabre o lado dela (Regra 755). A coluna pronta há menos de três dias fica como
+     * está, menos a frente de porta, o degrau que corta a rua e a volta da obra nova (Regra 790).
      *
      * @param before a leitura anterior; nula na primeira do mundo aberto
      * @param built a obra que terminou ou foi largada desde então; nula sem nenhuma
@@ -59,7 +61,10 @@ final class GradeSideJobs {
             Set<LevelledSides.Side> known = new HashSet<>(before.sides());
 
             standing.stream().filter(side -> !known.contains(side) || (built != null && side.covers(built.x(), built.z())))
-                    .forEach(side -> levelled.reopenAround(colony, side));
+                    .forEach(side -> {
+                        levelled.reopenAround(colony, side);
+                        GradeNotes.wake(colony, side, GradeSides.REACH);
+                    });
             survey.freedSince(before).stream().map(at -> survey.sideAt(at[0], at[1])).filter(java.util.Objects::nonNull)
                     .distinct().forEach(side -> levelled.reopen(colony, side));
         }
@@ -73,7 +78,8 @@ final class GradeSideJobs {
         standing.stream().filter(side -> !toDo.contains(side) && !levelled.isResting(colony, side, today)
                         && side.strip().stream().anyMatch(at -> survey.kind(at[0], at[1]) != GradePlan.Kind.OUT && ActiveArea.covers(world, at[0], at[1])))
                 .forEach(side -> levelled.finish(colony, side, today));
-        items.removeIf(item -> item[3] != GradeOrder.FRONT && rests(levelled, colony, survey, item[0], item[1], today));
+        items.removeIf(item -> item[3] != GradeOrder.FRONT && (rests(levelled, colony, survey, item[0], item[1], today)
+                || isSettled(world, colony, item[0], item[1], today)));
         data.markDirty();
 
         VillageColonyMod.LOGGER.info("VC_GRADE_SIDES colony={} day={} sides={} resting={} columns={}", colony.toString().substring(0, 8),
@@ -82,9 +88,14 @@ final class GradeSideJobs {
         return items;
     }
 
-    /** Se a coluna é de um lado pronto, que ninguém mexe hoje (Regra 690). */
+    private static boolean isSettled(ServerWorld world, UUID colony, int x, int z, long today) {
+        return world.isChunkLoaded(x >> 4, z >> 4) && GradeNotes.isSettled(colony, x, z, GradeColumns.topOf(world, x, z), today);
+    }
+
+    /** Se a coluna é de um lado pronto (Regra 690) ou está pronta ela mesma (Regra 790): ninguém a mexe hoje. */
     static boolean rests(ServerWorld world, UUID colony, GradeSurvey.Survey survey, int x, int z) {
-        return rests(LevelledSidesSavedData.get(world.getServer()).sides(), colony, survey, x, z, today(world));
+        return isSettled(world, colony, x, z, today(world))
+                || rests(LevelledSidesSavedData.get(world.getServer()).sides(), colony, survey, x, z, today(world));
     }
 
     private static boolean rests(LevelledSides levelled, UUID colony, GradeSurvey.Survey survey, int x, int z, long today) {

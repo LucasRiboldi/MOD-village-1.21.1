@@ -7,9 +7,9 @@ import unittest
 
 from scripts import playtest_score as score
 
-BEST = dict(a_pe=100, a_pe_perto=100, anda_maior2=0, anda_de2=0, perdido=10, andando=10, oficios_fora=0,
+BEST = dict(a_pe=100, a_pe_perto=100, anda_maior2=0, anda_de2=0, perto_maior2=0, perto_de2=0, perdido=10, andando=10, oficios_fora=0,
             paradas=0, obras_dia=4, ligadas=100, camas=100, ciclo_medio=10, ciclo_p95=20, surgidos=0, mina_parada=0, defeitos=0, regressoes=0)
-WORST = dict(a_pe=50, a_pe_perto=50, anda_maior2=20, anda_de2=50, perdido=100, andando=100, oficios_fora=100,
+WORST = dict(a_pe=50, a_pe_perto=50, anda_maior2=20, anda_de2=50, perto_maior2=20, perto_de2=50, perdido=100, andando=100, oficios_fora=100,
              paradas=50, obras_dia=0, ligadas=0, camas=0, ciclo_medio=900, ciclo_p95=900, surgidos=900, mina_parada=90, defeitos=9, regressoes=9)
 
 
@@ -81,10 +81,9 @@ class PlaytestScoreTest(unittest.TestCase):
         self.assertEqual(100, stopped["medidas"]["mina_parada"])
         self.assertEqual([0, 8], score.finish(stopped)["grupos"]["Mina"])
 
-    def test_a_slope_that_is_only_steep_on_the_diagonal_costs_no_point(self):
-        walked = dict(BEST, perto_de2=50, perto_maior2=20)
-
-        self.assertEqual(100, score.grade(walked)["nota"])
+    def test_a_slope_that_is_only_steep_on_the_diagonal_costs_little(self):
+        self.assertEqual(100, score.grade(dict(BEST, perto_de2=5))["nota"])
+        self.assertEqual(96, score.grade(dict(BEST, perto_de2=50, perto_maior2=20))["nota"])
 
     def test_the_ground_keeps_how_it_was_born(self):
         found = score.measure(LOG, terrain())

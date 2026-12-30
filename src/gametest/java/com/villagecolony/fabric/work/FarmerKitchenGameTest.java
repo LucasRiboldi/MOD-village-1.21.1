@@ -71,8 +71,11 @@ public class FarmerKitchenGameTest implements FabricGameTest {
     }
 
     private static void run(TestContext context, int x, Scene scene) {
+        run(context, new BlockPos(x, FLOOR, 2_010_000), scene);
+    }
+
+    private static void run(TestContext context, BlockPos middle, Scene scene) {
         ServerWorld world = context.getWorld();
-        BlockPos middle = new BlockPos(x, FLOOR, 2_010_000);
         ColonyFixture fixture = ColonyFixture.colonyAtWorld(middle.up());
         VillagerEntity farmer = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, middle.up().south());
 
@@ -186,7 +189,8 @@ public class FarmerKitchenGameTest implements FabricGameTest {
     /** Regra 786: o Pastor ordenha a vaca ao lado dele quando a cozinha procura leite, com o balde guardado. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "farmer_kitchen_milk", tickLimit = 20)
     public void theShepherdMilksTheCowForTheKitchen(TestContext context) {
-        run(context, 2_493_000, site -> {
+        // Acima da arena, onde o pedaço do mundo já está carregado: longe dela a busca não vê a vaca recém-posta.
+        run(context, context.getAbsolutePos(new BlockPos(4, 40, 4)), site -> {
             VillagerEntity shepherd = ColonyFixture.spawnAtWorld(context, EntityType.VILLAGER, site.middle().add(-3, 1, -3));
             CowEntity cow = ColonyFixture.spawnAtWorld(context, EntityType.COW, site.middle().add(-3, 1, -4));
             try {

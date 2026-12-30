@@ -1,13 +1,12 @@
 # Handoff — Village Colony
 
-## ⭐ Retomada — comece aqui (2026-12-27)
+## ⭐ Retomada — comece aqui (2026-12-29)
 
-**Onde parou.** A 0.4.343 está na `main` (PR 172) e foi jogada em 27-12 em dois mundos longos: taiga 61 e deserto 59
-([auditoria](docs/testing/relatorios/jogo-20261227-0238-04343-taiga-deserto-auditoria.md)). Foi só leitura: nenhum código mudou. A última versão publicada no GitHub é a 0.4.294.
+**Onde parou.** As escolhas do autor para os dez pontos dos jogos da 0.4.343 estão prontas na 0.4.347, na branch
+`feat/0.4.344-dez-pontos`, sem push. O JAR está instalado. A 0.4.343 é a última na `main` (PR 172), e a última publicada no GitHub é a 0.4.294.
 
-**Próximo passo.** O autor escolhe entre três opções no fim da auditoria. Depois da escolha, comece pelo teste que falha.
-A lentidão vem de `MineStoneLevels`, `MineRock` e `MineRoute.protects` (Mineiro) e de `GradeWork.nearest` (nivelamento).
-Não publique release sem pedido.
+**Próximo passo.** O autor joga a 0.4.347. Compare com a taiga (61) e o deserto (59) da 0.4.343, com a nota refeita na régua 4.
+O que olhar está no [registro da versão](docs/releases/v0.4.347.md). Não publique release sem pedido.
 
 **Leia nesta ordem.**
 1. [Como trabalhar com o autor](docs/agentes/Como-trabalhar-com-o-autor.md), se você é novo aqui.
@@ -15,13 +14,13 @@ Não publique release sem pedido.
 3. O topo do [TODO](TODO.md): os pontos abertos e as decisões do autor.
 
 **Antes de editar.** Crie a branch a partir da `main` atualizada. A pasta raiz do autor está em
-`codex/0.4.288-mina-segura`, com alterações do Codex sem commit: não mexa nelas. Próximos números livres: Regra 776,
-ADR-108, commit P0.92, versão 0.4.344.
+`codex/0.4.288-mina-segura`, com alterações do Codex sem commit: não mexa nelas. Próximos números livres: Regra 792,
+ADR-112, commit P0.95, versão 0.4.348.
 
 **Abertos que mais pesam.**
-1. Lentidão do Mineiro e do nivelamento em vila velha.
-2. Cama enterrada: 16 mortes na taiga.
-3. Mineiros presos no deserto: falta provar qual passo da escada falha.
+1. Provar em jogo, com vila de mais de 20 dias, que as travadas acabaram.
+2. Ver se o nivelamento anda sem os moradores (Regra 788 no lugar da 697).
+3. Pastor e Lenhador parados num canto, vistos na simulação.
 
 ### Registro por versão
 
@@ -57,7 +56,8 @@ ADR-108, commit P0.92, versão 0.4.344.
 - **0.4.340 pronta para o jogo: vila plana de uma construção até a próxima (Regras 765 e 766, ADR-106), commit P0.85.** Classe nova: `GradeOwners`. Sentinela `fast` `20261227T003216Z`: 2449 unitários, 7 testes de propriedades e 1878 GameTests, sem falha. Mutação do núcleo: 85,58% (mínimo 85%). JAR com SHA-256 `873e2de2edc552cb1cc71553aa772ed6206ad468d36518282bcd0b9689699764`.
 - **0.4.341: ofício e cama para os aldeões (Regras 767 e 768, ADR-107), commit P0.86.** `GradeCrew.hasVacancy` decide a vaga de Zelador; `VillageFoundation.leaveHome` solta a cama antiga. Sentinela `fast` `20261227T014607Z`: 2453 unitários, 7 testes de propriedades e 1879 GameTests, sem falha.
 - **0.4.342: lã da ovelha, Zelador perto, bloco do jogador e ruas sem travada (Regras 769 a 774), commit P0.87 a P0.89.** Classes novas: `RefusedLots` (lote recusado fora por um minuto), `GroundReach` (canto fora de alcance até o dia seguinte), `ChestCounts` (cada baú lido uma vez por conta), `RoadPublication`, `RoadAssembly`, `StreetParallels` e `ScoreQueue`. Comparação em `docs/testing/relatorios/simulacao-20261227-04342-contra-04340.md`. Mutação do núcleo: 85,66% (mínimo 85%). Sentinela `fast` `20261227T033708Z`: 2461 unitários, 7 testes de propriedades e 1899 GameTests, sem falha. JAR com SHA-256 `4fa5fc3f47a3722bb67c3fcfaf6656044b7029de218125655ddae9a3be23c0d3`.
-- **0.4.343: o construtor não fica preso longe da obra (Regra 775), commit P0.90 e P0.91.** Classe nova: `SiteWalk` (os prazos da caminhada até a obra). O `core/` não mudou, e a mutação do núcleo é a da 0.4.342. Sentinela `fast` `20261227T045246Z`: 2461 unitários, 7 testes de propriedades e 1901 GameTests, sem falha. JAR com SHA-256 `23790fd70c902a7d4a83a121a59464b527869f0fbf6c27ea96d6796ca329f8cb`. Próximos números livres: Regra 776, ADR-108, commit P0.92, versão 0.4.344.
+- **0.4.343: o construtor não fica preso longe da obra (Regra 775), commit P0.90 e P0.91.** Classe nova: `SiteWalk` (os prazos da caminhada até a obra). O `core/` não mudou, e a mutação do núcleo é a da 0.4.342. Sentinela `fast` `20261227T045246Z`: 2461 unitários, 7 testes de propriedades e 1901 GameTests, sem falha. JAR com SHA-256 `23790fd70c902a7d4a83a121a59464b527869f0fbf6c27ea96d6796ca329f8cb`.
+- **0.4.344 a 0.4.347: os dez pontos dos jogos da 0.4.343 (Regras 776 a 791, ADR-108 a ADR-111), commits P0.92 a P0.94.** Classes novas: `TickBudget`, `GradeReadings`, `BedExit`, `SandstoneRooms`, `KitchenMenu`, `FarmerKitchen`, `PantrySearch`, `FoodBook`, `ShepherdWhitening` e outras, uma por regra. Sentinela `fast` `20261230T002953Z`: 2.495 unitários, os testes de propriedades e 1.918 GameTests, sem falha. A mutação do núcleo desta versão ainda não foi medida; a última é 85,66%, da 0.4.342 (mínimo 85%). JAR com SHA-256 `41e5860ff127b1b6e835897660079002f7b2f31d4d49d7ace93d35ce7d6ce9e9`.
 - **0.4.326 jogada em 26-12 (savana, 105 minutos de jogo), auditada, sem código novo.** Folhas, busca de árvores e ordem dos níveis confirmadas. Cinco notas abertas: água sem parede nos canteiros das ruas, poça que vira buraco e nivelamento parado pela cota do dia. Espera a escolha do autor entre A, B e C: `docs/testing/relatorios/jogo-20261226-0345-04326-savana-auditoria.md`.
 - **0.4.310 jogada em 25-12 na taiga (auditoria: Claude Code, Opus 5.6, esforço alto): 1 nota, só leitura e relatório.** Causas e opções na [auditoria](docs/testing/relatorios/jogo-20261225-0308-04310-auditoria.md). O curral juntou 13 porcos porque o abate olha ovelha e vaca antes e só acontece de passagem; mineiros ficam presos na caverna embaixo do primeiro nível. Espera a escolha A, B ou C do autor. O autor escolheu a opção B: rebanho na 0.4.311, mina e madeira na 0.4.312.
 - **0.4.311 pronta para o jogo: rebanho (Regras 676 a 679), commit P0.53.** Classes novas em `fabric/work`: `ShepherdCull`, `ShepherdWool` e `PenFoxes`. Sentinela `fast` `20261225T070146Z`: 2.297 unitários, 7 testes de propriedades e 1.749 GameTests, sem falha. JAR com SHA-256 `c1af1c405b5bdb48d0362d4b67f1ebd34b365d1d503e8918a154b37868fed931` nas três cópias.

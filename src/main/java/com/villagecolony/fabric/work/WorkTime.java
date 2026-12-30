@@ -182,6 +182,17 @@ public final class WorkTime {
                 continue;
             }
 
+            // O adulto sem ofício é morador: não entra na conta de ócio nem na espera por trabalho (Regra 788).
+            if (worker.profession().isEmpty() && VillageColonyMod.TASKS.assignedTo(id).isEmpty()) {
+                BADGES.put(id, Badge.OFF);
+                STUCK_SINCE.remove(id);
+                ShownState.record(id, "OFF", "resident");
+                VillagerDay.sample(villager, false);
+                VillagerTimeline.sample(id, "OFF", now, villager.getBlockPos(), "resident",
+                        villager.getNavigation().isFollowingPath() ? villager.getNavigation().getTargetPos() : null);
+                continue;
+            }
+
             State state = stateOf(id, villager);
             LevelingShift.observe(world, worker, villager, state);
             // Regra 270: o aldeão sem ofício fica fora das contas de expediente.

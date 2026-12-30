@@ -104,6 +104,9 @@ tempo do fazendeiro fazendo comida, o que faltou e por que faltou, indentificand
 - 4.514 colunas subiram e desceram (23% das mexidas). São 21 blocos movidos para cada coluna resolvida.
 - **As portas:** o registro dá sete sem caminho e mostra cinco. No mundo salvo, quatro dessas cinco têm caminho a pé: **a medida erra**. A quinta
   é a da casa enterrada do ponto 5. As outras duas não aparecem no registro.
+- **Correção, ao implementar (29-12):** a medida das portas estava certa. Em três das quatro casas o morador fica preso na própria porta quase
+  toda noite, do dia 10 ao 39, porque o chão calçado da frente está 1 bloco abaixo do piso e ele bate a cabeça na verga ao pular. O plano pedia
+  essa altura. O conserto foi no chão da frente (Regra 789), e não na medida.
 - 🅰️ Corrigir a medida das portas e somar a diagonal na nota. Não muda o terreno.
 - 🅱️ ⭐ A opção A, mais coluna pronta não ser mexida de novo por três dias, salvo por obra nova. Estimativa: até 23% menos trabalho perdido.
 - 🅲 A opção B, mais o plano nivelar também a diagonal. Mais blocos movidos e mais custo por leitura; só depois do ponto 2.

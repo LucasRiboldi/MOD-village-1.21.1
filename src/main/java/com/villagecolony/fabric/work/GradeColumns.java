@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.core.construction.model.GradePlan;
 import com.villagecolony.core.construction.model.GradeSteps;
 import com.villagecolony.fabric.integration.ActiveArea;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
@@ -96,9 +97,10 @@ final class GradeColumns {
                 survey.opensPassage(item[0], item[1]));
     }
 
-    /** A coluna que chegou ao alvo sai da fila; a que espera as vizinhas continua nela (Regra 600). */
+    /** A coluna que chegou ao alvo sai da fila e descansa (Regra 790); a que espera as vizinhas continua nela (Regra 600). */
     static void finish(ServerWorld world, GradeQueue queue, int[] item) {
         if (!pending(world, item)) {
+            GradeNotes.settled(queue.colonyId(), item[0], item[1], item[2], ColonyDay.of(world));
             queue.finish(item[0], item[1]);
         }
     }
