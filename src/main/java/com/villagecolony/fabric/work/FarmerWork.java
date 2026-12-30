@@ -266,7 +266,7 @@ public final class FarmerWork {
 
         FarmIrrigation.checkOnFirstRound(world, job.task.colonyId(), villager);
         if (job.target == null) {
-            // Um prato por vez, entre as colheitas (Regra 785).
+            // Ao lado do baú ele cozinha primeiro; de longe, só sem nada na roça (Regra 785).
             if (FarmerKitchen.aim(world, villager, job, storage.get())) {
                 return;
             }
@@ -277,6 +277,8 @@ public final class FarmerWork {
             if (job.target == null && !CropSwap.aim(world, villager, job, storage.get())
                     && !WildHarvest.aim(world, villager, job, storage.get())
                     && !BoneMealRound.aim(world, villager, job)
+                    && !FarmerKitchen.aimWithNothingElse(villager, job, storage.get(), world.getTime())
+                    && !WildHarvest.aimFarther(world, villager, job, storage.get())
                     && !FarmerCompost.tend(world, villager, job.task.colonyId(), storage.get())) {
                 LargeFarmPlans.nothingToDo(job.task.colonyId(), world.getTime());
                 FarmRound.nothingLeft(world, workerId);

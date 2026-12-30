@@ -138,6 +138,27 @@ public class FarmerKitchenGameTest implements FabricGameTest {
         });
     }
 
+    /** Regra 785: longe do baú a roça vem antes do prato; ao lado dele, os pratos saem um atrás do outro. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "farmer_kitchen_far", tickLimit = 20)
+    public void theFarmerFarFromHisChestCooksOnlyWithNothingToHarvest(TestContext context) {
+        run(context, 2_495_000, site -> {
+            net.minecraft.util.math.Vec3d home = site.farmer().getPos();
+            site.store(Items.BEETROOT, FarmerKitchen.CROP_RESERVE + 18);
+            site.store(Items.OAK_PLANKS, 6);
+            site.farmer().setPosition(home.add(FarmerKitchen.NEAR + 4, 0, 0));
+            context.assertFalse(FarmerKitchen.aim(site.world(), site.farmer(), site.job(), site.storage()),
+                    "Regra 785: longe do baú, com a roça por olhar, ele largou tudo para cozinhar");
+            context.assertTrue(FarmerKitchen.aimWithNothingElse(site.farmer(), site.job(), site.storage(), site.world().getTime())
+                    && site.job().chore == FarmerWork.Chore.COOK, "Regra 785: sem nada na roça, ele não foi cozinhar");
+            site.cook();
+            context.assertTrue(site.stored(Items.BEETROOT_SOUP) == 1, "Regra 785: o prato não saiu");
+
+            site.farmer().setPosition(home);
+            context.assertTrue(FarmerKitchen.aim(site.world(), site.farmer(), site.job(), site.storage()),
+                    "Regra 785: ao lado do baú, com cru de sobra, o prato seguinte esperou um minuto");
+        });
+    }
+
     /** Regra 786: o que falta entra na procura e, depois de um dia, aparece no baú; o que é da roça, não. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "farmer_kitchen_pantry", tickLimit = 20)
     public void whatNobodyBringsInADayAppears(TestContext context) {
@@ -177,6 +198,14 @@ public class FarmerKitchenGameTest implements FabricGameTest {
                     "Regra 786: ninguém procura cogumelo, e ele foi colher");
 
             FarmerKitchen.aim(site.world(), site.farmer(), site.job(), site.storage());
+            net.minecraft.util.math.Vec3d home = site.farmer().getPos();
+            site.farmer().setPosition(home.add(WildHarvest.KITCHEN_NEAR + 8, 0, 0));
+            context.assertFalse(WildHarvest.aim(site.world(), site.farmer(), site.job(), site.storage()),
+                    "Regra 786: ele largou a roça para buscar um cogumelo longe");
+            context.assertTrue(WildHarvest.aimFarther(site.world(), site.farmer(), site.job(), site.storage()),
+                    "Regra 786: sem nada na roça, ele não foi buscar o cogumelo longe");
+            site.job().target = null;
+            site.farmer().setPosition(home);
             context.assertTrue(WildHarvest.aim(site.world(), site.farmer(), site.job(), site.storage())
                     && mushroom.equals(site.job().target), "Regra 786: a cozinha procura cogumelo, e ele não foi buscar");
             WildHarvest.harvest(site.world(), site.farmer(), site.job(), site.storage());

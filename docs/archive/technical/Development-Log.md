@@ -2,6 +2,16 @@
 
 # Development-Log.md
 
+## 29-12-2026 — 0.4.348, o Fazendeiro fica na roça e o Mineiro sai do bunker
+
+Achado 6 do [jogo da 0.4.347](../../testing/relatorios/jogo-20261229-2149-04347-taiga-auditoria.md). O Fazendeiro andava até 100 blocos por uma
+flor (`FarmerKitchen.NEAR`, `WildHarvest.aimFarther`). O Mineiro do deserto passava os dias 3 e 4 no bunker: na beira da cama, `ascentToWork`
+dava um destino novo a cada bloco, e o jogo refazia o caminho desde o meio dela. Duas hipóteses caíram antes, o destino que desliza sozinho e a fuga
+de monstro; um rastreio a cada 4 tiques mostrou a causa. `ClimbPoint` segura o ponto. Teste: `MineBunkerFreeGameTest`, vermelho sem ele.
+Simulação de quatro dias: Mineiro do deserto parado de 28% para 5% do tempo, com 49% andando, porque a pedreira fica a mais de 70 blocos;
+Fazendeiro da taiga trabalhando 57%, contra 62% e 49% nas duas bases. Sentinela `fast` `20261230T020558Z`: unitários e propriedades sem falha,
+1.919 de 1.920 GameTests. A que caiu, `VillageForestGameTest`, contava o galho do manguezal como tronco; corrigida, passou em duas rodadas focadas.
+
 ## 29-12-2026 — 0.4.344 a 0.4.347, os dez pontos dos jogos da 0.4.343
 
 O autor escolheu ponto a ponto entre três alternativas (docs/technical/Alternativas-0.4.343-dez-pontos.md). Regras 776 a 791, ADR-108 a

@@ -37,7 +37,9 @@ final class MineCircleLegs {
                 return Optional.of(entrance);
             }
         }
-        if (route.size() < 2 || here.getY() - target.getY() <= SAME_FLOOR) {
+        // Regra 780: a pedreira da superfície, mesmo mais baixa que ele, não se alcança descendo a escada.
+        if (route.size() < 2 || here.getY() - target.getY() <= SAME_FLOOR
+                || (!MineWalk.inside(mine, target) && MineWalk.seesTheSky(world, target))) {
             return Optional.empty();
         }
         for (int i = 1; i < route.size(); i++) {

@@ -604,5 +604,73 @@
     14
    ]
   }
+ },
+ {
+  "versao": "0.4.347",
+  "vila": "d79a3859",
+  "bioma": "taiga",
+  "minutos": 99,
+  "aldeoes": 22,
+  "nasceu": {
+   "a_pe": 96.8,
+   "a_pe_perto": 99.9,
+   "anda_maior2": 0.5,
+   "anda_de2": 2.0,
+   "perto_maior2": 0.9,
+   "perto_de2": 7.2
+  },
+  "medidas": {
+   "a_pe": 96.5,
+   "a_pe_perto": 99.2,
+   "anda_maior2": 0.9,
+   "anda_de2": 0.6,
+   "perto_maior2": 1.2,
+   "perto_de2": 5.4,
+   "perdido": 24.6,
+   "andando": 40.8,
+   "oficios_fora": 55.6,
+   "paradas": 9.47,
+   "obras_dia": 2.83,
+   "ligadas": 100.0,
+   "camas": 107.7,
+   "ciclo_medio": 101.7,
+   "ciclo_p95": 179.2,
+   "surgidos": 53.2,
+   "mina_parada": 0,
+   "defeitos": 3,
+   "regressoes": 2
+  },
+  "regua": 4,
+  "nota": 66,
+  "grupos": {
+   "Terreno": [
+    18.9,
+    23
+   ],
+   "Aldeões": [
+    13.4,
+    27
+   ],
+   "Vila": [
+    13.6,
+    14
+   ],
+   "Peso no jogo": [
+    5.5,
+    10
+   ],
+   "Blocos com origem": [
+    2.6,
+    4
+   ],
+   "Mina": [
+    8.0,
+    8
+   ],
+   "Notas do autor": [
+    4.0,
+    14
+   ]
+  }
  }
 ]

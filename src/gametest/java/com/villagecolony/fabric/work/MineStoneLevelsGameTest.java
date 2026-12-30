@@ -202,6 +202,7 @@ public class MineStoneLevelsGameTest implements FabricGameTest {
         stair.forEach(at -> world.setBlockState(at, Blocks.AIR.getDefaultState(), 18));
         VillagerEntity miner = EntityType.VILLAGER.create(world);
         UUID worker = miner.getUuid();
+        BlockPos quarry = MinecraftTypeAdapter.toBlockPos(top.deepened().entry()).add(70, -30, 0);
 
         try {
             MinerWork.Job job = order(colonyId, worker, ResourceType.COBBLESTONE);
@@ -218,7 +219,19 @@ public class MineStoneLevelsGameTest implements FabricGameTest {
             BlockPos next = com.villagecolony.fabric.brain.WorkTargets.of(worker).orElseThrow();
             context.assertTrue(next.getY() > start.getY() && MineWalk.toward(world, mine, start, next).isPresent(),
                     "Regra 564: o trecho da subida devia ser alcançável: " + next.toShortString());
+
+            // Regra 780: a pedreira da superfície fica fora da mina e mais baixa que ele. Também se sobe para ela.
+            job.target = quarry;
+            job.approach = quarry.up();
+            world.setBlockState(quarry, Blocks.SANDSTONE.getDefaultState(), 18);
+            com.villagecolony.fabric.brain.WorkTargets.clear(worker);
+            context.assertTrue(MineWalk.followAscent(world, miner, job)
+                            && com.villagecolony.fabric.brain.WorkTargets.of(worker).orElseThrow().getY() > start.getY(),
+                    "Regra 780: com o alvo na superfície em " + quarry.toShortString() + ", ele não subiu de " + start.toShortString());
+            context.assertTrue(MineEntrance.legDown(world, colonyId, start, quarry).isEmpty(),
+                    "Regra 780: o alvo na superfície o mandou descer a escadaria");
         } finally {
+            world.setBlockState(quarry, Blocks.AIR.getDefaultState(), 18);
             com.villagecolony.fabric.brain.WorkTargets.clear(worker);
             miner.discard();
             cleanUp(world, colonyId, box, worker);

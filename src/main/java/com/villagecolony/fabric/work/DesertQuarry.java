@@ -75,7 +75,7 @@ final class DesertQuarry {
     static boolean walk(ServerWorld world, VillagerEntity miner, MinerWork.Job job) {
         BlockPos here = miner.getBlockPos();
         if (here.isWithinDistance(job.approach, MineApproachPath.FAR) || !serves(world, job.task.colonyId(), job.wanted)
-                || MinerWork.mineOf(job).filter(mine -> MineWalk.inside(mine, here) || MineWalk.inside(mine, job.target)
+                || MinerWork.mineOf(job).filter(mine -> MineWalk.hasToClimbOut(world, mine, here) || MineWalk.inside(mine, job.target)
                         || MineWalk.isLost(world, mine, here)).isPresent()) {
             return false;
         }

@@ -23,6 +23,12 @@ quanto a vila colhia, comia ou deixava de fazer.
 - **Registro** (`FoodLog`). Colhido, feito, comido, faltou, chegou e apareceu, com quantidade, tempo e motivo. Sai no log (`VC_FOOD`) e num
   arquivo por dia em `<mundo>/villagecolony/food/`. `scripts/food_report.py` resume, e o relatório único do jogo traz a seção.
 
+## Emenda da 0.4.348
+
+No jogo da 0.4.347 o Fazendeiro largava a roça: andava até o baú por um prato e até 100 blocos por uma cana ou flor. A roça passa a vir antes.
+A mais de 16 blocos do baú ou do ingrediente, ele só vai sem nada para colher, semear ou adubar. Ao lado do baú, prepara até seis pratos
+seguidos, para a caminhada render.
+
 ## Alternativas recusadas
 
 - **Uma bancada de cozinha.** Pediria bloco novo, lugar na casa e mais caminhada. O baú do Fazendeiro já fica na casa dele.

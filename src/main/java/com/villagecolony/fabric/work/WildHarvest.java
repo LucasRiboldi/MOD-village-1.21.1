@@ -58,6 +58,9 @@ final class WildHarvest {
     /** Quanto a vila guarda do cogumelo, da cana e da flor enquanto a cozinha os procura (Regra 786). */
     private static final int KITCHEN_KEEP = 8;
 
+    /** Até quantos blocos dele o ingrediente da cozinha passa na frente do adubo (Regra 786). */
+    static final int KITCHEN_NEAR = 16;
+
     /** Quanto de cada colheita os baús guardam. */
     static final int KEEP = 64;
 
@@ -101,6 +104,16 @@ final class WildHarvest {
      * @return se ele tem o que colher
      */
     static boolean aim(ServerWorld world, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage) {
+        return aim(world, farmer, job, storage, KITCHEN_NEAR);
+    }
+
+    /** Sem nada para colher, semear ou adubar, ele busca também o ingrediente longe (Regra 786). */
+    static boolean aimFarther(ServerWorld world, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage) {
+        return aim(world, farmer, job, storage, Integer.MAX_VALUE);
+    }
+
+    private static boolean aim(ServerWorld world, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage,
+                               int kitchenReach) {
         Optional<Colony> colony = VillageColonyMod.COLONIES.find(job.task.colonyId());
 
         if (colony.isEmpty() || colony.get().bounds().isEmpty()) {
@@ -126,6 +139,8 @@ final class WildHarvest {
                 .filter(at -> !isGourd(world.getBlockState(at)) || colony.get().bounds().get().containsColumn(at.getX(), at.getZ()))
                 .filter(at -> !FarmerSetAside.isSetAside(id, at, now) && HomeLeash.within(world, id, at)
                         && ActiveArea.covers(world, at))
+                .filter(at -> kitchenReach == Integer.MAX_VALUE || !isForTheKitchen(yieldOf(world.getBlockState(at)))
+                        || at.isWithinDistance(farmer.getBlockPos(), kitchenReach))
                 .filter(at -> !full.computeIfAbsent(yieldOf(world.getBlockState(at)),
                         item -> ColonyChests.countIn(world, chests, item) >= (!isForTheKitchen(item) ? KEEP
                                 : PantrySearch.wants(colonyId, item) ? KITCHEN_KEEP : 0)))

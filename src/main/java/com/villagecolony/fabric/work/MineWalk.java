@@ -171,7 +171,7 @@ final class MineWalk {
     /** ADR-080. O trabalho de superfície começa pela saída acessível da própria mina. */
     private static Optional<BlockPos> ascentToWork(ServerWorld world, MinerWork.Job job, BlockPos here) {
         boolean sand = job.wanted.group() == ResourceGroup.SAND;
-        if (!sand && job.target.getY() <= here.getY()) {
+        if (!sand && job.target.getY() <= here.getY() && !seesTheSky(world, job.target)) {
             return Optional.empty();
         }
         return MinerWork.mineOf(job).filter(mine -> mine.shaft().isCircle()
@@ -183,14 +183,26 @@ final class MineWalk {
                                 ? MineCircleLegs.up(world, mine, route, here) : Optional.empty();
                     }
                     int surfaceY = route.getFirst().getY();
-                    boolean surfaceWork = sand || job.target.getY() >= surfaceY;
+                    // Regra 780: a pedreira da superfície pode ficar mais baixa que a boca da mina.
+                    boolean surfaceWork = sand || job.target.getY() >= surfaceY || seesTheSky(world, job.target);
                     return here.getY() < surfaceY && surfaceWork
                             ? MineCircleLegs.up(world, mine, route, here) : Optional.empty();
                 });
     }
 
+    /** Se este bloco é o topo da coluna dele: trabalho da superfície, e não da mina. */
+    static boolean seesTheSky(ServerWorld world, BlockPos at) {
+        return at.getY() >= world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 1;
+    }
+
+    /** Se ele está na mina, abaixo da boca dela: antes de andar pela superfície, sai pela escada. */
+    static boolean hasToClimbOut(ServerWorld world, Mine mine, BlockPos here) {
+        return inside(mine, here) && here.getY() < MineEntrance.route(world, mine.colonyId(), mine).getFirst().getY();
+    }
+
     static boolean followAscent(ServerWorld world, VillagerEntity miner, MinerWork.Job job) {
-        Optional<BlockPos> up = ascentToWork(world, job, miner.getBlockPos());
+        Optional<BlockPos> up = ClimbPoint.of(world, miner.getUuid(), miner.getBlockPos(), job.target,
+                () -> ascentToWork(world, job, miner.getBlockPos()));
         if (up.isEmpty()) {
             return false;
         }

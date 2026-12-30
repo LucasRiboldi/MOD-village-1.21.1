@@ -33,7 +33,9 @@ import java.util.function.ToIntFunction;
 
 /**
  * A cozinha do Fazendeiro — Regra 785, ADR-110. De tempos em tempos ele olha o cardápio ({@link KitchenMenu}), escolhe o prato
- * que a vila tem menos entre os que o estoque paga e o prepara no baú dele, em {@value #COOK_TICKS} tiques. Fica cru o que o
+ * que a vila tem menos entre os que o estoque paga e o prepara no baú dele, em {@value #COOK_TICKS} tiques. A roça vem antes:
+ * a mais de {@value #NEAR} blocos do baú ele só vai cozinhar sem nada para colher, semear ou adubar; ao lado dele, prepara até
+ * {@value #COURSES} pratos seguidos. Fica cru o que o
  * rebanho, a semeadura e a obra aberta precisam. O que falta vai para a procura ({@link PantrySearch}, Regra 786), e cada prato
  * entra no registro com o tempo que levou, da escolha ao baú ({@link FoodLog}, Regra 787).
  */
@@ -49,8 +51,14 @@ final class FarmerKitchen {
     /** Quanto de cada lavoura fica cru: a semeadura e o par do rebanho. */
     static final int CROP_RESERVE = 16;
 
-    /** Entre duas olhadas da vila no cardápio: um prato por minuto, e a roça continua sendo o serviço principal. */
+    /** Entre duas olhadas da vila no cardápio. */
     static final long EVERY = 1_200;
+
+    /** Até quantos blocos do baú ele cozinha antes de olhar a roça. */
+    static final int NEAR = 16;
+
+    /** Quantos pratos seguidos, antes de voltar à roça por {@value #EVERY} tiques. */
+    static final int COURSES = 6;
 
     private static final int SWING_EVERY = 20;
 
@@ -64,11 +72,17 @@ final class FarmerKitchen {
 
     private static final Map<UUID, Long> NEXT = new HashMap<>();
 
+    /** O prato escolhido de longe, que espera ele não ter mais nada na roça. */
+    private static final Map<UUID, Dish> WAITING = new HashMap<>();
+
+    /** Quantos pratos ele já fez seguidos. */
+    private static final Map<UUID, Integer> SERVED = new HashMap<>();
+
     private FarmerKitchen() {
     }
 
     /**
-     * Põe no trabalho dele o prato da vez, se há um que o estoque paga.
+     * Põe no trabalho dele o prato da vez, se há um que o estoque paga e o baú está perto. De longe o prato fica à espera.
      *
      * @return se ele vai cozinhar
      */
@@ -109,16 +123,41 @@ final class FarmerKitchen {
         }
 
         PantrySearch.update(world, colonyId, missing);
+        WAITING.remove(farmer.getUuid());
 
         if (chosen == null) {
+            SERVED.remove(farmer.getUuid());
             return false;
         }
 
-        COOKING.put(farmer.getUuid(), new Cooking(chosen, now));
+        if (!farmer.getBlockPos().isWithinDistance(MinecraftTypeAdapter.toBlockPos(storage.chestPosition()), NEAR)) {
+            SERVED.remove(farmer.getUuid());
+            WAITING.put(farmer.getUuid(), chosen);
+            return false;
+        }
+
+        start(farmer, job, storage, chosen, now);
+
+        return true;
+    }
+
+    private static void start(VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage, Dish dish, long now) {
+        COOKING.put(farmer.getUuid(), new Cooking(dish, now));
         DONE.remove(farmer.getUuid());
         job.target = MinecraftTypeAdapter.toBlockPos(storage.chestPosition());
         job.chore = FarmerWork.Chore.COOK;
         job.stalled = 0;
+    }
+
+    /** Sem nada na roça, ele volta ao baú para o prato que esperava. */
+    static boolean aimWithNothingElse(VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage, long now) {
+        Dish dish = WAITING.remove(farmer.getUuid());
+
+        if (dish == null) {
+            return false;
+        }
+
+        start(farmer, job, storage, dish, now);
 
         return true;
     }
@@ -199,6 +238,13 @@ final class FarmerKitchen {
         VillageColonyMod.LOGGER.info("Farmer {} cooked {} {} in {} ticks rule=785",
                 farmer.getUuid().toString().substring(0, 8), dish.makes(), dish.item(), ticks);
         WorkerStrikes.worked(farmer.getUuid(), job.task);
+
+        // O prato seguinte sai já, enquanto ele está ao lado do baú.
+        if (SERVED.merge(farmer.getUuid(), 1, Integer::sum) < COURSES) {
+            NEXT.remove(colonyId);
+        } else {
+            SERVED.remove(farmer.getUuid());
+        }
     }
 
     /** O ensopado suspeito leva o efeito da flor, como na bancada do jogo. */
@@ -273,6 +319,8 @@ final class FarmerKitchen {
 
     static void clearAll() {
         COOKING.clear();
+        WAITING.clear();
+        SERVED.clear();
         DONE.clear();
         NEXT.clear();
     }

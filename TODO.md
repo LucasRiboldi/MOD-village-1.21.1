@@ -8,6 +8,15 @@ sai daqui e vai para o commit e o `CHANGELOG.md`. Tamanho: P até 1 dia, M 2 a 4
   está em `docs/technical/TODO-herdado-2026-11-13.md`.
 - O TODO antigo inteiro, por jogo, está em `docs/archive/technical/TODO-ate-2026-11-13.md` (`grep`).
 
+- [ ] 🔴 **Jogo da 0.4.347 (29-12, taiga), nota 66 contra 59: o autor escolheu a opção C (0.4.349 a 0.4.351, com ADR-112)** — [Auditoria](docs/testing/relatorios/jogo-20261229-2149-04347-taiga-auditoria.md)
+  - [ ] 🔴 Sete filhotes mortos em arbustos de fruta doce colados numa casa (achado 1).
+  - [ ] 🔴 Moradores sem ofício presos no telhado, em cima dos altos-fornos da casa do armeiro (achado 2).
+  - [ ] 🔴 A plantação da vila ficou num paredão de cinco blocos: o nivelamento não a trata como construção (achado 3).
+  - [ ] 🔴 A altura da porta foi medida em cima da abóbora de enfeite, e o chão subiu um bloco (achado 4).
+  - [ ] 🟠 Pedido novo: o enfeite de alçapão da taiga pode ser destruído para nivelar (achado 5).
+  - [x] O Fazendeiro larga a roça para cozinhar e o Mineiro do deserto não sai do bunker (achado 6): 0.4.348, Regras 780, 785 e 786.
+  - [ ] 🟠 0.4.351: a pedreira do deserto troca de lado da vila quando a caixa cresce (`DesertQuarry.CURSOR`), e o Mineiro anda 134 blocos com o pedido pela metade. Visto na simulação da 0.4.348.
+  - [ ] 🟡 Blocos surgidos sem fabricação: farinha de osso 880, chão moldado 828, chão de fundação 79, corantes 77, ingredientes de cozinha 12, baú 3.
 - [ ] 🔴 **Jogar a 0.4.347 (29-12): os dez pontos da 0.4.343 estão feitos (Regras 776 a 791)** — [o que olhar](docs/releases/v0.4.347.md) · [Alternativas e escolhas](docs/technical/Alternativas-0.4.343-dez-pontos.md) · [Auditoria](docs/testing/relatorios/jogo-20261227-0238-04343-taiga-deserto-auditoria.md)
   - [ ] 🔴 Confirmar em vila de mais de 20 dias que o Mineiro e o nivelamento não travam mais (Regras 776 a 778).
   - [ ] 🟠 Conferir se o nivelamento anda sem os moradores sem ofício (Regra 788, no lugar da 697).

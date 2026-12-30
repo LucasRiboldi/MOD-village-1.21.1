@@ -5,7 +5,9 @@
 **Onde parou.** As escolhas do autor para os dez pontos dos jogos da 0.4.343 estão prontas na 0.4.347, na branch
 `feat/0.4.344-dez-pontos`, sem push. O JAR está instalado. A 0.4.343 é a última na `main` (PR 172), e a última publicada no GitHub é a 0.4.294.
 
-**Próximo passo.** O autor joga a 0.4.347. Compare com a taiga (61) e o deserto (59) da 0.4.343, com a nota refeita na régua 4.
+**Em curso.** O autor jogou a 0.4.347 na taiga (nota 66, [auditoria](docs/testing/relatorios/jogo-20261229-2149-04347-taiga-auditoria.md)) e
+escolheu a opção C: 0.4.348 (cozinha e Mineiro) pronta; 0.4.349 (arbustos e telhado), 0.4.350 (plantação e entradas) e 0.4.351 (leitura única
+do chão e ofícios, ADR-112) em seguida.
 O que olhar está no [registro da versão](docs/releases/v0.4.347.md). Não publique release sem pedido.
 
 **Leia nesta ordem.**
@@ -14,8 +16,8 @@ O que olhar está no [registro da versão](docs/releases/v0.4.347.md). Não publ
 3. O topo do [TODO](TODO.md): os pontos abertos e as decisões do autor.
 
 **Antes de editar.** Crie a branch a partir da `main` atualizada. A pasta raiz do autor está em
-`codex/0.4.288-mina-segura`, com alterações do Codex sem commit: não mexa nelas. Próximos números livres: Regra 792,
-ADR-112, commit P0.95, versão 0.4.348.
+`codex/0.4.288-mina-segura`, com alterações do Codex sem commit: não mexa nelas. Próximos números livres: Regra 794,
+ADR-112, commit P0.96, versão 0.4.349.
 
 **Abertos que mais pesam.**
 1. Provar em jogo, com vila de mais de 20 dias, que as travadas acabaram.
