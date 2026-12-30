@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.coordination.IdleYield;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.LotRefusals;
@@ -47,7 +48,7 @@ public final class BiomeCheck {
     static final long EVERY = 6_000;
 
     /** O teto da Regra 51: ocioso + bloqueado + encalhado no expediente. */
-    static final int RULE_51 = 15;
+    static final int RULE_51 = IdleYield.IDLE_SHARE;
 
     private BiomeCheck() {
     }

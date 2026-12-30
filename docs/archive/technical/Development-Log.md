@@ -2,6 +2,15 @@
 
 # Development-Log.md
 
+## 30-12-2026 — 0.4.355, a meta de tempo perdido em dois passos
+
+O autor trocou a meta de 15% da Regra 51 por 30% agora e 20% na 1.0. É só medida: nenhum aldeão muda. A nota de 0 a 100 usava o limite do
+`time_ledger.py`; ganhou o próprio (`LOST_LIMIT`, 15%), porque com a meta nova ela subiria sem a vila melhorar e os jogos antigos deixariam de ser
+comparáveis. O `BiomeCheck` tinha o 15 escrito à mão e passou a usar o do `IdleYield`.
+A primeira bateria (`20261230T173034Z`) caiu em `theMinerLeavesTheBunkerFromTheEdgeOfTheBed`, que não toca na meta. O cenário tem dez blocos e a arena
+oito: quando ela acaba no fim de um chunk, o corredor fica no chunk vizinho, sem entidades ativas, e o mineiro congela ao pisar nele. Com a arena
+posta nesse lugar o teste antigo falhou 5 de 5 vezes e o corrigido passou 5 de 5; fora dele passavam os dois.
+
 ## 30-12-2026 — 0.4.353, o que é do jogador e o tempo parado das oficinas
 
 Opção C do autor sobre a lista do que faltava corrigir (Regras 809 a 819). Baú e aldeão do jogador ficaram fora da vila (DEC-106 e DEC-107), e o

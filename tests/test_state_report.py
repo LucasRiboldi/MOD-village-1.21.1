@@ -43,10 +43,10 @@ class StateReportTest(unittest.TestCase):
         self.assertEqual(["obra torta"], summary["notes"])
 
     def test_render_flags_trades_over_rule_51(self):
-        summary = state_report.summarize([state(0, 10, 4, 40, 10), state(72_000, 10, 5, 50, 40)])
+        summary = state_report.summarize([state(0, 10, 4, 40, 30), state(72_000, 10, 5, 50, 40)])
         text = "\n".join(state_report.render(summary))
 
-        self.assertIn("acima de 15%: MASON", text)
+        self.assertIn("acima de 30%: MASON", text)
         self.assertIn("1.0 por hora", text)
 
     def test_reads_the_village_diary(self):

@@ -76,7 +76,7 @@ Autorizações que ele já deu:
    `/vc bioma` e `/vc log`. Confirme a versão carregada (`villagecolony 0.4.X` no log) antes de atribuir qualquer
    ganho a uma correção. Rode `game_report.py`, `time_ledger.py`, `action_report.py`, `cost_ledger.py`,
    `stock_report.py` e `terrain_evolution.py` (`CLAUDE.md` §0.4) e mostre ao autor também a saída do `action_report.py`. A cada leitura de log,
-   traga opções para os aldeões ficarem mais ativos (Regra 51: parado ≤ 15% por profissão). Liste todo bloco que surgiu
+   traga opções para os aldeões ficarem mais ativos (Regra 51: parado ≤ 30% por profissão, e ≤ 20% na 1.0). Liste todo bloco que surgiu
    sozinho no `TODO.md`, para buscar o fluxo de fabricação. **Toda avaliação de jogo sai com nota de 0 a 100**
    (`python scripts/playtest_score.py`), medida e comparada com a imediatamente anterior, e diz sempre o que piorou,
    com a causa, mesmo quando a nota sobe (pedido de 26-12).

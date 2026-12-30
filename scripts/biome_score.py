@@ -8,7 +8,7 @@ A régua (10 pontos), escrita para a nota sair dos números e não de impressão
     nasce        2   a colônia nasceu (sem ela, o resto não tem o que medir)
     constrói     2   obras concluídas por dia de jogo: >= 1 dá 2, > 0 dá 1
     trabalha     3   média, entre as profissões, de ocioso + bloqueado + encalhado no
-                     expediente (time_ledger): 15% (Regra 51) ou menos dá 3, 70% ou mais dá 0
+                     expediente (time_ledger): 15% ou menos dá 3, 70% ou mais dá 0
     nada parado  2   profissões com 80% ou mais sem trabalhar: nenhuma dá 2, uma dá 1
     estável      1   a população não caiu e a colônia não foi abandonada
 """

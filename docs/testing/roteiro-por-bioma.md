@@ -89,7 +89,7 @@ Cada alvo gera `run/biome-sim/reports/<alvo>/` com log, diário, faltas e o mesm
 |---|---|---|
 | nasce | 2 | a colônia nasceu |
 | constrói | 2 | obras concluídas por dia de jogo: ≥ 1 dá 2, > 0 dá 1 |
-| trabalha | 3 | média de ocioso+bloqueado+encalhado: ≤ 15% (Regra 51) dá 3, ≥ 70% dá 0 |
+| trabalha | 3 | média de ocioso+bloqueado+encalhado: ≤ 15% dá 3, ≥ 70% dá 0 |
 | nada parado | 2 | nenhuma profissão ≥ 80% parada dá 2, uma dá 1 |
 | estável | 1 | sem abandono, população não caiu |
 

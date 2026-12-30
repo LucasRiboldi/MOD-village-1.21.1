@@ -11,17 +11,17 @@ Só o que está aberto, por ordem de importância para a versão 1.0. O que foi 
 
 ## Falta jogar
 
-- [ ] 🔴 **Jogar a 0.4.354 num mundo novo** — nada da 0.4.348 em diante foi jogado. O que olhar:
+- [ ] 🔴 **Jogar a 0.4.355 num mundo novo** — nada da 0.4.348 em diante foi jogado. O que olhar:
   [0.4.351](docs/releases/v0.4.351.md), [0.4.352](docs/releases/v0.4.352.md), [0.4.353](docs/releases/v0.4.353.md) e
   [0.4.354](docs/releases/v0.4.354.md).
 - [ ] 🔴 Jogar com uma vila de mais de 20 dias: o Mineiro e o nivelamento não podem travar (Regras 776 a 778).
-- [ ] 🔴 Dois jogos limpos seguidos da candidata, em três biomas, com até 15% de tempo perdido em todo ofício (G1) (G)
+- [ ] 🔴 Dois jogos limpos seguidos da candidata, em três biomas, com até 20% de tempo perdido em todo ofício (G1) (G)
 - [ ] 🟠 Primeira obra pedida em jogo por `/vc mae obra <modelo>`.
 - [ ] 🟠 Flowing Fluids, instalado no jogo do autor: conferir a boca da mina e as fundações com água que se move.
 
 ## Tempo dos aldeões
 
-- [ ] 🔴 Tempo perdido acima de 15% (Regra 51). As Regras 814 a 819 atacam Construtor, Fundidor e Lenhador; o efeito
+- [ ] 🔴 Tempo perdido acima da meta (Regra 51): até 30% agora e até 20% na 1.0. As Regras 814 a 819 atacam Construtor, Fundidor e Lenhador; o efeito
   se prova no próximo jogo (`time_ledger.py`).
 - [ ] 🟠 Pastor em vila de morro: na simulação do deserto o curral fica a 70 blocos das casas e 27 acima, e cada animal
   solto custa uma viagem de cerca de 1.700 tiques. Levar mais de um por viagem mexe em toda a travessia da porteira (M).
@@ -91,7 +91,7 @@ números do jogo da 0.4.347 e da simulação da 0.4.352:
 ## Regras, medidas e ferramentas
 
 - [ ] 🟠 Estado e implementação nas regras de `docs/RULES.md` que não têm essas colunas (M)
-- [ ] 🟠 Número próprio para o teto de 15% de ócio: "Regra 51" tem dois sentidos (P)
+- [ ] 🟠 Número próprio para o teto de ócio: "Regra 51" tem dois sentidos (P)
 - [ ] 🟠 Fechar os conflitos C-12, C-13 e C-15 de `docs/audit/RULE-RECONCILIATION.md` (P)
 - [ ] 🟡 `scripts/biome_report.py` quebra ao ler o `VC_TIME` versão 2 (P)
 - [ ] 🟡 `scripts/time_ledger.py` quebra no console do Windows sem `PYTHONIOENCODING=utf-8` (P)

@@ -95,7 +95,8 @@ class PlaytestScoreTest(unittest.TestCase):
     def test_lost_time_ignores_the_hours_without_an_order(self):
         values = score.measure(LOG, terrain())["medidas"]
 
-        # 30 s perdidos em 130 s com pedido; o fundidor perde 10 de 30 e está fora da Regra 51, o mineiro também.
+        # 30 s perdidos em 130 s com pedido; o fundidor perde 10 de 30 e o mineiro, 20 de 100. A nota conta
+        # a partir de 15%, mesmo com a meta em 30%: a régua não muda com ela, e os jogos antigos continuam comparáveis.
         self.assertEqual(23.1, values["perdido"])
         self.assertEqual(15.4, values["andando"])
         self.assertEqual(100, values["oficios_fora"])

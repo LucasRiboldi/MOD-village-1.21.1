@@ -102,7 +102,7 @@ de adaptar artificialmente os trabalhadores às limitações da vila.*
    | dormindo ou descansando fora do expediente | não contado |
 
    Indicadores independentes, configuráveis e calibrados por teste: trabalho efetivo ≥ 70%; deslocamento profissional
-   ≤ 15%; ócio + bloqueio + falhas ≤ 15% (o limite da Regra 51 continua como referência); falha de navegação perto de 0%;
+   ≤ 15%; ócio + bloqueio + falhas ≤ 20% na 1.0 e ≤ 30% até lá (Regra 51; era 15% até 30-12); falha de navegação perto de 0%;
    atividade de outro ofício 0%. Tirar o deslocamento do ócio não basta: um aldeão que anda 90% do dia tem de aparecer.
 3. **Moradia dinâmica.** O sistema acompanha os trajetos, acha a área de trabalho predominante, detecta deslocamento
    excessivo recorrente, procura casa livre mais perto e transfere o aldeão; sem casa adequada, pede a construção de

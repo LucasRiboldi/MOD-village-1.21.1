@@ -185,7 +185,7 @@ def main(argv):
         for profession, pct in sorted(table.items()):
             rule = pct["idle"] + pct["blocked"] + pct["stranded"]
             say(f"| {profession} | {pct['work']:.0f}% | {pct['walk']:.0f}% | {pct['wait']:.0f}% | {pct['blocked']:.0f}% "
-                f"| {pct['idle']:.0f}% | {pct['stranded']:.0f}% | {'ok' if rule <= 15 else f'{rule:.0f}%'} |")
+                f"| {pct['idle']:.0f}% | {pct['stranded']:.0f}% | {'ok' if rule <= time_ledger.RULE_51_LIMIT else f'{rule:.0f}%'} |")
         say("")
 
     problems = []
@@ -195,8 +195,8 @@ def main(argv):
         problems.append("nenhuma obra concluída na sessão")
     for profession, pct in sorted(table.items()):
         rule = pct["idle"] + pct["blocked"] + pct["stranded"]
-        if profession != "NONE" and rule > 15:
-            problems.append(f"{profession}: {rule:.0f}% ocioso+bloqueado+encalhado (Regra 51: ≤ 15%)")
+        if profession != "NONE" and rule > time_ledger.RULE_51_LIMIT:
+            problems.append(f"{profession}: {rule:.0f}% ocioso+bloqueado+encalhado (Regra 51: ≤ {time_ledger.RULE_51_LIMIT}%)")
     if refusal:
         total, detail = refusal[-1]
         top = max(((int(n), why.strip()) for n, why in re.findall(r"(\d+) ([^;]+)", detail)), default=None)

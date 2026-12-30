@@ -33,7 +33,7 @@ primeiro dia. Acelere com `/tick sprint 1d`, um dia por vez.
 | A7 | Procurar aldeão parado na soleira de casa ou entre alçapões | nenhum "fenced in" nesses lugares | 275, 276 |
 | A8 | Procurar aldeão parado no mesmo bloco por mais de 1 min | nenhum encalhe repetido no mesmo ponto; o solto sai do lugar | 279 |
 | A9 | Anotar tronco que surgir onde não havia árvore | cada um aparece numa linha `VC_LOG_PLACED`, com quem o pôs | 281 |
-| A10 | Fim do dia 3 | todo ofício com menos de 40% do expediente parado; meta, até 15% (Regra 51) | 51 |
+| A10 | Fim do dia 3 | todo ofício com menos de 40% do expediente parado; meta, até 30%, e até 20% na 1.0 (Regra 51) | 51 |
 
 ## Sessão B — Segundo bioma (D2, portão Beta) · taiga ou deserto · 2 dias
 

@@ -37,6 +37,8 @@ STUCK = re.compile(r"\bVC_STUCK colony=")
 # Uma linha por retomada da escada que parou antes do salão, e a retomada seguinte vem 600 tiques depois.
 STAIR_RETRY = re.compile(r"\bMine (\w{8}) closed its stair before the hall")
 RETRY_TICKS = 600
+# A partir de quanto tempo perdido um ofício custa ponto. A meta da Regra 51 é outra, e a nota não muda com ela.
+LOST_LIMIT = 15
 # Diferença menor que esta, em relação ao valor anterior, é "igual".
 SAME = 0.05
 
@@ -57,9 +59,9 @@ RULER = (
     # Contando a diagonal, com pouco peso: a ladeira de 1 em 1 dá 2 na diagonal, e um pouco dela é normal.
     Item("perto_maior2", "Terreno", "Degrau maior que 2, contando a diagonal", 2, 0, 6, "%"),
     Item("perto_de2", "Terreno", "Degrau de 2, contando a diagonal", 2, 5, 30, "%"),
-    Item("perdido", "Aldeões", "Tempo perdido (ócio, bloqueio e falha)", 10, 15, 60, "%"),
+    Item("perdido", "Aldeões", "Tempo perdido (ócio, bloqueio e falha)", 10, LOST_LIMIT, 60, "%"),
     Item("andando", "Aldeões", "Tempo andando", 5, 15, 75, "%"),
-    Item("oficios_fora", "Aldeões", "Ofícios acima de 15% de tempo perdido", 6, 0, 100, "%"),
+    Item("oficios_fora", "Aldeões", f"Ofícios acima de {LOST_LIMIT}% de tempo perdido", 6, 0, 100, "%"),
     Item("paradas", "Aldeões", "Paradas por aldeão e hora", 6, 0, 8),
     Item("obras_dia", "Vila", "Obras prontas por dia de jogo", 7, 3, 0),
     Item("ligadas", "Vila", "Construções ligadas ao centro", 4, 100, 80, "%"),
@@ -113,7 +115,7 @@ def ground_of(moment):
 
 
 def time_of(lines):
-    """(perdido, andando, ofícios fora da Regra 51), em % do expediente com pedido (DEC-103)."""
+    """(perdido, andando, ofícios acima de `LOST_LIMIT`), em % do expediente com pedido (DEC-103)."""
     seconds, windows = time_ledger.collect(lines, 2)
     if not windows:
         return None, None, None
@@ -122,7 +124,7 @@ def time_of(lines):
         asked = row["total"] - row.get("no_demand", 0)
         wasted = sum(row.get(name, 0) for name in time_ledger.RULE_51_STATES)
         lost, walked, demand = lost + wasted, walked + row.get("professional_travel", 0), demand + asked
-        out += 100 * wasted > time_ledger.RULE_51_LIMIT * asked
+        out += 100 * wasted > LOST_LIMIT * asked
     return share(lost, demand), share(walked, demand), share(out, len(seconds))
 
 

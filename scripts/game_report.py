@@ -5,7 +5,7 @@ Junta, num arquivo só, o que os relatórios do projeto dizem sobre o log e o di
 topo os achados mais graves, em ordem:
 
 0. o jogador refez o que o mod desfez (``VC_PLAYER_INSIST``, Regra 345): "Para corrigir — o jogador insistiu";
-1. ofício fora da régua de tempo: Regra 51 (ocioso + bloqueado + encalhado > 15%), espera acima de 40%,
+1. ofício fora da régua de tempo: Regra 51 (ocioso + bloqueado + encalhado > 30%), espera acima de 40%,
    travamento (bloqueado + encalhado > 10%) e fluxo (mais de 40% sem trabalhar, Regra 50);
 2. aldeão morto (``VC_VILLAGER_DEATH``) e aldeão sem cama (``VC_VILLAGER_DAY``);
 3. item que mudou por fora ou foi recusado no baú (``VC_FLOW``);

@@ -144,7 +144,7 @@ final class VillageLogPresenter {
 
     /**
      * O tempo de cada ofício na última janela do {@code WorkTime}, com a marca da
-     * regra do ócio acima de 15% — ADR-041 #4. Quem está sem ofício fica de fora.
+     * regra do ócio acima do teto ({@link IdleYield#IDLE_SHARE}%) — ADR-041 #4. Quem está sem ofício fica de fora.
      */
     static List<String> tradeTime(Map<String, ? extends Map<WorkTime.State, Integer>> window) {
         List<String> lines = new ArrayList<>();

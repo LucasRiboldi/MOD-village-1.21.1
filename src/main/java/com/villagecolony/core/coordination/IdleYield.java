@@ -2,7 +2,7 @@ package com.villagecolony.core.coordination;
 
 /**
  * O teto da regra do ócio — Regra 51 (ADR-041 #3): mais de {@link #IDLE_SHARE}% de
- * ocioso + bloqueado + encalhado no expediente é ofício a melhorar.
+ * ocioso + bloqueado + encalhado no expediente é ofício a melhorar. Na versão 1.0 o teto será 20%.
  *
  * <p><b>Só medida.</b> A troca de ofício que esta classe fazia (o ofício parado cedia
  * uma pessoa) foi desligada pelo autor em 2026-10-11: no playtest da 0.3.29 foram 19
@@ -11,7 +11,7 @@ package com.villagecolony.core.coordination;
  */
 public final class IdleYield {
 
-    public static final int IDLE_SHARE = 15;
+    public static final int IDLE_SHARE = 30;
 
     private IdleYield() {
     }

@@ -146,8 +146,8 @@ e encalhe no expediente.
   da profissão pede melhoria.
 - **Mais de 10% bloqueado + encalhado:** há travamento a corrigir.
 
-- **Regra 51 (autor, 2026-10-08): ocioso + bloqueado + encalhado ≤ 15%** por
-  profissão no expediente (sem ofício fica fora). Quem fica sem tarefa entra na
+- **Regra 51 (autor, 2026-10-08; metas de 2026-12-30): ocioso + bloqueado + encalhado ≤ 30% agora e
+  ≤ 20% na versão 1.0**, por profissão no expediente (sem ofício fica fora). Quem fica sem tarefa entra na
   cadeia de alternativas: tarefa do ofício → manutenção do próprio ofício
   → coleta comum permitida. Pela regra temporária de 02-11, nenhuma profissão
   assume atividade de outra, inclusive ajuda de obra e reatribuição. O chão da vila é do Zelador (Regra 330, ADR-059), com ajuda temporária no nivelamento pela Regra 481.

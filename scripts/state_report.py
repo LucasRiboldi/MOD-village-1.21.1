@@ -24,6 +24,9 @@ import pathlib
 import sys
 from collections import defaultdict
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import time_ledger  # noqa: E402  (mesma pasta)
+
 TEST_INSTALL = pathlib.Path(os.environ.get("APPDATA", "")) / ".minecraft"
 TICKS_PER_HOUR = 72_000
 
@@ -140,9 +143,9 @@ def render(summaries):
         lines.append(f"  baús cheios {s['fill'][0]}% → {s['fill'][1]}%; travados somados nos retratos: {s['stuck_samples']}")
         if s["mspt"]:
             lines.append(f"  servidor: {s['mspt'][0]} ms por tique em média, pior retrato {s['mspt'][1]} ms")
-        over = {trade: share for trade, share in s["rule51"].items() if share > 15}
+        over = {trade: share for trade, share in s["rule51"].items() if share > time_ledger.RULE_51_LIMIT}
         lines.append("  Regra 51 (média): " + (", ".join(f"{t} {v}%" for t, v in s["rule51"].items()) or "-")
-                     + (f" — acima de 15%: {', '.join(over)}" if over else ""))
+                     + (f" — acima de {time_ledger.RULE_51_LIMIT}%: {', '.join(over)}" if over else ""))
         for note in s["notes"]:
             lines.append(f"  nota: {note}")
         for day in s["days"]:

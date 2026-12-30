@@ -41,7 +41,7 @@ O [índice da 0.4.343](../../testing/continuidade-0.4.343.md) reúne as provas p
 
 | # | Critério | Como verificar | Evidência até a 0.4.287 |
 |---|---|---|---|
-| G1 | Regra 51 recalculada (DEC-103): ócio + bloqueio + falhas ≤ 15% em todo ofício, sem contar o "sem demanda" (DEC-103a), que aparece em indicador próprio; trabalho efetivo ≥ 70%, deslocamento profissional ≤ 15% e atividade de outro ofício 0% como metas iniciais calibráveis; em 3 biomas, em 2 playtests seguidos da candidata | `python scripts/time_ledger.py` com os estados novos | **Parcial.** A 0.4.286 mediu os ofícios e separou situações sem demanda. A tabela de trabalho efetivo não mede diretamente o limite G1, e o deserto teve só uma janela textual. Faltam os playtests da 0.4.287 com a métrica de aceite. |
+| G1 | Regra 51 recalculada (DEC-103): ócio + bloqueio + falhas ≤ 20% em todo ofício (autor, 30-12; antes 15%), sem contar o "sem demanda" (DEC-103a), que aparece em indicador próprio; trabalho efetivo ≥ 70%, deslocamento profissional ≤ 15% e atividade de outro ofício 0% como metas iniciais calibráveis; em 3 biomas, em 2 playtests seguidos da candidata | `python scripts/time_ledger.py` com os estados novos | **Parcial.** A 0.4.286 mediu os ofícios e separou situações sem demanda. A tabela de trabalho efetivo não mede diretamente o limite G1, e o deserto teve só uma janela textual. Faltam os playtests da 0.4.287 com a métrica de aceite. |
 | G2 | Construção autônoma: nenhuma obra parada mais de 2 dias de jogo; nenhum lote recusado mais de 3 vezes | `game_report.py`, `action_report.py` | **Parcial.** O pedido de material de uma obra espera no máximo dez ciclos, cinco minutos de jogo (`SupplyArrivals.LONGEST_WAIT`); vencido o prazo, o que falta surge no baú do Construtor. Só com todos os baús cheios a obra continua esperando, e a entrega é tentada a cada ciclo. A obra pedida pelo jogador espera de propósito (Regra 213). Na 0.4.353 o Construtor não perde mais a tarefa no meio da obra (Regra 814). Falta comprovar em jogo os dois dias e as três recusas de lote. |
 | G3 | Crescimento: a colônia termina pelo menos 5 obras em 5 dias de jogo, em cada bioma suportado | `biome_sim.py --all --days 5` | **Parcial.** Os retratos da 0.4.286 mostram 25 obras concluídas na taiga e 19 no deserto. Falta conferir a janela de cinco dias em cada bioma suportado na candidata. |
 | G4 | Nenhum aldeão encalhado mais de 5 minutos; nenhuma morte por afogamento em resgate; 0 teletransporte ou empurrão sem registro; 0 teletransporte só por distância; 100% dos resgates com diagnóstico (DEC-104, DEC-104a) | `game_report.py` e o registro de resgates | **Parcial.** Os GameTests cobrem o retorno à cama, água sob beirada e a detecção de vai e volta. Na 0.4.286, houve 7 perdas de cama, 4 com resgate imediato. Falta comprovar a cobertura dos registros e os limites em jogo. |
@@ -88,7 +88,7 @@ O [índice da 0.4.343](../../testing/continuidade-0.4.343.md) reúne as provas p
 
 ## O que bloqueia a beta 0.5.0
 
-O [roteiro F0–F1b](14-RELEASE-ROADMAP.md#3-roadmap) é o critério para abrir a beta. A meta de **15% em três
+O [roteiro F0–F1b](14-RELEASE-ROADMAP.md#3-roadmap) é o critério para abrir a beta. A meta de **20% em três
 biomas** pertence à 1.0. Para a beta, o limite é **40% em cada ofício, em dois biomas, em dois playtests seguidos**.
 
 1. **Medir dois jogos completos.** Repetir na 0.4.293 os saves da Savana e da Taiga usados na

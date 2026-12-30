@@ -18,6 +18,10 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.355] — candidata de 2026-12-30
+
+- **Meta de tempo perdido.** Cada ofício pode perder até 30% do expediente agora e até 20% na versão 1.0; antes o limite era 15%. O `/vc log` e os relatórios marcam quem passa de 30%, e o `time_ledger.py` avisa também quem fica entre 20% e 30%. Os aldeões trabalham igual.
+
 ## [0.4.354] — candidata de 2026-12-30
 
 - **Mineiro no bunker.** Quem dorme no bunker e trabalha mais fundo sai pela porta ao acordar, em vez de voltar à beira da cama (Regra 820).

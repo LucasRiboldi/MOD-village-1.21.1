@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.354%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.355%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.354 alpha**, de 30-12, que ainda espera o primeiro jogo do autor. A publicada no GitHub, com JAR e SHA-256, é a 0.4.352.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.354](docs/releases/v0.4.354.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.355 alpha**, de 30-12, que ainda espera o primeiro jogo do autor. A publicada no GitHub, com JAR e SHA-256, é a 0.4.352.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.355](docs/releases/v0.4.355.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Jogue a **0.4.354 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
+Jogue a **0.4.355 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
 conferir:
 
 | Onde | O que olhar |
@@ -287,7 +287,7 @@ geração nova. Evidências e limites ficam no [STATE](STATE.md) e na
   ocioso também busca o item que falta à obra aberta (Regra 48).
   Mostra no `/vc log` quem espera o quê há mais de dois minutos e,
   por ofício, a última janela de cinco minutos do expediente (trabalho,
-  caminhada, espera, bloqueio, ócio e encalhe), marcando quem passa de 15% na
+  caminhada, espera, bloqueio, ócio e encalhe), marcando quem passa de 30% na
   regra do ócio. O comando é aberto a todo jogador.
 - Regras de profissão por mundo, editáveis pelo [Mod Menu](https://modrinth.com/mod/modmenu)
   (opcional): ativar ou desativar a profissão, limite de trabalhadores, raio de
@@ -1288,7 +1288,8 @@ Regras que o autor declarou **temporárias** e vão sair.
 | 31 | Emenda (0.4.290) | Abertura e expansão de roça seguem uma obra aprovada. O fazendeiro mantém os canteiros existentes. A irrigação recebe contenção simples onde houver apoio e a primeira ronda do dia revisa as fontes próximas aos canteiros da roça atribuída |
 | 26 | Emenda (10-11) | **Divisão por material:** madeira → carpinteiro; pedra, barro, terracota, fornalha → pedreiro; metal, vidro, gelo, neve → fundidor; tecido e corante → pastor; papel, livro, farinha de osso, feno → fazendeiro (`CraftFamily`). Carpinteiro e fundidor guardam 8 de cada item das plantas (`ItemStock`); flores, grama, bambu, cana (fazendeiro) e gelo, neve (fundidor) têm coleta (`PlantPatch`) |
 | 51 | Emenda (10-11) | A peça que surge no baú surge **na quantidade toda** que a obra ainda pede (`BiomeConstructionSupply.askedByTheBuild`) |
-| — | Decisão (10-11) | **Troca de ofícios desligada:** ninguém troca de ofício por ócio nem por desistência; a Regra 51 (15%) fica só como medida |
+| — | Decisão (10-11) | **Troca de ofícios desligada:** ninguém troca de ofício por ócio nem por desistência; a Regra 51 fica só como medida |
+| — | Decisão (30-12) | **Meta de tempo perdido por ofício: até 30% agora e até 20% na versão 1.0** (autor; antes era 15%, de 08-10). É a "Regra 51" do `CLAUDE.md` §0.4: ocioso + bloqueado + encalhado no expediente, sem contar o tempo sem pedido (DEC-103a). Vale no `time_ledger.py`, nos relatórios e no `/vc log` (`IdleYield`); o `time_ledger.py` avisa também quem fica entre 20% e 30%. A nota de 0 a 100 continua contando a partir de 15%, para os jogos antigos serem comparáveis |
 | 43 | Emenda (10-11; lotação trocada em 10-22 pela Regra 72) | **Pastor:** cercado com lugar primeiro (~~≤ 5 animais~~ um a cada 4 blocos de chão, Regra 72; cheio, outro cercado), pelo portão; sem cercado, a cerca mais perto; sem cerca, um poste novo ao lado da casa, com cerca do baú (`ShepherdPens`) |
 | 14 | Emenda (10-11, 0.3.32) | A vaga do ajudante não é a tarefa da obra: com o construtor fora, o planejador abre outra para ele (`ConstructionPlanner.ensureTask`) |
 | 51 | Emenda (10-11, 0.3.32) | ~~O fazendeiro com a roça descansando ajuda a obra~~ — **revogada em 13-10 pela Regra 59**: fazendeiro e pastor não ajudam a obra |

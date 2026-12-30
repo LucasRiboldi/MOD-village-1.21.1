@@ -162,7 +162,8 @@ public class MineBunkerFreeGameTest implements FabricGameTest {
         boolean south = side == Side.SOUTH;
         int hall = south ? 1 : 8; // a sala fica do outro lado do corredor
         ServerWorld world = context.getWorld();
-        BlockPos base = context.getAbsolutePos(new BlockPos(0, 1, 0));
+        // O mineiro pisa só dentro da arena de oito blocos: o chunk vizinho pode não estar ativo, e ele pararia lá.
+        BlockPos base = context.getAbsolutePos(new BlockPos(0, 1, south ? 0 : -1));
         BlockPos far = base.add(7, 5, 9);
         UUID colony = UUID.randomUUID();
         MineBunker bunker = new MineBunker(MinecraftTypeAdapter.toColonyPos(base.add(3, 1, hall)), side);

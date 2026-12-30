@@ -33,10 +33,17 @@ VERSIONS = (2, 1)
 
 FLOW_LIMIT = 40
 STALL_LIMIT = 10
-RULE_51_LIMIT = 15
+# O tempo perdido que cada ofício pode ter agora e na versão 1.0 (Regra 51, escolha do autor de 30-12).
+RULE_51_LIMIT = 30
+RULE_51_RELEASE = 20
 WAIT_ALERT = 40
 WORK_TARGET = 70
 PROFESSIONAL_TRAVEL_LIMIT = 15
+
+
+def release_goal(share):
+    """O aviso de quem passa hoje, mas não passaria na 1.0."""
+    return [f"META DA 1.0 ({share:.1f}%, limite {RULE_51_RELEASE}%)"] if RULE_51_RELEASE < share <= RULE_51_LIMIT else []
 
 
 def verdict(profession, pct):
@@ -47,6 +54,8 @@ def verdict(profession, pct):
     said = []
     if profession != "NONE" and rule_51 > RULE_51_LIMIT:
         said.append(f"REGRA 51 ({rule_51:.0f}% ocioso+bloqueado)")
+    if profession != "NONE":
+        said += release_goal(rule_51)
     if profession != "NONE" and pct["wait"] > WAIT_ALERT:
         said.append(f"ESPERA ({pct['wait']:.0f}%)")
     if stall_share > STALL_LIMIT:
@@ -80,6 +89,7 @@ def measured_verdict(row, pct):
     navigation = row.get("navigation_failure", 0)
     if 100 * rule_51 > RULE_51_LIMIT * demand:
         said.append(f"REGRA 51 ({100 * rule_51 / demand:.0f}% ócio+bloqueio+falhas)")
+    said += release_goal(100 * rule_51 / demand)
     if 100 * work < WORK_TARGET * demand:
         said.append(f"TRABALHO EFETIVO ({100 * work / demand:.2f}%, meta ≥ {WORK_TARGET}%)")
     if 100 * travel > PROFESSIONAL_TRAVEL_LIMIT * demand:

@@ -172,7 +172,7 @@ class VillageLogPresenterTest {
         assertEquals(1, lines.size(), lines.toString());
     }
 
-    /** O tempo de cada ofício, com a marca da regra do ócio acima de 15% — ADR-041 #4. */
+    /** O tempo de cada ofício, com a marca da regra do ócio acima do teto da Regra 51 — ADR-041 #4. */
     @Test
     void showsTheTimeOfEachTradeAndMarksTheIdleRule() {
         java.util.Map<String, java.util.Map<com.villagecolony.fabric.work.WorkTime.State, Integer>> window =
@@ -193,7 +193,7 @@ class VillageLogPresenterTest {
         assertEquals(List.of(
                         "Lenhador: trabalho 60% · caminhada 30% · espera 0% · bloqueio 0% · ócio 10% · encalhe 0%",
                         "Fundidor: trabalho 5% · caminhada 0% · espera 0% · bloqueio 0% · ócio 95% · encalhe 0%"
-                                + " — regra do ócio: 95% (teto 15%)"),
+                                + " — regra do ócio: 95% (teto 30%)"),
                 VillageLogPresenter.tradeTime(window));
     }
 

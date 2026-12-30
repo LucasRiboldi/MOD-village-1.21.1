@@ -137,7 +137,7 @@ dele.
 4. Rode `game_report.py`, `time_ledger.py` (com `$env:PYTHONIOENCODING='utf-8'`), `action_report.py`, `cost_ledger.py`,
    `stock_report.py` e `terrain_evolution.py`.
 5. Enumere os erros, com placar (visto em jogo, candidato, aberto), 3 opções e a pergunta. Proponha também como deixar
-   os aldeões mais ativos (Regra 51: parado ≤ 15% por profissão).
+   os aldeões mais ativos (Regra 51: parado ≤ 30% por profissão, e ≤ 20% na 1.0).
 
 ## 7. Como falar com o autor
 

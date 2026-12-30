@@ -32,9 +32,17 @@ class VersionTwoTest(unittest.TestCase):
         self.assertIn("SEM DEMANDA (80%)", said)
         self.assertFalse(any(s.startswith("REGRA 51") for s in said), said)
         self.assertFalse(any(s.startswith(("TRABALHO EFETIVO", "DESLOCAMENTO PROFISSIONAL")) for s in said), said)
-        over_limit = V2.replace("work=14", "work=13").replace("behavior_failure=0", "behavior_failure=1")
+        over_limit = V2.replace("work=14", "work=9").replace("behavior_failure=0", "behavior_failure=5")
         _, _, _, said = summary(over_limit)
-        self.assertTrue(any(s.startswith("REGRA 51 (20%") for s in said), said)
+        self.assertTrue(any(s.startswith("REGRA 51 (40%") for s in said), said)
+
+    def test_between_the_two_limits_only_the_goal_of_the_release_is_missed(self):
+        for work, failure, missed in ((13, 1, False), (12, 2, True)):
+            with self.subTest(failure=failure):
+                line = V2.replace("work=14", f"work={work}").replace("behavior_failure=0", f"behavior_failure={failure}")
+                _, _, _, said = summary(line)
+                self.assertFalse(any(s.startswith("REGRA 51") for s in said), said)
+                self.assertEqual(missed, "META DA 1.0 (25.0%, limite 20%)" in said, said)
 
     def test_empty_or_all_no_demand_does_not_raise_alerts(self):
         for total in (0, 9):
@@ -55,15 +63,20 @@ def shares(work=0, walk=0, wait=0, blocked=0, idle=0, stranded=0):
 
 
 class Rule51Test(unittest.TestCase):
-    """Regra 51 (2026-10-08): ocioso + bloqueado + encalhado acima de 15% reprova."""
+    """Regra 51 (meta de 30-12): ocioso + bloqueado + encalhado acima de 30% reprova."""
 
-    def test_idle_plus_blocked_above_fifteen_fails(self):
+    def test_idle_plus_blocked_above_thirty_fails(self):
         said = time_ledger.verdict("LUMBERJACK", shares(work=10, walk=44, idle=15, blocked=31))
         self.assertTrue(any(s.startswith("REGRA 51 (46%") for s in said), said)
 
-    def test_fifteen_exactly_passes(self):
-        said = time_ledger.verdict("MASON", shares(work=40, walk=45, idle=10, blocked=5))
+    def test_thirty_exactly_passes(self):
+        said = time_ledger.verdict("MASON", shares(work=40, walk=30, idle=20, blocked=10))
         self.assertFalse(any(s.startswith("REGRA 51") for s in said), said)
+        self.assertIn("META DA 1.0 (30.0%, limite 20%)", said)
+
+    def test_just_above_thirty_fails(self):
+        said = time_ledger.verdict("MASON", shares(work=40, walk=29, idle=21, blocked=10))
+        self.assertTrue(any(s.startswith("REGRA 51 (31%") for s in said), said)
 
     def test_waiting_is_an_alert_not_rule_51(self):
         said = time_ledger.verdict("CARPENTER", shares(work=11, walk=28, wait=52, idle=8, blocked=1))
