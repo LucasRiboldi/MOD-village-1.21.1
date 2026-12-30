@@ -328,8 +328,8 @@ final class GroundSmoothing {
         // Regra 292: o minério dentro do chão é chão; a coluna com ele é cortada, e não fica de torre.
         boolean soil = SiteSurroundings.isNaturalOrOre(state) && !state.isOf(Blocks.FARMLAND);
         boolean path = VillageRoad.isPathBlock(state) || StreetSurface.isStreetMaterial(state);
-        boolean villagePiece = BlockProtection.isVillageOriginal(world, at) && !BlockProtection.isVillageStreet(world, at);
-
+        boolean villagePiece = BlockProtection.isVillageOriginal(world, at) && !BlockProtection.isVillageStreet(world, at)
+                && !BlockProtection.isTrapdoorOrnament(world, at); // Regra 796
         return (soil || path) && !villagePiece && !BlockProtection.isColonyBuilt(at)
                 && BlockProtection.mayRegrade(world, at, state);
     }

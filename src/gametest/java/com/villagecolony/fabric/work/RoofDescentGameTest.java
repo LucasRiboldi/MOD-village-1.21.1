@@ -50,10 +50,11 @@ public class RoofDescentGameTest implements FabricGameTest {
         ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(1, 2, 1));
         VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, new BlockPos(5, ROOF + 1, 5));
         villager.setAiDisabled(true);
-        var worker = VillageColonyMod.WORKERS.register(villager.getUuid(), fixture.colony().id());
         fixture.owning(villager.getUuid());
         context.waitAndRun(5, () -> {
             try {
+                // Registrado só aqui: antes, a amostra do próprio jogo podia contar um segundo a mais.
+                var worker = VillageColonyMod.WORKERS.register(villager.getUuid(), fixture.colony().id());
                 for (int second = 1; second < VillagerStuck.ROOF_SAMPLES; second++) {
                     VillagerStuck.sample(world, worker, villager);
                 }

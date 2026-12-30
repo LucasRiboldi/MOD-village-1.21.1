@@ -18,6 +18,13 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.350] — candidata de 2026-12-29
+
+- **Todos os ofícios.** Uma pergunta "há caminho até lá?" não muda mais para onde o trabalhador anda: ele dava meia-volta quando uma porta abria ou um bloco mudava perto (Regra 804).
+- **Plantações da vila.** O nivelamento trata a plantação como construção, na altura do chão dela, e o paredão em volta some (Regra 794).
+- **Frente da porta.** Abóbora, feno, alçapão, fogueira e vaso não contam como chão da entrada, e a altura medida em cima de um objeto é refeita quando ele sai (Regra 795).
+- **Enfeite de alçapão da taiga.** É desmontado e o chão dele é nivelado; o do jogador fica (Regra 796).
+
 ## [0.4.349] — candidata de 2026-12-29
 
 - **Arbustos de fruta doce.** Saem de perto das casas e das ruas, e o que prende um aldeão sai na hora (Regra 792).

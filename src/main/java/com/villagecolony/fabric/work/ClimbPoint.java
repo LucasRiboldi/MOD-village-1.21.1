@@ -12,8 +12,8 @@ import java.util.function.Supplier;
 
 /**
  * O ponto da subida que o mineiro segura até chegar nele — Regra 780. A subida dá um ponto alguns passos à frente de
- * cada lugar, e ele muda a cada bloco andado. Trocar o destino faz o jogo refazer o caminho desde o bloco em que o aldeão
- * se apoia: na beira da cama do bunker isso é o meio dela, e ele voltava para lá sem nunca chegar à porta.
+ * cada lugar, e ele muda a cada bloco andado. Cada troca de destino faz o jogo refazer o caminho; com o ponto seguro ele anda
+ * o lance inteiro de uma vez. A meia-volta para a cama do bunker tem outra causa, na Regra 804.
  */
 final class ClimbPoint {
 

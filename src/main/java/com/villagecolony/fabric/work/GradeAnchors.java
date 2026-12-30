@@ -14,8 +14,10 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.function.IntSupplier;
 
 /** As âncoras que cada estrutura põe no plano de alturas ({@link GradeSurvey}): a faixa em volta e a frente de porta. */
@@ -29,11 +31,22 @@ final class GradeAnchors {
 
     private static final String LARGE_PEN = "colony/large_animal_pen";
 
-    /** Uma estrutura do plano: a caixa, se é da colônia, se é o curral grande, se é obra aberta e se é curral. */
-    record Structure(BlockBox box, boolean colonyBuilt, boolean largePen, boolean open, boolean pen) {
+    /**
+     * Uma estrutura do plano: a caixa, se é da colônia, se é o curral grande, se é obra aberta, se é curral e, na plantação da
+     * vila gerada, a altura do chão dela (Regra 794).
+     */
+    record Structure(BlockBox box, boolean colonyBuilt, boolean largePen, boolean open, boolean pen, OptionalInt farmFloor) {
+
+        Structure(BlockBox box, boolean colonyBuilt, boolean largePen, boolean open, boolean pen) {
+            this(box, colonyBuilt, largePen, open, pen, OptionalInt.empty());
+        }
 
         Structure(BlockBox box, boolean colonyBuilt, boolean largePen) {
             this(box, colonyBuilt, largePen, false, largePen);
+        }
+
+        boolean farm() {
+            return farmFloor.isPresent();
         }
     }
 
@@ -61,13 +74,18 @@ final class GradeAnchors {
             structures.add(new Structure(piece, false, false));
         }
 
+        for (GeneratedVillages.Ground farm : GeneratedVillages.farmGroundsAt(world, hub.getX(), hub.getZ())) {
+            structures.add(new Structure(farm.box(), false, false, false, false, OptionalInt.of(farm.floor())));
+        }
+
         return structures;
     }
 
     /**
      * A faixa em volta da estrutura, na altura da entrada dela, e a frente de cada porta. A entrada é o piso mais baixo
      * das portas, rente à soleira, e fica o mesmo depois de decidido (Regras 650 e 743); sem porta, a base da construção da colônia pronta, ou a mediana do chão da faixa na peça da vila gerada
-     * e na obra aberta, cuja base fica abaixo do chão com a fundação (Regra 368).
+     * e na obra aberta, cuja base fica abaixo do chão com a fundação (Regra 368). A plantação da vila gerada tem a altura do chão
+     * dela, um degrau abaixo da terra arada, e o chão solto dentro da caixa vai junto (Regra 794).
      *
      * @param bases recebe a estrutura com a faixa e as portas dela (ADR-095)
      * @param levels o nível já decidido de cada estrutura
@@ -87,7 +105,7 @@ final class GradeAnchors {
                 int dx = x - minX;
                 int dz = z - minZ;
 
-                if (!covers(box, x, z, 0) && dx >= 0 && dz >= 0 && dx < kinds.length && dz < kinds[0].length
+                if ((structure.farm() || !covers(box, x, z, 0)) && dx >= 0 && dz >= 0 && dx < kinds.length && dz < kinds[0].length
                         && kinds[dx][dz] != GradePlan.Kind.OUT && kinds[dx][dz] != GradePlan.Kind.ANCHOR
                         && (kinds[dx][dz] != GradePlan.Kind.PATH || structure.largePen())) {
                     band.add(new int[] {dx, dz});
@@ -95,7 +113,7 @@ final class GradeAnchors {
             }
         }
 
-        int level = levelOf(structure, entrances, () -> median(band, natural), levels);
+        int level = levelOf(world, structure, entrances, () -> median(band, natural), levels);
 
         for (int[] cell : band) {
             kinds[cell[0]][cell[1]] = GradePlan.Kind.ANCHOR;
@@ -152,16 +170,26 @@ final class GradeAnchors {
         }
     }
 
-    private static int levelOf(Structure structure, List<DoorFronts.Entrance> entrances, IntSupplier ground,
+    /** A altura medida em cima de um objeto, e não no chão, só vale enquanto ele está ali: não fica guardada (Regra 795). */
+    private static int levelOf(ServerWorld world, Structure structure, List<DoorFronts.Entrance> entrances, IntSupplier ground,
                                GradeMemory.Levels levels) {
+        if (structure.farm()) {
+            return structure.farmFloor().getAsInt();
+        }
+
         if (entrances.isEmpty()) {
             return structure.colonyBuilt() && !structure.open() ? structure.box().getMinY()
                     : levels.grounds().computeIfAbsent(structure.box(), ignored -> ground.getAsInt());
         }
 
-        int entry = entrances.stream().mapToInt(DoorFronts.Entrance::level).min().getAsInt();
+        DoorFronts.Entrance lowest = entrances.stream().min(Comparator.comparingInt(DoorFronts.Entrance::level)).get();
+        Integer kept = levels.entries().get(structure.box());
 
-        return structure.open() ? entry : levels.entries().computeIfAbsent(structure.box(), ignored -> entry);
+        if (structure.open() || (kept == null && !GradeGround.isSoil(world.getBlockState(lowest.front())))) {
+            return lowest.level();
+        }
+
+        return levels.entries().computeIfAbsent(structure.box(), ignored -> lowest.level());
     }
 
     /**

@@ -209,7 +209,7 @@ public class GradeSettledGameTest implements FabricGameTest {
         }, List.of());
     }
 
-    private static final class Scene {
+    static final class Scene {
 
         final TestContext context;
         final ServerWorld world;

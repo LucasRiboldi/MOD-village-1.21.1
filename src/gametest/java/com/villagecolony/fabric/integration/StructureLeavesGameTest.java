@@ -38,7 +38,8 @@ public class StructureLeavesGameTest implements FabricGameTest {
         BlockPos trunk = new BlockPos(4, 2, 4);
 
         context.setBlockState(trunk.down(), Blocks.GRASS_BLOCK.getDefaultState());
-        boolean grew = SaplingGenerator.OAK.generate(world, world.getChunkManager().getChunkGenerator(),
+        // Bétula: um carvalho em dez nasce do tamanho grande, com a copa acima do que o teste olha.
+        boolean grew = SaplingGenerator.BIRCH.generate(world, world.getChunkManager().getChunkGenerator(),
                 context.getAbsolutePos(trunk), Blocks.AIR.getDefaultState(), world.getRandom());
         int before = touching(context);
 

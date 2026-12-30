@@ -366,7 +366,7 @@ public class ShepherdHerdingGameTest implements FabricGameTest {
     }
 
     /** Regra 269: quando a coleta acaba sem chegar, tenta o poste permitido mais perto. */
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_deadline_tied_animal", tickLimit = 40)
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "shepherd_deadline_tied_animal", tickLimit = 200)
     public void aDroppedAnimalUsesAnOutdoorPostInsteadOfAHouseFence(TestContext context) {
         ColonyFixture fixture = ColonyFixture.colonyAt(context, new BlockPos(4, 1, 4));
         BlockPos fence = new BlockPos(1, 1, 1);
@@ -380,7 +380,16 @@ public class ShepherdHerdingGameTest implements FabricGameTest {
         CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(4, 1, 3));
         context.getWorld().setTimeOfDay(1_000);
 
-        context.waitAndRun(5, () -> {
+        // A luz do céu debaixo do telhado novo é calculada à parte, e o prazo depende da máquina.
+        int[] ticks = {0};
+        context.forEachRemainingTick(() -> {
+            ticks[0]++;
+
+            if (cow.isRemoved() || ticks[0] < 5
+                    || (ticks[0] < 180 && context.getWorld().isSkyVisible(context.getAbsolutePos(porch).up()))) {
+                return;
+            }
+
             try {
                 fixture.owning(shepherd.getUuid());
                 VillageColonyMod.WORKERS.register(shepherd.getUuid(), fixture.colony().id()).assign(ProfessionType.SHEPHERD);

@@ -5,6 +5,7 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
+import com.villagecolony.fabric.world.GeneratedVillages;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.registry.tag.StructureTags;
@@ -249,7 +250,17 @@ public final class BlockProtection {
         return isInVillagePiece(world, pos, false);
     }
 
+    /** Se a única peça da vila aqui, fora a rua, é o enfeite de alçapão da taiga, que sai para nivelar (Regra 796). */
+    public static boolean isTrapdoorOrnament(ServerWorld world, BlockPos pos) {
+        return isInVillagePiece(world, pos, GeneratedVillages::isTrapdoorOrnament)
+                && !isInVillagePiece(world, pos, element -> !element.contains("/streets/") && !GeneratedVillages.isTrapdoorOrnament(element));
+    }
+
     private static boolean isInVillagePiece(ServerWorld world, BlockPos pos, boolean street) {
+        return isInVillagePiece(world, pos, element -> element.contains("/streets/") == street);
+    }
+
+    private static boolean isInVillagePiece(ServerWorld world, BlockPos pos, java.util.function.Predicate<String> wanted) {
         StructureAccessor structures = world.getStructureAccessor();
 
         if (!structures.hasStructureReferences(pos)) {
@@ -265,7 +276,7 @@ public final class BlockProtection {
         for (net.minecraft.structure.StructurePiece piece : village.getChildren()) {
             if (piece instanceof net.minecraft.structure.PoolStructurePiece pool
                     && piece.getBoundingBox().contains(pos)
-                    && pool.getPoolElement().toString().contains("/streets/") == street) {
+                    && wanted.test(pool.getPoolElement().toString())) {
                 return true;
             }
         }
