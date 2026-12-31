@@ -207,6 +207,31 @@ public class WildHarvestGameTest implements FabricGameTest {
         });
     }
 
+    /** Regra 829: sem nada na roça nem no mato, o Fazendeiro só procura de novo depois de {@link FarmerWork#LOOK_AGAIN} tiques. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wild_harvest_pause", tickLimit = 20)
+    public void theFarmerWithNothingToDoWaitsBeforeLookingAgain(TestContext context) {
+        // Em cima da própria arena: o passo busca o aldeão no mundo, e longe dela ele não é achado.
+        run(context, context.getAbsolutePos(new BlockPos(4, 120, 4)), (world, center, farmer, job, storage) -> {
+            BlockPos cactus = center.add(-2, 1, 0);
+            world.setBlockState(cactus.down(), Blocks.SAND.getDefaultState());
+            stack(world, cactus, Blocks.CACTUS, 3);
+
+            job.lookAgainAt = world.getTime() + 1;
+            FarmerWork.step(world, farmer.getUuid(), job);
+            context.assertTrue(job.target == null, "Regra 829: ele procurou antes do fim da espera");
+
+            job.lookAgainAt = world.getTime();
+            FarmerWork.step(world, farmer.getUuid(), job);
+            context.assertTrue(job.target != null, "Regra 829: passada a espera, o cacto não foi visto");
+
+            FarmerWork.release(farmer.getUuid(), job);
+            world.setBlockState(cactus.up(), Blocks.AIR.getDefaultState());
+            FarmerWork.step(world, farmer.getUuid(), job);
+            context.assertTrue(job.target == null && job.lookAgainAt == world.getTime() + FarmerWork.LOOK_AGAIN,
+                    "Regra 829: sem nada a colher, ele não esperou: " + job.target);
+        });
+    }
+
     private interface Scene {
         void play(ServerWorld world, BlockPos middle, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage);
     }

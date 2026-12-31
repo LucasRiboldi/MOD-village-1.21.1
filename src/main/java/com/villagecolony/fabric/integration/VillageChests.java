@@ -3,6 +3,7 @@ package com.villagecolony.fabric.integration;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
+import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.core.colony.service.VillageDetector;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.storage.model.VillageChestRule;
@@ -153,7 +154,8 @@ public final class VillageChests {
             ServerWorld world, Colony colony, List<ColonyPos> known) {
 
         List<ColonyPos> found = new ArrayList<>();
-        Set<ColonyPos> claimed = new HashSet<>();
+        Set<ColonyPos> claimed = new HashSet<>(known);
+        List<Building> bigHouses = BigHouseFoundation.houses();
 
         for (WorkerStorage storage : VillageColonyMod.STORAGES.all()) {
             claimed.add(storage.chestPosition());
@@ -174,14 +176,14 @@ public final class VillageChests {
 
             ColonyPos at = MinecraftTypeAdapter.toColonyPos(pos);
 
-            if (known.contains(at) || found.contains(at) || claimed.contains(at)) {
+            if (claimed.contains(at)) {
                 continue;
             }
 
             // Os sete baús da BigHouseMOD pertencem aos moradores dela.
             // Sem este filtro, a casa nova vira estoque público antes que
             // a fundação termine de registrar os sete trabalhadores.
-            if (BigHouseFoundation.containsHouseBlock(pos)) {
+            if (bigHouses.stream().anyMatch(house -> house.contains(at))) {
                 continue;
             }
 

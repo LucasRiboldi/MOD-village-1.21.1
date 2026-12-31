@@ -50,10 +50,18 @@ public final class ColonyChests {
      * <p>Empate é resolvido pela posição, e não deixado ao acaso: duas
      * colônias com o mesmo mapa precisam crescer igual entre sessões,
      * senão o relatório de uma não explica a outra.
+     *
+     * <p>Dentro de uma procura de {@link ChestCounts}, a mesma lista é montada uma vez (Regra 830).
      */
     public static List<ColonyPos> nearestFirst(
             ServerWorld world, UUID colonyId, ColonyPos from) {
+        return new ArrayList<>(ChestCounts.once(new Nearest(colonyId, from), () -> readNearestFirst(world, colonyId, from)));
+    }
 
+    private record Nearest(UUID colonyId, ColonyPos from) {
+    }
+
+    private static List<ColonyPos> readNearestFirst(ServerWorld world, UUID colonyId, ColonyPos from) {
         List<ColonyPos> chests = new ArrayList<>();
         Optional<Colony> colony = VillageColonyMod.COLONIES.find(colonyId);
 

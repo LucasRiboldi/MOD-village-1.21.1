@@ -238,6 +238,19 @@ public class LeftTrunksGameTest implements FabricGameTest {
 
             context.assertTrue(LeftTrunks.find(world, fixture.colony()).filter(trunk::equals).isPresent(),
                     "Regra 553: o tronco sem copa ficou para outra passada, ou a relva do lado o salvou");
+
+            // Regra 828: depois da primeira olhada só a coluna mudada é lida, e a sobra nova aparece do mesmo jeito.
+            for (int y = 0; y < 7; y++) {
+                world.setBlockState(trunk.up(y), Blocks.AIR.getDefaultState(), 18);
+            }
+            context.assertTrue(LeftTrunks.find(world, fixture.colony()).isEmpty(), "Regra 828: o tronco cortado continuou na conta");
+
+            BlockPos later = trunk.add(-6, 0, -6);
+            for (int y = 0; y < 7; y++) {
+                world.setBlockState(later.up(y), Blocks.SPRUCE_LOG.getDefaultState(), 18);
+            }
+            context.assertTrue(LeftTrunks.find(world, fixture.colony()).filter(later::equals).isPresent(),
+                    "Regra 828: o tronco que apareceu depois da primeira olhada não foi visto");
         } finally {
             fixture.cleanUp();
             platform(world, origin, false);

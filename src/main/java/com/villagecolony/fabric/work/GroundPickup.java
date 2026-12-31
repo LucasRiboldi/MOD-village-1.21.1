@@ -118,14 +118,18 @@ public final class GroundPickup {
             if (!(world.getEntity(worker.villagerId()) instanceof VillagerEntity villager) || !villager.isAlive()) {
                 continue;
             }
+            List<ItemEntity> near = world.getEntitiesByClass(ItemEntity.class,
+                    villager.getBoundingBox().expand(PASSING_REACH),
+                    drop -> drop.isAlive() && villager.squaredDistanceTo(drop) <= PASSING_REACH * PASSING_REACH);
+            if (near.isEmpty()) {
+                continue; // sem item no chão, os baús não são lidos (Regra 830)
+            }
             List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(),
                     MinecraftTypeAdapter.toColonyPos(villager.getBlockPos()));
             if (chests.isEmpty()) {
                 continue;
             }
-            for (ItemEntity item : world.getEntitiesByClass(ItemEntity.class,
-                    villager.getBoundingBox().expand(PASSING_REACH),
-                    drop -> drop.isAlive() && villager.squaredDistanceTo(drop) <= PASSING_REACH * PASSING_REACH)) {
+            for (ItemEntity item : near) {
                 if (ItemCeiling.stops(colony.id(), item.getStack().getItem())
                         || EarthSurplus.full(world, chests, item.getStack().getItem())) {
                     continue;

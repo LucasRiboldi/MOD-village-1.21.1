@@ -78,6 +78,7 @@ sessões em `villagecolony/supply-gaps.jsonl`).
 
 ```bash
 python scripts/biome_sim.py desert taiga fixed-forest --days 2
+python scripts/biome_sim.py fixed-desert --days 5 --terrain   # com o registro do terreno ligado, para medir o peso
 ```
 
 Cada alvo gera `run/biome-sim/reports/<alvo>/` com log, diário, faltas e o mesmo

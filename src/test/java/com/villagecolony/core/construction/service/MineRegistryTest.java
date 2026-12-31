@@ -52,6 +52,32 @@ class MineRegistryTest {
         assertEquals(0, other.arm(0).cut());
     }
 
+    /** Regra 830: a lista de todas as minas só é refeita quando o registro muda, e nunca fica velha. */
+    @Test
+    void theListOfAllMinesFollowsEveryChange() {
+        MineRegistry registry = new MineRegistry();
+        UUID first = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+
+        assertTrue(registry.all().isEmpty());
+        Mine mine = registry.open(first, shaft());
+        assertEquals(java.util.List.of(mine), registry.all());
+        assertSame(registry.all(), registry.all(), "sem mudança, a lista foi refeita");
+
+        Mine second = registry.open(other, MineShaft.from(new ColonyPos(-40, 64, 0), Side.WEST));
+        assertEquals(java.util.List.of(mine, second), registry.all());
+
+        registry.absorb(other, first);
+        assertEquals(java.util.List.of(mine, second), registry.all());
+
+        registry.removeOfColony(first);
+        assertTrue(registry.all().isEmpty());
+
+        registry.open(first, shaft());
+        registry.clear();
+        assertTrue(registry.all().isEmpty());
+    }
+
     @Test
     void aColonyWithoutAMineHasNone() {
         assertTrue(new MineRegistry().of(UUID.randomUUID()).isEmpty());

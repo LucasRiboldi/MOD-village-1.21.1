@@ -14,7 +14,11 @@ Só o que está aberto, por ordem de importância para a versão 1.0. O que foi 
 - [ ] 🔴 **Jogar a 0.4.356** no deserto e na taiga (opção B do autor, 31-12): arenito, lã, moagem, casa com degrau, placa, mudas
   e tochas (Regras 821 a 827). Causas e placar na
   [auditoria](docs/testing/relatorios/jogo-20261231-0814-04355-deserto-taiga-auditoria.md).
-- [ ] 🔴 **0.4.357, peso do mod:** a vila para de reler o que não mudou (opção B do autor, 31-12) (M).
+- [ ] 🔴 **Jogar a 0.4.357:** o peso do mod não pode crescer com os dias de vila (Regras 828 a 830, ADR-114). Conferir com
+  `cost_ledger.py`; na simulação caiu de 1,42 para 0,58 ms por tique.
+- [ ] 🟠 Leituras que seguem por intervalo: ruas (`RoadGraphRefresh`, 0,10 ms por tique), camas sem saída (pico de 145 a 188 ms por noite),
+  procura de lote (pico de 220 ms), ciclo da vila (pico de 150 a 300 ms), `PenEscape.check` e `PenFoxes.tick`. São candidatas a usar o
+  aviso de bloco mudado (`ColumnChanges`) (M).
 - [ ] 🔴 **0.4.358, vila que cresce com o povo** (opção B do autor, 31-12): nascimento conforme as camas; currais e plantações por
   habitante; armazém por tipo, sem placa e com telhado; um Mineiro na escadaria e um por andar, se houver Mineiros; golem contra
   raposa, lobo e urso; registro de quem mata o rebanho; colheita semanal de baga, mel, melancia e abóbora (G).

@@ -17,8 +17,9 @@ bloco, portas e portões observados, e opções geométricas de corte ou aterro.
 topo sem folhas e chega a três acima do topo medido. Se houver cobertura alta, procura o chão até 48 blocos abaixo
 desse topo. Dentro da pegada conhecida de uma estrutura inclui a faixa da construção com folga. O quadro guarda a caixa, o centro, as construções com suas pegadas e o grafo de ruas.
 
-Uma rodada tem duas passadas, depois das ações do tique, com até 64 colunas por tique e orçamento de leitura de 2 ms
-conferido entre colunas. Ela compara medições, limites, estruturas e ruas. Coluna em chunk descarregado fica pendente.
+A primeira rodada lê a vila inteira, depois das ações do tique, com até 64 colunas por tique e orçamento de leitura de 2 ms
+conferido entre colunas. As seguintes releem só as colunas que mudaram (Regra 828, ADR-114), e a coluna que muda no meio da
+leitura é lida de novo na mesma rodada. Ela compara limites, estruturas e ruas. Coluna em chunk descarregado fica pendente.
 Quadro divergente fica sinalizado. Uma mudança nas caixas das estruturas também: o quadro sai com as estruturas do começo da leitura (Regra 618). O limite é 262.144
 colunas por vila. A próxima rodada automática começa depois de 200 tiques e aguarda outras vilas ativadas se houver fila.
 A data e os tiques delimitam a janela. Mudanças desfeitas entre leituras podem passar despercebidas.

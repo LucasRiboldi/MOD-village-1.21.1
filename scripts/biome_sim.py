@@ -430,7 +430,7 @@ def measure_ground(report, x, z, half=50):
     print(f"  solo: {line}")
 
 
-def simulate(name, days, seed, keep_world, near=(0, 0), snapshot=False):
+def simulate(name, days, seed, keep_world, near=(0, 0), snapshot=False, terrain=False):
     mode, biome, locate, place = TARGETS[name]
     level = f"sim-{name}"
     password = secrets.token_hex(12)
@@ -481,8 +481,14 @@ def simulate(name, days, seed, keep_world, near=(0, 0), snapshot=False):
         # A área forçada cresce com a caixa da vila (D4): o que passa dos 96 blocos também é simulado.
         forced = [(x - 96, z - 96, x + 96, z + 96)]
 
+        recording = [not terrain]
+
         def grow():
             forced[0] = grow_forced(rcon, latest, forced[0])
+
+            if not recording[0]:
+                answer = rcon.run(f"execute positioned {x} 64 {z} run vc terreno_historico ligar")
+                recording[0] = "Histórico ligado" in answer
 
         wait_game_ticks(rcon, days * 24000, process, timeout=days * 24000, grow=grow)
         after = villagers_near(rcon, x, z)
@@ -559,6 +565,8 @@ def main(argv):
     parser.add_argument("--keep-world", action="store_true", help="não apaga o mundo depois")
     parser.add_argument("--snapshot", action="store_true",
                         help="guarda as regiões do dia 0 e do fim no relatório (para o village_map.py)")
+    parser.add_argument("--terrain", action="store_true",
+                        help="liga o registro do terreno, como no jogo do autor (/vc terreno_historico ligar)")
     parser.add_argument("--near", default="0,0",
                         help="X,Z de onde procurar a vila: a do jogo do autor, com a mesma --seed")
     args = parser.parse_args(argv)
@@ -579,7 +587,7 @@ def main(argv):
     for name in chosen:
         try:
             summary[name] = simulate(name, args.days, args.seed, args.keep_world,
-                                     tuple(int(v) for v in args.near.split(",")), args.snapshot)
+                                     tuple(int(v) for v in args.near.split(",")), args.snapshot, args.terrain)
         except Exception as failure:  # um alvo que falha não derruba os outros
             print(f"[{name}] FALHOU: {failure}")
             summary[name] = {"falha": str(failure)}

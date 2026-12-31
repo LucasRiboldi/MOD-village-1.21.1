@@ -67,6 +67,8 @@ public final class FarmerWork {
      */
     private static final int STALL_LIMIT = com.villagecolony.core.coordination.WorkRescue.LIMIT;
 
+    /** Sem nada a fazer na roça nem no mato, ele procura de novo só daqui a este tanto de tiques (Regra 829). */
+    static final int LOOK_AGAIN = 20;
     private static final Map<UUID, Job> JOBS = new HashMap<>();
 
     static final String SUBJECT = "farmer";
@@ -117,6 +119,9 @@ public final class FarmerWork {
 
         /** Até quando a roça dele fica sem ser relida — {@link OwnFarm#QUIET_TICKS}. */
         long ownFarmQuietUntil;
+
+        /** Até quando ele não procura de novo, por não ter achado nada (Regra 829). */
+        long lookAgainAt;
 
         /**
          * Se ele saiu do lugar, e há quanto tempo não sai — 2026-09-03.
@@ -251,7 +256,7 @@ public final class FarmerWork {
         }
     }
 
-    private static void step(ServerWorld world, UUID workerId, Job job) {
+    static void step(ServerWorld world, UUID workerId, Job job) {
         Entity entity = world.getEntity(workerId);
 
         if (!(entity instanceof VillagerEntity villager)) {
@@ -266,6 +271,7 @@ public final class FarmerWork {
 
         FarmIrrigation.checkOnFirstRound(world, job.task.colonyId(), villager);
         if (job.target == null) {
+            if (world.getTime() < job.lookAgainAt) return;
             // Ao lado do baú ele cozinha primeiro; de longe, só sem nada na roça (Regra 785).
             if (FarmerKitchen.aim(world, villager, job, storage.get())) {
                 return;
@@ -285,6 +291,7 @@ public final class FarmerWork {
                     && !FarmerCompost.tend(world, villager, job.task.colonyId(), storage.get())) {
                 LargeFarmPlans.nothingToDo(job.task.colonyId(), world.getTime());
                 FarmRound.nothingLeft(world, workerId);
+                job.lookAgainAt = world.getTime() + LOOK_AGAIN; // Regra 829
             }
 
             return;

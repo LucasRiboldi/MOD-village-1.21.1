@@ -41,7 +41,7 @@ final class LeftTrunks {
         }
 
         // A vila inteira de uma vez (Regra 553); a varredura em anéis só serve ao tronco pelado debaixo de outra copa.
-        Optional<BlockPos> bare = BareTrunks.nearest(world, box.get(), center, left);
+        Optional<BlockPos> bare = BareTrunks.nearest(world, colony.id(), box.get(), center, left);
 
         if (bare.isPresent()) {
             return bare;

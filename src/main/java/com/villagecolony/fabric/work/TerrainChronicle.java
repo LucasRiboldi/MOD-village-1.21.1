@@ -3,6 +3,7 @@ package com.villagecolony.fabric.work;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ColonyPos;
+import com.villagecolony.fabric.integration.ColumnChanges;
 import com.villagecolony.fabric.work.TerrainChronicleCapture.Column;
 import com.villagecolony.fabric.work.TerrainChronicleCapture.Layout;
 import com.villagecolony.fabric.world.TickCost;
@@ -36,52 +37,10 @@ import static net.minecraft.server.command.CommandManager.literal;
 /** Medição opcional do save, sem chamadas de planejamento ou escrita no terreno. ADR-090. */
 public final class TerrainChronicle {
     private static final int MAX_COLUMNS = 262_144;
-    private static final int COLUMNS_PER_TICK = 64;
-    private static final long READ_BUDGET_NS = 2_000_000L;
     private static final long INTERVAL = 200;
 
     /** Quantos quadros seguidos um pedido faz, no máximo (Regra 618). */
     private static final int MAX_SERIES = 60;
-
-    private static final class Survey {
-        private final Colony colony;
-        private final Layout layout;
-        private final long firstTick;
-        private final Column[] first;
-        private final Column[] second;
-        private Column[] pass;
-        private int cursor;
-        private boolean stable = true;
-
-        private Survey(Colony colony, Layout layout, long now) {
-            this.colony = colony;
-            this.layout = layout;
-            firstTick = now;
-            first = new Column[(int) layout.size()];
-            second = new Column[first.length];
-            pass = first;
-        }
-
-        private boolean advance(ServerWorld world, Map<BlockState, String> names) {
-            long deadline = System.nanoTime() + READ_BUDGET_NS;
-            for (int n = 0; n < COLUMNS_PER_TICK && (n == 0 || System.nanoTime() < deadline); n++) {
-                var column = TerrainChronicleCapture.read(world, layout, cursor, names);
-                pass[cursor] = column;
-                if (pass == second && !column.equals(first[cursor])) {
-                    stable = false;
-                }
-                if (++cursor != pass.length) {
-                    continue;
-                }
-                if (pass == second) {
-                    return true;
-                }
-                pass = second;
-                cursor = 0;
-            }
-            return false;
-        }
-    }
 
     private static final class Journal {
         private final Path directory;
@@ -89,6 +48,8 @@ public final class TerrainChronicle {
         private long next;
         private Layout layout;
         private Column[] columns;
+        /** A última leitura, escrita ou não: a seguinte só relê o que mudou depois dela (Regra 828). */
+        private @org.jspecify.annotations.Nullable TerrainSurvey known;
         private boolean stable;
         private int asked;
         private long recordedAt;
@@ -101,23 +62,24 @@ public final class TerrainChronicle {
             this.revision = revision;
         }
 
-        private void publish(String colony, String dimension, Survey survey, Layout end, long now) {
-            boolean consistent = survey.stable && survey.layout.equals(end);
+        private void publish(String colony, String dimension, TerrainSurvey survey, Layout end, long now) {
+            Column[] read = survey.columns();
+            boolean consistent = survey.stable() && survey.layout.equals(end);
             // A obra que mudou no meio não descarta a leitura: o quadro sai com as estruturas dela, como instável (Regra 618).
             Layout seen = survey.layout.structures().equals(end.structures()) ? end : survey.layout;
-            boolean changed = !seen.equals(layout) || consistent != stable || !Arrays.equals(survey.second, columns);
+            boolean changed = !seen.equals(layout) || consistent != stable || !Arrays.equals(read, columns);
             if (!TerrainChronicleFiles.isDue(changed, asked > 0, now - recordedAt)) {
                 return;
             }
             Column[] previous = layout != null && layout.bounds().equals(seen.bounds()) ? columns : null;
             long preceding = revision;
             long number = preceding + 1;
-            var written = new Published(number, seen, survey.second, consistent, now);
+            var written = new Published(number, seen, read, consistent, now);
             // As portas do último plano do Zelador, lidas aqui no tique do servidor (Regra 653).
             var doors = GradeMemory.doorsOf(survey.colony.id());
             writer = CompletableFuture.runAsync(() -> {
                 var frame = TerrainChronicleFiles.frame(colony, dimension, number, preceding, survey.firstTick, now,
-                        consistent, seen, previous, survey.second, doors);
+                        consistent, seen, previous, read, doors);
                 try {
                     TerrainChronicleFiles.write(directory, frame);
                     written.summary = frame.summary();
@@ -198,7 +160,7 @@ public final class TerrainChronicle {
     private static final class Session {
         private final Map<UUID, Journal> journals = new LinkedHashMap<>();
         private final Map<BlockState, String> names = new HashMap<>();
-        private Survey scan;
+        private TerrainSurvey scan;
         private Journal current;
         private boolean restored;
     }
@@ -275,6 +237,7 @@ public final class TerrainChronicle {
                     session.scan = null;
                     session.current = null;
                 }
+                ColumnChanges.stop(id);
                 if (journal != null && journal.writer == null) {
                     session.journals.remove(id);
                 }
@@ -289,8 +252,7 @@ public final class TerrainChronicle {
                         + (frames == 1 ? " quadro" : " quadros") + ". O resultado aparece aqui."), false);
             } else {
                 var scan = session.current == journal ? session.scan : null;
-                String status = scan == null ? journal.message : "medindo, passagem "
-                        + (scan.pass == scan.first ? "1" : "2") + "/2, " + scan.cursor + "/" + scan.pass.length;
+                String status = scan == null ? journal.message : "medindo, faltam " + scan.left() + " colunas";
                 source.sendFeedback(() -> Text.literal(status + ". Pasta: " + directory), false);
             }
             return 1;
@@ -321,13 +283,14 @@ public final class TerrainChronicle {
         ServerWorld world = server.getOverworld();
         long now = world.getTime();
         if (live.scan != null) {
-            Survey scan = live.scan;
+            TerrainSurvey scan = live.scan;
             if (!scan.advance(world, live.names)) {
                 return;
             }
             Journal journal = live.current;
             live.current = null;
             live.scan = null;
+            journal.known = scan;
             if (scan.colony.isActive() && scan.colony.bounds().filter(scan.layout.bounds()::equals).isPresent()) {
                 Layout end = TerrainChronicleCapture.layout(world, scan.colony);
                 journal.publish(scan.colony.id().toString(), world.getRegistryKey().getValue().toString(), scan, end, now);
@@ -362,7 +325,7 @@ public final class TerrainChronicle {
             UUID id = entry.getKey();
             iterator.remove();
             live.journals.put(id, journal);
-            live.scan = new Survey(colony.orElseThrow(), layout, now);
+            live.scan = new TerrainSurvey(world, colony.orElseThrow(), layout, journal.known, now);
             live.current = journal;
             return;
         }

@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.fabric.integration.ChestCounts;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.colony.model.VillageBounds;
@@ -144,6 +145,11 @@ final class WildHarvest {
 
     private static boolean aim(ServerWorld world, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage,
                                int kitchenReach) {
+        return ChestCounts.counting(() -> search(world, farmer, job, storage, kitchenReach));
+    }
+
+    private static boolean search(ServerWorld world, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage,
+                                  int kitchenReach) {
         Optional<Colony> colony = VillageColonyMod.COLONIES.find(job.task.colonyId());
 
         if (colony.isEmpty() || colony.get().bounds().isEmpty()) {

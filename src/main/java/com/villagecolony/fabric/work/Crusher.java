@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.work;
 
+import com.villagecolony.fabric.integration.ChestCounts;
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.coordination.LastShortage;
@@ -200,7 +201,8 @@ public final class Crusher {
      * fundidor sem areia vai ajudar outro ofício ({@link SmelterGathers}).
      */
     public static boolean covers(ServerWorld world, Colony colony) {
-        return hasMasonAndStone(world, colony) && sandFromStone(world, colony) >= sandShortAhead(world, colony);
+        return ChestCounts.counting(() -> ChestCounts.once(List.of(Crusher.class, colony.id()),
+                () -> hasMasonAndStone(world, colony) && sandFromStone(world, colony) >= sandShortAhead(world, colony)));
     }
 
     /** A areia que o cascalho, a terra de sobra e a rocha guardada ainda rendem, fora a rocha que vira arenito (Regra 823). */

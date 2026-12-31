@@ -164,12 +164,12 @@ public final class MinecraftTypeAdapter {
      * não é recurso que a colônia acompanhe, e isso é o normal.
      */
     private static Optional<ResourceType> byName(Item item) {
-        return Optional.ofNullable(RESOURCES_BY_NAME.get(Registries.ITEM.getId(item).getPath().toUpperCase(Locale.ROOT)));
+        return Optional.ofNullable(RESOURCES_BY_PATH.get(Registries.ITEM.getId(item).getPath()));
     }
 
-    /** Sem a exceção do {@code valueOf}: o mineiro pergunta por todo bloco que quebra, e quase nenhum é recurso. */
-    private static final java.util.Map<String, ResourceType> RESOURCES_BY_NAME = java.util.Arrays.stream(ResourceType.values())
-            .collect(java.util.stream.Collectors.toUnmodifiableMap(ResourceType::name, type -> type));
+    /** Pelo nome do item, sem converter letra a cada pergunta: o mineiro pergunta por todo bloco que quebra (Regra 830). */
+    private static final java.util.Map<String, ResourceType> RESOURCES_BY_PATH = java.util.Arrays.stream(ResourceType.values())
+            .collect(java.util.stream.Collectors.toUnmodifiableMap(type -> type.name().toLowerCase(Locale.ROOT), type -> type));
 
     /**
      * O lado do horizonte do jogo, no vocabulário do Core.
@@ -270,6 +270,13 @@ public final class MinecraftTypeAdapter {
      * versão que o renomeou.
      */
     public static Optional<Item> toItem(ResourceType resource) {
+        // Quase sempre é o item de mesmo nome; a procura no registro inteiro fica para os outros (Regra 830).
+        Item named = Registries.ITEM.get(net.minecraft.util.Identifier.ofVanilla(resource.name().toLowerCase(Locale.ROOT)));
+
+        if (toResourceType(named).filter(resource::equals).isPresent()) {
+            return Optional.of(named);
+        }
+
         for (Item candidate : Registries.ITEM) {
             if (toResourceType(candidate).filter(resource::equals).isPresent()) {
                 return Optional.of(candidate);

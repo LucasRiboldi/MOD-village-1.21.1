@@ -81,8 +81,16 @@ public final class MineStair {
         return Math.min(SECTORS - 1, (int) Math.floor(degrees / (360.0 / SECTORS)));
     }
 
-    /** As colunas do anel no setor {@code sector}, como deslocamentos {@code {dx, dz}} do centro. */
+    /** As colunas de cada setor, contadas uma vez: a geometria nunca muda (Regra 830). */
+    private static final List<List<int[]>> COLUMNS =
+            java.util.stream.IntStream.range(0, SECTORS).mapToObj(MineStair::columnsOf).toList();
+
+    /** As colunas do anel no setor {@code sector}, como deslocamentos {@code {dx, dz}} do centro; ninguém as altera. */
     public static List<int[]> columns(int sector) {
+        return COLUMNS.get(sector);
+    }
+
+    private static List<int[]> columnsOf(int sector) {
         List<int[]> columns = new ArrayList<>();
         for (int dx = -OUTER; dx <= OUTER; dx++) {
             for (int dz = -OUTER; dz <= OUTER; dz++) {

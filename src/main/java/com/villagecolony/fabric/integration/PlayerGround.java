@@ -72,6 +72,7 @@ public final class PlayerGround {
     private static void add(long column) {
         COLUMNS.remove(column);
         COLUMNS.add(column);
+        ColumnChanges.changed((int) (column >> 32), (int) column);
 
         if (COLUMNS.size() > MAX_COLUMNS) {
             Iterator<Long> oldest = COLUMNS.iterator();

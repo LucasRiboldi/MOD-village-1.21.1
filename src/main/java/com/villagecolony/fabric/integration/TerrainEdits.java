@@ -30,6 +30,7 @@ public final class TerrainEdits {
     /** Alguém ({@link #PLAYER}, {@link #MOD} ou {@link #WORLD}) mexeu num bloco desta coluna. */
     public static void record(BlockPos pos, int who) {
         COLUMNS.merge(BlockPos.asLong(pos.getX(), 0, pos.getZ()), who, (before, now) -> before | now);
+        ColumnChanges.changed(pos.getX(), pos.getZ());
     }
 
     /** Quem mexeu nesta coluna, somado em bits; 0 se ninguém. */

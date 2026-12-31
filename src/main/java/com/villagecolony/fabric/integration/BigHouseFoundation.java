@@ -150,10 +150,15 @@ public final class BigHouseFoundation {
     public static boolean containsHouseBlock(BlockPos position) {
         ColonyPos at = MinecraftTypeAdapter.toColonyPos(position);
 
+        return houses().stream().anyMatch(building -> building.contains(at));
+    }
+
+    /** As BigHouseMOD registradas. */
+    static List<Building> houses() {
         return VillageColonyMod.BUILDINGS.all().stream()
                 .filter(building -> building.blueprint().equals(
                         StructureBlueprintReader.BIG_HOUSE_MOD))
-                .anyMatch(building -> building.contains(at));
+                .toList();
     }
 
     /**

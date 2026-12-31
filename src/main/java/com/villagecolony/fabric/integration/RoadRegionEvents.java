@@ -106,6 +106,7 @@ public final class RoadRegionEvents {
             return;
         }
 
+        ColumnChanges.changed(pos.getX(), pos.getZ()); // Regra 828
         FreeZoneMap.treeChanged(pos, before, after);
         StructureLeaves.changed(pos, before, after);
         PlayerChests.changed(pos, before, after);

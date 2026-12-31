@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 
@@ -40,24 +39,13 @@ public final class ConstructionProject {
 
     private final Blueprint blueprint;
 
-    /**
-     * O canto do projeto no mundo.
-     *
-     * <p>Toda posição do blueprint é somada a esta. Não muda: mover uma
-     * obra em curso deixaria metade da casa no lugar antigo.
-     */
+    /** O canto do projeto no mundo, somado a toda posição da planta. Não muda: metade da casa ficaria no lugar antigo. */
     private final ColonyPos origin;
 
     /** As posições do projeto que ainda não foram construídas. */
     private final List<BlueprintBlock> remaining;
 
-    /**
-     * Peças que continuam na planta, mas aguardam uma mudança no apoio.
-     *
-     * <p>Não é progresso persistido: o mundo continua sendo a fonte do
-     * que está de pé. Este registro só evita reservar um construtor de
-     * novo para a mesma tentativa física que já falhou.
-     */
+    /** Peças da planta que aguardam uma mudança no apoio, para não repetir a tentativa que falhou. Não vai para o save. */
     private final Map<ColonyPos, DeferredPiece> deferred = new LinkedHashMap<>();
 
     /** Falhas ao pôr antes de a peça ser pulada — ADR-036 item 6. */
@@ -226,6 +214,15 @@ public final class ConstructionProject {
 
     public ConstructionState state() {
         return state;
+    }
+
+    /** Se esta posição está na caixa da obra, a mesma de {@link Building#of(ConstructionProject)}. */
+    public boolean covers(ColonyPos at) {
+        ColonyPos size = blueprint.size();
+
+        return at.x() >= origin.x() && at.x() < origin.x() + size.x()
+                && at.y() >= origin.y() && at.y() < origin.y() + size.y()
+                && at.z() >= origin.z() && at.z() < origin.z() + size.z();
     }
 
     /**

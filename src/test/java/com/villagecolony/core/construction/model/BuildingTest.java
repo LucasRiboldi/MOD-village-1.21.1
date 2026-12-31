@@ -56,7 +56,19 @@ class BuildingTest {
                 new BlueprintBlock(new ColonyPos(4, 2, 6), PLANKS)));
         ColonyPos origin = new ColonyPos(100, 64, 200);
 
-        Building building = Building.of(ConstructionProject.plan(UUID.randomUUID(), blueprint, origin));
+        ConstructionProject project = ConstructionProject.plan(UUID.randomUUID(), blueprint, origin);
+        Building building = Building.of(project);
+
+        // A obra responde pela mesma caixa, sem criar a construção (Regra 830).
+        for (int x = 99; x <= 105; x++) {
+            for (int y = 63; y <= 67; y++) {
+                for (int z = 199; z <= 207; z++) {
+                    ColonyPos at = new ColonyPos(x, y, z);
+
+                    assertEquals(building.contains(at), project.covers(at), () -> "caixa da obra em " + at);
+                }
+            }
+        }
 
         assertEquals(origin, building.min());
         assertEquals(new ColonyPos(104, 66, 206), building.max());

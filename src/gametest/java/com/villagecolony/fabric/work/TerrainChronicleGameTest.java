@@ -445,4 +445,112 @@ public class TerrainChronicleGameTest implements FabricGameTest {
         }
         context.complete();
     }
+
+    /**
+     * Regra 828 (autor 31-12: "lugares que já funcionam não precisam ser lidos para sempre"): a segunda leitura lê só a coluna que
+     * mudou e a pegada da construção nova, e o resultado é o mesmo da vila lida inteira.
+     */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 40)
+    public void theSecondSurveyReadsOnlyWhatChanged(TestContext context) {
+        var world = context.getWorld();
+        var base = remote(context, 2_770_000);
+        var fixture = ColonyFixture.colonyAtWorld(base.up());
+        var colony = fixture.colony();
+        force(world, base, true);
+        try {
+            for (int x = 0; x < 8; x++) {
+                for (int z = 0; z < 8; z++) {
+                    world.setBlockState(base.add(x, 0, z), Blocks.STONE.getDefaultState());
+                }
+            }
+            var plain = layout(base, 8, 8, List.of());
+            var first = survey(world, colony, plain, null);
+            context.assertTrue(first.read() == 64 && first.stable(), "a primeira leitura leu " + first.read() + " de 64 colunas");
+
+            var quiet = survey(world, colony, plain, first);
+            context.assertTrue(quiet.read() == 0, "Regra 828: sem mudança, a vila foi relida: " + quiet.read() + " colunas");
+
+            world.setBlockState(base.add(3, 1, 5), Blocks.STONE.getDefaultState());
+            var one = survey(world, colony, plain, quiet);
+            context.assertTrue(one.read() == 1, "Regra 828: um bloco mudado releu " + one.read() + " colunas");
+            context.assertTrue(first.columns()[3 * 8 + 5].ground() == base.getY(), "a leitura anterior foi alterada pela nova");
+            assertSameAsWhole(context, world, plain, one);
+
+            var house = new Structure("house", "house", pos(base.add(1, 1, 1)), pos(base.add(2, 3, 3)), true);
+            var built = layout(base, 8, 8, List.of(house));
+            var raised = survey(world, colony, built, one);
+            context.assertTrue(raised.read() == 6, "Regra 828: a construção nova de 2 por 3 releu " + raised.read() + " colunas");
+            assertSameAsWhole(context, world, built, raised);
+
+            var gone = survey(world, colony, plain, raised);
+            context.assertTrue(gone.read() == 6, "Regra 828: a construção tirada releu " + gone.read() + " colunas");
+            assertSameAsWhole(context, world, plain, gone);
+        } finally {
+            com.villagecolony.fabric.integration.ColumnChanges.stop(colony.id());
+            for (BlockPos at : BlockPos.iterate(base, base.add(7, 1, 7))) {
+                world.setBlockState(at, Blocks.AIR.getDefaultState());
+            }
+            fixture.cleanUp();
+            force(world, base, false);
+        }
+        context.complete();
+    }
+
+    /** Regra 828: a coluna que muda enquanto a vila é lida é lida de novo no fim, e a leitura sai marcada como instável. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "terrain_chronicle", tickLimit = 40)
+    public void theColumnChangedDuringTheSurveyIsReadAgain(TestContext context) {
+        var world = context.getWorld();
+        var base = remote(context, 2_780_000);
+        var fixture = ColonyFixture.colonyAtWorld(base.up());
+        var colony = fixture.colony();
+        force(world, base, true);
+        try {
+            world.setBlockState(base, Blocks.STONE.getDefaultState());
+            var plain = layout(base, 11, 11, List.of());
+            var names = new HashMap<BlockState, String>();
+            var scan = new TerrainSurvey(world, colony, plain, null, world.getTime());
+
+            // A fatia tem 64 colunas; a primeira, com a pedra, já foi lida quando o bloco de cima aparece.
+            context.assertTrue(!scan.advance(world, names), "121 colunas não cabem em uma fatia");
+            world.setBlockState(base.up(), Blocks.STONE.getDefaultState());
+            for (int slices = 0; !scan.advance(world, names); slices++) {
+                context.assertTrue(slices < 200, "a leitura não termina");
+            }
+
+            context.assertTrue(!scan.stable() && scan.read() == 122, "Regra 828: leu " + scan.read() + " colunas, estável "
+                    + scan.stable());
+            assertSameAsWhole(context, world, plain, scan);
+        } finally {
+            com.villagecolony.fabric.integration.ColumnChanges.stop(colony.id());
+            world.setBlockState(base, Blocks.AIR.getDefaultState());
+            world.setBlockState(base.up(), Blocks.AIR.getDefaultState());
+            fixture.cleanUp();
+            force(world, base, false);
+        }
+        context.complete();
+    }
+
+    private static TerrainSurvey survey(ServerWorld world, com.villagecolony.core.colony.model.Colony colony, Layout layout,
+                                        TerrainSurvey before) {
+        var names = new HashMap<BlockState, String>();
+        var scan = new TerrainSurvey(world, colony, layout, before, world.getTime());
+
+        for (int slices = 0; !scan.advance(world, names); slices++) {
+            if (slices > 200) {
+                throw new IllegalStateException("a leitura não termina");
+            }
+        }
+
+        return scan;
+    }
+
+    private static void assertSameAsWhole(TestContext context, ServerWorld world, Layout layout, TerrainSurvey scan) {
+        var names = new HashMap<BlockState, String>();
+
+        for (int i = 0; i < layout.size(); i++) {
+            Column direct = TerrainChronicleCapture.read(world, layout, i, names);
+
+            context.assertTrue(direct.equals(scan.columns()[i]), "coluna " + i + ": " + scan.columns()[i] + " em vez de " + direct);
+        }
+    }
 }

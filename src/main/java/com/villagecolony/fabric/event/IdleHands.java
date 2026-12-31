@@ -1,5 +1,6 @@
 package com.villagecolony.fabric.event;
 
+import com.villagecolony.fabric.integration.ChestCounts;
 import com.villagecolony.fabric.integration.VillageFocus;
 
 import com.villagecolony.VillageColonyMod;
@@ -71,13 +72,14 @@ final class IdleHands {
 
         long now = world.getTime();
 
-        int handed = WorkAssignment.assignWithoutAClock(
+        // Uma conta de baús para todos os livres: cada um perguntava de novo pela mesma areia (Regra 830).
+        int handed = ChestCounts.counting(() -> WorkAssignment.assignWithoutAClock(
                 colony.id(),
                 VillageColonyMod.WORKERS,
                 VillageColonyMod.TASKS,
                 VillageColonyMod.STORAGES::hasStorage,
                 (worker, task) -> HANDOUTS.mayHand(worker.villagerId(), task, now)
-                        && ColonyCycleRunner.canReserveTask(world, colony.id(), worker, task));
+                        && ColonyCycleRunner.canReserveTask(world, colony.id(), worker, task)));
 
         if (handed > 0) {
             for (Worker worker : idle) {

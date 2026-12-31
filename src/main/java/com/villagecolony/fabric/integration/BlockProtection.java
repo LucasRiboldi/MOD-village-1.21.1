@@ -166,7 +166,7 @@ public final class BlockProtection {
                 continue;
             }
 
-            if (Building.of(project).contains(at)) {
+            if (project.covers(at)) {
                 return true;
             }
         }

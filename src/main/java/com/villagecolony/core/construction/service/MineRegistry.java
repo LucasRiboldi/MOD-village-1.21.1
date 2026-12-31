@@ -3,6 +3,7 @@ package com.villagecolony.core.construction.service;
 import com.villagecolony.core.construction.model.Mine;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -19,6 +20,9 @@ public final class MineRegistry {
     private static final int MAX_MINES = 2;
 
     private final Map<UUID, List<Mine>> colonies = new LinkedHashMap<>();
+
+    /** A lista de {@link #all}, refeita só quando o registro muda (Regra 830). */
+    private @Nullable List<Mine> every;
 
     /** Abre a mina principal, ou devolve a que já existe com a fronteira preservada. */
     public Mine open(UUID colonyId, MineShaft shaft) {
@@ -44,6 +48,7 @@ public final class MineRegistry {
     /** Recoloca no registro a mina que o save trouxe, respeitando a ordem e o limite. */
     public void restore(Mine mine) {
         Objects.requireNonNull(mine, "mine");
+        every = null;
         List<Mine> sites = colonies.computeIfAbsent(mine.colonyId(), ignored -> new ArrayList<>());
 
         for (int index = 0; index < sites.size(); index++) {
@@ -69,6 +74,7 @@ public final class MineRegistry {
         }
 
         Mine replacement = mine.replaceShaft(shaft, exitRoute);
+        every = null;
         sites.set(sites.indexOf(mine), replacement);
         return replacement;
     }
@@ -90,7 +96,14 @@ public final class MineRegistry {
 
     /** Todas as minas, na mesma ordem usada para restaurá-las. */
     public Collection<Mine> all() {
-        return colonies.values().stream().flatMap(List::stream).toList();
+        List<Mine> known = every;
+
+        if (known == null) {
+            known = colonies.values().stream().flatMap(List::stream).toList();
+            every = known;
+        }
+
+        return known;
     }
 
     /** A fusão conserva as minas do sobrevivente e preenche vagas com as da colônia absorvida — ADR-007 §8. */
@@ -98,6 +111,7 @@ public final class MineRegistry {
         if (absorbed.equals(survivor)) {
             return false;
         }
+        every = null;
         List<Mine> theirs = colonies.remove(absorbed);
         if (theirs == null) {
             return false;
@@ -116,10 +130,12 @@ public final class MineRegistry {
     }
 
     public void removeOfColony(UUID colonyId) {
+        every = null;
         colonies.remove(colonyId);
     }
 
     public void clear() {
+        every = null;
         colonies.clear();
     }
 
