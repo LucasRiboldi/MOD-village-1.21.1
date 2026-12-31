@@ -128,6 +128,67 @@ class ColonyCycleTest {
                 .filter(task -> task.type() == com.villagecolony.core.task.model.TaskType.COLLECT_STONE).map(Task::amount).toList());
     }
 
+    /** Regra 821: com a obra à espera de arenito, um Mineiro por ciclo larga o ferro e o apanha. */
+    @Test
+    void theMinerDiggingIronYieldsToTheSandstoneOfTheBuild() {
+        miner();
+        miner();
+        Map<ResourceType, Integer> goal = Map.of(ResourceType.SANDSTONE, 200, ResourceType.RAW_IRON, 64);
+        Map<ResourceType, Integer> build = Map.of(ResourceType.SANDSTONE, 100);
+
+        ColonyCycle.run(COLONY, ResourceTally.of(Map.of(ResourceType.SANDSTONE, 200)), goal, tasks, workers);
+        assertEquals(2, held(ResourceType.RAW_IRON), "os dois começam no ferro");
+
+        ColonyCycle.run(COLONY, ResourceTally.empty(), goal, tasks, workers,
+                worker -> true, ProductionHands.IGNORED, build);
+        assertEquals(1, held(ResourceType.SANDSTONE), "Regra 821: o arenito da obra esperou o ferro acabar");
+        assertEquals(1, held(ResourceType.RAW_IRON), "um de cada vez");
+
+        ColonyCycle.run(COLONY, ResourceTally.empty(), goal, tasks, workers,
+                worker -> true, ProductionHands.IGNORED, build);
+        assertEquals(2, held(ResourceType.SANDSTONE), "faltam 100, e dois pedidos de 64 cobrem a falta");
+    }
+
+    /** Regra 821: sem obra à espera, ninguém larga o ferro que está cavando. */
+    @Test
+    void theIronIsKeptWhenNoBuildWaitsForSandstone() {
+        miner();
+        Map<ResourceType, Integer> goal = Map.of(ResourceType.SANDSTONE, 200, ResourceType.RAW_IRON, 64);
+
+        ColonyCycle.run(COLONY, ResourceTally.of(Map.of(ResourceType.SANDSTONE, 200)), goal, tasks, workers);
+        ColonyCycle.run(COLONY, ResourceTally.empty(), goal, tasks, workers);
+
+        assertEquals(1, held(ResourceType.RAW_IRON));
+    }
+
+    /** Regra 821: o pedido de pedra parado na fila cresce com a falta; o que alguém já pegou fica como está. */
+    @Test
+    void aWaitingStoneOrderGrowsWithTheShortage() {
+        miner();
+        Map<ResourceType, Integer> goal = Map.of(ResourceType.SANDSTONE, 200);
+
+        ColonyCycle.run(COLONY, ResourceTally.of(Map.of(ResourceType.SANDSTONE, 198)), goal, tasks, workers,
+                worker -> false, ProductionHands.IGNORED, Map.of());
+        assertEquals(List.of(2), openAmounts(ResourceType.SANDSTONE));
+
+        ColonyCycle.run(COLONY, ResourceTally.empty(), goal, tasks, workers,
+                worker -> true, ProductionHands.IGNORED, Map.of());
+        assertEquals(List.of(64), openAmounts(ResourceType.SANDSTONE), "Regra 821: a falta passou de 2 para 200 e o pedido não");
+        assertEquals(1, held(ResourceType.SANDSTONE));
+
+        ColonyCycle.run(COLONY, ResourceTally.of(Map.of(ResourceType.SANDSTONE, 190)), goal, tasks, workers);
+        assertEquals(List.of(64), openAmounts(ResourceType.SANDSTONE), "o pedido em curso não muda");
+    }
+
+    private long held(ResourceType type) {
+        return tasks.ofColony(COLONY).stream().filter(task -> task.targetResource() == type && task.isHeld()).count();
+    }
+
+    private List<Integer> openAmounts(ResourceType type) {
+        return tasks.ofColony(COLONY).stream().filter(task -> task.targetResource() == type && task.isOpen())
+                .map(Task::amount).toList();
+    }
+
     @Test
     void constructionMaterialsTakeOneWorkerBeforeSurplusStockpiles() {
         workers.register(UUID.randomUUID(), COLONY).assign(ProfessionType.MASON);

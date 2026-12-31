@@ -14,7 +14,7 @@ import java.util.Objects;
  * da obra; eles só dão prioridade ao bloco solicitado pela obra"</i>.
  *
  * <p>É a Regra 1 da madeira (o guardado mais o que ainda cabe) estendida a
- * quem ainda parava: o pastor só tosquiava quando a obra pedia cama, e o
+ * quem ainda parava: o pastor só tosquiava quando a obra pedia cama (hoje ele guarda até a reserva, Regra 822), e o
  * fazendeiro parava no piso da despensa. O lenhador e o mineiro já seguiam
  * esta regra ({@code ColonyGoals}); o que os parou na sessão longa de 26-09
  * foi a falta de baú.
@@ -47,6 +47,9 @@ public final class StandingWork {
      */
     public static final int SAND_RESERVE = 16;
 
+    /** A lã que o pastor guarda sem cama pedida (Regra 822): cerca de vinte camas. */
+    public static final int WOOL_RESERVE = 64;
+
     private StandingWork() {
     }
 
@@ -62,7 +65,7 @@ public final class StandingWork {
 
         if (rooms.wool() > 0) {
             widened.merge(ResourceType.WHITE_WOOL,
-                    owned.amountOf(ResourceType.WHITE_WOOL) + rooms.wool(), Math::max);
+                    Math.min(WOOL_RESERVE, owned.amountOf(ResourceType.WHITE_WOOL) + rooms.wool()), Math::max);
         }
 
         if (rooms.food() > 0) {

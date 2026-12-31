@@ -19,14 +19,26 @@ class StandingWorkTest {
     private static final ResourceTally OWNED = ResourceTally.of(Map.of(
             ResourceType.WHITE_WOOL, 58, ResourceType.WHEAT, 9));
 
-    /** O pastor tosquia enquanto couber lã no baú dele, com ou sem cama pedida. */
+    /** Regra 822: sem cama pedida, o pastor tosquia até a reserva de lã, e o que cabe no baú não a aumenta. */
     @Test
-    void theShepherdKeepsShearingWhileItsChestHasRoom() {
+    void theShepherdStopsShearingAtTheWoolReserve() {
         Map<ResourceType, Integer> goals = StandingWork.widen(
                 Map.of(ResourceType.OAK_LOG, 100), OWNED, new StandingWork.Rooms(64, 0));
+        Map<ResourceType, Integer> full = StandingWork.widen(
+                Map.of(), ResourceTally.of(Map.of(ResourceType.WHITE_WOOL, 195)), new StandingWork.Rooms(64, 0));
 
-        assertEquals(58 + 64, goals.get(ResourceType.WHITE_WOOL));
+        assertEquals(StandingWork.WOOL_RESERVE, goals.get(ResourceType.WHITE_WOOL));
+        assertEquals(StandingWork.WOOL_RESERVE, full.get(ResourceType.WHITE_WOOL), "Regra 822: 195 lãs e o pedido subiu junto");
         assertEquals(100, goals.get(ResourceType.OAK_LOG), "as outras metas ficam como estavam");
+    }
+
+    /** O baú com pouco lugar limita o pedido. */
+    @Test
+    void theWoolOrderNeverPassesTheRoomLeft() {
+        Map<ResourceType, Integer> goals = StandingWork.widen(
+                Map.of(), ResourceTally.of(Map.of(ResourceType.WHITE_WOOL, 10)), new StandingWork.Rooms(5, 0));
+
+        assertEquals(15, goals.get(ResourceType.WHITE_WOOL));
     }
 
     /** O pedido da obra continua valendo quando é maior. */

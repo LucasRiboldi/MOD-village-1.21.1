@@ -287,9 +287,8 @@ public final class ColonyCycle {
      * bolas, três fundidores abriram pedidos de 1 por arredondamento para
      * baixo, e o fallback encheu só um quarto da receita.
      *
-     * <p>Um pedido já aberto não é reescrito quando a falta cresce —
-     * mexer no alvo de uma tarefa que alguém pode estar executando é
-     * outra decisão, e o MVP não precisa dela.
+     * <p>O pedido que alguém já pegou não é reescrito quando a falta cresce. O de pedra que ainda está na fila é trocado
+     * por um do tamanho certo ({@link OrderYield#dropOutgrown}, Regra 821).
      */
     private static void requestMissing(
             UUID colonyId,
@@ -339,9 +338,10 @@ public final class ColonyCycle {
                 continue;
             }
 
-            int open = countOpenRequestsFor(colonyId, resource, tasks);
             int share = OrderSize.of(resource, Math.max(1, (entry.getValue() + hands - 1) / hands));
             int constructionHands = Math.min(hands, (deficit + share - 1) / share);
+            OrderYield.dropOutgrown(colonyId, resource, share, tasks);
+            int open = countOpenRequestsFor(colonyId, resource, tasks);
 
             prioritizeOpenRequests(colonyId, resource, constructionHands, tasks);
 
@@ -350,6 +350,10 @@ public final class ColonyCycle {
                         ? TaskPriority.CONSTRUCTION_MATERIAL
                         : TaskPriority.PRODUCTION;
                 tasks.create(colonyId, type, priority, resource, share);
+            }
+
+            if (resource == ResourceType.SANDSTONE) {
+                OrderYield.ironToSandstone(colonyId, constructionHands, tasks);
             }
         }
 
