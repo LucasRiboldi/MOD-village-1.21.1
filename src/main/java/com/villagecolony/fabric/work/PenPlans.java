@@ -8,6 +8,7 @@ import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ResourceId;
 import com.villagecolony.fabric.integration.BuildSiteScanner;
 import com.villagecolony.fabric.integration.StructureBlueprintReader;
+import com.villagecolony.fabric.integration.VillagerScanner;
 import com.villagecolony.fabric.world.GeneratedVillages;
 import net.minecraft.server.world.ServerWorld;
 
@@ -29,7 +30,8 @@ final class PenPlans {
     /** Quantos animais num mesmo poste pedem um curral (autor, 2026-10-27). */
     static final int CROWDED_POST = 5;
 
-    private static final int BUILDINGS_PER_PEN = 20;
+    /** Moradores por curral grande e por plantação grande — Regra 833. */
+    static final int PEOPLE_PER_FARM = 20;
     private static final int PEN_SPACING = 100;
     private static final int HOUSE_REACH = 10;
 
@@ -41,7 +43,7 @@ final class PenPlans {
      * reconhecidos por {@link ShepherdPens}, mas não contam como este modelo novo.
      */
     static List<Blueprint> forColony(ServerWorld world, Colony colony, List<Building> buildings) {
-        if (!ShepherdFlock.hasShepherd(colony) || !owesLargePen(buildings)
+        if (!ShepherdFlock.hasShepherd(colony) || !owesLargePen(buildings, VillagerScanner.livingPopulation(world, colony))
                 || (hasLargePen(buildings) && LotTypeRefusals.isRefused(
                         colony.id(), HousePlans.constructionType(MODEL), world.getTime()))) {
             return List.of();
@@ -75,10 +77,14 @@ final class PenPlans {
         return buildings.stream().anyMatch(building -> isLargePen(building.blueprint()));
     }
 
-    static boolean owesLargePen(List<Building> buildings) {
-        long finished = buildings.stream().filter(Building::finished).count();
+    static boolean owesLargePen(List<Building> buildings, int people) {
         long existing = buildings.stream().filter(building -> isLargePen(building.blueprint())).count();
-        return existing < 1 + finished / BUILDINGS_PER_PEN;
+        return existing < largeFor(people);
+    }
+
+    /** Quantos currais grandes, e quantas plantações grandes, esta população pede: um a cada {@value #PEOPLE_PER_FARM}. */
+    static int largeFor(int people) {
+        return Math.max(1, (people + PEOPLE_PER_FARM - 1) / PEOPLE_PER_FARM);
     }
 
     static boolean isAdditional(Colony colony, Blueprint blueprint) {

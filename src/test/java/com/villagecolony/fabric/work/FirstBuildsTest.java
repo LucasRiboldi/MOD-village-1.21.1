@@ -17,19 +17,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Regra 374 (notas do jogo da 0.4.145, J2 🅲: "as duas primeiras construções de qualquer vila é um curral grande e uma
  * fazenda grande do mod" e "acrescentar a regra de construir fazenda a cada 10 construções"): o curral grande vem
- * primeiro, a plantação grande depois, e a cada 10 construções prontas a vila deve mais uma plantação grande.
+ * primeiro, a plantação grande depois, e a cada 20 moradores a vila deve mais um de cada (Regra 833).
  */
 class FirstBuildsTest {
 
     @Test
-    @DisplayName("Regra 374: curral grande primeiro, plantação grande depois, e uma plantação a cada 10 obras")
-    void thePenComesFirstThenTheFarmThenOneFarmEveryTenBuildings() {
+    @DisplayName("Regras 374 e 833: curral grande primeiro, plantação grande depois, e uma plantação a cada 20 moradores")
+    void thePenComesFirstThenTheFarmThenOneFarmEveryTwentyPeople() {
         assertEquals(UrgentPlans.First.PEN, UrgentPlans.firstBuild(false, 0, 0, false));
         assertEquals(UrgentPlans.First.FARM, UrgentPlans.firstBuild(true, 0, 1, false));
-        assertEquals(UrgentPlans.First.NONE, UrgentPlans.firstBuild(true, 1, 9, false));
-        assertEquals(UrgentPlans.First.FARM, UrgentPlans.firstBuild(true, 1, 10, false));
-        assertEquals(UrgentPlans.First.NONE, UrgentPlans.firstBuild(true, 2, 19, false));
-        assertEquals(UrgentPlans.First.FARM, UrgentPlans.firstBuild(true, 2, 20, false));
+        assertEquals(UrgentPlans.First.NONE, UrgentPlans.firstBuild(true, 1, 20, false));
+        assertEquals(UrgentPlans.First.FARM, UrgentPlans.firstBuild(true, 1, 21, false));
+        assertEquals(UrgentPlans.First.NONE, UrgentPlans.firstBuild(true, 2, 40, false));
+        assertEquals(UrgentPlans.First.FARM, UrgentPlans.firstBuild(true, 2, 41, false));
     }
 
     /**
@@ -48,29 +48,33 @@ class FirstBuildsTest {
     }
 
     @Test
-    void oneMoreLargePenIsDueAtTwentyAndFortyFinishedBuildings() {
+    @DisplayName("Regra 833: um curral grande a cada 20 moradores, qualquer que seja o número de obras")
+    void oneLargePenForEveryTwentyPeople() {
         UUID colony = UUID.randomUUID();
         ColonyPos at = new ColonyPos(0, 64, 0);
         ResourceId house = ResourceId.vanilla("village/plains/houses/plains_small_house_1");
         List<Building> buildings = new ArrayList<>();
-        buildings.add(new Building(UUID.randomUUID(), colony, house, at, at, false));
-        buildings.add(new Building(UUID.randomUUID(), colony, PenPlans.MODEL, at, at));
-        for (int finished = 2; finished <= 19; finished++) {
+        for (int finished = 0; finished < 45; finished++) {
             buildings.add(new Building(UUID.randomUUID(), colony, house, at, at));
         }
-        assertFalse(PenPlans.owesLargePen(buildings));
-
-        buildings.add(new Building(UUID.randomUUID(), colony, house, at, at));
-        assertTrue(PenPlans.owesLargePen(buildings));
+        assertTrue(PenPlans.owesLargePen(buildings, 0));
 
         buildings.add(new Building(UUID.randomUUID(), colony, PenPlans.MODEL, at, at));
-        for (int finished = 22; finished <= 39; finished++) {
-            buildings.add(new Building(UUID.randomUUID(), colony, house, at, at));
-        }
-        assertFalse(PenPlans.owesLargePen(buildings));
+        assertFalse(PenPlans.owesLargePen(buildings, 20));
+        assertTrue(PenPlans.owesLargePen(buildings, 21));
 
-        buildings.add(new Building(UUID.randomUUID(), colony, house, at, at));
-        assertTrue(PenPlans.owesLargePen(buildings));
+        buildings.add(new Building(UUID.randomUUID(), colony, PenPlans.MODEL, at, at));
+        assertFalse(PenPlans.owesLargePen(buildings, 40));
+        assertTrue(PenPlans.owesLargePen(buildings, 41));
+    }
+
+    @Test
+    @DisplayName("Regra 832: só nasce com cama sobrando para todos, e no máximo dois por dia")
+    void aChildNeedsASpareBedAndThereAreTwoADay() {
+        assertTrue(ChildBeds.mayBeBorn(9, 10, 0));
+        assertFalse(ChildBeds.mayBeBorn(10, 10, 0));
+        assertTrue(ChildBeds.mayBeBorn(9, 20, 1));
+        assertFalse(ChildBeds.mayBeBorn(9, 20, 2));
     }
 
     @Test

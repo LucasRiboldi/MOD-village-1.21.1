@@ -81,6 +81,14 @@ final class MineStoneLevels {
         }
     }
 
+    /** Destes níveis prontos, os que nenhum outro mineiro está cavando (Regra 837). */
+    static List<MineShaft> freeOf(Mine mine, UUID workerId, List<MineShaft> stages) {
+        Map<UUID, ColonyPos> held = HALLS.getOrDefault(mine, Map.of());
+
+        return stages.stream().filter(stage -> held.entrySet().stream().noneMatch(entry -> !entry.getKey().equals(workerId)
+                && isWorking(entry.getKey()) && entry.getValue().y() == stage.hallFloor().y())).toList();
+    }
+
     /** A próxima pedra dos quatro salões destes níveis prontos e das redes deles, na ordem dada (Regras 564 e 693). */
     static Optional<BlockPos> rooms(ServerWorld world, Mine mine, UUID workerId, List<MineShaft> stages) {
         Map<UUID, ColonyPos> held = HALLS.computeIfAbsent(mine, key -> new HashMap<>());

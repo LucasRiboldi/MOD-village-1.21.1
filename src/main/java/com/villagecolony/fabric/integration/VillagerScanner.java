@@ -68,6 +68,15 @@ public final class VillagerScanner {
 
     /** Quantos moradores adultos vivos há no alcance operacional da colônia. */
     public static int livingAdultPopulation(ServerWorld world, Colony colony) {
+        return population(world, colony, false);
+    }
+
+    /** O mesmo, com as crianças: quem precisa de cama e de comida (Regras 832 e 833). */
+    public static int livingPopulation(ServerWorld world, Colony colony) {
+        return population(world, colony, true);
+    }
+
+    private static int population(ServerWorld world, Colony colony, boolean withChildren) {
         BlockPos center = MinecraftTypeAdapter.toBlockPos(colony.center());
         Box area = Box.of(
                 center.toCenterPos(),
@@ -78,7 +87,7 @@ public final class VillagerScanner {
         return world.getEntitiesByClass(
                         VillagerEntity.class,
                         area,
-                        villager -> villager.isAlive() && !villager.isBaby() && !PlayerVillagers.isOutside(villager))
+                        villager -> villager.isAlive() && (withChildren || !villager.isBaby()) && !PlayerVillagers.isOutside(villager))
                 .size();
     }
 

@@ -48,7 +48,7 @@ public final class TradeGoods {
      * @param block se o item é um bloco que se põe no mundo
      */
     public static boolean belongs(ProfessionType trade, String path, boolean food, boolean block) {
-        if (TOOLS.stream().anyMatch(path::endsWith)) {
+        if (isTool(path)) {
             return true;
         }
 
@@ -63,6 +63,10 @@ public final class TradeGoods {
             case MINER -> !food && (family(path, TaskType.CRAFT_STONE_MATERIAL) || any(EARTH, path) || any(ORE, path));
             case BUILDER, GROUNDSKEEPER -> !food && block;
         };
+    }
+
+    static boolean isTool(String path) {
+        return TOOLS.stream().anyMatch(path::endsWith);
     }
 
     private static boolean family(String path, TaskType type) {

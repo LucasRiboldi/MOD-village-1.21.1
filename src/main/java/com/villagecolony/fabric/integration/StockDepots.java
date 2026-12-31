@@ -2,6 +2,7 @@ package com.villagecolony.fabric.integration;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
+import com.villagecolony.core.coordination.StockKind;
 import com.villagecolony.core.coordination.TradeGoods;
 import com.villagecolony.core.storage.model.WorkerStorage;
 import com.villagecolony.core.type.ColonyPos;
@@ -17,8 +18,11 @@ import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +44,11 @@ final class StockDepots {
 
     /** O que esta arrumação leu da vila, uma vez por ciclo. */
     record Depots(Map<ColonyPos, ChestInventories.Handle> trades, Map<ColonyPos, Set<ProfessionType>> owners,
-            List<ChestInventories.Handle> chests, List<ChestInventories.Handle> barrels) {
+            List<ChestInventories.Handle> chests, List<ChestInventories.Handle> barrels, Set<Inventory> shelves) {
+
+        Depots(List<ChestInventories.Handle> chests, List<ChestInventories.Handle> barrels) {
+            this(Map.of(), Map.of(), chests, barrels, Set.of());
+        }
 
         /** Todos os inventários da vila, sem os que o jogador nomeou. */
         List<Inventory> all() {
@@ -88,7 +96,10 @@ final class StockDepots {
         List<ChestInventories.Handle> barrels = VillageChests.barrels(world, colony).stream()
                 .flatMap(at -> ChestInventories.at(world, at).stream()).toList();
 
-        return new Depots(trades, owners, List.copyOf(chests.values()), barrels);
+        Set<Inventory> shelves = Collections.newSetFromMap(new IdentityHashMap<>());
+        StorageShelves.chestsOf(colony.id(), chests.keySet()).forEach(at -> shelves.add(chests.get(at).inventory()));
+
+        return new Depots(trades, owners, List.copyOf(chests.values()), barrels, shelves);
     }
 
     /** Uma passada de arrumação. @return quantos itens mudaram de baú */
@@ -107,18 +118,18 @@ final class StockDepots {
 
         // O que não é comida sai do barril (Regra 628).
         for (ChestInventories.Handle barrel : depots.barrels()) {
-            moved += sendAway(barrel.inventory(), new Depots(Map.of(), Map.of(), depots.chests(), List.of()), budget,
+            moved += sendAway(barrel.inventory(), new Depots(depots.chests(), List.of()), budget,
                     stack -> !isFood(stack));
         }
 
         if (!depots.barrels().isEmpty()) {
             for (ChestInventories.Handle chest : depots.chests()) {
-                moved += sendAway(chest.inventory(), new Depots(Map.of(), Map.of(), List.of(), depots.barrels()), budget,
+                moved += sendAway(chest.inventory(), new Depots(List.of(), depots.barrels()), budget,
                         StockDepots::isFood);
             }
         }
 
-        return moved + join(depots.chests(), budget);
+        return moved + join(depots, budget);
     }
 
     private static boolean keeps(ProfessionType trade, ItemStack stack) {
@@ -169,14 +180,20 @@ final class StockDepots {
         return places;
     }
 
-    /** Junta cada item no baú público que tem mais dele. */
-    private static int join(List<ChestInventories.Handle> chests, int[] budget) {
+    /**
+     * Junta cada item: no armazém, em baú só do tipo dele (Regra 834); sem armazém ou sem lugar nele, no baú público que
+     * tem mais do item.
+     */
+    private static int join(Depots depots, int[] budget) {
+        List<ChestInventories.Handle> chests = depots.chests();
+        IdentityHashMap<Inventory, StockKind> kinds = kindsOf(depots.shelves());
         Map<Item, Inventory> homes = new HashMap<>();
         Map<Item, Integer> most = new HashMap<>();
 
         for (ChestInventories.Handle chest : chests) {
             for (Map.Entry<Item, Integer> held : countOf(chest.inventory()).entrySet()) {
-                if (held.getValue() > most.getOrDefault(held.getKey(), 0)) {
+                if (kinds.getOrDefault(chest.inventory(), kindOf(held.getKey())) == kindOf(held.getKey())
+                        && held.getValue() > most.getOrDefault(held.getKey(), 0)) {
                     most.put(held.getKey(), held.getValue());
                     homes.put(held.getKey(), chest.inventory());
                 }
@@ -190,9 +207,26 @@ final class StockDepots {
 
             for (int slot = 0; slot < from.size() && budget[0] > 0; slot++) {
                 ItemStack stack = from.getStack(slot);
-                Inventory home = homes.get(stack.getItem());
 
-                if (!stack.isEmpty() && home != null && home != from && move(from, slot, home)) {
+                if (stack.isEmpty()) {
+                    continue;
+                }
+
+                int at = slot;
+                StockKind kind = kindOf(stack.getItem());
+                boolean inPlace = kinds.get(from) == kind;
+                Inventory home = homes.get(stack.getItem());
+                List<Inventory> places = inPlace ? List.of() : shelvesFor(stack.getItem(), kind, depots, kinds);
+                Optional<Inventory> shelf = places.stream().filter(place -> move(from, at, place)).findFirst();
+
+                if (shelf.isPresent()) {
+                    kinds.put(shelf.get(), kind);
+                }
+
+                // O que já está no baú certo do armazém só se junta a outro do armazém.
+                boolean joins = home != null && home != from && (!inPlace || depots.shelves().contains(home));
+
+                if (shelf.isPresent() || (joins && move(from, slot, home))) {
                     moved += stack.getCount();
                     budget[0]--;
                 }
@@ -200,6 +234,38 @@ final class StockDepots {
         }
 
         return moved;
+    }
+
+    /** O tipo de cada baú do armazém: o que ocupa mais espaços nele. O baú vazio não tem tipo e fica fora. */
+    static IdentityHashMap<Inventory, StockKind> kindsOf(Set<Inventory> shelves) {
+        IdentityHashMap<Inventory, StockKind> kinds = new IdentityHashMap<>();
+
+        for (Inventory shelf : shelves) {
+            Map<StockKind, Integer> slots = new EnumMap<>(StockKind.class);
+
+            for (int slot = 0; slot < shelf.size(); slot++) {
+                if (!shelf.getStack(slot).isEmpty()) {
+                    slots.merge(kindOf(shelf.getStack(slot).getItem()), 1, Integer::sum);
+                }
+            }
+
+            slots.entrySet().stream().max(Map.Entry.comparingByValue()).ifPresent(most -> kinds.put(shelf, most.getKey()));
+        }
+
+        return kinds;
+    }
+
+    /** Os baús do armazém para este item: os do tipo dele, primeiro o que já o tem e o mais vazio; depois os vazios. */
+    private static List<Inventory> shelvesFor(Item item, StockKind kind, Depots depots, IdentityHashMap<Inventory, StockKind> kinds) {
+        return depots.chests().stream().map(ChestInventories.Handle::inventory).filter(depots.shelves()::contains)
+                .filter(shelf -> kinds.getOrDefault(shelf, kind) == kind)
+                .sorted(java.util.Comparator.comparing((Inventory shelf) -> kinds.containsKey(shelf))
+                        .thenComparingInt(shelf -> shelf.count(item)).thenComparingInt(StockDepots::emptySlots).reversed())
+                .toList();
+    }
+
+    private static StockKind kindOf(Item item) {
+        return StockKind.of(Registries.ITEM.getId(item).getPath(), isFood(item.getDefaultStack()));
     }
 
     static Map<Item, Integer> countOf(Inventory inventory) {

@@ -4,7 +4,7 @@
 (`docs/testing/relatorios/jogo-20261225-1415-04312-savana-auditoria.md`), notas 1 e 2. Entregue na 0.4.315. Emenda a ADR-079 (mina
 circular) e a ADR-063 (chão da vila). Emendada pela ADR-098: o primeiro nível com salões abre inteiro antes de a escada seguir. Emendada pela ADR-101: do
 segundo mineiro em diante, os níveis são abertos de cima para baixo. Emendada pela ADR-103: todo nível tem bunker, e a
-escada abre o salão principal de cada um antes de seguir.
+escada abre o salão principal de cada um antes de seguir. Emendada pela ADR-115: cada ajudante cava um andar em que ninguém cava.
 
 ## Problema
 

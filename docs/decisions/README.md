@@ -96,3 +96,4 @@ se corrige. ADR nova pega o próximo número livre (o maior hoje é 055) e entra
 | [112](ADR-112-altura-da-casa-pelo-molde.md) | A altura da casa da vila gerada vem do molde, em uma conta só | Aceita, candidata até o próximo jogo (0.4.351, Regra 797) | |
 | [113](ADR-113-pergunta-de-caminho-e-lote-guardado.md) | Pergunta de caminho em navegação própria, e o lote limpo guardado para a obra seguinte | Aceita, candidata até o próximo jogo (0.4.352, Regras 804, 807 e 808) | |
 | [114](ADR-114-reler-so-o-que-mudou.md) | A vila relê só o que mudou, quem não achou nada espera, e a mesma pergunta é feita uma vez | Aceita, candidata até o próximo jogo (0.4.357, Regras 828 a 830) | |
+| [115](ADR-115-vila-que-cresce-com-o-povo.md) | A vila cresce no ritmo das camas e do povo: nascimentos, currais, armazém por tipo, andar da mina e golem | Aceita, candidata até o próximo jogo (0.4.358, Regras 831 a 838) | |

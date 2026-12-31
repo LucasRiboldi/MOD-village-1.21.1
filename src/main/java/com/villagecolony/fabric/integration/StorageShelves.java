@@ -24,9 +24,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * As prateleiras do armazém — Regras 433 e 648. No armazém pronto, cada baú ganha outro em cima, até {@link #LEVELS} de altura,
@@ -72,6 +76,16 @@ final class StorageShelves {
                 }
             }
         }
+    }
+
+    /** Os baús dos armazéns prontos da vila, na ordem deles (Regra 834). */
+    static Set<ColonyPos> chestsOf(UUID colonyId, Collection<ColonyPos> chests) {
+        List<Building> storages = VillageColonyMod.BUILDINGS.ofColony(colonyId).stream()
+                .filter(building -> building.finished() && isStorage(building.blueprint())).toList();
+        Set<ColonyPos> inside = new LinkedHashSet<>();
+        chests.stream().filter(at -> storages.stream().anyMatch(storage -> storage.contains(at))).forEach(inside::add);
+
+        return inside;
     }
 
     private static boolean isStorage(ResourceId id) {

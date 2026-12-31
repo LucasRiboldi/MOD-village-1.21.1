@@ -1,7 +1,7 @@
 # ADR-097 — A cama do filho na vila inteira
 
 **Estado:** decisão do autor em 2026-12-25, opção C da auditoria do segundo jogo da 0.4.312. Regra 696. Aplica a ADR-004
-e completa a Regra 464.
+e completa a Regra 464. Emendada pela ADR-115: o filho só nasce com cama sobrando para todos, e no máximo dois por dia.
 
 ## Evidência
 

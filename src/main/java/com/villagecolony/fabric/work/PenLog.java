@@ -5,6 +5,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ServerMemory;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -12,6 +13,7 @@ import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,6 +31,9 @@ public final class PenLog {
 
     private static final long SAMPLE_TICKS = 100;
     private static final long LOVE_TICKS = 600;
+
+    /** Até onde da área da vila a morte do rebanho solto é registrada (Regra 836). */
+    private static final int LOOSE_REACH = 16;
     private static final Map<UUID, Watch> WATCHES = new HashMap<>();
     private static final List<FedPair> FED = new ArrayList<>();
 
@@ -68,7 +73,7 @@ public final class PenLog {
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof AnimalEntity animal && animal.getWorld() instanceof ServerWorld world) {
-                onDeath(world, animal, source.getName());
+                onDeath(world, animal, source.getName(), source.getAttacker());
             }
         });
     }
@@ -180,19 +185,31 @@ public final class PenLog {
         }
     }
 
-    private static void onDeath(ServerWorld world, AnimalEntity animal, String cause) {
+    /** A morte no curral e a do rebanho solto na área da vila, com quem matou (Regras 238 e 836). */
+    private static void onDeath(ServerWorld world, AnimalEntity animal, String cause, @Nullable Entity attacker) {
+        deathLines(world, animal, cause, attacker).forEach(line -> VillageColonyMod.LOGGER.info("VC_FLOCK_EVENT event=DEATH {}", line));
+    }
+
+    static List<String> deathLines(ServerWorld world, AnimalEntity animal, String cause, @Nullable Entity attacker) {
+        List<String> lines = new ArrayList<>();
+        String killer = attacker == null ? "none" : Registries.ENTITY_TYPE.getId(attacker.getType()).toString();
+
         WATCHES.forEach((colony, watch) -> {
             if (watch.world() != world) {
                 return;
             }
             BlockPos gate = watch.gateAt(animal.getBlockPos());
-            if (gate != null) {
-                VillageColonyMod.LOGGER.info(
-                        "VC_FLOCK_EVENT event=DEATH colony={} animal={} species={} gate={} at={} young={} cause={}",
-                        shortId(colony), animal.getUuid(), species(animal), gate.toShortString(),
-                        animal.getBlockPos().toShortString(), animal.isBaby(), cause);
+            boolean loose = gate == null && PenFlock.isLivestock(animal) && VillageColonyMod.COLONIES.find(colony)
+                    .filter(known -> PenGolems.boxOf(known).expand(LOOSE_REACH).contains(animal.getPos())).isPresent();
+
+            if (gate != null || loose) {
+                lines.add("colony=" + shortId(colony) + " animal=" + animal.getUuid() + " species=" + species(animal)
+                        + " gate=" + (gate == null ? "loose" : gate.toShortString()) + " at=" + animal.getBlockPos().toShortString()
+                        + " young=" + animal.isBaby() + " cause=" + cause + " killer=" + killer);
             }
         });
+
+        return lines;
     }
 
     static void herdEvent(ServerWorld world, UUID shepherd, UUID animalId, BlockPos goal, String event, String detail) {

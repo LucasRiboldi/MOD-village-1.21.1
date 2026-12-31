@@ -66,6 +66,19 @@ public class ChildBedsGameTest implements FabricGameTest {
                     fixture.owning(villager.getUuid());
                 }
 
+                // Regra 832: duas camas para duas pessoas, sem sobra, e a cama que o jogo achou volta a ficar livre.
+                fixture.colony().countBeds(2);
+                BlockPos near = base.add(20, 1, 4);
+                bed(world, near);
+                breed(world, mother, father);
+                context.assertTrue(child(world, base).isEmpty(), "Regra 832: sem cama sobrando, o casal teve filho");
+                context.assertTrue(mother.getBreedingAge() == ChildBeds.WAIT, "Regra 832: o casal não esperou para tentar de novo");
+                context.assertTrue(world.getPointOfInterestStorage().getFreeTickets(near) == 1,
+                        "Regra 832: a cama recusada continuou reservada");
+                world.setBlockState(near, Blocks.AIR.getDefaultState(), 18);
+                world.setBlockState(near.south(), Blocks.AIR.getDefaultState(), 18);
+
+                fixture.colony().countBeds(3);
                 breed(world, mother, father);
                 Optional<VillagerEntity> child = child(world, base);
                 context.assertTrue(child.isPresent(), "Regra 696: com cama livre a 85 blocos, o casal não teve filho");

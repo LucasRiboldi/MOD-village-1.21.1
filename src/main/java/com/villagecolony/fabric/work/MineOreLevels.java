@@ -18,10 +18,12 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -35,6 +37,9 @@ import java.util.UUID;
  *
  * <p>O pedido de ferro fica fora disso (Regra 781): todo mineiro o cava primeiro nos níveis prontos de y
  * {@value #IRON_LOW} a {@value #IRON_HIGH}, onde há de quatro a seis ferros por mil blocos. De cima para baixo eram de um a dois.
+ *
+ * <p>Cada ajudante cava um andar só dele (Regra 837): primeiro os do pedido dele, depois os outros, de cima para baixo.
+ * Quando todo andar com pedra já tem mineiro, eles dividem os andares.
  */
 final class MineOreLevels {
 
@@ -74,13 +79,11 @@ final class MineOreLevels {
 
         ResourceType wanted = MinerWork.JOBS.get(workerId).wanted;
         if (isHelper(mine, workerId)) {
-            if (wanted == ResourceType.RAW_IRON) {
-                Optional<BlockPos> iron = MineStoneLevels.rooms(world, mine, workerId, ironLevels(mine));
-                if (iron.isPresent()) {
-                    return iron;
-                }
-            }
-            Optional<BlockPos> stone = MineStoneLevels.rooms(world, mine, workerId, fromTheTop(mine));
+            Set<MineShaft> floors = new LinkedHashSet<>(wanted == ResourceType.RAW_IRON ? ironLevels(mine) : List.of());
+            floors.addAll(fromTheTop(mine));
+            List<MineShaft> order = List.copyOf(floors);
+            Optional<BlockPos> stone = MineStoneLevels.rooms(world, mine, workerId,
+                    MineStoneLevels.freeOf(mine, workerId, order)).or(() -> MineStoneLevels.rooms(world, mine, workerId, order));
             if (stone.isPresent()) {
                 return stone;
             }

@@ -5,6 +5,8 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.ChildBedSearch;
+import com.villagecolony.fabric.integration.VillagerScanner;
+import com.villagecolony.fabric.world.ColonyDay;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -22,6 +24,9 @@ import java.util.UUID;
  * A cama do filho em qualquer lugar da vila — Regra 696, ADR-097. O jogo só procura cama livre a até 48 blocos do casal, e
  * o casal namora em volta do sino: a vila espalhada parava de crescer com camas livres mais longe. Quando a busca do jogo
  * não acha, vale a cama livre da vila mais perto do casal, a que se chega a pé da vila. Cama de bunker não conta.
+ *
+ * <p>A vila só tem mais um filho com cama sobrando para todos os moradores, crianças incluídas, e no máximo
+ * {@value #A_DAY} por dia — Regra 832, ADR-115.
  */
 public final class ChildBeds {
 
@@ -35,6 +40,18 @@ public final class ChildBeds {
     /** Por quanto tempo o que se alcança a pé fica medido: o casal tenta de novo a cada poucos segundos. */
     static final long KEEP = 2_400;
 
+    /** Quantos filhos a vila tem por dia (Regra 832). */
+    static final int A_DAY = 2;
+
+    /** Quanto espera quem não pôde ter filho agora: o namoro do jogo gasta a comida do casal mesmo sem o filho nascer. */
+    static final int WAIT = 6_000;
+
+    /** Os nascimentos do dia de cada colônia. */
+    private record Births(long day, int count) {
+    }
+
+    private static final Map<UUID, Births> BIRTHS = new HashMap<>();
+
     private record Reach(Set<BlockPos> cells, long at) {
     }
 
@@ -44,13 +61,49 @@ public final class ChildBeds {
     }
 
     public static void register() {
-        ChildBedSearch.answerWith(ChildBeds::farther);
+        ChildBedSearch.answerWith(ChildBeds::bedFor);
+    }
+
+    /** A cama que o jogo achou, ou a livre em outro lugar da vila; vazio enquanto a vila não pode ter mais um (Regra 832). */
+    static Optional<BlockPos> bedFor(ServerWorld world, VillagerEntity parent, Optional<BlockPos> near) {
+        Optional<Colony> colony = colonyOf(parent);
+
+        if (colony.isEmpty()) {
+            return near;
+        }
+
+        long day = ColonyDay.of(world);
+        Births births = BIRTHS.getOrDefault(colony.get().id(), new Births(day, 0));
+        int today = births.day() == day ? births.count() : 0;
+        int people = VillagerScanner.livingPopulation(world, colony.get());
+
+        if (!mayBeBorn(people, colony.get().observedBeds(), today)) {
+            near.ifPresent(world.getPointOfInterestStorage()::releaseTicket);
+            parent.setBreedingAge(WAIT);
+            VillageColonyMod.LOGGER.info("VC_CHILD_WAIT colony={} people={} beds={} today={} rule=832",
+                    colony.get().id().toString().substring(0, 8), people, colony.get().observedBeds(), today);
+            return Optional.empty();
+        }
+
+        Optional<BlockPos> bed = near.isPresent() ? near : farther(world, parent);
+        bed.ifPresent(at -> BIRTHS.put(colony.get().id(), new Births(day, today + 1)));
+
+        return bed;
+    }
+
+    /** Se cabe mais um: cama para todos e para ele, e menos de {@value #A_DAY} nascidos hoje. */
+    static boolean mayBeBorn(int people, int beds, int today) {
+        return people < beds && today < A_DAY;
+    }
+
+    private static Optional<Colony> colonyOf(VillagerEntity parent) {
+        return VillageColonyMod.WORKERS.find(parent.getUuid())
+                .flatMap(worker -> VillageColonyMod.COLONIES.find(worker.colonyId()));
     }
 
     /** A cama livre da vila para o filho deste morador, já reservada como a busca do jogo a reserva. */
     static Optional<BlockPos> farther(ServerWorld world, VillagerEntity parent) {
-        Optional<Colony> colony = VillageColonyMod.WORKERS.find(parent.getUuid())
-                .flatMap(worker -> VillageColonyMod.COLONIES.find(worker.colonyId()));
+        Optional<Colony> colony = colonyOf(parent);
 
         if (colony.isEmpty() || colony.get().bounds().isEmpty()) {
             return Optional.empty();
@@ -93,5 +146,6 @@ public final class ChildBeds {
 
     static void clearAll() {
         REACHES.clear();
+        BIRTHS.clear();
     }
 }

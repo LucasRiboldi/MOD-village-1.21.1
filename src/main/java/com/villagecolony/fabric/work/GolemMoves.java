@@ -68,6 +68,7 @@ public final class GolemMoves {
             }
 
             WaterRescue.watch(world, golem);
+            GolemGuard.watch(world, golem); // Regra 831
         }
     }
 }

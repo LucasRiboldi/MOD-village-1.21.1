@@ -29,6 +29,7 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.level.ServerWorldProperties;
 import net.minecraft.util.math.Direction;
 
 import java.util.List;
@@ -208,6 +209,50 @@ public class WildHarvestGameTest implements FabricGameTest {
     }
 
     /** Regra 829: sem nada na roça nem no mato, o Fazendeiro só procura de novo depois de {@link FarmerWork#LOOK_AGAIN} tiques. */
+    /** Regra 838: uma vez por semana ele sai para o mato mesmo com a roça cheia de trabalho. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wild_harvest_week", tickLimit = 20)
+    public void onceAWeekTheFarmerLeavesTheFieldForTheWild(TestContext context) {
+        run(context, new BlockPos(2_487_000, FLOOR, 2_000_000), (world, middle, farmer, job, storage) -> {
+            long hour = world.getTimeOfDay();
+            long tick = world.getTime();
+            BlockPos bush = middle.add(5, 1, 0);
+
+            world.setBlockState(bush, Blocks.SWEET_BERRY_BUSH.getDefaultState().with(SweetBerryBushBlock.AGE, 3));
+
+            try {
+                context.assertFalse(WildHarvest.onRound(world, farmer, job, storage), "a vila nova já saiu para o mato");
+
+                for (long day : new long[] {1, 8}) {
+                    world.setBlockState(bush, Blocks.SWEET_BERRY_BUSH.getDefaultState().with(SweetBerryBushBlock.AGE, 3));
+                    world.setTimeOfDay(hour + 24_000L * day);
+                    context.assertTrue(asks(world, farmer, job, storage), "Regra 838: no dia " + day + " ele não saiu para o mato");
+                    WildHarvest.harvest(world, farmer, job, storage);
+                    context.assertFalse(WildHarvest.onRound(world, farmer, job, storage), "a ronda da semana não acabou");
+                }
+
+                world.setBlockState(bush, Blocks.SWEET_BERRY_BUSH.getDefaultState().with(SweetBerryBushBlock.AGE, 3));
+                world.setTimeOfDay(hour + 24_000L * 14);
+                context.assertFalse(asks(world, farmer, job, storage), "Regra 838: ele saiu duas vezes na mesma semana");
+            } finally {
+                world.setTimeOfDay(hour);
+                ((ServerWorldProperties) world.getLevelProperties()).setTime(tick);
+            }
+        });
+    }
+
+    /** Pergunta até a varredura da vila acabar, com o relógio andando um segundo entre um pedaço e outro. */
+    private static boolean asks(ServerWorld world, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage) {
+        for (int piece = 0; piece < 10; piece++) {
+            ((ServerWorldProperties) world.getLevelProperties()).setTime(world.getTime() + 20);
+
+            if (WildHarvest.onRound(world, farmer, job, storage)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wild_harvest_pause", tickLimit = 20)
     public void theFarmerWithNothingToDoWaitsBeforeLookingAgain(TestContext context) {
         // Em cima da própria arena: o passo busca o aldeão no mundo, e longe dela ele não é achado.

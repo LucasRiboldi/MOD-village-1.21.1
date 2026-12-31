@@ -94,6 +94,12 @@ final class WildHarvest {
 
     private static final Set<UUID> ON_ROUND = new HashSet<>();
 
+    /** De quantos em quantos dias a vila colhe o mato mesmo com a roça cheia de trabalho (Regra 838). */
+    static final int WEEK = 7;
+
+    /** O dia em que cada colônia deve a próxima colheita do mato. */
+    private static final Map<UUID, Long> DUE = new HashMap<>();
+
     private static UUID sweepOf(UUID colonyId) {
         return new UUID(colonyId.getMostSignificantBits() ^ 662L, colonyId.getLeastSignificantBits());
     }
@@ -106,6 +112,7 @@ final class WildHarvest {
         NEXT_SWEEP.clear();
         ROUND_DAY.clear();
         ON_ROUND.clear();
+        DUE.clear();
     }
 
     /**
@@ -122,9 +129,9 @@ final class WildHarvest {
         return aim(world, farmer, job, storage, Integer.MAX_VALUE);
     }
 
-    /** Em ronda, ele colhe todo o mato maduro antes de voltar à roça (Regra 818). */
+    /** Em ronda, ele colhe todo o mato maduro antes de voltar à roça (Regra 818); uma por semana sai mesmo com roça a cuidar. */
     static boolean onRound(ServerWorld world, VillagerEntity farmer, FarmerWork.Job job, WorkerStorage storage) {
-        if (!ON_ROUND.contains(farmer.getUuid())) {
+        if (!ON_ROUND.contains(farmer.getUuid()) && !startsTheWeekly(world, job.task.colonyId(), farmer.getUuid())) {
             return false;
         }
 
@@ -135,6 +142,28 @@ final class WildHarvest {
         ON_ROUND.remove(farmer.getUuid());
 
         return false;
+    }
+
+    /** Se a vila está há uma semana sem colher o mato, e ele sai agora: só com a vila inteira já varrida (Regra 838). */
+    private static boolean startsTheWeekly(ServerWorld world, UUID colonyId, UUID farmer) {
+        long day = ColonyDay.of(world);
+        Optional<Colony> colony = VillageColonyMod.COLONIES.find(colonyId);
+
+        // A vila que acabou de ser conhecida começa a semana amanhã.
+        DUE.putIfAbsent(colonyId, day + 1);
+
+        if (day < DUE.get(colonyId) || colony.flatMap(Colony::bounds).isEmpty()) {
+            return false;
+        }
+
+        sweep(world, colony.get(), colony.get().bounds().get());
+
+        // Sem nada maduro, a pergunta volta amanhã; a ronda que sai conta a semana de novo.
+        if (VillageSpiralSweep.pausedAt(sweepOf(colonyId)).isEmpty()) {
+            DUE.put(colonyId, day + 1);
+            ON_ROUND.add(farmer);
+        }
+        return ON_ROUND.contains(farmer);
     }
 
     /** Longe dele, só a ronda do dia: a ida por uma planta só não paga a caminhada (Regra 818). */
@@ -184,6 +213,10 @@ final class WildHarvest {
                 .min(Comparator.comparingDouble(at -> at.getSquaredDistance(farmer.getBlockPos())));
 
         target.ifPresent(at -> {
+            if (ON_ROUND.contains(id)) {
+                DUE.put(colonyId, ColonyDay.of(world) + WEEK);
+            }
+
             if (!isForTheKitchen(yieldOf(world.getBlockState(at))) && !at.isWithinDistance(farmer.getBlockPos(), KITCHEN_NEAR)) {
                 ROUND_DAY.put(id, ColonyDay.of(world));
                 ON_ROUND.add(id);

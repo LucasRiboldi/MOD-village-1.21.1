@@ -214,6 +214,48 @@ public class MineStairFirstGameTest implements FabricGameTest {
         context.assertTrue(levels.equals(List.of(expected)), "Regra 693: para y " + feet + " a ordem veio " + levels);
     }
 
+    /** Regra 837: com três mineiros, os dois ajudantes cavam andares diferentes; acabado o do outro, dividem o que resta. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_floor_each", tickLimit = 40)
+    public void everyHelperDigsAFloorOfHisOwn(TestContext context) {
+        ServerWorld world = context.getWorld();
+        MineShaft top = top(2_362_000);
+        ColonyFixture fixture = ColonyFixture.colonyAtWorld(MinecraftTypeAdapter.toBlockPos(top.entry()));
+        UUID colony = fixture.colony().id();
+        long half = UUID.randomUUID().getMostSignificantBits();
+        List<UUID> miners = List.of(new UUID(half, 1), new UUID(half, 2), new UUID(half, 3));
+        Mine mine = mineAt(colony, top, 4);
+        List<BlockPos> upper = rock(world, top);
+        List<BlockPos> upperSide = rock(world, top.turned());
+        List<BlockPos> lower = rock(world, top.deepened());
+
+        try {
+            for (UUID miner : miners) {
+                VillageColonyMod.WORKERS.register(miner, colony).assign(ProfessionType.MINER);
+                order(colony, miner, ResourceType.COBBLESTONE);
+            }
+
+            Optional<BlockPos> second = MineOreLevels.next(world, mine, miners.get(1));
+            Optional<BlockPos> third = MineOreLevels.next(world, mine, miners.get(2));
+            context.assertTrue(second.filter(at -> at.getY() >= 32).isPresent(),
+                    "Regra 721: o primeiro ajudante devia começar pelo andar de cima; veio " + second);
+            context.assertTrue(third.filter(at -> at.getY() >= 8 && at.getY() < 14).isPresent(),
+                    "Regra 837: o outro ajudante devia cavar o andar livre, em y 8; veio " + third);
+
+            clear(world, lower);
+            third = MineOreLevels.next(world, mine, miners.get(2));
+            context.assertTrue(third.filter(at -> at.getY() >= 32).isPresent(),
+                    "Regra 837: sem outro andar com pedra, os dois deviam dividir o de cima; veio " + third);
+        } finally {
+            clear(world, upper);
+            clear(world, upperSide);
+            clear(world, lower);
+            cleanUp(colony, miners.toArray(UUID[]::new));
+            miners.forEach(VillageColonyMod.WORKERS::remove);
+            fixture.cleanUp();
+        }
+        context.complete();
+    }
+
     /** Regra 721: do segundo mineiro em diante, os níveis prontos são abertos por inteiro de cima para baixo. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "mine_second_miner", tickLimit = 40)
     public void theSecondMinerOpensTheLevelsFromTheTop(TestContext context) {

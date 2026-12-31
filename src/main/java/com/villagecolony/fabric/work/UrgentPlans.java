@@ -4,6 +4,7 @@ import com.villagecolony.core.colony.model.Colony;
 import com.villagecolony.core.construction.model.Blueprint;
 import com.villagecolony.core.construction.model.Building;
 import com.villagecolony.fabric.integration.ProfessionChestOverflow;
+import com.villagecolony.fabric.integration.VillagerScanner;
 import net.minecraft.server.world.ServerWorld;
 
 import java.util.List;
@@ -16,9 +17,6 @@ import java.util.List;
  */
 final class UrgentPlans {
 
-    /** A cada quantas construções prontas a vila deve mais uma plantação grande (Regra 374). */
-    static final int FARM_EVERY = 10;
-
     /** A obra que a vila deve antes de qualquer outra: o curral grande, a plantação grande ou nenhuma. */
     enum First { PEN, FARM, NONE }
 
@@ -27,15 +25,15 @@ final class UrgentPlans {
 
     /**
      * Regra 374 (autor 26-11, J2 🅲 do jogo da 0.4.145): o curral grande é a primeira obra da vila, a plantação grande a
-     * segunda, e a cada {@value #FARM_EVERY} construções prontas a vila deve mais uma plantação grande. Com a plantação
+     * segunda. Depois a vila deve uma de cada para cada {@value PenPlans#PEOPLE_PER_FARM} moradores (Regra 833). Com a plantação
      * adiada pela Regra 373, ela não é devida agora (emenda de 26-11, K2 🅱️).
      */
-    static First firstBuild(boolean hasLargePen, int largeFarms, int finished, boolean farmPostponed) {
+    static First firstBuild(boolean hasLargePen, int largeFarms, int people, boolean farmPostponed) {
         if (!hasLargePen) {
             return First.PEN;
         }
 
-        return !farmPostponed && largeFarms < 1 + finished / FARM_EVERY ? First.FARM : First.NONE;
+        return !farmPostponed && largeFarms < PenPlans.largeFor(people) ? First.FARM : First.NONE;
     }
 
     /** As plantas da obra urgente, ou nenhuma. */
@@ -50,7 +48,7 @@ final class UrgentPlans {
 
         // O curral grande e a plantação grande que a vila deve vêm antes do resto (Regra 374).
         First first = firstBuild(PenPlans.hasLargePen(buildings), LargeFarmPlans.count(buildings),
-                (int) buildings.stream().filter(Building::finished).count(),
+                VillagerScanner.livingPopulation(world, colony),
                 FarmPlans.postponed(colony.id(), world.getTime()));
         List<Blueprint> owed = first == First.PEN ? PenPlans.forColony(world, colony, buildings)
                 : first == First.FARM ? LargeFarmPlans.model(world, colony) : List.of();

@@ -12,10 +12,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import java.util.Optional;
 
 /**
- * A cama do filho além dos 48 blocos do casal — Regra 696, ADR-097 ({@link ChildBedSearch}).
+ * A cama do filho além dos 48 blocos do casal, e a vila que espera ter cama para ter filho — Regras 696 e 832, ADR-097 e
+ * ADR-115 ({@link ChildBedSearch}).
  *
- * <p>Muda só o retorno da busca de cama do namoro, e só quando ela não achou nenhuma: nada é cancelado (ADR-004 §4), e o
- * nascimento, a idade, a comida e a devolução da cama seguem no código do jogo. Quem não é da colônia fica como no jogo.
+ * <p>Muda só o retorno da busca de cama do namoro: nada é cancelado (ADR-004 §4), e o nascimento, a idade e a comida seguem
+ * no código do jogo. Sem cama, o casal do jogo já não tem filho. Quem não é da colônia fica como no jogo.
  */
 @Mixin(VillagerBreedTask.class)
 public abstract class VillagerBreedTaskMixin {
@@ -25,6 +26,6 @@ public abstract class VillagerBreedTaskMixin {
     @ModifyReturnValue(method = "getReachableHome", at = @At("RETURN"))
     private Optional<BlockPos> villagecolony$aFreeBedInTheWholeVillage(Optional<BlockPos> near, ServerWorld world,
                                                                        VillagerEntity parent) {
-        return near.isPresent() ? near : ChildBedSearch.farther(world, parent);
+        return ChildBedSearch.bedFor(world, parent, near);
     }
 }

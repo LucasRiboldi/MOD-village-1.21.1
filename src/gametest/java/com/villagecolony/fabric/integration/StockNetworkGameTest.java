@@ -108,6 +108,43 @@ public final class StockNetworkGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regra 834: no armazém cada baú guarda um tipo de item, e o que está arrumado não se mexe mais. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "stock_network_kinds", tickLimit = 20)
+    public void eachStorageChestKeepsOneKind(TestContext context) {
+        Village village = new Village(context, ProfessionType.CARPENTER);
+
+        try {
+            VillageColonyMod.BUILDINGS.register(new Building(UUID.randomUUID(), village.colony.id(),
+                    new ResourceId("villagecolony", "colony/plains/storage_small"),
+                    MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(2, 1, 0))),
+                    MinecraftTypeAdapter.toColonyPos(context.getAbsolutePos(new BlockPos(6, 3, 3)))));
+            village.put(FIRST, 0, Items.OAK_BUTTON, 9);
+            village.put(FIRST, 1, Items.OAK_SLAB, 9);
+            village.put(FIRST, 2, Items.YELLOW_STAINED_GLASS, 40);
+            village.put(SECOND, 0, Items.WHITE_WOOL, 5);
+            village.put(SECOND, 1, Items.RED_DYE, 5);
+            village.put(SECOND, 2, Items.OAK_FENCE, 7);
+            village.cycle();
+
+            for (int cycle = 0; cycle < 2; cycle++) {
+                context.assertTrue(village.count(FIRST, Items.OAK_BUTTON) == 9 && village.count(FIRST, Items.OAK_SLAB) == 9
+                                && village.count(FIRST, Items.OAK_FENCE) == 7,
+                        "Regra 834: o baú da madeira não ficou com toda a madeira");
+                context.assertTrue(village.count(SECOND, Items.YELLOW_STAINED_GLASS) == 40
+                                && village.count(SECOND, Items.WHITE_WOOL) == 5 && village.count(SECOND, Items.RED_DYE) == 5,
+                        "Regra 834: o vidro colorido não foi para o baú das cores");
+                village.cycle();
+            }
+        } finally {
+            VillageColonyMod.BUILDINGS.removeOfColony(village.colony.id());
+            village.world.getEntitiesByClass(ItemFrameEntity.class, new Box(context.getAbsolutePos(FIRST)).expand(8.0),
+                    frame -> true).forEach(ItemFrameEntity::discard);
+            village.cleanUp();
+        }
+
+        context.complete();
+    }
+
     /** Regra 628: o barril guarda comida, e só comida; a vila conta e gasta o que há nele. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "stock_network_barrel", tickLimit = 20)
     public void theBarrelKeepsFoodAndNothingElse(TestContext context) {
@@ -308,7 +345,9 @@ public final class StockNetworkGameTest implements FabricGameTest {
             for (String style : List.of("", "desert/", "plains/", "savanna/", "snowy/", "taiga/")) {
                 int height = StructureBlueprintReader.read(village.world, new ResourceId("villagecolony", "colony/" + style + "storage_small"))
                         .orElseThrow().size().y();
-                context.assertTrue(height == 7, "Regra 648: o armazém pequeno " + style + " tem altura " + height + ", e cinco baús pedem 7");
+                int roofed = style.equals("desert/") ? 8 : 9;
+                context.assertTrue(height == roofed,
+                        "Regra 835: o armazém pequeno " + style + " tem altura " + height + ", e com telhado são " + roofed);
             }
         } finally {
             VillageColonyMod.BUILDINGS.removeOfColony(village.colony.id());
