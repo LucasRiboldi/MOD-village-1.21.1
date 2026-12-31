@@ -101,7 +101,7 @@ final class CraftInput {
             return ColonyChests.countGroup(world, chests, ResourceGroup.WOOD) > 0;
         }
 
-        return ColonySupply.canCraft(world, chests, item.get())
+        return ColonySupply.canCraft(world, task.colonyId(), chests, item.get())
                 && BuildReserve.takenFromTheBuild(world, colony.get(), chests, item.get()).isEmpty();
     }
 

@@ -36,7 +36,9 @@ public enum SupplyException {
     SURFACE_ON_REQUEST(381, "a areia e o cacto que o ofício pede para a obra, no baú dele, na hora do pedido,"
             + " quando nenhum baú da vila tem"),
     KITCHEN_INGREDIENT(786, "o ingrediente que a cozinha procura há um dia sem ninguém trazer, no baú do fazendeiro; a lavoura"
-            + " e a tábua não");
+            + " e a tábua não"),
+    COAL_FOR_THE_WORKSHOP(839, "o carvão vegetal que a tocha e as outras peças pedidas esperam, nos baús do fundidor, na 4ª"
+            + " tentativa sem ele conseguir");
 
     private final int rule;
 

@@ -32,8 +32,11 @@ Só o que está aberto, por ordem de importância para a versão 1.0. O que foi 
 
 - [ ] 🔴 Tempo perdido acima da meta (Regra 51): até 30% agora e até 20% na 1.0. As Regras 814 a 819 atacam Construtor, Fundidor e Lenhador; o efeito
   se prova no próximo jogo (`time_ledger.py`).
-- [ ] 🟠 Carpinteiro parado esperando carvão para tocha: 22% do tempo na taiga e 26% no deserto, nas simulações da 0.4.358. Com o carvão abaixo da
-  reserva de 16, ninguém pede carvão vegetal ao Fundidor; ele só o faz quando está sem material para o próprio pedido (`SmelterFallback`) (P).
+- [ ] 🔴 **Jogar a 0.4.359:** conferir se o Carpinteiro para de esperar carvão para a tocha, e quanto carvão surge sozinho (`COAL_FOR_THE_WORKSHOP`
+  no `supply_report.py`, Regra 839).
+- [ ] 🟠 Carpinteiro à espera do defumador (311 s no deserto) e da mesa de ferraria (176 s no deserto, 156 s na taiga), nas simulações da 0.4.359:
+  descobrir que material falta e quem deveria trazê-lo (P).
+- [ ] 🟠 Mineiro sem caminho até a areia, com água na rota: 17,3% do tempo na simulação do deserto da 0.4.359 (P).
 - [ ] 🟠 Pastor em vila de morro: na simulação do deserto o curral fica a 70 blocos das casas e 27 acima, e cada animal
   solto custa uma viagem de cerca de 1.700 tiques. Levar mais de um por viagem mexe em toda a travessia da porteira (M).
 - [ ] 🟠 Plantação grande longe da pequena: o Fazendeiro anda entre as duas. Falta o autor escolher se o lote da
@@ -61,6 +64,7 @@ números do jogo da 0.4.347 e da simulação da 0.4.352:
   baú (3); em jogos anteriores, arenito liso, tora de carvalho, bambu, ferro cru e neve.
 - [ ] 🟡 Jogos da 0.4.355. Deserto: farinha de osso 3.136, terra arada 396, plantas 384, grama 212, argila 126, arenito
   liso 71. Taiga: farinha de osso 2.256, terra arada 396, plantas 384.
+- [ ] 🟡 Carvão vegetal para a oficina (Regra 839): 24 no deserto simulado da 0.4.359 e nenhum na taiga.
 - [ ] 🟡 Reduzir a lista a exceções declaradas e medidas por jogo (G6) (M).
 
 ## Gravação e desempenho

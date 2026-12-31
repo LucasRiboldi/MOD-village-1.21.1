@@ -168,6 +168,23 @@ public final class ColonySupply {
         return SupplyRoutes.unstripped(item);
     }
 
+    /**
+     * Quanto carvão falta para esta peça sair sem gastar a reserva (Regra 839); zero quando o que falta não é carvão. O
+     * pedido passa um pouco do mínimo, e a oficina não para de novo na peça seguinte.
+     */
+    public static int coalMissingFor(ServerWorld world, UUID colonyId, List<ColonyPos> chests, Item item) {
+        return CoalReserve.making(colonyId, item, () -> enoughFor(world, chests, item) ? 0
+                : CraftingLookup.billFor(world, item, any -> true).stream()
+                        .flatMap(bill -> bill.ingredients().entrySet().stream())
+                        .filter(part -> CoalReserve.isCoal(part.getKey()))
+                        .mapToInt(part -> CoalReserve.missing(world, chests, part.getValue())).sum());
+    }
+
+    /** Se os baús pagam um pedido desta vila; a peça que a obra aberta espera conta com o carvão guardado (Regra 624). */
+    public static boolean canCraft(ServerWorld world, UUID colonyId, List<ColonyPos> chests, Item item) {
+        return CoalReserve.making(colonyId, item, () -> enoughFor(world, chests, item));
+    }
+
     /** Se os baús pagam mais uma receita deste item, mesmo já havendo peça guardada (Regra 484). */
     public static boolean canCraft(ServerWorld world, List<ColonyPos> chests, Item item) {
         return enoughFor(world, chests, item);

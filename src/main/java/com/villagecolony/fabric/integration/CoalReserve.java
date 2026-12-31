@@ -24,6 +24,9 @@ final class CoalReserve {
     /** Quanto carvão, mineral e vegetal somados, fica guardado nos baús. */
     static final int KEPT = 16;
 
+    /** Quanto o pedido de carvão deixa livre acima da reserva: 32 tochas (Regra 839). */
+    static final int AHEAD = 8;
+
     /** A peça que está sendo feita e a vila que a faz; nulo fora de {@link #making}. */
     private static @Nullable Making making;
 
@@ -65,6 +68,17 @@ final class CoalReserve {
         int other = ColonyChests.countIn(world, chests, item == Items.COAL ? Items.CHARCOAL : Items.COAL);
 
         return Math.max(0, Math.min(have, have + other - KEPT));
+    }
+
+    /** Quanto carvão a vila pede quando os baús não têm {@code needed} livres; zero quando têm (Regra 839). */
+    static int missing(ServerWorld world, List<ColonyPos> chests, int needed) {
+        if (Math.max(spare(world, chests, Items.COAL), spare(world, chests, Items.CHARCOAL)) >= needed) {
+            return 0;
+        }
+
+        int have = ColonyChests.countIn(world, chests, Items.COAL) + ColonyChests.countIn(world, chests, Items.CHARCOAL);
+
+        return Math.max(0, KEPT + Math.max(needed, AHEAD) - have);
     }
 
     static boolean isCoal(Item item) {

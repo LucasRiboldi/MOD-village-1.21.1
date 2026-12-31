@@ -195,6 +195,30 @@ public final class TradeFlowGameTest implements FabricGameTest {
         context.complete();
     }
 
+    /** Regras 484 e 624: o pedido de tocha da obra também sai da espera com o carvão guardado. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "trade_flow_torch_order", tickLimit = 20)
+    public void theBuildTorchOrderSeesTheCoalReserve(TestContext context) {
+        Village village = new Village(context, ProfessionType.BUILDER);
+        Task torches = VillageColonyMod.TASKS.create(village.colony.id(), TaskType.CRAFT_WOOD_MATERIAL,
+                TaskPriority.CONSTRUCTION_MATERIAL, ResourceType.TORCH, 4);
+
+        try {
+            village.stock(Items.STICK, 4);
+            village.stock(Items.COAL, 4);
+            context.assertFalse(CraftInput.ready(village.world, torches), "sem obra, o carvão guardado não faz tocha");
+            CraftInput.clearAll();
+            village.waitingFor(Items.TORCH);
+            context.assertTrue(CraftInput.ready(village.world, torches),
+                    "o carpinteiro espera com 4 carvões que a obra pode gastar");
+        } finally {
+            CraftInput.clearAll();
+            VillageColonyMod.TASKS.remove(torches.id());
+            village.cleanUp();
+        }
+
+        context.complete();
+    }
+
     /** Regra 626: há fila quando todos do ofício têm tarefa e ainda sobra pedido que se pode fazer. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "trade_flow_queue", tickLimit = 20)
     public void theQueueNeedsEveryHandBusyAndAnOpenOrder(TestContext context) {

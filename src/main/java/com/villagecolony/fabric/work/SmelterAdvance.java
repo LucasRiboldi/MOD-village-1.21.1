@@ -60,6 +60,9 @@ public final class SmelterAdvance {
         // A fundição que ninguém pega por falta de cru chama o pedreiro antes (Regra 249).
         FurnaceFeed.orderForWaitingSmelts(world, colony);
 
+        List<ColonyPos> village = ColonyChests.nearestFirst(world, colony.id(), colony.center());
+        int coalMissing = CharcoalOrder.missing(world, colony, village);
+        int coalMade = 0;
         int smelted = 0;
 
         for (Worker worker : VillageColonyMod.WORKERS.ofColony(colony.id())) {
@@ -70,7 +73,10 @@ public final class SmelterAdvance {
                     continue;
                 }
                 List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
-                int made = smeltOnce(world, colony, worker.villagerId(), chests, stockLog);
+                // O carvão que a oficina espera vem antes da reserva (Regra 839).
+                int coal = CharcoalOrder.smelt(world, colony, worker.villagerId(), chests, coalMissing - coalMade);
+                coalMade += coal;
+                int made = coal > 0 ? coal : smeltOnce(world, colony, worker.villagerId(), chests, stockLog);
                 stockLog.stockResult(world, colony, worker, "smelter_advance", chests.isEmpty(), made);
                 if (made > 0) {
                     WorkTime.produced(worker.villagerId(), world.getTime());
@@ -79,6 +85,8 @@ public final class SmelterAdvance {
                 }
             }
         }
+
+        CharcoalOrder.close(world, colony, village, coalMissing, coalMade);
 
         return smelted;
     }

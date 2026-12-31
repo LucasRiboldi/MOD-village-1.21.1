@@ -2,6 +2,14 @@
 
 # Development-Log.md
 
+## 31-12-2026 — 0.4.359, carvão para a tocha
+
+O autor escolheu pedir o carvão ao Fundidor, com ele surgindo depois de algumas tentativas (Regra 839). A troca de estoque da Regra 480 comparava o
+carvão com zero, e não com a reserva de 16; com 16 guardados ninguém era chamado. `CharcoalOrder` faz o pedido e conta as tentativas.
+
+A trava `CRAFT_INPUT` também não via a Regra 624: a tocha da obra ficava na fila com o carvão que ela pode gastar. `ColonySupply.canCraft` passou a
+receber a vila.
+
 ## 31-12-2026 — 0.4.356 a 0.4.358, a opção B dos jogos da 0.4.355
 
 O autor jogou a 0.4.355 no deserto (69) e na taiga (73), escolheu a opção B e pediu a mais: moer granito e pedra, um Mineiro por andar, golem

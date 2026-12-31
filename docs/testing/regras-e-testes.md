@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 723
+- **Cita a regra:** 724
 - **Só usa a classe indicada:** 93
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -51,7 +51,7 @@ classe prova menos ainda.
 | 38 | Contratar primeiro a profissão de que a demanda depende, depois a lista | cita | HiringProperties |
 | 39 | Comida é feita pelo fazendeiro (pão do trigo acima de 32) | classe | ProfessionReviewGameTest, VillageMealsGameTest |
 | 40 | Piso de fundido só com cadeia do cru | cita | BuilderMaterialsGameTest |
-| 41 | Corante, linha, pó de osso e drops de inimigo e animal aparecem automáticos | classe | BuilderGameTest, BuilderMaterialsGameTest, CoalReserveGameTest |
+| 41 | Corante, linha, pó de osso e drops de inimigo e animal aparecem automáticos | classe | BuilderGameTest, BuilderMaterialsGameTest, CharcoalOrderGameTest |
 | 42 | Mineiro para de guardar um tipo aos 256 no baú (fora o pedido) | classe | BenchForTheVillageGameTest, DesertSupplyGameTest, MineShiftGameTest |
 | 43 | O pastor faz o rebanho procriar | classe | FlockHarvestGameTest, FlockHarvestTest, FlockSurplusGameTest |
 | 44 | Ofício do mod exclui ofício Vanilla | cita | VillagerRulesGameTest |
@@ -493,7 +493,7 @@ classe prova menos ainda.
 | 481 | Turno de nivelamento. Um profissional livre por dois minutos pode ajudar no plano de altu… | cita | GradeWorkGameTest, IdleSupportGameTest |
 | 482 | Marcador de Rua. Dentro da vila, o marcador registra uma entrada no piso já existente. O… | cita | SingleRoadGraphGameTest |
 | 483 | A oficina começa na hora (autor 15-12, P4, opção C; ADR-082). O pedido de oficina entregu… | cita | WorkshopFlowGameTest |
-| 484 | Pedido sem material espera na fila (ADR-082; emenda a Regra 191). O pedido de oficina só… | cita | IdleHandoutsTest, ReservationGateTest, WorkAssignmentBetweenCyclesTest |
+| 484 | Pedido sem material espera na fila (ADR-082; emenda a Regra 191). O pedido de oficina só… | cita | IdleHandoutsTest, ReservationGateTest, TradeFlowGameTest |
 | 485 | Um pedido por artesão (ADR-082; emenda a Regra 232). Cada oficina mantém um pedido de est… | cita | WorkshopFlowGameTest |
 | 486 | A tora não é serrada à toa (ADR-082; emenda a Regra 192). Só o pedido de tábua serra tora… | cita | WorkshopFlowGameTest |
 | 487 | Demanda é o pedido livre na fila (ADR-082; emenda a DEC-103a). O pedido na mão do colega… | cita | WorkTimeSwingGameTest, WorkshopFlowGameTest |
@@ -593,7 +593,7 @@ classe prova menos ainda.
 | 581 | Ronda da roça sem expansão fora da obra (opções B e C, Savana/Taiga). A obra aprovada abr… | classe | SavanaTaigaGameTest |
 | 582 | Escada protegida e ronda bloqueada em espera (opções B e C, Savana/Taiga). A revisão peri… | classe | SavanaTaigaGameTest |
 | 583 | Histórico de terreno por save (ADR-090). A coleta optativa registra superfície, desníveis… | classe | TerrainChronicleGameTest |
-| 584 | O carvão guardado (autor 22-12: "ainda pode ser recolhido pelo [mineiro] e guardados nos… | cita | CoalReserveGameTest |
+| 584 | O carvão guardado (autor 22-12: "ainda pode ser recolhido pelo [mineiro] e guardados nos… | cita | CharcoalOrderGameTest, CoalReserveGameTest |
 | 585 | Análise da vila é do operador (DEC-110, emenda a Regra 346). /vc salvar, /vc blocos, /vc… | cita | OperatorCommandsGameTest, VillageLogCommandGameTest |
 | 586 | O corte travado vira rampa (escolha C do autor 22-12, jogo da 0.4.294: "que todo terreno… | cita | GradeRampGameTest, GradeRampsTest, GradeTerraceGameTest |
 | 587 | Estruturas próximas de alturas diferentes se ligam por rampa (escolha C do autor 22-12; A… | cita | GradeRampGameTest, GradeRampsTest |
@@ -848,3 +848,4 @@ classe prova menos ainda.
 | 836 | A morte do rebanho solto diz quem matou (opção B do autor 31-12, jogo da 0.4.355: "raposa… | cita | GolemGuardGameTest |
 | 837 | Um andar da mina para cada Mineiro (pedido do autor 31-12, jogo da 0.4.355: "um Mineiro n… | cita | MineStairFirstGameTest |
 | 838 | Uma ronda ao mato por semana, mesmo com a roça cheia (pedido do autor 31-12, jogo da 0.4.… | cita | WildHarvestGameTest |
+| 839 | A oficina pede carvão, e ele surge se ninguém conseguir (escolha do autor 31-12: "Pedir o… | cita | CharcoalOrderGameTest |

@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.358%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.359%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.358 alpha**, de 31-12, que ainda espera o primeiro jogo do autor. A publicada no GitHub, com JAR e SHA-256, é a 0.4.352.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.358](docs/releases/v0.4.358.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.359 alpha**, de 31-12, que ainda espera o primeiro jogo do autor. A publicada no GitHub, com JAR e SHA-256, é a 0.4.352.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.359](docs/releases/v0.4.359.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Jogue a **0.4.358 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
+Jogue a **0.4.359 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
 conferir:
 
 | Onde | O que olhar |
@@ -1281,6 +1281,7 @@ edita à mão (`--check` acusa quando ela ficou para trás).
 | 836 | **A morte do rebanho solto diz quem matou** (opção B do autor 31-12, jogo da 0.4.355: "raposas e lobos que matam o rebanho"; ADR-115; completa a Regra 238). O animal de criação que morre fora do curral, na área da vila ou a até 16 blocos dela, sai em `VC_FLOCK_EVENT event=DEATH` com `gate=loose` e `killer`. Candidata | `GolemGuardGameTest` |
 | 837 | **Um andar da mina para cada Mineiro** (pedido do autor 31-12, jogo da 0.4.355: "um Mineiro na escadaria e os outros um em cada andar"; ADR-115; emenda as Regras 721 e 781). Um Mineiro cava a escada (Regra 692). Cada um dos outros vai a um andar em que ninguém cava: primeiro os do pedido dele, depois de cima para baixo. Quando todo andar com pedra já tem alguém, eles dividem os andares. Candidata | `MineStairFirstGameTest` |
 | 838 | **Uma ronda ao mato por semana, mesmo com a roça cheia** (pedido do autor 31-12, jogo da 0.4.355: "fazendeiro deve ser capaz de colher baga, mel, melancia e abóbora do terreno da vila em algum momento da semana"; ADR-115; completa as Regras 662, 673 e 818). A cada 7 dias, contados da última ronda, um Fazendeiro sai antes de cuidar da roça e colhe tudo o que está maduro. A vila nova faz a primeira no segundo dia. Sem nada maduro, tenta no dia seguinte. Candidata | `WildHarvestGameTest` |
+| 839 | **A oficina pede carvão, e ele surge se ninguém conseguir** (escolha do autor 31-12: "Pedir o carvão, se nao conseguir em algumas tentativas ele aparece sozinho"; completa as Regras 584 e 624). Quando a tocha, ou outra peça pedida, só tem os 16 carvões guardados, o Fundidor livre queima até oito toras por ciclo, antes da reserva dele. Usa a tora de que a vila tem mais, e deixa a da obra e mais quatro. O pedido vai até oito carvões acima da reserva. Na quarta tentativa seguida sem carvão novo, contada só no expediente, o que falta surge como carvão vegetal nos baús e conta na lista da Regra 111. Candidata | `CharcoalOrderGameTest`, `TradeFlowGameTest` |
 Das 75 às 109 são decisões do autor que já estavam no código sem número; foram registradas em 2026-10-22
 (levantamento em `docs/research/2026-10-22-logicas-candidatas-a-regra.md`; a 108 e a 109 vieram do README).
 
@@ -1591,6 +1592,7 @@ precisam **concordar**.
 | 696 | Emenda de 31-12 (Regra 832) | A cama livre só vale com cama sobrando para todos e menos de dois nascidos no dia |
 | 721 | Emenda de 31-12 (Regra 837) | Cada ajudante vai ao andar em que ninguém cava |
 | 781 | Emenda de 31-12 (Regra 837) | Ocupados os andares do ferro, o ajudante vai a outro andar livre |
+| 584 | Emenda de 31-12 (Regra 839) | A oficina parada com só os 16 guardados pede carvão vegetal ao Fundidor |
 
 ---
 
