@@ -4,6 +4,7 @@ import com.villagecolony.fabric.integration.BlueprintPlacement;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.RoadIndex;
 import com.villagecolony.fabric.integration.VillageRoad;
+import com.villagecolony.fabric.world.OwnStairs;
 
 import com.villagecolony.VillageColonyMod;
 import com.villagecolony.core.colony.model.Colony;
@@ -193,9 +194,14 @@ public final class PlanPlacement {
                 && world.getFluidState(head).isEmpty();
     }
 
+    /** Se a planta tapa a passagem nesta coluna. O degrau da porta, na camada do chão, é por onde se passa (Regra 824). */
     private static boolean hasPlannedObstacle(Blueprint house, int x, int z, int floorLayer, int headLayer) {
-        return house.blocks().stream().map(BlueprintBlock::offset)
-                .anyMatch(pos -> pos.x() == x && pos.z() == z && pos.y() >= floorLayer && pos.y() <= headLayer);
+        return house.blocks().stream().anyMatch(block -> {
+            ColonyPos pos = block.offset();
+
+            return pos.x() == x && pos.z() == z && pos.y() >= floorLayer && pos.y() <= headLayer
+                    && !(pos.y() == floorLayer && OwnStairs.isStep(block.block().path()));
+        });
     }
 
     /**
