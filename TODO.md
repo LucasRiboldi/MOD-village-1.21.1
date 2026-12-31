@@ -11,9 +11,8 @@ Só o que está aberto, por ordem de importância para a versão 1.0. O que foi 
 
 ## Falta jogar
 
-- [ ] 🔴 **Jogar a 0.4.355 num mundo novo** — nada da 0.4.348 em diante foi jogado. O que olhar:
-  [0.4.351](docs/releases/v0.4.351.md), [0.4.352](docs/releases/v0.4.352.md), [0.4.353](docs/releases/v0.4.353.md) e
-  [0.4.354](docs/releases/v0.4.354.md).
+- [ ] 🔴 **Escolher a correção dos jogos da 0.4.355** (31-12, deserto 69 e taiga 73): causas e números na
+  [auditoria](docs/testing/relatorios/jogo-20261231-0814-04355-deserto-taiga-auditoria.md). Nada foi corrigido ainda.
 - [ ] 🔴 Jogar com uma vila de mais de 20 dias: o Mineiro e o nivelamento não podem travar (Regras 776 a 778).
 - [ ] 🔴 Dois jogos limpos seguidos da candidata, em três biomas, com até 20% de tempo perdido em todo ofício (G1) (G)
 - [ ] 🟠 Primeira obra pedida em jogo por `/vc mae obra <modelo>`.
@@ -48,8 +47,8 @@ números do jogo da 0.4.347 e da simulação da 0.4.352:
 
 - [ ] 🟡 Farinha de osso (880), chão moldado (828), chão de fundação (79), corantes (77), ingredientes de cozinha (12),
   baú (3); em jogos anteriores, arenito liso, tora de carvalho, bambu, ferro cru e neve.
-- [ ] 🟡 Jogos da 0.4.355 (deserto e taiga): farinha de osso (3.136 e 2.256), terra arada (396), plantas (384), grama (212),
-  argila (126), arenito liso (71).
+- [ ] 🟡 Jogos da 0.4.355. Deserto: farinha de osso 3.136, terra arada 396, plantas 384, grama 212, argila 126, arenito
+  liso 71. Taiga: farinha de osso 2.256, terra arada 396, plantas 384.
 - [ ] 🟡 Reduzir a lista a exceções declaradas e medidas por jogo (G6) (M).
 
 ## Gravação e desempenho

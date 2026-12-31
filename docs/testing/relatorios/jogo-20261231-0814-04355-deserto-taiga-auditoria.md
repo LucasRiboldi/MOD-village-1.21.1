@@ -221,13 +221,13 @@ As casas pequenas do jogo original trazem só a cama e, em algumas, um baú ou u
 | | Deserto | Taiga |
 |---|---|---|
 | Sobra | tora de carvalho 628, granito 398, pedra 256, cobre cru 225 (nenhum usado), trigo 209, lã 195, vidros de 16 cores | tora de abeto, pedregulho, colheita 756, sementes, lã 184 |
-| Falta | arenito 0, arenito liso, areia, argila | areia, ferro |
+| Falta | arenito 0, arenito liso, areia, argila | areia, bambu, grama |
 | Cozinha sem | cacau, cogumelo, leite, cana, ouro | os mesmos |
 
 Para equilibrar: parar de pedir lã acima da reserva, trocar o Pedreiro pelo Mineiro no arenito e não juntar peça decorativa sem obra que use.
 
 **Surgiram sozinhos.** Deserto: farinha de osso 3.136, terra arada 396, plantas 384, grama 212, argila 126, arenito liso 71. Taiga: farinha de
-osso 2.256. Nos dois: poucos corantes, ouro, leite, cacau, cogumelo e cana.
+osso 2.256, terra arada 396, plantas 384. Nos dois: poucos corantes, ouro, leite, cacau, cogumelo e cana.
 
 ## Placar
 
