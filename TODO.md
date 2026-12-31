@@ -11,8 +11,13 @@ Só o que está aberto, por ordem de importância para a versão 1.0. O que foi 
 
 ## Falta jogar
 
-- [ ] 🔴 **Escolher a correção dos jogos da 0.4.355** (31-12, deserto 69 e taiga 73): causas e números na
-  [auditoria](docs/testing/relatorios/jogo-20261231-0814-04355-deserto-taiga-auditoria.md). Nada foi corrigido ainda.
+- [ ] 🔴 **Jogar a 0.4.356** no deserto e na taiga (opção B do autor, 31-12): arenito, lã, moagem, casa com degrau, placa, mudas
+  e tochas (Regras 821 a 827). Causas e placar na
+  [auditoria](docs/testing/relatorios/jogo-20261231-0814-04355-deserto-taiga-auditoria.md).
+- [ ] 🔴 **0.4.357, peso do mod:** a vila para de reler o que não mudou (opção B do autor, 31-12) (M).
+- [ ] 🔴 **0.4.358, vila que cresce com o povo** (opção B do autor, 31-12): nascimento conforme as camas; currais e plantações por
+  habitante; armazém por tipo, sem placa e com telhado; um Mineiro na escadaria e um por andar, se houver Mineiros; golem contra
+  raposa, lobo e urso; registro de quem mata o rebanho; colheita semanal de baga, mel, melancia e abóbora (G).
 - [ ] 🔴 Jogar com uma vila de mais de 20 dias: o Mineiro e o nivelamento não podem travar (Regras 776 a 778).
 - [ ] 🔴 Dois jogos limpos seguidos da candidata, em três biomas, com até 20% de tempo perdido em todo ofício (G1) (G)
 - [ ] 🟠 Primeira obra pedida em jogo por `/vc mae obra <modelo>`.

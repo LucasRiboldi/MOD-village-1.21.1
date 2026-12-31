@@ -98,8 +98,8 @@ Nos dias 7 a 9 a vila pedia 146 arenitos lisos e a obra estava parada. O arenito
 
 - `FurnaceFeed.askTheMason` pede oito arenitos por vez ao Pedreiro, que mói pedra em areia, quatro areias por arenito. Como ele responde
   que consegue, nenhum outro caminho é tentado.
-- `FurnaceGoals` cria a meta do arenito liso e não cria a do arenito cru. Por isso o Mineiro não recebe pedido. Quando recebeu, entregava
-  64 em 25 a 35 segundos.
+- **Corrigido em 31-12, ao implementar:** o pedido de arenito cru existia. Ele ficava na fila porque cada Mineiro segurava um pedido de 16
+  ferros por até três dias, e o pedido na fila não crescia com a falta. Quando um Mineiro ficou livre, entregou 64 em 25 a 35 segundos.
 - Os Fundidores pegaram e largaram o mesmo pedido 139 vezes e ficaram 1.773 s bloqueados. Os Mineiros ficaram até 484 s seguidos sem pedido.
 - É a parte principal da nota "fundidores andando longe". Eles buscavam de quatro em quatro areias em −11, 64, −136, a uns 60 blocos do centro.
   O lugar está dentro da caixa da vila, que cresceu até x −9, e a busca ainda aceita 40 blocos além dela (`ClayNearby.SEARCH_MARGIN`).
@@ -232,4 +232,5 @@ osso 2.256, terra arada 396, plantas 384. Nos dois: poucos corantes, ouro, leite
 ## Placar
 
 - **Confirmados com causa:** 1, 2, 2b, 3, 5. **Causa provável:** 4, 6. **Pedidos do autor sem fazer:** 7 a 12. **Em aberto:** 13.
-- Nada foi corrigido nesta auditoria.
+- **Na 0.4.356 (Regras 821 a 827), candidatas até o próximo jogo:** 1, 2, 3, 4, 5 e 6, mais a moagem de granito e pedra pedida pelo autor.
+  Abertos: 2b (peso, 0.4.357) e 7 a 13.

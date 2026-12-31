@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.355%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.356%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.355 alpha**, de 30-12, que ainda espera o primeiro jogo do autor. A publicada no GitHub, com JAR e SHA-256, é a 0.4.352.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.355](docs/releases/v0.4.355.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.356 alpha**, de 31-12, que ainda espera o primeiro jogo do autor. A publicada no GitHub, com JAR e SHA-256, é a 0.4.352.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.356](docs/releases/v0.4.356.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,16 +79,18 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Jogue a **0.4.355 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
+Jogue a **0.4.356 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
 conferir:
 
 | Onde | O que olhar |
 | --- | --- |
 | Seus baús e aldeões | Se a vila deixa em paz o baú que você põe e usa o que tem uma placa com "vila"; se o aldeão com nome ou preso no seu cercado fica fora dela. |
-| Oficinas | Se o Fundidor e o Construtor passam menos tempo parados. |
+| Oficinas | Se o Fundidor e o Construtor passam menos tempo parados, e se o Pedreiro mói granito e pedra. |
 | Pastor | Se ele ainda fica parado dentro de casa ou embaixo de um telhado. |
 | Obra | Se a obra nova abre onde o Lenhador acabou de limpar. No deserto, se ela para por falta de arenito. |
 | Caminho | Se alguém ainda dá meia-volta, no trabalho ou no caminho de casa. |
+| Casas pequenas | Se nascem com o degrau encostado no chão, e se a placa mostra só quem dorme nelas. |
+| Mudas e mina | Se há árvore encostada em obra e se faltam tochas na mina. |
 | Casas e plantação | Se a entrada das casas e a volta da plantação ficam em degraus de um bloco. |
 | Telhado | Se algum morador ainda fica parado em cima de casa. |
 | Filhotes | Se algum ainda morre em arbusto de fruta doce. |

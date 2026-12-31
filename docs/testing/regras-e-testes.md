@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 705
+- **Cita a regra:** 712
 - **Só usa a classe indicada:** 93
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -61,7 +61,7 @@ classe prova menos ainda.
 | 48 | Todo aldeão da colônia recolhe qualquer item caído a até 5 blocos ao passar e o guarda em… | cita | GroundPickupGameTest, MinerOverflowGameTest |
 | 49 | A ordem das obras (consolida 55 e 60, 1A de 13-10): faltando cama, casa; senão a oficina… | cita | ConstructionOrderTest, ConstructionPriorityTest, TradeHouseModelsTest |
 | 50 | Toda verificação mede o tempo dos aldeões — trabalhando, andando, bloqueado, ocioso, enca… | cita | WorkTimeTest |
-| 51 | Peça que falta aparece na 4ª tentativa sem sucesso, no baú da profissão que tentou (colet… | cita | BuilderMaterialsGameTest, WorkshopFlowGameTest, test_playtest_score |
+| 51 | Peça que falta aparece na 4ª tentativa sem sucesso, no baú da profissão que tentou (colet… | cita | BuilderMaterialsGameTest, VillageLogPresenterTest, WorkshopFlowGameTest |
 | 52 | ~~Uma roça por fazendeiro~~ | fora de vigor |  |
 | 53 | A boca da mina só nasce na faixa da borda da caixa da vila (até 8 blocos da linha, dentro… | classe | MineEdgeGameTest, MineExtensionsGameTest, MineFarCostTest |
 | 54 | Mina em rede (ADR-042): passada a escadaria e o salão, cada nível é uma grade de nós a ca… | classe | MineAccessGameTest, MineCaveStairGameTest, MineReturnGameTest |
@@ -311,7 +311,7 @@ classe prova menos ainda.
 | 298 | A vila nova nasce enxuta (autor 15-11, jogo da 0.4.88, opção C corrigida: 9 aldeões da vi… | cita | HiringProperties, IdleFixesGameTest, ProfessionDemandTest |
 | 299 | Entrega do rebanho. O abate preserva animais na guia ou em coleta. Na entrega, abre a por… | cita | FlockHarvestGameTest, ShepherdHerdingGameTest |
 | 300 | A porta e as partes soltas entram no grafo (autor 16-11, jogo da 0.4.89, opção C com o ro… | nenhum |  |
-| 301 | A argila aparece na hora pedida (só para obra e com teto de 64 guardadas pela Regra 308;… | cita | ClayLoopGameTest, ClayOnRequestGameTest |
+| 301 | A argila aparece na hora pedida (só para obra e com teto de 64 guardadas pela Regra 308;… | cita | ClayLoopGameTest, ClayOnRequestGameTest, RockMillGameTest |
 | 302 | O nó da mina fica sob o arco (autor 16-11, jogo da 0.4.89, opção A; muda o nó de entrada… | cita | MineNodeGameTest, MineYardGameTest |
 | 303 | A frente da porta nasce no piso dela (a entrada passou para a primeira coluna livre e gan… | cita | DoorFrontsGameTest |
 | 304 | Casa da vila não fica sem solo (autor 16-11, jogo da 0.4.89, opção A+B: casa suspensa sob… | cita | FallingSandGuardGameTest, UnderPieceFillGameTest |
@@ -830,3 +830,10 @@ classe prova menos ainda.
 | 818 | O mato longe espera a ronda do dia (opção C do autor 30-12; emenda a Regra 662). A mais d… | cita | WildHarvestGameTest |
 | 819 | O Lenhador deixa a árvore e fica com o pedido (opção C do autor 30-12; completa a Regra 5… | cita | LumberjackDetoursGameTest, LumberjackGameTest |
 | 820 | Quem dorme no bunker e trabalha mais fundo também sai pela porta (opção C do autor 30-12,… | cita | MineBunkerFreeGameTest |
+| 821 | O arenito da obra passa à frente do ferro (opção B do autor 31-12, jogo da 0.4.355 no des… | cita | ColonyCycleTest |
+| 822 | A lã branca para na reserva de 64 (opção B do autor 31-12, jogo da 0.4.355: a meta era se… | cita | StandingWorkTest |
+| 823 | Granito e pedra viram arenito, areia e argila (pedido do autor 31-12, junto da opção B do… | cita | DesertSupplyGameTest, RockMillGameTest |
+| 824 | A casa que traz o próprio degrau fica um bloco acima da rua (opção B do autor 31-12, jogo… | cita | BlueprintStreetLayerTest, StreetLevelGameTest |
+| 825 | Sai da placa quem dorme fora da casa (opção B do autor 31-12, jogo da 0.4.355: "placa só… | cita | HomeDisplaysGameTest |
+| 826 | Toda muda guarda a distância da copa (opção B do autor 31-12, jogo da 0.4.355: árvore cre… | cita | LotAheadGameTest, TreeReplantingGameTest |
+| 827 | A tocha da mina tem outra parede quando a dela abriu (opção B do autor 31-12, jogo da 0.4… | cita | MineLandingGameTest |
