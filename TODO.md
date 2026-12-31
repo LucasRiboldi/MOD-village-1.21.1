@@ -48,6 +48,8 @@ números do jogo da 0.4.347 e da simulação da 0.4.352:
 
 - [ ] 🟡 Farinha de osso (880), chão moldado (828), chão de fundação (79), corantes (77), ingredientes de cozinha (12),
   baú (3); em jogos anteriores, arenito liso, tora de carvalho, bambu, ferro cru e neve.
+- [ ] 🟡 Jogos da 0.4.355 (deserto e taiga): farinha de osso (3.136 e 2.256), terra arada (396), plantas (384), grama (212),
+  argila (126), arenito liso (71).
 - [ ] 🟡 Reduzir a lista a exceções declaradas e medidas por jogo (G6) (M).
 
 ## Gravação e desempenho

@@ -672,5 +672,141 @@
     14
    ]
   }
+ },
+ {
+  "versao": "0.4.355",
+  "vila": "21a536c8",
+  "bioma": "desert",
+  "minutos": 165,
+  "aldeoes": 23,
+  "nasceu": {
+   "a_pe": 93.3,
+   "a_pe_perto": 99.1,
+   "anda_maior2": 1.8,
+   "anda_de2": 2.1,
+   "perto_maior2": 2.7,
+   "perto_de2": 12.0
+  },
+  "medidas": {
+   "a_pe": 93.4,
+   "a_pe_perto": 99.1,
+   "anda_maior2": 1.3,
+   "anda_de2": 0.9,
+   "perto_maior2": 2.1,
+   "perto_de2": 13.9,
+   "perdido": 29.1,
+   "andando": 35.5,
+   "oficios_fora": 88.9,
+   "paradas": 5.5,
+   "obras_dia": 1.94,
+   "ligadas": 100.0,
+   "camas": 89.7,
+   "ciclo_medio": 31.9,
+   "ciclo_p95": 62.4,
+   "surgidos": 76.8,
+   "mina_parada": 0,
+   "defeitos": 3,
+   "regressoes": 0
+  },
+  "regua": 4,
+  "nota": 69,
+  "grupos": {
+   "Terreno": [
+    16.2,
+    23
+   ],
+   "Aldeões": [
+    12.7,
+    27
+   ],
+   "Vila": [
+    10.9,
+    14
+   ],
+   "Peso no jogo": [
+    9.6,
+    10
+   ],
+   "Blocos com origem": [
+    2.0,
+    4
+   ],
+   "Mina": [
+    8.0,
+    8
+   ],
+   "Notas do autor": [
+    10.0,
+    14
+   ]
+  }
+ },
+ {
+  "versao": "0.4.355",
+  "vila": "f14f956b",
+  "bioma": "taiga",
+  "minutos": 110,
+  "aldeoes": 20,
+  "nasceu": {
+   "a_pe": 88.3,
+   "a_pe_perto": 99.8,
+   "anda_maior2": 0.6,
+   "anda_de2": 0.5,
+   "perto_maior2": 1.0,
+   "perto_de2": 4.6
+  },
+  "medidas": {
+   "a_pe": 88.4,
+   "a_pe_perto": 100.0,
+   "anda_maior2": 0.5,
+   "anda_de2": 0.3,
+   "perto_maior2": 0.8,
+   "perto_de2": 5.7,
+   "perdido": 21.9,
+   "andando": 34.8,
+   "oficios_fora": 77.8,
+   "paradas": 6.84,
+   "obras_dia": 2.53,
+   "ligadas": 100.0,
+   "camas": 90.3,
+   "ciclo_medio": 61.6,
+   "ciclo_p95": 156.9,
+   "surgidos": 90.4,
+   "mina_parada": 0.5,
+   "defeitos": 2,
+   "regressoes": 0
+  },
+  "regua": 4,
+  "nota": 73,
+  "grupos": {
+   "Terreno": [
+    18.7,
+    23
+   ],
+   "Aldeões": [
+    14.0,
+    27
+   ],
+   "Vila": [
+    12.3,
+    14
+   ],
+   "Peso no jogo": [
+    7.3,
+    10
+   ],
+   "Blocos com origem": [
+    1.6,
+    4
+   ],
+   "Mina": [
+    7.8,
+    8
+   ],
+   "Notas do autor": [
+    11.3,
+    14
+   ]
+  }
  }
 ]
