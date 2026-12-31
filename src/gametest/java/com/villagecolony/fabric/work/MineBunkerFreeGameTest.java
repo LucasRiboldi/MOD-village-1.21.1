@@ -7,6 +7,7 @@ import com.villagecolony.core.construction.model.MineRound;
 import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Side;
+import com.villagecolony.gametest.Arena;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.brain.WorkTargets;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -167,7 +168,7 @@ public class MineBunkerFreeGameTest implements FabricGameTest {
         BlockPos far = base.add(7, 5, 9);
         UUID colony = UUID.randomUUID();
         MineBunker bunker = new MineBunker(MinecraftTypeAdapter.toColonyPos(base.add(3, 1, hall)), side);
-        world.setTimeOfDay(1_000);
+        Arena.holdWorkTime(context, 1_000); // outro lote muda a hora do mundo, e o mineiro largaria o destino
         BlockPos.iterate(base, far).forEach(cell -> world.setBlockState(cell, Blocks.STONE.getDefaultState()));
         BlockPos.iterate(base.add(0, 1, hall), base.add(6, 3, hall)).forEach(cell ->
                 world.setBlockState(cell, Blocks.AIR.getDefaultState()));
