@@ -31,7 +31,8 @@ import java.util.UUID;
  * nos baús: o arenito é {@link Production#MINED}, a rota "mina" vence a receita
  * ({@code SupplyRoutes}) e ninguém o fazia de 4 areias. Quando falta o cru da fornalha e ele é
  * peça de pedreiro ({@link CraftFamily}) com receita que os baús da vila pagam sem tirar da obra
- * aberta ({@link BuildReserve}), o fundidor pede ao pedreiro — o molde do {@link Crusher}.
+ * aberta ({@link BuildReserve}), o fundidor pede ao pedreiro — o molde do {@link Crusher}. Sem os ingredientes da receita, o
+ * arenito e a argila saem da rocha guardada (Regra 823).
  */
 public final class FurnaceFeed {
 
@@ -75,11 +76,14 @@ public final class FurnaceFeed {
             orders.stream()
                     .filter(task -> isSmallMining(task) && task.state() == TaskState.AVAILABLE)
                     .forEach(Task::cancel);
+            // O pedido de arenito cobre o que falta à obra (Regra 823).
+            int amount = resource == ResourceType.SANDSTONE
+                    ? Math.clamp(Crusher.pressedSandstone(world, colony, chests), ORDER, Crusher.MAX_ORDER) : ORDER;
             VillageColonyMod.TASKS.create(
-                    colony.id(), TaskType.CRAFT_STONE_MATERIAL, TaskPriority.CONSTRUCTION_MATERIAL, resource, ORDER);
+                    colony.id(), TaskType.CRAFT_STONE_MATERIAL, TaskPriority.CONSTRUCTION_MATERIAL, resource, amount);
             VillageColonyMod.LOGGER.info(
-                    "Colony {} has no {} for the furnace — the mason makes {} by the recipe",
-                    colony.id().toString().substring(0, 8), name(raw), ORDER);
+                    "Colony {} has no {} for the furnace — the mason makes {} by the recipe or out of rock",
+                    colony.id().toString().substring(0, 8), name(raw), amount);
 
             return true;
         }
@@ -171,18 +175,24 @@ public final class FurnaceFeed {
     static boolean makeOne(ServerWorld world, Colony colony, Item raw, int goal, ColonyPos own) {
         List<ColonyPos> chests = ColonyChests.nearestFirst(world, colony.id(), colony.center());
 
-        return canMake(world, colony, chests, raw)
-                && ColonySupply.stockToward(world, colony.id(), colony.center(), raw, goal, own);
+        return hasRecipe(world, colony, chests, raw)
+                ? ColonySupply.stockToward(world, colony.id(), colony.center(), raw, goal, own)
+                : Crusher.pressOne(world, colony, chests, raw, own);
     }
 
-    /** Cru de mina que é peça da família do pedreiro: arenito, arenito vermelho. */
+    /** O cru que o pedreiro faz: arenito e arenito vermelho, que são de mina, e a argila (Regra 823). */
     private static boolean isFeed(ResourceType type) {
-        return type.production() == Production.MINED
-                && CraftFamily.of(type.name().toLowerCase(java.util.Locale.ROOT)) == TaskType.CRAFT_STONE_MATERIAL;
+        return type == ResourceType.CLAY || type == ResourceType.CLAY_BALL || (type.production() == Production.MINED
+                && CraftFamily.of(type.name().toLowerCase(java.util.Locale.ROOT)) == TaskType.CRAFT_STONE_MATERIAL);
+    }
+
+    /** Se os baús pagam o cru, pela receita ou com a rocha de sobra (Regra 823). */
+    private static boolean canMake(ServerWorld world, Colony colony, List<ColonyPos> chests, Item raw) {
+        return hasRecipe(world, colony, chests, raw) || Crusher.canPress(world, colony, chests, raw);
     }
 
     /** A receita existe, os baús têm cada ingrediente inteiro, e nenhum sai da obra aberta. */
-    private static boolean canMake(ServerWorld world, Colony colony, List<ColonyPos> chests, Item raw) {
+    private static boolean hasRecipe(ServerWorld world, Colony colony, List<ColonyPos> chests, Item raw) {
         Optional<CraftingLookup.Bill> bill = CraftingLookup.billByStock(
                 world, raw, ingredient -> ColonyChests.countIn(world, chests, ingredient));
 

@@ -100,8 +100,8 @@ public class DesertSupplyGameTest implements FabricGameTest {
             context.assertTrue(OrderGate.open(village.world, village.colony.id(), gather),
                     "Regra 713: faltam 40 areias, a pedra rende 2, e a coleta ficou parada");
             Crusher.askTheMason(village.world, village.colony);
-            context.assertTrue(village.open(TaskType.CRAFT_STONE_MATERIAL, ResourceType.SAND).size() == 1,
-                    "Regra 713: o pedreiro devia moer a pedra que há");
+            context.assertTrue(village.open(TaskType.CRAFT_STONE_MATERIAL, ResourceType.SANDSTONE).size() == 1,
+                    "Regras 713 e 823: o pedreiro devia fazer arenito da pedra que há");
 
             village.put(Items.COBBLESTONE, 152);
             context.assertFalse(OrderGate.open(village.world, village.colony.id(), gather),
@@ -261,7 +261,7 @@ public class DesertSupplyGameTest implements FabricGameTest {
         context.complete();
     }
 
-    private static final class Village {
+    static final class Village {
 
         final TestContext context;
         final ServerWorld world;
