@@ -48,33 +48,47 @@ final class DoorFronts {
     /**
      * A coluna de entrada de cada porta desta peça, com o piso da porta (o bloco de baixo dela) — Regra 305: a primeira
      * coluna à frente da porta sem nenhum bloco da estrutura do piso para cima, mesmo dentro da caixa do molde. Dos dois
-     * lados da porta vale o mais curto; no empate, o de fora (o {@code facing} da porta aponta para dentro). Depois de um
-     * degrau do molde no piso da porta, a entrada fica um abaixo (Regra 313). Peça sem molde (enfeite de feature) não tem
+     * lados da porta vale o mais curto; no empate, o de fora (o {@code facing} da porta aponta para dentro). Com um degrau do
+     * molde no piso da porta, no caminho até ela, a entrada fica um abaixo (Regras 313 e 824). Peça sem molde (enfeite de feature) não tem
      * porta.
      *
      * @return coluna empacotada ({@link ColonyRoads#column}) → altura da entrada
      */
     static Map<Long, Integer> of(PoolStructurePiece piece, StructureTemplateManager templates,
                                  DynamicRegistryManager registries) {
-        Map<Long, Integer> fronts = new HashMap<>();
         Optional<StructureTemplate> template = PieceTemplates.templateOf(piece.getPoolElement(), templates, registries);
 
         if (template.isEmpty()) {
-            return fronts;
+            return new HashMap<>();
         }
 
         StructurePlacementData placement = new StructurePlacementData().setRotation(piece.getRotation());
+
+        return atTheStreet(byTheDoors(template.get(), placement, piece.getPos(), piece.getBoundingBox().getMinY()),
+                OwnStairs.of(template.get(), placement, piece.getPos()));
+    }
+
+    /** Se a planta traz o degrau da porta mais baixa: a camada dele fica acima do chão (Regra 824). */
+    static boolean hasDoorstep(StructureTemplate template, OwnStairs.Street street, int door) {
+        return street.doorstep() || byTheDoors(template, new StructurePlacementData(), BlockPos.ORIGIN, 0).values().stream()
+                .anyMatch(level -> level == door - 2);
+    }
+
+    /** A entrada de cada porta do molde posto em {@code pos}, pela porta e pelo degrau dela. */
+    private static Map<Long, Integer> byTheDoors(StructureTemplate template, StructurePlacementData placement, BlockPos pos,
+                                                 int base) {
+        Map<Long, Integer> fronts = new HashMap<>();
         Map<BlockPos, String> names = new HashMap<>();
-        Map<Long, Integer> highest = highestBlocks(template.get(), placement, piece.getPos(), names);
+        Map<Long, Integer> highest = highestBlocks(template, placement, pos, names);
 
         for (Block door : DOORS) {
-            for (StructureTemplate.StructureBlockInfo info : template.get().getInfosForBlock(piece.getPos(), placement, door)) {
+            for (StructureTemplate.StructureBlockInfo info : template.getInfosForBlock(pos, placement, door)) {
                 BlockState state = info.state();
 
                 // O grafo nunca busca porta do andar de cima: na geração, só a porta das 3 primeiras alturas da peça
                 // (Regra 335).
                 if (!state.contains(DoorBlock.HALF) || state.get(DoorBlock.HALF) != DoubleBlockHalf.LOWER
-                        || info.pos().getY() - piece.getBoundingBox().getMinY() > GROUND_FLOOR) {
+                        || info.pos().getY() - base > GROUND_FLOOR) {
                     continue;
                 }
 
@@ -88,17 +102,29 @@ final class DoorFronts {
                 Direction back = outside ? inward : inward.getOpposite();
 
                 entry.ifPresent(at -> fronts.put(ColonyRoads.column(at.getX(), at.getZ()),
-                        isStep(names.get(at.offset(back).withY(floor))) ? floor - 1 : floor));
+                        hasStep(names, at.withY(floor), back, info.pos()) ? floor - 1 : floor));
             }
         }
 
-        return atTheStreet(fronts, OwnStairs.of(template.get(), placement, piece.getPos()));
+        return fronts;
+    }
+
+    /** Se há degrau no piso da porta entre ela e a entrada {@code from}: o vaso ou a samambaia depois dele não o esconde. */
+    private static boolean hasStep(Map<BlockPos, String> names, BlockPos from, Direction back, BlockPos door) {
+        for (BlockPos at = from.offset(back); at.getX() != door.getX() || at.getZ() != door.getZ(); at = at.offset(back)) {
+            if (OwnStairs.isStep(names.getOrDefault(at, ""))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
      * As entradas na altura da rua da planta (Regra 731): a casa que traz a própria escada tem uma só, o pé dela; nas outras, a
      * entrada não passa do chão do encaixe, um abaixo dele — o beiral sobre a soleira não a sobe. Com o encaixe na camada 0
-     * vale a porta, que dá o piso ou um abaixo dele (Regra 313).
+     * vale a porta, que dá o piso ou um abaixo dele (Regra 313); o encaixe que vira degrau dá um
+     * abaixo quando nenhuma porta o alcança (Regra 824).
      */
     private static Map<Long, Integer> atTheStreet(Map<Long, Integer> fronts, Optional<OwnStairs.Street> street) {
         if (street.isEmpty()) {
@@ -113,6 +139,8 @@ final class DoorFronts {
 
         if (street.get().connector() > 0) {
             fronts.replaceAll((column, level) -> Math.min(level, foot.getY()));
+        } else if (street.get().doorstep() && fronts.values().stream().noneMatch(level -> level < foot.getY())) {
+            fronts.replaceAll((column, level) -> Math.min(level, foot.getY() - 1));
         }
 
         return fronts;
@@ -130,11 +158,6 @@ final class DoorFronts {
         }
 
         return Optional.empty();
-    }
-
-    /** O degrau da porta no molde: escada ou laje no piso dela (Regra 313). */
-    private static boolean isStep(String name) {
-        return name != null && (name.endsWith("_stairs") || name.endsWith("_slab"));
     }
 
     /**

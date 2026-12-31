@@ -98,6 +98,15 @@ public class HomeDisplaysGameTest implements FabricGameTest {
             context.assertTrue(frames.size() == 1 && frames.getFirst().getHorizontalFacing() == Direction.WEST,
                     "o quadro interno precisa olhar para o centro da casa pequena");
 
+            // Regra 825: quem passou a dormir numa cama fora das casas, como a do abrigo da mina, sai da placa.
+            BlockPos away = min.add(1, 0, -2);
+            world.setBlockState(away, Blocks.RED_BED.getDefaultState());
+            first.getBrain().remember(MemoryModuleType.HOME, GlobalPos.create(world.getRegistryKey(), away));
+            HomeDisplays.reconcile(world, colony, door, visitors);
+            context.assertTrue(!sign.getText().getString().contains("Ana") && sign.getText().getString().contains("Beto"),
+                    "Regra 825: a placa guardou quem dorme fora da casa: " + sign.getText().getString());
+            world.setBlockState(away, Blocks.AIR.getDefaultState());
+
             first.getBrain().forget(MemoryModuleType.HOME);
             HomeDisplays.reconcile(world, colony, door, visitors);
             context.assertTrue(!sign.getText().getString().contains("Ana") && sign.getText().getString().contains("Beto"),

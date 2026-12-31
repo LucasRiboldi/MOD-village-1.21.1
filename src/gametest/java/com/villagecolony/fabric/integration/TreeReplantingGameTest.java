@@ -62,26 +62,26 @@ public final class TreeReplantingGameTest implements FabricGameTest {
         context.complete();
     }
 
-    /** Regra 199: até 3 blocos de uma estrutura a árvore não volta; a partir de 4, volta. */
+    /** Regras 199 e 826: até 5 blocos de uma estrutura, onde a copa ainda a alcança, a árvore não volta; a partir de 6, volta. */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "tree_replanting_near", tickLimit = 20)
-    public void noSaplingWithinThreeBlocksOfAStructure(TestContext context) {
+    public void noSaplingWhereTheCrownWouldReachAStructure(TestContext context) {
         ServerWorld world = context.getWorld();
         BlockPos base = context.getAbsolutePos(new BlockPos(1, 54, 1));
 
         world.setBlockState(base.down(), Blocks.DIRT.getDefaultState());
 
-        Building near = buildingAt(base.east(3));
-        Building far = buildingAt(base.east(4));
+        Building near = buildingAt(base.east(5));
+        Building far = buildingAt(base.east(6));
 
         try {
             VillageColonyMod.BUILDINGS.register(near);
             TreeReplanting.replant(world, TreeSpecies.OAK, base);
-            context.assertTrue(world.getBlockState(base).isAir(), "replantou a 3 blocos de uma estrutura");
+            context.assertTrue(world.getBlockState(base).isAir(), "replantou a 5 blocos de uma estrutura");
             VillageColonyMod.BUILDINGS.remove(near.id());
 
             VillageColonyMod.BUILDINGS.register(far);
             TreeReplanting.replant(world, TreeSpecies.OAK, base);
-            context.assertTrue(world.getBlockState(base).isOf(Blocks.OAK_SAPLING), "não replantou a 4 blocos da estrutura");
+            context.assertTrue(world.getBlockState(base).isOf(Blocks.OAK_SAPLING), "não replantou a 6 blocos da estrutura");
         } finally {
             VillageColonyMod.BUILDINGS.remove(near.id());
             VillageColonyMod.BUILDINGS.remove(far.id());

@@ -90,6 +90,8 @@ public final class HomeDisplays {
             }
             var house = Homes.containing(world, colony, bed.get());
             if (house.isEmpty()) {
+                // A cama dele fica fora das casas, como a do abrigo da mina: o nome sai da placa antiga (Regra 825).
+                observed.add(resident);
                 continue;
             }
             observed.add(resident);

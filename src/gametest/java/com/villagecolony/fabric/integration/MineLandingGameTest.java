@@ -124,6 +124,15 @@ public class MineLandingGameTest implements FabricGameTest {
                 context.assertTrue(world.getBlockState(spot).isOf(ModContent.COLONY_WALL_TORCH),
                         "esperava tocha de parede da colônia em " + spot);
             }
+
+            // Regra 827: sem a rocha de trás, a tocha vai para a parede da frente, uma vez só.
+            world.setBlockState(third, Blocks.AIR.getDefaultState());
+            world.setBlockState(third.offset(Direction.SOUTH), Blocks.AIR.getDefaultState());
+            BlockPos across = third.offset(Direction.NORTH, 2);
+            context.assertTrue(MineLighting.lightNetwork(world, mine).filter(across::equals).isPresent(),
+                    "Regra 827: a parede aberta deixou a terceira fileira sem tocha");
+            context.assertTrue(MineLighting.lightNetwork(world, mine).isEmpty(), "Regra 827: a reserva pôs tocha a mais");
+            context.assertTrue(MineLighting.litIn(world, round) == 2, "Regra 827: a tocha de reserva não entrou na conta");
         } finally {
             for (int dx = 0; dx <= 11; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {

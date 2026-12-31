@@ -8,6 +8,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -108,6 +109,19 @@ class BlueprintStreetLayerTest {
 
         assertEquals(new ColonyPos(1, 69, 1), floorAtZero.originFor(new ColonyPos(1, 70, 1)));
         assertFalse(floorAtZero.isBuried(floorAtZero.blocks().get(0)), "o piso na camada 0 é construído");
+    }
+
+    /** Regra 824: a casa com degrau próprio pisa toda acima do chão, e a rua é a camada logo abaixo da planta. */
+    @Test
+    void theStreetMayBeRightBelowThePlan() {
+        Blueprint raised = Blueprint.of(ResourceId.vanilla("x"), List.of(
+                new BlueprintBlock(new ColonyPos(0, 0, 0), COBBLE))).withStreetLayer(Blueprint.BELOW_THE_PLAN);
+
+        assertTrue(raised.hasStreetLayer());
+        assertEquals(new ColonyPos(1, 70, 1), raised.originFor(new ColonyPos(1, 70, 1)));
+        assertFalse(raised.isBase(raised.blocks().get(0)), "o piso fica acima do chão, e não no lugar dele");
+        assertTrue(raised.rotated(1).hasStreetLayer());
+        assertThrows(IllegalArgumentException.class, () -> raised.withStreetLayer(-2));
     }
 
     @Test

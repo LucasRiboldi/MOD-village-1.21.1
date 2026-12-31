@@ -30,9 +30,6 @@ public final class TreeReplanting {
     /** As bases que o lenhador só derrubou de longe: ali a muda não volta (Regra 637). */
     private static final Set<GlobalPos> OUT_OF_REACH = new HashSet<>();
 
-    /** Até esta distância de uma estrutura, em blocos, não se replanta. */
-    private static final int STRUCTURE_CLEARANCE = 3;
-
     private TreeReplanting() {
     }
 
@@ -43,19 +40,6 @@ public final class TreeReplanting {
 
     static void clearAll() {
         OUT_OF_REACH.clear();
-    }
-
-    /** Casa ou obra da colônia, ou peça da vila gerada; rua da vila não é estrutura. */
-    private static boolean nearStructure(ServerWorld world, BlockPos base) {
-        for (BlockPos at : BlockPos.iterate(base.add(-STRUCTURE_CLEARANCE, -1, -STRUCTURE_CLEARANCE),
-                base.add(STRUCTURE_CLEARANCE, 3, STRUCTURE_CLEARANCE))) {
-            if (BlockProtection.isColonyBuilt(at)
-                    || (BlockProtection.isVillageOriginal(world, at) && !BlockProtection.isVillageStreet(world, at))) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
@@ -158,13 +142,13 @@ public final class TreeReplanting {
             return;
         }
 
-        // A árvore colada numa estrutura não volta — Regra 199.
-        if (nearStructure(world, base)) {
+        // A árvore perto de uma estrutura não volta — Regras 199 e 826.
+        if (SaplingRoom.isNearStructure(world, base)) {
             VillageColonyMod.LOGGER.info(
                     "No {} sapling at {} — a structure stands within {} blocks",
                     species,
                     base.toShortString(),
-                    STRUCTURE_CLEARANCE);
+                    SaplingRoom.CLEARANCE);
 
             return;
         }

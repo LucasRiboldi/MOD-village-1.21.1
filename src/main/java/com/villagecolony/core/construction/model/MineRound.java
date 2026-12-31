@@ -139,14 +139,43 @@ public record MineRound(ColonyPos feet, List<Gallery> galleries, boolean closed)
 
         for (Gallery gallery : galleries) {
             for (int row = FIRST_LIGHT; row <= gallery.length(); row += MineShaft.LIGHT_SPACING) {
-                ColonyPos at = gallery.cell(feet, row, 1, 1);
-                ColonyPos wall = gallery.cell(feet, row, 2, 1);
-
-                lights.add(new MineShaft.WallLight(at, Side.awayFrom(at, wall, gallery.direction())));
+                lights.add(lightAt(gallery, row, 1));
             }
         }
 
         return List.copyOf(lights);
+    }
+
+    /**
+     * As outras paredes de cada tocha de {@link #lights}, na mesma ordem (Regra 827): quando um minério ou outra galeria
+     * abriu a rocha do lugar dela, a tocha vai para a parede da frente ou para a fileira ao lado, nas duas paredes.
+     */
+    public List<List<MineShaft.WallLight>> spareLights() {
+        List<List<MineShaft.WallLight>> spares = new ArrayList<>();
+
+        for (Gallery gallery : galleries) {
+            for (int row = FIRST_LIGHT; row <= gallery.length(); row += MineShaft.LIGHT_SPACING) {
+                List<MineShaft.WallLight> others = new ArrayList<>();
+                others.add(lightAt(gallery, row, -1));
+
+                for (int near : new int[] {row - 1, row + 1}) {
+                    if (near <= gallery.length()) {
+                        others.add(lightAt(gallery, near, 1));
+                        others.add(lightAt(gallery, near, -1));
+                    }
+                }
+
+                spares.add(List.copyOf(others));
+            }
+        }
+
+        return List.copyOf(spares);
+    }
+
+    private MineShaft.WallLight lightAt(Gallery gallery, int row, int lane) {
+        ColonyPos at = gallery.cell(feet, row, lane, 1);
+
+        return new MineShaft.WallLight(at, Side.awayFrom(at, gallery.cell(feet, row, 2 * lane, 1), gallery.direction()));
     }
 
     public MineRound finish() {

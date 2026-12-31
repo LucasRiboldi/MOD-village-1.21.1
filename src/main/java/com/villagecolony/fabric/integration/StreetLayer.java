@@ -36,6 +36,9 @@ final class StreetLayer {
      * — o piso do templo fica abaixo da planta, e o templo continua como
      * sempre foi.
      *
+     * <p>Com o degrau da porta na planta, a rua é uma camada mais baixa, até logo abaixo dela: o degrau e o piso ficam acima do
+     * chão, como no jogo (Regra 824). A planta com relva na altura do piso tem quintal, e ele fica rente à rua.
+     *
      * <p>A casa que traz a própria escada é a exceção: a porta fica dois ou mais acima do encaixe, e a rua é o pé da escada
      * ({@link OwnStairs}, Regra 731). A de entrada rebaixada também: a porta fica abaixo do encaixe, e a rua é a do alto da
      * escada (Regra 758).
@@ -50,11 +53,10 @@ final class StreetLayer {
      *     porta na camada 0
      */
     static OptionalInt of(StructureTemplate template, List<BlueprintBlock> blocks) {
-        Optional<OwnStairs.Street> stairs = OwnStairs.of(template, new StructurePlacementData(), BlockPos.ORIGIN)
-                .filter(OwnStairs.Street::hasOwnStairs);
+        Optional<OwnStairs.Street> street = OwnStairs.of(template, new StructurePlacementData(), BlockPos.ORIGIN);
 
-        if (stairs.isPresent()) {
-            return OptionalInt.of(stairs.get().foot().getY());
+        if (street.filter(OwnStairs.Street::hasOwnStairs).isPresent()) {
+            return OptionalInt.of(street.get().foot().getY());
         }
 
         OptionalInt door = blocks.stream()
@@ -63,7 +65,17 @@ final class StreetLayer {
                 .min();
 
         if (door.isPresent()) {
-            return door.getAsInt() >= 1 ? OptionalInt.of(door.getAsInt() - 1) : OptionalInt.empty();
+            int floor = door.getAsInt() - 1;
+
+            if (floor < 0) {
+                return OptionalInt.empty();
+            }
+
+            // Só a casa de vila tem encaixe de rua: o modelo do mod, como o armazém, segue com o piso no chão (Regra 115).
+            boolean raised = street.isPresent() && !hasYard(blocks, floor)
+                    && DoorFronts.hasDoorstep(template, street.get(), floor + 1);
+
+            return OptionalInt.of(raised ? floor - 1 : floor);
         }
 
         OptionalInt connector = streetConnectorLayerOf(template);
@@ -79,6 +91,10 @@ final class StreetLayer {
         OptionalInt ground = soilBase(blocks);
 
         return ground.isPresent() ? ground : sunkenBase(blocks);
+    }
+
+    private static boolean hasYard(List<BlueprintBlock> blocks, int layer) {
+        return blocks.stream().anyMatch(block -> block.offset().y() == layer && block.block().path().equals("grass_block"));
     }
 
     /** Terreno natural que é chão de pisar, não piso construído. */

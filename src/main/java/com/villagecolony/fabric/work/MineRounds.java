@@ -11,8 +11,8 @@ import com.villagecolony.core.construction.model.MineShaft;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.Side;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
-import com.villagecolony.fabric.content.ModContent;
 import com.villagecolony.fabric.integration.MineFlooding;
+import com.villagecolony.fabric.integration.MineLighting;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -357,8 +357,7 @@ final class MineRounds {
             }
         }
 
-        long torches = round.lights().stream().filter(light -> world.getBlockState(
-                MinecraftTypeAdapter.toBlockPos(light.at())).isOf(ModContent.COLONY_WALL_TORCH)).count();
+        int torches = MineLighting.litIn(world, round);
         VillageColonyMod.LOGGER.info("VC_MINE_SHAPE mine={} at={} galleries={} rows={} open3x3={} torches={}/{} rule=448",
                 mine.id(), round.feet(), round.galleries().size(), rows, open, torches, round.lights().size());
     }

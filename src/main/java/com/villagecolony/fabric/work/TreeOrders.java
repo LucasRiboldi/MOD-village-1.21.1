@@ -81,9 +81,9 @@ final class TreeOrders {
         }).isPresent();
     }
 
-    /** Se a árvore desta tarefa sai de vez, sem muda no lugar: a da ordem, a do lote e a do centro (Regra 524). */
+    /** Se a árvore desta tarefa sai de vez, sem muda no lugar: a da ordem, a do centro (Regra 524) e a de perto do lote (826). */
     static boolean keepsClear(Task task, BlockPos base) {
-        return isOrder(task) || LotFelling.isOnTheLot(task.colonyId(), base) || isCentral(task.colonyId(), base);
+        return isOrder(task) || LotFelling.isNearTheLot(task.colonyId(), base) || isCentral(task.colonyId(), base);
     }
 
     /** Dá a ordem a cada lenhador livre, uma por ciclo da colônia, quando há árvore a limpar. */

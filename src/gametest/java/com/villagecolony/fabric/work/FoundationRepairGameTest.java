@@ -478,7 +478,7 @@ public class FoundationRepairGameTest implements FabricGameTest {
         com.villagecolony.core.construction.model.Blueprint plan = PlanPlacement.blueprintOf(
                 context.getWorld(), UUID.randomUUID(), id, origin)
                 .orElseThrow(() -> new AssertionError(id + " ausente"));
-        int roadY = origin.y() + Math.max(0, plan.streetLayer());
+        int roadY = origin.y() + (plan.hasStreetLayer() ? plan.streetLayer() : 0);
 
         for (int dx = 0; dx < plan.size().x(); dx++) {
             for (int dz = 0; dz < plan.size().z(); dz++) {

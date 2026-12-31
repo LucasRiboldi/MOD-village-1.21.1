@@ -7,6 +7,7 @@ import com.villagecolony.core.construction.model.ConstructionProject;
 import com.villagecolony.core.type.ColonyPos;
 import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.integration.BuildSiteScanner;
+import com.villagecolony.fabric.integration.SaplingRoom;
 import com.villagecolony.fabric.integration.TreeHarvester;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
@@ -22,6 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
  * As árvores do lote, derrubadas pelo lenhador antes de a obra abrir — Regra 511, ADR-085: o lote escolhido fica guardado
@@ -180,6 +182,13 @@ final class LotFelling {
         Hold hold = HOLDS.get(colonyId);
 
         return (hold != null && covers(hold, base)) || LotAhead.isOnTheLot(colonyId, base);
+    }
+
+    /** Se a base fica perto demais do lote guardado ou do seguinte para levar uma muda (Regra 826). */
+    static boolean isNearTheLot(UUID colonyId, BlockPos base) {
+        return Stream.concat(Optional.ofNullable(HOLDS.get(colonyId)).stream(), LotAhead.of(colonyId).stream())
+                .anyMatch(hold -> SaplingRoom.isNear(hold.origin, new ColonyPos(hold.origin.x() + hold.size.x() - 1,
+                        hold.origin.y() + hold.size.y() - 1, hold.origin.z() + hold.size.z() - 1), base));
     }
 
     static boolean covers(Hold hold, BlockPos base) {

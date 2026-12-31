@@ -10,6 +10,7 @@ import com.villagecolony.core.type.ServerMemory;
 import com.villagecolony.fabric.adapter.MinecraftTypeAdapter;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.RoadNetwork;
+import com.villagecolony.fabric.integration.SaplingRoom;
 import com.villagecolony.fabric.integration.Supplies;
 import com.villagecolony.fabric.integration.VillageTrees;
 import net.minecraft.block.Block;
@@ -43,8 +44,8 @@ import java.util.UUID;
  *
  * <p><b>Onde.</b> Fora da caixa da vila, de {@link #NEAR} a {@link #FAR} blocos da
  * borda, do lado do baú do lenhador primeiro. <b>O que não atrapalha:</b> a caixa
- * da vila (as casas e os lotes de dentro), a casa ou obra da colônia com
- * {@link #CLEARANCE} de folga, e a rua — o lote novo nasce ao lado da rua, então a
+ * da vila (as casas e os lotes de dentro), a casa, a obra da colônia e o lote
+ * seguinte com a folga da copa ({@link SaplingRoom}), e a rua — o lote novo nasce ao lado da rua, então a
  * muda fica a {@link #ROAD_CLEARANCE} dela —, e as outras mudas do bosque a
  * {@link #SPACING}. Mantém {@link #SIZE} vivas: a cortada é reposta.
  *
@@ -64,9 +65,6 @@ public final class VillageGrove {
     /** A distância mínima e máxima da borda da vila — o bosque perto da vila (O5, autor 2026-10-28; era até 10). */
     static final int NEAR = 4;
     static final int FAR = 6;
-
-    /** Folga até casa ou obra da colônia. */
-    static final int CLEARANCE = 4;
 
     /** Folga até a rua, onde nascem os lotes novos. */
     static final int ROAD_CLEARANCE = 6;
@@ -346,31 +344,16 @@ public final class VillageGrove {
             }
         }
 
-        ColonyPos at = MinecraftTypeAdapter.toColonyPos(ground);
-
-        for (Building building : VillageColonyMod.BUILDINGS.ofColony(colony.id())) {
-            if (near(building.min(), building.max(), at, CLEARANCE)) {
-                return false;
-            }
-        }
-
-        if (VillageColonyMod.CONSTRUCTIONS.openOf(colony.id())
-                .map(project -> Building.of(project))
-                .filter(site -> near(site.min(), site.max(), at, CLEARANCE))
-                .isPresent()) {
+        if (SaplingRoom.isNearStructure(world, ground) || LotFelling.isNearTheLot(colony.id(), ground)) {
             return false;
         }
 
+        ColonyPos at = MinecraftTypeAdapter.toColonyPos(ground);
         OptionalInt road = RoadNetwork.of(colony.id())
                 .map(roads -> roads.blocksToTheNearestRoad(at))
                 .orElseGet(OptionalInt::empty);
 
         return road.isPresent() ? road.getAsInt() >= ROAD_CLEARANCE : !pathNear(world, ground);
-    }
-
-    private static boolean near(ColonyPos min, ColonyPos max, ColonyPos at, int margin) {
-        return at.x() >= min.x() - margin && at.x() <= max.x() + margin
-                && at.z() >= min.z() - margin && at.z() <= max.z() + margin;
     }
 
     /** Sem índice de ruas: chão de caminho a menos de {@link #ROAD_CLEARANCE}. */

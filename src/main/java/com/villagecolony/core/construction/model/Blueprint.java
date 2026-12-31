@@ -52,7 +52,10 @@ public final class Blueprint {
     private final int lowestBlockLayer;
 
     /** Planta sem encaixe de rua: a do próprio mod, a de teste. */
-    public static final int NO_STREET_LAYER = -1;
+    public static final int NO_STREET_LAYER = Integer.MIN_VALUE;
+
+    /** A rua logo abaixo da planta: a casa com degrau próprio pisa toda acima do chão (Regra 824). */
+    public static final int BELOW_THE_PLAN = -1;
 
     /**
      * O que, na altura da rua, já é o chão: só a grama desde 2026-10-03 (era
@@ -112,11 +115,11 @@ public final class Blueprint {
      * casa 5 saiu sobre um monte de terra, com o piso dois acima do terreno e
      * a porta três acima da rua; as de piso na camada 0, um acima.
      *
-     * @param layer a camada do encaixe de rua, contada da base da planta
+     * @param layer a camada da rua, contada da base da planta, ou {@link #BELOW_THE_PLAN}
      */
     public Blueprint withStreetLayer(int layer) {
-        if (layer < 0) {
-            throw new IllegalArgumentException("street layer must not be negative: " + layer);
+        if (layer < BELOW_THE_PLAN) {
+            throw new IllegalArgumentException("street layer must not be deeper than one below the plan: " + layer);
         }
 
         return new Blueprint(id, blocks, size, layer);

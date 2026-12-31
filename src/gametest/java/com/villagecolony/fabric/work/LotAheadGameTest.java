@@ -79,6 +79,11 @@ public class LotAheadGameTest implements FabricGameTest {
             context.assertTrue(tree.isPresent() && world.getBlockState(tree.get()).isIn(BlockTags.LOGS),
                     "Regra 761: com a obra em curso o lenhador não recebeu a árvore do lote seguinte");
             context.assertTrue(LotFelling.isOnTheLot(colony.id(), tree.get()), "a muda voltaria para o lote seguinte");
+            LotFelling.Hold lot = LotAhead.of(colony.id()).orElseThrow();
+            BlockPos beside = new BlockPos(lot.origin.x() + lot.size.x() - 1, lot.origin.y(), lot.origin.z());
+            context.assertTrue(LotFelling.isNearTheLot(colony.id(), beside.east(5)),
+                    "Regra 826: a muda a cinco blocos do lote seguinte cresceria por cima da obra");
+            context.assertFalse(LotFelling.isNearTheLot(colony.id(), beside.east(6)), "a seis blocos a muda já cabe");
             context.assertFalse(LotFelling.isWaiting(world, colony.id()), "o lote seguinte não pode segurar a vila");
             context.assertTrue(VillageColonyMod.CONSTRUCTIONS.openOf(colony.id()).filter(project::equals).isPresent(),
                     "a busca adiantada mexeu na obra em curso");

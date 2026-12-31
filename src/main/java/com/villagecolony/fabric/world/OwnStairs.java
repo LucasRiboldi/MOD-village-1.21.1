@@ -59,8 +59,9 @@ public final class OwnStairs {
      * @param foot o bloco de chão à frente do encaixe, na altura em que a casa pede a rua
      * @param raised se a casa sobe da rua até a porta por escada própria
      * @param sunken se a porta mais baixa fica abaixo da rua
+     * @param doorstep se o encaixe vira degrau, escada ou laje, no piso logo abaixo da porta (Regra 824)
      */
-    public record Street(int connector, BlockPos foot, boolean raised, boolean sunken) {
+    public record Street(int connector, BlockPos foot, boolean raised, boolean sunken, boolean doorstep) {
 
         /** Se a altura da rua vem do encaixe, e não da porta. */
         public boolean hasOwnStairs() {
@@ -92,7 +93,15 @@ public final class OwnStairs {
         BlockPos foot = lowest.pos().offset(JigsawBlock.getFacing(lowest.state()))
                 .withY(pos.getY() + Math.max(0, connector - 1)).toImmutable();
 
-        return Optional.of(new Street(connector, foot, door - connector >= RAISED, door < connector));
+        return Optional.of(new Street(connector, foot, door - connector >= RAISED, door < connector,
+                door == connector + 1 && isStep(lowest.nbt().getString("final_state"))));
+    }
+
+    /** Se o bloco deste nome, com ou sem as propriedades dele, é degrau: escada ou laje. */
+    public static boolean isStep(String name) {
+        String id = name.split("\\[", 2)[0];
+
+        return id.endsWith("_stairs") || id.endsWith("_slab");
     }
 
     /**

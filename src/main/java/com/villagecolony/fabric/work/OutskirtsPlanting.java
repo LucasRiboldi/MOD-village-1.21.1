@@ -9,6 +9,7 @@ import com.villagecolony.fabric.integration.BlockProtection;
 import com.villagecolony.fabric.integration.ColonyChests;
 import com.villagecolony.fabric.integration.ConstructionZone;
 import com.villagecolony.fabric.integration.PlayerClearedPlants;
+import com.villagecolony.fabric.integration.SaplingRoom;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -111,7 +112,7 @@ final class OutskirtsPlanting {
         for (int attempt = 0; attempt < TRIES; attempt++) {
             Optional<BlockPos> ground = spotOutside(world, box, random);
 
-            if (ground.isEmpty() || !fits(world, ground.get(), sapling)) {
+            if (ground.isEmpty() || !fits(world, ground.get(), sapling) || LotFelling.isNearTheLot(colony.id(), ground.get())) {
                 continue;
             }
 
@@ -168,8 +169,8 @@ final class OutskirtsPlanting {
                 || !sapling.getDefaultState().canPlaceAt(world, ground.up())
                 || PlayerClearedPlants.isCleared(ground)
                 || ConstructionZone.nearRoad(world, ground)
-                || BlockProtection.isColonyBuilt(ground)
-                || BlockProtection.isVillageOriginal(world, ground)) {
+                || BlockProtection.isVillageOriginal(world, ground)
+                || SaplingRoom.isNearStructure(world, ground)) {
             return false;
         }
 

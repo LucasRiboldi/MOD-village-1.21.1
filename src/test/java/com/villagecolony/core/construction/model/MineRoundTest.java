@@ -116,6 +116,21 @@ class MineRoundTest {
     }
 
     @Test
+    void eachTorchHasOtherWallsToHangOn() {
+        MineRound round = new MineRound(FEET, List.of(new MineRound.Gallery(Side.EAST, 9), new MineRound.Gallery(Side.NORTH, 2)), false);
+
+        assertEquals(List.of(
+                List.of(new MineShaft.WallLight(new ColonyPos(103, 21, 199), Side.NORTH),
+                        new MineShaft.WallLight(new ColonyPos(102, 21, 201), Side.SOUTH),
+                        new MineShaft.WallLight(new ColonyPos(102, 21, 199), Side.NORTH),
+                        new MineShaft.WallLight(new ColonyPos(104, 21, 201), Side.SOUTH),
+                        new MineShaft.WallLight(new ColonyPos(104, 21, 199), Side.NORTH)),
+                List.of(new MineShaft.WallLight(new ColonyPos(109, 21, 199), Side.NORTH),
+                        new MineShaft.WallLight(new ColonyPos(108, 21, 201), Side.SOUTH),
+                        new MineShaft.WallLight(new ColonyPos(108, 21, 199), Side.NORTH))), round.spareLights());
+    }
+
+    @Test
     void aFinishedRoundIsTheSameOneClosed() {
         MineRound round = new MineRound(FEET, List.of(new MineRound.Gallery(Side.EAST, 9)), false);
 

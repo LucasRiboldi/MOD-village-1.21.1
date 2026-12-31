@@ -38,15 +38,15 @@ public class StreetLevelGameTest implements FabricGameTest {
     }
 
     /**
-     * A camada da rua de cada casa, medida no NBT do jogo em 2026-09-26: uma
-     * abaixo da porta mais baixa. O templo 4 tem a porta na camada 0 e não tem
-     * camada da rua dentro da planta — ele fica como sempre foi.
+     * A camada da rua de cada casa, medida no NBT do jogo: uma abaixo da porta mais baixa, ou duas quando a planta traz o
+     * degrau dela (Regra 824) — e aí ela pode ficar logo abaixo da planta, em -1. O templo 4 tem a porta na camada 0 e não
+     * tem camada da rua dentro da planta — ele fica como sempre foi.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "street_level", tickLimit = 20)
     public void eachPlainsHouseHasItsStreetOneBelowItsDoor(TestContext context) {
         java.util.Map<String, Integer> expected = java.util.Map.of(
-                "plains_small_house_1", 0, "plains_small_house_4", 0,
-                "plains_small_house_5", 1, "plains_medium_house_1", 1,
+                "plains_small_house_1", -1, "plains_small_house_4", -1,
+                "plains_small_house_5", 0, "plains_small_house_6", 0, "plains_medium_house_1", 0,
                 "plains_shepherds_house_1", 0, "plains_big_house_1", 0);
 
         StringBuilder wrong = new StringBuilder();
@@ -72,10 +72,29 @@ public class StreetLevelGameTest implements FabricGameTest {
                     .mapToInt(block -> block.offset().y())
                     .min()
                     .ifPresent(door -> context.assertTrue(
-                            !plan.hasStreetLayer() || door == plan.streetLayer() + 1,
+                            !plan.hasStreetLayer() || door == plan.streetLayer() + 1 || door == plan.streetLayer() + 2,
                             house + ": porta em " + door + ", rua em " + plan.streetLayer()));
         }
 
+        context.complete();
+    }
+
+    /** Regra 824: as casas que nasciam com o degrau da porta enterrado ficam um bloco acima, e as sem degrau não mudam. */
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "street_level", tickLimit = 20)
+    public void aHouseWithItsOwnDoorstepStandsOnTheGround(TestContext context) {
+        StringBuilder wrong = new StringBuilder();
+        java.util.Map.of("taiga/houses/taiga_small_house_2", -1, "taiga/houses/taiga_small_house_3", -1,
+                "taiga/houses/taiga_small_house_5", -1, "plains/houses/plains_small_house_7", -1,
+                "plains/houses/plains_weaponsmith_1", -1, "taiga/houses/taiga_small_house_1", 0,
+                "desert/houses/desert_small_house_1", 0, "plains/houses/plains_butcher_shop_1", 0).forEach((path, layer) -> {
+                    Blueprint plan = StructureBlueprintReader.read(context.getWorld(),
+                            ResourceId.vanilla("village/" + path)).orElseThrow();
+                    if (!plan.hasStreetLayer() || plan.streetLayer() != layer || plan.rotated(1).streetLayer() != layer) {
+                        wrong.append(path).append(" rua em ").append(plan.streetLayer()).append(", devia ser ").append(layer)
+                                .append("; ");
+                    }
+                });
+        context.assertTrue(wrong.length() == 0, "Regra 824: " + wrong);
         context.complete();
     }
 
@@ -97,11 +116,9 @@ public class StreetLevelGameTest implements FabricGameTest {
     }
 
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "street_level", tickLimit = 20)
-    public void theHouseOfTheSessionHasItsStreetOnLayerOne(TestContext context) {
-        context.assertTrue(read(context, "plains_small_house_5").streetLayer() == 1,
-                "a casa 5 devia ter a rua na camada 1 (a 0 é terra enterrada)");
-        context.assertTrue(read(context, "plains_small_house_1").streetLayer() == 0,
-                "a casa 1 devia ter a rua na camada 0 (ela é o piso)");
+    public void theHouseOfTheSessionHasItsStreetOnItsDirt(TestContext context) {
+        context.assertTrue(read(context, "plains_small_house_5").streetLayer() == 0,
+                "a casa 5 devia ter a rua na camada 0 (a terra), com o degrau acima dela");
         // A casa grande tem o piso de pedra na camada 0 e a porta na 1: a rua é a camada 0 (Regra 369).
         context.assertTrue(StructureBlueprintReader.read(context.getWorld(),
                         StructureBlueprintReader.BIG_HOUSE_MOD).orElseThrow().streetLayer() == 0,
@@ -129,13 +146,13 @@ public class StreetLevelGameTest implements FabricGameTest {
     }
 
     /**
-     * A obra aberta num lote de grama: a porta fica um acima do chão, a grama
+     * A obra aberta num lote de grama: a porta fica dois acima do chão, com o degrau no meio (Regra 824), a grama
      * da base é o chão, e a terra da fundação é construída — autor,
      * 2026-10-03: <i>"retirar as bases das obras que forem exclusivamente
      * grama"</i>. Até então toda terra da base contava como chão.
      */
     @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "street_level_lot", tickLimit = 40)
-    public void aHouseOpenedOnGrassHasItsDoorAtStreetHeightAndOnlyGrassIsLeftToTheGround(TestContext context) {
+    public void aHouseOpenedOnGrassHasItsDoorstepOnTheGroundAndOnlyGrassIsLeftToIt(TestContext context) {
         Blueprint plan = read(context, "plains_small_house_5");
 
         BlockPos corner = context.getAbsolutePos(new BlockPos(0, 1, 0)).add(0, 0, 40);
@@ -159,8 +176,8 @@ public class StreetLevelGameTest implements FabricGameTest {
                 .mapToInt(block -> project.worldPositionOf(block).y())
                 .min().orElseThrow();
 
-        context.assertTrue(doorY == ground + 1,
-                "a porta devia ficar em " + (ground + 1) + " (um acima do chão), ficou em " + doorY);
+        context.assertTrue(doorY == ground + 2,
+                "a porta devia ficar em " + (ground + 2) + " (o degrau e ela acima do chão), ficou em " + doorY);
 
         boolean dirtToBuild = false;
 
