@@ -18,6 +18,15 @@ e [`docs/archive/technical/Historico-2026-09.md`](docs/archive/technical/Histori
 - O appender de captura do `LumberjackGameTest` (guarda de travamento) criava uma configuração do logger do mod sem repasse ao logger raiz, e todo o log do mod sumia no resto da bateria. Agora repassa e é desfeita no fim. A análise do Sentinela acusa `LOG_SILENCED` quando o log do mod emudece mais de 30 s antes do fim dos GameTests.
 - `Arena.holdWorkTime` segura o expediente até o fim do teste e registra cada reposição em `VC_TEST_CLOCK_RESET` (teste e hora achada). Usada em 33 GameTests longos que acertavam a hora só no início e nos 3 que a repunham à mão.
 
+## [0.4.358] — candidata de 2026-12-31
+
+- **População.** Filho só com cama sobrando para todos, e até dois por dia (Regra 832). Um curral grande e uma plantação grande para cada 20 moradores (Regra 833).
+- **Armazém.** Um tipo de item por baú (Regra 834) e telhado próprio no armazém pequeno (Regra 835).
+- **Mina.** Um Mineiro na escadaria e cada um dos outros em um andar (Regra 837).
+- **Defesa.** O golem da vila ataca raposa, lobo e urso (Regra 831), e o log diz quem matou o rebanho solto (Regra 836).
+- **Mato.** Uma ronda por semana colhe baga, mel, melancia e abóbora mesmo com a roça cheia (Regra 838).
+- Decisões na ADR-115.
+
 ## [0.4.357] — candidata de 2026-12-31
 
 - **Peso do mod.** O registro do terreno e a procura de tronco sem copa releem só as colunas trocadas (Regra 828); o Fazendeiro sem nada a colher espera um segundo (Regra 829); a conta de baús, a lista das minas e a forma da escada são feitas uma vez por procura (Regra 830). Na simulação do deserto o peso caiu de 1,42 para 0,58 ms por tique (ADR-114).

@@ -19,9 +19,10 @@ Só o que está aberto, por ordem de importância para a versão 1.0. O que foi 
 - [ ] 🟠 Leituras que seguem por intervalo: ruas (`RoadGraphRefresh`, 0,10 ms por tique), camas sem saída (pico de 145 a 188 ms por noite),
   procura de lote (pico de 220 ms), ciclo da vila (pico de 150 a 300 ms), `PenEscape.check` e `PenFoxes.tick`. São candidatas a usar o
   aviso de bloco mudado (`ColumnChanges`) (M).
-- [ ] 🔴 **0.4.358, vila que cresce com o povo** (opção B do autor, 31-12): nascimento conforme as camas; currais e plantações por
-  habitante; armazém por tipo, sem placa e com telhado; um Mineiro na escadaria e um por andar, se houver Mineiros; golem contra
-  raposa, lobo e urso; registro de quem mata o rebanho; colheita semanal de baga, mel, melancia e abóbora (G).
+- [ ] 🔴 **Jogar a 0.4.358:** nascimento conforme as camas, currais e plantações por 20 moradores, armazém por tipo e com telhado, um Mineiro
+  por andar, golem contra raposa, lobo e urso, quem mata o rebanho solto e a ronda semanal ao mato (Regras 831 a 838, ADR-115).
+- [ ] 🟠 O segundo curral grande pede um lote a mais de 100 blocos do primeiro e a até 10 de uma casa: conferir se vila pequena em área acha
+  lugar.
 - [ ] 🔴 Jogar com uma vila de mais de 20 dias: o Mineiro e o nivelamento não podem travar (Regras 776 a 778).
 - [ ] 🔴 Dois jogos limpos seguidos da candidata, em três biomas, com até 20% de tempo perdido em todo ofício (G1) (G)
 - [ ] 🟠 Primeira obra pedida em jogo por `/vc mae obra <modelo>`.
@@ -31,6 +32,8 @@ Só o que está aberto, por ordem de importância para a versão 1.0. O que foi 
 
 - [ ] 🔴 Tempo perdido acima da meta (Regra 51): até 30% agora e até 20% na 1.0. As Regras 814 a 819 atacam Construtor, Fundidor e Lenhador; o efeito
   se prova no próximo jogo (`time_ledger.py`).
+- [ ] 🟠 Carpinteiro parado esperando carvão para tocha: 22% do tempo na taiga e 26% no deserto, nas simulações da 0.4.358. Com o carvão abaixo da
+  reserva de 16, ninguém pede carvão vegetal ao Fundidor; ele só o faz quando está sem material para o próprio pedido (`SmelterFallback`) (P).
 - [ ] 🟠 Pastor em vila de morro: na simulação do deserto o curral fica a 70 blocos das casas e 27 acima, e cada animal
   solto custa uma viagem de cerca de 1.700 tiques. Levar mais de um por viagem mexe em toda a travessia da porteira (M).
 - [ ] 🟠 Plantação grande longe da pequena: o Fazendeiro anda entre as duas. Falta o autor escolher se o lote da

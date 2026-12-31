@@ -2,6 +2,19 @@
 
 # Development-Log.md
 
+## 31-12-2026 — 0.4.356 a 0.4.358, a opção B dos jogos da 0.4.355
+
+O autor jogou a 0.4.355 no deserto (69) e na taiga (73), escolheu a opção B e pediu a mais: moer granito e pedra, um Mineiro por andar, golem
+contra raposa, lobo e urso, colheita semanal do mato e, com mais peso, parar de reler o que já está pronto.
+
+- 0.4.356 (Regras 821 a 827): arenito da obra antes do ferro, lã na reserva, moagem, casa com degrau, placa, mudas e tochas.
+- 0.4.357 (Regras 828 a 830, ADR-114): `ColumnChanges` avisa a coluna em que um bloco mudou. O registro do terreno e os troncos sem copa leem a
+  vila uma vez, e depois só essas colunas. Na simulação do deserto o peso no terço final caiu de 1,42 para 0,58 ms por tique.
+- 0.4.358 (Regras 831 a 838, ADR-115): nascimento conforme as camas, currais e plantações por 20 moradores, armazém por tipo e com telhado, um andar
+  por Mineiro, golem, morte do rebanho solto no log e ronda semanal.
+
+O namoro do jogo gasta a comida do casal mesmo quando a busca de cama responde vazio. Por isso o casal recusado espera cinco minutos, e não um.
+
 ## 30-12-2026 — 0.4.355, a meta de tempo perdido em dois passos
 
 O autor trocou a meta de 15% da Regra 51 por 30% agora e 20% na 1.0. É só medida: nenhum aldeão muda. A nota de 0 a 100 usava o limite do

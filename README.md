@@ -10,12 +10,12 @@ plantam, mineram e constroem estruturas do próprio jogo.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
 ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue)
-![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.356%20alpha-orange)
+![Versão do código](https://img.shields.io/badge/Vers%C3%A3o-0.4.358%20alpha-orange)
 ![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-informational)
 [![CI](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasRiboldi/MOD-village-1.21.1/actions/workflows/ci.yml)
 
-Este código corresponde à **0.4.356 alpha**, de 31-12, que ainda espera o primeiro jogo do autor. A publicada no GitHub, com JAR e SHA-256, é a 0.4.352.
-[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.356](docs/releases/v0.4.356.md) · [Histórico por versão](CHANGELOG.md)
+Este código corresponde à **0.4.358 alpha**, de 31-12, que ainda espera o primeiro jogo do autor. A publicada no GitHub, com JAR e SHA-256, é a 0.4.352.
+[Downloads](https://github.com/LucasRiboldi/MOD-village-1.21.1/releases) · [Registro da 0.4.358](docs/releases/v0.4.358.md) · [Histórico por versão](CHANGELOG.md)
 
 ## 🧭 Comece por aqui
 
@@ -79,7 +79,7 @@ Consulte a [lista completa de comandos](#todos-os-comandos-do-mod) para ver as f
 
 ### 📌 Pendências para o próximo teste
 
-Jogue a **0.4.356 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
+Jogue a **0.4.358 alpha** em um mundo novo, com comandos liberados. Taiga ou deserto servem melhor, porque a comparação é com eles. O que
 conferir:
 
 | Onde | O que olhar |
@@ -95,7 +95,12 @@ conferir:
 | Telhado | Se algum morador ainda fica parado em cima de casa. |
 | Filhotes | Se algum ainda morre em arbusto de fruta doce. |
 | Estoque | Se alguma obra espera por baú, barril ou fornalha, agora que a reserva é de quatro. |
-| Travadas | Se o jogo ainda engasga com a vila velha, depois do dia 20. |
+| Travadas | Se o jogo ainda engasga com a vila velha, depois do dia 20, e se fica mais leve do que na 0.4.355. |
+| População | Se há cama para todos, crianças incluídas, e se a vila continua crescendo. Com mais de 20 moradores, se vêm outro curral grande e outra plantação grande. |
+| Armazém | Se cada baú guarda um tipo de item, e como ficou o telhado. |
+| Mina | Se um Mineiro fica na escadaria e os outros em andares diferentes, sem faltar ferro. |
+| Golem | Se ele ataca raposa, lobo e urso, e deixa em paz os seus. |
+| Fazendeiro | Se uma vez por semana ele colhe baga, mel, melancia e abóbora da vila. |
 
 Anote cada ponto com `/vc bioma nota`. Antes de sair, use `/vc salvar`. [Lista completa](TODO.md) ·
 [Provas e notas dos jogos](docs/testing/continuidade-0.4.343.md)

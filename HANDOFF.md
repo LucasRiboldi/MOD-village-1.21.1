@@ -2,11 +2,11 @@
 
 ## ⭐ Retomada — comece aqui (2026-12-31, Claude Opus 5.6)
 
-**Onde parou.** O autor jogou a 0.4.355 no deserto (69) e na taiga (73) e escolheu a opção B, com pedidos a mais, em três versões. A 0.4.356
-(Regras 821 a 827, commits P0.103 a P0.108) está pronta e instalada. Faltam a 0.4.357 (parar de reler o que não mudou; ADR-114, Regras 828 a
-830) e a 0.4.358 (população, currais, armazém, Mineiros por andar, golem e colheita semanal); o que entra em cada uma está no topo do
-[TODO](TODO.md). Tudo na branch `feat/0.4.353-protecao-e-ritmo`. A publicada é a `v0.4.352-alpha`. Não envie, não abra PR e não publique
-release sem pedido. Registros: [0.4.356](docs/releases/v0.4.356.md) e [auditoria do jogo](docs/testing/relatorios/jogo-20261231-0814-04355-deserto-taiga-auditoria.md).
+**Onde parou.** O autor jogou a 0.4.355 no deserto (69) e na taiga (73) e escolheu a opção B, com pedidos a mais, em três versões. As três
+estão prontas e sem jogo: 0.4.356 (Regras 821 a 827), 0.4.357 (parar de reler o que não mudou; ADR-114, Regras 828 a 830) e 0.4.358 (população,
+currais, armazém, Mineiros por andar, golem e colheita semanal; ADR-115, Regras 831 a 838). A instalada é a 0.4.358, com tudo junto. Commits P0.103
+a P0.112, na branch `feat/0.4.353-protecao-e-ritmo`. A publicada é a `v0.4.352-alpha`. O próximo passo é o jogo do autor. Não envie, não abra PR e
+não publique release sem pedido. Registros: [0.4.358](docs/releases/v0.4.358.md) e [auditoria do jogo](docs/testing/relatorios/jogo-20261231-0814-04355-deserto-taiga-auditoria.md).
 
 **Leia nesta ordem.**
 1. [Como trabalhar com o autor](docs/agentes/Como-trabalhar-com-o-autor.md), se você é novo aqui.
@@ -14,8 +14,8 @@ release sem pedido. Registros: [0.4.356](docs/releases/v0.4.356.md) e [auditoria
 3. O topo do [TODO](TODO.md): os pontos abertos e as decisões do autor.
 
 **Antes de editar.** Crie a branch a partir da `main` atualizada. A pasta raiz do autor está em
-`codex/0.4.288-mina-segura`, com alterações do Codex sem commit: não mexa nelas. Próximos números livres: Regra 831,
-ADR-115, commit P0.109, versão 0.4.358 (Regras 828 a 830 e ADR-114 são da 0.4.357).
+`codex/0.4.288-mina-segura`, com alterações do Codex sem commit: não mexa nelas. Próximos números livres: Regra 839,
+ADR-116, commit P0.113, versão 0.4.359.
 
 **Abertos que mais pesam.**
 1. Provar em jogo o tempo perdido. No deserto simulado, o Construtor caiu de 42–51% para 12–16% e o Fundidor de 44–61% para 31–34%; a meta do

@@ -4,7 +4,7 @@ Gerado por `python scripts/rule_coverage.py`; não editar à mão. Toda suite do
 abaixo: a pergunta aqui é se existe teste para a regra, não se ele rodou. Citar não prova que o teste mede a regra, e usar a
 classe prova menos ainda.
 
-- **Cita a regra:** 712
+- **Cita a regra:** 723
 - **Só usa a classe indicada:** 93
 - **Sem nenhum teste:** 7
 - **Fora de vigor:** 14
@@ -837,3 +837,14 @@ classe prova menos ainda.
 | 825 | Sai da placa quem dorme fora da casa (opção B do autor 31-12, jogo da 0.4.355: "placa só… | cita | HomeDisplaysGameTest |
 | 826 | Toda muda guarda a distância da copa (opção B do autor 31-12, jogo da 0.4.355: árvore cre… | cita | LotAheadGameTest, TreeReplantingGameTest |
 | 827 | A tocha da mina tem outra parede quando a dela abriu (opção B do autor 31-12, jogo da 0.4… | cita | MineLandingGameTest |
+| 828 | Quem lê a vila inteira lê uma vez, e depois só o que mudou (pedido do autor 31-12, jogo d… | cita | LeftTrunksGameTest, TerrainChronicleGameTest |
+| 829 | Quem não achou trabalho espera antes de procurar de novo (pedido do autor 31-12, jogo da… | cita | WildHarvestGameTest |
+| 830 | A mesma pergunta na mesma procura é feita uma vez (pedido do autor 31-12, jogo da 0.4.355… | cita | BuildingTest, ChestCountsGameTest, MineRegistryTest |
+| 831 | O golem da vila ataca raposa, lobo e urso (opção B do autor 31-12, jogo da 0.4.355: "gole… | cita | GolemGuardGameTest |
+| 832 | Filho só com cama sobrando, e no máximo dois por dia (opção B do autor 31-12, jogo da 0.4… | cita | ChildBedsGameTest, FirstBuildsTest |
+| 833 | Um curral grande e uma plantação grande para cada 20 moradores (opção B do autor 31-12, j… | cita | FirstBuildsTest |
+| 834 | Um tipo de item por baú do armazém (opção B do autor 31-12, jogo da 0.4.355: "organizar o… | cita | StockKindTest, StockNetworkGameTest |
+| 835 | O armazém pequeno tem telhado próprio (opção B do autor 31-12, jogo da 0.4.355: "armazém… | cita | StockNetworkGameTest, test_gen_storage_small |
+| 836 | A morte do rebanho solto diz quem matou (opção B do autor 31-12, jogo da 0.4.355: "raposa… | cita | GolemGuardGameTest |
+| 837 | Um andar da mina para cada Mineiro (pedido do autor 31-12, jogo da 0.4.355: "um Mineiro n… | cita | MineStairFirstGameTest |
+| 838 | Uma ronda ao mato por semana, mesmo com a roça cheia (pedido do autor 31-12, jogo da 0.4.… | cita | WildHarvestGameTest |
